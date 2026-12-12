@@ -769,18 +769,62 @@ const viste = {
     appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
     husVuoto: true, husTotale: 0, husStorico: []
   },
-  vistaRoach: {
-    appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachGioca"'],
-    vistaRoach: true, roachRecord: 1840, roachPartite: 6, roachUltima: 1200,
-    roachGiocato: true, roachHaClassifica: true,
-    roachClassifica: [
-      { nome: "Zero", record: 1840, io: true },
-      { nome: "Riffstorm", record: 900, io: false }
-    ]
+  vistaRoachAttesa: {
+    appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachPunta"', "data-roach-conto"],
+    _senza: ['data-action="roachApri"', "disabled"],
+    vistaRoach: true, roachAttesa: true, roachPuoPuntare: true, roachSecondi: 42,
+    roachApertoDa: "Zero", roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
+        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+    ],
+    roachTot: 4, roachGiocatori: 1, roachBot: 3, roachHoPuntato: true, roachMia: "Blattarella",
+    roachCorse: 3, roachVinte: 1, roachHaClassifica: true,
+    roachClassifica: [{ nome: "Zero", corse: 3, vinte: 1, io: true }]
+  },
+  vistaRoachChiusa: {
+    appCorrente: "roachrace", _con: ["disabled"],
+    vistaRoach: true, roachAttesa: true, roachPuoPuntare: false, roachSecondi: 3,
+    roachApertoDa: "Zero", roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
+        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+    ],
+    roachTot: 4, roachGiocatori: 1, roachBot: 3, roachHoPuntato: false,
+    roachCorse: 0, roachVinte: 0, roachHaClassifica: false, roachClassifica: []
+  },
+  vistaRoachGara: {
+    appCorrente: "roachrace", _con: ['data-corsia="0"', "--roach-pos: 0.420"],
+    _senza: ['data-action="roachApri"', 'data-action="roachPunta"'],
+    vistaRoach: true, roachGara: true, roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
+        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+    ],
+    roachHoPuntato: true, roachMia: "Blattarella",
+    roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
+  },
+  vistaRoachFinita: {
+    appCorrente: "roachrace", _con: ['data-action="roachApri"', "agent-roach-arrivo"],
+    vistaRoach: true, roachFinita: true, roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
+        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+    ],
+    roachArrivi: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
+        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+    ], roachPodio: [], roachPrimo: "Glitch",
+    roachTot: 4, roachGiocatori: 1, roachBot: 3, roachHoPuntato: true, roachHoVinto: false,
+    roachMia: "Blattarella", roachMioPosto: 2,
+    roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
   },
   vistaRoachVergine: {
-    appCorrente: "roachrace", vistaRoach: true, roachRecord: 0, roachPartite: 0,
-    roachUltima: 0, roachGiocato: false, roachHaClassifica: false, roachClassifica: []
+    appCorrente: "roachrace", _con: ['data-action="roachApri"'],
+    _senza: ["data-roach-conto", "data-corsia"],
+    vistaRoach: true, roachNessuna: true, roachCorse: 0, roachVinte: 0,
+    roachHaClassifica: false, roachClassifica: []
   },
   vistaWatchbox: {
     appCorrente: "watchbox", _con: ["app-watchbox", 'data-action="watchAvvia"'],

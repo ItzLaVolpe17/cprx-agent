@@ -511,7 +511,10 @@ const TIPO = {
   SERVIZIO: "servizio",
   // Un post su Garden: non e' corrispondenza e non ha un destinatario, e'
   // una riga da appendere alla bacheca del tavolo. Si consuma anche lui.
-  GARDEN: "garden"
+  GARDEN: "garden",
+  // Roach Race: una corsa aperta o una puntata. Va all'archivio delle corse
+  // del tavolo, come un post va alla bacheca di Garden.
+  ROACH: "roach"
 };
 
 /**
@@ -805,15 +808,61 @@ function iniziali(nome) {
  * E' l'ora del mondo reale, come tutto quello che il telefono mostra fuori
  * dal calendario: l'orologio di gioco sta nella console.
  */
-function etichettaQuando(quando) {
-  if (!quando) return "";
-  const d = new Date(quando);
-  const oggi = new Date();
-  const stessoGiorno = d.toDateString() === oggi.toDateString();
+/* --- l'ora che si legge: quella del gioco ------------------------------
+ *
+ * Ogni voce porta due tempi. `quando` e' l'ora **reale** e regge le
+ * meccaniche: uno squillo scade dopo 45 secondi veri, un invito dopo dieci
+ * minuti, e l'ordine delle righe e' quello in cui sono successe. Se dipendesse
+ * dall'orologio del gioco, con il tempo fermo una chiamata non scadrebbe mai.
+ *
+ * `mondo` e' il `worldTime` del momento in cui la voce e' nata, ed e' quello
+ * che si **mostra**: sul telefono di Night City c'e' la data di Night City,
+ * non quella del monitor. Le voci scritte prima che ci fosse non lo hanno, e
+ * mostrano un trattino invece di inventarsi una data.
+ */
 
-  return stessoGiorno
-    ? d.toLocaleTimeString(game.i18n.lang, { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString(game.i18n.lang, { day: "2-digit", month: "2-digit" });
+/** Il momento di gioco di una voce, in millisecondi, o null se non lo sa. */
+function momento(voce) {
+  const s = Number(voce?.mondo);
+  return voce?.mondo !== undefined && voce?.mondo !== null && Number.isFinite(s)
+    ? dataZero() + s * 1000
+    : null;
+}
+
+/** Il calendario e' in UTC (vedi `istante()`): ogni formato lo deve dire. */
+function oraDi(ms) {
+  if (ms === null || ms === undefined) return "—";
+  return new Date(ms).toLocaleTimeString(game.i18n.lang,
+    { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+}
+
+function giornoDi(ms, opzioni = { day: "2-digit", month: "2-digit" }) {
+  if (ms === null || ms === undefined) return "—";
+  return new Date(ms).toLocaleDateString(game.i18n.lang, { ...opzioni, timeZone: "UTC" });
+}
+
+function momentoTesto(ms) {
+  if (ms === null || ms === undefined) return "—";
+  return new Date(ms).toLocaleString(game.i18n.lang,
+    { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+}
+
+/** Mezzanotte di oggi sul calendario del gioco, in millisecondi. */
+function oggiGioco() {
+  const d = istante();
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+/**
+ * L'ora se la voce e' di oggi, la data corta se e' di prima — oggi e prima
+ * sul calendario del gioco. Prende la voce, non un numero: e' lei che sa
+ * quando e' successa in gioco.
+ */
+function etichettaQuando(voce) {
+  const ms = momento(voce);
+  if (ms === null) return voce?.quando ? "—" : "";
+  const oggi = oggiGioco();
+  return ms >= oggi && ms < oggi + 86400000 ? oraDi(ms) : giornoDi(ms);
 }
 
 /** Al posto del nome, e al posto di qualunque altra informazione. */
@@ -926,10 +975,13 @@ async function consegna(messaggio) {
         numero: f.da ?? "",
         testo: f.testo ?? "",
         quando: f.quando ?? Date.now(),
+        mondo: f.mondo ?? oraMondo(),
         cuori: []
       }]);
     }
   }
+
+  if (f.tipo === TIPO.ROACH && game.user.isGM) await depositaRoach(f);
 
   if (TIPI_DA_ARCHIVIARE.has(f.tipo)) {
     const voce = { ...f };
@@ -986,6 +1038,7 @@ async function applicaAccredito(f) {
     await segnaMovimento(beneficiario, {
       id: f.idVoce,
       quando: f.quando ?? Date.now(),
+      mondo: f.mondo ?? oraMondo(),
       importo: f.accredito.importo,
       causale: f.accredito.causale ?? "",
       controparte: f.accredito.controparte ?? ""
@@ -1063,7 +1116,7 @@ async function invia(dati) {
     // tutti quelli che ci sono dentro, e un `???` in mezzo a sei persone
     // non sarebbe copertura, sarebbe un buco nell'elenco dei membri.
     anonimo: dati.idGruppo ? false : (dati.anonimo ?? nascondoCon(daAttore, dati.a)),
-    quando: Date.now()
+    quando: Date.now(), mondo: oraMondo()
   };
 
   // La classe sulla busta serve al foglio di stile: nasconde la riga in
@@ -1509,6 +1562,7 @@ function chiamateRecenti(attore, quante = 40) {
     const riga = righe.get(id) ?? {
       idChiamata: id,
       quando: voce.quando,
+      mondo: voce.mondo,
       uscente,
       numero: uscente ? voce.a : voce.da,
       nome: uscente ? voce.aNome : voce.daNome,
@@ -1521,7 +1575,10 @@ function chiamateRecenti(attore, quante = 40) {
     if (Array.isArray(voce.membri) && voce.membri.length) riga.membri = membriDi(voce);
     if (voce.nomeGruppo) riga.nomeGruppo = voce.nomeGruppo;
     if (voce.stato === "risposta") riga.risposta = true;
-    riga.quando = Math.max(riga.quando, voce.quando);
+    if (voce.quando >= riga.quando) {
+      riga.quando = voce.quando;
+      riga.mondo = voce.mondo;
+    }
 
     righe.set(id, riga);
   }
@@ -1845,7 +1902,7 @@ const CHIAVI_RIPRISTINO = [
   "casa", "corp", "calendario", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",
-  "gladiatore"
+  "gladiatore", "bannerVisto"
 ];
 
 async function ripristinaAgent(attore) {
@@ -2124,12 +2181,12 @@ async function riscuotiMese({ causale = null } = {}) {
     if (puoPagare && await accredita(attore, -stato.totale, causale ?? game.i18n.localize("CPRX.CasaCausale"))) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: -stato.totale,
         causale: causale ?? game.i18n.localize("CPRX.CasaCausale"),
         controparte: game.i18n.localize("CPRX.CasaPadrone")
       });
-      await attore.setFlag(MODULO, "casa", { ...attuale, ultimoPagamento: Date.now() });
+      await attore.setFlag(MODULO, "casa", { ...attuale, ultimoPagamento: Date.now(), ultimoPagamentoMondo: oraMondo() });
       pagati += 1;
     } else {
       await attore.setFlag(MODULO, "casa", {
@@ -2139,7 +2196,7 @@ async function riscuotiMese({ causale = null } = {}) {
       morosi += 1;
     }
 
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
   }
 
   return { pagati, morosi };
@@ -2162,7 +2219,7 @@ async function rinnovaAbbonamenti(attore) {
     if (await accredita(attore, -def.prezzo, causale)) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale,
         controparte: def.produttore ?? ""
@@ -2701,7 +2758,7 @@ async function segnaAvviso(attore, avviso) {
   const attuali = attore.getFlag(MODULO, "calendario")?.avvisi ?? [];
   const avvisi = [...(Array.isArray(attuali) ? attuali : []), {
     id: foundry.utils.randomID(),
-    quando: Date.now(),
+    quando: Date.now(), mondo: oraMondo(),
     ...avviso
   }].slice(-AVVISI_MASSIMI);
 
@@ -3218,8 +3275,8 @@ async function scriviZigguratDb(voci) {
 /* Le App del DLC «Tutto sugli Agent»                                   */
 /*                                                                      */
 /* Le regole vengono dal manuale e sono tutte qui in cima, dove si       */
-/* leggono insieme. Quello che il manuale non dice — quanto vale un      */
-/* punteggio a Roach Race — non e' stato inventato: si tira e basta.     */
+/* leggono insieme. Dove il manuale tace — Roach Race non ha numeri —  */
+/* non c'e' una regola finta: c'e' una corsa da bar e basta.             */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -3287,12 +3344,215 @@ function brainwasherOggiFatta(attore) {
   return Math.floor(oraMondo() / GIORNO) === Math.floor(ultima / GIORNO);
 }
 
+/* --- Roach Race: la corsa -------------------------------------------- */
+
+/**
+ * Roach Race era un platform, e un platform non ci sta dentro un Agent di
+ * Foundry: si tirava un punteggio e lo si annunciava in chat, una carta per
+ * partita. Il tavolo ne veniva sommerso. Adesso e' una **corsa di
+ * scarafaggi** su cui si punta: chi apre la corsa da' un minuto a tutti per
+ * scegliere, poi i sei corrono e chi arriva primo fa vincere chi l'ha
+ * scelto. In chat non va niente.
+ *
+ * La corsa si decide **tutta dal seme**: stalla, bot, gara intera. Ogni
+ * client la ricalcola da se' e vede la stessa cosa senza che nessuno debba
+ * trasmettere la gara passo per passo — e senza un client «arbitro» che,
+ * chiudendo il browser a meta', lascerebbe la corsa appesa.
+ *
+ * I nomi non si traducono: sono nomi propri, come quelli di strada.
+ */
+const ROACH_STALLA = [
+  { nome: "Blattarella", colore: "#ff5f9e" },
+  { nome: "Chitin Express", colore: "#5ad1ff" },
+  { nome: "Kibble Kid", colore: "#ffc93a" },
+  { nome: "Neon Nymph", colore: "#b06cff" },
+  { nome: "Sewer King", colore: "#6ee7a8" },
+  { nome: "Glitch", colore: "#ff7a1a" },
+  { nome: "Mama Cucaracha", colore: "#e0e6f0" },
+  { nome: "Cromo", colore: "#8fa8c8" },
+  { nome: "Lil' Choom", colore: "#ffe45e" },
+  { nome: "Rust Bucket", colore: "#ff6b6b" },
+  { nome: "Zero-G", colore: "#4ad9b5" },
+  { nome: "Night Crawler", colore: "#9b6cff" }
+];
+
+/** Quanti scarafaggi corrono. */
+const ROACH_IN_PISTA = 6;
+/** Quanto resta aperta la corsa per scegliere, in millisecondi. */
+const ROACH_ATTESA = 60000;
+/** Quanto dura un passo della gara, in millisecondi. */
+const ROACH_PASSO = 500;
+const ROACH_TRAGUARDO = 100;
+/** Un tetto ai passi: una gara che non finisce non deve esistere. */
+const ROACH_PASSI_MASSIMI = 240;
+/**
+ * I bot: da due a nove, scelti dal seme. Il numero cambia di proposito —
+ * con i giocatori sopra, due corse con lo stesso numero di partecipanti
+ * devono essere un caso, non la regola.
+ */
+const ROACH_BOT_MIN = 2;
+const ROACH_BOT_MAX = 9;
+/** Quante corse tiene l'archivio del tavolo. */
+const ROACH_CORSE_TENUTE = 6;
+/**
+ * Gli orologi dei client non sono allineati al millisecondo: una scelta
+ * fatta all'ultimo secondo su un client un po' avanti non va buttata.
+ */
+const ROACH_TOLLERANZA = 3000;
+
+/** Un numero da una stringa (FNV-1a): lo stesso seme da' sempre la stessa corsa. */
+function semeRoach(testo) {
+  let h = 2166136261;
+  const s = String(testo ?? "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Un generatore deterministico (mulberry32): da 0 a 1, sempre la stessa fila. */
+function casualeRoach(seme) {
+  let a = seme >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const PISTE_ROACH = new Map();
+
+/**
+ * La corsa intera, dal seme: chi corre, chi sono i bot e su chi puntano, e
+ * la gara passo per passo con l'ordine d'arrivo. Si ricalcola spesso (il
+ * timer della finestra la interroga cinque volte al secondo), quindi resta
+ * in memoria per seme.
+ */
+function pistaRoach(seme) {
+  const chiave = String(seme ?? "");
+  if (PISTE_ROACH.has(chiave)) return PISTE_ROACH.get(chiave);
+
+  const r = casualeRoach(semeRoach(chiave));
+
+  // La stalla: sei su dodici, ogni corsa una formazione diversa.
+  const rimasti = ROACH_STALLA.map((s, i) => ({ ...s, origine: i }));
+  const scarafaggi = [];
+  while (scarafaggi.length < ROACH_IN_PISTA && rimasti.length) {
+    scarafaggi.push(rimasti.splice(Math.floor(r() * rimasti.length), 1)[0]);
+  }
+
+  // I bot: nomi di strada, a volte con un numero dietro come si fa in rete.
+  const quanti = ROACH_BOT_MIN + Math.floor(r() * (ROACH_BOT_MAX - ROACH_BOT_MIN + 1));
+  const nomi = HANDLE_SUGGERITI.slice();
+  const bot = [];
+  for (let i = 0; i < quanti && nomi.length; i++) {
+    const base = nomi.splice(Math.floor(r() * nomi.length), 1)[0];
+    const nome = r() < 0.4 ? `${base}_${10 + Math.floor(r() * 90)}` : base;
+    bot.push({ nome, roach: Math.floor(r() * scarafaggi.length) });
+  }
+
+  // La gara: ognuno ha un passo suo, e a ogni passo un po' di fortuna —
+  // ogni tanto si pianta, ogni tanto lo scatto glitchato.
+  const passo = scarafaggi.map(() => 2.2 + r() * 0.8);
+  const posizioni = scarafaggi.map(() => 0);
+  const arrivo = scarafaggi.map(() => null);
+  const quadri = [posizioni.slice()];
+
+  for (let p = 1; p <= ROACH_PASSI_MASSIMI && arrivo.some(a => a === null); p++) {
+    for (let i = 0; i < scarafaggi.length; i++) {
+      if (arrivo[i] !== null) continue;
+      const sorte = r();
+      let avanza = passo[i] * (0.4 + r() * 1.2);
+      if (sorte < 0.06) avanza = 0;
+      else if (sorte > 0.95) avanza += 6;
+      const prima = posizioni[i];
+      posizioni[i] = Math.min(ROACH_TRAGUARDO, prima + avanza);
+      if (posizioni[i] >= ROACH_TRAGUARDO) {
+        // Il momento esatto dentro il passo: due arrivi nello stesso passo
+        // si separano qui, non con l'ordine dell'elenco.
+        arrivo[i] = p - 1 + (ROACH_TRAGUARDO - prima) / Math.max(avanza, 1e-6);
+      }
+    }
+    quadri.push(posizioni.map(x => Math.round(x * 10) / 10));
+  }
+  for (let i = 0; i < arrivo.length; i++) if (arrivo[i] === null) arrivo[i] = ROACH_PASSI_MASSIMI;
+
+  const arrivi = scarafaggi.map((_, i) => i).sort((a, b) => (arrivo[a] - arrivo[b]) || (a - b));
+  const pista = { scarafaggi, bot, quadri, arrivo, arrivi, passi: quadri.length - 1 };
+
+  if (PISTE_ROACH.size > 20) PISTE_ROACH.clear();
+  PISTE_ROACH.set(chiave, pista);
+  return pista;
+}
+
+/** Quando finisce la gara: all'ultimo arrivato. */
+function fineCorsaRoach(corsa) {
+  return corsa.partenza + pistaRoach(corsa.seme).passi * ROACH_PASSO;
+}
+
+/** «attesa», «gara» o «finita», all'ora data. */
+function faseCorsaRoach(corsa, ora) {
+  if (ora < corsa.partenza) return "attesa";
+  if (ora < fineCorsaRoach(corsa)) return "gara";
+  return "finita";
+}
+
+/**
+ * Dove sta ogni scarafaggio, in percentuale della pista, a un certo momento
+ * della gara. Fra un passo e l'altro si interpola: a cinque disegni al
+ * secondo e due passi al secondo, senza, si vedrebbero i salti.
+ */
+function posizioniRoach(corsa, ora) {
+  const pista = pistaRoach(corsa.seme);
+  const t = Math.max(0, (ora - corsa.partenza) / ROACH_PASSO);
+  const i = Math.min(pista.passi, Math.floor(t));
+  const j = Math.min(pista.passi, i + 1);
+  const f = t - Math.floor(t);
+  return pista.quadri[i].map((x, k) => x + (pista.quadri[j][k] - x) * (i === j ? 0 : f));
+}
+
+/**
+ * Le scelte dei giocatori: una per attore, l'ultima fatta prima del via.
+ * Si puo' cambiare idea finche' la corsa e' aperta, e una scelta arrivata
+ * dopo il via (con la tolleranza degli orologi) non conta.
+ */
+function puntateRoach(corsa, puntate) {
+  const ultime = new Map();
+  for (const p of puntate ?? []) {
+    if (!p?.attoreId) continue;
+    if (Number(p.quando) >= corsa.partenza + ROACH_TOLLERANZA) continue;
+    const prima = ultime.get(p.attoreId);
+    if (!prima || Number(p.quando) >= Number(prima.quando)) ultime.set(p.attoreId, p);
+  }
+  return [...ultime.values()].sort((a, b) => a.quando - b.quando);
+}
+
+/** La corsa da mostrare: la prima aperta ancora in corso, se ce n'e' una. */
+function corsaRoachAttiva(corse, ora) {
+  return [...corse].sort((a, b) => a.creata - b.creata)
+    .find(c => faseCorsaRoach(c, ora) !== "finita") ?? null;
+}
+
+/** L'ultima corsa arrivata in fondo. */
+function ultimaCorsaRoach(corse, ora) {
+  return [...corse].sort((a, b) => b.partenza - a.partenza)
+    .find(c => faseCorsaRoach(c, ora) === "finita") ?? null;
+}
+
+/**
+ * Le statistiche sono di chi ha puntato, e le scrive il suo client la prima
+ * volta che vede la corsa finita: `contate` dice quali ha gia' contato, cosi'
+ * aprire e chiudere l'App non conta la stessa corsa due volte.
+ */
 function statoRoach(attore) {
-  const stato = attore.getFlag(MODULO, "roachrace");
+  const stato = attore.getFlag(MODULO, "roachrace") ?? {};
   return {
-    record: Number(stato?.record) || 0,
-    partite: Number(stato?.partite) || 0,
-    ultima: Number(stato?.ultima) || 0
+    corse: Number(stato.corse) || 0,
+    vinte: Number(stato.vinte) || 0,
+    contate: Array.isArray(stato.contate) ? stato.contate : []
   };
 }
 
@@ -3358,6 +3618,86 @@ function gardenPatch() {
 async function scriviGardenPatch(voci) {
   return game.settings.set(MODULO, "gardenPatch",
     { voci: voci.slice(-GARDEN_MASSIMO) });
+}
+
+/* --- Roach Race: dove stanno le corse --------------------------------- */
+
+/** L'archivio delle corse del tavolo: un'impostazione di mondo, come Garden. */
+function archivioRoach() {
+  const dati = game.settings.get(MODULO, "roachCorse");
+  return Array.isArray(dati?.corse) ? dati.corse : [];
+}
+
+/**
+ * Le corse come le vede questo client: l'archivio piu' le buste ancora in
+ * giro. Senza un GM collegato nessuno archivia, ma la corsa si apre, si
+ * punta e si corre lo stesso — e' la stessa strada di `traffico()`.
+ */
+function corseRoach() {
+  const corse = new Map(archivioRoach().map(c =>
+    [c.id, { ...c, puntate: [...(c.puntate ?? [])] }]));
+  const sospese = [];
+  for (const messaggio of game.messages) {
+    const f = messaggio.flags?.[MODULO];
+    if (f?.tipo !== TIPO.ROACH) continue;
+    if (f.corsa?.id && !corse.has(f.corsa.id)) corse.set(f.corsa.id, { ...f.corsa, puntate: [] });
+    if (f.puntata?.idCorsa) sospese.push(f.puntata);
+  }
+  for (const puntata of sospese) corse.get(puntata.idCorsa)?.puntate.push(puntata);
+  return [...corse.values()];
+}
+
+/** Il postino deposita la busta nell'archivio. Rifarlo e' innocuo. */
+async function depositaRoach(f) {
+  let corse = archivioRoach();
+  if (f.corsa?.id && !corse.some(c => c.id === f.corsa.id)) {
+    corse = [...corse, { ...f.corsa, puntate: [] }];
+  }
+  if (f.puntata?.idCorsa) {
+    corse = corse.map(c => (c.id !== f.puntata.idCorsa ? c
+      : { ...c, puntate: puntateRoach(c, [...(c.puntate ?? []), f.puntata]) }));
+  }
+  corse.sort((a, b) => a.creata - b.creata);
+  return game.settings.set(MODULO, "roachCorse", { corse: corse.slice(-ROACH_CORSE_TENUTE) });
+}
+
+/**
+ * La busta di una corsa va a **tutti**: chiunque abbia l'App deve poterla
+ * vedere e puntarci, e non c'e' un destinatario da cui partire. Resta
+ * nascosta come ogni busta, e in chat non compare niente — era il motivo
+ * per cui Roach Race e' stata rifatta.
+ */
+async function inviaRoach(dati) {
+  const carico = {
+    tipo: TIPO.ROACH,
+    idVoce: foundry.utils.randomID(),
+    anonimo: false,
+    quando: Date.now(), mondo: oraMondo(),
+    ...dati
+  };
+  return ChatMessage.create({
+    speaker: { alias: "AGENT" },
+    content: `<div class="cprx-busta">${cartaChat(carico)}</div>`,
+    whisper: game.users.map(u => u.id),
+    flags: { [MODULO]: carico }
+  });
+}
+
+/**
+ * Chi ha l'App lo deve sapere quando qualcuno apre una corsa: ha un minuto,
+ * e dentro un'altra App non lo vedrebbe. Il GM no — non punta, e con sei
+ * giocatori si troverebbe sei avvisi per sera.
+ */
+function avvisaCorsaRoach(f) {
+  if (game.user.isGM) return;
+  const miei = game.actors.filter(a => a.isOwner && !agentDistrutto(a)
+    && appInstallate(a).includes("roachrace"));
+  if (!miei.length) return;
+  suona(SUONO_MESSAGGIO);
+  ui.notifications.info(game.i18n.format("CPRX.RoachAvviso", {
+    nome: f.corsa?.apertoDa?.nome || "—",
+    secondi: Math.round(ROACH_ATTESA / 1000)
+  }));
 }
 
 /* --- Braindance Player ------------------------------------------------ */
@@ -3683,6 +4023,12 @@ function appInstallate(attore) {
 /* La finestra                                                          */
 /* ------------------------------------------------------------------ */
 
+/** I campi che un ridisegno da fuori non deve toccare: non contengono testo. */
+const CAMPI_NON_CONSERVATI = new Set(["checkbox", "radio", "hidden", "file", "button", "submit", "range", "color"]);
+
+/** Quanto resta giu' la striscia prima di ritirarsi da sola. */
+const STRISCIA_DURATA = 6000;
+
 class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   constructor(attore, opzioni = {}) {
@@ -3833,7 +4179,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bangDestinatario: Agent.#onBangDestinatario,
       bangInvia: Agent.#onBangInvia,
       husLavoretto: Agent.#onHustoolLavoretto,
-      roachGioca: Agent.#onRoachGioca,
+      roachApri: Agent.#onRoachApri,
+      roachPunta: Agent.#onRoachPunta,
       watchAvvia: Agent.#onWatchboxAvvia,
       watchSpegni: Agent.#onWatchboxSpegni,
       bwSessione: Agent.#onBrainwasherSessione,
@@ -4097,8 +4444,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }));
 
     const pagina = Math.min(PAGINE_HOME - 1, Math.max(0, this._pagina ?? 0));
-    const ora = (quando) => new Date(quando)
-      .toLocaleTimeString(game.i18n.lang, { hour: "2-digit", minute: "2-digit" });
+    const ora = (voce) => oraDi(momento(voce));
 
     return {
       vistaHome: true,
@@ -4114,7 +4460,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       pagine: Array.from({ length: PAGINE_HOME }, (_, i) => ({ indice: i, attiva: i === pagina })),
 
       /* --- pagina 0: quadro e scheda del dispositivo --- */
-      dataLunga: new Date().toLocaleDateString(game.i18n.lang,
+      dataLunga: formattaData(istante(),
         { weekday: "short", day: "2-digit", month: "short" }).toUpperCase(),
       handle: this.appellativo,
       nomeSotto: salutoCon(this.attore) === "nome"
@@ -4216,7 +4562,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           testo: v.idGruppo
             ? `${chi}: ${(v.testo ?? "").slice(0, 60)}`
             : (v.testo ?? "").slice(0, 70),
-          quando: v.quando, app: "messaggi", numero: chiave,
+          mondo: v.mondo, quando: v.quando, app: "messaggi", numero: chiave,
           nuovo: v.quando > (letti[chiave] ?? 0)
         });
       } else if (v.tipo === TIPO.CHIAMATA && v.stato === "squilla") {
@@ -4228,7 +4574,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           icona: risposta ? "fa-solid fa-phone" : "fa-solid fa-phone-slash",
           titolo: chi,
           testo: game.i18n.localize(risposta ? "CPRX.AvvisoChiamataFatta" : "CPRX.AvvisoChiamataPersa"),
-          quando: v.quando,
+          quando: v.quando, mondo: v.mondo,
           // Una chiamata si apre nel telefono, sotto «recenti»: nei messaggi
           // non c'e' piu' niente da vedere.
           app: "telefono", scheda: "recenti",
@@ -4238,7 +4584,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         avvisi.push({
           genere: "sfida", icona: APP_ACQUISTABILI.gladiator.icona,
           titolo: chi, testo: game.i18n.localize("CPRX.AvvisoSfidaBreve"),
-          quando: v.quando, app: "gladiator"
+          mondo: v.mondo, quando: v.quando, app: "gladiator"
         });
       }
     }
@@ -4250,7 +4596,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         titolo: game.i18n.format(m.importo > 0 ? "CPRX.AvvisoAccredito" : "CPRX.AvvisoAddebito",
           { quanto: Math.abs(m.importo) }),
         testo: m.causale || m.controparte || game.i18n.localize("CPRX.BancaSenzaCausale"),
-        quando: m.quando, app: "banca"
+        mondo: m.mondo, quando: m.quando, app: "banca"
       });
     }
 
@@ -4264,7 +4610,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         genere: "master",
         icona: APP.calendario.icona,
         titolo: a.titolo, testo: a.testo,
-        quando: a.quando, app: "calendario"
+        mondo: a.mondo, quando: a.quando, app: "calendario"
       });
     }
 
@@ -4277,7 +4623,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           genere: "master", icona: def.icona,
           titolo: def.titolo(v),
           testo: game.i18n.localize(def.etichetta),
-          quando: v.creato, app: chiave
+          mondo: v.mondo, quando: v.creato, app: chiave
         });
       }
     }
@@ -4289,7 +4635,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       .slice(0, 8)
       .map(a => ({
         ...a,
-        ora: ora(a.quando),
+        ora: ora(a),
         azione: a.numero ? "apriConversazione" : "apriApp"
       }));
 
@@ -4307,9 +4653,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * niente. Le altre restano nelle notifiche del quadro, che e' il posto
    * dove si guarda cos'e' successo.
    *
-   * `this._bannerChiuso` sta sull'istanza come `_pagina`: chiudere la
-   * striscia non e' un dato del personaggio, e mettere via il telefono deve
-   * poterla far tornare.
+   * Scende una volta sola per messaggio: resta qualche secondo, poi si
+   * ritira da sola e viene segnata come vista (`#gestisciStriscia()`). Il
+   * pallino del non letto resta, e il quadro continua a portare la riga.
    *
    * Non compare sul filo che stai gia' leggendo — ti direbbe una cosa che
    * hai sotto gli occhi — e un numero coperto resta `???` qui come ovunque.
@@ -4318,7 +4664,11 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const mio = this.attore.id;
     const letti = this.attore.getFlag(MODULO, "letti") ?? {};
     const viste = Number(this.attore.getFlag(MODULO, "chiamateViste")) || 0;
-    const chiuso = Number(this._bannerChiuso) || 0;
+    // Una striscia gia' vista non torna: ne' riaprendo l'Agent, ne' a ogni
+    // ridisegno. Il segno sta sulla scheda (`bannerVisto`) — sull'istanza
+    // moriva con la finestra, e la stessa notifica ricadeva a ogni apertura.
+    const chiuso = Math.max(Number(this.attore.getFlag(MODULO, "bannerVisto")) || 0,
+      Number(this._bannerChiuso) || 0);
 
     let ultima = null;
     for (const v of traffico(this.attore)) {
@@ -4377,7 +4727,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       .slice(-4)
       .reverse()
       .map(v => ({
-        ora: ora(v.quando),
+        ora: ora(v),
         allarme: v.tipo === TIPO.CHIAMATA && ["persa", "rifiuto"].includes(v.stato),
         testo: this.#rigaRegistro(v)
       }));
@@ -4534,7 +4884,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       dock: null,
       // Lo sfondo e' la prima cosa che si vede aprendo il telefono.
       sfondoVisibile: !!percorsoSfondo(sfondoDi(this.attore)),
-      dataLunga: new Date().toLocaleDateString(game.i18n.lang,
+      dataLunga: formattaData(istante(),
         { weekday: "long", day: "2-digit", month: "long" }),
       nomeBlocco: salutoCon(this.attore) === "nome" ? chi.nome : chi.handle,
       nonLetti: messaggiNonLetti(this.attore),
@@ -4683,7 +5033,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           uscente: ultima.uscente,
           // L'ora dell'ultima riga sta a destra del nome, come su un
           // telefono: oggi l'orario, prima di oggi la data corta.
-          quando: etichettaQuando(ultima.quando)
+          quando: etichettaQuando(ultima)
         };
       })
     };
@@ -4720,7 +5070,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         chiamata: v.tipo === TIPO.CHIAMATA,
         immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
         testo: v.tipo === TIPO.CHIAMATA ? this.#testoChiamata(v, numero, coperto) : v.testo,
-        ora: new Date(v.quando).toLocaleTimeString(game.i18n.lang, { hour: "2-digit", minute: "2-digit" })
+        ora: oraDi(momento(v))
       }))
     };
   }
@@ -4760,7 +5110,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         mittente: v.uscente ? "" : this.#nomeDaNumero(v.da, v.daNome),
         immagine: v.immagine ?? "",
         testo: v.testo,
-        ora: new Date(v.quando).toLocaleTimeString(game.i18n.lang, { hour: "2-digit", minute: "2-digit" })
+        ora: oraDi(momento(v))
       }))
     };
   }
@@ -4846,24 +5196,26 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       : "tutti";
 
     const giorno = 86400000;
-    const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    const oggi = oggiGioco();
 
-    // Sette colonne, dalla piu' vecchia. Entrate sopra e uscite sotto sulla
+    // Sette colonne, dalla piu' vecchia, sui giorni del gioco. Entrate sopra e uscite sotto sulla
     // stessa colonna, come nel progetto: la scala e' il giorno piu' grosso,
     // altrimenti un solo movimento riempie il grafico.
     const settimana = Array.from({ length: 7 }, (_, i) => {
-      const inizio = oggi.getTime() - (6 - i) * giorno;
-      const delGiorno = tutti.filter(v => v.quando >= inizio && v.quando < inizio + giorno);
+      const inizio = oggi - (6 - i) * giorno;
+      const delGiorno = tutti.filter(v => {
+        const ms = momento(v);
+        return ms !== null && ms >= inizio && ms < inizio + giorno;
+      });
       return {
-        etichetta: new Date(inizio)
-          .toLocaleDateString(game.i18n.lang, { weekday: "short" }).toUpperCase(),
+        etichetta: giornoDi(inizio, { weekday: "short" }).toUpperCase(),
         dentro: delGiorno.filter(v => v.importo > 0).reduce((s, v) => s + v.importo, 0),
         fuori: delGiorno.filter(v => v.importo < 0).reduce((s, v) => s - v.importo, 0)
       };
     });
     const piu = Math.max(1, ...settimana.map(g => Math.max(g.dentro, g.fuori)));
 
-    const daMese = tutti.filter(v => v.quando >= oggi.getTime() - 30 * giorno);
+    const daMese = tutti.filter(v => (momento(v) ?? -Infinity) >= oggi - 30 * giorno);
     const entrateMese = daMese.filter(v => v.importo > 0).reduce((s, v) => s + v.importo, 0);
     const usciteMese = daMese.filter(v => v.importo < 0).reduce((s, v) => s - v.importo, 0);
 
@@ -4874,7 +5226,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       if (filtro === "entrate" && v.importo <= 0) continue;
       if (filtro === "uscite" && v.importo >= 0) continue;
 
-      const chiave = new Date(v.quando).toLocaleDateString(game.i18n.lang,
+      const chiave = giornoDi(momento(v),
         { weekday: "short", day: "2-digit", month: "short" }).toUpperCase();
       let gruppo = gruppi.find(g => g.giorno === chiave);
       if (!gruppo) {
@@ -4888,8 +5240,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         segno: v.importo > 0 ? "fa-solid fa-arrow-down" : "fa-solid fa-arrow-up",
         causale: v.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
         controparte: v.controparte || "",
-        ora: new Date(v.quando).toLocaleTimeString(game.i18n.lang,
-          { hour: "2-digit", minute: "2-digit" })
+        ora: oraDi(momento(v))
       });
     }
     for (const g of gruppi) {
@@ -4967,7 +5318,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       .sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0))
       .slice(0, 6)
       .map(m => ({
-        quando: etichettaQuando(m.quando),
+        quando: etichettaQuando(m),
         importo: m.importo,
         controparte: m.controparte ?? ""
       }));
@@ -5022,7 +5373,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       scoperto: eddies.valore !== null && stato.totale > eddies.valore,
       haArretrati: stato.arretrati > 0,
       ultimoTesto: stato.ultimoPagamento
-        ? new Date(stato.ultimoPagamento).toLocaleDateString(game.i18n.lang,
+        ? giornoDi(momento({ mondo: stato.ultimoPagamentoMondo }),
             { day: "2-digit", month: "2-digit", year: "numeric" })
         : game.i18n.localize("CPRX.CasaMaiPagato")
     };
@@ -5070,7 +5421,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       titolo: v.titolo || "—",
       testo: v.testo ?? "",
       tag: v.tag ?? "",
-      quando: etichettaQuando(v.quando)
+      quando: etichettaQuando(v)
     }));
 
     /* --- accessi: le aree le scrive il master, il confronto lo fa il badge.
@@ -5269,8 +5620,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ? voci.find(v => v.idVoce === this.stato.email) ?? null
       : null;
 
-    const quando = (t) => new Date(t).toLocaleString(game.i18n.lang,
-      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const quando = (voce) => momentoTesto(momento(voce));
 
     if (aperta) {
       const coperto = this.#coperto(aperta.da, aperta.anonimo);
@@ -5288,7 +5638,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           numero: aperta.uscente ? aperta.a : aperta.da,
           coperto,
           uscente: !!aperta.uscente,
-          quando: quando(aperta.quando)
+          quando: quando(aperta)
         }
       };
     }
@@ -5309,7 +5659,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           iniziale: iniziali(chi),
           oggetto: v.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
           anteprima: (v.testo ?? "").slice(0, 80),
-          quando: quando(v.quando)
+          quando: quando(v)
         };
       });
 
@@ -5334,15 +5684,14 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #contestoGarden() {
     const mio = numeroDi(this.attore);
-    const quando = (t) => new Date(t).toLocaleString(game.i18n.lang,
-      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const quando = (voce) => momentoTesto(momento(voce));
 
     const voci = [...gardenPatch()].reverse().slice(0, 40).map(v => ({
       id: v.id,
       autore: v.autore || "—",
       iniziale: iniziali(v.autore || "—"),
       testo: v.testo ?? "",
-      quando: quando(v.quando),
+      quando: quando(v),
       cuori: Array.isArray(v.cuori) ? v.cuori.length : 0,
       // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
       // non in un contatore che chiunque puo' far salire premendo due volte.
@@ -5418,8 +5767,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #contestoHustool() {
     const voci = leggiVoci(this.attore, "hustool");
-    const quando = (t) => new Date(t).toLocaleString(game.i18n.lang,
-      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const quando = (voce) => momentoTesto(momento(voce));
 
     return {
       vistaHustool: true,
@@ -5430,7 +5778,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         titolo: game.i18n.localize(v.esito === "male"
           ? "CPRX.HusAndataMale"
           : (v.esito === "guai" ? "CPRX.HusConGuai" : "CPRX.HusAndataBene")),
-        quando: quando(v.quando),
+        quando: quando(v),
         // Un lavoretto andato male non paga «+0»: paga zero.
         pagaTesto: v.paga > 0 ? `+${v.paga}` : "0",
         male: v.esito === "male",
@@ -5441,31 +5789,123 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Roach Race: un platform, e un platform non ci sta dentro un Agent di
-   * Foundry. Quello che ci sta e' il punteggio — si tira, si tiene il
-   * record, e il tavolo si confronta. Il manuale non da' numeri, quindi non
-   * ne sono stati inventati: e' un tiro e basta.
+   * Roach Race: la corsa del tavolo. Quattro facce — nessuna corsa, corsa
+   * aperta, gara in corso, ultima corsa arrivata — e tutte si ricavano
+   * dall'archivio e dall'ora: non c'e' uno stato da tenere allineato.
    */
   #contestoRoach() {
-    const stato = statoRoach(this.attore);
+    const ora = Date.now();
+    const corse = corseRoach();
+    const attiva = corsaRoachAttiva(corse, ora);
+    const corsa = attiva ?? ultimaCorsaRoach(corse, ora);
+    const fase = corsa ? faseCorsaRoach(corsa, ora) : "nessuna";
 
-    // La classifica del tavolo: chi ha l'App e ha giocato almeno una volta.
+    // Il timer della finestra legge da qui: conto alla rovescia e corsie.
+    this._roach = attiva ? { id: attiva.id, seme: attiva.seme, partenza: attiva.partenza } : null;
+    this.#contaCorseRoach(corse, ora);
+
+    const contesto = {
+      vistaRoach: true,
+      roachNessuna: fase === "nessuna",
+      roachAttesa: fase === "attesa",
+      roachGara: fase === "gara",
+      roachFinita: fase === "finita",
+      roachPuoPuntare: fase === "attesa" && this.puoScrivere
+    };
+
+    if (corsa) {
+      const pista = pistaRoach(corsa.seme);
+      const puntate = puntateRoach(corsa, corsa.puntate);
+      const mia = puntate.find(p => p.attoreId === this.attore.id) ?? null;
+      const posizioni = fase === "gara" ? posizioniRoach(corsa, ora) : null;
+      const posto = new Map(pista.arrivi.map((indice, k) => [indice, k + 1]));
+
+      const tifosi = pista.scarafaggi.map(() => []);
+      for (const p of puntate) {
+        tifosi[p.roach]?.push({ nome: p.nome || "—", io: p.attoreId === this.attore.id, bot: false });
+      }
+      for (const b of pista.bot) tifosi[b.roach]?.push({ nome: b.nome, io: false, bot: true });
+
+      const righe = pista.scarafaggi.map((s, i) => ({
+        indice: i,
+        nome: s.nome,
+        colore: s.colore,
+        tifosi: tifosi[i],
+        quanti: tifosi[i].length,
+        mio: mia?.roach === i,
+        posto: posto.get(i),
+        // Una frazione e non una percentuale: il CSS la moltiplica per la
+        // pista meno l'insetto, cosi' al traguardo non sborda.
+        pos: posizioni ? (posizioni[i] / ROACH_TRAGUARDO).toFixed(3) : (fase === "finita" ? 1 : 0)
+      }));
+
+      const primo = righe[pista.arrivi[0]];
+      Object.assign(contesto, {
+        roachSecondi: Math.max(0, Math.ceil((corsa.partenza - ora) / 1000)),
+        roachApertoDa: corsa.apertoDa?.nome || "—",
+        roachRighe: righe,
+        roachPodio: pista.arrivi.slice(0, 3).map(i => righe[i]),
+        roachArrivi: pista.arrivi.map(i => righe[i]),
+        roachTot: puntate.length + pista.bot.length,
+        roachGiocatori: puntate.length,
+        roachBot: pista.bot.length,
+        roachHoPuntato: !!mia,
+        roachMia: mia ? righe[mia.roach]?.nome ?? "" : "",
+        roachMioPosto: mia ? posto.get(mia.roach) : null,
+        roachHoVinto: !!mia && mia.roach === pista.arrivi[0],
+        roachPrimo: primo?.nome ?? ""
+      });
+    }
+
+    // Le statistiche e la classifica del tavolo: chi ha l'App e ha corso.
+    const stato = statoRoach(this.attore);
     const classifica = game.actors
       .filter(a => appInstallate(a).includes("roachrace"))
-      .map(a => ({ nome: a.name, record: statoRoach(a).record, io: a.id === this.attore.id }))
-      .filter(r => r.record > 0)
-      .sort((a, b) => b.record - a.record)
+      .map(a => ({ nome: identita(a).handle || a.name, ...statoRoach(a), io: a.id === this.attore.id }))
+      .filter(r => r.corse > 0)
+      .sort((x, y) => (y.vinte - x.vinte) || (x.corse - y.corse))
       .slice(0, 8);
 
-    return {
-      vistaRoach: true,
-      roachRecord: stato.record,
-      roachPartite: stato.partite,
-      roachUltima: stato.ultima,
-      roachGiocato: stato.partite > 0,
+    return Object.assign(contesto, {
+      roachCorse: stato.corse,
+      roachVinte: stato.vinte,
       roachClassifica: classifica,
       roachHaClassifica: classifica.length > 0
-    };
+    });
+  }
+
+  /**
+   * Conta le corse finite su cui questo Agent aveva puntato. Le scrive il
+   * client di chi gioca, una volta sola per corsa (`contate`), e mai il GM
+   * che guarda dentro il telefono di un giocatore: lo conterebbe lui al
+   * posto suo, e poi il giocatore non avrebbe piu' niente da contare.
+   */
+  async #contaCorseRoach(corse, ora) {
+    if (this._roachContando || !this.attore.isOwner) return;
+    if (game.user.isGM && this.attore.hasPlayerOwner) return;
+
+    const stato = statoRoach(this.attore);
+    let { corse: totale, vinte, contate } = stato;
+    let cambiato = false;
+    for (const corsa of corse) {
+      if (contate.includes(corsa.id) || faseCorsaRoach(corsa, ora) !== "finita") continue;
+      const mia = puntateRoach(corsa, corsa.puntate).find(p => p.attoreId === this.attore.id);
+      if (!mia) continue;
+      totale += 1;
+      if (pistaRoach(corsa.seme).arrivi[0] === mia.roach) vinte += 1;
+      contate = [...contate, corsa.id].slice(-30);
+      cambiato = true;
+    }
+    if (!cambiato) return;
+
+    // Un ridisegno arrivato mentre la scrittura e' in volo conterebbe la
+    // stessa corsa una seconda volta.
+    this._roachContando = true;
+    try {
+      await this.attore.setFlag(MODULO, "roachrace", { corse: totale, vinte, contate });
+    } finally {
+      this._roachContando = false;
+    }
   }
 
   /**
@@ -5487,8 +5927,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       watchAttivo: !!stato,
       watch: stato ? {
         stanza: stato.stanza,
-        quando: new Date(stato.quando).toLocaleString(game.i18n.lang,
-          { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        quando: momentoTesto(momento(stato))
       } : null
     };
   }
@@ -5603,8 +6042,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         game.i18n.localize("CPRX.NodoWatchbox"), false));
     }
 
-    const quando = (t) => new Date(t).toLocaleString(game.i18n.lang,
-      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const quando = (voce) => momentoTesto(momento(voce));
 
     return {
       vistaSentinel: true,
@@ -5625,7 +6063,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       sentRiavvio: stato.riavvio ? quando(stato.riavvio) : "",
       sentMinuti: SENTINEL_RIAVVIO / 60,
       sentRegistro: [...stato.registro].reverse().slice(0, 8).map(v => ({
-        quando: quando(v.quando),
+        quando: quando(v),
         testo: game.i18n.format("CPRX.SentTiroRiga", { totale: v.totale }),
         buono: v.totale >= def.vdRemoto
       })),
@@ -5648,8 +6086,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const miei = gardenPatch().filter(v => v.numero === mio);
     const bozze = bozzePatch(this.attore);
 
-    const quando = (t) => new Date(t).toLocaleString(game.i18n.lang,
-      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const quando = (voce) => momentoTesto(momento(voce));
     const cuoriDi = (v) => (Array.isArray(v.cuori) ? v.cuori.length : 0);
     const cuoriTotali = miei.reduce((somma, v) => somma + cuoriDi(v), 0);
 
@@ -5657,13 +6094,15 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // colonna piu' alta fa da scala: senza, con due post la prima riempie
     // il grafico e sembra un record.
     const giorno = 86400000;
-    const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    const oggi = oggiGioco();
     const settimana = Array.from({ length: 7 }, (_, i) => {
-      const inizio = oggi.getTime() - (6 - i) * giorno;
+      const inizio = oggi - (6 - i) * giorno;
       return {
-        etichetta: new Date(inizio)
-          .toLocaleDateString(game.i18n.lang, { weekday: "short" }).toUpperCase(),
-        quanti: miei.filter(v => v.quando >= inizio && v.quando < inizio + giorno).length
+        etichetta: giornoDi(inizio, { weekday: "short" }).toUpperCase(),
+        quanti: miei.filter(v => {
+          const ms = momento(v);
+          return ms !== null && ms >= inizio && ms < inizio + giorno;
+        }).length
       };
     });
     const massimo = Math.max(1, ...settimana.map(g => g.quanti));
@@ -5673,14 +6112,14 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         id: v.id,
         titolo: (v.testo ?? "").slice(0, 40) || "—",
         testo: v.testo ?? "",
-        meta: quando(v.creato),
+        meta: quando(v),
         bozza: true
       })),
       pubblicate: [...miei].reverse().map(v => ({
         id: v.id,
         titolo: (v.testo ?? "").slice(0, 40),
         testo: v.testo ?? "",
-        meta: `${quando(v.quando)} · ${game.i18n.format("CPRX.PatchCuori", { quanti: cuoriDi(v) })}`
+        meta: `${quando(v)} · ${game.i18n.format("CPRX.PatchCuori", { quanti: cuoriDi(v) })}`
       })),
       reazioni: [...miei]
         .filter(v => cuoriDi(v) > 0)
@@ -5691,7 +6130,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           testo: (v.testo ?? "").slice(0, 90),
           // I numeri di chi ha messo il cuore non si scrivono: su una
           // bacheca pubblica il gesto e' pubblico, il recapito no.
-          meta: quando(v.quando)
+          meta: quando(v)
         })),
       analisi: []
     };
@@ -6046,10 +6485,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Lo storico: una riga per telefonata, con l'esito e l'ora. */
   #contestoRecenti() {
-    const ora = (quando) => new Date(quando)
-      .toLocaleTimeString(game.i18n.lang, { hour: "2-digit", minute: "2-digit" });
-    const giorno = (quando) => new Date(quando)
-      .toLocaleDateString(game.i18n.lang, { day: "2-digit", month: "2-digit" });
+    const ora = (voce) => oraDi(momento(voce));
+    const giorno = (voce) => giornoDi(momento(voce));
 
     const righe = chiamateRecenti(this.attore).map(r => {
       const coperto = this.#coperto(r.numero, r.anonimo);
@@ -6070,7 +6507,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         persa: r.esito === "persa",
         icona: r.esito === "persa" ? "fa-solid fa-phone-slash"
           : (r.esito === "fatta" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
-        quando: `${giorno(r.quando)} · ${ora(r.quando)}`
+        quando: `${giorno(r)} · ${ora(r)}`
       };
     });
 
@@ -6138,10 +6575,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ? etichettaCoperta()
       : (voce?.nome || nomePerNumero(this.attore, numero) || numero);
 
-    const ora = (quando) => new Date(quando)
-      .toLocaleTimeString(game.i18n.lang, { hour: "2-digit", minute: "2-digit" });
-    const giorno = (quando) => new Date(quando)
-      .toLocaleDateString(game.i18n.lang, { day: "2-digit", month: "2-digit" });
+    const ora = (voce) => oraDi(momento(voce));
+    const giorno = (voce) => giornoDi(momento(voce));
 
     const storico = chiamateRecenti(this.attore)
       .filter(r => !r.gruppo && r.numero === numero)
@@ -6152,7 +6587,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         icona: r.esito === "persa" ? "fa-solid fa-phone-slash"
           : (r.esito === "fatta" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
         etichetta: game.i18n.localize(ESITO_CHIAMATA[r.esito] ?? ESITO_CHIAMATA.fatta),
-        quando: `${giorno(r.quando)} · ${ora(r.quando)}`
+        quando: `${giorno(r)} · ${ora(r)}`
       }));
 
     const righe = [];
@@ -6229,8 +6664,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         ...v,
         etichettaModo: game.i18n.localize(
           v.modo === "amichevole" ? "CPRX.ArenaAmichevole" : "CPRX.ArenaClassificata"),
-        quando: new Date(v.quando).toLocaleDateString(game.i18n.lang,
-          { day: "2-digit", month: "2-digit" })
+        quando: giornoDi(momento(v))
       })),
 
       sfida: sfida ? {
@@ -6269,8 +6703,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bersaglio: this.stato.bersaglio ?? "",
       marcatura: stato ? {
         bersaglio: stato.bersaglio,
-        quando: new Date(stato.quando).toLocaleTimeString(game.i18n.lang,
-          { hour: "2-digit", minute: "2-digit" })
+        quando: oraDi(momento(stato))
       } : null
     };
   }
@@ -6401,8 +6834,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         // e tre righe dicono molto piu' di sessanta caratteri.
         corpo: coperto ? "" : (v.testo ?? ""),
         quando: v.creato
-          ? new Date(v.creato).toLocaleDateString(game.i18n.lang,
-              { day: "2-digit", month: "short" }).toUpperCase()
+          ? giornoDi(momento(v), { day: "2-digit", month: "short" }).toUpperCase()
           : "",
         stato: v.stato ?? null,
         daMaster: !!v.daMaster,
@@ -6714,9 +7146,72 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Presentazione                                                     */
   /* ---------------------------------------------------------------- */
 
+  /**
+   * Il ridisegno che arriva **da fuori**: il postino che archivia, un altro
+   * che ti scrive, l'orologio che avanza, il master che tocca la scheda.
+   *
+   * Un ridisegno ricostruisce il DOM, quindi senza questo quello che stavi
+   * scrivendo spariva appena qualcun altro mandava un messaggio. Qui i campi
+   * si fotografano prima e si rimettono dopo, se la schermata e' la stessa.
+   *
+   * I ridisegni delle tue azioni restano `render()` e **non** conservano
+   * niente, di proposito: dopo «invia» il campo deve tornare vuoto, e
+   * conservarlo rimetterebbe sotto le dita il messaggio appena mandato.
+   */
+  aggiorna() {
+    if (!this.rendered) return;
+    this._conservaCampi = true;
+    return this.render();
+  }
+
+  async _preRender(context, options) {
+    await super._preRender?.(context, options);
+    this._campiSalvati = null;
+    if (!this._conservaCampi) return;
+    this._conservaCampi = false;
+    if (!this.element) return;
+
+    const valori = {};
+    for (const campo of this.element.querySelectorAll("input[name], textarea[name]")) {
+      if (CAMPI_NON_CONSERVATI.has(campo.type)) continue;
+      if (!(campo.name in valori)) valori[campo.name] = campo.value;
+    }
+    const attivo = document.activeElement;
+    const fuoco = attivo?.name && this.element.contains(attivo)
+      ? { nome: attivo.name, inizio: attivo.selectionStart, fine: attivo.selectionEnd }
+      : null;
+    this._campiSalvati = { chiave: this._chiaveVista, valori, fuoco };
+  }
+
+  /** Rimette i campi fotografati da `_preRender`, solo sulla stessa schermata. */
+  #rimettiCampi() {
+    const salvati = this._campiSalvati;
+    this._campiSalvati = null;
+    if (!salvati || salvati.chiave !== this._chiaveVista) return;
+
+    for (const [nome, valore] of Object.entries(salvati.valori)) {
+      const campo = this.element.querySelector(`[name="${CSS.escape(nome)}"]`);
+      if (!campo || CAMPI_NON_CONSERVATI.has(campo.type)) continue;
+      campo.value = valore;
+    }
+    if (salvati.fuoco) {
+      const campo = this.element.querySelector(`[name="${CSS.escape(salvati.fuoco.nome)}"]`);
+      if (campo) {
+        campo.focus({ preventScroll: true });
+        try { campo.setSelectionRange(salvati.fuoco.inizio, salvati.fuoco.fine); } catch { /* non e' un campo di testo */ }
+      }
+    }
+  }
+
   _onRender(context, options) {
     super._onRender?.(context, options);
     this.#applicaTema();
+
+    // La schermata e' la navigazione piu' la pagina della home: se resta la
+    // stessa, i campi fotografati prima del ridisegno tornano al loro posto.
+    this._chiaveVista = JSON.stringify([this.stato, this._pagina ?? 0]);
+    this.#rimettiCampi();
+    this.#gestisciStriscia(context.banner);
 
     if (!this._avviato) {
       this._avviato = true;
@@ -6725,6 +7220,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     this.#avviaOrologio();
+    this.#avviaRoach();
     this.#agganciaTrascinamento();
 
     // Scorrimento conservato: dopo un acquisto la lista deve restare dov'era.
@@ -6778,14 +7274,14 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   _onClose(options) {
     this.#fermaOrologio();
     this.#fermaCronometro();
+    this.#fermaRoach();
     this.#staccaTasti();
     this.#staccaTrascinamento();
     this._avviato = false;
     // Chiudere la finestra e' mettere via il telefono: si riblocca.
     this._sbloccato = false;
-    // E la striscia chiusa torna: era un gesto su quella sessione, non un
-    // dato del personaggio.
-    this._bannerChiuso = 0;
+    window.clearTimeout(this._timerStriscia);
+    this._timerStriscia = null;
     super._onClose?.(options);
   }
 
@@ -6979,9 +7475,11 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const scrivi = () => {
       const campi = this.element?.querySelectorAll("[data-orologio]");
       if (!campi?.length) return;
-      const ora = new Date();
+      // L'ora del gioco, non quella del monitor: se il master non fa
+      // avanzare il tempo, l'orologio resta fermo, ed e' giusto cosi'.
+      const ora = istante();
       const testo =
-        `${String(ora.getHours()).padStart(2, "0")}:${String(ora.getMinutes()).padStart(2, "0")}`;
+        `${String(ora.getUTCHours()).padStart(2, "0")}:${String(ora.getUTCMinutes()).padStart(2, "0")}`;
       for (const campo of campi) campo.textContent = testo;
     };
     scrivi();
@@ -7329,7 +7827,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (prezzo > 0) {
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: -prezzo,
         causale: documento.name,
         controparte: game.i18n.localize("CPRX.AppNegozio")
@@ -7391,7 +7889,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (def.prezzo > 0) {
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale: def.nome,
         controparte: def.produttore ?? game.i18n.localize("CPRX.AppStore")
@@ -7436,7 +7934,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale,
         controparte: def.produttore ?? ""
@@ -7927,7 +8425,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(),
+      quando: Date.now(), mondo: oraMondo(),
       importo: -quanto,
       causale,
       controparte: identita(rotta.attoreAltro).handle
@@ -7997,7 +8495,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(),
+      quando: Date.now(), mondo: oraMondo(),
       importo: -stato.totale,
       causale: game.i18n.localize("CPRX.CasaCausale"),
       controparte: game.i18n.localize("CPRX.CasaPadrone")
@@ -8007,7 +8505,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.attore.setFlag(MODULO, "casa", {
       ...attuale,
       arretrati: Math.max(0, (Number(attuale.arretrati) || 0) - 1),
-      ultimoPagamento: Date.now()
+      ultimoPagamento: Date.now(),
+      ultimoPagamentoMondo: oraMondo()
     });
 
     ui.notifications.info(game.i18n.localize("CPRX.CasaPagato"));
@@ -8104,6 +8603,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       {
         id: questa?.id ?? foundry.utils.randomID(),
         creato: questa?.creato ?? Date.now(),
+        mondo: questa?.mondo ?? oraMondo(),
         settimana,
         attivita,
         nota,
@@ -8149,7 +8649,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     voci.push({
       id: foundry.utils.randomID(),
-      creato: Date.now(),
+      creato: Date.now(), mondo: oraMondo(),
       nome: attorePerNumero(numero)?.name || numero,
       numero
     });
@@ -8232,7 +8732,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       if (prezzo > 0) {
         await segnaMovimento(this.attore, {
           id: foundry.utils.randomID(),
-          quando: Date.now(),
+          quando: Date.now(), mondo: oraMondo(),
           importo: -prezzo,
           causale,
           controparte: game.i18n.localize("CPRX.AppNegozio")
@@ -8367,7 +8867,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const vinceMio = esito.vincitore === gladiatoreDi(this.attore);
     const voce = {
       id: foundry.utils.randomID(),
-      quando: Date.now(),
+      quando: Date.now(), mondo: oraMondo(),
       modo: amichevole ? "amichevole" : "classificata",
       avversario: (vinceMio ? esito.perdente : esito.vincitore).name,
       vinto: vinceMio,
@@ -8426,7 +8926,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    await this.attore.setFlag(MODULO, "fortify", { bersaglio, quando: Date.now() });
+    await this.attore.setFlag(MODULO, "fortify", { bersaglio, quando: Date.now(), mondo: oraMondo() });
     const avanzato = await avanzaTempo(FORTIFY_SCANSIONE);
 
     await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
@@ -8530,7 +9030,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale: game.i18n.localize(def.etichetta),
         controparte: APP_ACQUISTABILI.medscan.produttore
@@ -8844,7 +9344,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(),
+      quando: Date.now(), mondo: oraMondo(),
       importo: -quanto,
       causale,
       controparte: identita(rotta.attoreAltro).handle
@@ -8895,7 +9395,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(),
+        quando: Date.now(), mondo: oraMondo(),
         importo: paga,
         causale: game.i18n.localize("CPRX.HusCausale"),
         controparte: APP_ACQUISTABILI.hustool.produttore
@@ -8904,7 +9404,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = leggiVoci(this.attore, "hustool");
     await scriviVoci(this.attore, "hustool",
-      [...voci, { id: foundry.utils.randomID(), quando: Date.now(), esito, paga }].slice(-60));
+      [...voci, { id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), esito, paga }].slice(-60));
 
     const avanzato = await avanzaTempo(HUSTOOL_DURATA);
 
@@ -8921,29 +9421,91 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* --- Roach Race --------------------------------------------------- */
 
   /**
-   * Una partita. Il manuale non da' numeri per un platform, quindi non ne
-   * sono stati inventati: si tira, e il punteggio e' il tiro. Quello che
-   * resta e' il record, che e' l'unica cosa per cui questa App esiste al
-   * tavolo — avere qualcosa da rinfacciare a qualcun altro.
+   * Apre una corsa. Se ce n'e' gia' una aperta non se ne apre una seconda:
+   * le puntate si dividerebbero su due piste e nessuna delle due avrebbe
+   * senso.
    */
-  static async #onRoachGioca() {
+  static async #onRoachApri() {
     if (!this.puoScrivere) return;
+    const ora = Date.now();
+    if (corsaRoachAttiva(corseRoach(), ora)) return this.aggiorna();
 
-    const tiro = await new Roll("3d10 * 100").evaluate();
-    const punti = tiro.total;
-    const stato = statoRoach(this.attore);
-    const record = Math.max(stato.record, punti);
-
-    await this.attore.setFlag(MODULO, "roachrace", {
-      record, partite: stato.partite + 1, ultima: punti
+    await inviaRoach({
+      daAttore: this.attore.id,
+      daNome: identita(this.attore).handle,
+      corsa: {
+        id: foundry.utils.randomID(),
+        seme: foundry.utils.randomID(),
+        creata: ora,
+        partenza: ora + ROACH_ATTESA,
+        apertoDa: { nome: identita(this.attore).handle, attoreId: this.attore.id }
+      }
     });
+  }
 
-    await annuncia(this.attore, "fa-solid fa-horse", APP_ACQUISTABILI.roachrace.nome,
-      game.i18n.format(punti >= record ? "CPRX.RoachRecord" : "CPRX.RoachPunti",
-        { punti, record }),
-      [tiro]);
+  /** Punta su uno scarafaggio. Si puo' cambiare idea fino al via. */
+  static async #onRoachPunta(event, target) {
+    if (!this.puoScrivere) return;
+    const ora = Date.now();
+    const corsa = corsaRoachAttiva(corseRoach(), ora);
+    if (!corsa || faseCorsaRoach(corsa, ora) !== "attesa") {
+      ui.notifications.warn(game.i18n.localize("CPRX.RoachChiusa"));
+      return this.aggiorna();
+    }
 
-    this.render();
+    const indice = Number(target.dataset.indice);
+    if (!Number.isInteger(indice) || !pistaRoach(corsa.seme).scarafaggi[indice]) return;
+
+    await inviaRoach({
+      daAttore: this.attore.id,
+      daNome: identita(this.attore).handle,
+      puntata: {
+        idCorsa: corsa.id,
+        attoreId: this.attore.id,
+        nome: identita(this.attore).handle,
+        roach: indice,
+        quando: ora
+      }
+    });
+  }
+
+  /**
+   * Il conto alla rovescia e le corsie si muovono scrivendo sul DOM, non
+   * ridisegnando: cinque render al secondo rileggerebbero tutto il filo. Si
+   * ridisegna una volta sola quando la fase cambia — al via e all'arrivo.
+   */
+  #avviaRoach() {
+    this.#fermaRoach();
+    const corsa = this._roach;
+    if (!corsa || this.stato.app !== "roachrace") return;
+
+    const fasePartenza = faseCorsaRoach(corsa, Date.now());
+    const batti = () => {
+      if (!this.rendered || !this.element) return this.#fermaRoach();
+      const ora = Date.now();
+      if (faseCorsaRoach(corsa, ora) !== fasePartenza) {
+        this.#fermaRoach();
+        this.aggiorna();
+        return;
+      }
+      if (fasePartenza === "attesa") {
+        const secondi = String(Math.max(0, Math.ceil((corsa.partenza - ora) / 1000)));
+        for (const nodo of this.element.querySelectorAll("[data-roach-conto]")) nodo.textContent = secondi;
+        return;
+      }
+      const posizioni = posizioniRoach(corsa, ora);
+      for (const nodo of this.element.querySelectorAll("[data-corsia]")) {
+        const k = Number(nodo.dataset.corsia);
+        nodo.style.setProperty("--roach-pos", ((posizioni[k] ?? 0) / ROACH_TRAGUARDO).toFixed(3));
+      }
+    };
+    batti();
+    this._timerRoach = window.setInterval(batti, 200);
+  }
+
+  #fermaRoach() {
+    window.clearInterval(this._timerRoach);
+    this._timerRoach = null;
   }
 
   /* --- WatchBox ----------------------------------------------------- */
@@ -8967,7 +9529,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    await this.attore.setFlag(MODULO, "watchbox", { stanza, quando: Date.now() });
+    await this.attore.setFlag(MODULO, "watchbox", { stanza, quando: Date.now(), mondo: oraMondo() });
     const avanzato = await avanzaTempo(WATCHBOX_MAPPATURA);
 
     await annuncia(this.attore, "fa-solid fa-video", APP_ACQUISTABILI.watchbox.nome,
@@ -9119,7 +9681,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await this.attore.setFlag(MODULO, "sentinel", {
       ...stato,
-      registro: [...stato.registro, { quando: Date.now(), totale: tiro.totale }].slice(-30)
+      registro: [...stato.registro, { quando: Date.now(), mondo: oraMondo(), totale: tiro.totale }].slice(-30)
     });
 
     await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
@@ -9157,7 +9719,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * regola delle notifiche del quadro, e passa dagli stessi due handler.
    */
   static async #onBannerApri(event, target) {
-    this._bannerChiuso = Number(target.dataset.quando) || Date.now();
+    await this.#segnaStrisciaVista(Number(target.dataset.quando) || Date.now(), { ridisegna: false });
 
     const numero = target.dataset.numero || "";
     if (numero) {
@@ -9174,13 +9736,46 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * Chiudere la striscia non segna niente per letto: il pallino nell'elenco
-   * resta, e il quadro continua a portare la riga. E' un gesto sulla
-   * finestra, non sulla scheda — per questo sta sull'istanza.
+   * resta, e il quadro continua a portare la riga. Segna solo che quella
+   * striscia l'hai vista, e non ricade piu'.
    */
-  static #onBannerChiudi(event, target) {
+  static async #onBannerChiudi(event, target) {
     event.stopPropagation();
-    this._bannerChiuso = Number(target.dataset.quando) || Date.now();
-    this.render();
+    await this.#segnaStrisciaVista(Number(target.dataset.quando) || Date.now());
+  }
+
+  /**
+   * La striscia appena comparsa: scende con l'animazione **solo la prima
+   * volta** — un ridisegno a ogni riga archiviata dal postino la faceva
+   * ricadere di continuo — e dopo qualche secondo si ritira da sola.
+   */
+  #gestisciStriscia(banner) {
+    if (!banner) return;
+    const nodo = this.element.querySelector(".agent-banner");
+    if (this._strisciaAnimata === banner.quando) nodo?.classList.add("ferma");
+    this._strisciaAnimata = banner.quando;
+
+    if (this._timerStriscia && this._timerStrisciaPer === banner.quando) return;
+    window.clearTimeout(this._timerStriscia);
+    this._timerStrisciaPer = banner.quando;
+    this._timerStriscia = window.setTimeout(() => {
+      this._timerStriscia = null;
+      this.#segnaStrisciaVista(banner.quando);
+    }, STRISCIA_DURATA);
+  }
+
+  async #segnaStrisciaVista(quando, { ridisegna = true } = {}) {
+    this._bannerChiuso = Math.max(Number(this._bannerChiuso) || 0, quando);
+    const gia = Number(this.attore.getFlag(MODULO, "bannerVisto")) || 0;
+    // La scrive chi possiede la scheda. Il master che guarda dentro il
+    // telefono di un giocatore se la tiene sull'istanza: altrimenti, solo
+    // aprendolo, la striscia sparirebbe al giocatore prima che la veda.
+    const delGiocatore = game.user.isGM && this.attore.hasPlayerOwner;
+    if (this.attore.isOwner && !delGiocatore && quando > gia) {
+      await this.attore.setFlag(MODULO, "bannerVisto", quando);
+    } else if (ridisegna) {
+      this.aggiorna();
+    }
   }
 
   /* --- Braindance Player -------------------------------------------- */
@@ -9304,7 +9899,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const bozze = bozzePatch(this.attore);
     await this.attore.setFlag(MODULO, "patchpro", {
-      bozze: [...bozze, { id: foundry.utils.randomID(), creato: Date.now(), testo }].slice(-40)
+      bozze: [...bozze, { id: foundry.utils.randomID(), creato: Date.now(), mondo: oraMondo(), testo }].slice(-40)
     });
 
     this.element.querySelector('[name="testo"]').value = "";
@@ -9397,7 +9992,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (nuovo) {
       voci.push({
         id: foundry.utils.randomID(),
-        creato: Date.now(),
+        creato: Date.now(), mondo: oraMondo(),
         daMaster: game.user.isGM && !this.attore.testUserPermission(game.user, "OWNER", { exact: true }),
         ...dati
       });
@@ -9506,7 +10101,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // Ultimo passo: il telefono e' configurato. Si apre gia' sbloccato —
     // hai appena finito di averlo in mano, farti rifare l'impronta subito
     // sarebbe stato solo un tasto in piu'.
-    await this.attore.setFlag(MODULO, "setup", { fatto: true, quando: Date.now() });
+    await this.attore.setFlag(MODULO, "setup", { fatto: true, quando: Date.now(), mondo: oraMondo() });
     this._setupPasso = 0;
     this._sbloccato = true;
     this.render();
@@ -9718,9 +10313,11 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const scrivi = () => {
       const campi = this.element?.querySelectorAll("[data-orologio]");
       if (!campi?.length) return;
-      const ora = new Date();
+      // L'ora del gioco, non quella del monitor: se il master non fa
+      // avanzare il tempo, l'orologio resta fermo, ed e' giusto cosi'.
+      const ora = istante();
       const testo =
-        `${String(ora.getHours()).padStart(2, "0")}:${String(ora.getMinutes()).padStart(2, "0")}`;
+        `${String(ora.getUTCHours()).padStart(2, "0")}:${String(ora.getUTCMinutes()).padStart(2, "0")}`;
       for (const campo of campi) campo.textContent = testo;
     };
     scrivi();
@@ -9994,7 +10591,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         id: v.id,
         titolo: v.titolo || "—",
         riga: [game.i18n.localize(CORP_TIPI[v.tipo ?? "avviso"]?.etichetta ?? "CPRX.CorpBacheca"),
-               nomeCorp(v.corp), v.tag, etichettaQuando(v.quando)].filter(Boolean).join(" · ")
+               nomeCorp(v.corp), v.tag, etichettaQuando(v)].filter(Boolean).join(" · ")
       })),
       badge,
       haBadge: badge.length > 0,
@@ -10418,8 +11015,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
           testo: v.tipo === TIPO.CHIAMATA
             ? game.i18n.localize("CPRX.AnteprimaChiamata")
             : v.testo,
-          ora: new Date(v.quando).toLocaleTimeString(game.i18n.lang,
-            { hour: "2-digit", minute: "2-digit" })
+          ora: oraDi(momento(v))
         }))
       } : null
     };
@@ -10479,7 +11075,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const campo = this.element.querySelector(`[name="repMotivo-${target.dataset.id}"]`);
     if (campo) campo.value = "";
 
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10556,7 +11152,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const punti = Math.max(0, (Number(attuale.pmqg) || 0) + delta);
 
     await attore.setFlag(MODULO, "casa", { ...attuale, pmqg: punti });
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10586,7 +11182,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = corpArchivio();
     if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), quando: Date.now(), ...dati });
+      voci.push({ id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), ...dati });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
       if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
@@ -10629,7 +11225,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = bdArchivio();
     if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), quando: Date.now(), ...dati });
+      voci.push({ id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), ...dati });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
       if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
@@ -10675,7 +11271,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       livello: Math.max(1, Math.min(LIVELLO_CORP_MASSIMO, Number(leggi("corpLivelloBadge")) || 2))
     });
 
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10689,7 +11285,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const attuale = attore.getFlag(MODULO, "corp") ?? {};
     await attore.setFlag(MODULO, "corp", { ...attuale, attivo: attuale.attivo === false });
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10714,7 +11310,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       await attore.setFlag(MODULO, "appInstallate", [...installate, "corp"]);
     }
 
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10870,7 +11466,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       testo: esito || game.i18n.localize("CPRX.DtChiusaSenzaEsito")
     });
 
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10907,7 +11503,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     ui.notifications.info(game.i18n.format("CPRX.StatiRevocato", { nome: attore.name }));
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -10936,7 +11532,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const attuale = attore.getFlag(MODULO, "casa") ?? {};
     await attore.setFlag(MODULO, "casa", { ...attuale, arretrati: 0 });
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -11022,7 +11618,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await attore.unsetFlag(MODULO, "agentDistrutto");
     await attore.setFlag(MODULO, "appInstallate", appPossedute(attore));
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -11105,7 +11701,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(),
+      quando: Date.now(), mondo: oraMondo(),
       importo: segno * importo,
       causale,
       controparte: game.i18n.localize("CPRX.BancaFixer")
@@ -11115,7 +11711,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       quanto: segno * importo, nome: attore.name
     }));
 
-    Agent.istanze.get(attore.id)?.render();
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -11409,9 +12005,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 /* ------------------------------------------------------------------ */
 
 function ridisegnaTutte() {
-  for (const finestra of Agent.istanze.values()) {
-    if (finestra.rendered) finestra.render();
-  }
+  for (const finestra of Agent.istanze.values()) finestra.aggiorna();
   if (AgentMaster.istanza?.rendered) AgentMaster.istanza.render();
 }
 
@@ -11612,6 +12206,14 @@ Hooks.once("init", () => {
     onChange: () => ridisegnaTutte()
   });
 
+  // Le corse di Roach Race: aperte, puntate e corse. Le scrive il postino,
+  // come la bacheca di Garden, e ne tiene poche — servono l'ultima e quella
+  // in corso, il resto e' storia che sta gia' nelle statistiche di ognuno.
+  game.settings.register(MODULO, "roachCorse", {
+    scope: "world", config: false, type: Object, default: { corse: [] },
+    onChange: () => ridisegnaTutte()
+  });
+
   // La rubrica di lavoro del master: gli attori che gestisce sempre.
   game.settings.register(MODULO, "elencoGiocatori", {
     scope: "world", config: false, type: Object, default: { ids: [] },
@@ -11783,8 +12385,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
   if (!nostri) return;
 
-  const finestra = Agent.istanze.get(attore.id);
-  if (finestra?.rendered) finestra.render();
+  Agent.istanze.get(attore.id)?.aggiorna();
   // Il saldo di un giocatore cambia sotto gli occhi del master.
   if (AgentMaster.istanza?.rendered) AgentMaster.istanza.render();
 
@@ -11801,7 +12402,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
   // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
   // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "letti", "banca", "calendario", "casa"]);
+  const zitte = new Set(["filo", "letti", "banca", "calendario", "casa", "bannerVisto", "roachrace"]);
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
 
@@ -11821,7 +12422,7 @@ Hooks.on("updateWorldTime", async (nuovo, delta, opzioni) => {
     console.error("cprx-agent | conseguenze del tempo non applicate:", errore);
   }
   AgentMaster.istanza?.render();
-  for (const finestra of Agent.istanze.values()) if (finestra.rendered) finestra.render();
+  for (const finestra of Agent.istanze.values()) finestra.aggiorna();
 });
 
 /**
@@ -11877,13 +12478,19 @@ Hooks.on("createChatMessage", async (messaggio) => {
 
   const autore = messaggio.author?.id ?? messaggio.user?.id;
 
+  if (f.tipo === TIPO.ROACH) {
+    if (f.corsa && autore !== game.user.id) avvisaCorsaRoach(f);
+    for (const finestra of Agent.istanze.values()) {
+      if (finestra.stato?.app === "roachrace") finestra.aggiorna();
+    }
+  }
+
   if (autore !== game.user.id) avvisaDestinatario(f);
 
   // Per ultimo, cosi' chi doveva leggerla l'ha gia' letta.
   if (sonoIlPostino()) await consegna(messaggio);
   else for (const id of [f.daAttore, f.aAttore]) {
-    const finestra = id ? Agent.istanze.get(id) : null;
-    if (finestra?.rendered) finestra.render();
+    if (id) Agent.istanze.get(id)?.aggiorna();
   }
 });
 

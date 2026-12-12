@@ -33,6 +33,8 @@ lang/it.json           testi italiani
 lang/en.json           testi inglesi
 verifica.cjs           rende ogni vista fuori da Foundry, non viene caricato
 verifica-tempo.cjs     prova l'aritmetica del calendario, sempre fuori
+verifica-soldi.cjs     prova il giro dei soldi, sempre fuori
+verifica-roach.cjs     prova il motore di Roach Race, sempre fuori
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
 
@@ -303,9 +305,22 @@ Due regole ereditate: **il numero coperto resta `???`** (passa da
 `#coperto()` come ogni altra vista), e sul filo che stai già leggendo la
 striscia non compare — ti annuncerebbe una cosa che hai sotto gli occhi.
 
-Chiuderla (`this._bannerChiuso`, sull'istanza come `_pagina`) non segna
-niente per letto: il pallino nell'elenco resta e il quadro continua a portare
-la riga. È un gesto sulla finestra, e alla chiusura torna a zero.
+**La striscia si vede una volta sola.** Prima la chiusura stava solo
+sull'istanza e tornava a zero chiudendo la finestra: a ogni riapertura
+dell'Agent la stessa striscia riscendeva, e sembrava che i messaggi
+arrivassero due o tre volte. Adesso quello che è stato visto sta nel flag
+`bannerVisto` — l'ora della riga più recente già annunciata — e
+`#contestoBanner()` prende il massimo fra quel flag e `this._bannerChiuso`.
+
+La striscia si chiude da sola dopo `STRISCIA_DURATA` (sei secondi), con la
+×, o toccandola; in tutti e tre i casi passa da `#segnaStrisciaVista()`. Il
+flag lo scrive solo chi possiede la scheda, e **mai il GM che guarda dentro
+l'Agent di un giocatore**: lo segnerebbe visto al posto suo. In quel caso
+resta il valore sull'istanza. L'animazione d'ingresso parte una volta per
+riga (`_strisciaAnimata`): un ridisegno qualsiasi non la fa riscendere.
+
+Nessuna di queste strade segna niente per letto: il pallino nell'elenco
+resta, e il quadro continua a portare la riga.
 
 **Il quadro non scorre.** È una schermata, non una lista: `.agent-pagina.quadro`
 è `overflow: hidden` e l'elenco delle notifiche prende lo spazio che avanza
@@ -501,9 +516,10 @@ meccanismo.
 
 L'elenco è quello del prototipo: tondo con le iniziali, nome e ora sulla
 prima riga, anteprima e pallino del non letto sulla seconda. L'ora è
-`etichettaQuando()` — l'orario se è di oggi, la data corta se è di prima: un
-orario secco su una riga di tre settimane fa non dice niente, e una data
-completa su una riga di stamattina ruba lo spazio al nome.
+`etichettaQuando()` — l'orario se è di oggi, la data corta se è di prima, e
+«oggi» è quello **del calendario di gioco** (vedi «Le date si leggono in
+gioco»): un orario secco su una riga di tre settimane fa non dice niente, e
+una data completa su una riga di stamattina ruba lo spazio al nome.
 
 **Il campo del numero nuovo non è sempre aperto.** Lo apre la pillola in
 fondo (`data-action="compositore"`), e lo stato sta in `this._compositore`
@@ -865,6 +881,34 @@ salta trenta giorni fissi ma calcola i secondi che mancano davvero
 qualche giorno all'anno, e dopo un po' il primo del mese non cade più il primo
 del mese.
 
+### Le date si leggono in gioco
+
+**Ogni data e ogni ora che l'Agent mostra è quella del calendario di
+gioco**, non quella del computer di chi gioca: le bolle dei messaggi, le
+notifiche, i recenti del telefono, il registro della banca, le righe delle
+App, gli orologi della barra di stato. Un messaggio scritto alle 23 di
+martedì sera al tavolo è arrivato quando dice la campagna.
+
+Per questo ogni voce nuova porta **due** istanti:
+
+| chiave | cos'è | serve a |
+|---|---|---|
+| `quando` | `Date.now()`, millisecondi veri | scadenze (squilli, inviti, chiamate), ordinamento, deduplicazione |
+| `mondo` | `oraMondo()`, secondi di `worldTime` | tutto quello che si **mostra** |
+
+`quando` resta perché le scadenze vanno misurate in tempo vero: uno squillo
+dura 45 secondi anche se il master non tocca l'orologio per tre ore.
+
+Le funzioni sono `momento(voce)` (i millisecondi del calendario, o `null`),
+`oraDi()`, `giornoDi()`, `momentoTesto()`, `oggiGioco()` ed
+`etichettaQuando()`. Tutte in UTC, come il resto del calendario. **Una voce
+vecchia senza `mondo` mostra `—`**: indovinare la sua data di gioco
+dall'ora vera vorrebbe dire inventarla.
+
+E una conseguenza da sapere: **se il master non fa avanzare il tempo,
+l'orologio dell'Agent è fermo**, e una giornata intera di messaggi porta
+la stessa ora. È giusto — in gioco è passato zero — ma al tavolo va detto.
+
 ### Le notifiche del tempo
 
 Gli avvisi «nuova settimana» e «nuovo mese» non passano dal filo — non sono
@@ -1081,7 +1125,9 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `agentInterno` | l'Agent è impiantato, non tascabile |
 | `fortify`, `medscan`, `ziggurat` | stato delle App corrispondenti |
 | `watchbox`, `brainwasher`, `bigiaaa` | stato delle App del DLC |
-| `hustool`, `roachrace`, `elflines` | storico dei lavoretti, record, account dell'elfo |
+| `hustool`, `elflines` | storico dei lavoretti, account dell'elfo |
+| `roachrace` | `{ corse, vinte, contate }` — le corse di Roach Race su cui hai puntato |
+| `bannerVisto` | l'ora dell'ultima striscia già annunciata: non riscende riaprendo l'Agent |
 | `downtime` | le settimane dichiarate, con l'esito scritto dal master |
 | `casa` | alloggio, vitto, arretrati, migliorie del QG e Punti Miglioria |
 | `sentinel`, `patchpro` | qualità del dispositivo e controscansioni, bozze della Patch |
@@ -1103,11 +1149,11 @@ Il `filo` è capato dall'impostazione `limiteFilo`, di serie 300 voci.
 Fuori dai flag stanno gli archivi che non appartengono a nessun personaggio:
 il casellario dell'NCPD (`ncpdSchedario`), il Database Urbano di Ziggurat, la
 archivio aziendale di Corp Link (`corpArchivio`), la libreria degli shard
-braindance (`bdArchivio`), il calendario del tavolo (`calendario`) e la
-bacheca di Garden (`gardenPatch`).
-Sono impostazioni di mondo. Su tutte tranne una scrive solo il GM; su Garden scrive
-chiunque abbia l'App, ma non direttamente — il post passa dalla busta e lo
-deposita il postino, che è un GM.
+braindance (`bdArchivio`), il calendario del tavolo (`calendario`), la
+bacheca di Garden (`gardenPatch`) e le corse di Roach Race (`roachCorse`).
+Sono impostazioni di mondo. Su quasi tutte scrive solo il GM; su Garden e
+Roach Race scrive chiunque abbia l'App, ma non direttamente — il post o la
+puntata passa dalla busta e lo deposita il postino, che è un GM.
 
 ## L'ufficio postale
 
@@ -1483,6 +1529,21 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     Extra hanno un «Gioco Segotari Agent» da 20 E$: con il solo `/agent/i`
     averlo in tasca dava il telefono. `eOggettoAgent()` scarta `gioco`/`game`;
     chi trova un altro falso positivo lo aggiunge a `NOMI_NON_AGENT`.
+41. **Un ridisegno da fuori non deve cancellare quello che stai scrivendo.**
+    `updateActor` scatta a ogni messaggio (trappola 13), e un `render()`
+    rifà il DOM da capo: chi stava scrivendo una risposta se la vedeva
+    sparire nell'istante in cui l'altro mandava la sua. I ridisegni che non
+    nascono da un gesto di chi ha la finestra davanti — hook, impostazioni,
+    timer — passano da **`aggiorna()`**, che prima di ridisegnare fotografa
+    i campi di testo, il fuoco e il cursore (`_preRender`) e li rimette
+    (`#rimettiCampi()`) se la schermata è rimasta la stessa
+    (`_chiaveVista`). I gesti dentro la finestra usano ancora `render()`:
+    lì cambiare schermata **deve** svuotare il modulo. Chi aggiunge un hook
+    che ridisegna usi `aggiorna()`.
+42. **`quando` non si mostra.** È l'ora del computer di chi ha scritto, e
+    l'Agent mostra quella di gioco: si legge `mondo`, passando da
+    `momento()`. Chi aggiunge una voce le metta tutti e due — vedi «Le date
+    si leggono in gioco».
 
 ## Cosa fanno le App
 
@@ -1513,7 +1574,7 @@ niente di diverso nel giro dell'acquisto.
 | Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo |
 | BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta. Cambia il gesto: importi pronti e i destinatari presi dalla rubrica |
 | HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
-| Roach Race | 20 E$ | Un platform non ci sta dentro un Agent di Foundry. Quello che ci sta è il punteggio: si tira, si tiene il record, e la classifica del tavolo mette in fila chi ha l'App. Il manuale non dà numeri per un platform, quindi non ne sono stati inventati |
+| Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono; chi manca lo rimpiazzano i bot. Vedi «Roach Race» qui sotto |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
 | Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
 | Elflines Elftracker | 50 E$ | L'account: STAT dell'elfo, gilda, server. Le scrive il giocatore e il modulo non ci tira niente sopra — è un tracker, non un secondo personaggio |
@@ -1535,6 +1596,55 @@ Tre cose da sapere prima di toccarle:
 - **Un post di Garden si firma con l'handle**, non col nome della scheda:
   su una bacheca pubblica ci va il nome di strada. E si firma, punto — chi
   vuole restare coperto non pubblica.
+
+### Roach Race
+
+Era un tiro di dadi con una carta in chat per partita, e il tavolo ne
+veniva sommerso. Adesso è una **corsa di cavalli con gli scarafaggi**, e in
+chat non va niente.
+
+Chiunque abbia l'App apre una corsa (`roachApri`): parte un minuto
+(`ROACH_ATTESA`) in cui chi ha l'App sceglie su chi puntare, e può
+cambiare idea fino al via. Ai giocatori arriva una notifica col suono — il
+GM no, non punta. Al via corrono sei scarafaggi scelti fra dodici
+(`ROACH_STALLA`, nomi propri: non si traducono), e chi arriva primo fa
+vincere chi l'ha scelto. Non si punta denaro: si contano corse e vittorie.
+
+**I bot riempiono il tavolo.** Da due a nove per corsa (`ROACH_BOT_MIN`,
+`ROACH_BOT_MAX`), con i nomi di strada di `HANDLE_SUGGERITI`, ognuno puntato
+su uno scarafaggio. Il numero cambia di proposito: con i giocatori sopra,
+due corse con gli stessi partecipanti devono essere un caso. Sullo schermo
+non c'è scritto «bot»: sono «dalla rete», sbiaditi accanto ai giocatori.
+
+**La corsa si decide tutta dal seme.** `pistaRoach(seme)` ne ricava la
+stalla, i bot, la gara passo per passo e l'ordine d'arrivo, e ogni client
+la ricalcola da sé: nessuno trasmette la gara, e non c'è un client arbitro
+che chiudendo il browser a metà lascerebbe la corsa appesa. Il prezzo è che
+chi apre la console può calcolare il vincitore prima del via — è la stessa
+privacy da tavolo della copertura.
+
+Dove stanno le cose:
+
+| cosa | dove |
+|---|---|
+| corse aperte e puntate | impostazione di mondo `roachCorse`, le ultime sei |
+| come ci arrivano | busta `TIPO.ROACH`, sussurrata a **tutti**, depositata dal postino (`depositaRoach()`) |
+| senza GM | `corseRoach()` legge l'archivio più le buste in giro, come `traffico()` |
+| statistiche | flag `roachrace`, scritto dal client di chi gioca la prima volta che vede la corsa finita |
+
+Una puntata conta se è partita prima del via, con `ROACH_TOLLERANZA` (tre
+secondi) per gli orologi dei client che non sono allineati. Se due aprono
+una corsa nello stesso istante, si mostra la **prima** aperta: le puntate
+non si dividono su due piste.
+
+Il conto alla rovescia e le corsie si muovono scrivendo sul DOM
+(`#avviaRoach()`, cinque volte al secondo), non ridisegnando; il ridisegno
+c'è solo quando cambia la fase — al via e all'arrivo. È lo stesso schema
+degli orologi, e l'intervallo va fermato alla chiusura.
+
+`verifica-roach.cjs` prova le funzioni pure: stesso seme stessa corsa, la
+gara che finisce sempre fra 10 e 60 secondi, i bot che cambiano di numero,
+le puntate tardive scartate.
 
 WatchBox e Brainwasher lasciano uno stato sulla scheda e quindi stanno in
 `#contestoStati()` della console, con il tasto per spegnerli. Big IAAA c'è
@@ -1792,6 +1902,7 @@ python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.js
 node verifica.cjs
 node verifica-tempo.cjs
 node verifica-soldi.cjs
+node verifica-roach.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -1809,9 +1920,14 @@ sulla busta, abbonamenti — con lo stesso metodo di `verifica-tempo.cjs`: le
 funzioni si estraggono da `agent.js` e si eseguono quelle, in un mondo finto
 con un attore e `deltaLedgerProperty()`.
 
+`verifica-roach.cjs` fa lo stesso con il motore di Roach Race: la corsa è
+deterministica dal seme, quindi si prova senza Foundry — quattrocento semi
+di fila, e per ognuno la gara deve finire, l'ordine d'arrivo deve essere
+completo e coerente coi tempi, e i bot devono stare nei limiti.
+
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centoventisette casi: tutte le viste dei due template, più le varianti che
+centotrenta casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -1823,8 +1939,9 @@ creazione, la posta del master con e senza numero libero configurato e col
 filo di gruppo aperto, il calendario nelle sue tre facce (settimana
 dichiarata, modulo aperto, settimana chiusa dal master), StreetWire con e
 senza una reputazione leggibile, e le dieci App del DLC — Alex con e senza
-database, ZPost in elenco, aperta e vuota, Garden pieno e vuoto, HusTool e
-Roach Race con e senza storico, WatchBox spento, acceso e su un Agent
+database, ZPost in elenco, aperta e vuota, Garden pieno e vuoto, HusTool con e
+senza storico, Roach Race a corsa aperta, chiusa, in gara, finita e senza
+corse, WatchBox spento, acceso e su un Agent
 interno, Brainwasher a metà ciclo e completo, Elftracker collegato, in
 modifica e senza account, Sentinel con e senza nodi esposti, Patch Pro in
 bozze e vuota, la home senza sfondo e le impostazioni col selettore.

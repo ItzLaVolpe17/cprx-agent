@@ -20,6 +20,9 @@ const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8
 function estrai(nome) {
   const m = new RegExp(`^(async )?function ${nome}\\(`, "m").exec(sorgente);
   if (!m) throw new Error(`verifica-soldi: ${nome}() non c'e' piu' in agent.js`);
+  // Una funzione su una riga sola finisce li'.
+  const riga = sorgente.slice(m.index, sorgente.indexOf("\n", m.index));
+  if (riga.trimEnd().endsWith("}")) return riga + "\n";
   const fine = sorgente.indexOf("\n}\n", m.index);
   if (fine < 0) throw new Error(`verifica-soldi: ${nome}() non si chiude`);
   return sorgente.slice(m.index, fine + 3);
@@ -54,7 +57,7 @@ function costante(nome) {
 const FUNZIONI = [
   "trovaEddies", "paga", "accredita", "movimenti", "limiteFilo", "segnaMovimento",
   "applicaAccredito", "applicaRemoto", "segnaAvviso", "appPossedute", "appInstallate",
-  "rinnovaAbbonamenti"
+  "rinnovaAbbonamenti", "oraMondo"
 ];
 const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE"];
 
@@ -97,6 +100,7 @@ const scatola = {
   structuredClone,
   Date,
   game: {
+    time: { worldTime: 1000 },
     actors: { get: (id) => attori.get(id) },
     settings: { get: (_m, k) => (k === "percorsoEddies" ? "" : k === "limiteFilo" ? 300 : undefined) },
     i18n: {
@@ -184,6 +188,7 @@ function uguale(attuale, atteso, cosa) {
     await f.applicaAccredito(busta);
     uguale(b.system.wealth.value, 50, "saldo");
     uguale(f.movimenti(b).length, 1, "righe di registro");
+    uguale(f.movimenti(b)[0].mondo, 1000, "ora del gioco sulla riga");
   });
 
   await prova("l'effetto remoto non riparte se il valore c'e' gia'", async () => {

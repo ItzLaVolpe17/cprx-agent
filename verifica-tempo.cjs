@@ -35,7 +35,8 @@ function estrai(nome) {
 const NOMI = [
   "dataZero", "istante", "chiaveGiorno", "daChiaveGiorno",
   "settimanaDiGioco", "settimanaDellAnno", "etichettaSettimana",
-  "grigliaMese", "secondiAlMeseProssimo", "mesiScavalcati", "tempoDaData"
+  "grigliaMese", "secondiAlMeseProssimo", "mesiScavalcati", "tempoDaData",
+  "momento", "oraDi", "giornoDi", "oggiGioco", "etichettaQuando"
 ];
 
 /* Le costanti dei tempi, sempre dal sorgente: se qualcuno cambia SETTIMANA
@@ -54,6 +55,7 @@ const scatola = {
   console,
   game: {
     time: { worldTime: 0 },
+    i18n: { lang: "it" },
     settings: { get: (_modulo, chiave) => (chiave === "dataZero" ? scatola.ZERO : undefined) }
   },
   ZERO: "2045-01-01"
@@ -72,6 +74,7 @@ const estratte = vm.runInContext(`
 `, scatola);
 
 const {
+  momento, oraDi, giornoDi, oggiGioco, etichettaQuando,
   istante, chiaveGiorno, daChiaveGiorno, settimanaDiGioco, settimanaDellAnno,
   etichettaSettimana, grigliaMese, secondiAlMeseProssimo, mesiScavalcati,
   tempoDaData, ORA, GIORNO, SETTIMANA
@@ -261,6 +264,20 @@ eq("dodici salti cadono tutti sul primo", primi, 12);
 eq("e valgono dodici mesi tondi", mesi, 12);
 eq("dodici salti da gennaio 2045 arrivano a gennaio 2046",
    chiaveGiorno(istante(t)), "2046-01-01");
+
+/* --- l'ora che si legge e' quella del gioco --- */
+scatola.ZERO = "2045-01-01";
+scatola.game.time.worldTime = 10 * GIORNO + 14 * ORA + 30 * 60;
+eq("una voce senza mondo non sa quando e' successa", momento({ quando: 123 }), null);
+eq("mondo 0 e' un momento vero, non un vuoto", momento({ mondo: 0 }), Date.UTC(2045, 0, 1));
+eq("l'ora del gioco, non del monitor", oraDi(momento({ mondo: 10 * GIORNO + 14 * ORA + 30 * 60 })), "14:30");
+eq("oggi e' mezzanotte dell'11 gennaio 2045", oggiGioco(), Date.UTC(2045, 0, 11));
+eq("una voce di oggi mostra l'ora", etichettaQuando({ quando: 1, mondo: 10 * GIORNO + 9 * ORA }), "09:00");
+eq("una voce di ieri mostra la data", etichettaQuando({ quando: 1, mondo: 9 * GIORNO + 9 * ORA }), "10/01");
+eq("una voce vecchia senza mondo mostra un trattino", etichettaQuando({ quando: 1 }), "—");
+eq("e un vuoto resta vuoto", etichettaQuando(null), "");
+eq("il giorno non scivola col fuso del monitor", giornoDi(Date.UTC(2045, 0, 1, 23, 30)), "01/01");
+scatola.game.time.worldTime = 0;
 
 console.log(falliti === 0 ? "\ntutto a posto" : `\n${falliti} rotti`);
 process.exit(falliti === 0 ? 0 : 1);
