@@ -13,7 +13,17 @@
 const fs = require("fs");
 const path = require("path");
 
-const Handlebars = require("D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars");
+// Handlebars: quello di Foundry su Windows, altrimenti il percorso in
+// FOUNDRY_HANDLEBARS, altrimenti un "handlebars" installato a mano (4.7.x,
+// la stessa di Foundry v12) raggiungibile da NODE_PATH.
+const Handlebars = (() => {
+  const candidati = [process.env.FOUNDRY_HANDLEBARS,
+    "D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars", "handlebars"];
+  for (const c of candidati.filter(Boolean)) {
+    try { return require(c); } catch { /* il prossimo */ }
+  }
+  throw new Error("Handlebars non trovato: imposta FOUNDRY_HANDLEBARS o NODE_PATH");
+})();
 
 const RADICE = __dirname;
 const sorgente = fs.readFileSync(path.join(RADICE, "templates/agent.hbs"), "utf8");

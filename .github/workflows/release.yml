@@ -40,6 +40,11 @@ jobs:
         run: |
           node --check scripts/agent.js
           python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
+          # La stessa Handlebars di Foundry v12, fuori dal repository.
+          npm install --prefix "$RUNNER_TEMP/hb" handlebars@4.7.8 --no-save --silent
+          NODE_PATH="$RUNNER_TEMP/hb/node_modules" node verifica.cjs
+          node verifica-tempo.cjs
+          node verifica-soldi.cjs
 
       - name: Manifest e pacchetto
         if: steps.v.outputs.esiste != '1'
