@@ -47,13 +47,13 @@ function costante(nome) {
 }
 
 const COSTANTI = [
-  "HANDLE_SUGGERITI", "ROACH_STALLA", "ROACH_IN_PISTA", "ROACH_ATTESA", "ROACH_PASSO",
-  "ROACH_TRAGUARDO", "ROACH_PASSI_MASSIMI", "ROACH_BOT_MIN", "ROACH_BOT_MAX",
+  "ROACH_STALLA", "ROACH_IN_PISTA", "ROACH_ATTESA", "ROACH_PASSO",
+  "ROACH_TRAGUARDO", "ROACH_PASSI_MASSIMI", "ROACH_RETE_MIN", "ROACH_RETE_MAX",
   "ROACH_TOLLERANZA", "PISTE_ROACH"
 ];
 const FUNZIONI = [
   "semeRoach", "casualeRoach", "pistaRoach", "fineCorsaRoach", "faseCorsaRoach",
-  "posizioniRoach", "puntateRoach", "corsaRoachAttiva", "ultimaCorsaRoach"
+  "posizioniRoach", "puntateRoach", "contaPuntateRoach", "corsaRoachAttiva", "ultimaCorsaRoach"
 ];
 
 const codice = [...COSTANTI.map(costante), ...FUNZIONI.map(estrai)].join("\n")
@@ -89,13 +89,18 @@ prova("nessuno scarafaggio due volte",
 
 let massimo = 0;
 let minimo = Infinity;
-const conteggiBot = new Set();
+const totaliAlVia = new Set();
 const vincitori = new Map();
 for (let i = 0; i < 400; i++) {
   const p = R.pistaRoach(`giro-${i}`);
   massimo = Math.max(massimo, p.passi);
   minimo = Math.min(minimo, p.passi);
-  conteggiBot.add(p.bot.length);
+  const c = { creata: 0, partenza: 60000, seme: `giro-${i}` };
+  const allApertura = R.contaPuntateRoach(c, [], 0);
+  const alVia = R.contaPuntateRoach(c, [], 60000);
+  if (allApertura.some(n => n < R.ROACH_RETE_MIN)) prova(`giro-${i}: almeno quattro su ognuno gia' all'apertura`, false);
+  if (alVia.some((n, k) => n < allApertura[k] || n > R.ROACH_RETE_MAX)) prova(`giro-${i}: la rete sale e resta nel tetto`, false);
+  totaliAlVia.add(alVia.reduce((x, y) => x + y, 0));
   vincitori.set(p.scarafaggi[p.arrivi[0]].nome, (vincitori.get(p.scarafaggi[p.arrivi[0]].nome) ?? 0) + 1);
 
   if (p.passi >= R.ROACH_PASSI_MASSIMI) prova(`giro-${i}: la gara finisce prima del tetto`, false);
@@ -107,8 +112,7 @@ for (let i = 0; i < 400; i++) {
   for (let k = 1; k < p.arrivi.length; k++) {
     if (p.arrivo[p.arrivi[k]] < p.arrivo[p.arrivi[k - 1]]) prova(`giro-${i}: ordine coerente coi tempi`, false);
   }
-  if (p.bot.some(x => x.roach < 0 || x.roach >= p.scarafaggi.length)) prova(`giro-${i}: i bot puntano in pista`, false);
-  if (new Set(p.bot.map(x => x.nome)).size !== p.bot.length) prova(`giro-${i}: due bot con lo stesso nome`, false);
+  if (p.bot.some(x => x.roach < 0 || x.roach >= p.scarafaggi.length)) prova(`giro-${i}: la rete punta in pista`, false);
 }
 
 // Una gara deve durare abbastanza da guardarla e non tanto da annoiare.
@@ -116,9 +120,19 @@ const secondiMax = massimo * R.ROACH_PASSO / 1000;
 const secondiMin = minimo * R.ROACH_PASSO / 1000;
 prova("la gara piu' lunga sta sotto il minuto", secondiMax < 60, `${secondiMax}s`);
 prova("la gara piu' corta dura almeno dieci secondi", secondiMin >= 10, `${secondiMin}s`);
-prova("i bot cambiano di numero", conteggiBot.size >= 6, [...conteggiBot].join(","));
-prova("i bot restano fra minimo e massimo",
-  [...conteggiBot].every(n => n >= R.ROACH_BOT_MIN && n <= R.ROACH_BOT_MAX));
+prova("il totale al via cambia da una corsa all'altra", totaliAlVia.size >= 20, `${totaliAlVia.size} totali diversi`);
+
+/* --- la rete che punta durante l'attesa --------------------------------- */
+
+const attesa = { creata: 0, partenza: 60000, seme: "seme-uno" };
+const meta = R.contaPuntateRoach(attesa, [], 30000);
+const fine0 = R.contaPuntateRoach(attesa, [], 60000);
+const dopo = R.contaPuntateRoach(attesa, [], 999999);
+prova("la rete cresce durante l'attesa",
+  meta.reduce((x, y) => x + y, 0) <= fine0.reduce((x, y) => x + y, 0));
+prova("dopo il via la rete non cresce piu'", JSON.stringify(dopo) === JSON.stringify(fine0));
+const conMe = R.contaPuntateRoach(attesa, [{ attoreId: "A", roach: 2, quando: 1 }], 60000);
+prova("un giocatore si somma alla rete", conMe[2] === fine0[2] + 1);
 prova("vincono scarafaggi diversi", vincitori.size >= 8, `${vincitori.size} nomi`);
 
 /* --- le fasi e le posizioni --------------------------------------------- */

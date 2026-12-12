@@ -770,15 +770,14 @@ const viste = {
     husVuoto: true, husTotale: 0, husStorico: []
   },
   vistaRoachAttesa: {
-    appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachPunta"', "data-roach-conto"],
+    appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachPunta"', "data-roach-conto", 'data-roach-quanti="0"', "data-roach-tot"],
     _senza: ['data-action="roachApri"', "disabled"],
     vistaRoach: true, roachAttesa: true, roachPuoPuntare: true, roachSecondi: 42,
     roachApertoDa: "Zero", roachRighe: [
-      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
-        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
-      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
     ],
-    roachTot: 4, roachGiocatori: 1, roachBot: 3, roachHoPuntato: true, roachMia: "Blattarella",
+    roachTot: 4, roachGiocatori: 1, roachHoPuntato: true, roachMia: "Blattarella",
     roachCorse: 3, roachVinte: 1, roachHaClassifica: true,
     roachClassifica: [{ nome: "Zero", corse: 3, vinte: 1, io: true }]
   },
@@ -786,20 +785,18 @@ const viste = {
     appCorrente: "roachrace", _con: ["disabled"],
     vistaRoach: true, roachAttesa: true, roachPuoPuntare: false, roachSecondi: 3,
     roachApertoDa: "Zero", roachRighe: [
-      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
-        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
-      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
     ],
-    roachTot: 4, roachGiocatori: 1, roachBot: 3, roachHoPuntato: false,
+    roachTot: 4, roachGiocatori: 1, roachHoPuntato: false,
     roachCorse: 0, roachVinte: 0, roachHaClassifica: false, roachClassifica: []
   },
   vistaRoachGara: {
     appCorrente: "roachrace", _con: ['data-corsia="0"', "--roach-pos: 0.420"],
     _senza: ['data-action="roachApri"', 'data-action="roachPunta"'],
     vistaRoach: true, roachGara: true, roachRighe: [
-      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
-        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
-      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
     ],
     roachHoPuntato: true, roachMia: "Blattarella",
     roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
@@ -807,16 +804,14 @@ const viste = {
   vistaRoachFinita: {
     appCorrente: "roachrace", _con: ['data-action="roachApri"', "agent-roach-arrivo"],
     vistaRoach: true, roachFinita: true, roachRighe: [
-      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
-        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
-      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
     ],
     roachArrivi: [
-      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 2, mio: true, posto: 2, pos: "0.420",
-        tifosi: [{ nome: "Zero", io: true, bot: false }, { nome: "Vega_77", io: false, bot: true }] },
-      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 0, mio: false, posto: 1, pos: "0.610", tifosi: [] }
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
     ], roachPodio: [], roachPrimo: "Glitch",
-    roachTot: 4, roachGiocatori: 1, roachBot: 3, roachHoPuntato: true, roachHoVinto: false,
+    roachTot: 4, roachGiocatori: 1, roachHoPuntato: true, roachHoVinto: false,
     roachMia: "Blattarella", roachMioPosto: 2,
     roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
   },
@@ -1210,15 +1205,24 @@ const schede = (a) => ["banca", "ncpd", "posta", "ziggurat", "arena", "tempo", "
    solo da qui, come sull'Agent. Se manca, la console si rende senza marca. */
 const baseMaster = {
   appCorrente: "console", etichettaScheda: "Banca", iconaScheda: "i",
-  nomeMaster: "Fixer", numeroMaster: "555-9000", haIdentita: true, scanlines: true
+  nomeMaster: "Fixer", numeroMaster: "555-9000", haIdentita: true, scanlines: true,
+  guidaScheda: "A cosa serve questa linguetta."
 };
 
 const visteMaster = {
   vistaMasterBanca: {
-    _con: ['data-orologio', 'agent-console-testata', '>GM<'],
+    _con: ['data-orologio', 'agent-console-testata', '>GM<', 'agent-console-guida',
+           'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"'],
+    _senza: ['agent-console-avviso'],
     appCorrente: "banca", etichettaScheda: "Banca",
     schede: schede("banca"), vuoto: false,
     giocatori: [{ id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true }]
+  },
+  // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
+  vistaMasterBancaTavoloVuoto: {
+    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
+    avvisoTavolo: true,
+    _con: ['agent-console-avviso', 'data-scheda="tavolo"']
   },
   // Console senza numero libero: al posto del numero, la barra lo dice.
   vistaMasterBancaSenzaIdentita: {
@@ -1266,12 +1270,27 @@ const visteMaster = {
     _senza: ['data-action="fascicoloElimina"'],
     scheda: { nuova: true, id: "", nome: "", alias: "", taglia: "", mandati: "", precedenti: "" }
   },
+  // Il modulo per un messaggio nuovo: a chi (spunte e numeri a mano),
+  // cosa, e il gruppo come scelta a parte.
   vistaMasterPosta: {
-    _con: ['data-action="scriviTutti"', 'data-action="scriviGruppo"',
-           'name="mdest-555-0142"', 'name="gruppoNomeMaster"'],
+    _con: ['data-action="postaInvia"', 'data-action="scriviGruppo"',
+           'name="mdest-555-0142"', 'name="gruppoNomeMaster"', 'name="bersaglio"'],
+    _senza: ['data-action="postaNuovo"'],
     schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "foto.png",
-    haDestinatari: true, gruppoNome: "",
+    haDestinatari: true, gruppoNome: "", filoAperto: false,
+    destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
+    fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", anteprima: "ok", aperto: false }],
+    conversazione: null
+  },
+  // Un filo aperto: si legge e si risponde, e le spunte non ci sono.
+  vistaMasterPostaFilo: {
+    vistaMasterPosta: true,
+    _con: ['data-action="postaInvia"', 'data-action="postaNuovo"', "ci sei?"],
+    _senza: ['name="mdest-555-0142"', 'data-action="scriviGruppo"', 'name="bersaglio"'],
+    schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    bersaglio: "", haFili: true, immagine: "",
+    haDestinatari: true, gruppoNome: "", filoAperto: true, filoNome: "Zero",
     destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
     fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", anteprima: "ok", aperto: true }],
     conversazione: {
@@ -1285,7 +1304,7 @@ const visteMaster = {
     vistaMasterPosta: true,
     schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "", gruppoNome: "La banda",
-    haDestinatari: true,
+    haDestinatari: true, filoAperto: true,
     destinatari: [{ numero: "555-0142", nome: "Zero", scelto: false }],
     fili: [{ chiave: "g:abc123", gruppo: true, nome: "La banda", anteprima: "si parte", aperto: true }],
     conversazione: {

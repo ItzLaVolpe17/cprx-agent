@@ -1986,8 +1986,8 @@
           <option value="{{this.id}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}}</option>
           {{/each}}
         </select>
-        <button type="button" class="agent-solo-icona" data-action="gladiatoreScegli"
-                title="{{localize 'CPRX.Salva'}}"><i class="fa-solid fa-floppy-disk"></i></button>
+        <button type="button" class="agent-tasto-testo" data-action="gladiatoreScegli">
+          <i class="fa-solid fa-link"></i> {{localize "CPRX.ArenaCollega"}}</button>
       </div>
 
       {{#if gladiatore}}
@@ -2267,8 +2267,8 @@
     </div>
     <div class="agent-riga">
       <input type="text" name="citta" value="{{citta}}" placeholder="Night City" />
-      <button type="button" class="agent-solo-icona" data-action="zigguratSalva"
-              title="{{localize 'CPRX.Salva'}}"><i class="fa-solid fa-floppy-disk"></i></button>
+      <button type="button" class="agent-tasto-testo" data-action="zigguratSalva">
+        <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}</button>
     </div>
 
     {{#if attiva}}
@@ -2832,7 +2832,7 @@
       <span class="agent-filetto"></span>
       <span class="agent-etichetta">{{roachTot}}</span>
     </div>
-    <p class="agent-roach-conti">{{localize "CPRX.RoachPartecipanti" tot=roachTot giocatori=roachGiocatori bot=roachBot}}</p>
+    <p class="agent-roach-conti"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachPuntateTotali" giocatori=roachGiocatori}}</p>
     <ul class="agent-elenco agent-roach-stalla">
       {{#each roachRighe}}
       <li>
@@ -2843,11 +2843,9 @@
           <span class="agent-roach-macchia"><i class="fa-solid fa-bug"></i></span>
           <span class="agent-roach-testo">
             <span class="agent-roach-nome">{{this.nome}}</span>
-            <span class="agent-roach-tifosi">
-              {{#each this.tifosi}}<span class="agent-roach-tifoso {{#if this.bot}}rete{{/if}} {{#if this.io}}io{{/if}}">{{this.nome}}</span>{{else}}<span class="agent-roach-tifoso rete">{{localize "CPRX.RoachNessunTifoso"}}</span>{{/each}}
-            </span>
+            <span class="agent-roach-persone"><span data-roach-quanti="{{this.indice}}">{{this.quanti}}</span> {{#if this.mio}}{{localize "CPRX.RoachPersoneTu"}}{{else}}{{localize "CPRX.RoachPersone"}}{{/if}}</span>
           </span>
-          <span class="agent-roach-quanti">{{this.quanti}}</span>
+          {{#if this.mio}}<i class="fa-solid fa-check agent-roach-spunta"></i>{{/if}}
         </button>
       </li>
       {{/each}}
@@ -2862,7 +2860,7 @@
     <div class="agent-roach-pista">
       {{#each roachRighe}}
       <div class="agent-roach-corsia {{#if this.mio}}mio{{/if}}" style="--roach-colore: {{this.colore}}">
-        <span class="agent-roach-nome">{{this.nome}} <span class="agent-roach-quanti">{{this.quanti}}</span></span>
+        <span class="agent-roach-nome">{{this.nome}}{{#if this.mio}} <i class="fa-solid fa-check agent-roach-spunta"></i>{{/if}}</span>
         <div class="agent-roach-binario">
           <span class="agent-roach-insetto" data-corsia="{{this.indice}}" style="--roach-pos: {{this.pos}}">
             <i class="fa-solid fa-bug"></i>
@@ -2886,16 +2884,14 @@
       <span class="agent-etichetta">{{localize "CPRX.RoachArrivo"}}</span>
       <span class="agent-filetto"></span>
     </div>
-    <p class="agent-roach-conti">{{localize "CPRX.RoachPartecipanti" tot=roachTot giocatori=roachGiocatori bot=roachBot}}</p>
+    <p class="agent-roach-conti"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachPuntateTotali" giocatori=roachGiocatori}}</p>
     <ol class="agent-elenco agent-roach-arrivi">
       {{#each roachArrivi}}
       <li class="agent-roach-arrivo {{#if this.mio}}mio{{/if}}" style="--roach-colore: {{this.colore}}">
         <span class="agent-roach-posto">{{this.posto}}</span>
         <span class="agent-roach-testo">
           <span class="agent-roach-nome">{{this.nome}}</span>
-          <span class="agent-roach-tifosi">
-            {{#each this.tifosi}}<span class="agent-roach-tifoso {{#if this.bot}}rete{{/if}} {{#if this.io}}io{{/if}}">{{this.nome}}</span>{{/each}}
-          </span>
+          <span class="agent-roach-persone">{{this.quanti}} {{#if this.mio}}{{localize "CPRX.RoachPersoneTu"}}{{else}}{{localize "CPRX.RoachPersone"}}{{/if}}</span>
         </span>
       </li>
       {{/each}}

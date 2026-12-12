@@ -40,6 +40,20 @@
     {{/each}}
   </nav>
 
+  {{!-- A cosa serve la linguetta aperta, in una riga. E, dove serve, il
+        promemoria che il tavolo e' vuoto: quasi tutto qui lavora sui
+        personaggi che ci sono dentro. Stanno fuori dalle viste, quindi
+        leggono da `base`. --}}
+  <p class="agent-console-guida"><i class="fa-solid fa-circle-info"></i> {{guidaScheda}}</p>
+  {{#if avvisoTavolo}}
+  <div class="agent-console-avviso">
+    <span>{{localize "CPRX.ConsoleTavoloVuoto"}}</span>
+    <button type="button" data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleVaiTavolo"}}
+    </button>
+  </div>
+  {{/if}}
+
   {{!-- ============================= BANCA ============================ --}}
   {{#if vistaMasterBanca}}
   <div class="agent-schermo">
@@ -65,43 +79,39 @@
       <li class="agent-conto-riga" data-riga>
         <div class="agent-conto-chi">
           <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.numero}} ·
+          <span class="agent-voce-sotto">
             {{#if this.eddiesNoti}}{{this.eddies}} eb{{else}}{{localize "CPRX.EddiesNonTrovati"}}{{/if}}
-            · {{this.mensile}} eb/mese
-            · {{this.pmqg}} PMQG
+            · {{localize "CPRX.ConsoleAffitto"}} {{this.mensile}} eb/mese
             {{#if this.arretrati}}
             <b class="agent-moroso">{{localize "CPRX.CasaArretrati"}} {{this.arretrati}}</b>
             {{/if}}
           </span>
         </div>
+        {{!-- Soldi: importo, motivo, e due tasti che dicono cosa fanno. --}}
         <div class="agent-riga">
-          <input type="number" name="importo" min="1" step="1" placeholder="0" />
+          <input type="number" name="importo" min="1" step="1" placeholder="eb" />
           <input type="text" name="causale" placeholder="{{localize 'CPRX.BancaCausale'}}" />
-          <button type="button" class="agent-primario agent-solo-icona" data-action="paga"
-                  data-id="{{this.id}}" data-segno="piu" title="{{localize 'CPRX.BancaAccredita'}}">
-            <i class="fa-solid fa-plus"></i>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="paga"
+                  data-id="{{this.id}}" data-segno="piu">
+            <i class="fa-solid fa-plus"></i> {{localize "CPRX.BancaAccredita"}}
           </button>
-          <button type="button" class="agent-solo-icona" data-action="paga"
-                  data-id="{{this.id}}" data-segno="meno" title="{{localize 'CPRX.BancaAddebita'}}">
-            <i class="fa-solid fa-minus"></i>
+          <button type="button" data-action="paga" data-id="{{this.id}}" data-segno="meno">
+            <i class="fa-solid fa-minus"></i> {{localize "CPRX.BancaAddebita"}}
           </button>
           {{#if this.arretrati}}
-          <button type="button" class="agent-solo-icona" data-action="condona"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.CasaCondona'}}">
-            <i class="fa-solid fa-eraser"></i>
+          <button type="button" data-action="condona" data-id="{{this.id}}">
+            <i class="fa-solid fa-eraser"></i> {{localize "CPRX.CasaCondona"}}
           </button>
           {{/if}}
-          {{!-- I Punti Miglioria a dieci per volta: e' il taglio con cui il
-                DLC li assegna, e un campo libero qui in mezzo sarebbe stato
-                il quarto della riga. --}}
-          <button type="button" class="agent-solo-icona" data-action="casaPmqg"
-                  data-id="{{this.id}}" data-delta="10" title="{{localize 'CPRX.QgPuntiPiu'}}">
-            <i class="fa-solid fa-screwdriver-wrench"></i>
-          </button>
-          <button type="button" class="agent-solo-icona" data-action="casaPmqg"
-                  data-id="{{this.id}}" data-delta="-10" title="{{localize 'CPRX.QgPuntiMeno'}}">
-            <i class="fa-solid fa-wrench"></i>
-          </button>
+        </div>
+        {{!-- I Punti Miglioria del Quartier Generale, a dieci per volta: e'
+              il taglio con cui il DLC li assegna. --}}
+        <div class="agent-azioni-riga agent-azioni-seconda">
+          <span class="agent-azioni-nome">{{localize "CPRX.ConsolePmqg"}} · {{this.pmqg}}</span>
+          <button type="button" data-action="casaPmqg" data-id="{{this.id}}" data-delta="10">+10</button>
+          <button type="button" data-action="casaPmqg" data-id="{{this.id}}" data-delta="-10">−10</button>
         </div>
       </li>
       {{/each}}
@@ -110,11 +120,10 @@
 
     {{!-- Alloggi e vitto. Le righe del manuale hanno il canone modificabile e
           il prezzo di serie scritto accanto: chi lo cambia deve vedere da
-          dove e' partito. Le homebrew si aggiungono in fondo. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.CasaTabelle"}}</span>
-      <span class="agent-filetto"></span>
-    </div>
+          dove e' partito. Le homebrew si aggiungono in fondo. Sta chiuso:
+          e' una configurazione che si fa una volta, non a ogni sessione. --}}
+    <details class="agent-console-piega">
+    <summary>{{localize "CPRX.CasaTabelle"}}</summary>
     <p class="agent-nota">{{localize "CPRX.CasaTabelleNota"}}</p>
 
     {{#each casaGruppi}}
@@ -161,6 +170,7 @@
       </li>
     </ul>
     {{/each}}
+    </details>
   </div>
   {{/if}}
 
@@ -242,32 +252,36 @@
   {{!-- ============================== POSTA ========================== --}}
   {{#if vistaMasterPosta}}
   <div class="agent-schermo">
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.IdentitaLibera"}}</span>
-      <span class="agent-filetto"></span>
-    </div>
-
+    {{!-- Il numero libero: chi sei quando scrivi dalla console. Si
+          imposta una volta, quindi sta chiuso appena c'e'. --}}
+    <details class="agent-console-piega" {{#unless configurata}}open{{/unless}}>
+    <summary>{{localize "CPRX.IdentitaLibera"}}{{#if configurata}} · {{nome}} · {{numero}}{{/if}}</summary>
+    <p class="agent-nota">{{localize "CPRX.IdentitaLiberaNota"}}</p>
     <div class="agent-riga">
       <input type="text" name="nomeLibero" value="{{nome}}"
              placeholder="{{localize 'CPRX.IdentitaNome'}}" />
       <input type="text" name="numeroLibero" value="{{numero}}"
              placeholder="{{localize 'CPRX.Numero'}}" />
-      <button type="button" class="agent-solo-icona" data-action="rigeneraIdentita"
-              title="{{localize 'CPRX.RigeneraNumero'}}"><i class="fa-solid fa-dice"></i></button>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="salvaIdentita"
-              title="{{localize 'CPRX.Salva'}}"><i class="fa-solid fa-floppy-disk"></i></button>
     </div>
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="salvaIdentita">
+        <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
+      </button>
+      <button type="button" data-action="rigeneraIdentita">
+        <i class="fa-solid fa-dice"></i> {{localize "CPRX.RigeneraNumero"}}
+      </button>
+    </div>
+    </details>
 
     {{#unless configurata}}
     <p class="agent-vuoto">{{localize "CPRX.IdentitaMancante"}}</p>
     {{else}}
 
+    {{#if haFili}}
     <div class="agent-sezione-riga">
       <span class="agent-etichetta">{{localize "CPRX.Recenti"}}</span>
       <span class="agent-filetto"></span>
     </div>
-
-    {{#if haFili}}
     <div class="agent-pacchetti">
       {{#each fili}}
       <button type="button" class="agent-linguetta {{#if this.aperto}}attiva{{/if}}"
@@ -276,17 +290,24 @@
       </button>
       {{/each}}
     </div>
-    {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.NessunaConversazione"}}</p>
     {{/if}}
 
-    {{#if conversazione}}
+    {{#if filoAperto}}
+    {{!-- Un filo aperto: si legge e si risponde li' dentro, e basta. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{#if conversazione.nome}}{{conversazione.nome}}{{else}}{{filoNome}}{{/if}}</span>
+      <span class="agent-filetto"></span>
+      <button type="button" class="agent-tasto-testo" data-action="postaNuovo">
+        <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.PostaNuovo"}}
+      </button>
+    </div>
     {{#if conversazione.gruppo}}
     <p class="agent-gruppo-membri">
       <i class="fa-solid fa-users"></i>
       <span>{{conversazione.membriTesto}}</span>
     </p>
     {{/if}}
+    {{#if conversazione}}
     <ul class="agent-filo">
       {{#each conversazione.voci}}
       <li class="agent-bolla {{#if this.uscente}}mia{{/if}}">
@@ -299,47 +320,27 @@
       {{/each}}
     </ul>
     {{/if}}
-
-    {{!-- Il destinatario si sceglie dal tavolo: niente numeri da ricordare.
-          Il campo libero resta per chi nel tavolo non c'e'. --}}
-    <div class="agent-riga">
-      {{#if haDestinatari}}
-      <select name="destinatario">
-        <option value="">{{localize "CPRX.AltroNumero"}}</option>
-        {{#each destinatari}}
-        <option value="{{this.numero}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}}</option>
-        {{/each}}
-      </select>
-      {{/if}}
-      <input type="text" name="bersaglio" value="{{bersaglio}}"
-             placeholder="{{localize 'CPRX.Numero'}}" />
-    </div>
-
-    {{!-- Le caselle servono ai due modi in blocco. Sono due cose diverse:
-          «a ognuno» fa fili separati e nessuno sa degli altri, «al gruppo»
-          fa un filo solo dove si vedono tutti. --}}
-    {{#if haDestinatari}}
+    {{else}}
+    {{!-- Un messaggio nuovo: a chi, poi cosa. --}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.PostaInBlocco"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.PostaAChi"}}</span>
       <span class="agent-filetto"></span>
     </div>
-
+    {{#if haDestinatari}}
     <ul class="agent-elenco agent-scelte">
       {{#each destinatari}}
       <li class="agent-voce">
         <label class="agent-scelta">
-          <input type="checkbox" name="mdest-{{this.numero}}" />
+          <input type="checkbox" name="mdest-{{this.numero}}" {{#if this.scelto}}checked{{/if}} />
           <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{this.numero}}</span>
         </label>
       </li>
       {{/each}}
     </ul>
-
-    <label class="agent-campo">
-      <span class="agent-campo-nome">{{localize "CPRX.GruppoNome"}}</span>
-      <input type="text" name="gruppoNomeMaster" value="{{gruppoNome}}"
-             placeholder="{{localize 'CPRX.GruppoNomeEsempio'}}" />
-    </label>
+    {{/if}}
+    <input type="text" name="bersaglio" value="{{bersaglio}}"
+           placeholder="{{localize 'CPRX.PostaAltriNumeri'}}" />
     {{/if}}
 
     {{#if immagine}}
@@ -350,26 +351,35 @@
     </div>
     {{/if}}
 
-    <div class="agent-riga">
-      <textarea name="testoLibero" rows="2"
-                placeholder="{{localize 'CPRX.ScriviMessaggio'}}"></textarea>
-      <button type="button" class="agent-solo-icona" data-action="mandaImmagine"
-              title="{{localize 'CPRX.ImmagineAllega'}}"><i class="fa-solid fa-image"></i></button>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="scriviLibero"
-              title="{{localize 'CPRX.Invia'}}"><i class="fa-solid fa-paper-plane"></i></button>
+    <textarea name="testoLibero" rows="3"
+              placeholder="{{localize 'CPRX.ScriviMessaggio'}}"></textarea>
+
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="postaInvia">
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Invia"}}
+      </button>
+      <button type="button" data-action="mandaImmagine">
+        <i class="fa-solid fa-image"></i> {{localize "CPRX.ImmagineAllega"}}
+      </button>
     </div>
 
+    {{#unless filoAperto}}
     {{#if haDestinatari}}
-    <div class="agent-riga">
-      <button type="button" data-action="scriviTutti">
-        <i class="fa-solid fa-share-nodes"></i> {{localize "CPRX.PostaAOgnuno"}}
-      </button>
+    <p class="agent-nota">{{localize "CPRX.PostaInvioNota"}}</p>
+    <details class="agent-console-piega">
+      <summary>{{localize "CPRX.PostaComeGruppo"}}</summary>
+      <p class="agent-nota">{{localize "CPRX.PostaComeGruppoNota"}}</p>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.GruppoNome"}}</span>
+        <input type="text" name="gruppoNomeMaster" value="{{gruppoNome}}"
+               placeholder="{{localize 'CPRX.GruppoNomeEsempio'}}" />
+      </label>
       <button type="button" data-action="scriviGruppo">
         <i class="fa-solid fa-users"></i> {{localize "CPRX.PostaAlGruppo"}}
       </button>
-    </div>
-    <p class="agent-nota">{{localize "CPRX.PostaInBloccoNota"}}</p>
+    </details>
     {{/if}}
+    {{/unless}}
     {{/unless}}
   </div>
   {{/if}}
@@ -564,33 +574,32 @@
           </span>
         </div>
         <div class="agent-riga">
-          <select name="corpQuale">
+          <select name="corpQuale" title="{{localize 'CPRX.CorpDestinataria'}}">
             {{#each this.corporazioni}}
             <option value="{{this.chiave}}" {{#if this.scelta}}selected{{/if}}>{{this.nome}}</option>
             {{/each}}
           </select>
           <input type="text" name="corpNomeLibero" value="{{this.nomeLibero}}"
                  placeholder="{{localize 'CPRX.CorpNomeLiberoNota'}}" />
-          <select name="corpLivelloBadge">
+          <select name="corpLivelloBadge" title="{{localize 'CPRX.ConsoleLivelloBadge'}}">
             {{#each this.livelli}}
             <option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.valore}}</option>
             {{/each}}
           </select>
-          <button type="button" class="agent-primario agent-solo-icona" data-action="corpAssegna"
-                  data-attore="{{this.attore}}" title="{{localize 'CPRX.Salva'}}">
-            <i class="fa-solid fa-floppy-disk"></i>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="corpAssegna" data-attore="{{this.attore}}">
+            <i class="fa-solid fa-id-badge"></i> {{localize "CPRX.ConsoleAssegnaBadge"}}
           </button>
           {{#if this.haCorp}}
-          <button type="button" class="agent-solo-icona" data-action="corpSospendi"
-                  data-attore="{{this.attore}}"
-                  title="{{#if this.attivo}}{{localize 'CPRX.CorpSospendi'}}{{else}}{{localize 'CPRX.CorpRiattiva'}}{{/if}}">
+          <button type="button" data-action="corpSospendi" data-attore="{{this.attore}}">
             <i class="fa-solid {{#if this.attivo}}fa-ban{{else}}fa-rotate-left{{/if}}"></i>
+            {{#if this.attivo}}{{localize "CPRX.CorpSospendi"}}{{else}}{{localize "CPRX.CorpRiattiva"}}{{/if}}
           </button>
           {{/if}}
-          <button type="button" class="agent-solo-icona" data-action="corpApp"
-                  data-attore="{{this.attore}}"
-                  title="{{#if this.haApp}}{{localize 'CPRX.Disinstalla'}}{{else}}{{localize 'CPRX.Installa'}}{{/if}}">
-            <i class="fa-solid {{#if this.haApp}}fa-mobile-screen-button{{else}}fa-cloud-arrow-down{{/if}}"></i>
+          <button type="button" data-action="corpApp" data-attore="{{this.attore}}">
+            <i class="fa-solid {{#if this.haApp}}fa-trash{{else}}fa-cloud-arrow-down{{/if}}"></i>
+            {{#if this.haApp}}{{localize "CPRX.ConsoleTogliApp"}}{{else}}{{localize "CPRX.ConsoleDaiApp"}}{{/if}}
           </button>
         </div>
       </li>
@@ -728,14 +737,13 @@
         </div>
         <div class="agent-voce-azioni">
           {{#if this.distrutto}}
-          <button type="button" class="agent-solo-icona" data-action="riparaDaConsole"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.RiparaAgent'}}">
-            <i class="fa-solid fa-screwdriver-wrench"></i>
+          <button type="button" class="agent-primario" data-action="riparaDaConsole" data-id="{{this.id}}">
+            <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.ConsoleRipara"}}
           </button>
           {{/if}}
-          <button type="button" class="agent-solo-icona" data-action="impersona"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Impersona'}}">
-            <i class="fa-solid fa-mobile-screen-button"></i>
+          <button type="button" data-action="impersona" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Impersona'}}">
+            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleApriAgent"}}
           </button>
         </div>
       </li>
@@ -936,10 +944,10 @@
             {{localize "CPRX.StatiFisso"}}
           </span>
           {{else}}
-          <button type="button" class="agent-solo-icona agent-rosso" data-action="revocaStato"
+          <button type="button" class="agent-rosso" data-action="revocaStato"
                   data-id="{{../id}}" data-flag="{{this.flag}}"
                   title="{{localize 'CPRX.StatiRevoca'}}">
-            <i class="fa-solid fa-ban"></i>
+            <i class="fa-solid fa-power-off"></i> {{localize "CPRX.ConsoleSpegni"}}
           </button>
           {{/if}}
         </div>
@@ -966,8 +974,9 @@
         <option value="{{this.id}}">{{this.nome}} — {{this.numero}}</option>
         {{/each}}
       </select>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="aggiungiGiocatore"
-              title="{{localize 'CPRX.Nuovo'}}"><i class="fa-solid fa-plus"></i></button>
+      <button type="button" class="agent-primario" data-action="aggiungiGiocatore">
+        <i class="fa-solid fa-plus"></i> {{localize "CPRX.ConsoleAggiungi"}}
+      </button>
     </div>
 
     {{#if vuoto}}
@@ -981,13 +990,13 @@
           <span class="agent-voce-sotto">{{this.numero}}</span>
         </div>
         <div class="agent-voce-azioni">
-          <button type="button" class="agent-solo-icona" data-action="impersona"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Impersona'}}">
-            <i class="fa-solid fa-mobile-screen-button"></i>
+          <button type="button" data-action="impersona" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Impersona'}}">
+            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleApriAgent"}}
           </button>
           <button type="button" class="agent-solo-icona" data-action="togliGiocatore"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Elimina'}}">
-            <i class="fa-solid fa-trash"></i>
+                  data-id="{{this.id}}" title="{{localize 'CPRX.ConsoleTogliTavolo'}}">
+            <i class="fa-solid fa-user-minus"></i>
           </button>
         </div>
       </li>

@@ -6014,34 +6014,21 @@
   color: var(--agent-testo);
 }
 
-.cprx-agent .agent-roach-tifosi {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-/* Chi punta: i giocatori pieni di colore, la rete sbiadita, e tu col
-   contorno. La differenza c'e', ma non si scrive «bot» sullo schermo. */
-.cprx-agent .agent-roach-tifoso {
+/* Quanti hanno puntato: un numero e una frase, non un elenco di nomi.
+   Il numero sale durante l'attesa — lo scrive il timer della finestra. */
+.cprx-agent .agent-roach-persone {
   font-family: var(--agent-mono);
-  font-size: 0.68rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  color: var(--agent-testo);
-  background: color-mix(in srgb, var(--roach-colore) 22%, transparent);
-}
-.cprx-agent .agent-roach-tifoso.rete {
+  font-size: 0.7rem;
   color: var(--agent-tenue);
-  background: color-mix(in srgb, var(--agent-testo) 6%, transparent);
 }
-.cprx-agent .agent-roach-tifoso.io {
-  outline: 1px solid var(--roach-colore);
+.cprx-agent .agent-roach-persone > [data-roach-quanti],
+.cprx-agent .agent-roach-conti > [data-roach-tot] {
+  color: var(--roach-colore, var(--app-tinta, var(--agent-accento)));
+  font-weight: 700;
 }
 
-.cprx-agent .agent-roach-quanti {
+.cprx-agent .agent-roach-spunta {
   flex: 0 0 auto;
-  font-family: var(--agent-mono);
-  font-size: 0.8rem;
   color: var(--roach-colore);
 }
 
@@ -6132,4 +6119,110 @@
   letter-spacing: 0.06em;
   color: var(--agent-tenue);
   flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Console del master: guida, avviso del tavolo, azioni con la scritta  */
+/* ------------------------------------------------------------------ */
+
+/* Una riga sotto le linguette che dice a cosa serve quella aperta. */
+.cprx-agent .agent-console-guida {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  font-family: var(--agent-titoli);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--agent-tenue);
+  border-bottom: 1px dashed var(--agent-separatore);
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console-guida > i {
+  color: var(--app-tinta, var(--agent-accento));
+  margin-right: 0.3rem;
+}
+
+/* Il tavolo vuoto: un avviso con il tasto per riempirlo. */
+.cprx-agent .agent-console-avviso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0.6rem 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  font-family: var(--agent-titoli);
+  font-size: 0.9rem;
+  color: var(--agent-testo);
+  background: color-mix(in srgb, var(--agent-allarme, #ffb02e) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--agent-allarme, #ffb02e);
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console-avviso > span { flex: 1 1 12rem; }
+
+/* Una fila di tasti con la scritta: vanno a capo invece di stringersi in
+   icone mute. Pesa quanto basta a battere la larghezza piena di Foundry
+   (trappola 32). */
+.cprx-agent .agent-azioni-riga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cprx-agent .agent-scocca .agent-azioni-riga > button,
+.cprx-agent .agent-scocca .agent-console-avviso > button,
+.cprx-agent .agent-scocca .agent-voce-azioni > button:not(.agent-solo-icona) {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+.cprx-agent .agent-azioni-seconda { margin-top: 0.1rem; }
+.cprx-agent .agent-azioni-nome {
+  flex: 1 1 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.72rem;
+  color: var(--agent-tenue);
+}
+
+/* Le parti che si configurano una volta stanno piegate. */
+.cprx-agent .agent-console-piega {
+  border: 1px dashed var(--agent-separatore);
+  padding: 0.35rem 0.7rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console-piega > summary {
+  cursor: pointer;
+  font-family: var(--agent-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--agent-tenue);
+  padding: 0.25rem 0;
+}
+.cprx-agent .agent-console-piega[open] > summary { color: var(--app-tinta, var(--agent-accento)); }
+.cprx-agent .agent-console-piega > * + * { margin-top: 0.15rem; }
+
+/* Un tasto che e' solo testo, dentro un titolo di sezione. */
+.cprx-agent .agent-scocca button.agent-tasto-testo {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+/* Un campo di testo a tutta riga non deve sbordare: il padding si conta
+   dentro la larghezza, non in più. */
+.cprx-agent .agent-scocca input[type="text"],
+.cprx-agent .agent-scocca input[type="number"],
+.cprx-agent .agent-scocca textarea {
+  box-sizing: border-box;
+  max-width: 100%;
 }

@@ -103,9 +103,29 @@ contesto comune. E siccome non è dentro `.agent-schermo`, le regole
 dell'insegna non la raggiungono: `.agent-console-testata` se le rifà, senza i
 margini negativi che lì servono ad annullare il padding dello schermo.
 
-Dieci linguette: banca, casellario NCPD, posta del numero libero, **Database
-Urbano**, **arena**, **tempo**, **effetti attivi**, **Corp Link**, **libreria
-braindance** e rubrica del tavolo. NCPD, Ziggurat, l'archivio aziendale e la
+Dieci linguette, **nell'ordine in cui servono**: tavolo, posta, banca,
+tempo, effetti attivi, arena, NCPD, Database Urbano, Corp Link e libreria
+braindance. Prima c'erano gli strumenti di tutti i giorni, poi gli archivi
+che si compilano a sessione ferma. Il tavolo sta in testa perché quasi tutto
+il resto ne dipende: banca, posta, arena, effetti e badge girano sui
+personaggi del tavolo (`AgentMaster.SERVE_TAVOLO`). Finché il tavolo è vuoto
+la console **si apre lì**, e su quelle cinque linguette compare un avviso col
+tasto che ci porta, invece di cinque schermate vuote senza spiegazione.
+
+Sotto le linguette c'è **una riga che dice a cosa serve quella aperta**
+(`CPRX.Guida.<scheda>`, una chiave per linguetta). Non è un manuale: è la
+frase che un master al primo giro non sa e che nessuna icona gli dice.
+
+I tasti della console **portano la scritta**, non solo l'icona: Accredita,
+Addebita, Ripara, Spegni, Salva badge. Un'icona da sola va bene sul telefono,
+dove i gesti sono quelli di ogni telefono; su un banco di dieci schede ogni
+riga ha i suoi, e indovinare cosa fa un dischetto accanto a una tendina è il
+modo di sbagliare scheda. Le tabelle che si toccano una volta — alloggi e
+vitto, l'identità del numero libero, la chat di gruppo — stanno piegate in un
+`<details>` (`.agent-console-piega`): ci sono, ma non stanno fra il master e
+quello che fa a ogni sessione.
+
+NCPD, Ziggurat, l'archivio aziendale e la
 libreria degli shard sono i quattro archivi condivisi — impostazioni di
 mondo, scritte solo da qui, lette da chiunque abbia l'App. La scheda Corp Link
 governa **tutta** l'App: archivio, badge del tavolo e installazione, perché nel
@@ -1227,16 +1247,20 @@ a sei voci è illeggibile.
 
 ### I due modi del master
 
-Sono due cose diverse, e per questo sono due tasti e non un'opzione dentro allo
-stesso:
+Sono due cose diverse, e restano due gesti — ma non due tasti uno accanto
+all'altro: prima la console metteva in fila «invia», «a ognuno» e «al
+gruppo», e nessuno capiva quale dei tre usare.
 
-| tasto | cosa fa |
+| gesto | cosa fa |
 |---|---|
-| **A ognuno, separati** | la stessa riga in fili separati, uno per destinatario: nessuno sa degli altri |
-| **Al gruppo, insieme** | un filo solo col master dentro: si vedono tutti e rispondono a tutti |
+| **Invia** (`postaInvia`) | a una persona apre il filo con lei; a più persone manda la stessa riga in fili separati, e nessuno sa degli altri |
+| **Chat di gruppo**, piegata sotto | un filo solo col master dentro: si vedono tutti e rispondono a tutti |
 
-I destinatari si spuntano nell'elenco del tavolo (`mdest-<numero>`), più il
-campo libero per chi nel tavolo non c'è. Il gruppo del master ha il numero
+«Invia» decide da sé guardando quanti destinatari ci sono: con un filo aperto
+risponde lì; senza, prende gli spuntati (`mdest-<numero>`) più il campo
+libero per chi nel tavolo non c'è. Con un filo aperto l'elenco dei
+destinatari sparisce — si sta rispondendo, non scegliendo — e «Nuovo
+messaggio» (`postaNuovo`) lo riporta. Il gruppo del master ha il numero
 libero fra i membri: `spedisciAlGruppo()` riconosce quel numero, marca
 `aMaster` e il postino ne archivia la copia nell'impostazione di mondo, come
 per la corrispondenza a due.
@@ -1574,7 +1598,7 @@ niente di diverso nel giro dell'acquisto.
 | Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo |
 | BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta. Cambia il gesto: importi pronti e i destinatari presi dalla rubrica |
 | HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
-| Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono; chi manca lo rimpiazzano i bot. Vedi «Roach Race» qui sotto |
+| Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
 | Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
 | Elflines Elftracker | 50 E$ | L'account: STAT dell'elfo, gilda, server. Le scrive il giocatore e il modulo non ci tira niente sopra — è un tracker, non un secondo personaggio |
@@ -1610,14 +1634,23 @@ GM no, non punta. Al via corrono sei scarafaggi scelti fra dodici
 (`ROACH_STALLA`, nomi propri: non si traducono), e chi arriva primo fa
 vincere chi l'ha scelto. Non si punta denaro: si contano corse e vittorie.
 
-**I bot riempiono il tavolo.** Da due a nove per corsa (`ROACH_BOT_MIN`,
-`ROACH_BOT_MAX`), con i nomi di strada di `HANDLE_SUGGERITI`, ognuno puntato
-su uno scarafaggio. Il numero cambia di proposito: con i giocatori sopra,
-due corse con gli stessi partecipanti devono essere un caso. Sullo schermo
-non c'è scritto «bot»: sono «dalla rete», sbiaditi accanto ai giocatori.
+**La rete riempie la corsa.** Ogni scarafaggio ha da quattro a dodici
+puntate che non vengono dal tavolo (`ROACH_RETE_MIN`, `ROACH_RETE_MAX`): le
+prime quattro ci sono dall'apertura, le altre arrivano **durante il minuto
+d'attesa**, ognuna al suo istante (`entra`, una frazione dell'attesa). Una
+corsa che si riempie mentre la guardi sembra viva; una che parte già piena
+sembra un numero scritto.
+
+**Sullo schermo ci sono solo i conti**, mai i nomi: «7 persone hanno puntato
+su questo», e un segno sullo scarafaggio che hai scelto tu. I nomi accanto
+alle corsie erano rumore — e fra giocatori e rete facevano capire subito chi
+era vero. `contaPuntateRoach(corsa, puntate, ora)` somma la rete già entrata
+e le puntate del tavolo; il timer la richiama cinque volte al secondo e
+scrive i numeri sul DOM (`data-roach-quanti`, `data-roach-tot`). Al via la
+rete smette di crescere: `trascorso` è tagliato a 1.
 
 **La corsa si decide tutta dal seme.** `pistaRoach(seme)` ne ricava la
-stalla, i bot, la gara passo per passo e l'ordine d'arrivo, e ogni client
+stalla, la rete, la gara passo per passo e l'ordine d'arrivo, e ogni client
 la ricalcola da sé: nessuno trasmette la gara, e non c'è un client arbitro
 che chiudendo il browser a metà lascerebbe la corsa appesa. Il prezzo è che
 chi apre la console può calcolare il vincitore prima del via — è la stessa
@@ -1643,8 +1676,9 @@ c'è solo quando cambia la fase — al via e all'arrivo. È lo stesso schema
 degli orologi, e l'intervallo va fermato alla chiusura.
 
 `verifica-roach.cjs` prova le funzioni pure: stesso seme stessa corsa, la
-gara che finisce sempre fra 10 e 60 secondi, i bot che cambiano di numero,
-le puntate tardive scartate.
+gara che finisce sempre fra 10 e 60 secondi, almeno quattro puntate per
+scarafaggio dall'apertura, la rete che cresce durante l'attesa e si ferma al
+via, le puntate tardive scartate.
 
 WatchBox e Brainwasher lasciano uno stato sulla scheda e quindi stanno in
 `#contestoStati()` della console, con il tasto per spegnerli. Big IAAA c'è
@@ -1923,11 +1957,12 @@ con un attore e `deltaLedgerProperty()`.
 `verifica-roach.cjs` fa lo stesso con il motore di Roach Race: la corsa è
 deterministica dal seme, quindi si prova senza Foundry — quattrocento semi
 di fila, e per ognuno la gara deve finire, l'ordine d'arrivo deve essere
-completo e coerente coi tempi, e i bot devono stare nei limiti.
+completo e coerente coi tempi, e la rete deve stare nei limiti — almeno
+quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centotrenta casi: tutte le viste dei due template, più le varianti che
+centotrentadue casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -1958,6 +1993,10 @@ della console in elenco, in modifica e vuota, e la striscia di notifica —
 scoperta e coperta. La striscia si rende **fuori** dalle viste, quindi il suo
 caso accende una vista qualsiasi e guarda solo la striscia: è lo stesso modo
 in cui si prova il dock.
+
+E la console col tavolo vuoto (l'avviso col tasto che porta al tavolo) e la
+posta nelle sue due facce: senza filo aperto, con l'elenco da spuntare, e
+con un filo aperto, dove l'elenco sparisce e compare «Nuovo messaggio».
 
 Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
 pezzi di marcatura che **devono** esserci (la classe di marca di ogni App

@@ -3386,12 +3386,14 @@ const ROACH_TRAGUARDO = 100;
 /** Un tetto ai passi: una gara che non finisce non deve esistere. */
 const ROACH_PASSI_MASSIMI = 240;
 /**
- * I bot: da due a nove, scelti dal seme. Il numero cambia di proposito —
- * con i giocatori sopra, due corse con lo stesso numero di partecipanti
- * devono essere un caso, non la regola.
+ * La rete: chi punta senza essere al tavolo. Su ogni scarafaggio ce ne sono
+ * almeno quattro fin dall'apertura — una corsa con la stalla vuota sembra
+ * morta — e fino a dodici al via, perche' gli altri arrivano durante
+ * l'attesa. Il numero cambia di proposito: con i giocatori sopra, due corse
+ * con gli stessi partecipanti devono essere un caso, non la regola.
  */
-const ROACH_BOT_MIN = 2;
-const ROACH_BOT_MAX = 9;
+const ROACH_RETE_MIN = 4;
+const ROACH_RETE_MAX = 12;
 /** Quante corse tiene l'archivio del tavolo. */
 const ROACH_CORSE_TENUTE = 6;
 /**
@@ -3444,14 +3446,15 @@ function pistaRoach(seme) {
     scarafaggi.push(rimasti.splice(Math.floor(r() * rimasti.length), 1)[0]);
   }
 
-  // I bot: nomi di strada, a volte con un numero dietro come si fa in rete.
-  const quanti = ROACH_BOT_MIN + Math.floor(r() * (ROACH_BOT_MAX - ROACH_BOT_MIN + 1));
-  const nomi = HANDLE_SUGGERITI.slice();
+  // La rete: i primi quattro su ognuno ci sono gia' all'apertura, gli altri
+  // entrano durante l'attesa (`entra` e' la frazione dell'attesa), cosi' i
+  // numeri salgono mentre il tavolo sceglie.
   const bot = [];
-  for (let i = 0; i < quanti && nomi.length; i++) {
-    const base = nomi.splice(Math.floor(r() * nomi.length), 1)[0];
-    const nome = r() < 0.4 ? `${base}_${10 + Math.floor(r() * 90)}` : base;
-    bot.push({ nome, roach: Math.floor(r() * scarafaggi.length) });
+  for (let k = 0; k < scarafaggi.length; k++) {
+    const quanti = ROACH_RETE_MIN + Math.floor(r() * (ROACH_RETE_MAX - ROACH_RETE_MIN + 1));
+    for (let j = 0; j < quanti; j++) {
+      bot.push({ roach: k, entra: j < ROACH_RETE_MIN ? 0 : 0.05 + r() * 0.9 });
+    }
   }
 
   // La gara: ognuno ha un passo suo, e a ogni passo un po' di fortuna —
@@ -3528,6 +3531,20 @@ function puntateRoach(corsa, puntate) {
     if (!prima || Number(p.quando) >= Number(prima.quando)) ultime.set(p.attoreId, p);
   }
   return [...ultime.values()].sort((a, b) => a.quando - b.quando);
+}
+
+/**
+ * Quante puntate ha ogni scarafaggio a un certo momento: la rete entrata
+ * fin li' piu' i giocatori. I nomi non si mostrano — conta quanti sono.
+ */
+function contaPuntateRoach(corsa, puntate, ora) {
+  const pista = pistaRoach(corsa.seme);
+  const durata = Math.max(1, corsa.partenza - corsa.creata);
+  const trascorso = Math.min(1, Math.max(0, (ora - corsa.creata) / durata));
+  const conti = pista.scarafaggi.map(() => 0);
+  for (const b of pista.bot) if (b.entra <= trascorso) conti[b.roach] += 1;
+  for (const p of puntate ?? []) if (conti[p.roach] !== undefined) conti[p.roach] += 1;
+  return conti;
 }
 
 /** La corsa da mostrare: la prima aperta ancora in corso, se ce n'e' una. */
@@ -5801,7 +5818,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const fase = corsa ? faseCorsaRoach(corsa, ora) : "nessuna";
 
     // Il timer della finestra legge da qui: conto alla rovescia e corsie.
-    this._roach = attiva ? { id: attiva.id, seme: attiva.seme, partenza: attiva.partenza } : null;
+    this._roach = attiva ? {
+      id: attiva.id, seme: attiva.seme, creata: attiva.creata, partenza: attiva.partenza,
+      puntate: puntateRoach(attiva, attiva.puntate)
+    } : null;
     this.#contaCorseRoach(corse, ora);
 
     const contesto = {
@@ -5820,18 +5840,13 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       const posizioni = fase === "gara" ? posizioniRoach(corsa, ora) : null;
       const posto = new Map(pista.arrivi.map((indice, k) => [indice, k + 1]));
 
-      const tifosi = pista.scarafaggi.map(() => []);
-      for (const p of puntate) {
-        tifosi[p.roach]?.push({ nome: p.nome || "—", io: p.attoreId === this.attore.id, bot: false });
-      }
-      for (const b of pista.bot) tifosi[b.roach]?.push({ nome: b.nome, io: false, bot: true });
+      const conti = contaPuntateRoach(corsa, puntate, ora);
 
       const righe = pista.scarafaggi.map((s, i) => ({
         indice: i,
         nome: s.nome,
         colore: s.colore,
-        tifosi: tifosi[i],
-        quanti: tifosi[i].length,
+        quanti: conti[i],
         mio: mia?.roach === i,
         posto: posto.get(i),
         // Una frazione e non una percentuale: il CSS la moltiplica per la
@@ -5846,9 +5861,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         roachRighe: righe,
         roachPodio: pista.arrivi.slice(0, 3).map(i => righe[i]),
         roachArrivi: pista.arrivi.map(i => righe[i]),
-        roachTot: puntate.length + pista.bot.length,
+        roachTot: conti.reduce((somma, n) => somma + n, 0),
         roachGiocatori: puntate.length,
-        roachBot: pista.bot.length,
         roachHoPuntato: !!mia,
         roachMia: mia ? righe[mia.roach]?.nome ?? "" : "",
         roachMioPosto: mia ? posto.get(mia.roach) : null,
@@ -9491,6 +9505,14 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       if (fasePartenza === "attesa") {
         const secondi = String(Math.max(0, Math.ceil((corsa.partenza - ora) / 1000)));
         for (const nodo of this.element.querySelectorAll("[data-roach-conto]")) nodo.textContent = secondi;
+        // Intanto la rete punta: i numeri salgono senza ridisegnare.
+        const conti = contaPuntateRoach(corsa, corsa.puntate, ora);
+        for (const nodo of this.element.querySelectorAll("[data-roach-quanti]")) {
+          nodo.textContent = String(conti[Number(nodo.dataset.roachQuanti)] ?? 0);
+        }
+        for (const nodo of this.element.querySelectorAll("[data-roach-tot]")) {
+          nodo.textContent = String(conti.reduce((somma, n) => somma + n, 0));
+        }
         return;
       }
       const posizioni = posizioniRoach(corsa, ora);
@@ -10198,8 +10220,11 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     super(opzioni);
     // `scheda` e' la linguetta aperta, `fascicolo` la scheda NCPD in
     // lavorazione: due cose diverse, due chiavi diverse.
+    // La linguetta di partenza si sceglie alla prima resa: con il tavolo
+    // vuoto si apre «Tavolo», perche' quasi tutto il resto lavora sui
+    // personaggi che ci sono dentro.
     this.stato = {
-      scheda: "banca", bersaglio: "", conversazione: null, fascicolo: null,
+      scheda: null, bersaglio: "", conversazione: null, fascicolo: null,
       gruppoNome: ""
     };
   }
@@ -10260,9 +10285,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       salvaIdentita: AgentMaster.#onSalvaIdentita,
       rigeneraIdentita: AgentMaster.#onRigeneraIdentita,
       impersona: AgentMaster.#onImpersona,
-      scriviLibero: AgentMaster.#onScriviLibero,
-      scriviTutti: AgentMaster.#onScriviTutti,
       scriviGruppo: AgentMaster.#onScriviGruppo,
+      postaInvia: AgentMaster.#onPostaInvia,
+      postaNuovo: AgentMaster.#onPostaNuovo,
       apriFilo: AgentMaster.#onApriFilo
     }
   };
@@ -10350,31 +10375,48 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     tavolo: "console"
   };
 
+  /**
+   * Le linguette che lavorano sui personaggi del tavolo: con il tavolo
+   * vuoto, in cima a queste compare l'avviso con il tasto per riempirlo.
+   */
+  static SERVE_TAVOLO = new Set(["banca", "posta", "arena", "stati", "corp"]);
+
   async _prepareContext() {
+    const tavoloVuoto = elencoGiocatori().length === 0;
+    this.stato.scheda ??= tavoloVuoto ? "tavolo" : "banca";
     const scheda = this.stato.scheda;
+
+    // L'ordine e' quello dell'uso: prima chi c'e' al tavolo e le cose che
+    // si fanno a ogni sessione (scrivere, pagare, far passare il tempo),
+    // poi quello che si controlla, poi gli archivi che si compilano una
+    // volta e si toccano di rado.
     const base = {
       schede: [
-        { chiave: "banca", etichetta: game.i18n.localize("CPRX.AppBanca"),
-          icona: APP.banca.icona, attiva: scheda === "banca" },
-        { chiave: "ncpd", etichetta: "NCPD",
-          icona: APP_ACQUISTABILI.ncpd.icona, attiva: scheda === "ncpd" },
+        { chiave: "tavolo", etichetta: game.i18n.localize("CPRX.Tavolo"),
+          icona: "fa-solid fa-users", attiva: scheda === "tavolo" },
         { chiave: "posta", etichetta: game.i18n.localize("CPRX.AppMessaggi"),
           icona: APP.messaggi.icona, attiva: scheda === "posta" },
-        { chiave: "ziggurat", etichetta: "Ziggurat",
-          icona: APP_ACQUISTABILI.ziggurat.icona, attiva: scheda === "ziggurat" },
-        { chiave: "arena", etichetta: game.i18n.localize("CPRX.ArenaTitolo"),
-          icona: APP_ACQUISTABILI.gladiator.icona, attiva: scheda === "arena" },
+        { chiave: "banca", etichetta: game.i18n.localize("CPRX.AppBanca"),
+          icona: APP.banca.icona, attiva: scheda === "banca" },
         { chiave: "tempo", etichetta: game.i18n.localize("CPRX.TempoTitolo"),
           icona: APP.calendario.icona, attiva: scheda === "tempo" },
         { chiave: "stati", etichetta: game.i18n.localize("CPRX.StatiTitolo"),
           icona: "fa-solid fa-wand-magic-sparkles", attiva: scheda === "stati" },
+        { chiave: "arena", etichetta: game.i18n.localize("CPRX.ArenaTitolo"),
+          icona: APP_ACQUISTABILI.gladiator.icona, attiva: scheda === "arena" },
+        { chiave: "ncpd", etichetta: "NCPD",
+          icona: APP_ACQUISTABILI.ncpd.icona, attiva: scheda === "ncpd" },
+        { chiave: "ziggurat", etichetta: "Ziggurat",
+          icona: APP_ACQUISTABILI.ziggurat.icona, attiva: scheda === "ziggurat" },
         { chiave: "corp", etichetta: APP_ACQUISTABILI.corp.nome,
           icona: APP_ACQUISTABILI.corp.icona, attiva: scheda === "corp" },
         { chiave: "braindance", etichetta: game.i18n.localize("CPRX.BdShard"),
-          icona: APP_ACQUISTABILI.braindance.icona, attiva: scheda === "braindance" },
-        { chiave: "tavolo", etichetta: game.i18n.localize("CPRX.Tavolo"),
-          icona: "fa-solid fa-users", attiva: scheda === "tavolo" }
-      ]
+          icona: APP_ACQUISTABILI.braindance.icona, attiva: scheda === "braindance" }
+      ],
+      // Una riga sotto le linguette che dice a cosa serve quella aperta:
+      // dieci linguette con un'icona e una parola non bastano a capirlo.
+      guidaScheda: game.i18n.localize(`CPRX.Guida.${scheda}`),
+      avvisoTavolo: tavoloVuoto && AgentMaster.SERVE_TAVOLO.has(scheda)
     };
 
     // Quello che sta fuori dai blocchi delle viste — barra di stato,
@@ -10996,6 +11038,14 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       gruppoNome: this.stato.gruppoNome ?? "",
       fili: elenco,
       haFili: elenco.length > 0,
+      // Il filo aperto, anche quando non ha ancora righe archiviate: subito
+      // dopo il primo messaggio la copia arriva quando la deposita il
+      // postino, e nel frattempo la schermata deve gia' essere quella della
+      // conversazione, non tornare al modulo vuoto.
+      filoAperto: !!this.stato.conversazione,
+      filoNome: aperto ? nomeFilo(aperto)
+        : (eChiaveGruppo(this.stato.conversazione) ? ""
+          : (attorePerNumero(this.stato.conversazione)?.name || this.stato.conversazione || "")),
       conversazione: aperto ? {
         chiave: aperto.chiave,
         gruppo: aperto.gruppo,
@@ -11759,6 +11809,39 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onImpersona(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (attore) Agent.apri(attore);
+  }
+
+  /**
+   * Il tasto «Invia» della posta, che fa la cosa ovvia. Con un filo aperto
+   * risponde li' dentro. Senza, manda a chi e' spuntato (piu' i numeri
+   * scritti a mano): a uno solo apre il filo con lui, a piu' persone manda
+   * la stessa riga a ognuno in fili separati. Il gruppo, dove si vedono
+   * tutti, e' l'altro tasto — e' una scelta, non il comportamento di serie.
+   */
+  static async #onPostaInvia() {
+    if (this.stato.conversazione) return AgentMaster.#onScriviLibero.call(this);
+
+    const numeri = this.#destinatariSpuntati();
+    if (!numeri.length) {
+      ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
+      return;
+    }
+    if (numeri.length > 1) return AgentMaster.#onScriviTutti.call(this);
+
+    // Un destinatario solo: diventa il filo aperto, e da li' in poi e' la
+    // stessa strada di una risposta. Un numero spento non apre niente.
+    if (!attorePerNumero(numeri[0])) {
+      ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero: numeri[0] }));
+      return;
+    }
+    this.stato.conversazione = numeri[0];
+    return AgentMaster.#onScriviLibero.call(this);
+  }
+
+  /** Chiude il filo aperto e torna al modulo per un messaggio nuovo. */
+  static #onPostaNuovo() {
+    this.stato.conversazione = null;
+    this.render();
   }
 
   static #onApriFilo(event, target) {
