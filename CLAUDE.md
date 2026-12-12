@@ -206,8 +206,20 @@ I soldi restano dove sono sempre stati: `system.wealth.value` sulla scheda,
 attraverso `trovaEddies()`. La Banca **non tiene un secondo saldo** — sarebbe
 una seconda verità destinata a divergere. Tiene il registro, nel flag `banca`.
 
-`accredita(attore, importo)` muove il denaro: positivo accredita, negativo
-addebita, e non scende mai sotto zero. `paga()` è ora un suo caso particolare.
+`accredita(attore, importo, motivo)` muove il denaro: positivo accredita,
+negativo addebita, e non scende mai sotto zero. Sul percorso del sistema
+(`system.wealth.value`) passa da `deltaLedgerProperty("wealth", …)`, come la
+reputazione: così ogni movimento dell'Agent compare anche nello storico degli
+eurodollari della scheda, con il motivo. Fuori da quel percorso — un percorso
+forzato a mano, un sistema senza l'API — scrive il valore e basta.
+
+`paga()` è un suo caso particolare e **il segno lo mette lei**
+(`-Math.abs`): `paga(attore, -prezzo)` addebita lo stesso. Un rimborso si
+fa con `accredita()` col segno più — la Vetrina rimborsava con `paga(-prezzo)`
+e addebitava il prezzo una seconda volta.
+
+**Ogni movimento lascia una riga nel registro**, compresi Vetrina, App Store e
+Agent nuovo: prima quei tre toglievano i soldi senza traccia nella Banca.
 
 Due strade, per lo stesso motivo di sempre — sulla scheda di un altro non
 puoi scrivere:
@@ -217,6 +229,15 @@ puoi scrivere:
 - **Giocatore → giocatore:** il mittente si addebita da solo; l'accredito
   viaggia come `accredito: { su, importo, causale, controparte }` sulla busta,
   e lo applica il client eletto da `toccaAMe()`. Stessa strada di MedScan.
+
+L'eletto si sceglie **quando la busta nasce**. Se in quel momento non c'è
+nessuno — nessun GM e nessun proprietario del beneficiario collegati — la busta
+resta in giacenza con l'accredito addosso, e il mittente ha già pagato. Per
+questo `consegnaArretrati()` applica accrediti ed effetti (`applicaAccredito()`,
+`applicaRemoto()`) **prima** di consegnare: `consegna()` li toglie dalla copia
+archiviata, e prima i soldi sparivano lì. Le due funzioni guardano se la cosa è
+già fatta — la riga di registro porta l'id della busta — quindi chiamarle due
+volte non paga due volte.
 
 L'addebito viene prima: se fallisce non parte niente. Resta il buco già noto
 degli acquisti — soldi tolti e messaggio mai partito — che senza transazioni
@@ -895,7 +916,7 @@ stessa degli effetti scritti a mano che già girano nel mondo di prova:
 |---|---|
 | MedScan 100 E$ | `bonuses.firstAid`, `bonuses.paramedic` |
 | MedScan 500 E$ | `bonuses.surgery`, `bonuses.medicalTechSkill` |
-| Ziggurat | `bonuses.localExpert` (+2) |
+| Ziggurat | `bonuses.localExpert` (+1, Black Chrome p. 14) |
 
 **Un `change` senza il flag del sistema fa sparire l'effetto dalla scheda.**
 `CPRMod` (in `rolls/cpr-modifiers.js`) legge:
@@ -1455,6 +1476,13 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     finisce nel 1970: la data è il contatore **più** `dataZero`, e l'unico
     modo di ottenerla è `istante()`. È lo stesso errore della trappola 26,
     visto dal lato di chi costruisce una data invece di leggerne una.
+39. **`paga()` non restituisce.** Il segno lo mette lei, quindi
+    `paga(attore, -prezzo)` è un secondo addebito, non un rimborso. Per
+    rimettere soldi si usa `accredita()` col segno più. Vedi «La banca».
+40. **La regola larga sul nome dell'Agent prende anche i giochi.** I Compendi
+    Extra hanno un «Gioco Segotari Agent» da 20 E$: con il solo `/agent/i`
+    averlo in tasca dava il telefono. `eOggettoAgent()` scarta `gioco`/`game`;
+    chi trova un altro falso positivo lo aggiunge a `NOMI_NON_AGENT`.
 
 ## Cosa fanno le App
 
@@ -1487,7 +1515,7 @@ niente di diverso nel giro dell'acquisto.
 | HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
 | Roach Race | 20 E$ | Un platform non ci sta dentro un Agent di Foundry. Quello che ci sta è il punteggio: si tira, si tiene il record, e la classifica del tavolo mette in fila chi ha l'App. Il manuale non dà numeri per un platform, quindi non ne sono stati inventati |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
-| Brainwasher | 50 E$/mese | Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
+| Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
 | Elflines Elftracker | 50 E$ | L'account: STAT dell'elfo, gilda, server. Le scrive il giocatore e il modulo non ci tira niente sopra — è un tracker, non un secondo personaggio |
 | Big IAAA | 100 E$ | Porta il bonus ad Archivistica da +2 a +3, con un ActiveEffect vero. E manda i dati alla Ziggurat: sta nel manuale, sta nella schermata, **e non si può spegnere** |
 
@@ -1684,6 +1712,13 @@ Il catalogo della Vetrina indicizza tutti i compendi di oggetti e resta in
 memoria per la sessione (`CATALOGO`). Sessanta compendi richiedono qualche
 secondo alla prima apertura. `api.svuotaCatalogo()` lo ricostruisce.
 
+**Con i Compendi Extra attivi** (`cprx-compendi`) i compendi del sistema
+restano fuori: quel modulo rifà in italiano tutti gli oggetti — il Manuale Base
+nei `cprx-base-*`, i DLC per categoria — e tenerli tutti e due voleva dire
+ogni pistola due o tre volte in vetrina. La regola sta in
+`rifattoDaiCompendiExtra()`, e l'impostazione `compendiNegozio`, se scritta,
+vince sempre.
+
 ## Limiti noti
 
 - **L'acquisto non è atomico.** Scalare i soldi e creare l'oggetto sono due
@@ -1756,12 +1791,23 @@ node --check scripts/agent.js
 python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
 node verifica.cjs
 node verifica-tempo.cjs
+node verifica-soldi.cjs
 ```
+
+Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
+che non passa non esce.
 
 `verifica.cjs` compila il template e lo rende una volta per ogni vista: gli
 errori di blocchi non chiusi (`{{#unless}}` chiuso con `{{/if}}`) non si vedono
 altrimenti fino a runtime. Il suo helper `localize` segna anche le chiavi di
-lingua dimenticate. Handlebars non va installato, lo prende da Foundry.
+lingua dimenticate. Handlebars lo prende da Foundry su Windows; altrove
+(una sessione cloud, la CI) si installa `handlebars@4.7.8` fuori dal
+repository e si passa con `NODE_PATH` o `FOUNDRY_HANDLEBARS`.
+
+`verifica-soldi.cjs` prova il giro dei soldi — addebiti, rimborsi, accrediti
+sulla busta, abbonamenti — con lo stesso metodo di `verifica-tempo.cjs`: le
+funzioni si estraggono da `agent.js` e si eseguono quelle, in un mondo finto
+con un attore e `deltaLedgerProperty()`.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono

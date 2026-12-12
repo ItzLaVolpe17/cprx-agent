@@ -259,6 +259,8 @@ const APP_ACQUISTABILI = {
     disponibilita: "CPRX.DispCostosa",
     icona: "fa-solid fa-head-side-virus",
     descrizione: "CPRX.DescBrainwasher",
+    // 50 E$ al mese, non una volta sola: si rinnova col canone di casa.
+    mensile: true,
     vista: "brainwasher"
   },
   elflines: {
@@ -427,9 +429,13 @@ function trovaEddies(attore) {
   return { valore: null, origine: null };
 }
 
-/** Scala una somma dagli eurodollari. Restituisce false se non e' possibile. */
-async function paga(attore, importo) {
-  return accredita(attore, -Math.abs(importo));
+/**
+ * Scala una somma dagli eurodollari. Restituisce false se non e' possibile.
+ * Il segno lo mette lei, quindi **non serve per restituire**: un rimborso
+ * passa da `accredita()` col segno piu'.
+ */
+async function paga(attore, importo, motivo = "") {
+  return accredita(attore, -Math.abs(importo), motivo);
 }
 
 /**
@@ -437,13 +443,31 @@ async function paga(attore, importo) {
  * Un addebito non puo' scendere sotto zero — la Banca non fa credito.
  * Restituisce false se il percorso non e' scrivibile o i soldi non bastano,
  * cosi' chi chiama puo' fermarsi prima di scrivere il registro.
+ *
+ * Sul percorso del sistema (`system.wealth.value`) si passa dalla sua API,
+ * `deltaLedgerProperty()`, come per la reputazione: scrive il valore **e** la
+ * riga nello storico degli eurodollari della scheda. Scrivere il valore a mano
+ * lasciava la scheda senza traccia di dove fossero finiti i soldi.
  */
-async function accredita(attore, importo) {
+async function accredita(attore, importo, motivo = "") {
   const eddies = trovaEddies(attore);
   if (eddies.valore === null || !eddies.origine?.startsWith("system.")) return false;
 
-  const nuovo = eddies.valore + importo;
+  const delta = Math.trunc(Number(importo));
+  if (!Number.isFinite(delta)) return false;
+  const nuovo = eddies.valore + delta;
   if (nuovo < 0) return false;
+  if (delta === 0) return true;
+
+  if (eddies.origine === "system.wealth.value" && typeof attore.deltaLedgerProperty === "function") {
+    try {
+      await attore.deltaLedgerProperty("wealth", delta,
+        motivo || game.i18n.localize("CPRX.BancaSenzaCausale"));
+      return true;
+    } catch (errore) {
+      console.warn("cprx-agent | storico eurodollari non scrivibile, scrivo solo il valore:", errore);
+    }
+  }
 
   const percorso = eddies.origine.slice("system.".length);
   await attore.update({ [`system.${percorso}`]: nuovo });
@@ -942,12 +966,79 @@ async function consegna(messaggio) {
   }
 }
 
-/** Le buste rimaste in giacenza mentre non c'era nessun GM collegato. */
+/**
+ * L'accredito che viaggia sulla busta. Il controllo sul registro viene
+ * **prima** dei soldi: la riga porta l'id della busta, quindi se c'e' gia'
+ * l'accredito e' gia' stato fatto — da chi era eletto quando la busta e'
+ * nata, o da un giro di arretrati precedente — e rifarlo vorrebbe dire
+ * pagare due volte.
+ */
+async function applicaAccredito(f) {
+  const beneficiario = game.actors.get(f?.accredito?.su);
+  if (!beneficiario?.isOwner) return false;
+  if (movimenti(beneficiario).some(v => v.id === f.idVoce)) return true;
+
+  try {
+    if (!(await accredita(beneficiario, f.accredito.importo, f.accredito.causale ?? ""))) {
+      console.warn("cprx-agent | accredito non scrivibile su", beneficiario.name);
+      return false;
+    }
+    await segnaMovimento(beneficiario, {
+      id: f.idVoce,
+      quando: f.quando ?? Date.now(),
+      importo: f.accredito.importo,
+      causale: f.accredito.causale ?? "",
+      controparte: f.accredito.controparte ?? ""
+    });
+    return true;
+  } catch (errore) {
+    console.error("cprx-agent | accredito fallito:", errore);
+    return false;
+  }
+}
+
+/**
+ * Un flag (ed eventualmente il suo effetto) da scrivere su una scheda che il
+ * mittente non possiede: un consulto MedScan comprato per un altro, per dire.
+ * Rifarla e' innocuo — il flag prende lo stesso valore e `accendiEffetto()`
+ * sostituisce quello che trova — ma se il valore c'e' gia' non si tocca
+ * niente, cosi' un effetto gia' acceso non riparte da capo.
+ */
+async function applicaRemoto(f) {
+  const bersaglio = game.actors.get(f?.applica?.su);
+  if (!bersaglio?.isOwner) return false;
+  try {
+    const attuale = bersaglio.getFlag(MODULO, f.applica.flag);
+    if (foundry.utils.objectsEqual(attuale ?? {}, f.applica.valore ?? {})) return true;
+
+    await bersaglio.setFlag(MODULO, f.applica.flag, f.applica.valore);
+    if (f.applica.effetto) await accendiEffetto(bersaglio, f.applica.flag, f.applica.effetto);
+    return true;
+  } catch (errore) {
+    console.error("cprx-agent | conseguenza non applicabile:", errore);
+    return false;
+  }
+}
+
+/**
+ * Le buste rimaste in giacenza mentre non c'era nessun GM collegato.
+ *
+ * Accrediti ed effetti li applica chi e' eletto **quando la busta nasce**. Se
+ * in quel momento non c'era nessuno — nessun GM e nessun proprietario del
+ * beneficiario — la busta resta qui con la conseguenza addosso, e il mittente
+ * ha gia' pagato. `consegna()` la toglie dalla copia archiviata, quindi va
+ * applicata adesso o non lo sara' mai: i soldi sparivano cosi'.
+ */
 async function consegnaArretrati() {
   if (!sonoIlPostino()) return 0;
 
   const giacenza = game.messages.filter(m => m.flags?.[MODULO]?.tipo);
-  for (const messaggio of giacenza) await consegna(messaggio);
+  for (const messaggio of giacenza) {
+    const f = messaggio.flags[MODULO];
+    if (f.accredito?.su) await applicaAccredito(f);
+    if (f.applica?.su) await applicaRemoto(f);
+    await consegna(messaggio);
+  }
 
   if (giacenza.length) console.log(`cprx-agent | consegnate ${giacenza.length} buste`);
   return giacenza.length;
@@ -1780,9 +1871,17 @@ async function ripristinaAgent(attore) {
  * che e' un Agent a tutti gli effetti.
  */
 const NOMI_AGENT = /agent/i;
+// Oggetti che hanno "Agent" nel nome ma non sono un Agent: il «Gioco
+// Segotari Agent» dei Compendi Extra e' una cartuccia da 20 E$, e con la sola
+// regola larga bastava averla in tasca per avere il telefono.
+const NOMI_NON_AGENT = /\b(gioc[oh]i?|games?)\b/i;
+
+function eOggettoAgent(nome) {
+  return NOMI_AGENT.test(nome ?? "") && !NOMI_NON_AGENT.test(nome ?? "");
+}
 
 function haOggettoAgent(attore) {
-  return (attore?.items ?? []).some(i => NOMI_AGENT.test(i.name ?? ""));
+  return (attore?.items ?? []).some(i => eOggettoAgent(i.name));
 }
 
 /**
@@ -2011,6 +2110,10 @@ async function riscuotiMese({ causale = null } = {}) {
   let morosi = 0;
 
   for (const attore of elencoGiocatori()) {
+    // Prima degli abbonamenti, e prima del `continue`: un Corporativo la casa
+    // non la paga, ma Brainwasher si'.
+    await rinnovaAbbonamenti(attore);
+
     const stato = statoCasa(attore);
     if (stato.totale <= 0) continue;
 
@@ -2018,7 +2121,7 @@ async function riscuotiMese({ causale = null } = {}) {
     const puoPagare = eddies.valore !== null && eddies.valore >= stato.totale;
     const attuale = attore.getFlag(MODULO, "casa") ?? {};
 
-    if (puoPagare && await accredita(attore, -stato.totale)) {
+    if (puoPagare && await accredita(attore, -stato.totale, causale ?? game.i18n.localize("CPRX.CasaCausale"))) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
         quando: Date.now(),
@@ -2040,6 +2143,41 @@ async function riscuotiMese({ causale = null } = {}) {
   }
 
   return { pagati, morosi };
+}
+
+/**
+ * Le App a canone (`mensile: true` in `APP_ACQUISTABILI`) si pagano ogni primo
+ * del mese finche' sono installate. Il Calendario la scadenza la mostrava gia',
+ * ma nessuno la riscuoteva. Chi non ha i soldi non va sotto zero, come per
+ * l'affitto: l'abbonamento decade e l'App si disinstalla. Resta comprata —
+ * reinstallarla paga il mese, ed e' cosi' che si riattiva.
+ */
+async function rinnovaAbbonamenti(attore) {
+  const installate = appInstallate(attore);
+  for (const chiave of installate) {
+    const def = APP_ACQUISTABILI[chiave];
+    if (!def?.mensile || !(def.prezzo > 0)) continue;
+
+    const causale = game.i18n.format("CPRX.AbbonamentoCausale", { app: def.nome });
+    if (await accredita(attore, -def.prezzo, causale)) {
+      await segnaMovimento(attore, {
+        id: foundry.utils.randomID(),
+        quando: Date.now(),
+        importo: -def.prezzo,
+        causale,
+        controparte: def.produttore ?? ""
+      });
+      continue;
+    }
+
+    await attore.setFlag(MODULO, "appInstallate",
+      appInstallate(attore).filter(c => c !== chiave));
+    await segnaAvviso(attore, {
+      genere: "mese",
+      titolo: game.i18n.format("CPRX.AbbonamentoScaduto", { app: def.nome }),
+      testo: game.i18n.format("CPRX.AbbonamentoScadutoTesto", { app: def.nome, prezzo: def.prezzo })
+    });
+  }
 }
 
 /* --- Corp Link -------------------------------------------------------- */
@@ -3041,7 +3179,9 @@ function abbonatoTrauma(attore) {
 /* --- Ziggurat -------------------------------------------------------- */
 
 const NOMI_ESPERTO_LOCALE = /local expert|esperto locale|conoscenza locale/i;
-const ZIGGURAT_BONUS = 2;
+// Black Chrome, p. 14: +1 alle Prove di Conoscenza della Zona sui quartieri e
+// le comunita' della citta' coperta. Era +2, che non sta nel manuale.
+const ZIGGURAT_BONUS = 1;
 
 function statoZiggurat(attore) {
   const stato = attore.getFlag(MODULO, "ziggurat");
@@ -3400,6 +3540,23 @@ function prezzoDi(voce) {
   return null;
 }
 
+/**
+ * I Compendi Extra rifanno in italiano **tutti** gli oggetti del sistema: il
+ * Manuale Base nei `cprx-base-*` (un clone per ogni voce dei `core_*`), i DLC
+ * nei compendi per categoria. Con tutti e due attivi la Vetrina mostrava ogni
+ * pistola due o tre volte, una in inglese tradotta da babele e una in
+ * italiano. Se il modulo c'e', di serie si tengono i suoi e si lasciano fuori
+ * quelli del sistema; chi vuole un altro giro scrive i compendi a mano
+ * nell'impostazione, e quella vince sempre.
+ */
+const COMPENDI_EXTRA = "cprx-compendi";
+
+function rifattoDaiCompendiExtra(pacchetto) {
+  if (!game.modules.get(COMPENDI_EXTRA)?.active) return false;
+  return pacchetto.metadata.packageType === "system"
+    && pacchetto.metadata.packageName === game.system.id;
+}
+
 let CATALOGO = null;
 let CATALOGO_IN_CORSO = null;
 
@@ -3408,7 +3565,9 @@ async function costruisciCatalogo() {
     .split(",").map(x => x.trim()).filter(Boolean);
 
   const pacchetti = game.packs.filter(p =>
-    p.documentName === "Item" && (filtro.length === 0 || filtro.includes(p.metadata.id)));
+    p.documentName === "Item" && (filtro.length === 0
+      ? !rifattoDaiCompendiExtra(p)
+      : filtro.includes(p.metadata.id)));
 
   const articoli = [];
 
@@ -5726,7 +5885,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
-    if (appPossedute(this.attore).includes("brainwasher")) {
+    if (appInstallate(this.attore).includes("brainwasher")) {
       scadenze.push({
         chiave: "brainwasher",
         titolo: APP_ACQUISTABILI.brainwasher.nome,
@@ -7031,7 +7190,6 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._scorrimento = 0;
     this.render();
   }
-  static #onImpostazioni() { this.#vai("impostazioni"); }
 
   // `data-app` apre il modulo di un'altra App: serve alla rubrica, che vive
   // dentro Phone e non ha un elenco suo da cui partire.
@@ -7152,7 +7310,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     );
     if (!conferma) return;
 
-    if (!(await paga(this.attore, prezzo))) {
+    if (!(await paga(this.attore, prezzo, documento.name))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
       return;
     }
@@ -7160,10 +7318,22 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       await this.attore.createEmbeddedDocuments("Item", [documento.toObject()]);
     } catch (errore) {
-      await paga(this.attore, -prezzo);
+      // `accredita` col segno piu': `paga()` il segno lo mette lei, e con
+      // `paga(-prezzo)` il "rimborso" addebitava il prezzo una seconda volta.
+      await accredita(this.attore, prezzo, game.i18n.format("CPRX.Rimborso", { oggetto: documento.name }));
       console.error("cprx-agent | acquisto fallito, soldi restituiti:", errore);
       ui.notifications.error(game.i18n.localize("CPRX.AcquistoFallito"));
       return;
+    }
+
+    if (prezzo > 0) {
+      await segnaMovimento(this.attore, {
+        id: foundry.utils.randomID(),
+        quando: Date.now(),
+        importo: -prezzo,
+        causale: documento.name,
+        controparte: game.i18n.localize("CPRX.AppNegozio")
+      });
     }
 
     ui.notifications.info(game.i18n.format("CPRX.Acquistato", { oggetto: documento.name }));
@@ -7213,9 +7383,19 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     );
     if (!conferma) return;
 
-    if (!(await paga(this.attore, def.prezzo))) {
+    if (!(await paga(this.attore, def.prezzo, def.nome))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
       return;
+    }
+
+    if (def.prezzo > 0) {
+      await segnaMovimento(this.attore, {
+        id: foundry.utils.randomID(),
+        quando: Date.now(),
+        importo: -def.prezzo,
+        causale: def.nome,
+        controparte: def.produttore ?? game.i18n.localize("CPRX.AppStore")
+      });
     }
 
     // Comprata una volta: resta di proprieta' anche se poi la disinstalli.
@@ -7231,6 +7411,37 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.puoScrivere) return;
     const chiave = target.dataset.chiave;
     if (!appPossedute(this.attore).includes(chiave)) return;
+
+    // Un'App a canone si riattiva pagando il mese: altrimenti la si toglie il
+    // giorno prima del rinnovo e la si rimette il giorno dopo, gratis.
+    const def = APP_ACQUISTABILI[chiave];
+    if (def?.mensile && def.prezzo > 0 && !game.user.isGM) {
+      const eddies = trovaEddies(this.attore);
+      if (eddies.valore === null || eddies.valore < def.prezzo) {
+        ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+        return;
+      }
+      const conferma = await Agent.#chiediConferma(
+        game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
+        game.i18n.format("CPRX.ConfermaAcquistoTesto", {
+          oggetto: def.nome, prezzo: def.prezzo, residuo: eddies.valore - def.prezzo
+        })
+      );
+      if (!conferma) return;
+
+      const causale = game.i18n.format("CPRX.AbbonamentoCausale", { app: def.nome });
+      if (!(await paga(this.attore, def.prezzo, causale))) {
+        ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+        return;
+      }
+      await segnaMovimento(this.attore, {
+        id: foundry.utils.randomID(),
+        quando: Date.now(),
+        importo: -def.prezzo,
+        causale,
+        controparte: def.produttore ?? ""
+      });
+    }
 
     await this.attore.setFlag(MODULO, "appInstallate",
       [...new Set([...appInstallate(this.attore), chiave])]);
@@ -7709,7 +7920,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    if (!(await accredita(this.attore, -quanto))) {
+    if (!(await accredita(this.attore, -quanto, causale))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
       return;
     }
@@ -7782,7 +7993,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    if (!await accredita(this.attore, -stato.totale)) return;
+    if (!await accredita(this.attore, -stato.totale, game.i18n.localize("CPRX.CasaCausale"))) return;
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
@@ -8013,9 +8224,19 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       );
       if (!conferma) return;
 
-      if (!(await paga(this.attore, prezzo))) {
+      const causale = game.i18n.localize("CPRX.SostituisciAgent");
+      if (!(await paga(this.attore, prezzo, causale))) {
         ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
         return;
+      }
+      if (prezzo > 0) {
+        await segnaMovimento(this.attore, {
+          id: foundry.utils.randomID(),
+          quando: Date.now(),
+          importo: -prezzo,
+          causale,
+          controparte: game.i18n.localize("CPRX.AppNegozio")
+        });
       }
     }
 
@@ -8302,7 +8523,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       );
       if (!conferma) return;
 
-      if (!(await paga(this.attore, def.prezzo))) {
+      if (!(await paga(this.attore, def.prezzo, game.i18n.localize(def.etichetta)))) {
         ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
         return;
       }
@@ -8614,12 +8835,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    if (!(await accredita(this.attore, -quanto))) {
+    const causale = game.i18n.localize("CPRX.BangCausale");
+
+    if (!(await accredita(this.attore, -quanto, causale))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
       return;
     }
-
-    const causale = game.i18n.localize("CPRX.BangCausale");
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
@@ -8668,7 +8889,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const paga = esito === "male" ? 0 : HUSTOOL_PAGA;
 
     if (paga > 0) {
-      if (!(await accredita(this.attore, paga))) {
+      if (!(await accredita(this.attore, paga, game.i18n.localize("CPRX.HusCausale")))) {
         ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
         return;
       }
@@ -10617,7 +10838,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onCalElimina(event, target) {
     const conferma = await AgentMaster.#chiediConferma(
       game.i18n.localize("CPRX.Elimina"),
-      game.i18n.localize("CPRX.ConfermaElimina")
+      game.i18n.localize("CPRX.ConfermaEliminaTesto")
     );
     if (!conferma) return;
 
@@ -10877,7 +11098,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    if (!(await accredita(attore, segno * importo))) {
+    if (!(await accredita(attore, segno * importo, causale))) {
       ui.notifications.warn(game.i18n.localize("CPRX.BancaNonApplicabile"));
       return;
     }
@@ -11628,41 +11849,13 @@ Hooks.on("createChatMessage", async (messaggio) => {
   // tutti e due li scrive il client eletto per quella scheda.
   if (f.accredito?.su) {
     const beneficiario = game.actors.get(f.accredito.su);
-    if (beneficiario && toccaAMe(beneficiario)) {
-      try {
-        if (await accredita(beneficiario, f.accredito.importo)) {
-          await segnaMovimento(beneficiario, {
-            id: f.idVoce,
-            quando: f.quando ?? Date.now(),
-            importo: f.accredito.importo,
-            causale: f.accredito.causale ?? "",
-            controparte: f.accredito.controparte ?? ""
-          });
-        } else {
-          console.warn("cprx-agent | accredito non scrivibile su", beneficiario.name);
-        }
-      } catch (errore) {
-        console.error("cprx-agent | accredito fallito:", errore);
-      }
-    }
+    if (beneficiario && toccaAMe(beneficiario)) await applicaAccredito(f);
   }
 
   // Effetti che vanno scritti su una scheda che il mittente non possiede.
   if (f.applica?.su) {
     const bersaglio = game.actors.get(f.applica.su);
-    if (bersaglio && toccaAMe(bersaglio)) {
-      try {
-        await bersaglio.setFlag(MODULO, f.applica.flag, f.applica.valore);
-
-        // Se quel flag ha un effetto sulla scheda, lo accende lo stesso
-        // client: e' l'unico che possiede il bersaglio.
-        if (f.applica.effetto) {
-          await accendiEffetto(bersaglio, f.applica.flag, f.applica.effetto);
-        }
-      } catch (errore) {
-        console.error("cprx-agent | conseguenza non applicabile:", errore);
-      }
-    }
+    if (bersaglio && toccaAMe(bersaglio)) await applicaRemoto(f);
   }
 
   // Un cuore su Garden: la bacheca e' un'impostazione di mondo, quindi lo
