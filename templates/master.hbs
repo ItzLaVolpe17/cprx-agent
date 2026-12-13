@@ -970,6 +970,105 @@
   {{/if}}
 
   {{!-- ============================== TEMPO ========================== --}}
+  {{!-- ------------------------- incarichi ------------------------- --}}
+  {{!-- Gli incarichi del tavolo: quelli che il master da' a tutta la
+        squadra o a un personaggio solo. Sul telefono stanno nell'App
+        Incarichi, accanto a quelli che ognuno si scrive da se'. --}}
+  {{#if vistaMasterIncarichi}}
+  <div class="agent-schermo">
+    {{#if scheda}}
+    <div class="agent-posta-barra">
+      <button type="button" class="agent-tasto-testo" data-action="fascicoloAnnulla">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Annulla"}}
+      </button>
+      <span class="agent-posta-titolo">{{#if scheda.nuova}}{{localize "CPRX.GigNuovo"}}{{else}}{{scheda.titolo}}{{/if}}</span>
+    </div>
+
+    <p class="agent-posta-passo"><span>1</span> {{localize "CPRX.GigPassoPerChi"}}</p>
+    <select name="gigPer">
+      <option value="*" {{#if scheda.perTutti}}selected{{/if}}>{{localize "CPRX.GigPerTuttiScelta"}}</option>
+      {{#each scheda.persone}}
+      <option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{localize "CPRX.GigSoloPer"}} {{this.nome}}</option>
+      {{/each}}
+    </select>
+    <p class="agent-nota">{{localize "CPRX.GigPerChiNota"}}</p>
+
+    <p class="agent-posta-passo"><span>2</span> {{localize "CPRX.GigPassoCosa"}}</p>
+    <input type="text" name="gigTitolo" value="{{scheda.titolo}}"
+           placeholder="{{localize 'CPRX.GigTitoloSegnaposto'}}" />
+    <input type="text" name="gigCommittente" value="{{scheda.committente}}"
+           placeholder="{{localize 'CPRX.GigCommittenteSegnaposto'}}" />
+    <textarea name="gigDettagli" rows="4"
+              placeholder="{{localize 'CPRX.GigDettagliSegnaposto'}}">{{scheda.dettagli}}</textarea>
+
+    <p class="agent-posta-passo"><span>3</span> {{localize "CPRX.GigPassoPaga"}}</p>
+    <div class="agent-gig-paga-riga">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.CampoRicompensa"}}</span>
+        <input type="number" name="gigRicompensa" min="0" step="50" value="{{scheda.ricompensa}}" placeholder="0" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.CampoStato"}}</span>
+        <select name="gigStato">
+          {{#each scheda.stati}}
+          <option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.etichetta}}</option>
+          {{/each}}
+        </select>
+      </label>
+    </div>
+
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="gigSalva">
+        <i class="fa-solid {{#if scheda.nuova}}fa-paper-plane{{else}}fa-floppy-disk{{/if}}"></i>
+        {{#if scheda.nuova}}{{localize "CPRX.GigAssegna"}}{{else}}{{localize "CPRX.Salva"}}{{/if}}
+      </button>
+      {{#unless scheda.nuova}}
+      <button type="button" data-action="gigElimina" data-id="{{scheda.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Elimina"}}
+      </button>
+      {{/unless}}
+    </div>
+    {{else}}
+
+    <button type="button" class="agent-primario agent-posta-nuovo" data-action="fascicoloNuovo">
+      <i class="fa-solid fa-plus"></i> {{localize "CPRX.GigNuovo"}}
+    </button>
+    {{#if tavoloVuoto}}
+    <p class="agent-nota">{{localize "CPRX.GigTavoloVuoto"}}</p>
+    {{/if}}
+
+    <div class="agent-pillole">
+      {{#each gigFiltri}}
+      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+              data-action="gigFiltro" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+      {{/each}}
+    </div>
+
+    {{#if haIncarichi}}
+    <ul class="agent-elenco agent-gig-console">
+      {{#each incarichi}}
+      <li class="agent-voce stato-{{this.stato}}">
+        <button type="button" class="agent-voce-apri" data-action="fascicoloApri" data-id="{{this.id}}">
+          <span class="agent-voce-titolo">{{this.titolo}}</span>
+          <span class="agent-voce-sotto">
+            <i class="fa-solid {{#if this.perTutti}}fa-users{{else}}fa-user{{/if}}"></i> {{this.perNome}}{{#if this.committente}} · {{this.committente}}{{/if}}{{#if this.ricompensa}} · {{this.ricompensa}}{{/if}}
+          </span>
+        </button>
+        <select class="agent-gig-stato-scelta" data-gig-stato="{{this.id}}" title="{{localize 'CPRX.CampoStato'}}">
+          {{#each this.stati}}
+          <option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.etichetta}}</option>
+          {{/each}}
+        </select>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.GigConsoleVuoto"}}</p>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}
+
   {{#if vistaMasterTempo}}
   <div class="agent-schermo">
     <div class="agent-conto">

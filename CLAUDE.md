@@ -126,7 +126,7 @@ la cornice di Foundry (l'Agent non ce l'ha), la colonna delle voci e il
 carattere. La finestra è larga 720: due colonne non ci stavano nei 460 di
 prima.
 
-Undici voci, **nell'ordine in cui servono**: tavolo, posta, banca,
+Dodici voci, **nell'ordine in cui servono**: tavolo, posta, incarichi, banca,
 tempo, effetti attivi, arena — poi gli archivi: NCPD, Database Urbano, Corp
 Link, libreria braindance e Garden. Prima gli strumenti di tutti i giorni,
 poi quello che si compila a sessione ferma. Il tavolo sta in testa perché quasi tutto
@@ -1055,6 +1055,40 @@ li usano altre App (Garden), e chi ha `squilla` fa suonare il telefono:
 `suonaAvvisi()`, dall'hook `updateActor`, suona una volta sola per avviso e
 mai per quelli più vecchi dell'avvio del client.
 
+## Gli incarichi
+
+L'App Incarichi (`lavori`) ha due sorgenti, e non si confondono:
+
+| cosa | dove | chi lo scrive |
+|---|---|---|
+| gli appunti di un giocatore | flag `lavori` della sua scheda | lui, dall'App |
+| gli incarichi del master | impostazione di mondo `incarichi` | il master, dalla console |
+
+Un incarico del master porta `per`: `"*"` è **tutto il tavolo**, un id è
+**un personaggio solo**. Il modulo della console lo chiede per primo, in
+una tendina — «Tutto il tavolo — lo vedono tutti» o «Solo per Kiwi» — perché
+è la domanda che decide tutto il resto: un incarico personale sul telefono
+degli altri non compare affatto.
+
+**Non si copia sulle schede.** Un incarico «per tutti» è uno: il master lo
+chiude e si chiude per tutti, e chi arriva al tavolo dopo lo trova. Sei
+copie sarebbero sei incarichi da tenere allineati — la stessa ragione per
+cui il calendario sta in un'impostazione. `incarichiPer(attore)` filtra, e
+la usano l'App e il conto dei lavori aperti nel quadro.
+
+Sul telefono quelli del master stanno in cima, con una targhetta che dice
+a chi sono dati («Per tutta la squadra» tinta, «Solo per te» tenue) e
+**senza** i tasti di modifica: lo stato lo cambia il master. Nella console
+ogni riga ha la tendina dello stato, che scrive al cambio (`data-gig-stato`,
+ascoltata in `_onRender` come casa e vitto).
+
+Gli avvisi passano da `segnaAvviso()` con `app: "lavori"`: un incarico
+nuovo **squilla**, un cambio di stato lascia solo la riga nel quadro.
+Riassegnare un incarico a qualcuno che non l'aveva lo avvisa come nuovo;
+gli altri sentono solo il cambio di stato, se c'è stato. Un incarico «per
+tutti» avvisa il tavolo (`elencoGiocatori()`): con il tavolo vuoto non
+arriva a nessuno, e la console lo dice.
+
 ## Gli effetti sulla scheda
 
 MedScan e Ziggurat creano un **ActiveEffect** vero, con icona e durata: si
@@ -1240,7 +1274,7 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `agentInterno` | l'Agent è impiantato, non tascabile |
 | `fortify`, `medscan`, `ziggurat` | stato delle App corrispondenti |
 | `watchbox`, `brainwasher`, `bigiaaa` | stato delle App del DLC |
-| `hustool`, `elflines` | storico dei lavoretti, account dell'elfo |
+| `hustool`, `elflines` | storico dei lavoretti; account dell'elfo (`{ nome, stirpe, classe, server, gilda, livello, oro, raid, pvp, attr: {…} }`, tutti interi tranne i nomi) |
 | `roachrace` | `{ corse, vinte, contate }` — le corse di Roach Race su cui hai puntato |
 | `bannerVisto` | l'ora dell'ultima striscia già annunciata: non riscende riaprendo l'Agent |
 | `downtime` | le settimane dichiarate, con l'esito scritto dal master |
@@ -1264,7 +1298,8 @@ Il `filo` è capato dall'impostazione `limiteFilo`, di serie 300 voci.
 Fuori dai flag stanno gli archivi che non appartengono a nessun personaggio:
 il casellario dell'NCPD (`ncpdSchedario`), il Database Urbano di Ziggurat, la
 archivio aziendale di Corp Link (`corpArchivio`), la libreria degli shard
-braindance (`bdArchivio`), il calendario del tavolo (`calendario`), la
+braindance (`bdArchivio`), il calendario del tavolo (`calendario`), gli
+incarichi del master (`incarichi`), la
 bacheca di Garden (`gardenPatch`) e le corse di Roach Race (`roachCorse`).
 Sono impostazioni di mondo. Su quasi tutte scrive solo il GM; su Garden e
 Roach Race scrive chiunque abbia l'App, ma non direttamente — il post o la
@@ -1745,6 +1780,18 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     era pensato per una riga flessibile, dove `width` e `height` valgono;
     messo dentro una riga di testo spariva. Porta `display: inline-block`,
     che in una riga flessibile non cambia niente.
+46. **`margin: 0 auto` in una colonna flessibile stringe l'elemento sul
+    contenuto.** Il tastierino aveva `max-width` e i margini automatici ma
+    nessuna larghezza: la griglia si riduceva a 99 pixel e i dodici tasti
+    diventavano pallini da 28 ammucchiati in mezzo. Va scritto anche
+    `width: 100%`, e i tasti portano la loro larghezza invece di contare su
+    quella che Foundry dà ai bottoni. Vale per qualunque blocco centrato
+    dentro `.agent-schermo`.
+47. **`[name="x"]` su un gruppo di radio restituisce il primo, scelto o
+    no.** La classe dell'elfo si legge con `[name="elfClasse"]:checked`.
+    Un radio poi passa dalla regola generica sugli input (trappola 20): le
+    tessere di Elflines lo nascondono da sé e si accendono con
+    `:has(input:checked)`.
 
 ## Cosa fanno le App
 
@@ -1778,7 +1825,7 @@ niente di diverso nel giro dell'acquisto.
 | Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
 | Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
-| Elflines Elftracker | 50 E$ | L'account: STAT dell'elfo, gilda, server. Le scrive il giocatore e il modulo non ci tira niente sopra — è un tracker, non un secondo personaggio |
+| Elflines Elftracker | 50 E$ | L'account di un MMO fantasy: stirpe, classe e server da un elenco, sei attributi da 1 a 10, il livello da 1 a 60, e i progressi — oro, raid, vittorie PvP — come contatori coi tasti + e −. Non si scrive niente a mano a parte il nome e la gilda. Il modulo non ci tira niente sopra: è un tracker, non un secondo personaggio |
 | Big IAAA | 100 E$ | Porta il bonus ad Archivistica da +2 a +3, con un ActiveEffect vero. E manda i dati alla Ziggurat: sta nel manuale, sta nella schermata, **e non si può spegnere** |
 
 **BabelChat non c'è**, ed è deliberato: è l'App Messaggi, che l'Agent ha già
@@ -1830,6 +1877,27 @@ coperto.
 chat: la copia dell'altro resta.
 
 ### Garden
+
+**Ha la forma di un social vero**, e non è un dettaglio: una bacheca a
+pannelli con un modulo sempre aperto sopra non si legge come un feed. Il
+feed è una colonna da bordo a bordo — avatar a sinistra, nome in grassetto
+e `@handle` tenue sulla stessa riga, il testo, la barra delle azioni con le
+cifre accanto alle icone — con due linguette in cima, «Per te» e «I tuoi
+post» (`stato.gardenFeed`). Si scrive dal tasto tondo che galleggia in
+basso a destra, in una schermata sua (`stato.gardenScrivi`) col contatore
+dei 280 caratteri (`GARDEN_CARATTERI`). Il post si apre toccandone il
+testo (`stato.gardenPost`): sopra il post grande con la data e i conti,
+sotto le risposte «in risposta a @…», in fondo il campo per rispondere.
+
+L'`@handle` è il nome di strada scritto come un handle (`handleSocial()`),
+**non il numero**: su Garden il numero non compare da nessuna parte. Il
+colore dell'avatar nasce dal nome (`tintaAvatar()`), così lo stesso autore
+ha sempre lo stesso tondo.
+
+Il contatore si aggiorna scrivendo sul DOM, non ridisegnando: un campo con
+`data-conta-caratteri="<chiave>"`, il suo anello `data-contatore`, e i
+tasti `data-serve-testo` che restano spenti finché il campo è vuoto. Lo
+stesso aggancio serve a Patch Pro.
 
 Ogni cambiamento della bacheca — pubblicare, commentare, cancellare, il
 cuore — è **un ordine** (`{ azione, id, ... }`) e passa da una funzione
@@ -1964,9 +2032,24 @@ quello che pulisce sta nella finzione.
 archivio suo: le bozze stanno in un flag, tutto il resto lo legge dalla
 bacheca filtrando sul proprio numero. Pubblicare una bozza è pubblicare su
 Garden — stessa busta, stesso postino. Gli iscritti del prototipo non ci
-sono: al loro posto ci sono i post e i cuori veri, e l'istogramma conta le
-pubblicazioni degli ultimi sette giorni con la colonna più alta come scala —
-senza, con due post la prima riempirebbe il grafico e sembrerebbe un record.
+sono: al loro posto ci sono **quattro numeri veri** — post, cuori, risposte
+ricevute, coinvolgimento per post — e un grafico della settimana a due
+serie impilate, i propri post e le risposte arrivate, con la colonna più
+alta come scala (all'85%, perché sopra ci sta la sua cifra). Le risposte
+che contano sono quelle degli altri: rispondersi da soli non è pubblico.
+
+Quattro linguette, con le stesse forme di Garden:
+
+| linguetta | cosa c'è |
+|---|---|
+| bozze | l'editor col contatore — salva in bozza o pubblica subito — e le bozze, che si riprendono nell'editor (`stato.patchBozza`), si cancellano o si pubblicano |
+| pubblicati | i propri post con cuori e risposte |
+| migliori | la classifica per cuori più risposte, con la barra relativa al primo |
+| risposte | le risposte ricevute, dalla più recente, con il post a cui rispondono |
+
+Tutto quello che è un post si apre **in Garden** (`patchApriGarden`, che
+entra in Garden con `gardenPost` già impostato): la conversazione sta lì,
+e una seconda schermata del post qui sarebbe stata una seconda copia.
 
 **Braindance Player** (100 E$, Zetatech) è il riproduttore di shard. Il
 manuale non gli dà una scheda, ma una regola sui BD ce l'ha, ed è l'unica che
@@ -2217,7 +2300,7 @@ torni `null`.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centoquarantanove casi: tutte le viste dei due template, più le varianti che
+centosessantuno casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2248,6 +2331,15 @@ modulo), nella schermata per scrivere con la rubrica, in risposta a un
 mittente coperto — dove il numero non deve comparire, nemmeno in un campo —
 e con una mail aperta e i suoi tre tasti; e la linguetta Mail della console,
 col modulo aperto, con una mail aperta e vuota.
+
+Dall'ultimo giro: gli incarichi del master — sul telefono con la
+targhetta e senza i tasti di modifica, nella console in elenco, vuota, col
+modulo nuovo (che parte da «tutto il tavolo») e in modifica; Elflines con
+la scheda, il modulo a tendine e radio (dove non deve esserci un campo di
+testo per gli attributi), il modulo senza account e la schermata vuota;
+Garden nel feed, col post di un altro, col post aperto e le risposte, nel
+compositore e vuoto; Patch Pro nelle bozze, con una bozza ripresa, nei
+pubblicati, nei migliori, nelle risposte e vuoto.
 
 Prima ancora: il Braindance Player con la libreria piena, su un BD nero
 (dove compare il VD della prova) e a libreria vuota, la libreria degli shard

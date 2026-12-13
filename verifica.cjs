@@ -792,35 +792,64 @@ const viste = {
   },
   // Il proprio post ha il cestino, quello di un altro no; il proprio
   // commento ha la x. Il campo del commento compare solo sul post aperto.
+  /* Garden ha la forma di un social: feed con le linguette «Per te» e «I
+     tuoi post», il testo che apre il post, il tasto per scrivere che
+     galleggia. Il numero non compare mai: l'autore e' un @handle. */
   vistaGarden: {
     appCorrente: "garden",
-    _con: ["app-garden", 'data-action="gardenCuore"', 'data-action="gardenPubblica"',
-           'data-action="gardenCancella"', 'data-action="gardenCommentaApri"',
-           'data-action="gardenCancellaCommento"', 'data-commento="c1"',
-           'name="gardenCommento"', "Ci vediamo dentro."],
-    vistaGarden: true, gardenPuoScrivere: true, gardenVuoto: false,
+    _con: ["app-garden", 'data-action="gardenCuore"', 'data-action="gardenFeed"',
+           'data-action="gardenApri"', 'data-action="gardenScrivi"', 'data-action="gardenCancella"',
+           "agent-x-post", "@ez_8", "Stasera all", "fa-solid fa-heart"],
+    _senza: ['name="testo"', 'name="gardenCommento"'],
+    _vietato: ["555-0142"],
+    vistaGarden: true, gardenFeed: true, gardenPuoScrivere: true, gardenVuoto: false,
+    gardenSchede: [{ chiave: "tutti", etichetta: "Per te", attiva: true },
+                   { chiave: "miei", etichetta: "I tuoi post", attiva: false }],
     gardenVoci: [
-      { id: "1", autore: "EZ-8", iniziale: "E", testo: "Stasera all'Atlantis.",
-        quando: "08/08 01:12", cuori: 3, acceso: true, mio: true,
-        commenti: [{ id: "c1", autore: "Zero", testo: "Ci vediamo dentro.", quando: "08/08 01:20", mio: true }],
-        haCommenti: true, quantiCommenti: 1, commentaAperto: true }
+      { id: "1", autore: "EZ-8", handle: "@ez_8", iniziale: "E", tinta: "hsl(10 65% 62%)",
+        testo: "Stasera all'Atlantis.", quando: "01:12", cuori: 3, acceso: true, mio: true, risposte: 1 }
     ]
   },
-  // Il post di un altro: niente cestino, niente x sul commento altrui.
+  // Il post di un altro: niente cestino, cuore spento.
   vistaGardenAltrui: {
-    appCorrente: "garden", vistaGarden: true, gardenPuoScrivere: true, gardenVuoto: false,
-    _con: ['data-action="gardenCommentaApri"'],
-    _senza: ['data-action="gardenCancella"', 'data-action="gardenCancellaCommento"', 'name="gardenCommento"'],
+    appCorrente: "garden", vistaGarden: true, gardenFeed: true, gardenPuoScrivere: true, gardenVuoto: false,
+    _con: ['data-action="gardenApri"', "fa-regular fa-heart"],
+    _senza: ['data-action="gardenCancella"'],
+    gardenSchede: [],
     gardenVoci: [
-      { id: "2", autore: "Rogue", iniziale: "R", testo: "Lavoro pulito.", quando: "—",
-        cuori: 0, acceso: false, mio: false,
-        commenti: [{ id: "c2", autore: "Nix", testo: "Quanto paga?", quando: "—", mio: false }],
-        haCommenti: true, quantiCommenti: 1, commentaAperto: false }
+      { id: "2", autore: "Rogue", handle: "@rogue", iniziale: "R", testo: "Lavoro pulito.", quando: "—",
+        cuori: 0, acceso: false, mio: false, risposte: 0 }
     ]
+  },
+  // Il post aperto: le risposte sotto, la x solo sulla propria, e il campo
+  // per rispondere in fondo.
+  vistaGardenAperto: {
+    appCorrente: "garden", vistaGarden: true, gardenAperto: true, gardenPuoScrivere: true,
+    _con: ['data-action="gardenCommenta"', 'name="gardenCommento"', 'data-commento="c1"',
+           "In risposta a", "Ci vediamo dentro.", 'data-action="gardenApri" data-id=""'],
+    _senza: ['data-commento="c2"', 'data-action="gardenScrivi"'],
+    gardenCaratteri: 280,
+    gardenPost: { id: "1", autore: "EZ-8", handle: "@ez_8", iniziale: "E", testo: "Stasera all'Atlantis.",
+                  cuori: 3, acceso: false, mio: false, risposte: 2, data: "08/08 01:12" },
+    gardenHaRisposte: true,
+    gardenRisposte: [
+      { id: "c1", autore: "Zero", handle: "@zero", iniziale: "Z", testo: "Ci vediamo dentro.", quando: "01:20", mio: true },
+      { id: "c2", autore: "Nix", handle: "@nix", iniziale: "N", testo: "Quanto paga?", quando: "01:22", mio: false }
+    ]
+  },
+  // Scrivere: una schermata sua col contatore, e il tasto parte spento.
+  vistaGardenScrivi: {
+    appCorrente: "garden", vistaGarden: true, gardenScrivi: true, gardenPuoScrivere: true,
+    _con: ['name="testo"', 'maxlength="280"', 'data-contatore="garden"', 'data-serve-testo="garden" disabled',
+           'data-action="gardenPubblica"', "@zero"],
+    _senza: ['data-action="gardenFeed"'],
+    gardenCaratteri: 280,
+    gardenIo: { iniziale: "Z", tinta: "red", handle: "@zero", nome: "Zero" }
   },
   vistaGardenVuoto: {
-    appCorrente: "garden", vistaGarden: true, gardenPuoScrivere: false,
-    gardenVuoto: true, gardenVoci: []
+    appCorrente: "garden", vistaGarden: true, gardenFeed: true, gardenPuoScrivere: false,
+    _senza: ['data-action="gardenScrivi"'],
+    gardenVuoto: true, gardenVuotoTesto: "La Patch è vuota.", gardenVoci: [], gardenSchede: []
   },
   vistaBangme: {
     appCorrente: "bangme",
@@ -947,30 +976,57 @@ const viste = {
     bwCompleto: true, bwOggiFatta: true, bwEsito: "prima", bwPrima: true,
     bwSessioni: [{ numero: 1, fatta: true, oggi: false }]
   },
+  /* Elflines: niente si scrive a mano a parte nome e gilda. Stirpe, server
+     e livello sono tendine, la classe sei tessere radio, gli attributi
+     tendine da 1 a 10; nella scheda i progressi hanno i loro tasti. */
   vistaElflines: {
-    appCorrente: "elflines", _con: ["app-elflines", 'data-action="elfModifica"'],
+    appCorrente: "elflines",
+    _con: ["app-elflines", 'data-action="elfModifica"', 'data-action="elfConta"',
+           'data-campo="livello"', 'data-campo="raid"', "agent-elf-attr", "Zeroblade"],
+    _senza: ['name="elfNome"'],
     vistaElflines: true, elfCollegato: true, elfModulo: false,
     elf: {
-      nome: "Zeroblade", livello: "34", gilda: "Valle di Smeraldo", server: "NC-3",
-      stat: [
-        { chiave: "forza", etichetta: "Forza", valore: "14", campo: "14" },
-        { chiave: "magia", etichetta: "Magia", valore: "22", campo: "22" }
+      nome: "Zeroblade", iniziale: "Z", stirpe: "Elfo dei boschi", classe: "Ranger",
+      iconaClasse: "fa-solid fa-crosshairs", server: "Avalon", gilda: "Valle di Smeraldo",
+      livello: 34, livelloMax: 60, livelloPct: 57, oro: "12.400", raid: 7, pvp: 21, punti: 36,
+      attributi: [
+        { chiave: "forza", etichetta: "Forza", valore: 4, pct: 40 },
+        { chiave: "agilita", etichetta: "Agilità", valore: 9, pct: 90 }
       ]
     }
   },
   vistaElflinesModulo: {
-    appCorrente: "elflines", _con: ['data-action="elfSalva"'],
-    _senza: ['data-action="elfModifica"'],
+    appCorrente: "elflines",
+    _con: ['data-action="elfSalva"', 'name="elfNome"', 'name="elfStirpe"', 'name="elfServer"',
+           'name="elfLivello"', 'type="radio" name="elfClasse"', 'value="ranger" checked',
+           'name="elfAttr-forza"', '<option value="4" selected>4</option>', 'data-action="elfAnnulla"'],
+    // Gli attributi non sono piu' campi di testo.
+    _senza: ['data-action="elfModifica"', 'type="text" name="elfAttr', 'type="text" name="elfLivello"'],
     vistaElflines: true, elfCollegato: true, elfModulo: true,
     elf: {
-      nome: "Zeroblade", livello: "34", gilda: "", server: "",
-      stat: [{ chiave: "forza", etichetta: "Forza", valore: "14", campo: "14" }]
-    }
+      nome: "Zeroblade", gilda: "", attributi: [
+        { chiave: "forza", etichetta: "Forza", valore: 4,
+          opzioni: [{ valore: 3, scelto: false }, { valore: 4, scelto: true }] }
+      ]
+    },
+    elfStirpi: [{ valore: "alto", etichetta: "Elfo alto", scelto: false },
+                { valore: "boschi", etichetta: "Elfo dei boschi", scelto: true }],
+    elfClassi: [{ valore: "guerriero", icona: "i", etichetta: "Guerriero", scelto: false },
+                { valore: "ranger", icona: "i", etichetta: "Ranger", scelto: true }],
+    elfServer: [{ valore: "Avalon", etichetta: "Avalon", scelto: true }],
+    elfLivelli: [{ valore: 1, scelto: false }, { valore: 34, scelto: true }]
+  },
+  /* Senza account il modulo non ha «Annulla»: non c'e' una scheda a cui
+     tornare. */
+  vistaElflinesNuovo: {
+    appCorrente: "elflines", _con: ['data-action="elfSalva"'], _senza: ['data-action="elfAnnulla"'],
+    vistaElflines: true, elfCollegato: false, elfModulo: true,
+    elf: { nome: "", gilda: "", attributi: [] },
+    elfStirpi: [], elfClassi: [], elfServer: [], elfLivelli: []
   },
   vistaElflinesVuoto: {
-    appCorrente: "elflines", vistaElflines: true, elfCollegato: false,
-    elfModulo: false,
-    elf: { nome: "", livello: "", gilda: "", server: "", stat: [] }
+    appCorrente: "elflines", _con: ['data-action="elfModifica"'],
+    vistaElflines: true, elfCollegato: false, elfModulo: false, elf: {}
   },
   vistaBigIaaa: {
     appCorrente: "bigiaaa", _con: ["app-bigiaaa", 'data-action="iaaaCommuta"'],
@@ -1006,26 +1062,63 @@ const viste = {
     sentRegistro: [], sentHaRegistro: false
   },
   /* Patch Pro: le bozze hanno i tasti pubblica ed elimina, le altre no. */
+  /* Patch Pro: lo studio. Cruscotto con i quattro numeri, il grafico a
+     due serie, l'editor col contatore e le bozze con modifica, cestino e
+     pubblica. */
   vistaPatchpro: {
     appCorrente: "patchpro",
     _con: ["app-patchpro", 'data-action="patchScheda"', 'data-action="patchBozza"',
-           'data-action="patchPubblica"', "agent-istogramma"],
+           'data-action="patchPubblica"', 'data-action="patchModifica"', 'data-action="patchElimina"',
+           'name="patchTesto"', 'data-contatore="patch"', "agent-studio-numero", "agent-studio-pila",
+           "Convoglio a Watson", "@zero"],
     vistaPatchpro: true, patchScheda: "bozze", patchInBozze: true, patchPuoScrivere: true,
+    patchIo: { nome: "Zero", handle: "@zero", iniziale: "Z", tinta: "red" },
     patchSchede: [
-      { chiave: "bozze", etichetta: "Bozze", attiva: true },
-      { chiave: "pubblicate", etichetta: "Pubblicate", attiva: false }
+      { chiave: "bozze", etichetta: "Bozze", conta: 1, attiva: true },
+      { chiave: "pubblicate", etichetta: "Pubblicati", conta: 3, attiva: false }
     ],
-    patchPost: 3, patchCuori: 7, patchBozze: 1,
-    patchSettimana: [{ etichetta: "LUN", quanti: 2, altezza: 100 }, { etichetta: "MAR", quanti: 0, altezza: 0 }],
-    patchElenco: [{ id: "1", titolo: "Convoglio a Watson", testo: "Sei ore.", meta: "08/08 01:12", bozza: true }],
+    patchNumeri: [{ valore: 3, etichetta: "Post", icona: "i" }, { valore: 7, etichetta: "Cuori", icona: "i" }],
+    patchSettimana: [{ etichetta: "L", post: 2, risposte: 1, totale: 3, altezzaPost: 66, altezzaRisposte: 33 },
+                     { etichetta: "M", post: 0, risposte: 0, totale: 0, altezzaPost: 0, altezzaRisposte: 0, oggi: true }],
+    patchCaratteri: 280, patchTestoEditor: "", patchInModifica: false,
+    patchElenco: [{ id: "1", testo: "Convoglio a Watson. Sei ore.", quando: "01:12", caratteri: 28 }],
     patchVuoto: false
   },
+  // Riprendere una bozza: l'editor la porta dentro e il tasto dice «Aggiorna».
+  vistaPatchproModifica: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInBozze: true, patchPuoScrivere: true,
+    _con: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-bozza aperta"],
+    patchSchede: [], patchNumeri: [], patchSettimana: [], patchCaratteri: 280,
+    patchTestoEditor: "Convoglio a Watson.", patchInModifica: true,
+    patchElenco: [{ id: "1", testo: "Convoglio a Watson.", quando: "01:12", caratteri: 19, aperta: true }]
+  },
+  // Pubblicati, migliori e risposte aprono il post in Garden.
+  vistaPatchproPubblicate: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInPubblicate: true, patchPuoScrivere: true,
+    _con: ['data-action="patchApriGarden" data-id="p1"', "agent-studio-stat"],
+    _senza: ['name="patchTesto"'],
+    patchSchede: [], patchNumeri: [], patchSettimana: [],
+    patchElenco: [{ id: "p1", testo: "Stasera.", quando: "01:12", cuori: 4, risposte: 2 }]
+  },
+  vistaPatchproTop: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInTop: true, patchPuoScrivere: true,
+    _con: ["agent-studio-posto", 'data-id="p1"', "width: 100%"],
+    patchSchede: [], patchNumeri: [], patchSettimana: [],
+    patchElenco: [{ id: "p1", posto: 1, testo: "Stasera.", cuori: 4, risposte: 2, punti: 6, pct: 100 }]
+  },
+  vistaPatchproRisposte: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInRisposte: true, patchPuoScrivere: true,
+    _con: ["Sul tuo post", "@rogue", 'data-action="patchApriGarden"'],
+    patchSchede: [], patchNumeri: [], patchSettimana: [],
+    patchElenco: [{ id: "p1", autore: "Rogue", handle: "@rogue", iniziale: "R", tinta: "red",
+                    testo: "Ci sto.", quando: "01:30", suPost: "Stasera." }]
+  },
   vistaPatchproVuoto: {
-    appCorrente: "patchpro", vistaPatchpro: true, patchScheda: "analisi",
-    patchInBozze: false, patchPuoScrivere: true,
+    appCorrente: "patchpro", vistaPatchpro: true, patchInRisposte: true, patchPuoScrivere: true,
+    _con: ["Nessuno ti ha ancora risposto."],
     _senza: ['data-action="patchBozza"', 'data-action="patchPubblica"'],
-    patchSchede: [], patchPost: 0, patchCuori: 0, patchBozze: 0,
-    patchSettimana: [], patchElenco: [], patchVuoto: true
+    patchSchede: [], patchNumeri: [], patchSettimana: [], patchElenco: [], patchVuoto: true,
+    patchVuotoTesto: "Nessuno ti ha ancora risposto."
   },
   /* Braindance: la libreria e' l'archivio condiviso, e nell'App non c'e' un
      solo tasto di scrittura — come nell'NCPD. Il VD compare solo quando lo
@@ -1265,6 +1358,21 @@ const viste = {
       avanzamento: 55, daMaster: true
     }]
   },
+  /* Un incarico dato dal master: dice a chi e' dato e non ha i tasti per
+     modificarlo — lo stato lo cambia lui dalla console. */
+  vistaLavoriDelMaster: {
+    _con: ["agent-gig-per squadra", "Per tutta la squadra", "agent-gig-per ", "Solo per te",
+           'data-id="mio"'],
+    _senza: ['data-id="tav1"', 'data-id="tav2"'],
+    vistaLavori: true, etichettaApp: "Lavori", iconaApp: "i", vuoto: false, filtriGig: [],
+    lavori: [
+      { id: "tav1", titolo: "La retata", stato: "corso", etichettaStato: "In corso", avanzamento: 55,
+        daMaster: true, delMaster: true, perSquadra: true, etichettaPer: "Per tutta la squadra" },
+      { id: "tav2", titolo: "Il debito", stato: "proposto", etichettaStato: "Proposto", avanzamento: 5,
+        daMaster: true, delMaster: true, perSquadra: false, etichettaPer: "Solo per te" },
+      { id: "mio", titolo: "Appunto mio", stato: "proposto", etichettaStato: "Proposto", avanzamento: 5 }
+    ]
+  },
   vistaLavoriVuoto: {
     vistaLavori: true, etichettaApp: "Lavori", iconaApp: "i", vuoto: true,
     filtriGig: [], lavori: []
@@ -1305,7 +1413,7 @@ function senzaInstradamento(html) {
 const modelloMaster = Handlebars.compile(
   fs.readFileSync(path.join(RADICE, "templates/master.hbs"), "utf8"));
 
-const SESSIONE = ["tavolo", "posta", "banca", "tempo", "stati", "arena"];
+const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "tempo", "stati", "arena"];
 const ARCHIVI = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
 const voci = (elenco, a) => elenco.map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
 const schede = (a) => [
@@ -1687,6 +1795,42 @@ const visteMaster = {
     _con: ['name="calTitolo"', 'value="2045-01-03"', 'data-action="calSalva"',
            'name="calVisibilita"', 'value="privato" selected'],
     _senza: ['data-action="calElimina"', 'data-action="fascicoloNuovo"']
+  },
+  /* Gli incarichi del master: elenco con la tendina dello stato su ogni
+     riga, e il modulo in tre passi con «per chi» in testa. */
+  vistaMasterIncarichi: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"),
+    _con: ['data-action="fascicoloNuovo"', 'data-gig-stato="g1"', 'data-action="gigFiltro"',
+           "Tutto il tavolo", "Kiwi", "stato-corso"],
+    _senza: ['name="gigTitolo"'],
+    gigFiltri: [{ chiave: "aperti", etichetta: "Attivi", attiva: true }],
+    haIncarichi: true,
+    incarichi: [
+      { id: "g1", titolo: "La retata", stato: "corso", perTutti: true, perNome: "Tutto il tavolo",
+        committente: "Rogue", ricompensa: "500 eb",
+        stati: [{ valore: "proposto", etichetta: "Proposto" }, { valore: "corso", etichetta: "In corso", scelto: true }] },
+      { id: "g2", titolo: "Il debito", stato: "proposto", perTutti: false, perNome: "Kiwi", stati: [] }
+    ]
+  },
+  vistaMasterIncarichiVuoto: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"), tavoloVuoto: true,
+    _con: ['data-action="fascicoloNuovo"', "Il tavolo è vuoto"],
+    gigFiltri: [], incarichi: [], haIncarichi: false
+  },
+  vistaMasterIncarichiModulo: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"),
+    _con: ['name="gigPer"', '<option value="*" selected>', 'value="a1"', 'name="gigTitolo"',
+           'name="gigRicompensa"', 'name="gigStato"', 'data-action="gigSalva"', "Assegna"],
+    _senza: ['data-action="gigElimina"', 'data-gig-stato='],
+    scheda: { nuova: true, perTutti: true, titolo: "", committente: "", dettagli: "", ricompensa: "",
+              persone: [{ valore: "a1", nome: "Kiwi", scelto: false }],
+              stati: [{ valore: "proposto", etichetta: "Proposto", scelto: true }] }
+  },
+  vistaMasterIncarichiModifica: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"),
+    _con: ['value="a1" selected', 'data-action="gigElimina"', 'value="Il debito"'],
+    scheda: { nuova: false, id: "g2", perTutti: false, titolo: "Il debito", committente: "", dettagli: "",
+              ricompensa: 200, persone: [{ valore: "a1", nome: "Kiwi", scelto: true }], stati: [] }
   },
   vistaMasterStati: {
     gruppi: schede("stati"), vuoto: false,

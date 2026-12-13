@@ -2870,6 +2870,44 @@ async function scriviCalendario(voci) {
   return game.settings.set(MODULO, "calendario", { voci });
 }
 
+/**
+ * Gli incarichi del master. Stanno in un archivio di mondo e non sulle
+ * schede, come il calendario: un incarico «per tutti» e' uno, e quando il
+ * master lo chiude si chiude sul telefono di tutti — copiato su sei schede
+ * sarebbero sei incarichi da tenere allineati. `per` vale `"*"` (tutto il
+ * tavolo) o l'id di un attore (un incarico personale).
+ *
+ * Gli incarichi che un giocatore si scrive da solo restano nel flag
+ * `lavori` della sua scheda: sono appunti suoi, e il master non li tocca.
+ */
+const INCARICO_STATI = ["proposto", "corso", "concluso", "fallito"];
+
+function incarichiVoci() {
+  const dati = game.settings.get(MODULO, "incarichi");
+  return Array.isArray(dati) ? dati : [];
+}
+
+function incarichiPer(attore) {
+  if (!attore) return [];
+  return incarichiVoci().filter(v => v.per === "*" || v.per === attore.id);
+}
+
+async function scriviIncarichi(voci) {
+  return game.settings.set(MODULO, "incarichi", voci);
+}
+
+/** A chi arriva un incarico: tutto il tavolo, o la scheda a cui e' dato. */
+function destinatariIncarico(voce) {
+  if (voce.per === "*") return elencoGiocatori();
+  const attore = game.actors.get(voce.per);
+  return attore ? [attore] : [];
+}
+
+function etichettaStatoIncarico(stato) {
+  const s = INCARICO_STATI.includes(stato) ? stato : "proposto";
+  return game.i18n.localize(`CPRX.Stato${s.charAt(0).toUpperCase()}${s.slice(1)}`);
+}
+
 /** Le dichiarazioni di downtime di un personaggio, dalla piu' recente. */
 function downtimeDi(attore) {
   const voci = attore?.getFlag(MODULO, "downtime");
@@ -3714,13 +3752,71 @@ function statoRoach(attore) {
   };
 }
 
-function statoElflines(attore) {
-  const stato = attore.getFlag(MODULO, "elflines");
-  return stato?.nome ? stato : null;
+/**
+ * Elflines Online: l'account di un MMO fantasy dentro Cyberpunk. Prima
+ * l'App chiedeva sei «STAT» come testo libero — e tre non erano nemmeno
+ * STAT, erano oro, raid e PvP. Adesso ogni cosa si sceglie da un elenco o
+ * e' un numero intero: stirpe, classe e server da una tendina, i sei
+ * attributi da 1 a 10, il livello da 1 a 60, e i progressi (oro, raid,
+ * vittorie PvP) sono contatori con i loro tasti.
+ *
+ * Resta un tracker: il modulo non tira niente su questi numeri. Il nome
+ * dei server sono nomi propri e non si traducono.
+ */
+const ELF_STIRPI = ["alto", "boschi", "oscuro", "mezzo"];
+const ELF_CLASSI = {
+  guerriero: "fa-solid fa-shield-halved",
+  ranger: "fa-solid fa-crosshairs",
+  mago: "fa-solid fa-hat-wizard",
+  chierico: "fa-solid fa-hand-sparkles",
+  ladro: "fa-solid fa-mask",
+  bardo: "fa-solid fa-music"
+};
+const ELF_SERVER = ["Avalon", "Annwn", "Hy-Brasil", "Ys", "Tír na nÓg"];
+const ELF_ATTRIBUTI = ["forza", "agilita", "intelletto", "spirito", "resistenza", "fascino"];
+const ELF_ATTR_MAX = 10;
+const ELF_LIVELLO_MAX = 60;
+/** I contatori che si toccano dalla schermata, con i loro limiti. */
+const ELF_CONTATORI = { livello: [1, ELF_LIVELLO_MAX], oro: [0, 9999999], raid: [0, 99999], pvp: [0, 99999] };
+
+/** Un intero dentro i limiti, o il ripiego se il valore non e' un numero. */
+function interoFra(valore, min, max, ripiego) {
+  const n = Number.parseInt(valore, 10);
+  if (!Number.isFinite(n)) return ripiego;
+  return Math.min(max, Math.max(min, n));
 }
 
-/** Le sei STAT dell'elfo. Sono etichette: il modulo non ci tira niente. */
-const ELFLINES_STAT = ["forza", "destrezza", "magia", "oro", "raid", "pvp"];
+/**
+ * L'account come sta sulla scheda, nella forma nuova. Un account salvato
+ * prima — tutto stringhe, con `destrezza` e `magia` — si legge lo stesso:
+ * i numeri scritti a mano diventano interi, e quello che non e' un numero
+ * torna al valore di serie.
+ */
+function statoElflines(attore) {
+  const dati = attore.getFlag(MODULO, "elflines");
+  if (!dati?.nome) return null;
+  const vecchi = { agilita: dati.destrezza, intelletto: dati.magia };
+  const attr = {};
+  for (const chiave of ELF_ATTRIBUTI) {
+    attr[chiave] = interoFra(dati.attr?.[chiave] ?? dati[chiave] ?? vecchi[chiave], 1, ELF_ATTR_MAX, 5);
+  }
+  return {
+    nome: String(dati.nome),
+    stirpe: ELF_STIRPI.includes(dati.stirpe) ? dati.stirpe : "alto",
+    classe: ELF_CLASSI[dati.classe] ? dati.classe : "guerriero",
+    server: ELF_SERVER.includes(dati.server) ? dati.server : (dati.server ? String(dati.server) : ELF_SERVER[0]),
+    gilda: String(dati.gilda ?? ""),
+    livello: interoFra(dati.livello, 1, ELF_LIVELLO_MAX, 1),
+    oro: interoFra(dati.oro, 0, ELF_CONTATORI.oro[1], 0),
+    raid: interoFra(dati.raid, 0, ELF_CONTATORI.raid[1], 0),
+    pvp: interoFra(dati.pvp, 0, ELF_CONTATORI.pvp[1], 0),
+    attr
+  };
+}
+
+function maiuscolaIniziale(testo) {
+  return testo.charAt(0).toUpperCase() + testo.slice(1);
+}
 
 /**
  * Garden: il Data Pool locale. E' l'unico archivio condiviso su cui scrivono
@@ -3761,7 +3857,7 @@ function statoSentinel(attore) {
 /* --- Ziggurat Patch Pro ---------------------------------------------- */
 
 /** Le quattro linguette dello studio. */
-const PATCHPRO_SCHEDE = ["bozze", "pubblicate", "reazioni", "analisi"];
+const PATCHPRO_SCHEDE = ["bozze", "pubblicate", "top", "risposte"];
 
 function bozzePatch(attore) {
   const dati = attore.getFlag(MODULO, "patchpro")?.bozze;
@@ -3867,6 +3963,30 @@ function opGarden(voci, op) {
     default:
       return null;
   }
+}
+
+/** Quanti caratteri ha un post, come su un social vero. */
+const GARDEN_CARATTERI = 280;
+
+/**
+ * Il nome di strada scritto come un @handle: minuscole, niente spazi. E'
+ * solo il modo di scriverlo — il numero non c'entra e non si mostra.
+ */
+function handleSocial(nome) {
+  const pulito = String(nome ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+  return `@${pulito || "anon"}`;
+}
+
+/**
+ * Il colore dell'avatar, dal nome: lo stesso autore ha sempre lo stesso
+ * colore, e un feed di tondi tutti uguali non fa riconoscere nessuno.
+ */
+function tintaAvatar(nome) {
+  let h = 0;
+  for (const c of String(nome ?? "")) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return `hsl(${h % 360} 65% 62%)`;
 }
 
 /** Esegue un ordine sulla bacheca. Solo un GM: l'impostazione e' di mondo. */
@@ -4483,7 +4603,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       zpostCancella: Agent.#onZpostCancella,
       gardenPubblica: Agent.#onGardenPubblica,
       gardenCuore: Agent.#onGardenCuore,
-      gardenCommentaApri: Agent.#onGardenCommentaApri,
+      gardenFeed: Agent.#onGardenFeed,
+      gardenApri: Agent.#onGardenApri,
+      gardenScrivi: Agent.#onGardenScrivi,
       gardenCommenta: Agent.#onGardenCommenta,
       gardenCancella: Agent.#onGardenCancella,
       gardenCancellaCommento: Agent.#onGardenCancellaCommento,
@@ -4504,6 +4626,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       elfModifica: Agent.#onElfModifica,
       elfAnnulla: Agent.#onElfAnnulla,
       elfSalva: Agent.#onElfSalva,
+      elfConta: Agent.#onElfConta,
       iaaaCommuta: Agent.#onIaaaCommuta,
       sentQualita: Agent.#onSentQualita,
       sentScansiona: Agent.#onSentScansiona,
@@ -4512,6 +4635,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       patchBozza: Agent.#onPatchBozza,
       patchElimina: Agent.#onPatchElimina,
       patchPubblica: Agent.#onPatchPubblica,
+      patchModifica: Agent.#onPatchModifica,
+      patchApriGarden: Agent.#onPatchApriGarden,
       bdScegli: Agent.#onBdScegli,
       bdSalta: Agent.#onBdSalta,
       bdFiltro: Agent.#onBdFiltro,
@@ -4745,8 +4870,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #contestoHome() {
-    const lavori = leggiVoci(this.attore, "lavori");
-    const attivi = lavori.filter(l => l.stato === "proposto" || l.stato === "corso");
+    // I lavori aperti sono i propri piu' quelli che il master ha dato a te
+    // o a tutto il tavolo: per chi gioca sono tutti e due «cose da fare».
+    const lavori = [...leggiVoci(this.attore, "lavori"), ...incarichiPer(this.attore)];
+    const attivi = lavori.filter(l => (l.stato ?? "proposto") === "proposto" || l.stato === "corso");
 
     const installate = appInstallate(this.attore)
       .filter(chiave => APP_ACQUISTABILI[chiave])
@@ -6075,40 +6202,83 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #contestoGarden() {
     const mio = numeroDi(this.attore);
-    const quando = (voce) => momentoTesto(momento(voce));
-    const aperto = this.stato.gardenCommenta ?? null;
+    const tutte = gardenPatch();
+    const apertoId = this.stato.gardenPost ?? null;
+    const miei = this.stato.gardenFeed === "miei";
+    const puo = this.puoScrivere && !!mio;
 
-    const voci = [...gardenPatch()].reverse().slice(0, 40).map(v => {
-      const commenti = (Array.isArray(v.commenti) ? v.commenti : []).map(c => ({
+    const autore = (voce) => ({
+      autore: voce.autore || "—",
+      handle: handleSocial(voce.autore),
+      iniziale: iniziali(voce.autore || "—"),
+      tinta: tintaAvatar(voce.autore),
+      quando: etichettaQuando(voce)
+    });
+    const post = (v) => {
+      const commenti = Array.isArray(v.commenti) ? v.commenti : [];
+      const cuori = Array.isArray(v.cuori) ? v.cuori : [];
+      return {
+        id: v.id,
+        ...autore(v),
+        testo: v.testo ?? "",
+        cuori: cuori.length,
+        // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
+        // non in un contatore che chiunque puo' far salire premendo due volte.
+        acceso: !!mio && cuori.includes(mio),
+        mio: !!mio && v.numero === mio,
+        risposte: commenti.length
+      };
+    };
+
+    // Il post aperto: una schermata sua, con le risposte sotto e il campo
+    // per rispondere in fondo, come su un social vero. Se nel frattempo e'
+    // stato cancellato si torna al feed.
+    const aperto = apertoId ? tutte.find(v => v.id === apertoId) : null;
+    if (aperto) {
+      const principale = post(aperto);
+      const risposte = (Array.isArray(aperto.commenti) ? aperto.commenti : []).map(c => ({
         id: c.id,
-        autore: c.autore || "—",
+        ...autore(c),
         testo: c.testo ?? "",
-        quando: quando(c),
         // Si cancella solo quello che porta il proprio numero.
         mio: !!mio && c.numero === mio
       }));
       return {
-        id: v.id,
-        autore: v.autore || "—",
-        iniziale: iniziali(v.autore || "—"),
-        testo: v.testo ?? "",
-        quando: quando(v),
-        cuori: Array.isArray(v.cuori) ? v.cuori.length : 0,
-        // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
-        // non in un contatore che chiunque puo' far salire premendo due volte.
-        acceso: Array.isArray(v.cuori) && !!mio && v.cuori.includes(mio),
-        mio: !!mio && v.numero === mio,
-        commenti,
-        haCommenti: commenti.length > 0,
-        quantiCommenti: commenti.length,
-        commentaAperto: aperto === v.id
+        vistaGarden: true,
+        gardenAperto: true,
+        gardenPost: { ...principale, data: momentoTesto(momento(aperto)) },
+        gardenRisposte: risposte,
+        gardenHaRisposte: risposte.length > 0,
+        gardenPuoScrivere: puo,
+        gardenCaratteri: GARDEN_CARATTERI
       };
-    });
+    }
 
-    const puo = this.puoScrivere && !!mio;
+    if (this.stato.gardenScrivi && puo) {
+      const io = identita(this.attore).handle;
+      return {
+        vistaGarden: true,
+        gardenScrivi: true,
+        gardenIo: { iniziale: iniziali(io), tinta: tintaAvatar(io), handle: handleSocial(io), nome: io },
+        gardenCaratteri: GARDEN_CARATTERI,
+        gardenPuoScrivere: puo
+      };
+    }
+
+    const voci = [...tutte].reverse()
+      .filter(v => !miei || (!!mio && v.numero === mio))
+      .slice(0, 60)
+      .map(post);
+
     return {
       vistaGarden: true,
+      gardenFeed: true,
+      gardenSchede: [
+        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.GardenPerTe"), attiva: !miei },
+        { chiave: "miei", etichetta: game.i18n.localize("CPRX.GardenITuoi"), attiva: miei }
+      ],
       gardenVuoto: voci.length === 0,
+      gardenVuotoTesto: game.i18n.localize(miei ? "CPRX.GardenVuotoMiei" : "CPRX.GardenVuoto"),
       gardenVoci: voci,
       gardenPuoScrivere: puo
     };
@@ -6396,31 +6566,60 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #contestoElflines() {
     const stato = statoElflines(this.attore);
-    const dati = stato ?? {};
+    // Un account nuovo parte da valori di serie, non da campi vuoti: chi
+    // crea l'elfo cambia quello che vuole, e il resto e' gia' giusto.
+    const dati = stato ?? {
+      nome: "", stirpe: "alto", classe: "guerriero", server: ELF_SERVER[0], gilda: "",
+      livello: 1, oro: 0, raid: 0, pvp: 0,
+      attr: Object.fromEntries(ELF_ATTRIBUTI.map(k => [k, 5]))
+    };
+    const t = (chiave) => game.i18n.localize(chiave);
+    const scelte = (elenco, attuale, etichetta) => elenco.map(v => ({
+      valore: v, etichetta: etichetta(v), scelto: v === attuale
+    }));
+    // Il server scritto a mano in un account vecchio resta fra le scelte:
+    // aprire il modulo non deve spostare nessuno di server.
+    const server = ELF_SERVER.includes(dati.server) ? ELF_SERVER : [...ELF_SERVER, dati.server];
+    const punti = ELF_ATTRIBUTI.reduce((somma, k) => somma + dati.attr[k], 0);
 
-    // `elf` c'e' sempre, anche senza account: senza, il modulo di
-    // collegamento non avrebbe i campi delle STAT — sono resi da un
-    // `{{#each elf.stat}}` — e si salverebbe un elfo senza numeri.
     return {
       vistaElflines: true,
       elfCollegato: !!stato,
+      elfModulo: this.stato.modifica === "elflines",
       elf: {
-        nome: dati.nome ?? "",
-        livello: dati.livello ?? "",
-        gilda: dati.gilda ?? "",
-        server: dati.server ?? "",
-        stat: ELFLINES_STAT.map(chiave => ({
+        nome: dati.nome,
+        iniziale: iniziali(dati.nome || "?"),
+        stirpe: t(`CPRX.ElfStirpe${maiuscolaIniziale(dati.stirpe)}`),
+        classe: t(`CPRX.ElfClasse${maiuscolaIniziale(dati.classe)}`),
+        iconaClasse: ELF_CLASSI[dati.classe],
+        server: dati.server,
+        gilda: dati.gilda,
+        livello: dati.livello,
+        livelloMax: ELF_LIVELLO_MAX,
+        livelloPct: Math.round(dati.livello / ELF_LIVELLO_MAX * 100),
+        oro: dati.oro.toLocaleString(game.i18n.lang),
+        raid: dati.raid,
+        pvp: dati.pvp,
+        punti,
+        attributi: ELF_ATTRIBUTI.map(chiave => ({
           chiave,
-          etichetta: game.i18n.localize(`CPRX.Elf${chiave.charAt(0).toUpperCase()}${chiave.slice(1)}`),
-          // Due valori per la stessa cosa: `valore` e' quello che si legge
-          // nel quadretto — un campo vuoto diventa un trattino — e `campo`
-          // e' quello che va nel modulo, dove un trattino sarebbe da
-          // cancellare a mano prima di scrivere il numero.
-          valore: dati[chiave] || "—",
-          campo: dati[chiave] ?? ""
+          etichetta: t(`CPRX.ElfAttr${maiuscolaIniziale(chiave)}`),
+          valore: dati.attr[chiave],
+          pct: Math.round(dati.attr[chiave] / ELF_ATTR_MAX * 100),
+          opzioni: Array.from({ length: ELF_ATTR_MAX }, (_, i) => ({
+            valore: i + 1, scelto: i + 1 === dati.attr[chiave]
+          }))
         }))
       },
-      elfModulo: this.stato.modifica === "elflines"
+      elfStirpi: scelte(ELF_STIRPI, dati.stirpe, v => t(`CPRX.ElfStirpe${maiuscolaIniziale(v)}`)),
+      elfClassi: Object.keys(ELF_CLASSI).map(v => ({
+        valore: v, icona: ELF_CLASSI[v], scelto: v === dati.classe,
+        etichetta: t(`CPRX.ElfClasse${maiuscolaIniziale(v)}`)
+      })),
+      elfServer: scelte(server, dati.server, v => v),
+      elfLivelli: Array.from({ length: ELF_LIVELLO_MAX }, (_, i) => ({
+        valore: i + 1, scelto: i + 1 === dati.livello
+      }))
     };
   }
 
@@ -6512,74 +6711,91 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       : "bozze";
 
     const mio = numeroDi(this.attore);
-    const miei = gardenPatch().filter(v => v.numero === mio);
+    const miei = gardenPatch().filter(v => !!mio && v.numero === mio);
     const bozze = bozzePatch(this.attore);
 
-    const quando = (voce) => momentoTesto(momento(voce));
+    const quando = (voce) => etichettaQuando(voce);
     const cuoriDi = (v) => (Array.isArray(v.cuori) ? v.cuori.length : 0);
-    const cuoriTotali = miei.reduce((somma, v) => somma + cuoriDi(v), 0);
+    // Le risposte che contano sono quelle degli altri: rispondersi da soli
+    // non e' pubblico.
+    const risposteDi = (v) => (Array.isArray(v.commenti) ? v.commenti : [])
+      .filter(c => c.numero !== mio);
+    const coinvolgimento = (v) => cuoriDi(v) + risposteDi(v).length;
 
-    // Sette giorni di pubblicazioni, dal piu' vecchio al piu' recente. La
-    // colonna piu' alta fa da scala: senza, con due post la prima riempie
-    // il grafico e sembra un record.
+    const cuoriTotali = miei.reduce((somma, v) => somma + cuoriDi(v), 0);
+    const risposteTotali = miei.reduce((somma, v) => somma + risposteDi(v).length, 0);
+    const media = miei.length ? (cuoriTotali + risposteTotali) / miei.length : 0;
+
+    // Sette giorni, due serie vere: i post che hai pubblicato e le risposte
+    // che ti sono arrivate. La colonna piu' alta fa da scala: con due post
+    // la prima riempirebbe il grafico e sembrerebbe un record.
     const giorno = 86400000;
     const oggi = oggiGioco();
+    const dentro = (voce, inizio) => {
+      const ms = momento(voce);
+      return ms !== null && ms >= inizio && ms < inizio + giorno;
+    };
+    const tutteRisposte = miei.flatMap(v => risposteDi(v).map(c => ({ ...c, post: v })));
     const settimana = Array.from({ length: 7 }, (_, i) => {
       const inizio = oggi - (6 - i) * giorno;
       return {
-        etichetta: giornoDi(inizio, { weekday: "short" }).toUpperCase(),
-        quanti: miei.filter(v => {
-          const ms = momento(v);
-          return ms !== null && ms >= inizio && ms < inizio + giorno;
-        }).length
+        etichetta: giornoDi(inizio, { weekday: "narrow" }).toUpperCase(),
+        oggi: i === 6,
+        post: miei.filter(v => dentro(v, inizio)).length,
+        risposte: tutteRisposte.filter(c => dentro(c, inizio)).length
       };
     });
-    const massimo = Math.max(1, ...settimana.map(g => g.quanti));
+    const massimo = Math.max(1, ...settimana.map(g => g.post + g.risposte));
+
+    const anteprima = (testo, n = 90) => {
+      const t = String(testo ?? "");
+      return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+    };
+    const pubblicato = (v) => ({
+      id: v.id,
+      testo: v.testo ?? "",
+      quando: quando(v),
+      cuori: cuoriDi(v),
+      risposte: risposteDi(v).length
+    });
+
+    const classifica = [...miei].sort((a, b) => coinvolgimento(b) - coinvolgimento(a)).slice(0, 10);
+    const migliore = Math.max(1, ...classifica.map(coinvolgimento));
 
     const elenchi = {
-      bozze: bozze.map(v => ({
+      bozze: [...bozze].reverse().map(v => ({
         id: v.id,
-        titolo: (v.testo ?? "").slice(0, 40) || "—",
         testo: v.testo ?? "",
-        meta: quando(v),
-        bozza: true
+        quando: quando(v),
+        caratteri: String(v.testo ?? "").length,
+        aperta: this.stato.patchBozza === v.id
       })),
-      pubblicate: [...miei].reverse().map(v => ({
-        id: v.id,
-        titolo: (v.testo ?? "").slice(0, 40),
-        testo: v.testo ?? "",
-        meta: `${quando(v)} · ${game.i18n.format("CPRX.PatchCuori", { quanti: cuoriDi(v) })}`
+      pubblicate: [...miei].reverse().map(pubblicato),
+      top: classifica.map((v, i) => ({
+        ...pubblicato(v),
+        posto: i + 1,
+        testo: anteprima(v.testo),
+        punti: coinvolgimento(v),
+        pct: Math.round(coinvolgimento(v) / migliore * 100)
       })),
-      reazioni: [...miei]
-        .filter(v => cuoriDi(v) > 0)
-        .sort((a, b) => cuoriDi(b) - cuoriDi(a))
-        .map(v => ({
-          id: v.id,
-          titolo: game.i18n.format("CPRX.PatchCuori", { quanti: cuoriDi(v) }),
-          testo: (v.testo ?? "").slice(0, 90),
-          // I numeri di chi ha messo il cuore non si scrivono: su una
-          // bacheca pubblica il gesto e' pubblico, il recapito no.
-          meta: quando(v)
-        })),
-      analisi: []
+      risposte: [...tutteRisposte]
+        .sort((a, b) => (momento(b) ?? b.quando ?? 0) - (momento(a) ?? a.quando ?? 0))
+        .slice(0, 30)
+        .map(c => ({
+          id: c.post.id,
+          autore: c.autore || "—",
+          handle: handleSocial(c.autore),
+          iniziale: iniziali(c.autore || "—"),
+          tinta: tintaAvatar(c.autore),
+          testo: c.testo ?? "",
+          quando: quando(c),
+          suPost: anteprima(c.post.testo, 50)
+        }))
     };
 
-    if (miei.length) {
-      const migliore = [...miei].sort((a, b) => cuoriDi(b) - cuoriDi(a))[0];
-      elenchi.analisi = [
-        {
-          titolo: game.i18n.localize("CPRX.PatchMedia"),
-          testo: game.i18n.format("CPRX.PatchMediaTesto", {
-            media: (cuoriTotali / miei.length).toFixed(1), quanti: miei.length
-          })
-        },
-        {
-          titolo: game.i18n.localize("CPRX.PatchMigliore"),
-          testo: (migliore.testo ?? "").slice(0, 90),
-          meta: game.i18n.format("CPRX.PatchCuori", { quanti: cuoriDi(migliore) })
-        }
-      ];
-    }
+    // L'editor: vuoto per una bozza nuova, pieno se ne stai riprendendo una.
+    const inModifica = bozze.find(v => v.id === this.stato.patchBozza) ?? null;
+    const io = identita(this.attore).handle;
 
     return {
       vistaPatchpro: true,
@@ -6587,18 +6803,33 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       patchSchede: PATCHPRO_SCHEDE.map(chiave => ({
         chiave,
         etichetta: game.i18n.localize(`CPRX.Patch${chiave.charAt(0).toUpperCase()}${chiave.slice(1)}`),
+        conta: { bozze: bozze.length, pubblicate: miei.length, top: 0, risposte: risposteTotali }[chiave] || "",
         attiva: chiave === scheda
       })),
-      patchPost: miei.length,
-      patchCuori: cuoriTotali,
-      patchBozze: bozze.length,
+      patchIo: { nome: io, handle: handleSocial(io), iniziale: iniziali(io), tinta: tintaAvatar(io) },
+      patchNumeri: [
+        { valore: miei.length, etichetta: game.i18n.localize("CPRX.PatchKpiPost"), icona: "fa-solid fa-feather-pointed" },
+        { valore: cuoriTotali, etichetta: game.i18n.localize("CPRX.PatchKpiCuori"), icona: "fa-solid fa-heart" },
+        { valore: risposteTotali, etichetta: game.i18n.localize("CPRX.PatchKpiRisposte"), icona: "fa-solid fa-comment" },
+        { valore: media.toFixed(1), etichetta: game.i18n.localize("CPRX.PatchKpiMedia"), icona: "fa-solid fa-chart-line" }
+      ],
       patchSettimana: settimana.map(g => ({
         ...g,
-        altezza: Math.round((g.quanti / massimo) * 100)
+        // 85 e non 100: sopra la barra piu' alta ci sta la sua cifra.
+        altezzaPost: Math.round((g.post / massimo) * 85),
+        altezzaRisposte: Math.round((g.risposte / massimo) * 85),
+        totale: g.post + g.risposte
       })),
+      patchCaratteri: GARDEN_CARATTERI,
+      patchTestoEditor: inModifica?.testo ?? "",
+      patchInModifica: !!inModifica,
       patchElenco: elenchi[scheda],
       patchVuoto: elenchi[scheda].length === 0,
+      patchVuotoTesto: game.i18n.localize(`CPRX.PatchVuoto${scheda.charAt(0).toUpperCase()}${scheda.slice(1)}`),
       patchInBozze: scheda === "bozze",
+      patchInPubblicate: scheda === "pubblicate",
+      patchInTop: scheda === "top",
+      patchInRisposte: scheda === "risposte",
       patchPuoScrivere: this.puoScrivere && !!mio
     };
   }
@@ -7327,7 +7558,15 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const AVANZAMENTO = { proposto: 5, corso: 55, concluso: 100, fallito: 100 };
     const chiusi = this.stato.filtroGig === "chiusi";
 
-    const righe = voci
+    // Prima quelli del master, poi i propri. Un incarico del master non si
+    // modifica da qui: lo stato lo cambia lui dalla console, e la riga lo
+    // dice — «per tutta la squadra» o «solo per te».
+    const delMaster = incarichiPer(this.attore)
+      .slice()
+      .sort((a, b) => (b.creato ?? 0) - (a.creato ?? 0))
+      .map(v => ({ ...v, _master: true }));
+
+    const righe = [...delMaster, ...voci]
       .filter(v => {
         const finito = v.stato === "concluso" || v.stato === "fallito";
         return chiusi ? finito : !finito;
@@ -7340,10 +7579,14 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         dettagli: v.dettagli ?? "",
         ricompensa: v.ricompensa ? `${v.ricompensa} eb` : "",
         stato: v.stato ?? "proposto",
-        etichettaStato: game.i18n.localize(
-          `CPRX.Stato${(v.stato ?? "proposto").charAt(0).toUpperCase()}${(v.stato ?? "proposto").slice(1)}`),
+        etichettaStato: etichettaStatoIncarico(v.stato),
         avanzamento: AVANZAMENTO[v.stato] ?? 5,
-        daMaster: !!v.daMaster
+        daMaster: !!v.daMaster || !!v._master,
+        delMaster: !!v._master,
+        etichettaPer: v._master
+          ? game.i18n.localize(v.per === "*" ? "CPRX.GigPerSquadra" : "CPRX.GigPerTe")
+          : "",
+        perSquadra: v._master && v.per === "*"
       }));
 
     return {
@@ -7693,6 +7936,27 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // fuoco dal campo a ogni cifra.
     const campoImporto = this.element.querySelector("[data-trasf-importo]");
     campoImporto?.addEventListener("input", () => this.#scriviImporto(campoImporto.value));
+
+    // Garden e Patch Pro: il contatore dei caratteri si aggiorna scrivendo
+    // sul DOM, non ridisegnando — un render a ogni lettera toglie il fuoco.
+    for (const campo of this.element.querySelectorAll("[data-conta-caratteri]")) {
+      const chiave = campo.dataset.contaCaratteri;
+      const contatore = this.element.querySelector(`[data-contatore="${chiave}"]`);
+      const massimo = Number(campo.getAttribute("maxlength")) || GARDEN_CARATTERI;
+      const aggiorna = () => {
+        const restano = massimo - campo.value.length;
+        if (contatore) {
+          contatore.textContent = String(restano);
+          contatore.classList.toggle("poco", restano <= 20);
+          contatore.style.setProperty("--pieno", `${Math.min(100, campo.value.length / massimo * 100)}%`);
+        }
+        for (const tasto of this.element.querySelectorAll(`[data-serve-testo="${chiave}"]`)) {
+          tasto.disabled = !campo.value.trim();
+        }
+      };
+      campo.addEventListener("input", aggiorna);
+      aggiorna();
+    }
 
     // Scorrimento conservato: dopo un acquisto la lista deve restare dov'era.
     // Sulla home scorre la pagina attiva, non il contenitore che le tiene
@@ -9759,7 +10023,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onGardenPubblica() {
     if (!this.puoScrivere) return;
 
-    const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim();
+    const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim()
+      .slice(0, GARDEN_CARATTERI);
     if (!testo) return;
 
     const mio = await assegnaNumero(this.attore);
@@ -9779,8 +10044,31 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       testo
     });
 
-    this.element.querySelector('[name="testo"]').value = "";
+    // Pubblicato, si torna al feed: il post compare appena il postino lo
+    // deposita.
+    this.stato = { ...this.stato, gardenScrivi: false, gardenPost: null, gardenFeed: "tutti" };
     ui.notifications.info(game.i18n.localize("CPRX.GardenPubblicato"));
+    this.render();
+  }
+
+  /** Il feed: tutti i post, o solo i tuoi. */
+  static #onGardenFeed(event, target) {
+    this.stato = { ...this.stato, gardenFeed: target.dataset.feed, gardenPost: null };
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  /** Apre un post nella sua schermata, con le risposte. Senza id, torna. */
+  static #onGardenApri(event, target) {
+    this.stato = { ...this.stato, gardenPost: target.dataset.id || null, gardenScrivi: false };
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  /** Il compositore: una schermata sua, come sul telefono. */
+  static #onGardenScrivi(event, target) {
+    this.stato = { ...this.stato, gardenScrivi: !target.dataset.chiudi, gardenPost: null };
+    this.render();
   }
 
   /**
@@ -9799,17 +10087,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /** Apre o chiude il campo del commento sotto un post: uno alla volta. */
-  static #onGardenCommentaApri(event, target) {
-    const id = target.dataset.id;
-    this.stato = { ...this.stato, gardenCommenta: this.stato.gardenCommenta === id ? null : id };
-    this.render();
-  }
-
   static async #onGardenCommenta(event, target) {
     if (!this.puoScrivere) return;
     const campo = this.element.querySelector('[name="gardenCommento"]');
-    const testo = (campo?.value ?? "").trim();
+    const testo = (campo?.value ?? "").trim().slice(0, GARDEN_CARATTERI);
     if (!testo) return;
 
     const mio = await assegnaNumero(this.attore);
@@ -9826,7 +10107,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       mondo: oraMondo()
     });
 
-    this.stato = { ...this.stato, gardenCommenta: null };
+    if (campo) campo.value = "";
     this.render();
   }
 
@@ -10243,17 +10524,54 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.puoScrivere) return;
 
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const nome = leggi("nome");
+    const nome = leggi("elfNome");
     if (!nome) {
       ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
       return;
     }
 
-    const dati = { nome, livello: leggi("livello"), gilda: leggi("gilda"), server: leggi("server") };
-    for (const chiave of ELFLINES_STAT) dati[chiave] = leggi(chiave);
+    // La classe e' un gruppo di bottoni radio: `[name=...]` da solo
+    // restituirebbe sempre il primo, scelto o no.
+    const classe = this.element.querySelector('[name="elfClasse"]:checked')?.value;
+    const prima = statoElflines(this.attore);
+    const attr = {};
+    for (const chiave of ELF_ATTRIBUTI) attr[chiave] = interoFra(leggi(`elfAttr-${chiave}`), 1, ELF_ATTR_MAX, 5);
 
-    await this.attore.setFlag(MODULO, "elflines", dati);
+    // Il flag si riscrive per intero: le chiavi del formato vecchio
+    // (`destrezza`, `magia`, gli attributi in cima) se ne vanno con lui.
+    await this.attore.unsetFlag(MODULO, "elflines");
+    await this.attore.setFlag(MODULO, "elflines", {
+      nome,
+      stirpe: ELF_STIRPI.includes(leggi("elfStirpe")) ? leggi("elfStirpe") : "alto",
+      classe: ELF_CLASSI[classe] ? classe : "guerriero",
+      server: leggi("elfServer") || ELF_SERVER[0],
+      gilda: leggi("elfGilda"),
+      livello: interoFra(leggi("elfLivello"), 1, ELF_LIVELLO_MAX, 1),
+      // I progressi non si scrivono dal modulo: si contano dalla schermata.
+      oro: prima?.oro ?? 0,
+      raid: prima?.raid ?? 0,
+      pvp: prima?.pvp ?? 0,
+      attr
+    });
     this.stato = { ...this.stato, modifica: null };
+    this.render();
+  }
+
+  /**
+   * I contatori della schermata: +1 livello, un raid finito, una vittoria
+   * in arena, l'oro che entra ed esce. Sono i numeri che cambiano a ogni
+   * sessione di gioco, e aprire il modulo per ognuno era un giro.
+   */
+  static async #onElfConta(event, target) {
+    if (!this.puoScrivere) return;
+    const campo = target.dataset.campo;
+    const limiti = ELF_CONTATORI[campo];
+    const stato = statoElflines(this.attore);
+    if (!limiti || !stato) return;
+    const delta = Number.parseInt(target.dataset.delta, 10) || 0;
+    const valore = interoFra(stato[campo] + delta, limiti[0], limiti[1], stato[campo]);
+    if (valore === stato[campo]) return;
+    await this.attore.setFlag(MODULO, "elflines", { [campo]: valore });
     this.render();
   }
 
@@ -10523,18 +10841,34 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  /**
+   * Salva l'editor nelle bozze. Se stavi riprendendo una bozza, la
+   * aggiorna invece di farne una seconda.
+   */
   static async #onPatchBozza() {
     if (!this.puoScrivere) return;
 
-    const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim();
+    const campo = this.element.querySelector('[name="patchTesto"]');
+    const testo = (campo?.value ?? "").trim().slice(0, GARDEN_CARATTERI);
     if (!testo) return;
 
     const bozze = bozzePatch(this.attore);
-    await this.attore.setFlag(MODULO, "patchpro", {
-      bozze: [...bozze, { id: foundry.utils.randomID(), creato: Date.now(), mondo: oraMondo(), testo }].slice(-40)
-    });
+    const indice = bozze.findIndex(v => v.id === this.stato.patchBozza);
+    const nuove = indice >= 0
+      ? bozze.map((v, i) => (i === indice ? { ...v, testo, mondo: oraMondo() } : v))
+      : [...bozze, { id: foundry.utils.randomID(), creato: Date.now(), mondo: oraMondo(), testo }].slice(-40);
+    await this.attore.setFlag(MODULO, "patchpro", { bozze: nuove });
 
-    this.element.querySelector('[name="testo"]').value = "";
+    if (campo) campo.value = "";
+    this.stato = { ...this.stato, patchBozza: null, patchScheda: "bozze" };
+    this.render();
+  }
+
+  /** Riprende una bozza nell'editor; toccandola di nuovo la lascia. */
+  static #onPatchModifica(event, target) {
+    const id = target.dataset.id;
+    this.stato = { ...this.stato, patchBozza: this.stato.patchBozza === id ? null : id, patchScheda: "bozze" };
+    this._scorrimento = 0;
     this.render();
   }
 
@@ -10543,20 +10877,25 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.attore.setFlag(MODULO, "patchpro", {
       bozze: bozzePatch(this.attore).filter(v => v.id !== target.dataset.id)
     });
+    if (this.stato.patchBozza === target.dataset.id) this.stato.patchBozza = null;
     this.render();
   }
 
   /**
-   * Pubblicare una bozza e' pubblicare su Garden: stessa busta, stesso
-   * postino. Patch Pro non ha una bacheca sua — sarebbe la seconda verita'
-   * che questo modulo evita ovunque.
+   * Pubblicare e' pubblicare su Garden: stessa busta, stesso postino. Patch
+   * Pro non ha una bacheca sua — sarebbe la seconda verita' che questo
+   * modulo evita ovunque. Si pubblica una bozza dall'elenco (`data-id`) o
+   * quello che c'e' nell'editor; in tutti e due i casi la bozza se ne va.
    */
   static async #onPatchPubblica(event, target) {
     if (!this.puoScrivere) return;
 
     const bozze = bozzePatch(this.attore);
-    const bozza = bozze.find(v => v.id === target.dataset.id);
-    if (!bozza) return;
+    const daElenco = target.dataset.id ? bozze.find(v => v.id === target.dataset.id) : null;
+    const campo = this.element.querySelector('[name="patchTesto"]');
+    const testo = (daElenco ? daElenco.testo : (campo?.value ?? "")).trim().slice(0, GARDEN_CARATTERI);
+    if (!testo) return;
+    const via = daElenco?.id ?? this.stato.patchBozza ?? null;
 
     const mio = await assegnaNumero(this.attore);
     if (!mio) return;
@@ -10567,15 +10906,21 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       daAttore: this.attore,
       daNome: identita(this.attore).handle,
       anonimo: false,
-      testo: bozza.testo
+      testo
     });
 
-    await this.attore.setFlag(MODULO, "patchpro",
-      { bozze: bozze.filter(v => v.id !== bozza.id) });
+    if (via) {
+      await this.attore.setFlag(MODULO, "patchpro", { bozze: bozze.filter(v => v.id !== via) });
+    }
 
     ui.notifications.info(game.i18n.localize("CPRX.GardenPubblicato"));
-    this.stato = { ...this.stato, patchScheda: "pubblicate" };
+    this.stato = { ...this.stato, patchScheda: "pubblicate", patchBozza: null };
     this.render();
+  }
+
+  /** Un post o una risposta si apre in Garden, dov'e' la conversazione. */
+  static #onPatchApriGarden(event, target) {
+    this.#vai("garden", { gardenPost: target.dataset.id || null });
   }
 
   /* ---------------------------------------------------------------- */
@@ -10881,6 +11226,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       tempoMese: AgentMaster.#onTempoMese,
       tempoImposta: AgentMaster.#onTempoImposta,
       tempoAuto: AgentMaster.#onTempoAuto,
+      gigSalva: AgentMaster.#onGigSalva,
+      gigElimina: AgentMaster.#onGigElimina,
+      gigFiltro: AgentMaster.#onGigFiltro,
       calSalva: AgentMaster.#onCalSalva,
       calElimina: AgentMaster.#onCalElimina,
       calMese: AgentMaster.#onCalMese,
@@ -10972,6 +11320,10 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // tasto «salva» accanto a ognuna sarebbe un passo che si dimentica.
     for (const tendina of this.element.querySelectorAll("select[data-casa]")) {
       tendina.addEventListener("change", () => AgentMaster.#casaCambia.call(this, tendina));
+    }
+    // Lo stato di un incarico, dalla riga: stessa idea di casa e vitto.
+    for (const tendina of this.element.querySelectorAll("select[data-gig-stato]")) {
+      tendina.addEventListener("change", () => AgentMaster.#gigStato.call(this, tendina));
     }
 
     // Una conversazione appena aperta parte dal fondo: l'ultima riga e'
@@ -11134,6 +11486,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       { titolo: game.i18n.localize("CPRX.ConsoleGruppoSessione"), schede: [
         voce("tavolo", game.i18n.localize("CPRX.Tavolo"), "fa-solid fa-users"),
         voce("posta", game.i18n.localize("CPRX.AppMessaggi"), APP.messaggi.icona),
+        voce("incarichi", game.i18n.localize("CPRX.AppLavori"), APP.lavori.icona),
         voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona),
         voce("tempo", game.i18n.localize("CPRX.TempoTitolo"), APP.calendario.icona),
         voce("stati", game.i18n.localize("CPRX.StatiTitolo"), "fa-solid fa-wand-magic-sparkles"),
@@ -11174,8 +11527,80 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       case "corp": return { ...base, ...this.#contestoCorp() };
       case "braindance": return { ...base, ...this.#contestoBraindance() };
       case "garden": return { ...base, ...this.#contestoGarden() };
+      case "incarichi": return { ...base, ...this.#contestoIncarichi() };
       default: return { ...base, ...this.#contestoBanca() };
     }
+  }
+
+  /**
+   * Gli incarichi del tavolo. Elenco (aperti o chiusi), e il modulo a tre
+   * passi: per chi, cosa, paga e stato. Lo stato si cambia anche dalla riga,
+   * con una tendina che scrive appena cambia — e' la cosa che il master
+   * tocca a ogni sessione, e aprire il modulo per quello era un giro.
+   */
+  #contestoIncarichi() {
+    const chiusi = this.stato.gigFiltro === "chiusi";
+    const nomePer = (per) => per === "*"
+      ? game.i18n.localize("CPRX.GigPerTutti")
+      : (game.actors.get(per)?.name ?? game.i18n.localize("CPRX.GigPerNessuno"));
+    const opzioniStato = (stato) => INCARICO_STATI.map(s => ({
+      valore: s, etichetta: etichettaStatoIncarico(s), scelto: s === (stato ?? "proposto")
+    }));
+
+    const righe = incarichiVoci()
+      .filter(v => {
+        const finito = v.stato === "concluso" || v.stato === "fallito";
+        return chiusi ? finito : !finito;
+      })
+      .sort((a, b) => (b.creato ?? 0) - (a.creato ?? 0))
+      .map(v => ({
+        id: v.id,
+        titolo: v.titolo || "—",
+        committente: v.committente ?? "",
+        ricompensa: v.ricompensa ? `${v.ricompensa} eb` : "",
+        dettagli: v.dettagli ?? "",
+        stato: v.stato ?? "proposto",
+        perTutti: v.per === "*",
+        perNome: nomePer(v.per),
+        stati: opzioniStato(v.stato)
+      }));
+
+    let scheda = null;
+    if (this.stato.fascicolo) {
+      const nuova = this.stato.fascicolo === "nuovo";
+      const voce = nuova ? {} : incarichiVoci().find(v => v.id === this.stato.fascicolo) ?? {};
+      const per = voce.per ?? "*";
+      // Per chi: tutto il tavolo, o uno dei personaggi del tavolo. Se
+      // l'incarico e' di qualcuno che dal tavolo e' stato tolto, la sua
+      // voce resta nella tendina: aprire il modulo non deve riassegnarlo.
+      const persone = elencoGiocatori().map(a => ({ valore: a.id, nome: a.name }));
+      if (per !== "*" && !persone.some(p => p.valore === per) && game.actors.get(per)) {
+        persone.push({ valore: per, nome: game.actors.get(per).name });
+      }
+      scheda = {
+        nuova,
+        id: voce.id ?? "",
+        titolo: voce.titolo ?? "",
+        committente: voce.committente ?? "",
+        ricompensa: voce.ricompensa || "",
+        dettagli: voce.dettagli ?? "",
+        perTutti: per === "*",
+        persone: persone.map(p => ({ ...p, scelto: p.valore === per })),
+        stati: opzioniStato(voce.stato)
+      };
+    }
+
+    return {
+      vistaMasterIncarichi: true,
+      scheda,
+      gigFiltri: [
+        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigAttivi"), attiva: !chiusi },
+        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompletati"), attiva: chiusi }
+      ],
+      incarichi: righe,
+      haIncarichi: righe.length > 0,
+      tavoloVuoto: elencoGiocatori().length === 0
+    };
   }
 
   /**
@@ -12502,6 +12927,101 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  /* --- Incarichi ---------------------------------------------------- */
+
+  /**
+   * Avvisa chi ha l'incarico: tutto il tavolo o la scheda a cui e' dato.
+   * Un incarico nuovo squilla; un cambio di stato lascia solo la riga nel
+   * quadro — chi gioca lo deve sapere, ma non serve suonargli il telefono.
+   */
+  static async #avvisaIncarico(voce, chiave, { squilla = false, persone = null } = {}) {
+    const titolo = game.i18n.format(chiave, {
+      titolo: voce.titolo, stato: etichettaStatoIncarico(voce.stato)
+    });
+    for (const attore of persone ?? destinatariIncarico(voce)) {
+      await segnaAvviso(attore, {
+        app: "lavori", icona: APP.lavori.icona, squilla,
+        titolo, testo: voce.committente ?? ""
+      });
+    }
+  }
+
+  static async #onGigSalva() {
+    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
+    const titolo = leggi("gigTitolo");
+    if (!titolo) {
+      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      return;
+    }
+    const per = leggi("gigPer") || "*";
+    const stato = INCARICO_STATI.includes(leggi("gigStato")) ? leggi("gigStato") : "proposto";
+    const dati = {
+      titolo, per, stato,
+      committente: leggi("gigCommittente"),
+      ricompensa: Math.max(0, Number(leggi("gigRicompensa")) || 0),
+      dettagli: leggi("gigDettagli")
+    };
+
+    const voci = incarichiVoci();
+    if (this.stato.fascicolo === "nuovo") {
+      const voce = { id: foundry.utils.randomID(), creato: Date.now(), mondo: oraMondo(), ...dati };
+      voci.push(voce);
+      await scriviIncarichi(voci);
+      await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true });
+    } else {
+      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
+      if (indice < 0) return;
+      const prima = voci[indice];
+      const voce = { ...prima, ...dati };
+      voci[indice] = voce;
+      await scriviIncarichi(voci);
+
+      // Chi lo riceve adesso e prima non l'aveva lo sente come nuovo; chi
+      // l'aveva gia' sente solo il cambio di stato, se c'e' stato.
+      const primaIds = new Set(destinatariIncarico(prima).map(a => a.id));
+      const nuovi = destinatariIncarico(voce).filter(a => !primaIds.has(a.id));
+      if (nuovi.length) {
+        await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true, persone: nuovi });
+      }
+      if ((prima.stato ?? "proposto") !== stato) {
+        const vecchi = destinatariIncarico(voce).filter(a => primaIds.has(a.id));
+        await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoStato", { persone: vecchi });
+      }
+    }
+    this.stato.fascicolo = null;
+    this.render();
+  }
+
+  /** La tendina dello stato su una riga: scrive appena cambia. */
+  static async #gigStato(tendina) {
+    const stato = tendina.value;
+    if (!INCARICO_STATI.includes(stato)) return;
+    const voci = incarichiVoci();
+    const indice = voci.findIndex(v => v.id === tendina.dataset.gigStato);
+    if (indice < 0 || (voci[indice].stato ?? "proposto") === stato) return;
+    voci[indice] = { ...voci[indice], stato };
+    await scriviIncarichi(voci);
+    await AgentMaster.#avvisaIncarico(voci[indice], "CPRX.GigAvvisoStato");
+    this.render();
+  }
+
+  static async #onGigElimina(event, target) {
+    const conferma = await AgentMaster.#chiediConferma(
+      game.i18n.localize("CPRX.Elimina"),
+      game.i18n.localize("CPRX.ConfermaEliminaTesto")
+    );
+    if (!conferma) return;
+    await scriviIncarichi(incarichiVoci().filter(v => v.id !== target.dataset.id));
+    this.stato.fascicolo = null;
+    this.render();
+  }
+
+  static #onGigFiltro(event, target) {
+    this.stato.gigFiltro = target.dataset.filtro;
+    this.stato.fascicolo = null;
+    this.render();
+  }
+
   static async #onCalElimina(event, target) {
     const conferma = await AgentMaster.#chiediConferma(
       game.i18n.localize("CPRX.Elimina"),
@@ -13521,6 +14041,14 @@ Hooks.once("init", () => {
   // che c'e' dentro una registrazione lo decide il master, non il telefono
   // di chi se la mette in testa.
   game.settings.register(MODULO, "bdArchivio", {
+    scope: "world", config: false, type: Array, default: [],
+    onChange: () => ridisegnaTutte()
+  });
+
+  // Gli incarichi del master: per tutto il tavolo o per un personaggio.
+  // Li scrive solo la console; l'App Incarichi li legge accanto a quelli
+  // che ogni giocatore si scrive da solo.
+  game.settings.register(MODULO, "incarichi", {
     scope: "world", config: false, type: Array, default: [],
     onChange: () => ridisegnaTutte()
   });

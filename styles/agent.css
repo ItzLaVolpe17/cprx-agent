@@ -2312,12 +2312,17 @@
   color: var(--app-tinta, var(--agent-accento));
 }
 
+/* La larghezza va scritta: con i margini automatici dentro la colonna
+   flessibile dello schermo la griglia si stringe sul contenuto, e i dodici
+   tasti diventavano pallini da 28 pixel ammucchiati in mezzo. */
 .cprx-agent .agent-tastierino {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.45rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+  width: 100%;
+  max-width: 14.5rem;
   margin: 0 auto;
-  max-width: 15rem;
+  flex: 0 0 auto;
 }
 
 .cprx-agent .agent-scocca button.agent-tasto {
@@ -2326,11 +2331,14 @@
   align-items: center;
   justify-content: center;
   gap: 0.05rem;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--agent-pannello);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2339,7 +2347,7 @@
   color: var(--agent-testo);
 }
 
-.cprx-agent .agent-tasto-cifra { font-size: 1.15rem; line-height: 1; }
+.cprx-agent .agent-tasto-cifra { font-size: 1.45rem; line-height: 1; }
 
 .cprx-agent .agent-tasto-lettere {
   font-family: var(--agent-mono);
@@ -6780,3 +6788,661 @@
   background: color-mix(in srgb, var(--agent-accento) 10%, var(--agent-pannello));
   color: var(--agent-testo);
 }
+
+/* --- Incarichi: quelli che da' il master ------------------------------ */
+/* Una targhetta sotto il titolo dice a chi e' dato. Quello della squadra
+   prende la tinta dell'App, quello personale resta tenue: il primo e' una
+   cosa di tutti, il secondo un segreto fra te e il master. */
+.cprx-agent .agent-gig-per {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--agent-tenue) 60%, transparent);
+  border-radius: 999px;
+  font-family: var(--agent-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-gig-per.squadra {
+  border-color: color-mix(in srgb, var(--agent-accento) 55%, transparent);
+  color: var(--agent-accento);
+}
+
+/* La console: una riga per incarico, e a destra la tendina dello stato che
+   scrive appena cambia. Il filo a sinistra dice lo stato a colpo d'occhio. */
+.cprx-agent .agent-gig-console > .agent-voce {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cprx-agent .agent-gig-console > .agent-voce > .agent-voce-apri { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-scocca .agent-gig-console select.agent-gig-stato-scelta {
+  flex: 0 0 8.5rem;
+  width: 8.5rem;
+}
+.cprx-agent .agent-gig-console > .stato-proposto { box-shadow: inset 3px 0 0 var(--agent-tenue); }
+.cprx-agent .agent-gig-console > .stato-corso { box-shadow: inset 3px 0 0 #ffc93a; }
+.cprx-agent .agent-gig-console > .stato-concluso { box-shadow: inset 3px 0 0 #5ef2a0; }
+.cprx-agent .agent-gig-console > .stato-fallito { box-shadow: inset 3px 0 0 #ff4d5e; }
+.cprx-agent .agent-gig-console .agent-voce-sotto i { opacity: 0.7; margin-right: 0.2rem; }
+.cprx-agent .agent-gig-paga-riga {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Elflines Online                                                     */
+/* ------------------------------------------------------------------ */
+/* La scheda di un elfo in un MMO: lo stemma della classe, la barra del
+   livello, sei attributi a barre e tre contatori con i loro tasti. Tutto
+   quello che e' un numero si legge come un numero, non come una riga. */
+.cprx-agent .agent-scocca .agent-eroe.agent-elf-eroe {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-stemma {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.2rem;
+  height: 3.2rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: color-mix(in srgb, var(--agent-accento) 22%, var(--agent-pannello));
+  color: var(--agent-accento);
+  font-size: 1.35rem;
+}
+.cprx-agent .agent-elf-stemma.grande { width: 4rem; height: 4rem; font-size: 1.7rem; margin: 0 auto 0.3rem; }
+.cprx-agent .agent-elf-chi { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.cprx-agent .agent-elf-chi .tenue { color: var(--agent-tenue); }
+
+.cprx-agent .agent-elf-livello {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-livello > .agent-etichetta { grid-column: 1; grid-row: 1; }
+.cprx-agent .agent-elf-livello-cifra {
+  grid-column: 1; grid-row: 2;
+  font-family: var(--agent-mono);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--agent-accento);
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elf-livello-cifra small { font-size: 0.7rem; color: var(--agent-tenue); }
+.cprx-agent .agent-elf-livello > .agent-progresso { grid-column: 2; grid-row: 1 / span 2; height: 6px; }
+.cprx-agent .agent-elf-livello > .agent-progresso > i { background: var(--agent-accento); }
+.cprx-agent .agent-scocca .agent-elf-livello > button.agent-pillola {
+  grid-column: 3; grid-row: 1 / span 2;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-elf-attributi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem 0.9rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-attr {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 0.2rem 0.4rem;
+  align-items: center;
+}
+.cprx-agent .agent-elf-attr-nome { font-size: 0.85rem; color: var(--agent-tenue); }
+.cprx-agent .agent-elf-attr-valore {
+  grid-row: 1 / span 2; grid-column: 2;
+  font-family: var(--agent-mono);
+  font-size: 1.15rem;
+  color: var(--agent-testo);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.4rem;
+  text-align: right;
+}
+.cprx-agent .agent-elf-barra {
+  display: block;
+  height: 4px;
+  background: var(--agent-fondo);
+  overflow: hidden;
+}
+.cprx-agent .agent-elf-barra > i { display: block; height: 100%; background: var(--agent-accento); }
+
+.cprx-agent .agent-elf-contatori {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-contatore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.65rem 0.3rem 0.5rem;
+  background: var(--agent-pannello);
+  text-align: center;
+}
+.cprx-agent .agent-elf-contatore > i { color: var(--agent-accento); opacity: 0.8; }
+.cprx-agent .agent-elf-contatore-cifra {
+  font-family: var(--agent-mono);
+  font-size: 1.15rem;
+  color: var(--agent-testo);
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cprx-agent .agent-elf-piu-meno { display: flex; gap: 0.3rem; margin-top: 0.2rem; }
+.cprx-agent .agent-scocca .agent-elf-piu-meno > button {
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+  font-size: 1rem;
+}
+
+/* Il modulo: la classe e' una griglia di sei tessere con un radio nascosto
+   dentro, gli attributi due colonne di tendine. */
+.cprx-agent .agent-elf-classi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-classe {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.2rem;
+  border: 1px solid var(--agent-bordo, rgba(255, 255, 255, 0.12));
+  background: var(--agent-pannello);
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-elf-classe > i { font-size: 1.1rem; }
+.cprx-agent .agent-elf-classe > input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cprx-agent .agent-elf-classe:has(input:checked) {
+  border-color: var(--agent-accento);
+  background: color-mix(in srgb, var(--agent-accento) 14%, var(--agent-pannello));
+  color: var(--agent-accento);
+}
+.cprx-agent .agent-elf-classe:has(input:focus-visible) { outline: 1px dashed var(--agent-accento); }
+.cprx-agent .agent-elf-coppia,
+.cprx-agent .agent-elf-attr-modulo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.6rem;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Garden: un social vero                                              */
+/* ------------------------------------------------------------------ */
+/* La forma e' quella dei social a colonna: avatar a sinistra, nome in
+   grassetto e @handle tenue sulla stessa riga, il testo, la barra delle
+   azioni con le cifre accanto alle icone. Niente pannelli: le righe sono
+   separate da un filo, e il feed scorre da bordo a bordo. */
+.cprx-agent .agent-x { --x-filo: color-mix(in srgb, var(--agent-testo) 12%, transparent); --x-cuore: #f91880; }
+
+.cprx-agent .agent-x-schede {
+  display: flex;
+  margin: -0.4rem -0.75rem 0;
+  border-bottom: 1px solid var(--x-filo);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda {
+  flex: 1 1 0;
+  width: auto;
+  padding: 0.75rem 0 0.65rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--agent-titoli, inherit);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--agent-tenue);
+  position: relative;
+}
+.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda.attiva { color: var(--agent-testo); background: transparent; }
+.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda.attiva::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 3.2rem;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: var(--agent-accento);
+}
+.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda:hover {
+  background: color-mix(in srgb, var(--agent-testo) 5%, transparent);
+}
+
+.cprx-agent .agent-x-feed {
+  list-style: none;
+  margin: 0 -0.75rem;
+  padding: 0;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-post {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.65rem;
+  padding: 0.75rem 0.75rem 0.4rem;
+  border-bottom: 1px solid var(--x-filo);
+}
+.cprx-agent .agent-x-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--avatar, var(--agent-accento)) 28%, var(--agent-pannello));
+  color: var(--avatar, var(--agent-accento));
+  font-family: var(--agent-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.cprx-agent .agent-x-avatar.piccolo { width: 2.1rem; height: 2.1rem; font-size: 0.75rem; }
+.cprx-agent .agent-x-corpo { display: flex; flex-direction: column; min-width: 0; }
+.cprx-agent .agent-x-chi {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+  font-family: var(--agent-titoli, inherit);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.cprx-agent .agent-x-chi > b { color: var(--agent-testo); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.cprx-agent .agent-x-chi > span { color: var(--agent-tenue); overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-x-chi.colonna { flex-direction: column; gap: 0; align-items: flex-start; flex: 1 1 auto; }
+.cprx-agent .agent-x-testo {
+  margin: 0.15rem 0 0;
+  font-family: var(--agent-titoli, inherit);
+  font-size: 0.98rem;
+  line-height: 1.38;
+  color: var(--agent-testo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.cprx-agent .agent-x-testo.grande { font-size: 1.2rem; line-height: 1.4; margin: 0.7rem 0 0.5rem; }
+.cprx-agent .agent-scocca button.agent-x-apri,
+.cprx-agent .agent-scocca button.agent-x-apri:hover {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: inherit;
+}
+
+.cprx-agent .agent-x-azioni {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 0.3rem 0 0 -0.45rem;
+}
+.cprx-agent .agent-x-azioni.larga {
+  justify-content: space-around;
+  margin: 0;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--x-filo);
+  border-bottom: 1px solid var(--x-filo);
+}
+.cprx-agent .agent-scocca button.agent-x-azione,
+.cprx-agent .agent-x-azione {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 2rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--agent-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  color: var(--agent-tenue);
+  line-height: 1;
+}
+.cprx-agent .agent-scocca button.agent-x-azione:hover {
+  background: color-mix(in srgb, var(--agent-accento) 14%, transparent);
+  color: var(--agent-accento);
+}
+.cprx-agent .agent-scocca button.agent-x-azione.cuore:hover,
+.cprx-agent .agent-scocca button.agent-x-azione.cuore.acceso {
+  background: transparent;
+  color: var(--x-cuore);
+}
+.cprx-agent .agent-scocca button.agent-x-azione.cuore:hover { background: color-mix(in srgb, var(--x-cuore) 14%, transparent); }
+.cprx-agent .agent-scocca button.agent-x-azione.togli { margin-left: auto; }
+.cprx-agent .agent-scocca button.agent-x-azione.togli:hover { color: var(--agent-critico, #ff4d5e); background: transparent; }
+.cprx-agent .agent-scocca button.agent-x-azione:disabled { opacity: 1; cursor: default; }
+
+.cprx-agent .agent-x-aperto {
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem 0 0;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-testa { display: flex; align-items: center; gap: 0.65rem; }
+.cprx-agent .agent-scocca button.agent-x-togli {
+  margin-left: auto;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-x-chi .agent-x-togli { width: 1.4rem; height: 1.4rem; font-size: 0.75rem; }
+.cprx-agent .agent-x-data { margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--agent-tenue); }
+.cprx-agent .agent-x-numeri {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--x-filo);
+  font-size: 0.88rem;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-x-numeri b { color: var(--agent-testo); }
+.cprx-agent .agent-x-inrisposta { font-size: 0.82rem; color: var(--agent-tenue); }
+.cprx-agent .agent-x-inrisposta b { font-weight: 400; color: var(--agent-accento); }
+
+/* Il tasto per scrivere: galleggia in basso a destra. Sticky dentro lo
+   schermo che scorre, cosi' resta li' mentre il feed passa sotto. */
+.cprx-agent .agent-scocca button.agent-x-fab {
+  position: sticky;
+  bottom: 0.2rem;
+  align-self: flex-end;
+  margin-top: auto;
+  width: 3.3rem;
+  height: 3.3rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-accento);
+  color: var(--app-su-tinta, #0b0d12);
+  font-size: 1.2rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+.cprx-agent .agent-scocca button.agent-x-fab:hover { filter: brightness(1.1); }
+
+.cprx-agent .agent-x-scrivi {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.65rem;
+  padding-top: 0.4rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-scrivi-corpo { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.cprx-agent .agent-x-scrivi-corpo textarea,
+.cprx-agent .agent-x-scrivi-corpo textarea:focus {
+  min-height: 9rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  font-family: var(--agent-titoli, inherit);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--agent-testo);
+}
+.cprx-agent .agent-x-scrivi-piede,
+.cprx-agent .agent-x-rispondi {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--x-filo);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-rispondi {
+  position: sticky;
+  bottom: -0.85rem;
+  margin: auto -0.75rem -0.85rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--agent-fondo);
+  z-index: 2;
+}
+.cprx-agent .agent-x-rispondi input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 0.9rem; }
+/* Il contatore: un anello che si riempie, e la cifra di quanti ne restano. */
+.cprx-agent .agent-x-contatore {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--agent-fondo) 58%, transparent 60%),
+    conic-gradient(var(--agent-accento) var(--pieno, 0%), color-mix(in srgb, var(--agent-testo) 15%, transparent) 0);
+  font-family: var(--agent-mono);
+  font-size: 0.62rem;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-x-contatore.poco { color: var(--agent-critico, #ff4d5e); }
+.cprx-agent .agent-scocca button.agent-x-pubblica {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--agent-accento);
+  color: var(--app-su-tinta, #0b0d12);
+  font-family: var(--agent-titoli, inherit);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.1;
+}
+.cprx-agent .agent-scocca button.agent-x-pubblica:disabled { opacity: 0.45; cursor: default; }
+
+/* ------------------------------------------------------------------ */
+/* Patch Pro: lo studio dei creatori                                   */
+/* ------------------------------------------------------------------ */
+/* Un cruscotto: chi sei, quattro numeri veri, il grafico della settimana
+   (post e risposte ricevute, impilati), poi le linguette alla maniera di
+   Garden. Usa gli stessi pezzi del feed — avatar, @handle, azioni — perche'
+   e' lo studio dietro quella bacheca, non un'altra App. */
+.cprx-agent .agent-studio { --x-filo: color-mix(in srgb, var(--agent-testo) 12%, transparent); --x-cuore: #f91880; }
+.cprx-agent .agent-studio-chi {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-chi > .agent-etichetta { margin-left: auto; }
+
+.cprx-agent .agent-studio-numeri {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-numero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.5rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 0 2px 0 var(--agent-accento);
+  min-width: 0;
+}
+.cprx-agent .agent-studio-numero > i { font-size: 0.75rem; color: var(--agent-accento); opacity: 0.8; }
+.cprx-agent .agent-studio-numero:nth-child(2) > i { color: var(--x-cuore); }
+.cprx-agent .agent-studio-cifra {
+  font-family: var(--agent-mono);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--agent-testo);
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-studio-nome {
+  font-size: 0.72rem;
+  color: var(--agent-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cprx-agent .agent-studio-grafico {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.7rem 0.5rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-legenda { display: flex; align-items: center; gap: 0.7rem; }
+.cprx-agent .agent-studio-legenda > .agent-etichetta { margin-right: auto; }
+.cprx-agent .agent-studio-chiave { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-chiave::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 2px; }
+.cprx-agent .agent-studio-chiave.post::before { background: var(--agent-accento); }
+.cprx-agent .agent-studio-chiave.risposte::before { background: color-mix(in srgb, var(--agent-accento) 40%, transparent); }
+.cprx-agent .agent-studio-colonne {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  height: 5.5rem;
+}
+.cprx-agent .agent-studio-colonna { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-height: 0; }
+.cprx-agent .agent-studio-pila {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-bottom: 1px solid var(--x-filo);
+}
+.cprx-agent .agent-studio-pila > i { display: block; width: 100%; flex: 0 0 auto; }
+.cprx-agent .agent-studio-pila > i.post { background: var(--agent-accento); }
+.cprx-agent .agent-studio-pila > i.risposte { background: color-mix(in srgb, var(--agent-accento) 40%, transparent); }
+/* Il totale sta in fila dopo le due barre: con la colonna rovesciata
+   finisce appena sopra la barra, non in cima al grafico. */
+.cprx-agent .agent-studio-tot {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.6rem;
+  line-height: 1;
+  padding-bottom: 0.15rem;
+  text-align: center;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-studio-giorno { font-family: var(--agent-mono); font-size: 0.6rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-colonna.oggi .agent-studio-giorno { color: var(--agent-accento); }
+
+.cprx-agent .agent-studio .agent-x-schede { margin-top: 0; }
+.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda { font-size: 0.85rem; }
+.cprx-agent .agent-x-scheda small {
+  font-family: var(--agent-mono);
+  font-size: 0.65rem;
+  color: var(--agent-tenue);
+  margin-left: 0.15rem;
+}
+
+.cprx-agent .agent-studio-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-editor.in-modifica { box-shadow: inset 3px 0 0 var(--agent-accento); padding-left: 0.6rem; }
+.cprx-agent .agent-studio-editor textarea { resize: vertical; min-height: 5rem; font-family: var(--agent-titoli, inherit); font-size: 1rem; }
+.cprx-agent .agent-scocca .agent-studio-editor button.agent-tasto-lungo { width: auto; flex: 0 0 auto; margin: 0; }
+.cprx-agent .agent-studio-editor .agent-x-scrivi-piede { border-top: 0; padding-top: 0.2rem; }
+
+.cprx-agent .agent-studio-elenco { list-style: none; margin: 0 -0.75rem; padding: 0; flex: 0 0 auto; }
+.cprx-agent .agent-studio-elenco > li { border-bottom: 1px solid var(--x-filo); }
+.cprx-agent .agent-studio-bozza { padding: 0.65rem 0.75rem 0.4rem; }
+.cprx-agent .agent-studio-bozza.aperta { box-shadow: inset 3px 0 0 var(--agent-accento); }
+.cprx-agent .agent-studio-riga {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.3rem;
+  min-width: 0;
+}
+.cprx-agent .agent-studio-tasti { display: flex; align-items: center; gap: 0.2rem; margin-left: auto; }
+.cprx-agent .agent-scocca .agent-studio-tasti button.agent-x-azione.togli { margin-left: 0; }
+.cprx-agent .agent-scocca button.agent-x-pubblica.piccolo { padding: 0.32rem 0.8rem; font-size: 0.8rem; }
+.cprx-agent .agent-studio-stat { font-family: var(--agent-mono); font-size: 0.78rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-stat > .fa-heart { color: var(--x-cuore); }
+.cprx-agent .agent-studio-vai { margin-left: auto; font-size: 0.7rem; color: var(--agent-tenue); }
+.cprx-agent .agent-scocca button.agent-studio-apri,
+.cprx-agent .agent-scocca button.agent-studio-apri:hover {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: inherit;
+}
+.cprx-agent .agent-scocca button.agent-studio-apri:hover { background: color-mix(in srgb, var(--agent-testo) 4%, transparent); }
+.cprx-agent .agent-scocca button.agent-studio-top {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+.cprx-agent .agent-studio-posto {
+  font-family: var(--agent-mono);
+  font-size: 1.2rem;
+  color: var(--agent-accento);
+  text-align: center;
+}
+.cprx-agent .agent-studio-top-corpo { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.cprx-agent .agent-studio-top-corpo .agent-x-testo { margin: 0; }
+.cprx-agent .agent-studio-top-corpo .agent-studio-riga { margin-top: 0; }

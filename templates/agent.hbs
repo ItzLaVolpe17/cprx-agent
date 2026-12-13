@@ -2784,95 +2784,160 @@
 
   {{!-- ============================ GARDEN ========================== --}}
   {{#if vistaGarden}}
-  <div class="agent-schermo">
+  {{!-- Garden ha la forma di un social vero: il feed a colonna con
+        l'avatar a sinistra, nome e @handle sulla stessa riga, la barra delle
+        azioni sotto; il post si apre in una schermata sua con le risposte, e
+        si scrive in una schermata a parte col contatore dei 280 caratteri. --}}
+  <div class="agent-schermo agent-x">
     <header class="agent-testata">
+      {{#if gardenAperto}}
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="gardenApri" data-id=""
+              title="{{localize 'CPRX.Indietro'}}"><i class="fa-solid fa-arrow-left"></i></button>
+      <h3>{{localize "CPRX.GardenPost"}}</h3>
+      {{else if gardenScrivi}}
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="gardenScrivi" data-chiudi="1"
+              title="{{localize 'CPRX.Annulla'}}"><i class="fa-solid fa-xmark"></i></button>
+      <h3>{{localize "CPRX.GardenNuovoPost"}}</h3>
+      {{else}}
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      {{/if}}
     </header>
 
-    {{#if gardenPuoScrivere}}
-    <div class="agent-modulo">
-      <textarea name="testo" rows="3" placeholder="{{localize 'CPRX.GardenScrivi'}}"></textarea>
-      <button type="button" class="agent-cta" data-action="gardenPubblica">
+    {{!-- ------------------------- il compositore ------------------------ --}}
+    {{#if gardenScrivi}}
+    <div class="agent-x-scrivi">
+      <span class="agent-x-avatar" style="--avatar: {{gardenIo.tinta}}">{{gardenIo.iniziale}}</span>
+      <div class="agent-x-scrivi-corpo">
+        <span class="agent-x-chi"><b>{{gardenIo.nome}}</b> <span>{{gardenIo.handle}}</span></span>
+        <textarea name="testo" rows="6" maxlength="{{gardenCaratteri}}" data-conta-caratteri="garden"
+                  placeholder="{{localize 'CPRX.GardenScrivi'}}"></textarea>
+      </div>
+    </div>
+    <div class="agent-x-scrivi-piede">
+      <span class="agent-x-contatore" data-contatore="garden">{{gardenCaratteri}}</span>
+      <button type="button" class="agent-x-pubblica" data-action="gardenPubblica" data-serve-testo="garden" disabled>
         {{localize "CPRX.GardenPubblica"}}
       </button>
     </div>
     {{/if}}
 
-    {{#if gardenVuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.GardenVuoto"}}</p>
-    {{else}}
-    <div class="agent-patch">
-      {{#each gardenVoci}}
-      <article class="agent-post">
-        <header>
-          <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
-          <span class="agent-post-chi">
-            <span class="agent-voce-titolo">{{this.autore}}</span>
-            <span class="agent-etichetta">{{this.quando}}</span>
+    {{!-- --------------------------- il post aperto ----------------------- --}}
+    {{#if gardenAperto}}
+    <article class="agent-x-aperto">
+      <header class="agent-x-testa">
+        <span class="agent-x-avatar" style="--avatar: {{gardenPost.tinta}}">{{gardenPost.iniziale}}</span>
+        <span class="agent-x-chi colonna"><b>{{gardenPost.autore}}</b> <span>{{gardenPost.handle}}</span></span>
+        {{#if gardenPost.mio}}{{#if gardenPuoScrivere}}
+        <button type="button" class="agent-solo-icona agent-x-togli" data-action="gardenCancella"
+                data-id="{{gardenPost.id}}" title="{{localize 'CPRX.GardenCancella'}}"
+                aria-label="{{localize 'CPRX.GardenCancella'}}"><i class="fa-solid fa-trash"></i></button>
+        {{/if}}{{/if}}
+      </header>
+      <p class="agent-x-testo grande">{{gardenPost.testo}}</p>
+      <p class="agent-x-data">{{gardenPost.data}}</p>
+      <p class="agent-x-numeri">
+        <span><b>{{gardenPost.risposte}}</b> {{localize "CPRX.GardenRisposte"}}</span>
+        <span><b>{{gardenPost.cuori}}</b> {{localize "CPRX.GardenMiPiace"}}</span>
+      </p>
+      <div class="agent-x-azioni larga">
+        <span class="agent-x-azione"><i class="fa-regular fa-comment"></i></span>
+        <button type="button" class="agent-x-azione cuore {{#if gardenPost.acceso}}acceso{{/if}}"
+                data-action="gardenCuore" data-id="{{gardenPost.id}}" {{#unless gardenPuoScrivere}}disabled{{/unless}}
+                title="{{localize 'CPRX.GardenMiPiace'}}">
+          <i class="{{#if gardenPost.acceso}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i>
+        </button>
+      </div>
+    </article>
+
+    {{#if gardenHaRisposte}}
+    <ol class="agent-x-feed">
+      {{#each gardenRisposte}}
+      <li class="agent-x-post">
+        <span class="agent-x-avatar piccolo" style="--avatar: {{this.tinta}}">{{this.iniziale}}</span>
+        <div class="agent-x-corpo">
+          <span class="agent-x-chi"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span>
+            {{#if this.mio}}{{#if ../gardenPuoScrivere}}
+            <button type="button" class="agent-solo-icona agent-x-togli" data-action="gardenCancellaCommento"
+                    data-id="{{../gardenPost.id}}" data-commento="{{this.id}}"
+                    title="{{localize 'CPRX.GardenCancellaCommento'}}"
+                    aria-label="{{localize 'CPRX.GardenCancellaCommento'}}"><i class="fa-solid fa-xmark"></i></button>
+            {{/if}}{{/if}}
           </span>
-          {{!-- Si cancella solo il proprio post: il permesso lo ricontrolla
-                il postino, qui c'e' solo il tasto. --}}
-          {{#if this.mio}}{{#if ../gardenPuoScrivere}}
-          <button type="button" class="agent-solo-icona agent-post-togli" data-action="gardenCancella"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.GardenCancella'}}"
-                  aria-label="{{localize 'CPRX.GardenCancella'}}">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-          {{/if}}{{/if}}
-        </header>
-        <p class="agent-post-testo">{{this.testo}}</p>
-        <footer>
-          <button type="button" class="agent-post-cuore {{#if this.acceso}}acceso{{/if}}"
-                  data-action="gardenCuore" data-id="{{this.id}}">
-            <i class="fa-solid fa-heart"></i> {{this.cuori}}
-          </button>
-          {{#if ../gardenPuoScrivere}}
-          <button type="button" class="agent-post-cuore {{#if this.commentaAperto}}acceso{{/if}}"
-                  data-action="gardenCommentaApri" data-id="{{this.id}}">
-            <i class="fa-solid fa-comment"></i> {{this.quantiCommenti}}
-          </button>
-          {{else}}
-          <span class="agent-post-conta"><i class="fa-solid fa-comment"></i> {{this.quantiCommenti}}</span>
-          {{/if}}
-        </footer>
-
-        {{#if this.haCommenti}}
-        <ul class="agent-post-commenti">
-          {{#each this.commenti}}
-          <li>
-            <span class="agent-post-commento-testa">
-              <b>{{this.autore}}</b>
-              <span class="agent-etichetta">{{this.quando}}</span>
-              {{#if this.mio}}
-              <button type="button" class="agent-solo-icona agent-post-togli" data-action="gardenCancellaCommento"
-                      data-id="{{../id}}" data-commento="{{this.id}}"
-                      title="{{localize 'CPRX.GardenCancellaCommento'}}"
-                      aria-label="{{localize 'CPRX.GardenCancellaCommento'}}">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-              {{/if}}
-            </span>
-            <span class="agent-post-commento-testo">{{this.testo}}</span>
-          </li>
-          {{/each}}
-        </ul>
-        {{/if}}
-
-        {{#if this.commentaAperto}}
-        <div class="agent-post-rispondi">
-          <input type="text" name="gardenCommento" placeholder="{{localize 'CPRX.GardenCommentaScrivi'}}" />
-          <button type="button" class="agent-solo-icona" data-action="gardenCommenta" data-id="{{this.id}}"
-                  title="{{localize 'CPRX.GardenCommenta'}}" aria-label="{{localize 'CPRX.GardenCommenta'}}">
-            <i class="fa-solid fa-paper-plane"></i>
-          </button>
+          <span class="agent-x-inrisposta">{{localize "CPRX.GardenInRisposta"}} <b>{{../gardenPost.handle}}</b></span>
+          <p class="agent-x-testo">{{this.testo}}</p>
         </div>
-        {{/if}}
-      </article>
+      </li>
       {{/each}}
+    </ol>
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.GardenNessunaRisposta"}}</p>
+    {{/if}}
+
+    {{#if gardenPuoScrivere}}
+    <div class="agent-x-rispondi">
+      <input type="text" name="gardenCommento" maxlength="{{gardenCaratteri}}" data-conta-caratteri="risposta"
+             placeholder="{{localize 'CPRX.GardenCommentaScrivi'}}" />
+      <button type="button" class="agent-x-pubblica" data-action="gardenCommenta" data-id="{{gardenPost.id}}"
+              data-serve-testo="risposta" disabled>{{localize "CPRX.GardenRispondi"}}</button>
     </div>
+    {{/if}}
+    {{/if}}
+
+    {{!-- ------------------------------ il feed ---------------------------- --}}
+    {{#if gardenFeed}}
+    <nav class="agent-x-schede">
+      {{#each gardenSchede}}
+      <button type="button" class="agent-x-scheda {{#if this.attiva}}attiva{{/if}}"
+              data-action="gardenFeed" data-feed="{{this.chiave}}">{{this.etichetta}}</button>
+      {{/each}}
+    </nav>
+
+    {{#if gardenVuoto}}
+    <p class="agent-vuoto">{{gardenVuotoTesto}}</p>
+    {{else}}
+    <ol class="agent-x-feed">
+      {{#each gardenVoci}}
+      <li class="agent-x-post">
+        <span class="agent-x-avatar" style="--avatar: {{this.tinta}}">{{this.iniziale}}</span>
+        <div class="agent-x-corpo">
+          <span class="agent-x-chi"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
+          {{!-- Il testo apre il post: e' li' che stanno le risposte. --}}
+          <button type="button" class="agent-x-apri" data-action="gardenApri" data-id="{{this.id}}">
+            <p class="agent-x-testo">{{this.testo}}</p>
+          </button>
+          <div class="agent-x-azioni">
+            <button type="button" class="agent-x-azione" data-action="gardenApri" data-id="{{this.id}}"
+                    title="{{localize 'CPRX.GardenRispondi'}}">
+              <i class="fa-regular fa-comment"></i> <span>{{#if this.risposte}}{{this.risposte}}{{/if}}</span>
+            </button>
+            <button type="button" class="agent-x-azione cuore {{#if this.acceso}}acceso{{/if}}"
+                    data-action="gardenCuore" data-id="{{this.id}}" {{#unless ../gardenPuoScrivere}}disabled{{/unless}}
+                    title="{{localize 'CPRX.GardenMiPiace'}}">
+              <i class="{{#if this.acceso}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i> <span>{{#if this.cuori}}{{this.cuori}}{{/if}}</span>
+            </button>
+            {{#if this.mio}}{{#if ../gardenPuoScrivere}}
+            <button type="button" class="agent-x-azione togli" data-action="gardenCancella"
+                    data-id="{{this.id}}" title="{{localize 'CPRX.GardenCancella'}}"
+                    aria-label="{{localize 'CPRX.GardenCancella'}}"><i class="fa-regular fa-trash-can"></i></button>
+            {{/if}}{{/if}}
+          </div>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+    {{/if}}
+
+    {{#if gardenPuoScrivere}}
+    {{!-- Il tasto per scrivere galleggia in basso a destra, come sui social:
+          sta sopra al feed, che resta la cosa da guardare. --}}
+    <button type="button" class="agent-x-fab" data-action="gardenScrivi"
+            title="{{localize 'CPRX.GardenNuovoPost'}}" aria-label="{{localize 'CPRX.GardenNuovoPost'}}">
+      <i class="fa-solid fa-feather-pointed"></i>
+    </button>
+    {{/if}}
     {{/if}}
   </div>
   {{/if}}
@@ -3260,71 +3325,164 @@
     </header>
 
     {{#if elfModulo}}
-    <div class="agent-modulo">
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.ElfNome"}}</span>
-        <input type="text" name="nome" value="{{elf.nome}}" />
-      </label>
-      <div class="agent-riga">
-        <label class="agent-campo">
-          <span class="agent-campo-nome">{{localize "CPRX.ElfLivello"}}</span>
-          <input type="text" name="livello" value="{{elf.livello}}" />
-        </label>
-        <label class="agent-campo">
-          <span class="agent-campo-nome">{{localize "CPRX.ElfServer"}}</span>
-          <input type="text" name="server" value="{{elf.server}}" />
-        </label>
-      </div>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.ElfGilda"}}</span>
-        <input type="text" name="gilda" value="{{elf.gilda}}" />
-      </label>
+    {{!-- Creare l'elfo: tre passi, e niente da scrivere a parte il nome e
+          la gilda. Stirpe e server sono tendine, la classe una griglia di
+          sei tessere, gli attributi un numero da 1 a 10. --}}
+    <h4 class="agent-passo-titolo">{{#if elfCollegato}}{{localize "CPRX.ElfModificaTitolo"}}{{else}}{{localize "CPRX.ElfNuovoTitolo"}}{{/if}}</h4>
 
-      <div class="agent-sezione-riga">
-        <span class="agent-etichetta">{{localize "CPRX.ElfStat"}}</span>
-        <span class="agent-filetto"></span>
-      </div>
-      {{#each elf.stat}}
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{this.etichetta}}</span>
-        <input type="text" name="{{this.chiave}}" value="{{this.campo}}" />
+    <p class="agent-passo"><span>1</span> {{localize "CPRX.ElfPassoChi"}}</p>
+    <input type="text" name="elfNome" value="{{elf.nome}}" maxlength="24"
+           placeholder="{{localize 'CPRX.ElfNomeSegnaposto'}}" />
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.ElfStirpe"}}</span>
+      <select name="elfStirpe">
+        {{#each elfStirpi}}<option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.etichetta}}</option>{{/each}}
+      </select>
+    </label>
+    <span class="agent-campo-nome">{{localize "CPRX.ElfClasse"}}</span>
+    <div class="agent-elf-classi">
+      {{#each elfClassi}}
+      <label class="agent-elf-classe">
+        <input type="radio" name="elfClasse" value="{{this.valore}}" {{#if this.scelto}}checked{{/if}} />
+        <i class="{{this.icona}}"></i>
+        <span>{{this.etichetta}}</span>
       </label>
       {{/each}}
+    </div>
 
-      <div class="agent-riga">
-        <button type="button" class="agent-cta scarica" data-action="elfAnnulla">
-          {{localize "CPRX.Annulla"}}
-        </button>
-        <button type="button" class="agent-cta" data-action="elfSalva">
-          {{localize "CPRX.Salva"}}
-        </button>
-      </div>
+    <p class="agent-passo"><span>2</span> {{localize "CPRX.ElfPassoDove"}}</p>
+    <div class="agent-elf-coppia">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.ElfServer"}}</span>
+        <select name="elfServer">
+          {{#each elfServer}}<option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.etichetta}}</option>{{/each}}
+        </select>
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.ElfLivello"}}</span>
+        <select name="elfLivello">
+          {{#each elfLivelli}}<option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.valore}}</option>{{/each}}
+        </select>
+      </label>
+    </div>
+    <input type="text" name="elfGilda" value="{{elf.gilda}}" maxlength="32"
+           placeholder="{{localize 'CPRX.ElfGildaSegnaposto'}}" />
+
+    <p class="agent-passo"><span>3</span> {{localize "CPRX.ElfPassoAttributi"}}</p>
+    <div class="agent-elf-attr-modulo">
+      {{#each elf.attributi}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{this.etichetta}}</span>
+        <select name="elfAttr-{{this.chiave}}">
+          {{#each this.opzioni}}<option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.valore}}</option>{{/each}}
+        </select>
+      </label>
+      {{/each}}
+    </div>
+    <p class="agent-nota">{{localize "CPRX.ElfAttributiNota"}}</p>
+
+    <div class="agent-modulo-azioni">
+      {{#if elfCollegato}}
+      <button type="button" class="agent-tasto-lungo" data-action="elfAnnulla">{{localize "CPRX.Annulla"}}</button>
+      {{/if}}
+      <button type="button" class="agent-cta" data-action="elfSalva">
+        {{#if elfCollegato}}{{localize "CPRX.Salva"}}{{else}}{{localize "CPRX.ElfCrea"}}{{/if}}
+      </button>
     </div>
     {{else}}
 
     {{#if elfCollegato}}
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.ElfCollegato"}}</span>
-      <span class="agent-eroe-titolo">{{elf.nome}}{{#if elf.livello}} · {{elf.livello}}{{/if}}</span>
-      <span class="agent-etichetta">{{elf.gilda}}{{#if elf.server}} · {{elf.server}}{{/if}}</span>
+    {{!-- La scheda dell'elfo: chi e', quanto e' cresciuto, com'e' fatto,
+          e i contatori che cambiano a ogni sessione di gioco. --}}
+    <div class="agent-eroe agent-elf-eroe">
+      <span class="agent-elf-stemma"><i class="{{elf.iconaClasse}}"></i></span>
+      <span class="agent-elf-chi">
+        <span class="agent-eroe-titolo">{{elf.nome}}</span>
+        <span class="agent-etichetta">{{elf.classe}} · {{elf.stirpe}}</span>
+        <span class="agent-etichetta tenue">{{elf.server}}{{#if elf.gilda}} · &lt;{{elf.gilda}}&gt;{{/if}}</span>
+      </span>
     </div>
 
-    <div class="agent-quadretti agent-quadretti-tre">
-      {{#each elf.stat}}
-      <div class="agent-quadretto">
-        <span class="agent-quadretto-valore">{{this.valore}}</span>
-        <span class="agent-etichetta">{{this.etichetta}}</span>
+    <div class="agent-elf-livello">
+      <span class="agent-etichetta">{{localize "CPRX.ElfLivello"}}</span>
+      <span class="agent-elf-livello-cifra">{{elf.livello}}<small>/{{elf.livelloMax}}</small></span>
+      <span class="agent-progresso"><i style="width: {{elf.livelloPct}}%"></i></span>
+      {{#if puoScrivere}}
+      <button type="button" class="agent-pillola" data-action="elfConta" data-campo="livello" data-delta="1">
+        <i class="fa-solid fa-arrow-up"></i> {{localize "CPRX.ElfLivelloSu"}}
+      </button>
+      {{/if}}
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.ElfAttributi"}}</span>
+      <span class="agent-filetto"></span>
+      <span class="agent-etichetta">{{elf.punti}}</span>
+    </div>
+    <div class="agent-elf-attributi">
+      {{#each elf.attributi}}
+      <div class="agent-elf-attr">
+        <span class="agent-elf-attr-nome">{{this.etichetta}}</span>
+        <span class="agent-elf-barra"><i style="width: {{this.pct}}%"></i></span>
+        <span class="agent-elf-attr-valore">{{this.valore}}</span>
       </div>
       {{/each}}
     </div>
-    {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.ElfNessunAccount"}}</p>
-    {{/if}}
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.ElfProgressi"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-elf-contatori">
+      <div class="agent-elf-contatore">
+        <i class="fa-solid fa-coins"></i>
+        <span class="agent-elf-contatore-cifra">{{elf.oro}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.ElfOro"}}</span>
+        {{#if puoScrivere}}
+        <span class="agent-elf-piu-meno">
+          <button type="button" data-action="elfConta" data-campo="oro" data-delta="-100" title="−100">−</button>
+          <button type="button" data-action="elfConta" data-campo="oro" data-delta="100" title="+100">+</button>
+        </span>
+        {{/if}}
+      </div>
+      <div class="agent-elf-contatore">
+        <i class="fa-solid fa-dragon"></i>
+        <span class="agent-elf-contatore-cifra">{{elf.raid}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.ElfRaid"}}</span>
+        {{#if puoScrivere}}
+        <span class="agent-elf-piu-meno">
+          <button type="button" data-action="elfConta" data-campo="raid" data-delta="-1" title="−1">−</button>
+          <button type="button" data-action="elfConta" data-campo="raid" data-delta="1" title="+1">+</button>
+        </span>
+        {{/if}}
+      </div>
+      <div class="agent-elf-contatore">
+        <i class="fa-solid fa-trophy"></i>
+        <span class="agent-elf-contatore-cifra">{{elf.pvp}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.ElfPvp"}}</span>
+        {{#if puoScrivere}}
+        <span class="agent-elf-piu-meno">
+          <button type="button" data-action="elfConta" data-campo="pvp" data-delta="-1" title="−1">−</button>
+          <button type="button" data-action="elfConta" data-campo="pvp" data-delta="1" title="+1">+</button>
+        </span>
+        {{/if}}
+      </div>
+    </div>
 
     {{#if puoScrivere}}
-    <button type="button" class="agent-cta" data-action="elfModifica">
-      {{#if elfCollegato}}{{localize "CPRX.Modifica"}}{{else}}{{localize "CPRX.ElfCollega"}}{{/if}}
+    <button type="button" class="agent-tasto-lungo" data-action="elfModifica">
+      <i class="fa-solid fa-pen"></i> {{localize "CPRX.ElfModificaTitolo"}}
     </button>
+    {{/if}}
+    {{else}}
+    <div class="agent-eroe agent-eroe-centro">
+      <span class="agent-elf-stemma grande"><i class="fa-solid fa-dungeon"></i></span>
+      <span class="agent-eroe-titolo">{{localize "CPRX.ElfNessunAccount"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.ElfNessunAccountNota"}}</span>
+    </div>
+    {{#if puoScrivere}}
+    <button type="button" class="agent-cta" data-action="elfModifica">{{localize "CPRX.ElfCollega"}}</button>
+    {{/if}}
     {{/if}}
     {{/if}}
   </div>
@@ -3471,7 +3629,10 @@
 
   {{!-- ====================== ZIGGURAT PATCH PRO =================== --}}
   {{#if vistaPatchpro}}
-  <div class="agent-schermo">
+  {{!-- Lo studio dietro Garden: un cruscotto con quattro numeri veri, il
+        grafico della settimana (post e risposte ricevute), l'editor con il
+        contatore e quattro linguette. Pubblicare e' pubblicare su Garden. --}}
+  <div class="agent-schermo agent-studio">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
@@ -3479,71 +3640,165 @@
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.PatchLaTua"}}</span>
-      <span class="agent-eroe-titolo">{{patchPost}} · {{localize "CPRX.PatchPost"}}</span>
-      <span class="agent-etichetta">
-        {{localize "CPRX.PatchCuoriTotali"}} {{patchCuori}} · {{localize "CPRX.PatchBozze"}} {{patchBozze}}
-      </span>
+    <div class="agent-studio-chi">
+      <span class="agent-x-avatar" style="--avatar: {{patchIo.tinta}}">{{patchIo.iniziale}}</span>
+      <span class="agent-x-chi colonna"><b>{{patchIo.nome}}</b> <span>{{patchIo.handle}}</span></span>
+      <span class="agent-etichetta">{{localize "CPRX.PatchLaTua"}}</span>
+    </div>
 
-      {{!-- Sette giorni di pubblicazioni. La colonna piu' alta fa da scala:
-            con due post la prima riempirebbe il grafico. --}}
-      <div class="agent-istogramma">
+    <div class="agent-studio-numeri">
+      {{#each patchNumeri}}
+      <div class="agent-studio-numero">
+        <i class="{{this.icona}}"></i>
+        <span class="agent-studio-cifra">{{this.valore}}</span>
+        <span class="agent-studio-nome">{{this.etichetta}}</span>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="agent-studio-grafico">
+      <div class="agent-studio-legenda">
+        <span class="agent-etichetta">{{localize "CPRX.PatchSettimana"}}</span>
+        <span class="agent-studio-chiave post">{{localize "CPRX.PatchKpiPost"}}</span>
+        <span class="agent-studio-chiave risposte">{{localize "CPRX.PatchKpiRisposte"}}</span>
+      </div>
+      <div class="agent-studio-colonne">
         {{#each patchSettimana}}
-        <div class="agent-istogramma-colonna">
-          <i style="height: {{this.altezza}}%"></i>
-          <span class="agent-etichetta">{{this.etichetta}}</span>
+        <div class="agent-studio-colonna {{#if this.oggi}}oggi{{/if}}" title="{{this.post}} · {{this.risposte}}">
+          <span class="agent-studio-pila">
+            <i class="risposte" style="height: {{this.altezzaRisposte}}%"></i>
+            <i class="post" style="height: {{this.altezzaPost}}%"></i>
+            {{#if this.totale}}<span class="agent-studio-tot">{{this.totale}}</span>{{/if}}
+          </span>
+          <span class="agent-studio-giorno">{{this.etichetta}}</span>
         </div>
         {{/each}}
       </div>
     </div>
 
-    <div class="agent-pillole">
+    <nav class="agent-x-schede">
       {{#each patchSchede}}
-      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
-              data-action="patchScheda" data-scheda="{{this.chiave}}">{{this.etichetta}}</button>
+      <button type="button" class="agent-x-scheda {{#if this.attiva}}attiva{{/if}}"
+              data-action="patchScheda" data-scheda="{{this.chiave}}">
+        {{this.etichetta}}{{#if this.conta}} <small>{{this.conta}}</small>{{/if}}
+      </button>
       {{/each}}
-    </div>
+    </nav>
 
+    {{!-- ------------------------------ bozze ---------------------------- --}}
     {{#if patchInBozze}}
     {{#if patchPuoScrivere}}
-    <div class="agent-modulo">
-      <textarea name="testo" rows="3" placeholder="{{localize 'CPRX.PatchScrivi'}}"></textarea>
-      <button type="button" class="agent-cta scarica" data-action="patchBozza">
-        {{localize "CPRX.PatchSalvaBozza"}}
-      </button>
+    <div class="agent-studio-editor {{#if patchInModifica}}in-modifica{{/if}}">
+      {{#if patchInModifica}}<span class="agent-etichetta acceso">{{localize "CPRX.PatchStaiModificando"}}</span>{{/if}}
+      <textarea name="patchTesto" rows="4" maxlength="{{patchCaratteri}}" data-conta-caratteri="patch"
+                placeholder="{{localize 'CPRX.PatchScrivi'}}">{{patchTestoEditor}}</textarea>
+      <div class="agent-x-scrivi-piede">
+        <span class="agent-x-contatore" data-contatore="patch">{{patchCaratteri}}</span>
+        <button type="button" class="agent-tasto-lungo" data-action="patchBozza" data-serve-testo="patch">
+          <i class="fa-regular fa-floppy-disk"></i> {{#if patchInModifica}}{{localize "CPRX.PatchAggiornaBozza"}}{{else}}{{localize "CPRX.PatchSalvaBozza"}}{{/if}}
+        </button>
+        <button type="button" class="agent-x-pubblica" data-action="patchPubblica" data-serve-testo="patch">
+          {{localize "CPRX.GardenPubblica"}}
+        </button>
+      </div>
     </div>
-    {{/if}}
     {{/if}}
 
     {{#if patchVuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.PatchVuoto"}}</p>
+    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
     {{else}}
-    <ul class="agent-elenco">
+    <ol class="agent-studio-elenco">
       {{#each patchElenco}}
-      <li class="agent-voce">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.titolo}}</span>
-          {{#if this.testo}}<span class="agent-voce-corpo">{{this.testo}}</span>{{/if}}
-          {{#if this.meta}}<span class="agent-voce-sotto">{{this.meta}}</span>{{/if}}
+      <li class="agent-studio-bozza {{#if this.aperta}}aperta{{/if}}">
+        <p class="agent-x-testo">{{this.testo}}</p>
+        <div class="agent-studio-riga">
+          <span class="agent-etichetta">{{this.quando}} · {{this.caratteri}}/280</span>
+          {{#if ../patchPuoScrivere}}
+          <span class="agent-studio-tasti">
+            <button type="button" class="agent-x-azione" data-action="patchModifica" data-id="{{this.id}}"
+                    title="{{localize 'CPRX.Modifica'}}"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="agent-x-azione togli" data-action="patchElimina" data-id="{{this.id}}"
+                    title="{{localize 'CPRX.Elimina'}}"><i class="fa-regular fa-trash-can"></i></button>
+            <button type="button" class="agent-x-pubblica piccolo" data-action="patchPubblica" data-id="{{this.id}}">
+              {{localize "CPRX.GardenPubblica"}}
+            </button>
+          </span>
+          {{/if}}
         </div>
-        {{#if this.bozza}}
-        {{#if ../patchPuoScrivere}}
-        <button type="button" class="agent-solo-icona agent-tondo-piccolo acceso"
-                data-action="patchPubblica" data-id="{{this.id}}"
-                title="{{localize 'CPRX.GardenPubblica'}}">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-        <button type="button" class="agent-solo-icona agent-tondo-piccolo"
-                data-action="patchElimina" data-id="{{this.id}}"
-                title="{{localize 'CPRX.Elimina'}}">
-          <i class="fa-solid fa-trash"></i>
-        </button>
-        {{/if}}
-        {{/if}}
       </li>
       {{/each}}
-    </ul>
+    </ol>
+    {{/if}}
+    {{/if}}
+
+    {{!-- ---------------------------- pubblicati -------------------------- --}}
+    {{#if patchInPubblicate}}
+    {{#if patchVuoto}}
+    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    {{else}}
+    <ol class="agent-studio-elenco">
+      {{#each patchElenco}}
+      <li>
+        <button type="button" class="agent-studio-apri" data-action="patchApriGarden" data-id="{{this.id}}">
+          <p class="agent-x-testo">{{this.testo}}</p>
+          <span class="agent-studio-riga">
+            <span class="agent-etichetta">{{this.quando}}</span>
+            <span class="agent-studio-stat"><i class="fa-solid fa-heart"></i> {{this.cuori}}</span>
+            <span class="agent-studio-stat"><i class="fa-solid fa-comment"></i> {{this.risposte}}</span>
+            <i class="fa-solid fa-arrow-up-right-from-square agent-studio-vai"></i>
+          </span>
+        </button>
+      </li>
+      {{/each}}
+    </ol>
+    {{/if}}
+    {{/if}}
+
+    {{!-- ------------------------------- top ------------------------------ --}}
+    {{#if patchInTop}}
+    {{#if patchVuoto}}
+    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    {{else}}
+    <ol class="agent-studio-elenco">
+      {{#each patchElenco}}
+      <li>
+        <button type="button" class="agent-studio-apri agent-studio-top" data-action="patchApriGarden" data-id="{{this.id}}">
+          <span class="agent-studio-posto">{{this.posto}}</span>
+          <span class="agent-studio-top-corpo">
+            <span class="agent-x-testo">{{this.testo}}</span>
+            <span class="agent-elf-barra"><i style="width: {{this.pct}}%"></i></span>
+            <span class="agent-studio-riga">
+              <span class="agent-studio-stat"><i class="fa-solid fa-heart"></i> {{this.cuori}}</span>
+              <span class="agent-studio-stat"><i class="fa-solid fa-comment"></i> {{this.risposte}}</span>
+            </span>
+          </span>
+        </button>
+      </li>
+      {{/each}}
+    </ol>
+    {{/if}}
+    {{/if}}
+
+    {{!-- ----------------------------- risposte --------------------------- --}}
+    {{#if patchInRisposte}}
+    {{#if patchVuoto}}
+    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    {{else}}
+    <ol class="agent-x-feed">
+      {{#each patchElenco}}
+      <li class="agent-x-post">
+        <span class="agent-x-avatar piccolo" style="--avatar: {{this.tinta}}">{{this.iniziale}}</span>
+        <div class="agent-x-corpo">
+          <span class="agent-x-chi"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
+          <span class="agent-x-inrisposta">{{localize "CPRX.PatchSulTuo"}} «{{this.suPost}}»</span>
+          <button type="button" class="agent-x-apri" data-action="patchApriGarden" data-id="{{this.id}}">
+            <p class="agent-x-testo">{{this.testo}}</p>
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+    {{/if}}
     {{/if}}
   </div>
   {{/if}}
@@ -3693,6 +3948,14 @@
           <span class="agent-gig-stato">{{this.etichettaStato}}</span>
         </header>
 
+        {{!-- Un incarico del master dice a chi e' dato: a tutta la squadra o
+              solo a te. Chi gioca deve sapere se e' una cosa del gruppo. --}}
+        {{#if this.delMaster}}
+        <span class="agent-gig-per {{#if this.perSquadra}}squadra{{/if}}">
+          <i class="fa-solid {{#if this.perSquadra}}fa-users{{else}}fa-user{{/if}}"></i> {{this.etichettaPer}}
+        </span>
+        {{/if}}
+
         {{#if this.dettagli}}<p class="agent-gig-testo">{{this.dettagli}}</p>{{/if}}
 
         <footer>
@@ -3700,7 +3963,7 @@
           {{#if this.ricompensa}}<span class="agent-gig-paga">{{this.ricompensa}}</span>{{/if}}
         </footer>
 
-        {{#if ../puoScrivere}}
+        {{#if ../puoScrivere}}{{#unless this.delMaster}}
         <div class="agent-gig-azioni">
           <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="modifica"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Apri'}}">
@@ -3711,7 +3974,7 @@
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>
-        {{/if}}
+        {{/unless}}{{/if}}
       </article>
       {{/each}}
     </div>
