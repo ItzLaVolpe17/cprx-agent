@@ -6284,11 +6284,29 @@
 
 /* L'icona della bolla al centro: Foundry da' un margine a destra alle
    icone dentro i bottoni, pensato per un'icona seguita da una scritta. */
+/* E non basta: la bolla eredita dalla targhetta una spaziatura fra le
+   lettere, e la spaziatura si aggiunge *dopo* ogni carattere — anche dopo
+   il glifo dell'icona, che finiva un pixel e mezzo a sinistra. Il riquadro
+   dell'icona era al centro, il disegno no: per questo una misura sui
+   riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
+   glifo si centra dentro con una griglia, senza spaziatura. */
+#cprx-agent-tasto.cprx-tasto--flottante {
+  letter-spacing: 0;
+  gap: 0;
+  font-weight: normal;
+}
 #cprx-agent-tasto.cprx-tasto--flottante > i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   margin: 0;
-  width: 1em;
+  width: auto;
+  height: auto;
   line-height: 1;
+  letter-spacing: 0;
   text-align: center;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------------------ */
@@ -6328,12 +6346,24 @@
 }
 .cprx-agent .agent-console-gruppo:first-child { margin-top: 0.15rem; }
 
+/* Una voce e' una griglia a due colonne fisse — icona, scritta — e non un
+   flex: Foundry centra il contenuto di ogni bottone, e con il flex ogni
+   voce si centrava per conto suo, l'icona di «NCPD» piu' a destra di
+   quella di «Database Urbano». Con la griglia icone e scritte partono
+   tutte dallo stesso filo a sinistra, qualunque sia la lunghezza della
+   parola, e una scritta lunga va a capo invece di spingere l'icona. */
 .cprx-agent .agent-scocca.agent-console button.agent-console-voce {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.6rem;
+  justify-content: stretch;
+  justify-items: start;
+  column-gap: 0.6rem;
   width: 100%;
-  padding: 0.42rem 0.6rem;
+  min-height: 2.1rem;
+  height: auto;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -6343,16 +6373,18 @@
   text-align: left;
 }
 .cprx-agent .agent-scocca.agent-console button.agent-console-voce > i {
-  flex: 0 0 1.1rem;
+  justify-self: center;
+  width: 1.25rem;
   margin: 0;
   text-align: center;
   font-size: 0.8rem;
   opacity: 0.7;
 }
 .cprx-agent .agent-scocca.agent-console button.agent-console-voce > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 .cprx-agent .agent-scocca.agent-console button.agent-console-voce:hover {
   background: rgba(255, 255, 255, 0.05);

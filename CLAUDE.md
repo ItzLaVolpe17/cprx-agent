@@ -102,7 +102,9 @@ Adesso è **un pannello di lavoro**, ed è voluto:
 - **le voci in una colonna a sinistra, scritte**: icona e parola, divise in
   due gruppi — «Al tavolo» e «Archivi» (`gruppi` nel contesto,
   `.agent-console-lato`). Prima erano dieci icone in due file con una sigla
-  sotto, e per trovare la scheda giusta bisognava riconoscere un disegno;
+  sotto, e per trovare la scheda giusta bisognava riconoscere un disegno.
+  Ogni voce è una **griglia a due colonne fisse** — icona, scritta — tutte
+  agganciate a sinistra: vedi la trappola 43;
 - **il carattere di Foundry**, non quelli dell'Agent: la scocca ridefinisce
   `--agent-mono` e `--agent-titoli` su `var(--font-primary)`, e le etichette
   perdono maiuscole e spaziatura. Il monospaziato maiuscolo è la voce del
@@ -1609,6 +1611,20 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     l'Agent mostra quella di gioco: si legge `mondo`, passando da
     `momento()`. Chi aggiunge una voce le metta tutti e due — vedi «Le date
     si leggono in gioco».
+43. **Foundry centra il contenuto di ogni bottone.** Un bottone con icona e
+    scritta fatto a `flex` si centra per conto suo, e in una colonna di
+    voci di lunghezza diversa ogni icona parte da un punto diverso: la
+    colonna della console sembrava messa a caso. Le voci sono
+    una griglia (`grid-template-columns: 1.25rem 1fr`, `justify-items:
+    start`), che non legge `justify-content`. Gli screenshot fuori da
+    Foundry non lo mostrano se non si aggiunge a mano la regola di Foundry
+    sui bottoni: senza, il difetto non si vede.
+44. **La spaziatura fra le lettere sposta anche un'icona.** `letter-spacing`
+    si aggiunge *dopo* ogni carattere, glifo dell'icona compreso: la bolla
+    ereditava `0.14em` dalla targhetta e l'icona finiva un pixel e mezzo a
+    sinistra. Misurare i riquadri non lo vede — il riquadro è al centro, il
+    disegno no — si misurano i pixel accesi. Sulla bolla l'icona copre tutto
+    il bottone e si centra con una griglia, a spaziatura zero.
 
 ## Cosa fanno le App
 
