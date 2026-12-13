@@ -976,57 +976,137 @@ const viste = {
     bwCompleto: true, bwOggiFatta: true, bwEsito: "prima", bwPrima: true,
     bwSessioni: [{ numero: 1, fatta: true, oggi: false }]
   },
-  /* Elflines: niente si scrive a mano a parte nome e gilda. Stirpe, server
-     e livello sono tendine, la classe sei tessere radio, gli attributi
-     tendine da 1 a 10; nella scheda i progressi hanno i loro tasti. */
+  /* Elflines con le regole del manuale. La creazione: nove STAT a tendina
+     da 3 a 8 (niente FORTUNA), le abilita' da 0 a 6 con la Magia spenta
+     finche' non si compra la pietra, i due contatori dal vivo. La scheda:
+     quattro linguette, e nessuna traccia della versione inventata. */
+  vistaElflinesCrea: {
+    appCorrente: "elflines",
+    _con: ["data-elo-crea", 'data-action="eloCrea"', 'name="eloNome"', 'name="eloStat-int"',
+           'name="eloStat-emp"', '<option value="3" >3</option>', '<option value="8" >8</option>',
+           'data-elo-conta="stat"', 'data-elo-conta="abilita"', 'name="eloPietra"',
+           'name="eloAbil-elfico"', 'name="eloAbil-magia" disabled', "data-elo-pf", 'data-action="eloAnnulla"'],
+    _senza: ['name="eloStat-luck"', 'name="elfClasse"', 'name="elfLivello"', 'type="text" name="eloStat'],
+    vistaElflines: true, eloCrea: true, eloNome: "", eloElfline: "",
+    eloRegole: "regole", eloPuntiStat: 50, eloPuntiAbilita: 60, eloPietraPrezzo: 10,
+    eloTitoli: [{ valore: "", etichetta: "Nessuno", scelto: true }, { valore: "ref", etichetta: "Bowmaster", scelto: false }],
+    eloStatModulo: [
+      { chiave: "int", sigla: "INT", opzioni: [{ valore: 3, scelto: false }, { valore: 6, scelto: true }, { valore: 8, scelto: false }] },
+      { chiave: "emp", sigla: "EMP", opzioni: [{ valore: 5, scelto: true }] }
+    ],
+    eloAbilitaModulo: [
+      { chiave: "elfico", nome: "Lingua (Elfico)", stat: "INT", lingua: true, opzioni: [{ valore: 4, scelto: true }, { valore: 6, scelto: false }] },
+      { chiave: "arco", nome: "Tiro con l'Arco", stat: "RIF", x2: true, opzioni: [{ valore: 0, scelto: true }] },
+      { chiave: "magia", nome: "Magia", stat: "INT", magia: true, opzioni: [{ valore: 0, scelto: true }] }
+    ]
+  },
+  /* Un account della versione inventata: niente scheda, l'avviso e il tasto
+     per ricrearlo. */
+  vistaElflinesVecchio: {
+    appCorrente: "elflines", _con: ['data-action="eloNuovo"', "Account da rifare"],
+    _senza: ["agent-elo-stat", 'data-action="eloScheda"'],
+    vistaElflines: true, eloCollegato: false, eloVecchio: true, eloRequisiti: "visore"
+  },
+  vistaElflinesVuoto: {
+    appCorrente: "elflines", _con: ['data-action="eloNuovo"', "visore"],
+    vistaElflines: true, eloCollegato: false, eloVecchio: false, eloRequisiti: "visore"
+  },
   vistaElflines: {
     appCorrente: "elflines",
-    _con: ["app-elflines", 'data-action="elfModifica"', 'data-action="elfConta"',
-           'data-campo="livello"', 'data-campo="raid"', "agent-elf-attr", "Zeroblade"],
-    _senza: ['name="elfNome"'],
-    vistaElflines: true, elfCollegato: true, elfModulo: false,
-    elf: {
-      nome: "Zeroblade", iniziale: "Z", stirpe: "Elfo dei boschi", classe: "Ranger",
-      iconaClasse: "fa-solid fa-crosshairs", server: "Avalon", gilda: "Valle di Smeraldo",
-      livello: 34, livelloMax: 60, livelloPct: 57, oro: "12.400", raid: 7, pvp: 21, punti: 36,
-      attributi: [
-        { chiave: "forza", etichetta: "Forza", valore: 4, pct: 40 },
-        { chiave: "agilita", etichetta: "Agilità", valore: 9, pct: 90 }
-      ]
-    }
+    _con: ["app-elflines", 'data-action="eloScheda"', 'data-scheda="magia"', "agent-elo-stat-voce",
+           'data-action="eloSaliApri"', 'data-action="eloMorte"', 'data-action="eloPf"',
+           "Daeric", "Bowmaster", "&#123;Nature", "Night City Airgap", "Razorfire Caverns",
+           'data-action="eloScendi"', 'data-action="eloAbbonamento"'],
+    _senza: ['data-action="elfConta"', "agent-elf-attr", 'name="eloNome"', "Revive"],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    eloSchede: [{ chiave: "elfo", etichetta: "Elfo", attiva: true }, { chiave: "magia", etichetta: "Magia", attiva: false }],
+    elo: { nome: "Daeric Sylar", iniziale: "DS", elfline: "Nature_Thorns", server: "Night City Airgap",
+           campo: "Razorfire Caverns", rango: 4, rangoMax: 10, rangoPct: 40, titolo: "Bowmaster", oro: "1.250" },
+    eloPf: { attuali: 32, max: 40, grave: 20, morte: 5, pct: 80 },
+    eloStat: [{ chiave: "int", sigla: "INT", valore: 5 }, { chiave: "ref", sigla: "RIF", valore: 10, cresciuta: true }],
+    eloAbbonamento: { incluso: false, attivo: true, testo: "Attivo · 20 eb al mese" },
+    eloPuoSalire: true, eloPuoScendere: true
+  },
+  /* Salire dal Rango 3 in giu': una STAT, le altre spente se gia' a 10. */
+  vistaElflinesSaliStat: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloSali" data-stat="ref"', "disabled", "Al Rango 3"],
+    _senza: ['data-action="eloSaliApri">\n        <i class="fa-solid fa-arrow-up">', "data-elo-due"],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    elo: { nome: "Nyx", rango: 2, rangoMax: 10, titolo: "", aspira: "Bladedancer" },
+    eloPf: { attuali: 40, max: 40 }, eloStat: [], eloAbbonamento: { incluso: true, testo: "Compreso" },
+    eloSali: { prossimo: 3, stat: true, nota: "nota", titoloInArrivo: true,
+               voci: [{ chiave: "ref", sigla: "RIF", valore: 8, possibile: true },
+                      { chiave: "dex", sigla: "DES", valore: 10, possibile: false }] }
+  },
+  /* Dal Rango 4: un'abilita' x2, o due normali spuntate. */
+  vistaElflinesSaliAbilita: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloSali" data-abilita="arco"', "data-elo-due", 'name="eloDue" value="percezione"', "6→8"],
+    _senza: ["data-stat="],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    elo: { nome: "Nyx", rango: 4, rangoMax: 10, titolo: "Bladedancer" },
+    eloPf: { attuali: 40, max: 40 }, eloStat: [], eloAbbonamento: { incluso: true, testo: "Compreso" },
+    eloSali: { prossimo: 5, stat: false, nota: "nota",
+               doppie: [{ chiave: "arco", nome: "Tiro con l'Arco", livello: 6, dopo: 8 }],
+               singole: [{ chiave: "percezione", nome: "Percezione", livello: 2, dopo: 4 }] }
+  },
+  vistaElflinesMalato: {
+    appCorrente: "elflines", _con: ['data-action="eloGuarisci"', "malata", "Revive"],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    elo: { nome: "Bur", rango: 2, rangoMax: 10, malattia: true },
+    eloTassa: "2.000",
+    eloPf: { attuali: 25, max: 25 },
+    eloStat: [{ chiave: "move", sigla: "MOV", valore: 1, malata: true }],
+    eloAbbonamento: { incluso: true, testo: "Compreso" }
+  },
+  vistaElflinesAbilita: {
+    appCorrente: "elflines", _con: ["agent-elo-abil-base", "Tiro con l", "×2", "agent-elo-piega"],
+    vistaElflines: true, eloCollegato: true, eloInAbilita: true, puoScrivere: true,
+    elo: { nome: "Daeric", rango: 4, rangoMax: 10 },
+    eloAbilitaUsate: [{ chiave: "arco", nome: "Tiro con l'Arco", stat: "RIF", livello: 8, base: 18, x2: true, cresciuta: true }],
+    eloAbilitaVuote: [{ chiave: "navigare", nome: "Pilotare", stat: "RIF", livello: 0, base: 10 }]
+  },
+  vistaElflinesZaino: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloCompra" data-chiave="arco"', 'data-action="eloTogli" data-chiave="freccia"',
+           'data-action="eloCompraGp" data-eb="20"', 'name="eloOroImporto"', "/10", "Speedheal"],
+    vistaElflines: true, eloCollegato: true, eloInZaino: true, puoScrivere: true,
+    elo: { nome: "Daeric", rango: 4, rangoMax: 10, oro: "180" },
+    eloPacchi: [{ eb: 20, gp: "2.000" }],
+    eloArmeria: [
+      { chiave: "arco", nome: "Arco", cpr: "Arco", prezzo: "100", quanti: 0, puoComprare: true },
+      { chiave: "freccia", nome: "Frecce", cpr: "Freccia base", prezzo: "10", lotto: 10, quanti: 20, puoComprare: true },
+      { chiave: "erbe", nome: "Erbe Sacre", cpr: "Speedheal", prezzo: "50", quanti: 0, puoComprare: false }
+    ]
+  },
+  /* La magia sintonizzata, in modo «evolvi»: un «tieni» per incantesimo. */
+  vistaElflinesMagia: {
+    appCorrente: "elflines",
+    _con: ["Zazzowavinfizz", 'data-action="eloEvolvi" data-chiave="miasmaWave"', "potenziato",
+           'data-action="eloPietre" data-pacco="10"', 'data-action="eloBreccia"', 'data-action="eloCorrotta"'],
+    _senza: ['data-action="eloSintonizza"', 'data-action="eloPotenzia"'],
+    vistaElflines: true, eloCollegato: true, eloInMagia: true, puoScrivere: true,
+    elo: { nome: "ElfYou", rango: 1, rangoMax: 10 },
+    eloMagia: { pietre: 2, sintonia: true, nomePietra: "Zazzowavinfizz", livello: 2, base: 10,
+                puoCambiare: true, prezzo: 10, pacco: { quante: 10, prezzo: 80 },
+                incantesimi: [{ chiave: "miasmaWave", nome: "Onda di Miasma", sillaba: "wavin", potenziato: true }] },
+    eloMagiaEvolvi: true
+  },
+  vistaElflinesMagiaSenza: {
+    appCorrente: "elflines", _con: ['data-action="eloSintonizza"', "Nessuna Pietra"],
+    _senza: ['data-action="eloEvolvi"', 'data-action="eloCorrotta"'],
+    vistaElflines: true, eloCollegato: true, eloInMagia: true, puoScrivere: true,
+    elo: { nome: "ElfYou", rango: 0, rangoMax: 10 },
+    eloMagia: { pietre: 1, sintonia: false, puoSintonizzare: true, prezzo: 10, pacco: { quante: 10, prezzo: 80 } }
   },
   vistaElflinesModulo: {
     appCorrente: "elflines",
-    _con: ['data-action="elfSalva"', 'name="elfNome"', 'name="elfStirpe"', 'name="elfServer"',
-           'name="elfLivello"', 'type="radio" name="elfClasse"', 'value="ranger" checked',
-           'name="elfAttr-forza"', '<option value="4" selected>4</option>', 'data-action="elfAnnulla"'],
-    // Gli attributi non sono piu' campi di testo.
-    _senza: ['data-action="elfModifica"', 'type="text" name="elfAttr', 'type="text" name="elfLivello"'],
-    vistaElflines: true, elfCollegato: true, elfModulo: true,
-    elf: {
-      nome: "Zeroblade", gilda: "", attributi: [
-        { chiave: "forza", etichetta: "Forza", valore: 4,
-          opzioni: [{ valore: 3, scelto: false }, { valore: 4, scelto: true }] }
-      ]
-    },
-    elfStirpi: [{ valore: "alto", etichetta: "Elfo alto", scelto: false },
-                { valore: "boschi", etichetta: "Elfo dei boschi", scelto: true }],
-    elfClassi: [{ valore: "guerriero", icona: "i", etichetta: "Guerriero", scelto: false },
-                { valore: "ranger", icona: "i", etichetta: "Ranger", scelto: true }],
-    elfServer: [{ valore: "Avalon", etichetta: "Avalon", scelto: true }],
-    elfLivelli: [{ valore: 1, scelto: false }, { valore: 34, scelto: true }]
-  },
-  /* Senza account il modulo non ha «Annulla»: non c'e' una scheda a cui
-     tornare. */
-  vistaElflinesNuovo: {
-    appCorrente: "elflines", _con: ['data-action="elfSalva"'], _senza: ['data-action="elfAnnulla"'],
-    vistaElflines: true, elfCollegato: false, elfModulo: true,
-    elf: { nome: "", gilda: "", attributi: [] },
-    elfStirpi: [], elfClassi: [], elfServer: [], elfLivelli: []
-  },
-  vistaElflinesVuoto: {
-    appCorrente: "elflines", _con: ['data-action="elfModifica"'],
-    vistaElflines: true, elfCollegato: false, elfModulo: false, elf: {}
+    _con: ['data-action="eloSalva"', 'name="eloCampo"', 'value="Autumn Palace" selected', 'data-action="eloElimina"'],
+    _senza: ['name="eloStat-', 'name="eloAspira"'],
+    vistaElflines: true, eloCollegato: true, eloModulo: true, eloHaTitolo: true,
+    eloNome: "Daeric", eloElfline: "",
+    eloCampi: [{ valore: "Elfhold", etichetta: "Elfhold" }, { valore: "Autumn Palace", etichetta: "Autumn Palace", scelto: true }]
   },
   vistaBigIaaa: {
     appCorrente: "bigiaaa", _con: ["app-bigiaaa", 'data-action="iaaaCommuta"'],

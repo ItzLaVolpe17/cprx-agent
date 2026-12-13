@@ -57,9 +57,13 @@ function costante(nome) {
 const FUNZIONI = [
   "trovaEddies", "paga", "accredita", "movimenti", "limiteFilo", "segnaMovimento",
   "applicaAccredito", "applicaRemoto", "segnaAvviso", "appPossedute", "appInstallate",
-  "rinnovaAbbonamenti", "oraMondo"
+  "rinnovaAbbonamenti", "oraMondo",
+  // L'abbonamento a Elflines passa dallo stesso giro del mese.
+  "interoFra", "statoElflines", "eloAbbonamentoIncluso", "casaExtra", "tabellaCasa", "vitti"
 ];
-const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE"];
+const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE",
+  "VITTO", "ELO_STAT", "ELO_CREAZIONE", "ELO_RANGO_MAX", "ELO_TETTO", "ELO_ABBONAMENTO",
+  "ELO_ABILITA", "ELO_TITOLI", "ELO_ARMERIA", "ELO_INCANTESIMI", "ELO_LUOGHI"];
 
 /* --- il mondo finto ---------------------------------------------------- */
 
@@ -115,7 +119,10 @@ const scatola = {
       objectsEqual: (x, y) => JSON.stringify(x) === JSON.stringify(y)
     }
   },
-  accendiEffetto: async (attore, chiave) => { attore.effettiAccesi = (attore.effettiAccesi ?? 0) + 1; }
+  accendiEffetto: async (attore, chiave) => { attore.effettiAccesi = (attore.effettiAccesi ?? 0) + 1; },
+  // statoCasa() vera si porta dietro mezzo modulo (Corporativo, migliorie):
+  // qui serve solo il vitto.
+  statoCasa: (attore) => ({ vitto: attore.getFlag(MODULO, "casa")?.vitto ?? "kibble" })
 };
 vm.createContext(scatola);
 
@@ -228,6 +235,38 @@ function uguale(attuale, atteso, cosa) {
     const a = attoreFinto({ soldi: 1000, flag: { appPossedute: ["gladiator", "ncpd"], appInstallate: ["gladiator", "ncpd"] } });
     await f.rinnovaAbbonamenti(a);
     uguale(a.system.wealth.value, 1000, "saldo");
+  });
+
+  const elfo = { versione: 2, nome: "Daeric", stat: {}, abilita: {}, progressi: [] };
+
+  await prova("Elflines: l'abbonamento si paga col vitto Kibble", async () => {
+    const a = attoreFinto({ soldi: 100, flag: { elflines: elfo, casa: { vitto: "kibble" } } });
+    await f.rinnovaAbbonamenti(a);
+    uguale(a.system.wealth.value, 80, "saldo");
+    uguale(f.movimenti(a).map(v => v.importo), [-20], "registro");
+  });
+
+  await prova("Elflines: dal vitto Generico in su e' compreso", async () => {
+    const a = attoreFinto({ soldi: 100, flag: { elflines: elfo, casa: { vitto: "generico" } } });
+    await f.rinnovaAbbonamenti(a);
+    uguale(a.system.wealth.value, 100, "saldo");
+  });
+
+  await prova("Elflines: senza soldi si sospende, l'elfo resta, avvisa", async () => {
+    const a = attoreFinto({ soldi: 5, flag: { elflines: elfo, casa: { vitto: "kibble" } } });
+    await f.rinnovaAbbonamenti(a);
+    uguale(a.system.wealth.value, 5, "saldo");
+    uguale(a.getFlag(MODULO, "elflines").abbonamento, false, "sospeso");
+    uguale(a.getFlag(MODULO, "elflines").nome, "Daeric", "l'elfo c'e' ancora");
+    uguale(a.getFlag(MODULO, "calendario").avvisi.length, 1, "avvisi");
+  });
+
+  await prova("Elflines: un account sospeso o della prima versione non si paga", async () => {
+    const a = attoreFinto({ soldi: 100, flag: { elflines: { ...elfo, abbonamento: false } } });
+    await f.rinnovaAbbonamenti(a);
+    const b = attoreFinto({ soldi: 100, flag: { elflines: { nome: "Vecchio", classe: "ranger" } } });
+    await f.rinnovaAbbonamenti(b);
+    uguale([a.system.wealth.value, b.system.wealth.value], [100, 100], "saldi");
   });
 
   console.log(falliti ? `\n${falliti} su ${fatti} non passano` : `\ntutto a posto (${fatti})`);

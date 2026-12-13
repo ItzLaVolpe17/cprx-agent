@@ -2359,6 +2359,32 @@ async function rinnovaAbbonamenti(attore) {
       testo: game.i18n.format("CPRX.AbbonamentoScadutoTesto", { app: def.nome, prezzo: def.prezzo })
     });
   }
+
+  // L'abbonamento a Elflines Online non e' l'App: l'Elftracker si compra una
+  // volta, il gioco si paga ogni mese. Solo se l'account e' attivo, e solo
+  // se il vitto non lo comprende gia'.
+  const elo = statoElflines(attore);
+  if (!elo || elo.vecchio || !elo.abbonamento || eloAbbonamentoIncluso(attore)) return;
+  const causale = game.i18n.localize("CPRX.EloAbbonamentoCausale");
+  if (await accredita(attore, -ELO_ABBONAMENTO, causale)) {
+    await segnaMovimento(attore, {
+      id: foundry.utils.randomID(),
+      quando: Date.now(), mondo: oraMondo(),
+      importo: -ELO_ABBONAMENTO,
+      causale,
+      controparte: "Segotari"
+    });
+    return;
+  }
+  // L'oggetto intero, non solo la chiave: non conta che `setFlag` fonda.
+  await attore.setFlag(MODULO, "elflines", { ...attore.getFlag(MODULO, "elflines"), abbonamento: false });
+  await segnaAvviso(attore, {
+    genere: "mese",
+    app: "elflines",
+    icona: "fa-solid fa-dungeon",
+    titolo: game.i18n.localize("CPRX.EloAbbonamentoScaduto"),
+    testo: game.i18n.format("CPRX.EloAbbonamentoScadutoTesto", { prezzo: ELO_ABBONAMENTO })
+  });
 }
 
 /* --- Corp Link -------------------------------------------------------- */
@@ -3753,31 +3779,167 @@ function statoRoach(attore) {
 }
 
 /**
- * Elflines Online: l'account di un MMO fantasy dentro Cyberpunk. Prima
- * l'App chiedeva sei «STAT» come testo libero — e tre non erano nemmeno
- * STAT, erano oro, raid e PvP. Adesso ogni cosa si sceglie da un elenco o
- * e' un numero intero: stirpe, classe e server da una tendina, i sei
- * attributi da 1 a 10, il livello da 1 a 60, e i progressi (oro, raid,
- * vittorie PvP) sono contatori con i loro tasti.
+ * Elflines Online, con le regole dei DLC gratuiti di R. Talsorian
+ * («Elflines Online», «Expansion Pack 1», «Daeric Sylar's Guide»,
+ * «Magic Returns»). La versione di prima era inventata — stirpi, classi,
+ * sei attributi da 1 a 10 e un livello fino a 60 — e il manuale dice tutta
+ * un'altra cosa: un elfo di ELO e' un personaggio di Cyberpunk RED senza
+ * Ruolo, con le sue STAT, le sue abilita' e un Rango da 0 a 10.
  *
- * Resta un tracker: il modulo non tira niente su questi numeri. Il nome
- * dei server sono nomi propri e non si traducono.
+ * Creazione (ELO p. 2-3): 50 punti STAT su nove STAT — **niente FORTUNA** —
+ * ognuna fra 3 e 8; 60 punti abilita' su un elenco ridotto, nessuna oltre 6,
+ * le abilita' (x2) costano il doppio; Lingua (Elfico) e' gratis a 4. Poi un
+ * Elfname e 200 gp di equipaggiamento dall'armeria, e il resto lo tieni.
+ *
+ * Progressione (ELO p. 4): ai Ranghi 1-3 si alza una STAT di uno, ed e'
+ * obbligatorio; dal 4 al 10 o un'abilita' (x2) di due, o due abilita'
+ * normali diverse di due. Niente sale oltre 10. Al Rango 3 arriva il titolo,
+ * dalla STAT alzata di piu' — Wayfarer se le tre sono diverse.
+ *
+ * Quello che resta al tavolo: i combattimenti si tirano con le regole di
+ * Cyberpunk RED, e il modulo qui non tira niente. Tiene il conto.
  */
-const ELF_STIRPI = ["alto", "boschi", "oscuro", "mezzo"];
-const ELF_CLASSI = {
-  guerriero: "fa-solid fa-shield-halved",
-  ranger: "fa-solid fa-crosshairs",
-  mago: "fa-solid fa-hat-wizard",
-  chierico: "fa-solid fa-hand-sparkles",
-  ladro: "fa-solid fa-mask",
-  bardo: "fa-solid fa-music"
+const ELO_STAT = ["int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"];
+const ELO_CREAZIONE = { puntiStat: 50, statMin: 3, statMax: 8, puntiAbilita: 60, abilitaMax: 6, lingua: 4, oro: 200 };
+const ELO_RANGO_MAX = 10;
+const ELO_RANGHI_STAT = 3;
+const ELO_TETTO = 10;
+const ELO_TASSA_MORTE = 2000;
+const ELO_GP_PER_EB = 100;
+const ELO_ABBONAMENTO = 20;
+const ELO_VALORE_RANGO_10 = 500;
+const ELO_SERVER = "Night City Airgap";
+
+/**
+ * L'elenco delle abilita' di ELO, con la STAT da cui partono. Due cambiano
+ * STAT rispetto a Cyberpunk RED (Animali e Cavalcare vanno su EMP), molte
+ * sono accorpate. Magia (INT) arriva da «Magic Returns» e si prende alla
+ * creazione solo comprando una Pietra incantata.
+ */
+const ELO_ABILITA = [
+  { chiave: "animali", stat: "emp" },
+  { chiave: "arco", stat: "ref", x2: true },
+  { chiave: "atletica", stat: "dex" },
+  { chiave: "tecnica", stat: "tech" },
+  { chiave: "rissa", stat: "dex" },
+  { chiave: "nascondere", stat: "int" },
+  { chiave: "composizione", stat: "int" },
+  { chiave: "concentrazione", stat: "will" },
+  { chiave: "resistenza", stat: "will" },
+  { chiave: "evasione", stat: "dex", x2: true },
+  { chiave: "medicina", stat: "tech", x2: true },
+  { chiave: "elfico", stat: "int", lingua: true },
+  { chiave: "mischia", stat: "dex", x2: true },
+  { chiave: "percezione", stat: "int" },
+  { chiave: "persuasione", stat: "cool" },
+  { chiave: "scasso", stat: "tech" },
+  { chiave: "navigare", stat: "ref" },
+  { chiave: "strumento", stat: "tech" },
+  { chiave: "cavalcare", stat: "emp" },
+  { chiave: "furtivita", stat: "dex" },
+  { chiave: "tracce", stat: "int" },
+  { chiave: "sopravvivenza", stat: "int" },
+  { chiave: "magia", stat: "int", magia: true }
+];
+
+/** I titoli del Rango 3. Sono nomi del gioco e non si traducono. */
+const ELO_TITOLI = {
+  int: "Sage", ref: "Bowmaster", dex: "Bladedancer", tech: "Quickhand", cool: "Warmheart",
+  will: "Wildblood", move: "Windkin", body: "Barkshield", emp: "Druid", pari: "Wayfarer"
 };
-const ELF_SERVER = ["Avalon", "Annwn", "Hy-Brasil", "Ys", "Tír na nÓg"];
-const ELF_ATTRIBUTI = ["forza", "agilita", "intelletto", "spirito", "resistenza", "fascino"];
-const ELF_ATTR_MAX = 10;
-const ELF_LIVELLO_MAX = 60;
-/** I contatori che si toccano dalla schermata, con i loro limiti. */
-const ELF_CONTATORI = { livello: [1, ELF_LIVELLO_MAX], oro: [0, 9999999], raid: [0, 99999], pvp: [0, 99999] };
+
+/** L'armeria di ELO (p. 3), in gp. Le frecce si comprano a dieci per volta. */
+const ELO_ARMERIA = [
+  { chiave: "cuoio", prezzo: 20 },
+  { chiave: "borchie", prezzo: 50 },
+  { chiave: "maglia", prezzo: 100 },
+  { chiave: "piastre", prezzo: 500 },
+  { chiave: "pugnale", prezzo: 50 },
+  { chiave: "spadaCorta", prezzo: 50 },
+  { chiave: "spadaLunga", prezzo: 100 },
+  { chiave: "ascia", prezzo: 500 },
+  { chiave: "scudo", prezzo: 100 },
+  { chiave: "arco", prezzo: 100 },
+  { chiave: "freccia", prezzo: 1, lotto: 10 },
+  { chiave: "frecciaVeleno", prezzo: 10, lotto: 10 },
+  { chiave: "veleno", prezzo: 100 },
+  { chiave: "erbe", prezzo: 50 }
+];
+
+/** I pacchi di gp col cambio del manuale: un eurodollaro, cento gp. */
+const ELO_PACCHI_GP = [5, 10, 20, 50];
+
+/**
+ * «Magic Returns». Una Pietra incantata costa 10 eb nel negozio del gioco,
+ * 80 eb le dieci; una a settimana arriva da una Breccia chiusa. Sintonizzarsi
+ * consuma una pietra e da' tre incantesimi a caso; potenziarne uno o far
+ * evolvere la pietra ne consuma un'altra.
+ *
+ * La tabella e' quella del d20 con la moneta: venti con croce, venti con
+ * testa. Il secondo campo e' il nome inglese, che **serve**: il nome della
+ * pietra si compone in ordine alfabetico inverso del nome inglese, anche a
+ * un tavolo che gioca in italiano. Poi la sillaba in Elfglish antico, normale
+ * e potenziata.
+ */
+const ELO_PIETRA_PREZZO = 10;
+const ELO_PIETRE_PACCO = { quante: 10, prezzo: 80 };
+const ELO_INCANTESIMI_NOTI = 3;
+const ELO_INCANTESIMI = [
+  ["blessingArvish", "Blessing of Arvish", "arva", "arvish"],
+  ["blessingEnthenox", "Blessing of Enthenox", "entha", "enthenox"],
+  ["corruptMotes", "Corrupt Motes", "mia", "miasax"],
+  ["curseArvish", "Curse of Arvish", "arvo", "arvixi"],
+  ["curseEnthenox", "Curse of Enthenox", "entho", "enthish"],
+  ["dazzlingStars", "Dazzling Stars", "fizz", "fizzizzi"],
+  ["dragonbreath", "Dragonbreath", "draca", "dracara"],
+  ["dragonstrike", "Dragonstrike", "draci", "drascio"],
+  ["elementalAura", "Elemental Aura", "aur", "auros"],
+  ["elementalBarrage", "Elemental Barrage", "daka", "dakas"],
+  ["elementalBolt", "Elemental Bolt", "sliv", "silvara"],
+  ["elementalSphere", "Elemental Sphere", "orba", "orboros"],
+  ["elfWind", "Elf Wind", "aera", "aerasi"],
+  ["empowerHerbs", "Empower Herbs", "herba", "herbala"],
+  ["eraseInjury", "Erase Injury", "me", "medi"],
+  ["floatingShield", "Floating Shield", "sto", "stopdis"],
+  ["frozenTouch", "Frozen Touch", "froza", "frozara"],
+  ["golemFist", "Golem Fist", "fista", "fisticuf"],
+  ["goostrike", "Goostrike", "goo", "gooba"],
+  ["hateshock", "Hateshock", "detes", "detesto"],
+  ["hidePresence", "Hide Presence", "sho", "shoshi"],
+  ["livingLightning", "Living Lightning", "zap", "zapa"],
+  ["magicDance", "Magic Dance", "vis", "vista"],
+  ["magicEye", "Magic Eye", "eya", "eyas"],
+  ["magicWard", "Magic Ward", "noh", "nohno"],
+  ["magnifySpell", "Magnify Spell", "maxa", "maxam"],
+  ["miasmaWave", "Miasma Wave", "wavi", "wavin"],
+  ["motestorm", "Motestorm", "mote", "motez"],
+  ["powerPrism", "Power Prism", "pri", "prisma"],
+  ["purifyMotes", "Purify Motes", "puro", "puros"],
+  ["repairMotes", "Repair Motes", "moto", "motori"],
+  ["shareSpell", "Share Spell", "felis", "felisaga"],
+  ["siphonStone", "Siphon Stone", "moza", "mozasax"],
+  ["spellsight", "Spellsight", "zi", "ziti"],
+  ["stealSpell", "Steal Spell", "tris", "tristaga"],
+  ["transmuteSpell", "Transmute Spell", "tran", "transa"],
+  ["trueflight", "Trueflight", "tru", "trutru"],
+  ["walkElfline", "Walk Elfline", "elgo", "elgowo"],
+  ["zazzolifFriend", "Zazzolif Friend", "zoom", "zoomba"],
+  ["zazzoliteAura", "Zazzolite Aura", "zazzo", "zazzoli"]
+];
+
+/**
+ * I luoghi della guida di Daeric Sylar, dalla A alla Z: il percorso dal
+ * Rango 0 al 10. Servono a dire dove l'elfo ha piantato l'ultimo campo —
+ * e' li' che torna quando muore. Sono nomi propri del gioco.
+ */
+const ELO_LUOGHI = [
+  "Elfhold", "Hero's Point", "Black Mountain Pass", "Autumn Palace", "Old Hero's Point",
+  "Empty Vein", "Dripping Cove", "Port Treasure", "Deepgrave", "Point of No Return",
+  "Firsthold", "Scorched Pass", "Valley of Cinders", "Charred Grove", "Whispering Cave",
+  "Rotten Grotto", "Temple of Slime", "Razorfire Caverns", "Altar of Fire", "Port Forsaken",
+  "Bog of Shadows", "Twisted Eldertree", "Flood Palace", "Pit of Dragons", "Warlock's Tower",
+  "Heart of Miasma"
+];
 
 /** Un intero dentro i limiti, o il ripiego se il valore non e' un numero. */
 function interoFra(valore, min, max, ripiego) {
@@ -3786,36 +3948,255 @@ function interoFra(valore, min, max, ripiego) {
   return Math.min(max, Math.max(min, n));
 }
 
-/**
- * L'account come sta sulla scheda, nella forma nuova. Un account salvato
- * prima — tutto stringhe, con `destrezza` e `magia` — si legge lo stesso:
- * i numeri scritti a mano diventano interi, e quello che non e' un numero
- * torna al valore di serie.
- */
-function statoElflines(attore) {
-  const dati = attore.getFlag(MODULO, "elflines");
-  if (!dati?.nome) return null;
-  const vecchi = { agilita: dati.destrezza, intelletto: dati.magia };
-  const attr = {};
-  for (const chiave of ELF_ATTRIBUTI) {
-    attr[chiave] = interoFra(dati.attr?.[chiave] ?? dati[chiave] ?? vecchi[chiave], 1, ELF_ATTR_MAX, 5);
+function maiuscolaIniziale(testo) {
+  return testo.charAt(0).toUpperCase() + testo.slice(1);
+}
+
+/** Il Rango e' quante volte l'elfo e' salito: non si scrive, si conta. */
+function eloRango(dati) {
+  return Math.min(ELO_RANGO_MAX, Array.isArray(dati?.progressi) ? dati.progressi.length : 0);
+}
+
+/** Le STAT di adesso: quelle della creazione piu' i Ranghi 1-3. */
+function eloStatAttuali(dati) {
+  const stat = {};
+  for (const k of ELO_STAT) stat[k] = Number(dati?.stat?.[k]) || 0;
+  for (const p of dati?.progressi ?? []) {
+    if (p?.stat && p.stat in stat) stat[p.stat] = Math.min(ELO_TETTO, stat[p.stat] + 1);
   }
+  return stat;
+}
+
+/** Le abilita' di adesso: quelle della creazione piu' i Ranghi 4-10. */
+function eloAbilitaAttuali(dati) {
+  const abilita = {};
+  for (const a of ELO_ABILITA) abilita[a.chiave] = Number(dati?.abilita?.[a.chiave]) || 0;
+  for (const p of dati?.progressi ?? []) {
+    for (const k of p?.abilita ?? []) {
+      if (k in abilita) abilita[k] = Math.min(ELO_TETTO, abilita[k] + 2);
+    }
+  }
+  return abilita;
+}
+
+/**
+ * Il titolo, dal Rango 3 in poi: la STAT alzata di piu' nei primi tre
+ * Ranghi. Con tre STAT diverse e' Wayfarer. Prima del Rango 3 non c'e'.
+ */
+function eloTitolo(dati) {
+  const primi = (dati?.progressi ?? []).slice(0, ELO_RANGHI_STAT).map(p => p?.stat).filter(Boolean);
+  if (primi.length < ELO_RANGHI_STAT) return null;
+  const conta = {};
+  for (const s of primi) conta[s] = (conta[s] ?? 0) + 1;
+  const [stat, volte] = Object.entries(conta).sort((a, b) => b[1] - a[1])[0];
+  return volte > 1 ? stat : "pari";
+}
+
+/** Punti ferita, soglia di Gravemente Ferito e Tiro Salvezza contro la Morte, come in Cyberpunk RED. */
+function eloPf(stat) {
+  const max = 10 + 5 * Math.ceil(((Number(stat?.body) || 0) + (Number(stat?.will) || 0)) / 2);
+  return { max, grave: Math.ceil(max / 2), morte: Number(stat?.body) || 0 };
+}
+
+/** Quanto costa alla creazione un insieme di abilita'. Lingua (Elfico) e' gratis fino a 4. */
+function eloCostoAbilita(abilita) {
+  let punti = 0;
+  for (const a of ELO_ABILITA) {
+    const livello = Number(abilita?.[a.chiave]) || 0;
+    const gratis = a.lingua ? ELO_CREAZIONE.lingua : 0;
+    punti += Math.max(0, livello - gratis) * (a.x2 ? 2 : 1);
+  }
+  return punti;
+}
+
+/**
+ * Le regole della creazione, in un posto solo: la usano il modulo (per
+ * accendere il tasto) e il salvataggio (per rifiutare). Le STAT vanno spese
+ * **tutte**; i punti abilita' non devono superare 60 — il Wayfarer di
+ * Expansion Pack 1 ne lascia due, e il manuale non dice che sia un errore.
+ */
+function eloValidaCreazione({ stat, abilita, pietra }) {
+  const errori = [];
+  let puntiStat = 0;
+  for (const k of ELO_STAT) {
+    const v = Number(stat?.[k]);
+    if (!Number.isInteger(v) || v < ELO_CREAZIONE.statMin || v > ELO_CREAZIONE.statMax) errori.push("stat");
+    puntiStat += Number.isFinite(v) ? v : 0;
+  }
+  if (puntiStat !== ELO_CREAZIONE.puntiStat) errori.push("puntiStat");
+
+  for (const a of ELO_ABILITA) {
+    const v = Number(abilita?.[a.chiave] ?? (a.lingua ? ELO_CREAZIONE.lingua : 0));
+    const min = a.lingua ? ELO_CREAZIONE.lingua : 0;
+    if (!Number.isInteger(v) || v < min || v > ELO_CREAZIONE.abilitaMax) errori.push("abilita");
+    if (a.magia && v > 0 && !pietra) errori.push("magia");
+  }
+  const puntiAbilita = eloCostoAbilita(abilita);
+  if (puntiAbilita > ELO_CREAZIONE.puntiAbilita) errori.push("puntiAbilita");
+
+  return { ok: errori.length === 0, errori: [...new Set(errori)], puntiStat, puntiAbilita };
+}
+
+/** L'elfo ha la magia se e' sintonizzato su una pietra, o se ha gia' l'abilita'. */
+function eloHaMagia(dati) {
+  return !!dati?.magia?.sintonia || (Number(dati?.abilita?.magia) || 0) > 0;
+}
+
+/**
+ * Cosa si puo' scegliere salendo di Rango. Dal 4 in poi la Magia si alza
+ * solo se l'elfo ce l'ha: «una nuova abilita' (x1) … che possono alzare
+ * normalmente» vale da quando si sintonizzano.
+ */
+function eloScelteSalita(dati) {
+  const rango = eloRango(dati);
+  if (rango >= ELO_RANGO_MAX) return null;
+  const prossimo = rango + 1;
+  if (prossimo <= ELO_RANGHI_STAT) {
+    const stat = eloStatAttuali(dati);
+    return { prossimo, tipo: "stat", stat: ELO_STAT.filter(k => stat[k] + 1 <= ELO_TETTO) };
+  }
+  const abilita = eloAbilitaAttuali(dati);
+  const magia = eloHaMagia(dati);
+  const possibili = ELO_ABILITA.filter(a => (!a.magia || magia) && abilita[a.chiave] + 2 <= ELO_TETTO);
   return {
-    nome: String(dati.nome),
-    stirpe: ELF_STIRPI.includes(dati.stirpe) ? dati.stirpe : "alto",
-    classe: ELF_CLASSI[dati.classe] ? dati.classe : "guerriero",
-    server: ELF_SERVER.includes(dati.server) ? dati.server : (dati.server ? String(dati.server) : ELF_SERVER[0]),
-    gilda: String(dati.gilda ?? ""),
-    livello: interoFra(dati.livello, 1, ELF_LIVELLO_MAX, 1),
-    oro: interoFra(dati.oro, 0, ELF_CONTATORI.oro[1], 0),
-    raid: interoFra(dati.raid, 0, ELF_CONTATORI.raid[1], 0),
-    pvp: interoFra(dati.pvp, 0, ELF_CONTATORI.pvp[1], 0),
-    attr
+    prossimo, tipo: "abilita",
+    doppie: possibili.filter(a => a.x2).map(a => a.chiave),
+    singole: possibili.filter(a => !a.x2).map(a => a.chiave)
   };
 }
 
-function maiuscolaIniziale(testo) {
-  return testo.charAt(0).toUpperCase() + testo.slice(1);
+/**
+ * Sale di un Rango. Restituisce i progressi nuovi, o `null` se la scelta
+ * non e' ammessa: una STAT dopo il Rango 3, una sola abilita' normale, due
+ * abilita' uguali, qualunque cosa che vada oltre 10.
+ */
+function eloSali(dati, scelta) {
+  const opzioni = eloScelteSalita(dati);
+  if (!opzioni) return null;
+  const progressi = Array.isArray(dati?.progressi) ? dati.progressi : [];
+  if (opzioni.tipo === "stat") {
+    if (!scelta?.stat || !opzioni.stat.includes(scelta.stat)) return null;
+    return [...progressi, { rango: opzioni.prossimo, stat: scelta.stat }];
+  }
+  const scelte = Array.isArray(scelta?.abilita) ? scelta.abilita : [];
+  if (scelte.length === 1 && opzioni.doppie.includes(scelte[0])) {
+    return [...progressi, { rango: opzioni.prossimo, abilita: [scelte[0]] }];
+  }
+  if (scelte.length === 2 && scelte[0] !== scelte[1]
+      && scelte.every(k => opzioni.singole.includes(k))) {
+    return [...progressi, { rango: opzioni.prossimo, abilita: [scelte[0], scelte[1]] }];
+  }
+  return null;
+}
+
+/**
+ * Il nome della Pietra: le sillabe dei tre incantesimi messe in fila, in
+ * ordine alfabetico **inverso** del nome inglese, con la sillaba potenziata
+ * per quello potenziato. L'esempio del manuale: Zazzolite Aura, Miasma Wave
+ * e Dazzling Stars fanno «Zazzowavifizz».
+ */
+function eloNomePietra(incantesimi, potenziato = null) {
+  const voci = (incantesimi ?? [])
+    .map(k => ELO_INCANTESIMI.find(i => i[0] === k))
+    .filter(Boolean)
+    .sort((a, b) => {
+      const x = a[1].toLowerCase();
+      const y = b[1].toLowerCase();
+      return x < y ? 1 : (x > y ? -1 : 0);
+    });
+  const nome = voci.map(v => (v[0] === potenziato ? v[3] : v[2])).join("");
+  return nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : "";
+}
+
+/**
+ * Tira incantesimi diversi fra loro e da quelli esclusi: moneta, poi d20,
+ * come nel manuale. `caso` si puo' passare per provarla.
+ */
+function eloTiraIncantesimi(quanti, esclusi = [], caso = Math.random) {
+  const vietati = new Set(esclusi);
+  const scelti = [];
+  for (let giri = 0; scelti.length < quanti && giri < 2000; giri++) {
+    const moneta = caso() < 0.5 ? 0 : 20;
+    const d20 = Math.min(19, Math.floor(caso() * 20));
+    const chiave = ELO_INCANTESIMI[moneta + d20][0];
+    if (vietati.has(chiave)) continue;
+    vietati.add(chiave);
+    scelti.push(chiave);
+  }
+  return scelti;
+}
+
+/**
+ * Far evolvere la pietra: se ne tiene uno, gli altri due si ritirano e non
+ * possono essere ne' quello tenuto ne' quelli che c'erano. Il
+ * potenziamento resta solo se resta l'incantesimo potenziato.
+ */
+function eloEvolvi(sintonia, tieni, caso = Math.random) {
+  const attuali = sintonia?.incantesimi ?? [];
+  if (!attuali.includes(tieni)) return null;
+  const nuovi = eloTiraIncantesimi(ELO_INCANTESIMI_NOTI - 1, attuali, caso);
+  return {
+    incantesimi: [tieni, ...nuovi],
+    potenziato: sintonia.potenziato === tieni ? tieni : null
+  };
+}
+
+/**
+ * L'account come sta sulla scheda. Quello della versione inventata
+ * (`stirpe`, `classe`, `attr`) non si converte: non c'e' un modo onesto di
+ * ricavare nove STAT da sei attributi che non esistevano. Torna `vecchio`,
+ * col nome e la gilda per ripartire dalla creazione.
+ */
+function statoElflines(attore) {
+  const dati = attore?.getFlag?.(MODULO, "elflines");
+  if (!dati?.nome) return null;
+  if (dati.versione !== 2) {
+    return { vecchio: true, nome: String(dati.nome), elfline: String(dati.elfline ?? dati.gilda ?? "") };
+  }
+  const zaino = {};
+  for (const voce of ELO_ARMERIA) zaino[voce.chiave] = interoFra(dati.zaino?.[voce.chiave], 0, 99999, 0);
+  const magia = dati.magia ?? {};
+  const sintonia = Array.isArray(magia.sintonia?.incantesimi)
+    ? {
+      incantesimi: magia.sintonia.incantesimi.filter(k => ELO_INCANTESIMI.some(i => i[0] === k)),
+      potenziato: magia.sintonia.potenziato ?? null
+    }
+    : null;
+  return {
+    versione: 2,
+    nome: String(dati.nome),
+    elfline: String(dati.elfline ?? ""),
+    aspira: ELO_TITOLI[dati.aspira] ? dati.aspira : "",
+    campo: ELO_LUOGHI.includes(dati.campo) ? dati.campo : ELO_LUOGHI[0],
+    stat: Object.fromEntries(ELO_STAT.map(k => [k, interoFra(dati.stat?.[k], 0, ELO_TETTO, ELO_CREAZIONE.statMin)])),
+    abilita: Object.fromEntries(ELO_ABILITA.map(a => [a.chiave, interoFra(dati.abilita?.[a.chiave], 0, ELO_TETTO, 0)])),
+    progressi: (Array.isArray(dati.progressi) ? dati.progressi : []).slice(0, ELO_RANGO_MAX),
+    oro: interoFra(dati.oro, 0, 999999999, 0),
+    pf: dati.pf === null || dati.pf === undefined ? null : interoFra(dati.pf, 0, 999, 0),
+    malattia: !!dati.malattia,
+    zaino,
+    abbonamento: dati.abbonamento !== false,
+    magia: {
+      pietre: interoFra(magia.pietre, 0, 9999, 0),
+      sintonia,
+      corrotta: !!magia.corrotta,
+      breccia: Number.isFinite(Number(magia.breccia)) ? Number(magia.breccia) : null
+    }
+  };
+}
+
+/**
+ * L'abbonamento a ELO: 20 eb al mese per un personaggio, ma **incluso in ogni
+ * stile di vita da Prepak Generico in su** (ELO p. 5). Lo stile di vita qui e'
+ * il vitto di House, e la soglia non e' una chiave scritta: e' il costo del
+ * Prepak Generico. Cosi' un vitto homebrew del master conta per quello che
+ * costa, non per come si chiama.
+ */
+function eloAbbonamentoIncluso(attore) {
+  const tabella = vitti();
+  const soglia = tabella.generico?.costo ?? VITTO.generico.costo;
+  const vitto = statoCasa(attore).vitto;
+  return (tabella[vitto]?.costo ?? 0) >= soglia;
 }
 
 /**
@@ -4623,10 +5004,31 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       watchSpegni: Agent.#onWatchboxSpegni,
       bwSessione: Agent.#onBrainwasherSessione,
       bwChiudi: Agent.#onBrainwasherChiudi,
-      elfModifica: Agent.#onElfModifica,
-      elfAnnulla: Agent.#onElfAnnulla,
-      elfSalva: Agent.#onElfSalva,
-      elfConta: Agent.#onElfConta,
+      eloScheda: Agent.#onEloScheda,
+      eloNuovo: Agent.#onEloNuovo,
+      eloModifica: Agent.#onEloModifica,
+      eloAnnulla: Agent.#onEloAnnulla,
+      eloCrea: Agent.#onEloCrea,
+      eloSalva: Agent.#onEloSalva,
+      eloElimina: Agent.#onEloElimina,
+      eloSaliApri: Agent.#onEloSaliApri,
+      eloSali: Agent.#onEloSali,
+      eloScendi: Agent.#onEloScendi,
+      eloPf: Agent.#onEloPf,
+      eloMorte: Agent.#onEloMorte,
+      eloGuarisci: Agent.#onEloGuarisci,
+      eloOro: Agent.#onEloOro,
+      eloCompraGp: Agent.#onEloCompraGp,
+      eloCompra: Agent.#onEloCompra,
+      eloTogli: Agent.#onEloTogli,
+      eloAbbonamento: Agent.#onEloAbbonamento,
+      eloPietre: Agent.#onEloPietre,
+      eloBreccia: Agent.#onEloBreccia,
+      eloSintonizza: Agent.#onEloSintonizza,
+      eloMagiaModo: Agent.#onEloMagiaModo,
+      eloPotenzia: Agent.#onEloPotenzia,
+      eloEvolvi: Agent.#onEloEvolvi,
+      eloCorrotta: Agent.#onEloCorrotta,
       iaaaCommuta: Agent.#onIaaaCommuta,
       sentQualita: Agent.#onSentQualita,
       sentScansiona: Agent.#onSentScansiona,
@@ -6560,67 +6962,222 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Elflines Elftracker: la scheda dell'account. Le STAT dell'elfo le scrive
-   * il giocatore e il modulo non ci tira niente sopra — e' un tracker, non
-   * un secondo personaggio.
+   * Elflines Online Elftracker. Tre facce: la creazione dell'elfo secondo il
+   * manuale (quando non c'e' un account, o quello che c'e' e' della versione
+   * inventata), il modulo per cambiare nome, Elfline e campo, e la scheda —
+   * quattro linguette: elfo, abilita', zaino e magia.
    */
   #contestoElflines() {
     const stato = statoElflines(this.attore);
-    // Un account nuovo parte da valori di serie, non da campi vuoti: chi
-    // crea l'elfo cambia quello che vuole, e il resto e' gia' giusto.
-    const dati = stato ?? {
-      nome: "", stirpe: "alto", classe: "guerriero", server: ELF_SERVER[0], gilda: "",
-      livello: 1, oro: 0, raid: 0, pvp: 0,
-      attr: Object.fromEntries(ELF_ATTRIBUTI.map(k => [k, 5]))
-    };
     const t = (chiave) => game.i18n.localize(chiave);
-    const scelte = (elenco, attuale, etichetta) => elenco.map(v => ({
-      valore: v, etichetta: etichetta(v), scelto: v === attuale
-    }));
-    // Il server scritto a mano in un account vecchio resta fra le scelte:
-    // aprire il modulo non deve spostare nessuno di server.
-    const server = ELF_SERVER.includes(dati.server) ? ELF_SERVER : [...ELF_SERVER, dati.server];
-    const punti = ELF_ATTRIBUTI.reduce((somma, k) => somma + dati.attr[k], 0);
+    const sigla = (k) => t(`CPRX.EloStat_${k}`);
+    const nomeAbilita = (k) => t(`CPRX.EloAbil_${k}`);
+    const nomeTitolo = (k) => (k ? ELO_TITOLI[k] : "");
+    const valido = stato && !stato.vecchio;
 
-    return {
+    const base = {
       vistaElflines: true,
-      elfCollegato: !!stato,
-      elfModulo: this.stato.modifica === "elflines",
-      elf: {
-        nome: dati.nome,
-        iniziale: iniziali(dati.nome || "?"),
-        stirpe: t(`CPRX.ElfStirpe${maiuscolaIniziale(dati.stirpe)}`),
-        classe: t(`CPRX.ElfClasse${maiuscolaIniziale(dati.classe)}`),
-        iconaClasse: ELF_CLASSI[dati.classe],
-        server: dati.server,
-        gilda: dati.gilda,
-        livello: dati.livello,
-        livelloMax: ELF_LIVELLO_MAX,
-        livelloPct: Math.round(dati.livello / ELF_LIVELLO_MAX * 100),
-        oro: dati.oro.toLocaleString(game.i18n.lang),
-        raid: dati.raid,
-        pvp: dati.pvp,
-        punti,
-        attributi: ELF_ATTRIBUTI.map(chiave => ({
-          chiave,
-          etichetta: t(`CPRX.ElfAttr${maiuscolaIniziale(chiave)}`),
-          valore: dati.attr[chiave],
-          pct: Math.round(dati.attr[chiave] / ELF_ATTR_MAX * 100),
-          opzioni: Array.from({ length: ELF_ATTR_MAX }, (_, i) => ({
-            valore: i + 1, scelto: i + 1 === dati.attr[chiave]
-          }))
-        }))
-      },
-      elfStirpi: scelte(ELF_STIRPI, dati.stirpe, v => t(`CPRX.ElfStirpe${maiuscolaIniziale(v)}`)),
-      elfClassi: Object.keys(ELF_CLASSI).map(v => ({
-        valore: v, icona: ELF_CLASSI[v], scelto: v === dati.classe,
-        etichetta: t(`CPRX.ElfClasse${maiuscolaIniziale(v)}`)
-      })),
-      elfServer: scelte(server, dati.server, v => v),
-      elfLivelli: Array.from({ length: ELF_LIVELLO_MAX }, (_, i) => ({
-        valore: i + 1, scelto: i + 1 === dati.livello
-      }))
+      eloCollegato: !!valido,
+      eloVecchio: !!stato?.vecchio,
+      eloRequisiti: t("CPRX.EloRequisiti")
     };
+
+    // ---- creazione -------------------------------------------------------
+    if (!valido) {
+      if (!this.stato.eloCrea) return base;
+      // Di serie le STAT sono gia' spese tutte (6 6 6 6 6 5 5 5 5 = 50): chi
+      // crea sposta punti, non riempie nove caselle vuote.
+      const statSerie = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
+      const opzioni = (da, a, attuale) => Array.from({ length: a - da + 1 }, (_, i) => ({
+        valore: da + i, scelto: da + i === attuale
+      }));
+      return {
+        ...base,
+        eloCrea: true,
+        eloNome: stato?.nome ?? "",
+        eloElfline: stato?.elfline ?? "",
+        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNessunTitolo"), scelto: true },
+          ...Object.keys(ELO_TITOLI).map(k => ({ valore: k, etichetta: ELO_TITOLI[k], scelto: false }))],
+        eloRegole: game.i18n.format("CPRX.EloRegoleCreazione", {
+          stat: ELO_CREAZIONE.puntiStat, min: ELO_CREAZIONE.statMin, max: ELO_CREAZIONE.statMax,
+          abilita: ELO_CREAZIONE.puntiAbilita, tetto: ELO_CREAZIONE.abilitaMax
+        }),
+        eloPuntiStat: ELO_CREAZIONE.puntiStat,
+        eloPuntiAbilita: ELO_CREAZIONE.puntiAbilita,
+        eloStatModulo: ELO_STAT.map(k => ({
+          chiave: k, sigla: sigla(k),
+          opzioni: opzioni(ELO_CREAZIONE.statMin, ELO_CREAZIONE.statMax, statSerie[k])
+        })),
+        eloAbilitaModulo: ELO_ABILITA.map(a => {
+          const min = a.lingua ? ELO_CREAZIONE.lingua : 0;
+          return {
+            chiave: a.chiave, nome: nomeAbilita(a.chiave), stat: sigla(a.stat),
+            x2: !!a.x2, lingua: !!a.lingua, magia: !!a.magia,
+            costo: a.x2 ? 2 : 1, gratis: min,
+            opzioni: opzioni(min, ELO_CREAZIONE.abilitaMax, min)
+          };
+        }),
+        eloPietraPrezzo: ELO_PIETRA_PREZZO
+      };
+    }
+
+    // ---- modulo dell'identita' ------------------------------------------
+    if (this.stato.modifica === "elflines") {
+      return {
+        ...base,
+        eloModulo: true,
+        eloNome: stato.nome,
+        eloElfline: stato.elfline,
+        eloCampi: ELO_LUOGHI.map(v => ({ valore: v, etichetta: v, scelto: v === stato.campo })),
+        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNessunTitolo"), scelto: !stato.aspira },
+          ...Object.keys(ELO_TITOLI).map(k => ({ valore: k, etichetta: ELO_TITOLI[k], scelto: k === stato.aspira }))],
+        eloHaTitolo: !!eloTitolo(stato)
+      };
+    }
+
+    // ---- la scheda ------------------------------------------------------
+    const rango = eloRango(stato);
+    const statOra = eloStatAttuali(stato);
+    const abilitaOra = eloAbilitaAttuali(stato);
+    const titolo = eloTitolo(stato);
+    const pf = eloPf(statOra);
+    const pfAttuali = stato.pf === null ? pf.max : Math.min(stato.pf, pf.max);
+    const scheda = ["elfo", "abilita", "zaino", "magia"].includes(this.stato.eloScheda) ? this.stato.eloScheda : "elfo";
+    const numero = (n) => Number(n).toLocaleString(game.i18n.lang);
+
+    const contesto = {
+      ...base,
+      eloSchede: ["elfo", "abilita", "zaino", "magia"].map(k => ({
+        chiave: k, etichetta: t(`CPRX.EloScheda_${k}`), attiva: k === scheda
+      })),
+      eloInElfo: scheda === "elfo",
+      eloInAbilita: scheda === "abilita",
+      eloInZaino: scheda === "zaino",
+      eloInMagia: scheda === "magia",
+      elo: {
+        nome: stato.nome,
+        iniziale: iniziali(stato.nome),
+        elfline: stato.elfline,
+        server: ELO_SERVER,
+        campo: stato.campo,
+        rango,
+        rangoMax: ELO_RANGO_MAX,
+        rangoPct: Math.round(rango / ELO_RANGO_MAX * 100),
+        titolo: nomeTitolo(titolo),
+        aspira: !titolo && stato.aspira ? ELO_TITOLI[stato.aspira] : "",
+        oro: numero(stato.oro),
+        malattia: stato.malattia,
+        valoreAccount: rango >= ELO_RANGO_MAX ? ELO_VALORE_RANGO_10 : 0
+      }
+    };
+
+    if (scheda === "elfo") {
+      const malato = stato.malattia;
+      contesto.eloPf = {
+        attuali: pfAttuali, max: pf.max, grave: pf.grave, morte: pf.morte,
+        pct: pf.max ? Math.round(pfAttuali / pf.max * 100) : 0,
+        ferito: pfAttuali > 0 && pfAttuali <= pf.grave,
+        zero: pfAttuali <= 0
+      };
+      contesto.eloStat = ELO_STAT.map(k => ({
+        chiave: k, sigla: sigla(k),
+        valore: k === "move" && malato ? 1 : statOra[k],
+        cresciuta: statOra[k] > stato.stat[k],
+        malata: k === "move" && malato
+      }));
+      const incluso = eloAbbonamentoIncluso(this.attore);
+      contesto.eloAbbonamento = {
+        incluso, attivo: stato.abbonamento, prezzo: ELO_ABBONAMENTO,
+        testo: incluso ? t("CPRX.EloAbbonamentoIncluso")
+          : game.i18n.format(stato.abbonamento ? "CPRX.EloAbbonamentoAttivo" : "CPRX.EloAbbonamentoSospeso",
+            { prezzo: ELO_ABBONAMENTO })
+      };
+      contesto.eloTassa = numero(ELO_TASSA_MORTE);
+
+      const scelte = eloScelteSalita(stato);
+      contesto.eloPuoSalire = !!scelte;
+      contesto.eloPuoScendere = stato.progressi.length > 0;
+      if (scelte && this.stato.eloSali) {
+        contesto.eloSali = {
+          prossimo: scelte.prossimo,
+          stat: scelte.tipo === "stat",
+          nota: game.i18n.format(scelte.tipo === "stat" ? "CPRX.EloSaliStatNota" : "CPRX.EloSaliAbilitaNota",
+            { rango: scelte.prossimo }),
+          titoloInArrivo: scelte.prossimo === ELO_RANGHI_STAT,
+          voci: scelte.tipo === "stat"
+            ? ELO_STAT.map(k => ({
+              chiave: k, sigla: sigla(k), valore: statOra[k], possibile: scelte.stat.includes(k)
+            }))
+            : [],
+          doppie: (scelte.doppie ?? []).map(k => ({ chiave: k, nome: nomeAbilita(k), livello: abilitaOra[k], dopo: abilitaOra[k] + 2 })),
+          singole: (scelte.singole ?? []).map(k => ({ chiave: k, nome: nomeAbilita(k), livello: abilitaOra[k], dopo: abilitaOra[k] + 2 }))
+        };
+      }
+    }
+
+    if (scheda === "abilita") {
+      const righe = ELO_ABILITA
+        .filter(a => !a.magia || eloHaMagia(stato))
+        .map(a => ({
+          chiave: a.chiave, nome: nomeAbilita(a.chiave), stat: sigla(a.stat),
+          livello: abilitaOra[a.chiave],
+          base: statOra[a.stat] + abilitaOra[a.chiave],
+          x2: !!a.x2, cresciuta: abilitaOra[a.chiave] > stato.abilita[a.chiave]
+        }));
+      contesto.eloAbilitaUsate = righe.filter(r => r.livello > 0);
+      contesto.eloAbilitaVuote = righe.filter(r => r.livello === 0);
+    }
+
+    if (scheda === "zaino") {
+      contesto.eloArmeria = ELO_ARMERIA.map(v => {
+        const lotto = v.lotto ?? 1;
+        return {
+          chiave: v.chiave,
+          nome: t(`CPRX.EloArm_${v.chiave}`),
+          cpr: t(`CPRX.EloArmCpr_${v.chiave}`),
+          prezzo: numero(v.prezzo * lotto),
+          lotto: lotto > 1 ? lotto : 0,
+          quanti: stato.zaino[v.chiave],
+          puoComprare: stato.oro >= v.prezzo * lotto
+        };
+      });
+      contesto.eloPacchi = ELO_PACCHI_GP.map(eb => ({ eb, gp: numero(eb * ELO_GP_PER_EB) }));
+      contesto.eloInZainoQualcosa = ELO_ARMERIA.some(v => stato.zaino[v.chiave] > 0);
+    }
+
+    if (scheda === "magia") {
+      const magia = stato.magia;
+      const sintonia = magia.sintonia;
+      const settimana = settimanaDiGioco();
+      contesto.eloMagia = {
+        pietre: magia.pietre,
+        sintonia: !!sintonia,
+        nomePietra: sintonia ? eloNomePietra(sintonia.incantesimi, sintonia.potenziato) : "",
+        corrotta: magia.corrotta,
+        livello: abilitaOra.magia,
+        base: statOra.int + abilitaOra.magia,
+        incantesimi: (sintonia?.incantesimi ?? []).map(k => {
+          const voce = ELO_INCANTESIMI.find(i => i[0] === k);
+          const potenziato = sintonia.potenziato === k;
+          return {
+            chiave: k,
+            nome: t(`CPRX.EloInc_${k}`),
+            sillaba: potenziato ? voce[3] : voce[2],
+            potenziato
+          };
+        }),
+        modo: sintonia && magia.pietre > 0 ? (this.stato.eloMagiaModo ?? null) : null,
+        puoSintonizzare: !sintonia && magia.pietre > 0,
+        puoCambiare: !!sintonia && magia.pietre > 0,
+        brecciaPresa: magia.breccia === settimana,
+        prezzo: ELO_PIETRA_PREZZO,
+        pacco: ELO_PIETRE_PACCO
+      };
+      contesto.eloMagiaPotenzia = contesto.eloMagia.modo === "potenzia";
+      contesto.eloMagiaEvolvi = contesto.eloMagia.modo === "evolvi";
+    }
+
+    return contesto;
   }
 
   /**
@@ -7955,6 +8512,56 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       };
       campo.addEventListener("input", aggiorna);
+      aggiorna();
+    }
+
+    // La creazione di un elfo tiene il conto mentre scegli, scrivendo sul
+    // DOM: un ridisegno a ogni tendina riporterebbe tutto ai valori di serie.
+    // La regola e' la stessa del salvataggio, `eloValidaCreazione()`.
+    const creaElfo = this.element.querySelector("[data-elo-crea]");
+    if (creaElfo) {
+      const aggiorna = () => {
+        const valore = (nome) => Number.parseInt(creaElfo.querySelector(`[name="${nome}"]`)?.value, 10) || 0;
+        const pietra = !!creaElfo.querySelector('[name="eloPietra"]')?.checked;
+        const magia = creaElfo.querySelector('[name="eloAbil-magia"]');
+        if (magia) {
+          magia.disabled = !pietra;
+          if (!pietra) magia.value = "0";
+        }
+        const stat = Object.fromEntries(ELO_STAT.map(k => [k, valore(`eloStat-${k}`)]));
+        const abilita = Object.fromEntries(ELO_ABILITA.map(a => [a.chiave, valore(`eloAbil-${a.chiave}`)]));
+        const esito = eloValidaCreazione({ stat, abilita, pietra });
+        const scrivi = (chiave, usati, totale, giusto) => {
+          const elemento = creaElfo.querySelector(`[data-elo-conta="${chiave}"]`);
+          if (!elemento) return;
+          elemento.textContent = `${usati} / ${totale}`;
+          elemento.classList.toggle("giusto", giusto);
+          elemento.classList.toggle("troppo", usati > totale);
+        };
+        scrivi("stat", esito.puntiStat, ELO_CREAZIONE.puntiStat, esito.puntiStat === ELO_CREAZIONE.puntiStat);
+        scrivi("abilita", esito.puntiAbilita, ELO_CREAZIONE.puntiAbilita, esito.puntiAbilita === ELO_CREAZIONE.puntiAbilita);
+        const pf = creaElfo.querySelector("[data-elo-pf]");
+        if (pf) pf.textContent = String(eloPf(stat).max);
+        const nome = creaElfo.querySelector('[name="eloNome"]')?.value.trim();
+        for (const tasto of creaElfo.querySelectorAll('[data-action="eloCrea"]')) tasto.disabled = !esito.ok || !nome;
+      };
+      creaElfo.addEventListener("change", aggiorna);
+      creaElfo.addEventListener("input", aggiorna);
+      aggiorna();
+    }
+
+    // Salendo di Rango dal 4 in poi, le abilita' normali si scelgono a due a
+    // due: il tasto si accende con due spunte, e una terza non si mette.
+    const dueAbilita = this.element.querySelector("[data-elo-due]");
+    if (dueAbilita) {
+      const aggiorna = () => {
+        const spuntate = dueAbilita.querySelectorAll('[name="eloDue"]:checked').length;
+        for (const casella of dueAbilita.querySelectorAll('[name="eloDue"]')) {
+          casella.disabled = !casella.checked && spuntate >= 2;
+        }
+        for (const tasto of dueAbilita.querySelectorAll('[data-action="eloSali"]')) tasto.disabled = spuntate !== 2;
+      };
+      dueAbilita.addEventListener("change", aggiorna);
       aggiorna();
     }
 
@@ -10510,68 +11117,400 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- Elftracker --------------------------------------------------- */
 
-  static #onElfModifica() {
+  /** Scrive l'account per intero, nella forma nuova. */
+  async #scriviElflines(dati) {
+    await this.attore.unsetFlag(MODULO, "elflines");
+    await this.attore.setFlag(MODULO, "elflines", { ...dati, versione: 2 });
+  }
+
+  /**
+   * Gli eurodollari veri che entrano nel gioco: gp, pietre, l'abbonamento.
+   * Passano dalla Banca come tutto il resto, con la riga nel registro.
+   */
+  async #spendiEb(importo, causale) {
+    if (!(await paga(this.attore, importo, causale))) {
+      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+      return false;
+    }
+    await segnaMovimento(this.attore, {
+      id: foundry.utils.randomID(),
+      quando: Date.now(), mondo: oraMondo(),
+      importo: -Math.abs(importo),
+      causale,
+      controparte: "Segotari"
+    });
+    return true;
+  }
+
+  static #onEloScheda(event, target) {
+    this.stato = { ...this.stato, eloScheda: target.dataset.scheda, eloSali: false, eloMagiaModo: null };
+    this.render();
+  }
+
+  static #onEloNuovo() {
+    this.stato = { ...this.stato, eloCrea: true };
+    this.render();
+  }
+
+  static #onEloModifica() {
     this.stato = { ...this.stato, modifica: "elflines" };
     this.render();
   }
 
-  static #onElfAnnulla() {
-    this.stato = { ...this.stato, modifica: null };
+  static #onEloAnnulla() {
+    this.stato = { ...this.stato, modifica: null, eloCrea: false };
     this.render();
   }
 
-  static async #onElfSalva() {
+  /**
+   * La creazione. Il modulo tiene il conto mentre scegli, ma la regola la
+   * controlla qui `eloValidaCreazione()`: a un tasto acceso si arriva anche
+   * togliendo `disabled` dal DOM.
+   */
+  static async #onEloCrea() {
     if (!this.puoScrivere) return;
-
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const nome = leggi("elfNome");
+    const radice = this.element;
+    const leggi = (nome) => (radice.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
+    const nome = leggi("eloNome");
     if (!nome) {
       ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
       return;
     }
+    const stat = Object.fromEntries(ELO_STAT.map(k => [k, Number.parseInt(leggi(`eloStat-${k}`), 10)]));
+    const abilita = Object.fromEntries(ELO_ABILITA.map(a => [a.chiave, Number.parseInt(leggi(`eloAbil-${a.chiave}`), 10) || 0]));
+    const pietra = !!radice.querySelector('[name="eloPietra"]')?.checked;
+    if (!pietra) abilita.magia = 0;
 
-    // La classe e' un gruppo di bottoni radio: `[name=...]` da solo
-    // restituirebbe sempre il primo, scelto o no.
-    const classe = this.element.querySelector('[name="elfClasse"]:checked')?.value;
-    const prima = statoElflines(this.attore);
-    const attr = {};
-    for (const chiave of ELF_ATTRIBUTI) attr[chiave] = interoFra(leggi(`elfAttr-${chiave}`), 1, ELF_ATTR_MAX, 5);
+    const esito = eloValidaCreazione({ stat, abilita, pietra });
+    if (!esito.ok) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloCreaNonValida", {
+        stat: esito.puntiStat, maxStat: ELO_CREAZIONE.puntiStat,
+        abilita: esito.puntiAbilita, maxAbilita: ELO_CREAZIONE.puntiAbilita
+      }));
+      return;
+    }
+    if (pietra && !(await this.#spendiEb(ELO_PIETRA_PREZZO, game.i18n.localize("CPRX.EloCausalePietre")))) return;
 
-    // Il flag si riscrive per intero: le chiavi del formato vecchio
-    // (`destrezza`, `magia`, gli attributi in cima) se ne vanno con lui.
-    await this.attore.unsetFlag(MODULO, "elflines");
+    const aspira = leggi("eloAspira");
+    await this.#scriviElflines({
+      nome,
+      elfline: leggi("eloElfline"),
+      aspira: ELO_TITOLI[aspira] ? aspira : "",
+      campo: ELO_LUOGHI[0],
+      stat, abilita,
+      progressi: [],
+      oro: ELO_CREAZIONE.oro,
+      pf: null,
+      malattia: false,
+      zaino: {},
+      abbonamento: true,
+      magia: { pietre: pietra ? 1 : 0, sintonia: null, corrotta: false, breccia: null },
+      creato: Date.now()
+    });
+    this.stato = { ...this.stato, eloCrea: false, eloScheda: "zaino" };
+    this.render();
+  }
+
+  /** Nome, Elfline, campo e titolo a cui aspira: il resto non si scrive a mano. */
+  static async #onEloSalva() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
+    const nome = leggi("eloNome");
+    if (!nome) {
+      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      return;
+    }
+    const aspira = leggi("eloAspira");
+    const campo = leggi("eloCampo");
     await this.attore.setFlag(MODULO, "elflines", {
       nome,
-      stirpe: ELF_STIRPI.includes(leggi("elfStirpe")) ? leggi("elfStirpe") : "alto",
-      classe: ELF_CLASSI[classe] ? classe : "guerriero",
-      server: leggi("elfServer") || ELF_SERVER[0],
-      gilda: leggi("elfGilda"),
-      livello: interoFra(leggi("elfLivello"), 1, ELF_LIVELLO_MAX, 1),
-      // I progressi non si scrivono dal modulo: si contano dalla schermata.
-      oro: prima?.oro ?? 0,
-      raid: prima?.raid ?? 0,
-      pvp: prima?.pvp ?? 0,
-      attr
+      elfline: leggi("eloElfline"),
+      aspira: ELO_TITOLI[aspira] ? aspira : "",
+      campo: ELO_LUOGHI.includes(campo) ? campo : stato.campo
     });
     this.stato = { ...this.stato, modifica: null };
     this.render();
   }
 
-  /**
-   * I contatori della schermata: +1 livello, un raid finito, una vittoria
-   * in arena, l'oro che entra ed esce. Sono i numeri che cambiano a ogni
-   * sessione di gioco, e aprire il modulo per ognuno era un giro.
-   */
-  static async #onElfConta(event, target) {
+  /** Cancella l'account. Le pietre e i gp comprati con eurodollari veri non tornano. */
+  static async #onEloElimina() {
     if (!this.puoScrivere) return;
-    const campo = target.dataset.campo;
-    const limiti = ELF_CONTATORI[campo];
+    const ok = await Agent.#chiediConferma(
+      game.i18n.localize("CPRX.EloElimina"),
+      game.i18n.localize("CPRX.EloEliminaConferma"));
+    if (!ok) return;
+    await this.attore.unsetFlag(MODULO, "elflines");
+    this.stato = { ...this.stato, modifica: null, eloCrea: false, eloScheda: "elfo" };
+    this.render();
+  }
+
+  static #onEloSaliApri() {
+    this.stato = { ...this.stato, eloSali: !this.stato.eloSali };
+    this.render();
+  }
+
+  /**
+   * Sale di un Rango. La scelta arriva da tre posti: una STAT
+   * (`data-stat`), un'abilita' (x2) (`data-abilita`), o le due abilita'
+   * spuntate. Se `eloSali()` dice no, non si scrive niente.
+   */
+  static async #onEloSali(event, target) {
+    if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
-    if (!limiti || !stato) return;
-    const delta = Number.parseInt(target.dataset.delta, 10) || 0;
-    const valore = interoFra(stato[campo] + delta, limiti[0], limiti[1], stato[campo]);
-    if (valore === stato[campo]) return;
-    await this.attore.setFlag(MODULO, "elflines", { [campo]: valore });
+    if (!stato || stato.vecchio) return;
+
+    let scelta;
+    if (target.dataset.stat) scelta = { stat: target.dataset.stat };
+    else if (target.dataset.abilita) scelta = { abilita: [target.dataset.abilita] };
+    else {
+      const spuntate = [...this.element.querySelectorAll('[name="eloDue"]:checked')].map(c => c.value);
+      scelta = { abilita: spuntate };
+    }
+    const progressi = eloSali(stato, scelta);
+    if (!progressi) {
+      ui.notifications.warn(game.i18n.localize("CPRX.EloSaliNonValida"));
+      return;
+    }
+    await this.attore.setFlag(MODULO, "elflines", { progressi });
+    this.stato = { ...this.stato, eloSali: false };
+    this.render();
+  }
+
+  /** Toglie l'ultimo Rango: serve a correggere un tasto premuto per sbaglio. */
+  static async #onEloScendi() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio || !stato.progressi.length) return;
+    const ok = await Agent.#chiediConferma(
+      game.i18n.localize("CPRX.EloScendi"),
+      game.i18n.format("CPRX.EloScendiConferma", { rango: stato.progressi.length }));
+    if (!ok) return;
+    await this.attore.setFlag(MODULO, "elflines", { progressi: stato.progressi.slice(0, -1) });
+    this.render();
+  }
+
+  /**
+   * I punti ferita. Fuori dal Miasma e fuori combattimento un elfo
+   * stabilizzato torna al massimo in un minuto: «pieno» e' quel minuto.
+   */
+  static async #onEloPf(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    const max = eloPf(eloStatAttuali(stato)).max;
+    const ora = stato.pf === null ? max : Math.min(stato.pf, max);
+    const nuovo = target.dataset.pieno ? max
+      : interoFra(ora + (Number.parseInt(target.dataset.delta, 10) || 0), 0, max, ora);
+    if (nuovo === ora) return;
+    await this.attore.setFlag(MODULO, "elflines", { pf: nuovo >= max ? null : nuovo });
+    this.render();
+  }
+
+  /**
+   * La morte di ELO: si torna all'ultimo campo e si paga la tassa di 2000 gp.
+   * Chi non li ha si prende la Revive Sickness — MOVE a 1 — finche' non li
+   * paga. I punti ferita tornano pieni: si rinasce.
+   */
+  static async #onEloMorte() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    const ok = await Agent.#chiediConferma(
+      game.i18n.localize("CPRX.EloMorte"),
+      game.i18n.format("CPRX.EloMorteConferma", { tassa: ELO_TASSA_MORTE, campo: stato.campo }));
+    if (!ok) return;
+    const paga = stato.oro >= ELO_TASSA_MORTE;
+    await this.attore.setFlag(MODULO, "elflines", {
+      pf: null,
+      oro: paga ? stato.oro - ELO_TASSA_MORTE : stato.oro,
+      malattia: paga ? stato.malattia : true
+    });
+    ui.notifications.info(game.i18n.format(paga ? "CPRX.EloMortePagata" : "CPRX.EloMorteMalattia",
+      { tassa: ELO_TASSA_MORTE }));
+    this.render();
+  }
+
+  static async #onEloGuarisci() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio || !stato.malattia) return;
+    if (stato.oro < ELO_TASSA_MORTE) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloOroNonBasta", { gp: ELO_TASSA_MORTE }));
+      return;
+    }
+    await this.attore.setFlag(MODULO, "elflines", { oro: stato.oro - ELO_TASSA_MORTE, malattia: false });
+    this.render();
+  }
+
+  /** I gp che entrano ed escono a mano: il bottino, la ricompensa, la parte di un PK. */
+  static async #onEloOro(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    const campo = this.element.querySelector('[name="eloOroImporto"]');
+    const importo = interoFra(campo?.value, 0, 999999999, 0);
+    if (!importo) return;
+    const segno = target.dataset.segno === "-" ? -1 : 1;
+    if (segno < 0 && importo > stato.oro) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloOroNonBasta", { gp: importo }));
+      return;
+    }
+    await this.attore.setFlag(MODULO, "elflines", { oro: stato.oro + segno * importo });
+    this.render();
+  }
+
+  /** «Paying to Win»: un eurodollaro, cento gp, quando vuoi. */
+  static async #onEloCompraGp(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    const eb = Number.parseInt(target.dataset.eb, 10);
+    if (!stato || stato.vecchio || !ELO_PACCHI_GP.includes(eb)) return;
+    const causale = game.i18n.format("CPRX.EloCausaleGp", { gp: eb * ELO_GP_PER_EB });
+    if (!(await this.#spendiEb(eb, causale))) return;
+    const dopo = statoElflines(this.attore);
+    await this.attore.setFlag(MODULO, "elflines", { oro: dopo.oro + eb * ELO_GP_PER_EB });
+    this.render();
+  }
+
+  /** L'armeria: si compra coi gp del gioco, non con gli eurodollari. */
+  static async #onEloCompra(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    const voce = ELO_ARMERIA.find(v => v.chiave === target.dataset.chiave);
+    if (!stato || stato.vecchio || !voce) return;
+    const lotto = voce.lotto ?? 1;
+    const costo = voce.prezzo * lotto;
+    if (stato.oro < costo) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloOroNonBasta", { gp: costo }));
+      return;
+    }
+    await this.attore.setFlag(MODULO, "elflines", {
+      oro: stato.oro - costo,
+      zaino: { ...stato.zaino, [voce.chiave]: stato.zaino[voce.chiave] + lotto }
+    });
+    this.render();
+  }
+
+  /** Togliere dallo zaino: una freccia tirata, un'erba mangiata, un'arma persa. Non rende gp. */
+  static async #onEloTogli(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    const voce = ELO_ARMERIA.find(v => v.chiave === target.dataset.chiave);
+    if (!stato || stato.vecchio || !voce || stato.zaino[voce.chiave] <= 0) return;
+    await this.attore.setFlag(MODULO, "elflines", {
+      zaino: { ...stato.zaino, [voce.chiave]: stato.zaino[voce.chiave] - 1 }
+    });
+    this.render();
+  }
+
+  /**
+   * Attivare o sospendere l'abbonamento. Riattivarlo, se il vitto non lo
+   * comprende, paga il mese subito: e' cosi' che si torna a giocare.
+   */
+  static async #onEloAbbonamento() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    if (!stato.abbonamento && !eloAbbonamentoIncluso(this.attore)) {
+      if (!(await this.#spendiEb(ELO_ABBONAMENTO, game.i18n.localize("CPRX.EloAbbonamentoCausale")))) return;
+    }
+    await this.attore.setFlag(MODULO, "elflines", { abbonamento: !stato.abbonamento });
+    this.render();
+  }
+
+  /** Le Pietre incantate dal negozio del gioco: 10 eb l'una, 80 le dieci. */
+  static async #onEloPietre(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    const pacco = target.dataset.pacco === "10";
+    const quante = pacco ? ELO_PIETRE_PACCO.quante : 1;
+    const prezzo = pacco ? ELO_PIETRE_PACCO.prezzo : ELO_PIETRA_PREZZO;
+    if (!(await this.#spendiEb(prezzo, game.i18n.localize("CPRX.EloCausalePietre")))) return;
+    const dopo = statoElflines(this.attore);
+    await this.attore.setFlag(MODULO, "elflines", { magia: { ...dopo.magia, pietre: dopo.magia.pietre + quante } });
+    this.render();
+  }
+
+  /**
+   * La pietra della Breccia: chi danneggia il Nucleo di una Breccia ne
+   * riceve una, **una a settimana**. La settimana e' quella del calendario
+   * di gioco.
+   */
+  static async #onEloBreccia() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio) return;
+    const settimana = settimanaDiGioco();
+    if (stato.magia.breccia === settimana) return;
+    await this.attore.setFlag(MODULO, "elflines", {
+      magia: { ...stato.magia, pietre: stato.magia.pietre + 1, breccia: settimana }
+    });
+    this.render();
+  }
+
+  /** La prima pietra: tre incantesimi a caso, e l'abilita' Magia. */
+  static async #onEloSintonizza() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato || stato.vecchio || stato.magia.sintonia || stato.magia.pietre < 1) return;
+    const incantesimi = eloTiraIncantesimi(ELO_INCANTESIMI_NOTI);
+    await this.attore.setFlag(MODULO, "elflines", {
+      magia: { ...stato.magia, pietre: stato.magia.pietre - 1, sintonia: { incantesimi, potenziato: null } }
+    });
+    this.render();
+  }
+
+  static #onEloMagiaModo(event, target) {
+    const modo = target.dataset.modo;
+    this.stato = { ...this.stato, eloMagiaModo: this.stato.eloMagiaModo === modo ? null : modo };
+    this.render();
+  }
+
+  /**
+   * Potenziare costa una pietra e vale per un incantesimo solo: potenziarne
+   * un altro toglie il potenziamento al primo. Toccare quello gia'
+   * potenziato lo riporta normale — anche quello costa una pietra.
+   */
+  static async #onEloPotenzia(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    const sintonia = stato?.magia?.sintonia;
+    const chiave = target.dataset.chiave;
+    if (!sintonia || stato.magia.pietre < 1 || !sintonia.incantesimi.includes(chiave)) return;
+    await this.attore.setFlag(MODULO, "elflines", {
+      magia: {
+        ...stato.magia,
+        pietre: stato.magia.pietre - 1,
+        sintonia: { ...sintonia, potenziato: sintonia.potenziato === chiave ? null : chiave }
+      }
+    });
+    this.stato = { ...this.stato, eloMagiaModo: null };
+    this.render();
+  }
+
+  static async #onEloEvolvi(event, target) {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    const sintonia = stato?.magia?.sintonia;
+    if (!sintonia || stato.magia.pietre < 1) return;
+    const nuova = eloEvolvi(sintonia, target.dataset.chiave);
+    if (!nuova) return;
+    await this.attore.setFlag(MODULO, "elflines", {
+      magia: { ...stato.magia, pietre: stato.magia.pietre - 1, sintonia: nuova }
+    });
+    this.stato = { ...this.stato, eloMagiaModo: null };
+    this.render();
+  }
+
+  /** La corruzione si prende in combattimento e si purifica in una zona sicura: lo dice il tavolo. */
+  static async #onEloCorrotta() {
+    if (!this.puoScrivere) return;
+    const stato = statoElflines(this.attore);
+    if (!stato?.magia?.sintonia) return;
+    await this.attore.setFlag(MODULO, "elflines", { magia: { ...stato.magia, corrotta: !stato.magia.corrotta } });
     this.render();
   }
 

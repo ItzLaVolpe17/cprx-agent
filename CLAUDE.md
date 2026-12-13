@@ -36,6 +36,7 @@ verifica-tempo.cjs     prova l'aritmetica del calendario, sempre fuori
 verifica-soldi.cjs     prova il giro dei soldi, sempre fuori
 verifica-roach.cjs     prova il motore di Roach Race, sempre fuori
 verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
+verifica-elflines.cjs  prova le regole di Elflines Online, sempre fuori
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
 
@@ -1274,7 +1275,7 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `agentInterno` | l'Agent è impiantato, non tascabile |
 | `fortify`, `medscan`, `ziggurat` | stato delle App corrispondenti |
 | `watchbox`, `brainwasher`, `bigiaaa` | stato delle App del DLC |
-| `hustool`, `elflines` | storico dei lavoretti; account dell'elfo (`{ nome, stirpe, classe, server, gilda, livello, oro, raid, pvp, attr: {…} }`, tutti interi tranne i nomi) |
+| `hustool`, `elflines` | storico dei lavoretti; l'account dell'elfo (`{ versione: 2, nome, elfline, aspira, campo, stat, abilita, progressi, oro, pf, malattia, zaino, abbonamento, magia }`) — vedi «Elflines Online» |
 | `roachrace` | `{ corse, vinte, contate }` — le corse di Roach Race su cui hai puntato |
 | `bannerVisto` | l'ora dell'ultima striscia già annunciata: non riscende riaprendo l'Agent |
 | `downtime` | le settimane dichiarate, con l'esito scritto dal master |
@@ -1788,10 +1789,24 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     quella che Foundry dà ai bottoni. Vale per qualunque blocco centrato
     dentro `.agent-schermo`.
 47. **`[name="x"]` su un gruppo di radio restituisce il primo, scelto o
-    no.** La classe dell'elfo si legge con `[name="elfClasse"]:checked`.
-    Un radio poi passa dalla regola generica sugli input (trappola 20): le
-    tessere di Elflines lo nascondono da sé e si accendono con
-    `:has(input:checked)`.
+    no.** Si legge con `[name="x"]:checked`. Un radio poi passa dalla
+    regola generica sugli input (trappola 20) e va nascosto e acceso a
+    mano, con `:has(input:checked)`. Oggi nell'Agent non ce n'è nessuno:
+    la prima versione di Elflines li usava per la classe, che il gioco non
+    ha.
+48. **Uno spaziatore a misura fissa non centra niente.** Sotto il
+    tastierino il tasto verde stava fra un vuoto da 2.7rem e il tasto di
+    cancellazione, che Foundry porta a 49.6 pixel: tre pixel di differenza
+    e la cornetta non stava più sotto il 2. La riga di chiamata adesso è
+    la stessa griglia a tre colonne del tastierino
+    (`.agent-chiama-riga`), e ogni tasto ha la sua colonna. Si misura il
+    centro del tasto verde contro il centro del «2», non a occhio.
+49. **Due bottoni pieni affiancati in `.agent-modulo-azioni` escono dallo
+    schermo.** È la trappola 32 vista da un'altra parte: `.agent-cta` e
+    `.agent-tasto-lungo` sono larghi tutto lo schermo, e in una riga
+    flessibile il secondo finisce fuori, a destra, invisibile — il modulo
+    di Elflines non aveva il tasto «Crea». Quando ci sono un comando e
+    «Annulla», vanno in colonna (`.agent-elo-azioni`), comando sopra.
 
 ## Cosa fanno le App
 
@@ -1825,7 +1840,7 @@ niente di diverso nel giro dell'acquisto.
 | Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
 | Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
-| Elflines Elftracker | 50 E$ | L'account di un MMO fantasy: stirpe, classe e server da un elenco, sei attributi da 1 a 10, il livello da 1 a 60, e i progressi — oro, raid, vittorie PvP — come contatori coi tasti + e −. Non si scrive niente a mano a parte il nome e la gilda. Il modulo non ci tira niente sopra: è un tracker, non un secondo personaggio |
+| Elflines Elftracker | 50 E$ | L'elfo di Elflines Online fatto con le regole dei manuali R. Talsorian: nove STAT, ventidue abilità, Rango da 0 a 10, titolo, punti ferita, oro, armeria, abbonamento e la Pietra incantata di «Magic Returns». Il modulo non ci tira niente sopra: è la scheda, non un secondo personaggio. Vedi «Elflines Online» qui sotto |
 | Big IAAA | 100 E$ | Porta il bonus ad Archivistica da +2 a +3, con un ActiveEffect vero. E manda i dati alla Ziggurat: sta nel manuale, sta nella schermata, **e non si può spegnere** |
 
 **BabelChat non c'è**, ed è deliberato: è l'App Messaggi, che l'Agent ha già
@@ -1844,6 +1859,75 @@ Tre cose da sapere prima di toccarle:
 - **Un post di Garden si firma con l'handle**, non col nome della scheda:
   su una bacheca pubblica ci va il nome di strada. E si firma, punto — chi
   vuole restare coperto non pubblica.
+
+### Elflines Online
+
+La prima versione era **inventata**: stirpi, classi, sei attributi, livello
+da 1 a 60. Di vero c'era solo il prezzo. Adesso segue i manuali, che sono
+gratuiti sul sito di R. Talsorian (pagina dei download, sezione Elflines):
+
+| manuale | cosa ne viene |
+|---|---|
+| Elflines Online (core) | la creazione, le abilità, i Ranghi, i titoli, l'armeria, la morte, l'abbonamento |
+| Expansion Pack 1 | i personaggi pronti, su cui si provano i conti |
+| Daeric Sylar's Guide | i 26 luoghi del mondo, da Elfhold a Heart of Miasma: l'«ultimo campo» si sceglie da lì |
+| Magic Returns | la Pietra incantata e i quaranta incantesimi |
+| World Map, The TCG | niente: la mappa è un'immagine, il gioco di carte è un altro gioco |
+
+**I PDF e il testo estratto non stanno nel repository**, e non ci devono
+finire: sono marcati col nome di chi li ha scaricati.
+
+Le regole, e dove stanno nel codice (`ELO_*` in `agent.js`):
+
+- **Creazione** come un personaggio di Cyberpunk RED senza Ruolo: 50 punti
+  su nove STAT (niente FORTUNA), ognuna fra 3 e 8, e **vanno spesi tutti**;
+  60 punti abilità, nessuna sopra 6, le ×2 costano doppio, l'Elfico parte
+  da 4 gratis. Si possono lasciare punti abilità: il Wayfarer di Expansion
+  Pack 1 ne spende 58. 200 gp per l'armeria, e quello che avanza resta.
+  `eloValidaCreazione()` è l'unico posto dove stanno queste regole: la usano
+  il contatore dal vivo e il salvataggio.
+- **Magia** (INT, ×1) si prende alla creazione solo comprando una Pietra,
+  10 eb dal portafogli vero. Dopo, si alza salendo di Rango solo se l'elfo
+  è sintonizzato.
+- **Rango** da 0 a 10, e non si scrive: è il numero di `progressi`. Ai
+  Ranghi 1–3 si alza una STAT di uno; dal 4 al 10 o una ×2 di due, o due
+  abilità normali diverse di due ciascuna. Niente va oltre 10. `eloSali()`
+  rifiuta tutto il resto, e tornare indietro toglie l'ultimo progresso —
+  per questo STAT e abilità della creazione e i progressi stanno separati.
+- **Titolo** al Rango 3: la STAT alzata più volte nei primi tre Ranghi.
+  Tre STAT diverse fanno Wayfarer. Prima del 3 c'è solo «punta a». I nomi
+  dei titoli sono inglesi e non si traducono.
+- **Punti ferita** come in Cyberpunk RED: 10 + 5 × (CORPO+VOLONTÀ)/2
+  arrotondato in su; ferito grave a metà, Tiro contro la Morte = CORPO.
+- **Morte**: si rinasce all'ultimo campo e si pagano 2000 gp di tassa.
+  Chi non li ha resta malato (MOVIMENTO 1) finché non paga.
+- **Oro**: 1 eb = 100 gp, comprato con soldi veri dalla Banca. Un account
+  al Rango 10 vale 500 eb: la scheda lo dice, la vendita la fa il tavolo.
+- **Abbonamento**: 20 eb al mese, **compreso dal vitto Generico in su**
+  (`eloAbbonamentoIncluso()`, confronta col costo del vitto generico, così
+  regge anche le voci homebrew). Altrimenti lo riscuote
+  `rinnovaAbbonamenti()` insieme all'affitto; senza soldi si sospende e
+  arriva un avviso.
+- **La Pietra**: sintonizzarsi consuma una pietra e dà tre incantesimi a
+  caso (moneta più d20 sui quaranta). Potenziare e far evolvere ne
+  consumano una a testa. La Breccia ne dà una a settimana di gioco
+  (`settimanaDiGioco()`). Il nome della pietra sono le sillabe in elfico
+  antico, in ordine alfabetico **inverso del nome inglese** — l'esempio del
+  manuale, Zazzowavifizz, sta in `verifica-elflines.cjs`. I nomi degli
+  incantesimi sono tradotti; l'ordine resta quello inglese, altrimenti la
+  stessa pietra avrebbe due nomi.
+
+Gli incantesimi **non si lanciano dall'App**: il tiro è INT + Magia + 1d10
+contro il VD della portata, col costo in PF, e lo fa il tavolo. È la stessa
+scelta del tempo morto.
+
+**Un account della prima versione non si converte.** Non c'è un modo
+onesto di ricavare nove STAT da sei attributi che il gioco non ha:
+`statoElflines()` lo riconosce (`versione !== 2`), la scheda dice «account
+da rifare», e la creazione riparte col nome e la gilda già scritti.
+
+I nomi italiani delle abilità sono una traduzione del modulo, non quella
+di babele — nelle tabelle del sistema queste abilità accorpate non ci sono.
 
 ### ZPost
 
@@ -2270,6 +2354,7 @@ node verifica-tempo.cjs
 node verifica-soldi.cjs
 node verifica-roach.cjs
 node verifica-garden.cjs
+node verifica-elflines.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -2298,9 +2383,22 @@ proprio sì, quello di un altro no, il master tutto), i commenti sotto il
 post giusto, il tetto dei commenti, e che ogni ordine rifatto due volte
 torni `null`.
 
+`verifica-elflines.cjs` prova le regole di Elflines contro i personaggi
+pronti di Expansion Pack 1: la creazione del Sage e del Warmheart passa
+con 50 e 60 punti, i punti ferita tornano (40, 30, 50), la salita di
+Rango rifiuta tutto quello che il manuale non permette, i titoli, il nome
+della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un
+incantesimo che c'era già.
+
+Dall'ultimo giro `verifica.cjs` ha anche Elflines rifatta: la creazione a
+tendine (dove la FORTUNA non c'è e nessuna STAT si scrive a mano), la
+scheda nelle quattro linguette, la salita di Rango alla fase delle STAT e a
+quella delle abilità, l'elfo malato dopo la morte, la magia sintonizzata e
+no, il modulo di modifica, l'account vuoto e quello della prima versione.
+
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centosessantuno casi: tutte le viste dei due template, più le varianti che
+centosessantanove casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2316,8 +2414,7 @@ database, ZPost in elenco, aperta e vuota, Garden pieno (col proprio post e
 commento), coi post di altri e vuoto, la bacheca della console piena e vuota, HusTool con e
 senza storico, Roach Race a corsa aperta, chiusa, in gara, finita e senza
 corse, WatchBox spento, acceso e su un Agent
-interno, Brainwasher a metà ciclo e completo, Elftracker collegato, in
-modifica e senza account, Sentinel con e senza nodi esposti, Patch Pro in
+interno, Brainwasher a metà ciclo e completo, Sentinel con e senza nodi esposti, Patch Pro in
 bozze e vuota, la home senza sfondo e le impostazioni col selettore.
 
 Dall'ultimo giro ci sono anche i cinque passi della prima accensione (con la
@@ -2334,10 +2431,7 @@ col modulo aperto, con una mail aperta e vuota.
 
 Dall'ultimo giro: gli incarichi del master — sul telefono con la
 targhetta e senza i tasti di modifica, nella console in elenco, vuota, col
-modulo nuovo (che parte da «tutto il tavolo») e in modifica; Elflines con
-la scheda, il modulo a tendine e radio (dove non deve esserci un campo di
-testo per gli attributi), il modulo senza account e la schermata vuota;
-Garden nel feed, col post di un altro, col post aperto e le risposte, nel
+modulo nuovo (che parte da «tutto il tavolo») e in modifica; Garden nel feed, col post di un altro, col post aperto e le risposte, nel
 compositore e vuoto; Patch Pro nelle bozze, con una bozza ripresa, nei
 pubblicati, nei migliori, nelle risposte e vuoto.
 
