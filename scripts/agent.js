@@ -4487,8 +4487,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       gardenCommenta: Agent.#onGardenCommenta,
       gardenCancella: Agent.#onGardenCancella,
       gardenCancellaCommento: Agent.#onGardenCancellaCommento,
-      bangImporto: Agent.#onBangImporto,
-      bangDestinatario: Agent.#onBangDestinatario,
+      trasfA: Agent.#onTrasfA,
+      medscanLivello: Agent.#onMedscanLivello,
+      gladiatoreCambia: Agent.#onGladiatoreCambia,
+      medscanPer: Agent.#onMedscanPer,
+      trasfNumero: Agent.#onTrasfNumero,
+      trasfImporto: Agent.#onTrasfImporto,
       bangInvia: Agent.#onBangInvia,
       husLavoretto: Agent.#onHustoolLavoretto,
       roachApri: Agent.#onRoachApri,
@@ -5628,6 +5632,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bancaInvio: this.stato.bancaModulo === "invia",
       bancaRichiesta: this.stato.bancaModulo === "richiedi",
       bancaCarta: this.stato.bancaModulo === "carta",
+      // Mandare e chiedere hanno una schermata loro: carta, grafico e
+      // movimenti spariscono finche' non hai finito o annullato.
+      bancaPassi: ["invia", "richiedi"].includes(this.stato.bancaModulo),
+      trasf: ["invia", "richiedi"].includes(this.stato.bancaModulo)
+        ? this.#contestoTrasferimento(this.stato.bancaModulo === "richiedi" ? "chiedi" : "invia")
+        : null,
       seriale: serialeDi(this.attore),
 
       settimana: settimana.map(g => ({
@@ -6112,46 +6122,70 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #contestoBangme() {
     const eddies = trovaEddies(this.attore);
+    return {
+      vistaBangme: true,
+      eddies: eddies.valore,
+      eddiesNoti: eddies.valore !== null,
+      trasf: this.#contestoTrasferimento("invia")
+    };
+  }
+
+  /**
+   * Mandare o chiedere soldi, in tre passi: a chi, quanto, conferma. Lo usano
+   * BangMe e i due pannelli della Banca, che prima erano tre moduli diversi
+   * per la stessa cosa — e quello della Banca erano tre campi senza nome.
+   *
+   * Un passo alla volta: finche' non hai scelto a chi, «quanto» non c'e'.
+   * Il tasto in fondo dice tutta la frase — «Invia 200 eb a Rogue» — cosi'
+   * prima di premerlo si legge cosa succedera'.
+   *
+   * Il destinatario si sceglie toccando la rubrica, o scrivendo un numero.
+   * Un numero coperto resta `???`: il numero va solo in `data-numero`.
+   */
+  #contestoTrasferimento(modo) {
     const coperti = numeriCoperti(this.attore);
     const scelto = normalizzaNumero(this.stato.bersaglio ?? "");
-    const importo = Number(this.stato.importo) || 0;
+    const importo = Math.max(0, Math.floor(Number(this.stato.importo) || 0));
+    const eddies = trovaEddies(this.attore);
+
+    const nomeDi = (numero) => coperti.has(numero)
+      ? etichettaCoperta()
+      : (nomePerNumero(this.attore, numero) || numero);
 
     const destinatari = leggiVoci(this.attore, "contatti")
       .filter(v => v.numero)
       .map(v => {
         const numero = normalizzaNumero(v.numero);
         const coperto = coperti.has(numero);
-        return {
-          numero,
-          coperto,
-          nome: coperto ? etichettaCoperta() : (v.nome || numero),
-          iniziale: iniziali(coperto ? etichettaCoperta() : (v.nome || numero)),
-          sotto: coperto ? "" : numero,
-          scelto: numero === scelto
-        };
+        const nome = coperto ? etichettaCoperta() : (v.nome || numero);
+        return { numero, nome, iniziale: iniziali(nome), sotto: coperto ? "" : numero };
       });
 
+    const chi = scelto ? nomeDi(scelto) : "";
+    const formato = modo === "chiedi" ? "CPRX.TrasfChiedi" : "CPRX.TrasfInvia";
+    const restano = eddies.valore === null ? null : eddies.valore - importo;
+
     return {
-      vistaBangme: true,
-      eddies: eddies.valore,
-      eddiesNoti: eddies.valore !== null,
-      bangImporto: importo,
-      bangImporti: [50, 200, 1000, 5000].map(v => ({
+      chiedi: modo === "chiedi",
+      destinatari,
+      vuoto: destinatari.length === 0,
+      scelto: scelto ? { nome: chi, iniziale: iniziali(chi) } : null,
+      importo: importo || "",
+      importi: [50, 200, 1000, 5000].map(v => ({
         valore: v,
         etichetta: v >= 1000 ? `${v / 1000}K` : String(v),
         scelto: importo === v
       })),
-      bangDestinatari: destinatari,
-      bangVuoto: destinatari.length === 0,
-      bersaglio: this.stato.bersaglio ?? "",
-      // Il tasto dice cosa sta per fare: senza destinatario o senza importo
-      // non c'e' niente da mandare, e si vede prima di premerlo.
-      bangPronto: !!scelto && importo > 0,
-      bangEtichetta: !scelto
-        ? game.i18n.localize("CPRX.BangSceglQualcuno")
-        : (importo > 0
-            ? game.i18n.format("CPRX.BangInvia", { quanto: importo })
-            : game.i18n.localize("CPRX.BangMettiImporto"))
+      pronto: !!scelto && importo > 0,
+      chi,
+      formato,
+      etichetta: importo > 0
+        ? game.i18n.format(formato, { quanto: importo, chi })
+        : game.i18n.localize("CPRX.TrasfMettiImporto"),
+      // Quanto ti resta dopo: chi chiede non spende niente.
+      restano: modo === "chiedi" || restano === null ? null : restano,
+      saldo: eddies.valore,
+      sotto: modo !== "chiedi" && restano !== null && restano < 0
     };
   }
 
@@ -7037,6 +7071,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       vistaGladiator: true,
+      // Tre passi: il tuo gladiatore, chi sfidi, come. Il secondo usa la
+      // stessa scelta dalla rubrica dei soldi.
+      glScegli: !glad || !!this.stato.glCambia,
+      trasf: glad ? this.#contestoTrasferimento("invia") : null,
       composto: this.stato.composto ?? "",
       posta: this.stato.posta ?? "",
       agentInterno: haAgentInterno(this.attore),
@@ -7143,6 +7181,17 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const abbonato = abbonatoTrauma(this.attore);
     const def = stato ? MEDSCAN_LIVELLI[stato.livello] : null;
 
+    // Due passi: cosa ti serve, per chi. Il secondo compare solo dopo il
+    // primo, e il tasto in fondo dice tutta la frase. Prima c'era un campo
+    // «per quale Agent» sopra il listino, e un tasto «Collega» su ogni
+    // voce: non si capiva che il campo andava riempito prima.
+    const scelta = MEDSCAN_LIVELLI[this.stato.medLivello] ? this.stato.medLivello : "";
+    const perAltro = this.stato.medPer === "altro";
+    const trasf = perAltro ? this.#contestoTrasferimento("invia") : null;
+    const defScelta = scelta ? MEDSCAN_LIVELLI[scelta] : null;
+    const prezzoScelta = defScelta ? (abbonato ? 0 : defScelta.prezzo) : 0;
+    const perChi = perAltro ? (trasf?.scelto?.nome ?? "") : "";
+
     return {
       vistaMedscan: true,
       composto: this.stato.composto ?? "",
@@ -7156,9 +7205,21 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         prezzo: abbonato ? 0 : l.prezzo,
         bonus: l.bonus,
         ore: l.ore,
+        scelto: chiave === scelta,
         // L'abbonato non paga: il prezzo non puo' fermarlo.
         troppoCaro: !abbonato && eddies.valore !== null && l.prezzo > eddies.valore
       })),
+      medScelta: scelta,
+      medPerAltro: perAltro,
+      trasf,
+      // Pronto: un livello, e — se e' per un altro — a chi.
+      medPronto: !!scelta && (!perAltro || !!trasf?.scelto),
+      medEtichetta: !scelta ? "" : game.i18n.format(
+        perAltro ? "CPRX.MedscanCollegaPer" : "CPRX.MedscanCollegaMe", {
+          cosa: game.i18n.localize(defScelta.etichetta),
+          chi: perChi || "…",
+          prezzo: prezzoScelta ? `${prezzoScelta} eb` : game.i18n.localize("CPRX.MedscanGratis")
+        }),
       consulto: stato && !stato.scaduto ? {
         etichetta: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanPronto"),
         usi: game.i18n.localize(def?.usi ?? "CPRX.MedscanUsiPronto"),
@@ -7627,6 +7688,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         if (campo) campo.value = evento.currentTarget.value ?? "";
       });
 
+    // Soldi, passo «quanto»: scrivere l'importo aggiorna la frase del tasto
+    // — «Invia 340 eb a Rogue» — senza ridisegnare, che toglierebbe il
+    // fuoco dal campo a ogni cifra.
+    const campoImporto = this.element.querySelector("[data-trasf-importo]");
+    campoImporto?.addEventListener("input", () => this.#scriviImporto(campoImporto.value));
+
     // Scorrimento conservato: dopo un acquisto la lista deve restare dov'era.
     // Sulla home scorre la pagina attiva, non il contenitore che le tiene
     // affiancate — quello si muove in orizzontale e non scorre mai.
@@ -7954,7 +8021,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const quale = target.dataset.pannello;
     this.stato = {
       ...this.stato,
-      bancaModulo: this.stato.bancaModulo === quale ? "" : quale
+      bancaModulo: this.stato.bancaModulo === quale ? "" : quale,
+      bersaglio: "",
+      importo: 0
     };
     this.render();
   }
@@ -7967,8 +8036,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onBancaRichiedi() {
     if (!this.puoScrivere) return;
 
-    const quanto = Math.floor(Number(this.element.querySelector('[name="importo"]')?.value ?? 0));
-    const numero = this.element.querySelector('[name="bersaglio"]')?.value ?? "";
+    const quanto = this.#importoScritto();
+    const numero = this.stato.bersaglio ?? "";
     const causale = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
 
     if (!Number.isFinite(quanto) || quanto <= 0) {
@@ -7992,7 +8061,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       })
     });
 
-    this.stato = { ...this.stato, bancaModulo: "", bersaglio: "" };
+    this.stato = { ...this.stato, bancaModulo: "", bersaglio: "", importo: 0 };
     ui.notifications.info(game.i18n.format("CPRX.BancaRichiestaMandata", { quanto }));
     this.render();
   }
@@ -8805,61 +8874,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * partito — e Foundry non ha transazioni per chiuderlo.
    */
   static async #onBancaInvia() {
-    if (!this.puoScrivere) return;
-
-    const quanto = Math.floor(Number(this.element.querySelector('[name="importo"]')?.value ?? 0));
-    const causale = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
-    const numero = this.element.querySelector('[name="bersaglio"]')?.value ?? "";
-
-    if (!Number.isFinite(quanto) || quanto <= 0) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
-      return;
-    }
-
-    const rotta = await this.#rotta(numero);
-    if (!rotta) return;
-
-    const eddies = trovaEddies(this.attore);
-    if (eddies.valore === null || eddies.valore < quanto) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
-      return;
-    }
-
-    if (!(await accredita(this.attore, -quanto, causale))) {
-      ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
-      return;
-    }
-
-    await segnaMovimento(this.attore, {
-      id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
-      importo: -quanto,
-      causale,
-      controparte: identita(rotta.attoreAltro).handle
-    });
-
-    await invia({
-      tipo: TIPO.SERVIZIO,
-      app: "banca",
-      titolo: game.i18n.localize("CPRX.AppBanca"),
-      da: rotta.mio,
-      a: rotta.altro,
-      daAttore: this.attore,
-      aAttore: rotta.attoreAltro,
-      testo: game.i18n.format("CPRX.BancaRicevuto", { quanto, da: identita(this.attore).handle }),
-      // L'accredito sulla scheda dell'altro lo scrive un suo proprietario.
-      accredito: {
-        su: rotta.attoreAltro.id,
-        importo: quanto,
-        causale,
-        controparte: identita(this.attore).handle
-      }
-    });
-
-    this.stato.bersaglio = "";
-    ui.notifications.info(game.i18n.format("CPRX.BancaInviato", { quanto }));
-    this.render();
+    await this.#eseguiTrasferimento("banca");
   }
+
 
   /**
    * Alloggio e vitto si premono, non si salvano: sono pillole, e una pillola
@@ -9159,7 +9176,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSfida(event, target) {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const rotta = await this.#rotta(target.dataset.numero ?? digitato ?? this.stato.composto ?? "");
+    const numero = target.dataset.numero || this.stato.bersaglio || digitato || this.stato.composto || "";
+    if (!numero) {
+      ui.notifications.warn(game.i18n.localize("CPRX.ArenaScegliChi"));
+      return;
+    }
+    const rotta = await this.#rotta(numero);
     if (!rotta) return;
 
     if (!appInstallate(rotta.attoreAltro).includes("gladiator")) {
@@ -9295,6 +9317,13 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const id = this.element.querySelector('[name="gladiatore"]')?.value ?? "";
     if (id) await this.attore.setFlag(MODULO, "gladiatore", id);
     else await this.attore.unsetFlag(MODULO, "gladiatore");
+    this.stato = { ...this.stato, glCambia: false };
+    this.render();
+  }
+
+  /** Arena, passo «il tuo gladiatore»: riapre la tendina per cambiarlo. */
+  static #onGladiatoreCambia() {
+    this.stato = { ...this.stato, glCambia: !this.stato.glCambia };
     this.render();
   }
 
@@ -9394,11 +9423,16 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onMedscanRichiedi(event, target) {
     if (!this.puoScrivere) return;
 
-    const def = MEDSCAN_LIVELLI[target.dataset.livello];
+    const livello = target.dataset.livello || this.stato.medLivello;
+    const def = MEDSCAN_LIVELLI[livello];
     if (!def) return;
 
     // Il consulto si puo' pagare per se' o per un altro Agent.
-    const grezzo = (this.element.querySelector('[name="perNumero"]')?.value ?? "").trim();
+    const grezzo = this.stato.medPer === "altro" ? (this.stato.bersaglio ?? "").trim() : "";
+    if (this.stato.medPer === "altro" && !grezzo) {
+      ui.notifications.warn(game.i18n.localize("CPRX.MedscanScegliChi"));
+      return;
+    }
     let beneficiario = this.attore;
     if (grezzo) {
       beneficiario = attorePerNumero(grezzo);
@@ -9445,7 +9479,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     const valore = {
-      livello: target.dataset.livello,
+      livello,
       fino: (game.time?.worldTime ?? 0) + def.ore * 3600,
       per: this.attore.name,
       gratis: abbonato
@@ -9479,6 +9513,20 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     });
 
+    this.stato = { ...this.stato, medLivello: "", medPer: "", bersaglio: "" };
+    this.render();
+  }
+
+  /** MedScan, passo «cosa ti serve». Toccato due volte si toglie. */
+  static #onMedscanLivello(event, target) {
+    const livello = target.dataset.livello;
+    this.stato = { ...this.stato, medLivello: this.stato.medLivello === livello ? "" : livello };
+    this.render();
+  }
+
+  /** MedScan, passo «per chi»: io, o un altro Agent. */
+  static #onMedscanPer(event, target) {
+    this.stato = { ...this.stato, medPer: target.dataset.per === "altro" ? "altro" : "", bersaglio: "" };
     this.render();
   }
 
@@ -9806,13 +9854,26 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- BangMe! ------------------------------------------------------ */
 
-  static #onBangImporto(event, target) {
-    this.stato = { ...this.stato, importo: Number(target.dataset.importo) || 0 };
+  /** Passo «a chi»: tocchi una riga della rubrica. Vuoto vuol dire «cambia». */
+  static #onTrasfA(event, target) {
+    this.stato = { ...this.stato, bersaglio: target.dataset.numero ?? "" };
     this.render();
   }
 
-  static #onBangDestinatario(event, target) {
-    this.stato = { ...this.stato, bersaglio: target.dataset.numero ?? "" };
+  /** Passo «a chi», col numero scritto a mano invece che preso dalla rubrica. */
+  static #onTrasfNumero() {
+    const numero = normalizzaNumero(this.element.querySelector('[name="trasfNumero"]')?.value ?? "");
+    if (!numero) {
+      ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
+      return;
+    }
+    this.stato = { ...this.stato, bersaglio: numero };
+    this.render();
+  }
+
+  /** Passo «quanto»: le pillole degli importi pronti. */
+  static #onTrasfImporto(event, target) {
+    this.stato = { ...this.stato, importo: Number(target.dataset.importo) || 0 };
     this.render();
   }
 
@@ -9822,18 +9883,34 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * posso scrivere. L'addebito viene prima: se fallisce non parte niente.
    */
   static async #onBangInvia() {
+    await this.#eseguiTrasferimento("bangme");
+  }
+
+  /**
+   * Il trasferimento e' uno solo, per BangMe e per la Banca: mi addebito da
+   * solo, e l'accredito viaggia sulla busta perche' sulla scheda di un altro
+   * non posso scrivere — lo applica il client eletto, la stessa strada di
+   * MedScan. L'addebito viene prima: se fallisce non parte niente. Il buco
+   * possibile e' quello gia' noto degli acquisti — soldi tolti e messaggio
+   * mai partito — e Foundry non ha transazioni per chiuderlo.
+   */
+  async #eseguiTrasferimento(app) {
     if (!this.puoScrivere) return;
 
-    const scritto = this.element.querySelector('[name="importo"]')?.value;
-    const quanto = Math.floor(Number(scritto ?? this.stato.importo ?? 0));
-
+    const quanto = this.#importoScritto();
     if (!Number.isFinite(quanto) || quanto <= 0) {
       ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
       return;
     }
 
     const rotta = await this.#rotta(this.stato.bersaglio ?? "");
-    if (!rotta || !rotta.attoreAltro) return;
+    if (!rotta) return;
+    // Il numero libero del master non ha una scheda: non c'e' dove
+    // accreditare. Prima la Banca ci provava e si rompeva a meta'.
+    if (!rotta.attoreAltro) {
+      ui.notifications.warn(game.i18n.localize("CPRX.TrasfNessunConto"));
+      return;
+    }
 
     const eddies = trovaEddies(this.attore);
     if (eddies.valore === null || eddies.valore < quanto) {
@@ -9841,7 +9918,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const causale = game.i18n.localize("CPRX.BangCausale");
+    const scritta = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
+    const causale = scritta || (app === "bangme"
+      ? game.i18n.localize("CPRX.BangCausale")
+      : game.i18n.localize("CPRX.BancaSenzaCausale"));
 
     if (!(await accredita(this.attore, -quanto, causale))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
@@ -9858,8 +9938,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await invia({
       tipo: TIPO.SERVIZIO,
-      app: "bangme",
-      titolo: APP_ACQUISTABILI.bangme.nome,
+      app,
+      titolo: app === "bangme"
+        ? APP_ACQUISTABILI.bangme.nome
+        : game.i18n.localize("CPRX.AppBanca"),
       da: rotta.mio,
       a: rotta.altro,
       daAttore: this.attore,
@@ -9873,10 +9955,40 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     });
 
-    this.stato = { ...this.stato, importo: 0 };
+    // Fatto: si torna al primo passo, e la Banca torna al conto.
+    this.stato = { ...this.stato, importo: 0, bersaglio: "", bancaModulo: "" };
     ui.notifications.info(game.i18n.format("CPRX.BancaInviato", { quanto }));
     this.render();
   }
+
+  /** Il campo dell'importo cambia: stato, pillole, tasto e saldo che resta. */
+  #scriviImporto(valore) {
+    const quanto = Math.max(0, Math.floor(Number(valore) || 0));
+    this.stato.importo = quanto;
+    for (const p of this.element.querySelectorAll("[data-action='trasfImporto']")) {
+      p.classList.toggle("attiva", Number(p.dataset.importo) === quanto);
+    }
+    const cta = this.element.querySelector("[data-trasf-cta]");
+    if (cta) {
+      cta.textContent = quanto > 0
+        ? game.i18n.format(cta.dataset.formato, { quanto, chi: cta.dataset.chi })
+        : game.i18n.localize("CPRX.TrasfMettiImporto");
+      cta.classList.toggle("scarica", quanto <= 0);
+    }
+    const resto = this.element.querySelector("[data-trasf-restano]");
+    if (resto) {
+      const dopo = Number(resto.dataset.saldo) - quanto;
+      resto.textContent = game.i18n.format("CPRX.TrasfRestano", { quanto: dopo });
+      resto.classList.toggle("critico", dopo < 0);
+    }
+  }
+
+  /** L'importo del passo «quanto»: il campo vince sulla pillola. */
+  #importoScritto() {
+    const campo = this.element.querySelector('[name="importo"]')?.value;
+    return Math.floor(Number(campo || this.stato.importo || 0));
+  }
+
 
   /* --- HusTool ------------------------------------------------------ */
 

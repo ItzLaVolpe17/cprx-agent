@@ -149,14 +149,32 @@ const viste = {
   /* Il pannello del bonifico si apre da un tasto: chiuso non c'e'. */
   vistaBancaInvio: {
     vistaBanca: true, appCorrente: "banca",
-    _con: ['data-action="bancaInvia"'],
-    eddies: 100, eddiesNoti: true, intestatario: "Zero", numeroMio: "555-0142",
+    // Mandare ha una schermata sua: la carta e i movimenti non ci sono.
+    _con: ['data-action="bancaInvia"', 'name="causale"', "agent-passo-testa"],
+    _senza: ["agent-conto-tasti", "agent-flusso"],
+    eddies: 4000, intestatario: "Zero", numeroMio: "555-0142",
     bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000", scadenzaCarta: "01/79",
     seriale: "CR-000-000", bancaModulo: "invia", bancaInvio: true,
-    bancaRichiesta: false, bancaCarta: false,
+    bancaRichiesta: false, bancaCarta: false, bancaPassi: true, eddiesNoti: true,
+    trasf: { chiedi: false, destinatari: [], vuoto: false,
+      scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
+      importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
+      pronto: true, chi: "Rogue", formato: "CPRX.TrasfInvia", etichetta: "Invia 200 eb a Rogue",
+      restano: 3800, saldo: 4000, sotto: false },
     settimana: [], nettoSettimana: 0, entrateMese: 0, usciteMese: 0,
     filtriBanca: [], vuoto: true, giorni: []
   },
+  vistaBancaRichiesta: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ['data-action="bancaRichiedi"', "Chiedi a Rogue"],
+    _senza: ["Sul conto ti restano", "agent-conto-tasti"],
+    eddies: 4000, eddiesNoti: true, bancaModulo: "richiedi", bancaRichiesta: true, bancaPassi: true,
+    trasf: { chiedi: true, destinatari: [], vuoto: false, scelto: { nome: "Rogue", iniziale: "R" },
+      importo: "", importi: [], pronto: false, chi: "Rogue", formato: "CPRX.TrasfChiedi",
+      etichetta: "Chiedi a Rogue", restano: null, saldo: 4000, sotto: false },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+
   vistaBancaVuota: {
     vistaBanca: true, eddies: "\u2014", eddiesNoti: false, intestatario: "Zero",
     numeroMio: "555-0142", bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000",
@@ -667,16 +685,31 @@ const viste = {
   },
   vistaGladiatorSenzaSfida: {
     vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
+    _con: ['data-action="gladiatoreCambia"', 'data-action="sfida"', 'name="posta"', "agent-passo fatto"],
+    _senza: ['name="gladiatore"'],
     gladiatore: { id: "g", nome: "Ronin", immagine: "r.png",
                   ferite: 40, armatura: 11, ref: 8, corpo: 8 },
-    candidati: [{ id: "g", nome: "Ronin", scelto: true }], haCandidati: true,
+    candidati: [{ id: "g", nome: "Ronin", scelto: true }], haCandidati: true, glScegli: false,
+    trasf: { destinatari: [], vuoto: false, scelto: { nome: "Kiwi", iniziale: "K" } },
     bilancio: { duelli: 4, vinti: 3, persi: 1 }, haStorico: true,
     storico: [{ id: "1", avversario: "Kiwi", vinto: true, round: 5,
                 etichettaModo: "Classificata", quando: "08/08" }]
   },
+  // Gladiatore collegato, nessuno scelto da sfidare: niente tasti di sfida.
+  vistaGladiatorChi: {
+    vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
+    _con: ['data-action="trasfA"', "agent-passo spento"],
+    _senza: ['data-action="sfida"'],
+    gladiatore: { id: "g", nome: "Ronin", immagine: "r.png", ferite: 40, armatura: 11, ref: 8 },
+    candidati: [], glScegli: false,
+    trasf: { destinatari: [{ numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" }],
+             vuoto: false, scelto: null },
+    bilancio: { duelli: 0, vinti: 0, persi: 0 }, haStorico: false, storico: []
+  },
+
   vistaGladiatorSenzaScheda: {
     vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
-    gladiatore: null, candidati: [{ id: "g", nome: "Ronin", scelto: false }],
+    gladiatore: null, candidati: [{ id: "g", nome: "Ronin", scelto: false }], glScegli: true,
     haCandidati: true, bilancio: { duelli: 0, vinti: 0, persi: 0 },
     haStorico: false, storico: [],
     _senza: ['data-action="sfida"']
@@ -790,19 +823,31 @@ const viste = {
     gardenVuoto: true, gardenVoci: []
   },
   vistaBangme: {
-    appCorrente: "bangme", _con: ["app-bangme", 'data-action="bangImporto"', 'data-action="bangInvia"'],
-    vistaBangme: true, eddies: 4000, eddiesNoti: true, bangImporto: 200,
-    bangImporti: [
-      { valore: 50, etichetta: "50", scelto: false },
-      { valore: 200, etichetta: "200", scelto: true }
-    ],
-    bangDestinatari: [
-      { numero: "555-0001", coperto: false, nome: "Rogue", iniziale: "R",
-        sotto: "555-0001", scelto: true }
-    ],
-    bangVuoto: false, bersaglio: "555-0001", bangPronto: true,
-    bangEtichetta: "Invia 200 eb"
+    appCorrente: "bangme",
+    _con: ["app-bangme", 'data-action="trasfImporto"', 'data-action="bangInvia"', "Invia 200 eb a Rogue",
+           "data-trasf-importo", "agent-passo fatto", "Sul conto ti restano", 'data-saldo="4000"'],
+    _senza: ['data-action="trasfNumero"'],
+    vistaBangme: true, eddies: 4000, eddiesNoti: true,
+    trasf: { chiedi: false, destinatari: [], vuoto: false,
+      scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
+      importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
+      pronto: true, chi: "Rogue", formato: "CPRX.TrasfInvia", etichetta: "Invia 200 eb a Rogue",
+      restano: 3800, saldo: 4000, sotto: false }
   },
+  // Primo passo: la rubrica da toccare, «quanto» spento, nessun tasto
+  // d'invio. Il numero coperto resta solo in data-numero.
+  vistaBangmeAChi: {
+    vistaBangme: true, appCorrente: "bangme", eddies: 4000, eddiesNoti: true,
+    _con: ['data-action="trasfA"', 'data-action="trasfNumero"', "agent-passo spento"],
+    _senza: ['data-action="bangInvia"', 'data-action="trasfImporto"'],
+    _vietato: ["555-0666"],
+    trasf: { chiedi: false, destinatari: [
+        { numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" },
+        { numero: "555-0666", nome: "???", iniziale: "?", sotto: "" }
+      ], vuoto: false, scelto: null, importo: "", importi: [], pronto: false,
+      chi: "", formato: "CPRX.TrasfInvia", etichetta: "Scegli quanto", restano: null, saldo: 4000, sotto: false }
+  },
+
   vistaHustool: {
     appCorrente: "hustool", _con: ["app-hustool", 'data-action="husLavoretto"'],
     vistaHustool: true, husPaga: 10, husMinuti: 30, husVuoto: false, husTotale: 20,
@@ -1066,7 +1111,8 @@ const viste = {
   },
   vistaNcpdVuoto: { vistaNcpd: true, vuoto: true, voci: [], scheda: null },
   vistaMedscan: {
-    appCorrente: "medscan", _con: ["app-medscan"],
+    appCorrente: "medscan", _con: ["app-medscan", 'data-action="medscanLivello"', "agent-passo spento"],
+    _senza: ['data-action="medscanRichiedi"'],
     composto: "", eddies: 900, eddiesNoti: true, abbonato: false,
     livelli: [
       { chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1 a Pronto Soccorso.",
@@ -1077,6 +1123,21 @@ const viste = {
     consulto: { etichetta: "Pronto soccorso", usi: "+1 a Pronto Soccorso.",
                 bonus: 1, per: "Zero", restano: 45 }
   },
+  // Livello scelto, per un altro Agent non ancora scelto: la rubrica compare
+  // sotto le due pillole, il tasto c'e' ma e' scarico.
+  vistaMedscanPerAltro: {
+    vistaMedscan: true, appCorrente: "medscan", eddies: 900, eddiesNoti: true, abbonato: false,
+    _con: ['data-action="medscanPer"', 'data-action="trasfA"', 'data-action="medscanRichiedi"',
+           "agent-listino-voce scelto", "agent-cta scarica"],
+    livelli: [{ chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1.", prezzo: 100,
+                bonus: 1, ore: 1, scelto: true, troppoCaro: false }],
+    medScelta: "pronto", medPerAltro: true, medPronto: false,
+    medEtichetta: "Collega per … · Pronto soccorso · 100 eb",
+    trasf: { destinatari: [{ numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" }],
+             vuoto: false, scelto: null },
+    consulto: null
+  },
+
   vistaMedscanAbbonato: {
     vistaMedscan: true, composto: "", eddies: 0, eddiesNoti: true, abbonato: true,
     livelli: [{ chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1.",

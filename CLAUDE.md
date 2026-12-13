@@ -461,6 +461,48 @@ ricorrono in ogni App»:
 | `.agent-punto` | il pallino del non letto |
 | `.agent-sezione-riga` | il titolo di sezione: etichetta, filetto, e a volte una cifra a destra |
 
+### I moduli a passi
+
+Un modulo che chiede più di una cosa si scrive **a passi numerati**, come
+la posta della console: un tondo col numero e una parola — «A chi»,
+«Quanto», «Perché» — e il passo dopo compare solo quando hai fatto quello
+prima. Fatto, il passo si richiude in una riga sola (chi hai scelto, e
+«Cambia»); quello che non tocca ancora resta scritto ma spento, così si
+vede dove si arriva. Il tasto in fondo dice tutta la frase: «Invia 200 eb
+a Rogue», «Collega per Kiwi · Chirurgia · 500 eb».
+
+Prima BangMe apriva con un importo enorme e la rubrica sotto, la Banca
+aveva tre campi senza nome, e MedScan un campo «per quale Agent» sopra un
+listino con un tasto su ogni voce: si capiva cosa c'era, non in che
+ordine andava fatto.
+
+| classe | cos'è |
+|---|---|
+| `.agent-passo` | il titolo del passo; `.fatto` riempie il tondo, `.spento` lo abbassa |
+| `.agent-passo-scelta` | il passo fatto, chiuso in una riga con «Cambia» |
+| `.agent-passo-riga` | una riga della rubrica da toccare |
+| `.agent-passo-testa` | «← Conto» più il titolo, quando i passi hanno una schermata loro |
+
+Dove ci sono: BangMe e i due pannelli della Banca (mandare e chiedere, che
+adesso coprono carta e movimenti finché non hai finito), MedScan, il
+Gladiator, il gruppo nuovo dei Messaggi e la mail di ZPost.
+
+**Scegliere a chi è un pezzo solo.** `#contestoTrasferimento()` dà la
+rubrica, chi è scelto, gli importi e la frase del tasto; le azioni sono
+`trasfA` (tocchi una riga, o «Cambia» col numero vuoto), `trasfNumero` (il
+numero scritto a mano) e `trasfImporto`. Lo usano anche MedScan e il
+Gladiator, che di soldi non ne mandano ma un destinatario lo scelgono:
+il numero sta in `stato.bersaglio`, e `#vai()` lo azzera cambiando App. Un
+numero coperto resta `???` e il numero va solo in `data-numero`.
+
+Mandare soldi è una funzione sola, `#eseguiTrasferimento(app)`, per BangMe
+e per la Banca — prima erano due copie dello stesso giro. Il campo
+dell'importo aggiorna la frase del tasto e il saldo che resta scrivendo sul
+DOM (`#scriviImporto()`), non ridisegnando: un `render()` a ogni cifra
+toglierebbe il fuoco dal campo. Al numero libero del master non si mandano
+soldi: non ha una scheda dove accreditarli, e prima la Banca ci provava e si
+rompeva a metà.
+
 Il titolo di sezione porta le **parentesi quadre** del prototipo, e le porta
 dal CSS (`::before` / `::after` sull'etichetta che apre la riga) e non dal
 testo: non sono una parola, sono la forma del titolo, e nei file di lingua
@@ -1731,7 +1773,7 @@ niente di diverso nel giro dell'acquisto.
 | Ask Alex Anything | 0 (gratuita) | «Cerca ed esamina informazioni sulla CitiNet locale.» La CitiNet locale **è il Database Urbano di Ziggurat**: Alex non tiene un secondo archivio, cerca in quello. Il riassunto è il conto delle voci e delle categorie che le hanno prodotte — non un testo generato. Il tasto tira una prova di **Archivistica** vera: STAT + abilità + il bonus dell'Agent |
 | ZPost | 0 | La posta. Corrispondenza come gli SMS — stesso filo, stesso ufficio postale — ma con **oggetto** e testo lungo, e per questo `TIPO.EMAIL` la tiene separata: in Messaggi non compare, e nemmeno il contrario. Si scrive, si risponde, si inoltra e si cancella; arriva col suono, la notifica e la striscia. Vedi «ZPost» qui sotto |
 | Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo. Sotto ogni post ci sono i commenti, e ognuno cancella i propri post e i propri commenti. Il master modera dalla console. Vedi «Garden» qui sotto |
-| BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta. Cambia il gesto: importi pronti e i destinatari presi dalla rubrica |
+| BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta, la stessa funzione. Cambia il gesto: tre passi, a chi (dalla rubrica), quanto (importi pronti), conferma |
 | HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
 | Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
@@ -2175,7 +2217,7 @@ torni `null`.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centoquarantacinque casi: tutte le viste dei due template, più le varianti che
+centoquarantanove casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2224,7 +2266,11 @@ posta nelle sue tre schermate — elenco, nuovo messaggio coi tre passi, filo
 aperto (anche di gruppo) — più la scheda senza numero libero, dove c'è solo
 il modulo dell'identità; la striscia della chiamata al numero libero, in
 arrivo e in linea; e il calendario del master con un evento privato e la
-tendina «Chi lo vede» nel modulo.
+tendina «Chi lo vede» nel modulo. E i moduli a passi: BangMe al primo passo
+(nessun tasto d'invio, il numero coperto solo in `data-numero`) e
+all'ultimo, la Banca che manda e che chiede, MedScan con un livello scelto
+per un altro Agent, il Gladiator col gladiatore collegato e nessuno da
+sfidare.
 
 Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
 pezzi di marcatura che **devono** esserci (la classe di marca di ogni App
