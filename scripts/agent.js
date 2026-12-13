@@ -702,7 +702,10 @@ function identitaMaster() {
     filo: Array.isArray(dati.filo) ? dati.filo : [],
     // Le mail del numero libero gia' aperte dalla console: la stessa
     // regola di `zpostLette`, una per una e non per filo.
-    mailLette: Array.isArray(dati.mailLette) ? dati.mailLette : []
+    mailLette: Array.isArray(dati.mailLette) ? dati.mailLette : [],
+    // I messaggi letti dalla console, per filo: la stessa forma di `letti`
+    // su un Agent — `{ chiave: quando }`, numero o `g:<id>`.
+    letti: (dati.letti && typeof dati.letti === "object") ? dati.letti : {}
   };
 }
 
@@ -1446,13 +1449,68 @@ function oggettoRisposta(oggetto) {
  * nessun altro in linea.
  */
 function chiamataCorrente(attore) {
-  const chiamate = traffico(attore).filter(v => v.tipo === TIPO.CHIAMATA);
-  if (!chiamate.length) return null;
+  const libero = normalizzaNumero(identitaMaster().numero);
+  return statoChiamata(traffico(attore), numeroDi(attore), {
+    coperti: numeriCoperti(attore),
+    // Il numero libero non ha una scheda: quando chiama il master, sul
+    // display va il nome che si e' dato, non dieci cifre.
+    nomeDi: (n) => nomePerNumero(attore, n) || attorePerNumero(n)?.name
+      || (libero && n === libero ? identitaMaster().nome : "") || n
+  });
+}
+
+/**
+ * La chiamata del numero libero del master. Stessa macchina di un Agent —
+ * le voci sono le stesse, cambia solo da dove si leggono — e nessuna
+ * copertura: la console vede i nomi, come per i messaggi.
+ */
+function chiamataMaster() {
+  const numero = normalizzaNumero(identitaMaster().numero);
+  if (!numero) return null;
+  return statoChiamata(trafficoMaster(), numero, {
+    coperti: new Set(), copre: false,
+    nomeDi: (n) => attorePerNumero(n)?.name || n
+  });
+}
+
+/**
+ * Il traffico del numero libero: l'archivio nell'impostazione di mondo piu'
+ * le buste ancora in giro, come `traffico()` per un attore. Senza le buste
+ * uno squillo al master si vedrebbe solo dopo che il postino l'ha
+ * archiviato — e dopo 45 secondi non squilla piu'.
+ */
+function trafficoMaster() {
+  const viste = new Set();
+  const voci = [];
+  const inGiro = [];
+  for (const messaggio of game.messages) {
+    const f = messaggio.flags?.[MODULO];
+    if (!f?.tipo || !TIPI_DA_ARCHIVIARE.has(f.tipo)) continue;
+    if (!f.aMaster && !f.daMaster) continue;
+    inGiro.push({ ...f, quando: f.quando ?? messaggio.timestamp });
+  }
+  for (const voce of [...identitaMaster().filo, ...inGiro]) {
+    if (voce.idVoce) {
+      if (viste.has(voce.idVoce)) continue;
+      viste.add(voce.idVoce);
+    }
+    voci.push(voce);
+  }
+  return voci.sort((a, b) => a.quando - b.quando);
+}
+
+/**
+ * Lo stato di una chiamata letto da una lista di voci, dal punto di vista
+ * del numero `mio`. Non sa di chi sia il telefono: `chiamataCorrente()` gli
+ * passa un Agent, `chiamataMaster()` il numero libero.
+ */
+function statoChiamata(voci, mio, { coperti = new Set(), copre = true, nomeDi = (n) => n } = {}) {
+  const chiamate = voci.filter(v => v.tipo === TIPO.CHIAMATA);
+  if (!chiamate.length || !mio) return null;
 
   const idChiamata = chiamate[chiamate.length - 1].idChiamata;
   const eventi = chiamate.filter(v => v.idChiamata === idChiamata);
   const apertura = eventi[0];
-  const mio = numeroDi(attore);
 
   // I membri sono quelli dell'ultima voce che li porta: chi si aggiunge in
   // corsa manda una voce con l'elenco allargato.
@@ -1501,13 +1559,8 @@ function chiamataCorrente(attore) {
   // Coperta se squilla anonima, ma anche se sto richiamando un filo coperto:
   // il numero non lo conosco, e il display non deve insegnarmelo. In un
   // gruppo non si copre niente: entrarci vuol dire mostrarsi.
-  const coperti = numeriCoperti(attore);
-  const coperto = !gruppo && !vedoInChiaro()
+  const coperto = copre && !gruppo && !vedoInChiaro()
     && ((!uscente && !!apertura.anonimo) || coperti.has(numero));
-
-  const nomeDi = (n) => nomePerNumero(attore, n)
-    || attorePerNumero(n)?.name
-    || n;
 
   return {
     idChiamata,
@@ -1597,6 +1650,13 @@ async function spedisciChiamata({
     anonimo: gruppo ? false : anonimo
   });
   return true;
+}
+
+/** «mm:ss» da un istante in millisecondi veri: il cronometro di una telefonata. */
+function durataDa(da) {
+  if (!da) return "00:00";
+  const secondi = Math.max(0, Math.round((Date.now() - da) / 1000));
+  return `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
 }
 
 /** Come si chiama, a schermo, l'esito di una telefonata. */
@@ -2796,6 +2856,16 @@ function calendarioVoci() {
   return Array.isArray(dati?.voci) ? dati.voci : [];
 }
 
+/**
+ * Quello che il tavolo vede. Un evento `privato` e' un appunto del master —
+ * «qui arriva la retata», «scade il debito con Rogue» — e dal telefono di un
+ * giocatore non si legge. Gli eventi scritti prima che la scelta esistesse
+ * non hanno la chiave, ed erano pubblici: restano pubblici.
+ */
+function calendarioPubblico() {
+  return calendarioVoci().filter(v => !v.privato);
+}
+
 async function scriviCalendario(voci) {
   return game.settings.set(MODULO, "calendario", { voci });
 }
@@ -2818,6 +2888,13 @@ async function scriviDowntime(attore, voci) {
  */
 const AVVISI_MASSIMI = 20;
 
+/**
+ * Un avviso puo' venire anche da fuori del calendario — un commento sotto
+ * il tuo post di Garden, un evento che il master ha reso pubblico — e
+ * allora porta `app` e `icona` suoi. Con `squilla: true` chi possiede la
+ * scheda lo sente anche: la riga nel quadro da sola non la vede nessuno
+ * finche' non torna alla home (vedi l'hook `updateActor`).
+ */
 async function segnaAvviso(attore, avviso) {
   const attuali = attore.getFlag(MODULO, "calendario")?.avvisi ?? [];
   const avvisi = [...(Array.isArray(attuali) ? attuali : []), {
@@ -3798,7 +3875,30 @@ async function eseguiGarden(op) {
   const nuove = opGarden(gardenPatch(), op);
   if (!nuove) return false;
   await scriviGardenPatch(nuove);
+  if (op.azione === "commenta") await avvisaAutoreGarden(nuove, op);
   return true;
+}
+
+/**
+ * Chi ha scritto un post sa quando qualcuno gli risponde: un avviso sulla
+ * sua scheda, che squilla. Lo scrive chi ha appena eseguito l'ordine — un
+ * GM, il postino o il master dalla console — e un GM possiede ogni scheda.
+ * Passa solo quando `opGarden()` ha cambiato qualcosa: un commento rifatto
+ * due volte dalla giacenza non avvisa due volte. Non si avvisa chi commenta
+ * il proprio post, ne' il master per i post firmati da lui: quelli li vede
+ * nella console.
+ */
+async function avvisaAutoreGarden(voci, op) {
+  const post = voci.find(v => v.id === op.id);
+  if (!post || post.master || !post.numero) return;
+  if (normalizzaNumero(post.numero) === normalizzaNumero(op.numero)) return;
+  const autore = attorePerNumero(post.numero);
+  if (!autore) return;
+  await segnaAvviso(autore, {
+    app: "garden", icona: APP_ACQUISTABILI.garden.icona, squilla: true,
+    titolo: game.i18n.format("CPRX.GardenAvvisoCommento", { chi: op.autore || "—" }),
+    testo: String(op.testo ?? "").slice(0, 70)
+  });
 }
 
 /**
@@ -4834,9 +4934,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const a of avvisiDi(this.attore)) {
       avvisi.push({
         genere: "master",
-        icona: APP.calendario.icona,
+        icona: a.icona || APP.calendario.icona,
         titolo: a.titolo, testo: a.testo,
-        mondo: a.mondo, quando: a.quando, app: "calendario"
+        mondo: a.mondo, quando: a.quando, app: a.app || "calendario"
       });
     }
 
@@ -6569,7 +6669,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const scarto = Number(this.stato.mese) || 0;
     const scelto = this.stato.giorno ?? chiaveOggi;
 
-    const conEventi = new Set(calendarioVoci().map(v => v.giorno));
+    const conEventi = new Set(calendarioPubblico().map(v => v.giorno));
     const { primo, celle } = grigliaMese(scarto, oggi);
 
     for (const c of celle) {
@@ -6580,13 +6680,13 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     const dataScelta = daChiaveGiorno(scelto);
-    const eventi = calendarioVoci()
+    const eventi = calendarioPubblico()
       .filter(v => v.giorno === scelto)
       .map(v => ({ id: v.id, titolo: v.titolo || "—", testo: v.testo ?? "" }));
 
     // Il prossimo che arriva, da oggi in avanti: un calendario che non dice
     // cosa sta per succedere non serve a niente.
-    const prossimi = calendarioVoci()
+    const prossimi = calendarioPubblico()
       .filter(v => v.giorno >= chiaveOggi)
       .sort((a, b) => a.giorno.localeCompare(b.giorno))
       .slice(0, 4)
@@ -10691,11 +10791,17 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       salvaIdentita: AgentMaster.#onSalvaIdentita,
       rigeneraIdentita: AgentMaster.#onRigeneraIdentita,
       impersona: AgentMaster.#onImpersona,
-      scriviGruppo: AgentMaster.#onScriviGruppo,
       postaInvia: AgentMaster.#onPostaInvia,
       postaNuovo: AgentMaster.#onPostaNuovo,
+      postaNuovoInvia: AgentMaster.#onPostaNuovoInvia,
+      postaElenco: AgentMaster.#onPostaElenco,
+      identitaApri: AgentMaster.#onIdentitaApri,
       postaCancella: AgentMaster.#onPostaCancella,
       apriFilo: AgentMaster.#onApriFilo,
+      // Le chiamate del numero libero
+      masterRispondi: AgentMaster.#onMasterRispondi,
+      masterRiaggancia: AgentMaster.#onMasterRiaggancia,
+      masterChiama: AgentMaster.#onMasterChiama,
       // La posta di ZPost dal numero libero
       postaModo: AgentMaster.#onPostaModo,
       mailApri: AgentMaster.#onMailApri,
@@ -10755,6 +10861,126 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const tendina of this.element.querySelectorAll("select[data-casa]")) {
       tendina.addEventListener("change", () => AgentMaster.#casaCambia.call(this, tendina));
     }
+
+    // Una conversazione appena aperta parte dal fondo: l'ultima riga e'
+    // quella a cui si risponde.
+    const filoAperto = this.element.querySelector("[data-filo-aperto]")?.dataset.filoAperto ?? null;
+    if (schermo && filoAperto && filoAperto !== this._filoScorso) {
+      schermo.scrollTop = schermo.scrollHeight;
+      this._scorrimento = schermo.scrollTop;
+    }
+    this._filoScorso = filoAperto;
+
+    this._chiaveVista = JSON.stringify([this.stato.scheda, this.stato.conversazione,
+      this.stato.postaVista, this.stato.postaModo, this.stato.mailAperta, this.stato.fascicolo]);
+    this.#rimettiCampi();
+    this.#avviaSquillo(context.chiamata);
+  }
+
+  /**
+   * Un ridisegno che non nasce da un gesto del master — un messaggio in
+   * arrivo, il postino che archivia, il tempo che passa — non deve buttare
+   * via quello che sta scrivendo. E' la trappola 41 dell'Agent, e la console
+   * ci cadeva uguale: adesso che ci arrivano chiamate e risposte, ci cadeva
+   * di continuo.
+   */
+  aggiorna() {
+    if (!this.rendered) return;
+    this._conservaCampi = true;
+    return this.render();
+  }
+
+  async _preRender(context, options) {
+    await super._preRender?.(context, options);
+    this._campiSalvati = null;
+    if (!this._conservaCampi) return;
+    this._conservaCampi = false;
+    if (!this.element) return;
+
+    const valori = {};
+    const spunte = {};
+    for (const campo of this.element.querySelectorAll("input[name], textarea[name], select[name]")) {
+      if (campo.type === "checkbox") { spunte[campo.name] = campo.checked; continue; }
+      if (CAMPI_NON_CONSERVATI.has(campo.type)) continue;
+      if (!(campo.name in valori)) valori[campo.name] = campo.value;
+    }
+    const attivo = document.activeElement;
+    const fuoco = attivo?.name && this.element.contains(attivo)
+      ? { nome: attivo.name, inizio: attivo.selectionStart, fine: attivo.selectionEnd }
+      : null;
+    this._campiSalvati = { chiave: this._chiaveVista, valori, spunte, fuoco };
+  }
+
+  #rimettiCampi() {
+    const salvati = this._campiSalvati;
+    this._campiSalvati = null;
+    if (!salvati || salvati.chiave !== this._chiaveVista) return;
+    const trova = (nome) => this.element.querySelector(`[name="${CSS.escape(nome)}"]`);
+    for (const [nome, valore] of Object.entries(salvati.valori)) {
+      const campo = trova(nome);
+      if (campo && !CAMPI_NON_CONSERVATI.has(campo.type)) campo.value = valore;
+    }
+    for (const [nome, acceso] of Object.entries(salvati.spunte)) {
+      const campo = trova(nome);
+      if (campo?.type === "checkbox") campo.checked = acceso;
+    }
+    if (salvati.fuoco) {
+      const campo = trova(salvati.fuoco.nome);
+      if (campo) {
+        campo.focus({ preventScroll: true });
+        try { campo.setSelectionRange(salvati.fuoco.inizio, salvati.fuoco.fine); } catch { /* non e' testo */ }
+      }
+    }
+  }
+
+  /**
+   * La chiamata del numero libero vive nel tempo: uno squillo scade dopo
+   * 45 secondi, una telefonata conta i suoi minuti. Un intervallo solo, che
+   * scrive il cronometro sul DOM e ridisegna soltanto quando la chiamata
+   * cambia faccia — arriva, risponde qualcuno, finisce.
+   */
+  #avviaSquillo(chiamata) {
+    this._facciaChiamata = AgentMaster.#facciaChiamata(chiamata);
+    if (!chiamata) {
+      window.clearInterval(this._intervalloSquillo);
+      this._intervalloSquillo = null;
+      return;
+    }
+    if (this._intervalloSquillo) return;
+    this._intervalloSquillo = window.setInterval(() => {
+      if (!this.rendered) return;
+      const adesso = chiamataMaster();
+      if (AgentMaster.#facciaChiamata(adesso) !== this._facciaChiamata) {
+        this.aggiorna();
+        return;
+      }
+      for (const nodo of this.element.querySelectorAll("[data-durata-master]")) {
+        nodo.textContent = durataDa(adesso?.rispostaQuando);
+      }
+    }, 1000);
+  }
+
+  static #facciaChiamata(c) {
+    return c ? `${c.idChiamata}|${c.stato}|${c.connesso}|${c.inArrivo}|${c.partecipanti.length}` : "";
+  }
+
+  _onClose(options) {
+    window.clearInterval(this._intervalloSquillo);
+    this._intervalloSquillo = null;
+    super._onClose?.(options);
+  }
+
+  /** La striscia della chiamata: sopra a tutte le schede, perche' squilla adesso. */
+  #contestoChiamata() {
+    const c = chiamataMaster();
+    if (!c) return null;
+    return {
+      inArrivo: c.inArrivo,
+      inLinea: c.connesso,
+      chiamo: c.uscente && !c.connesso,
+      nome: c.nome,
+      durata: durataDa(c.rispostaQuando)
+    };
   }
 
   /**
@@ -10813,6 +11039,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const base = {
       gruppi,
+      chiamata: this.#contestoChiamata(),
       titoloScheda: aperta?.etichetta ?? "",
       // Una riga sotto le linguette che dice a cosa serve quella aperta:
       // dieci linguette con un'icona e una parola non bastano a capirlo.
@@ -10869,7 +11096,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const eventiGiorno = voci
       .filter(v => v.giorno === scelto)
-      .map(v => ({ id: v.id, titolo: v.titolo || "—", testo: v.testo ?? "" }));
+      .map(v => ({ id: v.id, titolo: v.titolo || "—", testo: v.testo ?? "", privato: !!v.privato }));
 
     const aperta = this.stato.fascicolo
       ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
@@ -10938,7 +11165,10 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         id: aperta.id ?? "",
         titolo: aperta.titolo ?? "",
         giorno: aperta.giorno ?? scelto,
-        testo: aperta.testo ?? ""
+        testo: aperta.testo ?? "",
+        // Nuovo: privato. Uno scritto prima che la scelta esistesse: pubblico,
+        // perche' i giocatori lo vedevano gia'.
+        privato: this.stato.fascicolo === "nuovo" ? true : !!aperta.privato
       } : null,
 
       coda,
@@ -11437,18 +11667,31 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  /** La posta del numero libero: chi ha scritto al master e cosa. */
   /**
-   * La posta del numero libero. Tre modi di scrivere, e sono tre cose
-   * diverse: a uno solo, **la stessa riga a ognuno** (fili separati, nessuno
-   * sa degli altri), oppure **un gruppo** (un filo solo, tutti si vedono).
+   * La posta del numero libero, rifatta perche' non si capiva. Prima era
+   * una colonna sola con dentro tutto insieme — identita', elenco, filo,
+   * spunte, campo, tre modi di mandare — e quale di quelle cose fosse
+   * attiva dipendeva da uno stato che sullo schermo non si vedeva.
+   *
+   * Adesso le schermate sono tre, una alla volta, come su un telefono:
+   *
+   * | `postaVista` | cosa c'e' |
+   * |---|---|
+   * | `elenco` (di serie) | le conversazioni, e il tasto «Nuovo messaggio» |
+   * | un filo aperto (`conversazione`) | le bolle e la risposta, nient'altro |
+   * | `nuovo` | a chi, come lo ricevono, cosa |
+   *
+   * «Come lo ricevono» e' una tendina che dice per esteso le due cose —
+   * ognuno in privato, oppure tutti in una chat di gruppo — e compare solo
+   * quando i destinatari sono piu' di uno: prima erano due tasti uno
+   * accanto all'altro, e nessuno sapeva quale premere.
    */
   #contestoPosta() {
     const master = identitaMaster();
     const mioNumero = normalizzaNumero(master.numero);
     const fili = new Map();
 
-    for (const voce of master.filo) {
+    for (const voce of trafficoMaster()) {
       if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) continue;
       const uscente = normalizzaNumero(voce.da) === mioNumero;
       const diGruppo = !!voce.idGruppo;
@@ -11457,7 +11700,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
       const chiave = diGruppo ? chiaveGruppo(voce.idGruppo) : numero;
       const filo = fili.get(chiave)
-        ?? { chiave, numero, gruppo: diGruppo, membri: [], nomeGruppo: "", voci: [], ultimo: 0 };
+        ?? { chiave, numero, gruppo: diGruppo, membri: [], nomeGruppo: "", voci: [], ultimo: 0, nonLetti: 0 };
 
       if (diGruppo) {
         const membri = membriDi(voce);
@@ -11465,8 +11708,13 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         if (voce.nomeGruppo) filo.nomeGruppo = voce.nomeGruppo;
       }
 
+      // Di una telefonata resta una riga sola: lo squillo. Le altre voci
+      // della catena — risposta, chiusura — sono contabilita'.
+      if (voce.tipo === TIPO.CHIAMATA && voce.stato !== "squilla") continue;
+
       filo.voci.push({ ...voce, uscente });
       filo.ultimo = Math.max(filo.ultimo, voce.quando);
+      if (!uscente && voce.tipo === TIPO.SMS && voce.quando > (master.letti[chiave] ?? 0)) filo.nonLetti += 1;
       fili.set(chiave, filo);
     }
 
@@ -11474,27 +11722,41 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       ? (f.nomeGruppo || nomeGruppoPredefinito(f.membri))
       : (attorePerNumero(f.numero)?.name || f.numero);
 
-    const elenco = [...fili.values()].sort((a, b) => b.ultimo - a.ultimo).map(f => ({
-      chiave: f.chiave,
-      gruppo: f.gruppo,
-      nome: nomeFilo(f),
-      anteprima: (f.voci[f.voci.length - 1].testo ?? "").slice(0, 60),
-      aperto: f.chiave === this.stato.conversazione
-    }));
+    const testoVoce = (v) => {
+      if (v.tipo === TIPO.CHIAMATA) {
+        return game.i18n.localize(v.uscente ? "CPRX.MasterChiamataFatta" : "CPRX.MasterChiamataRicevuta");
+      }
+      return v.testo || (v.immagine ? game.i18n.localize("CPRX.ImmagineAnteprima") : "");
+    };
 
-    const aperto = fili.get(this.stato.conversazione);
+    const elenco = [...fili.values()]
+      .filter(f => f.voci.length)
+      .sort((a, b) => b.ultimo - a.ultimo)
+      .map(f => {
+        const ultima = f.voci[f.voci.length - 1];
+        const nome = nomeFilo(f);
+        return {
+          chiave: f.chiave,
+          gruppo: f.gruppo,
+          nome,
+          iniziale: iniziali(nome),
+          anteprima: (ultima.uscente ? `${game.i18n.localize("CPRX.MasterTu")}: ` : "")
+            + testoVoce(ultima).slice(0, 70),
+          quando: etichettaQuando(ultima),
+          nuovo: f.nonLetti > 0
+        };
+      });
 
-    // I personaggi del tavolo si scelgono da un elenco: il master non deve
-    // ricordarsi i numeri dei suoi giocatori. Le caselle servono ai due modi
-    // in blocco, la tendina al messaggio singolo.
-    const scelto = normalizzaNumero(this.stato.bersaglio ?? "");
     const destinatari = elencoGiocatori()
       .filter(a => numeroDi(a))
-      .map(a => ({
-        numero: numeroDi(a),
-        nome: identita(a).handle,
-        scelto: numeroDi(a) === scelto
-      }));
+      .map(a => ({ numero: numeroDi(a), nome: identita(a).handle }));
+
+    const chiave = this.stato.conversazione;
+    const aperto = chiave ? fili.get(chiave) : null;
+    const vista = chiave ? "filo" : (this.stato.postaVista === "nuovo" ? "nuovo" : "elenco");
+
+    const filoNome = aperto ? nomeFilo(aperto)
+      : (eChiaveGruppo(chiave) ? "" : (attorePerNumero(chiave)?.name || chiave || ""));
 
     return {
       vistaMasterPosta: true,
@@ -11502,42 +11764,48 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       nome: master.nome,
       numero: master.numero,
       configurata: !!master.numero,
-      bersaglio: this.stato.bersaglio ?? "",
+      identitaApri: !master.numero || !!this.stato.identitaApri,
       immagine: this.stato.immagine ?? "",
       destinatari,
       haDestinatari: destinatari.length > 0,
-      gruppoNome: this.stato.gruppoNome ?? "",
+      smsNuovi: elenco.filter(f => f.nuovo).length,
+
+      postaElenco: vista === "elenco",
+      postaNuovo: vista === "nuovo",
+      postaFilo: vista === "filo",
+
       fili: elenco,
       haFili: elenco.length > 0,
+
       // Il filo aperto, anche quando non ha ancora righe archiviate: subito
       // dopo il primo messaggio la copia arriva quando la deposita il
       // postino, e nel frattempo la schermata deve gia' essere quella della
       // conversazione, non tornare al modulo vuoto.
-      filoAperto: !!this.stato.conversazione,
-      filoNome: aperto ? nomeFilo(aperto)
-        : (eChiaveGruppo(this.stato.conversazione) ? ""
-          : (attorePerNumero(this.stato.conversazione)?.name || this.stato.conversazione || "")),
-      conversazione: aperto ? {
-        chiave: aperto.chiave,
-        gruppo: aperto.gruppo,
-        nome: nomeFilo(aperto),
-        membriTesto: aperto.gruppo
+      conversazione: vista === "filo" ? {
+        chiave,
+        gruppo: eChiaveGruppo(chiave),
+        nome: filoNome || chiave,
+        numero: eChiaveGruppo(chiave) ? "" : chiave,
+        // Si chiama una persona, non sei: in un gruppo il tasto non c'e'.
+        chiamabile: !eChiaveGruppo(chiave) && !!attorePerNumero(chiave),
+        membriTesto: aperto?.gruppo
           ? aperto.membri
               .map(n => (n === mioNumero
                 ? master.nome || game.i18n.localize("CPRX.GruppoIo")
                 : (attorePerNumero(n)?.name || n)))
               .join(", ")
           : "",
-        voci: aperto.voci.map(v => ({
+        voci: (aperto?.voci ?? []).map(v => ({
           uscente: v.uscente,
+          chiamata: v.tipo === TIPO.CHIAMATA,
           mittente: aperto.gruppo && !v.uscente
             ? (attorePerNumero(v.da)?.name || v.daNome || v.da)
             : "",
-          testo: v.tipo === TIPO.CHIAMATA
-            ? game.i18n.localize("CPRX.AnteprimaChiamata")
-            : v.testo,
-          ora: oraDi(momento(v))
-        }))
+          testo: testoVoce(v),
+          immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
+          ora: etichettaQuando(v)
+        })),
+        vuoto: !aperto?.voci.length
       } : null
     };
   }
@@ -11556,7 +11824,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       attorePerNumero(numero)?.name || ripiego || numero || "—";
     const senzaOggetto = game.i18n.localize("CPRX.ZpostSenzaOggetto");
 
-    const mail = master.filo
+    const mail = trafficoMaster()
       .filter(v => v.tipo === TIPO.EMAIL)
       .map(v => ({ ...v, uscente: normalizzaNumero(v.da) === mioNumero }));
     const nuove = mail.filter(v => !v.uscente && !lette.has(v.idVoce)).length;
@@ -12077,17 +12345,40 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const dati = { titolo, giorno, testo: leggi("calTesto") };
+    // Chi lo vede: la tendina dice le due cose per esteso. Un evento nuovo
+    // nasce privato — un appunto che finisce per sbaglio sul telefono di
+    // tutti e' peggio di un evento che il master deve ancora pubblicare.
+    const privato = leggi("calVisibilita") !== "tavolo";
+    const dati = { titolo, giorno, testo: leggi("calTesto"), privato };
     const voci = calendarioVoci();
+    let eraPrivato = true;
 
     if (this.stato.fascicolo === "nuovo") {
       voci.push({ id: foundry.utils.randomID(), ...dati });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
+      if (indice >= 0) {
+        eraPrivato = !!voci[indice].privato;
+        voci[indice] = { ...voci[indice], ...dati };
+      }
     }
 
     await scriviCalendario(voci);
+
+    // Il tavolo lo sa quando un evento diventa suo: appena creato pubblico,
+    // o quando un appunto viene reso pubblico. Una correzione a un evento
+    // gia' pubblico non squilla di nuovo.
+    if (!privato && eraPrivato) {
+      const quando = formattaData(daChiaveGiorno(giorno) ?? istante(),
+        { weekday: "short", day: "numeric", month: "short" });
+      for (const attore of elencoGiocatori()) {
+        await segnaAvviso(attore, {
+          app: "calendario", icona: APP.calendario.icona, squilla: true,
+          titolo: game.i18n.format("CPRX.CalAvvisoNuovo", { titolo }),
+          testo: quando
+        });
+      }
+    }
     this.stato.fascicolo = null;
     // La griglia va dove sta l'evento appena salvato: chi lo ha spostato a
     // un altro mese lo deve vedere li', non cercarlo.
@@ -12406,6 +12697,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     await scriviIdentitaMaster({ nome, numero });
+    this.stato.identitaApri = false;
     this.render();
   }
 
@@ -12436,24 +12728,119 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * la stessa riga a ognuno in fili separati. Il gruppo, dove si vedono
    * tutti, e' l'altro tasto — e' una scelta, non il comportamento di serie.
    */
+  /** Rispondere dentro il filo aperto: e' l'unica cosa che fa questo tasto. */
   static async #onPostaInvia() {
-    if (this.stato.conversazione) return AgentMaster.#onScriviLibero.call(this);
+    if (!this.stato.conversazione) return;
+    await AgentMaster.#onScriviLibero.call(this);
+    await AgentMaster.#segnaFiloLetto(this.stato.conversazione);
+  }
 
+  /**
+   * Il messaggio nuovo. Uno spuntato: diventa il filo aperto. Piu' d'uno:
+   * decide la tendina «come lo ricevono» — ognuno in privato (fili
+   * separati, nessuno sa degli altri) o tutti in una chat di gruppo.
+   */
+  static async #onPostaNuovoInvia() {
     const numeri = this.#destinatariSpuntati();
     if (!numeri.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
       return;
     }
-    if (numeri.length > 1) return AgentMaster.#onScriviTutti.call(this);
-
-    // Un destinatario solo: diventa il filo aperto, e da li' in poi e' la
-    // stessa strada di una risposta. Un numero spento non apre niente.
-    if (!attorePerNumero(numeri[0])) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero: numeri[0] }));
+    const testo = (this.element.querySelector('[name="testoLibero"]')?.value ?? "").trim();
+    if (!testo && !this.stato.immagine) {
+      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
       return;
     }
-    this.stato.conversazione = numeri[0];
-    return AgentMaster.#onScriviLibero.call(this);
+
+    if (numeri.length === 1) {
+      if (!attorePerNumero(numeri[0])) {
+        ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero: numeri[0] }));
+        return;
+      }
+      this.stato.conversazione = numeri[0];
+      this.stato.postaVista = null;
+      return AgentMaster.#onScriviLibero.call(this);
+    }
+
+    const modo = this.element.querySelector('[name="postaComeInvio"]')?.value;
+    if (modo === "gruppo") return AgentMaster.#onScriviGruppo.call(this);
+
+    await AgentMaster.#onScriviTutti.call(this);
+    this.stato.postaVista = null;
+    this.render();
+  }
+
+  static #onPostaElenco() {
+    this.stato.conversazione = null;
+    this.stato.postaVista = null;
+    this.stato.immagine = "";
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  static #onIdentitaApri() {
+    this.stato.identitaApri = !this.stato.identitaApri;
+    this.render();
+  }
+
+  /** I messaggi di un filo letti dalla console: spegne il pallino nell'elenco. */
+  static async #segnaFiloLetto(chiave) {
+    if (!chiave) return;
+    const master = identitaMaster();
+    await scriviIdentitaMaster({ letti: { ...master.letti, [chiave]: Date.now() } });
+  }
+
+  /* --- le chiamate del numero libero --- */
+
+  static async #onMasterRispondi() {
+    const c = chiamataMaster();
+    if (!c?.inArrivo) return;
+    const master = identitaMaster();
+    await spedisciChiamata({
+      idChiamata: c.idChiamata, stato: "risposta", membri: c.membri,
+      da: master.numero, daMaster: true, daNome: master.nome,
+      idGruppo: c.idGruppo, nomeGruppo: c.nomeGruppo
+    });
+    this.aggiorna();
+  }
+
+  /** Rifiuta, annulla o riaggancia: dipende da dove sta la chiamata. */
+  static async #onMasterRiaggancia() {
+    const c = chiamataMaster();
+    if (!c) return;
+    const master = identitaMaster();
+    await spedisciChiamata({
+      idChiamata: c.idChiamata,
+      stato: c.mioStato === "squilla"
+        ? (c.inArrivo ? "rifiuto" : "persa")
+        : (c.uscente && !c.connesso ? "persa" : "chiusa"),
+      membri: c.membri,
+      da: master.numero, daMaster: true, daNome: master.nome,
+      idGruppo: c.idGruppo, nomeGruppo: c.nomeGruppo,
+      durata: durataDa(c.rispostaQuando)
+    });
+    this.aggiorna();
+  }
+
+  /** Il master chiama un giocatore dal numero libero. */
+  static async #onMasterChiama(event, target) {
+    const master = identitaMaster();
+    const numero = normalizzaNumero(target.dataset.numero ?? "");
+    if (!master.numero || !numero) return;
+    if (chiamataMaster()) {
+      ui.notifications.warn(game.i18n.localize("CPRX.MasterGiaInLinea"));
+      return;
+    }
+    if (!attorePerNumero(numero)) {
+      ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero }));
+      return;
+    }
+    await spedisciChiamata({
+      idChiamata: foundry.utils.randomID(), stato: "squilla",
+      membri: [master.numero, numero],
+      da: master.numero, daMaster: true, daNome: master.nome
+    });
+    this.aggiorna();
   }
 
   /* --- la posta di ZPost dal numero libero --- */
@@ -12615,13 +13002,19 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onPostaNuovo() {
     this.stato.conversazione = null;
+    this.stato.postaVista = "nuovo";
+    this.stato.immagine = "";
+    this._scorrimento = 0;
     this.render();
   }
 
-  static #onApriFilo(event, target) {
+  static async #onApriFilo(event, target) {
     // La chiave e' un numero, oppure `g:<id>` se il filo e' un gruppo.
     this.stato.conversazione = target.dataset.chiave ?? target.dataset.numero;
+    this.stato.postaVista = null;
+    this.stato.immagine = "";
     this.render();
+    await AgentMaster.#segnaFiloLetto(this.stato.conversazione);
   }
 
   /**
@@ -12828,6 +13221,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!fatto) return;
 
     this.stato.conversazione = chiaveGruppo(idGruppo);
+    this.stato.postaVista = null;
     this.stato.gruppoNome = "";
     this.stato.immagine = "";
     this.render();
@@ -12863,7 +13257,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
 function ridisegnaTutte() {
   for (const finestra of Agent.istanze.values()) finestra.aggiorna();
-  if (AgentMaster.istanza?.rendered) AgentMaster.istanza.render();
+  AgentMaster.istanza?.aggiorna();
 }
 
 Hooks.once("init", () => {
@@ -13344,16 +13738,40 @@ Hooks.on("getActorSheetHeaderButtons", (scheda, bottoni) => {
   });
 });
 
+/**
+ * Quali avvisi ha gia' suonato questo client. Parte dall'ora di avvio: chi
+ * apre Foundry non deve sentire venti avvisi vecchi tutti insieme, quelli
+ * li trova scritti nel quadro.
+ */
+const AVVIO_CLIENT = Date.now();
+const avvisiSuonati = new Map();
+
+function suonaAvvisi(attore) {
+  const dopo = avvisiSuonati.get(attore.id) ?? AVVIO_CLIENT;
+  const nuovi = avvisiDi(attore).filter(a => a.squilla && a.quando > dopo);
+  if (!nuovi.length) return;
+  avvisiSuonati.set(attore.id, Math.max(...nuovi.map(a => a.quando)));
+  suona(SUONO_MESSAGGIO);
+  for (const a of nuovi) {
+    ui.notifications.info(a.testo ? `${a.titolo} — ${a.testo}` : a.titolo);
+  }
+}
+
 Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
   if (!nostri) return;
 
   Agent.istanze.get(attore.id)?.aggiorna();
   // Il saldo di un giocatore cambia sotto gli occhi del master.
-  if (AgentMaster.istanza?.rendered) AgentMaster.istanza.render();
+  AgentMaster.istanza?.aggiorna();
 
   if (idUtente === game.user.id) return;
   if (!attore.isOwner) return;
+
+  // Gli avvisi che squillano: suono e finestrella per chi gioca quella
+  // scheda — non per il GM, che li ha scritti o li vede dalla console.
+  if (nostri.calendario?.avvisi && !game.user.isGM) suonaAvvisi(attore);
+
   if (!game.settings.get(MODULO, "avvisaModifiche")) return;
 
   // Il postino riscrive il filo a ogni messaggio: per quello l'avviso c'e'
@@ -13384,7 +13802,7 @@ Hooks.on("updateWorldTime", async (nuovo, delta, opzioni) => {
   } catch (errore) {
     console.error("cprx-agent | conseguenze del tempo non applicate:", errore);
   }
-  AgentMaster.istanza?.render();
+  AgentMaster.istanza?.aggiorna();
   for (const finestra of Agent.istanze.values()) finestra.aggiorna();
 });
 
@@ -13437,12 +13855,47 @@ Hooks.on("createChatMessage", async (messaggio) => {
 
   if (autore !== game.user.id) avvisaDestinatario(f);
 
+  // Il numero libero del master: la console si aggiorna subito, senza
+  // aspettare che il postino archivi, e il GM sente arrivare la posta.
+  if (f.aMaster || f.daMaster) {
+    if (autore !== game.user.id) avvisaMaster(f);
+    AgentMaster.istanza?.aggiorna();
+  }
+
   // Per ultimo, cosi' chi doveva leggerla l'ha gia' letta.
   if (sonoIlPostino()) await consegna(messaggio);
   else for (const id of [f.daAttore, f.aAttore]) {
     if (id) Agent.istanze.get(id)?.aggiorna();
   }
 });
+
+/**
+ * Quello che arriva al numero libero. Prima non suonava niente: un
+ * giocatore scriveva al «fixer» e il master se ne accorgeva solo aprendo la
+ * console. Una chiamata apre la console da sola — squilla adesso, e fra 45
+ * secondi non squilla piu'.
+ */
+function avvisaMaster(f) {
+  if (!game.user.isGM || !f.aMaster) return;
+  const nome = attorePerNumero(f.da)?.name || f.daNome || f.da || "—";
+  switch (f.tipo) {
+    case TIPO.SMS:
+      suona(SUONO_MESSAGGIO);
+      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMessaggio", { nome }));
+      break;
+    case TIPO.EMAIL:
+      suona(SUONO_MESSAGGIO);
+      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMail",
+        { nome, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
+      break;
+    case TIPO.CHIAMATA:
+      if (f.stato !== "squilla" || normalizzaNumero(f.da) === normalizzaNumero(identitaMaster().numero)) break;
+      suona(SUONO_CHIAMATA);
+      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoChiamata", { nome }));
+      AgentMaster.apri();
+      break;
+  }
+}
 
 /** Suono e notifica per chi riceve, con il numero coperto se e' coperto. */
 function avvisaDestinatario(f) {

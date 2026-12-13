@@ -1364,90 +1364,129 @@ const visteMaster = {
     _senza: ['data-action="fascicoloElimina"'],
     scheda: { nuova: true, id: "", nome: "", alias: "", taglia: "", mandati: "", precedenti: "" }
   },
-  // Il modulo per un messaggio nuovo: a chi (spunte e numeri a mano),
-  // cosa, e il gruppo come scelta a parte.
+  // La posta del master, schermata 1: l'elenco delle conversazioni col
+  // tasto per un messaggio nuovo in cima. Niente modulo, niente spunte.
   vistaMasterPosta: {
-    _con: ['data-action="postaInvia"', 'data-action="scriviGruppo"',
-           'name="mdest-555-0142"', 'name="gruppoNomeMaster"', 'name="bersaglio"'],
-    _senza: ['data-action="postaNuovo"', 'agent-voce-aperta'],
+    _con: ['data-action="postaNuovo"', 'data-action="apriFilo"', 'data-action="postaCancella"',
+           'data-action="identitaApri"', "Scrivi come", "Messaggi · 1", "agent-punto", "Tu: ok"],
+    _senza: ['data-action="postaInvia"', 'name="testoLibero"', 'name="mdest-555-0142"',
+             'name="nomeLibero"', 'data-action="mailInvia"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    bersaglio: "", haFili: true, immagine: "foto.png",
-    haDestinatari: true, gruppoNome: "", filoAperto: false,
-    destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
-    fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", anteprima: "ok", aperto: false }],
+    identitaApri: false, modoMail: false, mailNuove: 0, smsNuovi: 1,
+    postaElenco: true, postaNuovo: false, postaFilo: false,
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
+    haFili: true,
+    fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", iniziale: "Z",
+             anteprima: "Tu: ok", quando: "21:04", nuovo: true }],
     conversazione: null
   },
-  // Un filo aperto: si legge e si risponde, e le spunte non ci sono.
+  // Schermata 2: il messaggio nuovo, in tre passi scritti.
+  vistaMasterPostaNuovo: {
+    vistaMasterPosta: true,
+    _con: ['name="mdest-555-0142"', 'name="bersaglio"', 'name="postaComeInvio"',
+           'value="gruppo"', 'name="gruppoNomeMaster"', 'name="testoLibero"',
+           'data-action="postaNuovoInvia"', 'data-action="postaElenco"', "agent-posta-passo"],
+    _senza: ['data-action="apriFilo"', 'data-action="postaInvia"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: true, postaFilo: false,
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
+    immagine: "foto.png", fili: [], haFili: false, conversazione: null
+  },
+  // Schermata 3: una conversazione aperta — bolle, risposta, chiama.
   vistaMasterPostaFilo: {
     vistaMasterPosta: true,
-    _con: ['data-action="postaInvia"', 'data-action="postaNuovo"', "ci sei?",
-           'agent-voce-aperta', 'data-action="postaCancella"', '> Cancella'],
-    _senza: ['name="mdest-555-0142"', 'data-action="scriviGruppo"', 'name="bersaglio"'],
+    _con: ['data-action="postaInvia"', 'data-action="postaElenco"', 'data-action="masterChiama"',
+           'data-filo-aperto="555-0142"', "ci sei?", "Chiamata ricevuta", "agent-bolla-chiamata",
+           'data-action="postaCancella"', "Rispondi a Zero"],
+    _senza: ['name="mdest-555-0142"', 'name="postaComeInvio"', 'data-action="apriFilo"',
+             'name="bersaglio"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    bersaglio: "", haFili: true, immagine: "",
-    haDestinatari: true, gruppoNome: "", filoAperto: true, filoNome: "Zero",
-    destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
-    fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", anteprima: "ok", aperto: true }],
+    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
-      chiave: "555-0142", gruppo: false, nome: "Zero", membriTesto: "",
-      voci: [{ uscente: true, mittente: "", testo: "ci sei?", ora: "21:04" }]
+      chiave: "555-0142", gruppo: false, nome: "Zero", numero: "555-0142", chiamabile: true,
+      membriTesto: "", vuoto: false,
+      voci: [{ uscente: false, chiamata: true, mittente: "", testo: "Chiamata ricevuta", ora: "21:00" },
+             { uscente: true, chiamata: false, mittente: "", testo: "ci sei?", ora: "21:04" }]
     }
   },
-  // Il filo di gruppo del master: la riga dei membri e il nome di chi parla.
+  // Il filo di gruppo del master: la riga dei membri, chi parla, e niente
+  // tasto per chiamare — si chiama una persona, non sei.
   vistaMasterPostaGruppo: {
-    _con: ['agent-gruppo-membri', 'agent-bolla-mittente', 'data-chiave="g:abc123"'],
+    _con: ['agent-gruppo-membri', 'agent-bolla-mittente', 'data-filo-aperto="g:abc123"'],
+    _senza: ['data-action="masterChiama"'],
     vistaMasterPosta: true,
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    bersaglio: "", haFili: true, immagine: "", gruppoNome: "La banda",
-    haDestinatari: true, filoAperto: true,
-    destinatari: [{ numero: "555-0142", nome: "Zero", scelto: false }],
-    fili: [{ chiave: "g:abc123", gruppo: true, nome: "La banda", anteprima: "si parte", aperto: true }],
+    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
-      chiave: "g:abc123", gruppo: true, nome: "La banda",
-      membriTesto: "Fixer, Zero, Rogue",
+      chiave: "g:abc123", gruppo: true, nome: "La banda", numero: "", chiamabile: false,
+      membriTesto: "Fixer, Zero, Rogue", vuoto: false,
       voci: [{ uscente: false, mittente: "Rogue", testo: "si parte", ora: "21:04" }]
     }
   },
-  // La linguetta Mail della posta: casella, mail nuova col modulo aperto.
+  // Senza numero libero: solo il modulo per sceglierlo, e nient'altro.
+  vistaMasterPostaSpenta: {
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "", numero: "",
+    configurata: false, identitaApri: true, fili: [], haFili: false, conversazione: null,
+    destinatari: [], haDestinatari: false,
+    _con: ['name="nomeLibero"', 'data-action="salvaIdentita"', 'data-action="rigeneraIdentita"'],
+    _senza: ['data-action="postaModo"', 'data-action="postaNuovo"', 'data-action="identitaApri"']
+  },
+  // La linguetta Mail: la mail nuova ha una schermata sua.
   vistaMasterMailScrivi: {
     vistaMasterPosta: true, modoMail: true, mailNuove: 1,
     _con: ['data-action="mailInvia"', 'name="mailFirma"', 'name="mailOggetto"', 'name="mailTesto"',
-           'name="mdest-555-0142"', 'data-action="mailApri"', "Mail · 1", "agent-punto", "Offerta"],
-    _senza: ['data-action="postaInvia"', 'data-action="scriviGruppo"', 'name="testoLibero"'],
+           'name="mdest-555-0142"', "Mail · 1", 'data-action="mailChiudi"'],
+    _senza: ['data-action="postaInvia"', 'data-action="postaNuovoInvia"', 'name="testoLibero"',
+             'data-action="mailApri"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero", scelto: false }],
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
     mailAperta: null, mailScrivi: true, mailRisposta: null,
     mailOggetto: "", mailFirma: "Arasaka · Risorse Umane",
     mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
                    quando: "08/08 01:12", nuova: true, aperta: false }],
     haMail: true
   },
-  // Una mail aperta nella console: chi, a chi, testo e i tre tasti.
+  vistaMasterMailElenco: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 1,
+    _con: ['data-action="mailNuova"', 'data-action="mailApri"', "agent-punto", "Offerta"],
+    _senza: ['data-action="mailInvia"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    mailAperta: null, mailScrivi: false,
+    mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
+                   quando: "08/08 01:12", nuova: true }],
+    haMail: true
+  },
+  // Una mail aperta nella console: chi, a chi, testo e i tasti.
   vistaMasterMailAperta: {
     vistaMasterPosta: true, modoMail: true, mailNuove: 0,
     _con: ['data-action="mailRispondi"', 'data-action="mailCancella"', 'data-action="mailChiudi"',
-           "Ci sto.", "agent-voce-aperta"],
-    _senza: ['data-action="mailInvia"'],
+           "Ci sto."],
+    _senza: ['data-action="mailInvia"', 'data-action="mailApri"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    haDestinatari: true, destinatari: [],
     mailAperta: { idVoce: "m1", uscente: false, oggetto: "Offerta", da: "Zero", a: "Fixer",
                   testo: "Ci sto.", quando: "08/08 01:12" },
-    mailScrivi: false, mailRisposta: null, mailOggetto: "", mailFirma: "Fixer",
-    mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
-                   quando: "08/08 01:12", nuova: false, aperta: true }],
-    haMail: true
+    mailScrivi: false, mailElenco: [], haMail: true
   },
   vistaMasterMailVuota: {
     vistaMasterPosta: true, modoMail: true, mailNuove: 0,
-    _con: ['data-action="mailNuova"', "Nessuna email."],
+    _con: ['data-action="mailNuova"', "Nessuna mail."],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    haDestinatari: false, destinatari: [], mailAperta: null, mailScrivi: false,
-    mailElenco: [], haMail: false
+    mailAperta: null, mailScrivi: false, mailElenco: [], haMail: false
   },
-  vistaMasterPostaSpenta: {
-    vistaMasterPosta: true, gruppi: schede("posta"), nome: "", numero: "",
-    configurata: false, bersaglio: "", fili: [], haFili: false, conversazione: null,
-    destinatari: [], haDestinatari: false, gruppoNome: ""
+  // La chiamata al numero libero: la striscia sta sopra qualunque scheda.
+  vistaMasterChiamataInArrivo: {
+    vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
+    chiamata: { inArrivo: true, inLinea: false, chiamo: false, nome: "Zero", durata: "00:00" },
+    _con: ['data-action="masterRispondi"', 'data-action="masterRiaggancia"', "Ti sta chiamando", "Zero"],
+    _senza: ["data-durata-master"]
+  },
+  vistaMasterChiamataInLinea: {
+    vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
+    chiamata: { inArrivo: false, inLinea: true, chiamo: false, nome: "Zero", durata: "01:12" },
+    _con: ['data-action="masterRiaggancia"', "data-durata-master", "01:12", "Riaggancia"],
+    _senza: ['data-action="masterRispondi"']
   },
   vistaMasterZiggurat: {
     gruppi: schede("ziggurat"), vuoto: false, scheda: null,
@@ -1556,7 +1595,8 @@ const visteMaster = {
             { chiave: "2045-01-03", numero: 3, scelto: true, punto: true }],
     precedente: -1, seguente: 1, tornaOggi: false,
     giornoLungo: "martedi' 3 gennaio", haEventiGiorno: true,
-    eventiGiorno: [{ id: "1", titolo: "Consegna a Watson", testo: "il furgone" }],
+    eventiGiorno: [{ id: "1", titolo: "Consegna a Watson", testo: "il furgone" },
+                   { id: "2", titolo: "Retata", testo: "", privato: true }],
     coda: [{ attore: "a1", id: "d1", nome: "Zero", settimana: 1,
              etichetta: "Officina", icona: "i", nota: "ripara la moto" }],
     codaVuota: false,
@@ -1564,7 +1604,8 @@ const visteMaster = {
            'data-action="tempoImposta"', 'name="tempoGiorno"', 'name="tempoOrario"',
            'data-action="dtChiudi"', 'name="dtEsito-d1"',
            'data-action="calGiorno" data-giorno="2045-01-03"', 'agent-cal-punto',
-           'data-action="calMese"', 'Consegna a Watson', 'data-action="fascicoloNuovo"'],
+           'data-action="calMese"', 'Consegna a Watson', 'data-action="fascicoloNuovo"',
+           'fa-lock', 'Solo tu', 'Visibile al tavolo'],
     _senza: ['name="calTitolo"']
   },
   // Un giorno senza eventi: lo dice, e il tasto per aggiungerne resta.
@@ -1580,8 +1621,10 @@ const visteMaster = {
     settimanaNumero: 1, mesiAuto: false, rubricaVuota: true,
     giornoOra: "2045-01-01", orarioOra: "00:00",
     salti: [], coda: [], codaVuota: true, celle: [], iniziali: [],
-    scheda: { nuova: true, id: "", titolo: "", giorno: "2045-01-03", testo: "" },
-    _con: ['name="calTitolo"', 'value="2045-01-03"', 'data-action="calSalva"'],
+    scheda: { nuova: true, id: "", titolo: "", giorno: "2045-01-03", testo: "", privato: true },
+    // Un evento nuovo nasce privato: la tendina parte su «Solo io».
+    _con: ['name="calTitolo"', 'value="2045-01-03"', 'data-action="calSalva"',
+           'name="calVisibilita"', 'value="privato" selected'],
     _senza: ['data-action="calElimina"', 'data-action="fascicoloNuovo"']
   },
   vistaMasterStati: {

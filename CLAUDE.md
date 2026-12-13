@@ -999,6 +999,20 @@ Il calendario condiviso (`calendario`, impostazione di mondo) lo compila il
 master dalla console: titolo, giorno, testo. È l'unica cosa del calendario che
 non sta sui flag, come l'NCPD e Ziggurat.
 
+**Un evento nasce privato.** Spesso è un appunto del master — la retata che
+arriva giovedì, il fixer che tradirà — e un appunto finito per sbaglio sul
+telefono di tutti non si ritira. La tendina «Chi lo vede» ha due voci:
+«solo io» (`privato: true`, di serie) e «il tavolo». L'App Calendario legge
+solo `calendarioPubblico()`; la console li mostra tutti, col lucchetto sui
+privati. Quando un evento diventa pubblico — nuovo, o un privato passato al
+tavolo — ogni giocatore riceve un avviso col suono (`segnaAvviso()` con
+`squilla: true`); modificarne uno già pubblico non suona di nuovo.
+
+Gli avvisi del flag `calendario` adesso portano anche `app` e `icona`, così
+li usano altre App (Garden), e chi ha `squilla` fa suonare il telefono:
+`suonaAvvisi()`, dall'hook `updateActor`, suona una volta sola per avviso e
+mai per quelli più vecchi dell'avvio del client.
+
 ## Gli effetti sulla scheda
 
 MedScan e Ziggurat creano un **ActiveEffect** vero, con icona e durata: si
@@ -1284,30 +1298,61 @@ chiama una persona, non sei, e in rubrica ci va un numero, non un elenco. Ogni
 bolla porta il nome di chi ha parlato (`agent-bolla-mittente`) — senza, un filo
 a sei voci è illeggibile.
 
-### I due modi del master
+### I messaggi del master: tre schermate
 
-Sono due cose diverse, e restano due gesti — ma non due tasti uno accanto
-all'altro: prima la console metteva in fila «invia», «a ognuno» e «al
-gruppo», e nessuno capiva quale dei tre usare.
+La prima versione metteva tutto in una schermata sola — elenco dei
+destinatari, campo libero, filo aperto, tre tasti d'invio, la chat di gruppo
+piegata sotto — e un master al tavolo non capiva da dove si cominciava.
+Adesso la scheda Messaggi ha **una cosa sola per volta**, come il telefono
+(`stato.postaVista`):
 
-| gesto | cosa fa |
-|---|---|
-| **Invia** (`postaInvia`) | a una persona apre il filo con lei; a più persone manda la stessa riga in fili separati, e nessuno sa degli altri |
-| **Chat di gruppo**, piegata sotto | un filo solo col master dentro: si vedono tutti e rispondono a tutti |
+| schermata | cosa c'è | come ci si arriva |
+|---|---|---|
+| **elenco** | «Nuovo messaggio» e le conversazioni: tondo, nome, anteprima («Tu: » se l'ultima è tua), ora, pallino del non letto, cestino | di serie, e «Tutte le conversazioni» da un filo |
+| **nuovo** (`postaNuovo`) | tre passi numerati: **A chi** (spunte del tavolo `mdest-<numero>` più il campo libero), **Come lo ricevono**, **Cosa scrivi** | il tasto in cima all'elenco |
+| **filo** (`apriFilo`) | barra con «Tutte le conversazioni», nome, Chiama e Cancella; le bolle; sotto la risposta | toccare una riga, o inviare a una persona sola |
 
-Le conversazioni del numero libero sono un elenco, una riga l'una, col
-cestino (`postaCancella`); dentro un filo aperto c'è anche «Cancella». Come
-sul telefono sparisce solo dalla console: la copia sulla scheda dell'altro
-resta.
+«Come lo ricevono» è una tendina (`postaComeInvio`) e non due tasti: **ognuno
+in privato** — la stessa riga in fili separati, nessuno sa degli altri — o
+**una chat di gruppo**, un filo solo col master dentro. A una persona sola la
+scelta non conta, e la nota sotto lo dice. `postaNuovoInvia` legge la
+tendina; `postaInvia` adesso risponde **solo** nel filo aperto.
 
-«Invia» decide da sé guardando quanti destinatari ci sono: con un filo aperto
-risponde lì; senza, prende gli spuntati (`mdest-<numero>`) più il campo
-libero per chi nel tavolo non c'è. Con un filo aperto l'elenco dei
-destinatari sparisce — si sta rispondendo, non scegliendo — e «Nuovo
-messaggio» (`postaNuovo`) lo riporta. Il gruppo del master ha il numero
-libero fra i membri: `spedisciAlGruppo()` riconosce quel numero, marca
-`aMaster` e il postino ne archivia la copia nell'impostazione di mondo, come
-per la corrispondenza a due.
+Sopra le due linguette c'è una riga sola che dice **chi stai facendo
+parlare** — «Scrivi come Fixer · 555-9000» — con «Cambia» che apre il
+modulo dell'identità (`identitaApri`). Era una tabella piegata in fondo, e
+il master non sapeva con che nome stesse scrivendo. Senza numero libero il
+modulo è l'unica cosa sulla scheda.
+
+I non letti del master stanno in `identitaMaster().letti`, la stessa forma
+della mappa `letti` di un attore: aprire un filo lo segna letto
+(`#segnaFiloLetto()`). Il filo aperto scorre da solo in fondo
+(`data-filo-aperto`), una volta per filo.
+
+### Le chiamate al numero libero
+
+Prima squillavano nel vuoto: il giocatore chiamava il numero libero, la
+console non aveva una schermata di chiamata e dopo 45 secondi era «persa».
+Adesso sotto il titolo della console, **in qualunque scheda**, compare una
+striscia (`.agent-console-chiamata`) con Rispondi e Rifiuta, o Riaggancia e
+la durata quando si è in linea. All'arrivo la console si apre da sola, suona
+e manda un avviso (`avvisaMaster()`); per SMS e mail l'avviso c'è, la
+finestra no.
+
+Non c'è una seconda macchina delle chiamate. Il corpo di `chiamataCorrente()`
+è diventato `statoChiamata(voci, mio, opzioni)`, e la console lo chiama sulle
+voci del numero libero (`trafficoMaster()`: l'archivio più le buste ancora in
+giro, come `traffico()` per un attore) con `copre: false` — il master vede i
+numeri, la copertura vale solo dentro un Agent. Dal filo di un giocatore
+«Chiama» (`masterChiama`) fa partire una chiamata dal numero libero.
+
+Un intervallo da un secondo (`#avviaSquillo()`) aggiorna la durata scrivendo
+sul DOM e ridisegna solo quando la faccia della chiamata cambia — squilla, in
+linea, finita — come gli orologi dell'Agent. Va fermato alla chiusura.
+
+La console adesso ridisegna da fuori con **`aggiorna()`**, come l'Agent
+(trappola 41): ogni messaggio in arrivo la ridisegnava e si portava via la
+risposta a metà.
 
 ### La posta del master
 
@@ -1634,7 +1679,8 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     (`#rimettiCampi()`) se la schermata è rimasta la stessa
     (`_chiaveVista`). I gesti dentro la finestra usano ancora `render()`:
     lì cambiare schermata **deve** svuotare il modulo. Chi aggiunge un hook
-    che ridisegna usi `aggiorna()`.
+    che ridisegna usi `aggiorna()`. Vale **anche per la console**, che ha il
+    suo `aggiorna()`: lì la fotografia tiene pure le spunte dei destinatari.
 42. **`quando` non si mostra.** È l'ora del computer di chi ha scritto, e
     l'Agent mostra quella di gioco: si legge `mondo`, passando da
     `momento()`. Chi aggiunge una voce le metta tutti e due — vedi «Le date
@@ -1776,6 +1822,11 @@ nome del numero libero, altrimenti «Redazione Garden» — perché su una
 bacheca pubblica parla un PNG, non «il master». La voce porta `master:
 true`: nella console compare la targhetta «tuo», nell'Agent niente, così
 nessun giocatore sa quale PNG è il master.
+
+**Un commento avvisa l'autore del post**, col suono e una riga nel quadro
+(`avvisaAutoreGarden()`, chiamata dopo un `commenta` riuscito). Non suona a
+chi commenta il proprio post, e non c'è avviso sui post del master: il
+numero libero non ha un telefono da far suonare.
 
 ### Roach Race
 
@@ -2124,7 +2175,7 @@ torni `null`.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centoquarantuno casi: tutte le viste dei due template, più le varianti che
+centoquarantacinque casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2169,8 +2220,11 @@ riga della banca aperta, le due tendine di casa e vitto e la variante del
 Corporativo — il calendario del master con un giorno pieno, uno vuoto e il
 modulo dell'evento nato sul giorno toccato. E la console col tavolo vuoto
 (l'avviso col tasto che porta al tavolo) e la
-posta nelle sue due facce: senza filo aperto, con l'elenco da spuntare, e
-con un filo aperto, dove l'elenco sparisce e compare «Nuovo messaggio».
+posta nelle sue tre schermate — elenco, nuovo messaggio coi tre passi, filo
+aperto (anche di gruppo) — più la scheda senza numero libero, dove c'è solo
+il modulo dell'identità; la striscia della chiamata al numero libero, in
+arrivo e in linea; e il calendario del master con un evento privato e la
+tendina «Chi lo vede» nel modulo.
 
 Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
 pezzi di marcatura che **devono** esserci (la classe di marca di ogni App

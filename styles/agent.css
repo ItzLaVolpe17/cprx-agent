@@ -6517,3 +6517,144 @@
 /* Sotto la testata della console il primo titolo di sezione non ha
    bisogno del suo margine alto: quello serve a staccare due sezioni. */
 .cprx-agent .agent-console .agent-schermo > .agent-sezione-riga:first-child { margin-top: 0.1rem; }
+
+/* ------------------------------------------------------------------ */
+/* La posta del master: tre schermate, una alla volta                   */
+/* ------------------------------------------------------------------ */
+
+/* Chi sei quando scrivi: una riga sola, il modulo solo per cambiarla. */
+.cprx-agent .agent-console .agent-posta-identita {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  padding: 0.45rem 0.65rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-size: 0.88rem;
+}
+.cprx-agent .agent-console .agent-posta-identita > span { flex: 1 1 auto; }
+.cprx-agent .agent-console .agent-posta-identita.aperta {
+  display: block;
+}
+.cprx-agent .agent-console .agent-posta-identita.aperta > * + * { margin-top: 0.45rem; }
+
+/* La barra in cima a una schermata: indietro a sinistra, il titolo, i
+   comandi della schermata a destra. */
+.cprx-agent .agent-console .agent-posta-barra {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  flex: 0 0 auto;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cprx-agent .agent-console .agent-posta-barra .agent-posta-titolo { flex: 1 1 auto; }
+.cprx-agent .agent-console .agent-posta-titolo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--agent-testo);
+}
+
+/* «Nuovo messaggio»: il comando della schermata, in cima e intero. */
+.cprx-agent .agent-scocca.agent-console button.agent-posta-nuovo {
+  flex: 0 0 auto;
+  width: auto;
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+}
+
+/* I passi del messaggio nuovo: un numero tondo e la domanda. */
+.cprx-agent .agent-console .agent-posta-passo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--agent-testo);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console .agent-posta-passo > span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.75rem;
+}
+
+/* Una riga dell'elenco: tondo, nome e anteprima, ora a destra. */
+.cprx-agent .agent-scocca.agent-console button.agent-posta-riga {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: 0.6rem;
+  text-align: left;
+}
+.cprx-agent .agent-console .agent-posta-riga-testo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+.cprx-agent .agent-console .agent-posta-riga-testo .agent-voce-sotto {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cprx-agent .agent-console .agent-posta-quando {
+  font-size: 0.75rem;
+  color: var(--agent-tenue);
+  justify-self: end;
+}
+.cprx-agent .agent-console .agent-posta-nuova .agent-voce-titolo { font-weight: 700; }
+
+/* La risposta sta sotto le bolle, staccata. */
+.cprx-agent .agent-console .agent-posta-risposta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cprx-agent .agent-console .agent-bolla-chiamata { opacity: 0.75; font-style: italic; }
+.cprx-agent .agent-console .agent-bolla-immagine { max-width: 12rem; border-radius: 6px; }
+
+/* La chiamata del numero libero: sopra a qualunque scheda. */
+.cprx-agent .agent-console-chiamata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0.6rem 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.92rem;
+  color: var(--agent-testo);
+  background: rgba(94, 242, 160, 0.1);
+  box-shadow: inset 3px 0 0 #5ef2a0;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+.cprx-agent .agent-console-chiamata.squilla {
+  animation: cprx-squillo-console 1.2s ease-in-out infinite;
+}
+.cprx-agent .agent-console-chiamata > i { color: #5ef2a0; }
+.cprx-agent .agent-console-chiamata-testo { flex: 1 1 12rem; }
+.cprx-agent .agent-scocca .agent-console-chiamata > button {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+}
+@keyframes cprx-squillo-console {
+  0%, 100% { background: rgba(94, 242, 160, 0.08); }
+  50% { background: rgba(94, 242, 160, 0.22); }
+}

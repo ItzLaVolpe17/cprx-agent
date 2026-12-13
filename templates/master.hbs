@@ -27,6 +27,30 @@
     <h2>{{titoloScheda}}</h2>
     <p class="agent-console-guida">{{guidaScheda}}</p>
   </header>
+  {{!-- La chiamata del numero libero: sopra a qualunque scheda, perche'
+        squilla adesso e fra 45 secondi non squilla piu'. --}}
+  {{#if chiamata}}
+  <div class="agent-console-chiamata {{#if chiamata.inArrivo}}squilla{{/if}}">
+    <i class="fa-solid {{#if chiamata.inArrivo}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
+    <span class="agent-console-chiamata-testo">
+      {{#if chiamata.inArrivo}}{{localize "CPRX.MasterChiamaIn"}} <b>{{chiamata.nome}}</b>{{/if}}
+      {{#if chiamata.chiamo}}{{localize "CPRX.MasterStaChiamando"}} <b>{{chiamata.nome}}</b>…{{/if}}
+      {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLinea"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
+    </span>
+    {{#if chiamata.inArrivo}}
+    <button type="button" class="agent-primario" data-action="masterRispondi">
+      <i class="fa-solid fa-phone"></i> {{localize "CPRX.Rispondi"}}
+    </button>
+    <button type="button" data-action="masterRiaggancia">
+      <i class="fa-solid fa-phone-slash"></i> {{localize "CPRX.Rifiuta"}}
+    </button>
+    {{else}}
+    <button type="button" data-action="masterRiaggancia">
+      <i class="fa-solid fa-phone-slash"></i> {{#if chiamata.inLinea}}{{localize "CPRX.Riaggancia"}}{{else}}{{localize "CPRX.Annulla"}}{{/if}}
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}
   {{#if avvisoTavolo}}
   <div class="agent-console-avviso">
     <span>{{localize "CPRX.ConsoleTavoloVuoto"}}</span>
@@ -263,39 +287,48 @@
 
   {{!-- ============================== POSTA ========================== --}}
   {{#if vistaMasterPosta}}
-  <div class="agent-schermo">
-    {{!-- Il numero libero: chi sei quando scrivi dalla console. Si
-          imposta una volta, quindi sta chiuso appena c'e'. --}}
-    <details class="agent-console-piega" {{#unless configurata}}open{{/unless}}>
-    <summary>{{localize "CPRX.IdentitaLibera"}}{{#if configurata}} · {{nome}} · {{numero}}{{/if}}</summary>
-    <p class="agent-nota">{{localize "CPRX.IdentitaLiberaNota"}}</p>
-    <div class="agent-riga">
-      <input type="text" name="nomeLibero" value="{{nome}}"
-             placeholder="{{localize 'CPRX.IdentitaNome'}}" />
-      <input type="text" name="numeroLibero" value="{{numero}}"
-             placeholder="{{localize 'CPRX.Numero'}}" />
+  <div class="agent-schermo agent-posta">
+    {{!-- Chi sei quando scrivi da qui. Una riga sola quando c'e'; il
+          modulo si apre solo per cambiarla, o finche' non c'e'. --}}
+    {{#if identitaApri}}
+    <div class="agent-posta-identita aperta">
+      <p class="agent-posta-titolo">{{localize "CPRX.IdentitaLibera"}}</p>
+      <p class="agent-nota">{{localize "CPRX.IdentitaLiberaNota"}}</p>
+      <div class="agent-riga">
+        <input type="text" name="nomeLibero" value="{{nome}}"
+               placeholder="{{localize 'CPRX.IdentitaNome'}}" />
+        <input type="text" name="numeroLibero" value="{{numero}}"
+               placeholder="{{localize 'CPRX.Numero'}}" />
+      </div>
+      <div class="agent-azioni-riga">
+        <button type="button" class="agent-primario" data-action="salvaIdentita">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
+        </button>
+        <button type="button" data-action="rigeneraIdentita">
+          <i class="fa-solid fa-dice"></i> {{localize "CPRX.RigeneraNumero"}}
+        </button>
+        {{#if configurata}}
+        <button type="button" data-action="identitaApri">{{localize "CPRX.Annulla"}}</button>
+        {{/if}}
+      </div>
     </div>
-    <div class="agent-azioni-riga">
-      <button type="button" class="agent-primario" data-action="salvaIdentita">
-        <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
-      </button>
-      <button type="button" data-action="rigeneraIdentita">
-        <i class="fa-solid fa-dice"></i> {{localize "CPRX.RigeneraNumero"}}
-      </button>
-    </div>
-    </details>
-
-    {{#unless configurata}}
-    <p class="agent-vuoto">{{localize "CPRX.IdentitaMancante"}}</p>
     {{else}}
+    <div class="agent-posta-identita">
+      <i class="fa-solid fa-id-badge"></i>
+      <span>{{localize "CPRX.PostaScriviCome"}} <b>{{nome}}</b> · {{numero}}</span>
+      <button type="button" class="agent-tasto-testo" data-action="identitaApri">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.PostaCambia"}}
+      </button>
+    </div>
+    {{/if}}
 
-    {{!-- Due modi di scrivere dallo stesso numero: i messaggi e la posta
-          di ZPost. Sono due archivi diversi anche sul telefono di chi
-          riceve, e qui restano due linguette. --}}
+    {{#if configurata}}
+    {{!-- Messaggi e mail: due archivi diversi anche sul telefono di chi
+          riceve, e qui due linguette. --}}
     <div class="agent-pillole agent-console-modi">
       <button type="button" class="agent-pillola {{#unless modoMail}}attiva{{/unless}}"
               data-action="postaModo" data-modo="sms">
-        <i class="fa-solid fa-comment-sms"></i> {{localize "CPRX.PostaModoSms"}}
+        <i class="fa-solid fa-comment-sms"></i> {{localize "CPRX.PostaModoSms"}}{{#if smsNuovi}} · {{smsNuovi}}{{/if}}
       </button>
       <button type="button" class="agent-pillola {{#if modoMail}}attiva{{/if}}"
               data-action="postaModo" data-modo="mail">
@@ -304,17 +337,21 @@
     </div>
 
     {{#if modoMail}}
+    {{!-- ============================ MAIL ============================= --}}
     {{#if mailAperta}}
-    {{!-- Una mail aperta: chi, a chi, l'oggetto e il testo. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{mailAperta.oggetto}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-posta-barra">
+      <button type="button" class="agent-tasto-testo" data-action="mailChiudi">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.MailTorna"}}
+      </button>
     </div>
-    <p class="agent-nota">
-      {{localize "CPRX.ZpostDa"}} <b>{{mailAperta.da}}</b> ·
-      {{localize "CPRX.ZpostA"}} <b>{{mailAperta.a}}</b> · {{mailAperta.quando}}
-    </p>
-    <p class="agent-lettera">{{mailAperta.testo}}</p>
+    <div class="agent-posta-mail">
+      <p class="agent-posta-titolo">{{mailAperta.oggetto}}</p>
+      <p class="agent-nota">
+        {{localize "CPRX.ZpostDa"}} <b>{{mailAperta.da}}</b> ·
+        {{localize "CPRX.ZpostA"}} <b>{{mailAperta.a}}</b> · {{mailAperta.quando}}
+      </p>
+      <p class="agent-lettera">{{mailAperta.testo}}</p>
+    </div>
     <div class="agent-azioni-riga">
       {{#unless mailAperta.uscente}}
       <button type="button" class="agent-primario" data-action="mailRispondi">
@@ -324,20 +361,19 @@
       <button type="button" data-action="mailCancella" data-id="{{mailAperta.idVoce}}">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostCancellaBreve"}}
       </button>
-      <button type="button" data-action="mailChiudi">
-        <i class="fa-solid fa-xmark"></i> {{localize "CPRX.Chiudi"}}
-      </button>
     </div>
     {{else}}
     {{#if mailScrivi}}
-    {{!-- Una mail nuova: a chi, con quale firma, l'oggetto e il testo. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{#if mailRisposta}}{{localize "CPRX.ZpostRispondi"}}{{else}}{{localize "CPRX.ZpostScrivi"}}{{/if}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-posta-barra">
+      <button type="button" class="agent-tasto-testo" data-action="mailChiudi">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Annulla"}}
+      </button>
+      <span class="agent-posta-titolo">{{#if mailRisposta}}{{localize "CPRX.ZpostRispondi"}}{{else}}{{localize "CPRX.ZpostScrivi"}}{{/if}}</span>
     </div>
     {{#if mailRisposta}}
-    <p class="agent-nota">{{localize "CPRX.ZpostA"}} <b>{{mailRisposta.nome}}</b></p>
+    <p class="agent-posta-passo"><span>1</span> {{localize "CPRX.PostaPassoAChi"}}: <b>{{mailRisposta.nome}}</b></p>
     {{else}}
+    <p class="agent-posta-passo"><span>1</span> {{localize "CPRX.PostaPassoAChi"}}</p>
     {{#if haDestinatari}}
     <ul class="agent-elenco agent-scelte">
       {{#each destinatari}}
@@ -350,14 +386,18 @@
       </li>
       {{/each}}
     </ul>
+    {{else}}
+    <p class="agent-nota">{{localize "CPRX.PostaNessunGiocatore"}}</p>
     {{/if}}
     <input type="text" name="bersaglio" value=""
            placeholder="{{localize 'CPRX.PostaAltriNumeri'}}" />
     {{/if}}
+    <p class="agent-posta-passo"><span>2</span> {{localize "CPRX.PostaPassoCosa"}}</p>
     <label class="agent-campo">
       <span class="agent-campo-nome">{{localize "CPRX.MailFirma"}}</span>
       <input type="text" name="mailFirma" value="{{mailFirma}}" placeholder="{{nome}}" />
     </label>
+    <p class="agent-nota">{{localize "CPRX.MailFirmaNota"}}</p>
     <input type="text" name="mailOggetto" value="{{mailOggetto}}"
            placeholder="{{localize 'CPRX.ZpostOggetto'}}" />
     <textarea name="mailTesto" rows="8" placeholder="{{localize 'CPRX.ZpostTesto'}}"></textarea>
@@ -365,35 +405,24 @@
       <button type="button" class="agent-primario" data-action="mailInvia">
         <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.MailInvia"}}
       </button>
-      <button type="button" data-action="mailChiudi">
-        <i class="fa-solid fa-xmark"></i> {{localize "CPRX.Annulla"}}
-      </button>
     </div>
     {{#unless mailRisposta}}
     <p class="agent-nota">{{localize "CPRX.MailInvioNota"}}</p>
     {{/unless}}
     {{else}}
-    <div class="agent-azioni-riga">
-      <button type="button" class="agent-primario" data-action="mailNuova">
-        <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.ZpostNuova"}}
-      </button>
-    </div>
-    {{/if}}
-    {{/if}}
-
-    {{!-- La casella, in arrivo e inviate insieme: la freccia dice quale. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.MailCasella"}}</span>
-      <span class="agent-filetto"></span>
-    </div>
+    <button type="button" class="agent-primario agent-posta-nuovo" data-action="mailNuova">
+      <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.ZpostNuovaMaster"}}
+    </button>
     {{#if haMail}}
-    <ul class="agent-elenco">
+    <ul class="agent-elenco agent-posta-elenco">
       {{#each mailElenco}}
-      <li class="agent-voce{{#if this.aperta}} agent-voce-aperta{{/if}}">
+      <li class="agent-voce">
         <button type="button" class="agent-voce-apri" data-action="mailApri" data-id="{{this.idVoce}}">
           <span class="agent-voce-titolo">
-            <i class="fa-solid {{#if this.uscente}}fa-arrow-up-right-from-square{{else}}fa-inbox{{/if}}"></i>
-            {{this.chi}}{{#if this.nuova}} <span class="agent-punto"></span>{{/if}}
+            <i class="fa-solid {{#if this.uscente}}fa-share{{else}}fa-inbox{{/if}}"
+               title="{{#if this.uscente}}{{localize 'CPRX.ZpostInviate'}}{{else}}{{localize 'CPRX.ZpostRicevute'}}{{/if}}"></i>
+            {{#if this.uscente}}{{localize "CPRX.ZpostA"}} {{/if}}{{this.chi}}
+            {{#if this.nuova}}<i class="agent-punto"></i>{{/if}}
           </span>
           <span class="agent-voce-sotto">{{this.oggetto}} · {{this.quando}}</span>
         </button>
@@ -407,25 +436,151 @@
       {{/each}}
     </ul>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.ZpostVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.MailVuotaMaster"}}</p>
     {{/if}}
-    {{else}}
+    {{/if}}
+    {{/if}}
 
-    {{#if haFili}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.Recenti"}}</span>
-      <span class="agent-filetto"></span>
+    {{else}}
+    {{!-- ========================== MESSAGGI =========================== --}}
+    {{#if postaFilo}}
+    {{!-- Una conversazione aperta: si legge e si risponde, e basta. --}}
+    <div class="agent-posta-barra" data-filo-aperto="{{conversazione.chiave}}">
+      <button type="button" class="agent-tasto-testo" data-action="postaElenco">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.PostaTorna"}}
+      </button>
+      <span class="agent-posta-titolo">
+        {{#if conversazione.gruppo}}<i class="fa-solid fa-users"></i> {{/if}}{{conversazione.nome}}
+      </span>
+      {{#if conversazione.chiamabile}}
+      <button type="button" class="agent-tasto-testo" data-action="masterChiama"
+              data-numero="{{conversazione.numero}}">
+        <i class="fa-solid fa-phone"></i> {{localize "CPRX.Chiama"}}
+      </button>
+      {{/if}}
+      <button type="button" class="agent-tasto-testo" data-action="postaCancella"
+              data-chiave="{{conversazione.chiave}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.PostaCancellaBreve"}}
+      </button>
     </div>
-    {{!-- Le conversazioni, una riga l'una: chi, l'ultima frase, e il
-          cestino per quelle che non servono piu'. --}}
-    <ul class="agent-elenco">
+    {{#if conversazione.gruppo}}
+    <p class="agent-gruppo-membri">
+      <i class="fa-solid fa-users"></i>
+      <span>{{conversazione.membriTesto}}</span>
+    </p>
+    {{/if}}
+    {{#if conversazione.vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.PostaFiloInViaggio"}}</p>
+    {{else}}
+    <ul class="agent-filo">
+      {{#each conversazione.voci}}
+      <li class="agent-bolla {{#if this.uscente}}mia{{/if}}{{#if this.chiamata}} agent-bolla-chiamata{{/if}}">
+        {{#if this.mittente}}
+        <span class="agent-bolla-mittente">{{this.mittente}}</span>
+        {{/if}}
+        {{#if this.immagine}}<img class="agent-bolla-immagine" src="{{this.immagine}}" alt="" />{{/if}}
+        <span class="agent-bolla-testo">{{#if this.chiamata}}<i class="fa-solid fa-phone"></i> {{/if}}{{this.testo}}</span>
+        <span class="agent-bolla-ora">{{this.ora}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-posta-risposta">
+      {{#if immagine}}
+      <div class="agent-allegato">
+        <img src="{{immagine}}" alt="" />
+        <button type="button" class="agent-solo-icona" data-action="togliImmagine"
+                title="{{localize 'CPRX.ImmagineTogli'}}"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      {{/if}}
+      <textarea name="testoLibero" rows="3"
+                placeholder="{{localize 'CPRX.PostaRispondiA'}} {{conversazione.nome}}…"></textarea>
+      <div class="agent-azioni-riga">
+        <button type="button" class="agent-primario" data-action="postaInvia">
+          <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Invia"}}
+        </button>
+        <button type="button" data-action="mandaImmagine">
+          <i class="fa-solid fa-image"></i> {{localize "CPRX.ImmagineAllega"}}
+        </button>
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if postaNuovo}}
+    {{!-- Un messaggio nuovo, in tre passi scritti: a chi, come, cosa. --}}
+    <div class="agent-posta-barra">
+      <button type="button" class="agent-tasto-testo" data-action="postaElenco">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Annulla"}}
+      </button>
+      <span class="agent-posta-titolo">{{localize "CPRX.PostaNuovo"}}</span>
+    </div>
+
+    <p class="agent-posta-passo"><span>1</span> {{localize "CPRX.PostaPassoAChi"}}</p>
+    {{#if haDestinatari}}
+    <ul class="agent-elenco agent-scelte">
+      {{#each destinatari}}
+      <li class="agent-voce">
+        <label class="agent-scelta">
+          <input type="checkbox" name="mdest-{{this.numero}}" />
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{this.numero}}</span>
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-nota">{{localize "CPRX.PostaNessunGiocatore"}}</p>
+    {{/if}}
+    <input type="text" name="bersaglio" value=""
+           placeholder="{{localize 'CPRX.PostaAltriNumeri'}}" />
+
+    <p class="agent-posta-passo"><span>2</span> {{localize "CPRX.PostaPassoCome"}}</p>
+    <select name="postaComeInvio">
+      <option value="privato">{{localize "CPRX.PostaComePrivato"}}</option>
+      <option value="gruppo">{{localize "CPRX.PostaComeGruppoScelta"}}</option>
+    </select>
+    <p class="agent-nota">{{localize "CPRX.PostaComeNota"}}</p>
+    <input type="text" name="gruppoNomeMaster" value=""
+           placeholder="{{localize 'CPRX.PostaNomeGruppoFacoltativo'}}" />
+
+    <p class="agent-posta-passo"><span>3</span> {{localize "CPRX.PostaPassoCosa"}}</p>
+    {{#if immagine}}
+    <div class="agent-allegato">
+      <img src="{{immagine}}" alt="" />
+      <button type="button" class="agent-solo-icona" data-action="togliImmagine"
+              title="{{localize 'CPRX.ImmagineTogli'}}"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    {{/if}}
+    <textarea name="testoLibero" rows="4"
+              placeholder="{{localize 'CPRX.PostaTestoMaster'}}"></textarea>
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="postaNuovoInvia">
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Invia"}}
+      </button>
+      <button type="button" data-action="mandaImmagine">
+        <i class="fa-solid fa-image"></i> {{localize "CPRX.ImmagineAllega"}}
+      </button>
+    </div>
+    {{/if}}
+
+    {{#if postaElenco}}
+    {{!-- L'elenco: chi ti ha scritto e a chi hai scritto, dal piu' recente.
+          Il tasto per un messaggio nuovo sta sopra, dove si vede. --}}
+    <button type="button" class="agent-primario agent-posta-nuovo" data-action="postaNuovo">
+      <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.PostaNuovo"}}
+    </button>
+    {{#if haFili}}
+    <ul class="agent-elenco agent-posta-elenco">
       {{#each fili}}
-      <li class="agent-voce{{#if this.aperto}} agent-voce-aperta{{/if}}">
-        <button type="button" class="agent-voce-apri" data-action="apriFilo" data-chiave="{{this.chiave}}">
-          <span class="agent-voce-titolo">
-            {{#if this.gruppo}}<i class="fa-solid fa-users"></i> {{/if}}{{this.nome}}
+      <li class="agent-voce{{#if this.nuovo}} agent-posta-nuova{{/if}}">
+        <button type="button" class="agent-voce-apri agent-posta-riga" data-action="apriFilo" data-chiave="{{this.chiave}}">
+          <span class="agent-tondo-iniziali">{{#if this.gruppo}}<i class="fa-solid fa-users"></i>{{else}}{{this.iniziale}}{{/if}}</span>
+          <span class="agent-posta-riga-testo">
+            <span class="agent-voce-titolo">{{this.nome}}{{#if this.nuovo}} <i class="agent-punto"></i>{{/if}}</span>
+            <span class="agent-voce-sotto">{{this.anteprima}}</span>
           </span>
-          <span class="agent-voce-sotto">{{this.anteprima}}</span>
+          <span class="agent-posta-quando">{{this.quando}}</span>
         </button>
         <div class="agent-voce-azioni">
           <button type="button" class="agent-solo-icona" data-action="postaCancella"
@@ -436,104 +591,12 @@
       </li>
       {{/each}}
     </ul>
-    {{/if}}
-
-    {{#if filoAperto}}
-    {{!-- Un filo aperto: si legge e si risponde li' dentro, e basta. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{#if conversazione.nome}}{{conversazione.nome}}{{else}}{{filoNome}}{{/if}}</span>
-      <span class="agent-filetto"></span>
-      <button type="button" class="agent-tasto-testo" data-action="postaNuovo">
-        <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.PostaNuovo"}}
-      </button>
-      {{#if conversazione}}
-      <button type="button" class="agent-tasto-testo" data-action="postaCancella"
-              data-chiave="{{conversazione.chiave}}">
-        <i class="fa-solid fa-trash"></i> {{localize "CPRX.PostaCancellaBreve"}}
-      </button>
-      {{/if}}
-    </div>
-    {{#if conversazione.gruppo}}
-    <p class="agent-gruppo-membri">
-      <i class="fa-solid fa-users"></i>
-      <span>{{conversazione.membriTesto}}</span>
-    </p>
-    {{/if}}
-    {{#if conversazione}}
-    <ul class="agent-filo">
-      {{#each conversazione.voci}}
-      <li class="agent-bolla {{#if this.uscente}}mia{{/if}}">
-        {{#if this.mittente}}
-        <span class="agent-bolla-mittente">{{this.mittente}}</span>
-        {{/if}}
-        <span class="agent-bolla-testo">{{this.testo}}</span>
-        <span class="agent-bolla-ora">{{this.ora}}</span>
-      </li>
-      {{/each}}
-    </ul>
-    {{/if}}
     {{else}}
-    {{!-- Un messaggio nuovo: a chi, poi cosa. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.PostaAChi"}}</span>
-      <span class="agent-filetto"></span>
-    </div>
-    {{#if haDestinatari}}
-    <ul class="agent-elenco agent-scelte">
-      {{#each destinatari}}
-      <li class="agent-voce">
-        <label class="agent-scelta">
-          <input type="checkbox" name="mdest-{{this.numero}}" {{#if this.scelto}}checked{{/if}} />
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.numero}}</span>
-        </label>
-      </li>
-      {{/each}}
-    </ul>
+    <p class="agent-vuoto">{{localize "CPRX.PostaVuotaMaster"}}</p>
     {{/if}}
-    <input type="text" name="bersaglio" value="{{bersaglio}}"
-           placeholder="{{localize 'CPRX.PostaAltriNumeri'}}" />
     {{/if}}
-
-    {{#if immagine}}
-    <div class="agent-allegato">
-      <img src="{{immagine}}" alt="" />
-      <button type="button" class="agent-solo-icona" data-action="togliImmagine"
-              title="{{localize 'CPRX.ImmagineTogli'}}"><i class="fa-solid fa-xmark"></i></button>
-    </div>
     {{/if}}
-
-    <textarea name="testoLibero" rows="3"
-              placeholder="{{localize 'CPRX.ScriviMessaggio'}}"></textarea>
-
-    <div class="agent-azioni-riga">
-      <button type="button" class="agent-primario" data-action="postaInvia">
-        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Invia"}}
-      </button>
-      <button type="button" data-action="mandaImmagine">
-        <i class="fa-solid fa-image"></i> {{localize "CPRX.ImmagineAllega"}}
-      </button>
-    </div>
-
-    {{#unless filoAperto}}
-    {{#if haDestinatari}}
-    <p class="agent-nota">{{localize "CPRX.PostaInvioNota"}}</p>
-    <details class="agent-console-piega">
-      <summary>{{localize "CPRX.PostaComeGruppo"}}</summary>
-      <p class="agent-nota">{{localize "CPRX.PostaComeGruppoNota"}}</p>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.GruppoNome"}}</span>
-        <input type="text" name="gruppoNomeMaster" value="{{gruppoNome}}"
-               placeholder="{{localize 'CPRX.GruppoNomeEsempio'}}" />
-      </label>
-      <button type="button" data-action="scriviGruppo">
-        <i class="fa-solid fa-users"></i> {{localize "CPRX.PostaAlGruppo"}}
-      </button>
-    </details>
     {{/if}}
-    {{/unless}}
-    {{/if}}
-    {{/unless}}
   </div>
   {{/if}}
 
@@ -988,6 +1051,15 @@
         <span class="agent-campo-nome">{{localize "CPRX.TempoCampoGiorno"}}</span>
         <input type="date" name="calGiorno" value="{{scheda.giorno}}" />
       </label>
+      {{!-- Chi lo vede. Le due voci dicono per esteso cosa succede: un
+            appunto del master non deve finire sul telefono di nessuno. --}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.CalChiLoVede"}}</span>
+        <select name="calVisibilita">
+          <option value="privato" {{#if scheda.privato}}selected{{/if}}>{{localize "CPRX.CalPrivato"}}</option>
+          <option value="tavolo" {{#unless scheda.privato}}selected{{/unless}}>{{localize "CPRX.CalPubblico"}}</option>
+        </select>
+      </label>
 
       <div class="agent-azioni-riga">
         <button type="button" class="agent-primario" data-action="calSalva">
@@ -1008,8 +1080,11 @@
       {{#each eventiGiorno}}
       <li class="agent-voce">
         <button type="button" class="agent-voce-apri" data-action="fascicoloApri" data-id="{{this.id}}">
-          <span class="agent-voce-titolo">{{this.titolo}}</span>
-          {{#if this.testo}}<span class="agent-voce-sotto">{{this.testo}}</span>{{/if}}
+          <span class="agent-voce-titolo">
+            {{#if this.privato}}<i class="fa-solid fa-lock" title="{{localize 'CPRX.CalPrivatoBreve'}}"></i>{{else}}<i class="fa-solid fa-users" title="{{localize 'CPRX.CalPubblicoBreve'}}"></i>{{/if}}
+            {{this.titolo}}
+          </span>
+          <span class="agent-voce-sotto">{{#if this.privato}}{{localize "CPRX.CalPrivatoBreve"}}{{else}}{{localize "CPRX.CalPubblicoBreve"}}{{/if}}{{#if this.testo}} · {{this.testo}}{{/if}}</span>
         </button>
         <div class="agent-voce-azioni">
           <button type="button" class="agent-solo-icona" data-action="calElimina" data-id="{{this.id}}"
