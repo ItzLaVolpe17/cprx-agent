@@ -1526,13 +1526,50 @@ tutti i client, quindi `applicanteDi()` ne elegge uno — il primo giocatore
 collegato, altrimenti il primo GM — e `toccaAMe()` fa passare solo quello.
 Tutti gli altri client ignorano.
 
-Due strade, entrambe dentro l'hook `createChatMessage`:
+Tre strade, tutte dentro l'hook `createChatMessage`:
 
 - `perdente` sul messaggio di esito → il client eletto per quella scheda
-  chiama `bruciaAgent()`.
-- `applica: { su, flag, valore }` → il client eletto scrive quel flag. È la
-  via generica per gli effetti a distanza: la usa MedScan per attivare un
-  consulto pagato sull'Agent di un altro.
+  chiama `bruciaAgent()`, **se `esitoAutentico()` dice sì**.
+- `accredito: { su, importo, … }` → soldi sulla scheda di chi riceve,
+  **solo con un importo positivo**.
+- `applica: { su, flag, valore }` → il client eletto scrive quel flag, **se
+  `remotoAmmesso()` lo conosce**. Oggi lo usa solo MedScan, per un consulto
+  pagato sull'Agent di un altro.
+
+### Una busta non è una prova
+
+Il client eletto scrive su una scheda che chi manda la busta non possiede,
+e una busta la crea chiunque con una riga di macro: `ChatMessage.create()`
+coi flag del modulo. Fino alla 0.14.0 il client eletto eseguiva quello che
+trovava scritto, e da lì un giocatore poteva:
+
+- **svuotare il conto di un altro** con un accredito negativo, che
+  `accredita()` tratta come addebito;
+- **bruciargli l'Agent** (e dargli la commozione, se è interno) con un
+  esito di duello mai combattuto;
+- **sovrascrivergli qualunque flag** — filo, rubrica, App comprate — o
+  accendergli un effetto con i `changes` che voleva.
+
+Adesso ogni strada si controlla da sé:
+
+| strada | il controllo |
+|---|---|
+| `accredito` | `importo > 0`: chi paga si addebita da solo, prima di spedire. Un accredito positivo falso non toglie niente a nessuno — chi lo manda può già scriversi i soldi sulla propria scheda |
+| `applica` | il flag sta in un elenco chiuso (`remotoAmmesso()`), e valore ed effetto **si ricostruiscono dal livello** di `MEDSCAN_LIVELLI`. Della busta si legge solo il livello e fino a quando, e la fine non va oltre la durata del livello |
+| `perdente` | l'esito l'ha scritto un proprietario dello sfidato; se ha perso lo sfidante, esiste una sua sfida **classificata** scritta da un suo proprietario — ancora in giro come busta, o archiviata col segno `autentica` |
+
+Il segno `autentica` lo mette il **postino**, in `consegna()`, guardando
+l'autore del messaggio (`scrittaDa()`); quello eventualmente scritto nella
+busta si cancella prima. Una sfida archiviata prima di questa versione non
+ce l'ha, e quindi non brucia: le sfide scadono in dieci minuti, il buco è
+solo durante l'aggiornamento.
+
+Il GM possiede tutte le schede, quindi per questi controlli può tutto. È
+giusto: il master al tavolo è fidato.
+
+Resta privacy da tavolo tutto quello che si **legge** (vedi «Limiti
+noti»). Qui si parla di quello che si **scrive** sulla scheda di un altro,
+ed è un'altra cosa.
 
 **Eurodollari:** `system.wealth.value` nell'installazione di riferimento.
 `trovaEddies()` prova sei percorsi noti, poi ripiega sugli oggetti di tipo
@@ -1807,6 +1844,11 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     flessibile il secondo finisce fuori, a destra, invisibile — il modulo
     di Elflines non aveva il tasto «Crea». Quando ci sono un comando e
     «Annulla», vanno in colonna (`.agent-elo-azioni`), comando sopra.
+50. **Il client eletto non deve fidarsi della busta.** Scrive su una scheda
+    che il mittente non possiede, quindi tutto quello che legge dalla busta
+    — importi, nomi di flag, `changes` di un effetto, chi ha perso — va
+    controllato contro le regole dell'App, non eseguito. Vedi «Una busta
+    non è una prova».
 
 ## Cosa fanno le App
 
@@ -2336,7 +2378,9 @@ vince sempre.
   `TIPI_DA_ARCHIVIARE` (resta nel filo) o se è un ordine di servizio che si
   consuma. Poi un `case` in `cartaChat()` e la lettura in chi lo consuma. Se
   deve toccare la scheda di un altro, passa da `applica: { su, flag, valore }`
-  invece di scrivere direttamente.
+  invece di scrivere direttamente — e il flag va aggiunto a `remotoAmmesso()`,
+  che ricostruisce valore ed effetto dalle regole dell'App invece di
+  fidarsi della busta. Vedi «Una busta non è una prova».
 - **Nuovo tema:** un blocco di variabili in `agent.css` sotto `.tema-<nome>`,
   una voce in `TEMI`, una regola `.macchia-<nome>` per il colore nelle
   impostazioni. Le variabili sono otto piu' due: `--agent-secondo` e
@@ -2371,6 +2415,9 @@ repository e si passa con `NODE_PATH` o `FOUNDRY_HANDLEBARS`.
 sulla busta, abbonamenti — con lo stesso metodo di `verifica-tempo.cjs`: le
 funzioni si estraggono da `agent.js` e si eseguono quelle, in un mondo finto
 con un attore e `deltaLedgerProperty()`.
+Prova anche le buste false: un accredito negativo, un `applica` su un
+flag che non è MedScan o con i `changes` scritti a mano, un esito di
+duello senza sfida, con una sfida scritta da altri o amichevole.
 
 `verifica-roach.cjs` fa lo stesso con il motore di Roach Race: la corsa è
 deterministica dal seme, quindi si prova senza Foundry — quattrocento semi

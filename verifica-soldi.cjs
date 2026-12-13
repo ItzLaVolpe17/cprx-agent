@@ -59,9 +59,12 @@ const FUNZIONI = [
   "applicaAccredito", "applicaRemoto", "segnaAvviso", "appPossedute", "appInstallate",
   "rinnovaAbbonamenti", "oraMondo",
   // L'abbonamento a Elflines passa dallo stesso giro del mese.
+  // Chi puo' scrivere cosa sulla scheda di un altro.
+  "remotoAmmesso", "scrittaDa", "esitoAutentico", "filo",
   "interoFra", "statoElflines", "eloAbbonamentoIncluso", "casaExtra", "tabellaCasa", "vitti"
 ];
 const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE",
+  "TIPO", "MEDSCAN_LIVELLI",
   "VITTO", "ELO_STAT", "ELO_CREAZIONE", "ELO_RANGO_MAX", "ELO_TETTO", "ELO_ABBONAMENTO",
   "ELO_ABILITA", "ELO_TITOLI", "ELO_ARMERIA", "ELO_INCANTESIMI", "ELO_LUOGHI"];
 
@@ -70,10 +73,11 @@ const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_
 const MODULO = "cprx-agent";
 let contatore = 0;
 
-function attoreFinto({ soldi = 0, ledger = true, flag = {} } = {}) {
+function attoreFinto({ soldi = 0, ledger = true, flag = {}, proprietari = [] } = {}) {
   const a = {
     name: "Prova",
     isOwner: true,
+    testUserPermission(utente) { return !!utente?.isGM || proprietari.includes(utente?.id); },
     items: [],
     system: { wealth: { value: soldi, transactions: [] } },
     flags: { [MODULO]: structuredClone(flag) },
@@ -106,6 +110,7 @@ const scatola = {
   game: {
     time: { worldTime: 1000 },
     actors: { get: (id) => attori.get(id) },
+    messages: [],
     settings: { get: (_m, k) => (k === "percorsoEddies" ? "" : k === "limiteFilo" ? 300 : undefined) },
     i18n: {
       localize: (k) => k,
@@ -119,7 +124,10 @@ const scatola = {
       objectsEqual: (x, y) => JSON.stringify(x) === JSON.stringify(y)
     }
   },
-  accendiEffetto: async (attore, chiave) => { attore.effettiAccesi = (attore.effettiAccesi ?? 0) + 1; },
+  accendiEffetto: async (attore, chiave, opzioni) => {
+    attore.effettiAccesi = (attore.effettiAccesi ?? 0) + 1;
+    attore.ultimoEffetto = opzioni;
+  },
   // statoCasa() vera si porta dietro mezzo modulo (Corporativo, migliorie):
   // qui serve solo il vitto.
   statoCasa: (attore) => ({ vitto: attore.getFlag(MODULO, "casa")?.vitto ?? "kibble" })
@@ -201,11 +209,81 @@ function uguale(attuale, atteso, cosa) {
   await prova("l'effetto remoto non riparte se il valore c'e' gia'", async () => {
     const c = attoreFinto();
     attori.set("C", c);
-    const busta = { applica: { su: "C", flag: "medscan", valore: { fino: 9 }, effetto: {} } };
+    const busta = { applica: { su: "C", flag: "medscan", valore: { livello: "pronto", fino: 4600, per: "A" } } };
     await f.applicaRemoto(busta);
     await f.applicaRemoto(busta);
-    uguale(c.getFlag(MODULO, "medscan"), { fino: 9 }, "flag");
+    uguale(c.getFlag(MODULO, "medscan"), { livello: "pronto", fino: 4600, per: "A", gratis: false }, "flag");
     uguale(c.effettiAccesi, 1, "effetti accesi");
+  });
+
+  /* Le buste le scrive chiunque con una macro: quello che toccano sulla
+     scheda di un altro deve stare nelle regole dell'App, non nella busta. */
+
+  await prova("un accredito negativo non toglie soldi a nessuno", async () => {
+    const v = attoreFinto({ soldi: 500 });
+    attori.set("V", v);
+    uguale(await f.applicaAccredito({ idVoce: "furto", accredito: { su: "V", importo: -500 } }), false, "esito");
+    uguale(await f.applicaAccredito({ idVoce: "furto2", accredito: { su: "V", importo: "x" } }), false, "non numero");
+    uguale(v.system.wealth.value, 500, "saldo");
+    uguale(f.movimenti(v).length, 0, "registro");
+  });
+
+  await prova("applica scrive solo MedScan, e mai un altro flag", async () => {
+    const v = attoreFinto({ flag: { filo: [{ idVoce: "1" }] } });
+    attori.set("V2", v);
+    uguale(await f.applicaRemoto({ applica: { su: "V2", flag: "filo", valore: [] } }), false, "filo");
+    uguale(await f.applicaRemoto({ applica: { su: "V2", flag: "agentDistrutto", valore: true } }), false, "bruciato");
+    uguale(await f.applicaRemoto({ applica: { su: "V2", flag: "medscan", valore: { livello: "inventato" } } }), false, "livello");
+    uguale(v.getFlag(MODULO, "filo").length, 1, "filo intatto");
+    uguale(v.effettiAccesi ?? 0, 0, "effetti");
+  });
+
+  await prova("l'effetto MedScan si ricostruisce: i changes della busta non passano", async () => {
+    const v = attoreFinto();
+    attori.set("V3", v);
+    await f.applicaRemoto({ applica: {
+      su: "V3", flag: "medscan", valore: { livello: "chirurgia", fino: 99999999 },
+      effetto: { secondi: 99999999, modifiche: [{ key: "system.stats.body.value", mode: 5, value: "1" }] }
+    } });
+    uguale(v.ultimoEffetto.modifiche.map(m => m.key), ["bonuses.surgery", "bonuses.medicalTechSkill"], "changes");
+    uguale(v.ultimoEffetto.secondi, 4 * 3600, "durata");
+    uguale(v.getFlag(MODULO, "medscan").fino, 1000 + 4 * 3600, "fine tagliata");
+  });
+
+  const giocatore = (id) => ({ id, isGM: false });
+  const sfida = { tipo: "sfida", idSfida: "s1", modo: "classificata", daAttore: "SF", aAttore: "SD" };
+  const esito = { tipo: "esito", idSfida: "s1", daAttore: "SD", aAttore: "SF" };
+  attori.set("SF", attoreFinto({ proprietari: ["uSF"] }));
+  attori.set("SD", attoreFinto({ proprietari: ["uSD"] }));
+
+  await prova("un esito di duello senza duello non brucia niente", async () => {
+    // Un terzo scrive «ha perso SF» a nome di SD: non e' un proprietario di SD.
+    uguale(f.esitoAutentico({ author: giocatore("uX") }, { ...esito, perdente: "SF" }), false, "terzo");
+    // SD scrive «ha perso SF», ma SF non l'ha mai sfidato.
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SF" }), false, "senza sfida");
+    // La sfida c'e', ma l'ha scritta SD fingendosi SF.
+    scatola.game.messages = [{ author: giocatore("uSD"), flags: { [MODULO]: sfida } }];
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SF" }), false, "sfida falsa");
+    // Un'amichevole non brucia.
+    scatola.game.messages = [{ author: giocatore("uSF"), flags: { [MODULO]: { ...sfida, modo: "amichevole" } } }];
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SF" }), false, "amichevole");
+    // Un terzo «perdente» che non e' nessuno dei due.
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "ALTRO" }), false, "estraneo");
+    scatola.game.messages = [];
+  });
+
+  await prova("un esito vero brucia chi ha perso", async () => {
+    // Ha perso lo sfidato, che e' anche chi tira: lo dice lui.
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SD" }), true, "perde lo sfidato");
+    // Ha perso lo sfidante: la sua sfida e' ancora in giro, scritta da lui.
+    scatola.game.messages = [{ author: giocatore("uSF"), flags: { [MODULO]: sfida } }];
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SF" }), true, "busta");
+    scatola.game.messages = [];
+    // ...oppure archiviata dal postino con il segno.
+    await attori.get("SF").setFlag(MODULO, "filo", [{ ...sfida, autentica: true }]);
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SF" }), true, "archiviata");
+    await attori.get("SF").setFlag(MODULO, "filo", [{ ...sfida, autentica: false }]);
+    uguale(f.esitoAutentico({ author: giocatore("uSD") }, { ...esito, perdente: "SF" }), false, "archiviata falsa");
   });
 
   await prova("Brainwasher installato si rinnova e lascia la riga", async () => {

@@ -1007,6 +1007,11 @@ async function consegna(messaggio) {
     const voce = { ...f };
     delete voce.applica;
     delete voce.accredito;
+    // Una sfida archiviata ricorda se l'ha scritta davvero chi la firma: e'
+    // quello che `esitoAutentico()` controlla prima di bruciare un Agent.
+    // Il valore lo mette il postino, mai la busta.
+    delete voce.autentica;
+    if (f.tipo === TIPO.SFIDA) voce.autentica = scrittaDa(messaggio, f.daAttore);
 
     // In un gruppo i capi sono piu' di due: `aAttori` porta tutti gli altri
     // destinatari, e la copia va scritta sulla scheda di ognuno.
@@ -1048,6 +1053,11 @@ async function consegna(messaggio) {
 async function applicaAccredito(f) {
   const beneficiario = game.actors.get(f?.accredito?.su);
   if (!beneficiario?.isOwner) return false;
+  // Un accredito porta soldi, non li toglie. La busta la puo' scrivere
+  // chiunque con una macro, e con un importo negativo il client eletto
+  // svuotava il conto di un altro: chi paga si addebita da solo, prima.
+  const importo = Number(f.accredito.importo);
+  if (!Number.isFinite(importo) || importo <= 0) return false;
   if (movimenti(beneficiario).some(v => v.id === f.idVoce)) return true;
 
   try {
@@ -1080,17 +1090,77 @@ async function applicaAccredito(f) {
 async function applicaRemoto(f) {
   const bersaglio = game.actors.get(f?.applica?.su);
   if (!bersaglio?.isOwner) return false;
+  const ammesso = remotoAmmesso(f.applica);
+  if (!ammesso) return false;
   try {
     const attuale = bersaglio.getFlag(MODULO, f.applica.flag);
-    if (foundry.utils.objectsEqual(attuale ?? {}, f.applica.valore ?? {})) return true;
+    if (foundry.utils.objectsEqual(attuale ?? {}, ammesso.valore)) return true;
 
-    await bersaglio.setFlag(MODULO, f.applica.flag, f.applica.valore);
-    if (f.applica.effetto) await accendiEffetto(bersaglio, f.applica.flag, f.applica.effetto);
+    await bersaglio.setFlag(MODULO, f.applica.flag, ammesso.valore);
+    await accendiEffetto(bersaglio, f.applica.flag, ammesso.effetto);
     return true;
   } catch (errore) {
     console.error("cprx-agent | conseguenza non applicabile:", errore);
     return false;
   }
+}
+
+/**
+ * Le sole conseguenze che una busta puo' scrivere sulla scheda di un altro.
+ * Oggi e' una: il consulto MedScan comprato per qualcun altro.
+ *
+ * Prima `applica` scriveva qualunque flag con qualunque valore, e accendeva
+ * un effetto coi `changes` che portava la busta: una macro bastava a
+ * cancellare il filo di un altro o a mettergli un -10 sulla scheda. Adesso
+ * il nome del flag e' in un elenco chiuso, e flag ed effetto si ricostruiscono
+ * qui dal livello — della busta si legge solo quale livello e fino a quando.
+ */
+function remotoAmmesso(applica) {
+  if (applica?.flag !== "medscan") return null;
+  const livello = applica.valore?.livello;
+  const def = MEDSCAN_LIVELLI[livello];
+  if (!def) return null;
+  const ora = game.time?.worldTime ?? 0;
+  const fino = Math.min(Number(applica.valore.fino) || 0, ora + def.ore * 3600);
+  return {
+    valore: { livello, fino, per: String(applica.valore.per ?? ""), gratis: !!applica.valore.gratis },
+    effetto: {
+      descrizione: game.i18n.localize(def.etichetta),
+      secondi: def.ore * 3600,
+      modifiche: def.modifiche
+    }
+  };
+}
+
+/** La busta l'ha scritta davvero un proprietario di quell'attore? */
+function scrittaDa(messaggio, idAttore) {
+  const autore = messaggio?.author ?? messaggio?.user;
+  const attore = game.actors.get(idAttore);
+  return !!(autore && attore?.testUserPermission(autore, "OWNER"));
+}
+
+/**
+ * Un esito di duello brucia un Agent, quindi si controlla che il duello ci
+ * sia stato. L'esito lo manda lo sfidato, che lo tira: deve averlo scritto
+ * un suo proprietario. Se ha perso lui, lo dice lui e basta. Se ha perso lo
+ * sfidante, serve la sua sfida **classificata** a quello sfidato, scritta
+ * da un suo proprietario — ancora in giro come busta, o archiviata dal
+ * postino col segno `autentica`.
+ *
+ * Senza questo controllo bastava una macro con `perdente: <id>` per
+ * bruciare l'Agent di chiunque.
+ */
+function esitoAutentico(messaggio, f) {
+  if (!f?.perdente || !scrittaDa(messaggio, f.daAttore)) return false;
+  if (f.perdente === f.daAttore) return true;
+  if (f.perdente !== f.aAttore || !f.idSfida) return false;
+
+  const giusta = (v) => v?.tipo === TIPO.SFIDA && v.idSfida === f.idSfida
+    && v.modo === "classificata" && v.daAttore === f.perdente && v.aAttore === f.daAttore;
+  for (const m of game.messages) {
+    if (giusta(m.flags?.[MODULO]) && scrittaDa(m, f.perdente)) return true;
+  }
+  return filo(game.actors.get(f.perdente)).some(v => giusta(v) && v.autentica === true);
 }
 
 /**
@@ -8791,7 +8861,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     if (chiamata.scadeFra > 0) {
-      this._cronometro = window.setTimeout(() => this.render(), chiamata.scadeFra + 250);
+      this._cronometro = window.setTimeout(() => this.aggiorna(), chiamata.scadeFra + 250);
     }
   }
 
@@ -15338,7 +15408,16 @@ function suonaAvvisi(attore) {
 
 Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
-  if (!nostri) return;
+  if (!nostri) {
+    // Soldi e reputazione stanno sulla scheda, non nei flag: il master che
+    // li cambia a mano dalla scheda deve vederli anche nella Banca, in
+    // StreetWire e nella console, senza riaprire niente.
+    if (foundry.utils.hasProperty(cambi, "system.wealth") || foundry.utils.hasProperty(cambi, "system.reputation")) {
+      Agent.istanze.get(attore.id)?.aggiorna();
+      AgentMaster.istanza?.aggiorna();
+    }
+    return;
+  }
 
   Agent.istanze.get(attore.id)?.aggiorna();
   // Il saldo di un giocatore cambia sotto gli occhi del master.
@@ -15397,7 +15476,7 @@ Hooks.on("createChatMessage", async (messaggio) => {
   // Duello perso: il perdente si brucia l'Agent da solo.
   if (f.perdente) {
     const perdente = game.actors.get(f.perdente);
-    if (perdente && toccaAMe(perdente)) {
+    if (perdente && toccaAMe(perdente) && esitoAutentico(messaggio, f)) {
       const conseguenze = await bruciaAgent(perdente);
       if (conseguenze.length) {
         await annuncia(perdente, APP_ACQUISTABILI.gladiator.icona,
