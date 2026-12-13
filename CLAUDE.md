@@ -59,6 +59,18 @@ chiama `Agent`, `Agente`, `Agent Interno`, `Agente interno`,
 avrebbe fatto sparire il tasto a ogni tavolo che gioca in italiano.
 `haAgentInterno()` usa la stessa costante più `intern|impiant|wewn`.
 
+**Il tasto di serie è una bolla da trascinare** (`posizioneTasto:
+"flottante"`): tonda, 48 pixel, si sposta dove dà meno fastidio e resta lì.
+La posizione sta nell'impostazione client `puntoTasto` in **frazioni dello
+schermo**, non in pixel — chi passa dal portatile al monitor grande la
+ritrova nello stesso angolo — e `piazzaTasto()` la tiene sempre dentro i
+bordi, anche quando la finestra si stringe. Premere e trascinare sono lo
+stesso gesto finché il puntatore non si sposta di cinque pixel
+(`agganciaBolla()`): sotto è un clic e apre l'Agent, sopra è uno
+spostamento e non apre niente. Il punto si salva al rilascio. Chi la perde
+la rimette con `api.rimettiTasto()`. La vecchia targhetta accanto alle scene
+resta come scelta (`navigazione`), per chi la preferiva.
+
 Il tasto flottante dipende da chi hai selezionato e da cosa ha in tasca,
 quindi si rifà su `controlToken` e su `createItem`/`deleteItem` di un oggetto
 Agent: senza quegli hook resterebbe appeso allo stato di quando è comparso.
@@ -69,39 +81,39 @@ la **console del master** — `AgentMaster`, template suo (`master.hbs`).
 Un giocatore senza token riceve l'avviso di sempre: per lui non c'è niente da
 aprire.
 
-### La console è un Agent anche lei
+### La console è un banco, non un telefono
 
-Non è il telefono di nessuno, ma è **fatta come gli altri**: stessa scocca,
-stessa barra di stato con l'orologio, stessa testata di marca, stesso tema e
-stesso accento del tavolo (`applicaTemaA()`, la stessa funzione delle due
-finestre). Il motivo è pratico: un master che passa dal proprio banco
-all'Agent di un giocatore non deve chiedersi quale dei due ha in mano.
+Prima era «un Agent anche lei»: stessa scocca, stessa testata di marca, e la
+marca che cambiava con la linguetta — la banca verde NIGHT CITY TRUST, l'NCPD
+blu, l'arena arancione. Sul telefono quella varietà è giusta, perché ogni App
+è un'altra azienda. Su un banco che il master guarda per tutta la sessione
+erano dieci schermate di dieci colori, più vetro, spazzata, tacche e batteria
+finte: è stato il primo motivo per cui la console sembrava confusa.
 
-E per non chiederselo servono i segni che li distinguono, che sono tre e
-stanno sempre nello stesso posto:
+Adesso è **sobria**, ed è voluto:
+
+- **un colore solo**, un bianco appena caldo, per tutte le linguette. La
+  scocca porta sempre `app-console` e la regola
+  `.agent-scocca.agent-console.app-console` ridefinisce la tinta. Non c'è più
+  `AgentMaster.MARCHE`;
+- **niente testata**: la linguetta accesa dice già dove sei, e il nome del
+  numero libero sta nella barra di stato;
+- **niente vetro, spazzata, tacche e batteria**: sul banco non misurano
+  niente e non decorano niente che serva;
+- **linguette su due file da cinque**, senza reticolo: quella aperta ha la
+  riga sotto e il testo chiaro.
+
+Resta il tema del tavolo (`applicaTemaA()`), e restano i segni che la
+distinguono dall'Agent di un giocatore:
 
 | | Agent di un personaggio | Console |
 |---|---|---|
 | titolo | `Agent — Zero` | `Agent — Console GM` |
-| barra di stato | `NET`, verde | **`GM`, rosso**, più il numero libero |
-| bordo alto | niente | filo rosso, in tutte le linguette |
+| barra di stato | `NET`, verde | **`GM`, rosso**, più nome e numero libero |
+| bordo alto | niente | filo rosso |
 
-Il rosso è `--console-rosso` sulla scocca, **non** `--app-tinta`: la tinta
-cambia con la linguetta — dentro la banca è verde — e il segno che dice
-«questa è la console» deve restare lo stesso in tutte e nove.
-
-La marca invece cambia con la linguetta, come sull'Agent cambia con l'App:
-`AgentMaster.MARCHE` mappa ogni scheda su una chiave `app-<chiave>` messa
-sulla scocca, quindi la banca diventa verde NIGHT CITY TRUST e l'NCPD blu
-senza una riga di CSS in più. Le linguette che sull'Agent non hanno marchio —
-posta, tempo, effetti, tavolo — ricadono su `console`.
-
-La testata sta **fuori** dai blocchi delle viste: è una sola per otto
-linguette, e legge da `base` come la barra di stato. Vale la regola di
-sempre — quello che si rende fuori da un `{{#if vista...}}` va messo nel
-contesto comune. E siccome non è dentro `.agent-schermo`, le regole
-dell'insegna non la raggiungono: `.agent-console-testata` se le rifà, senza i
-margini negativi che lì servono ad annullare il padding dello schermo.
+Il rosso è `--console-rosso`, e adesso è **l'unico** colore che non sia il
+bianco del banco: per questo si vede.
 
 Dieci linguette, **nell'ordine in cui servono**: tavolo, posta, banca,
 tempo, effetti attivi, arena, NCPD, Database Urbano, Corp Link e libreria
@@ -115,6 +127,21 @@ tasto che ci porta, invece di cinque schermate vuote senza spiegazione.
 Sotto le linguette c'è **una riga che dice a cosa serve quella aperta**
 (`CPRX.Guida.<scheda>`, una chiave per linguetta). Non è un manuale: è la
 frase che un master al primo giro non sa e che nessuna icona gli dice.
+
+Le righe della **Banca** sono una per personaggio, chiuse (`<details>`
+dentro `.agent-conto-riga`): nome, soldi, dove vive e quanto paga si leggono
+senza aprire niente. Aperta, la riga ha soldi, **casa e vitto** e punti del
+QG. Casa e vitto sono due tendine che si scrivono al cambio
+(`select[data-casa]`, ascoltate in `_onRender`, `#casaCambia`): il master
+trasloca un personaggio quando la storia lo trasloca, senza chiedere al
+giocatore di aprire House. Le righe aperte restano aperte dopo un
+ridisegno (`stato.contiAperti`), altrimenti ogni pagamento le richiuderebbe.
+
+La scheda **Tempo** ha la stessa griglia del mese dell'App Calendario
+(`grigliaMese()`, `calMese`, `calGiorno`): si tocca un giorno, sotto
+compaiono i suoi eventi, e «nuovo evento» nasce su quel giorno. La data a
+mano resta nel modulo per chi sposta un evento, ma non si batte più per
+crearlo. «Metti la data» sta piegata: si fa a inizio campagna.
 
 I tasti della console **portano la scritta**, non solo l'icona: Accredita,
 Addebita, Ripara, Spegni, Salva badge. Un'icona da sola va bene sul telefono,
@@ -1256,6 +1283,11 @@ gruppo», e nessuno capiva quale dei tre usare.
 | **Invia** (`postaInvia`) | a una persona apre il filo con lei; a più persone manda la stessa riga in fili separati, e nessuno sa degli altri |
 | **Chat di gruppo**, piegata sotto | un filo solo col master dentro: si vedono tutti e rispondono a tutti |
 
+Le conversazioni del numero libero sono un elenco, una riga l'una, col
+cestino (`postaCancella`); dentro un filo aperto c'è anche «Cancella». Come
+sul telefono sparisce solo dalla console: la copia sulla scheda dell'altro
+resta.
+
 «Invia» decide da sé guardando quanti destinatari ci sono: con un filo aperto
 risponde lì; senza, prende gli spuntati (`mdest-<numero>`) più il campo
 libero per chi nel tavolo non c'è. Con un filo aperto l'elenco dei
@@ -1962,7 +1994,7 @@ quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centotrentadue casi: tutte le viste dei due template, più le varianti che
+centotrentaquattro casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -1994,7 +2026,11 @@ scoperta e coperta. La striscia si rende **fuori** dalle viste, quindi il suo
 caso accende una vista qualsiasi e guarda solo la striscia: è lo stesso modo
 in cui si prova il dock.
 
-E la console col tavolo vuoto (l'avviso col tasto che porta al tavolo) e la
+E la console sobria — senza testata, senza marca della linguetta, con la
+riga della banca aperta, le due tendine di casa e vitto e la variante del
+Corporativo — il calendario del master con un giorno pieno, uno vuoto e il
+modulo dell'evento nato sul giorno toccato. E la console col tavolo vuoto
+(l'avviso col tasto che porta al tavolo) e la
 posta nelle sue due facce: senza filo aperto, con l'elenco da spuntare, e
 con un filo aperto, dove l'elenco sparisce e compare «Nuovo messaggio».
 

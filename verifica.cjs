@@ -1204,19 +1204,41 @@ const schede = (a) => ["banca", "ncpd", "posta", "ziggurat", "arena", "tempo", "
 /* Quello che sta fuori dalle viste — scocca, barra di stato, testata — legge
    solo da qui, come sull'Agent. Se manca, la console si rende senza marca. */
 const baseMaster = {
-  appCorrente: "console", etichettaScheda: "Banca", iconaScheda: "i",
-  nomeMaster: "Fixer", numeroMaster: "555-9000", haIdentita: true, scanlines: true,
+  appCorrente: "console",
+  nomeMaster: "Fixer", numeroMaster: "555-9000", haIdentita: true,
   guidaScheda: "A cosa serve questa linguetta."
 };
 
 const visteMaster = {
   vistaMasterBanca: {
-    _con: ['data-orologio', 'agent-console-testata', '>GM<', 'agent-console-guida',
-           'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"'],
-    _senza: ['agent-console-avviso'],
-    appCorrente: "banca", etichettaScheda: "Banca",
+    // Un colore solo: la scocca della console resta `app-console` anche
+    // sulla banca, e la testata di marca non c'e' piu'.
+    _con: ['data-orologio', '>GM<', 'agent-console-guida', 'app-console',
+           'Fixer · 555-9000',
+           'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"',
+           'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
+           'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
+    _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
+             'agent-batteria', 'app-banca', 'qualunque cosa scegli qui'],
     schede: schede("banca"), vuoto: false,
-    giocatori: [{ id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true }]
+    giocatori: [{
+      id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true,
+      casaRiga: "Cubicolo · 500 eb/mese", corporativo: false, aperta: true, pmqg: 10,
+      alloggi: [{ chiave: "cubicolo", nome: "Cubicolo", costo: 500, scelto: true },
+                { chiave: "conapt", nome: "Conapt", costo: 1000, scelto: false }],
+      vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }]
+    }]
+  },
+  // Un Corporativo: la casa la sceglie il master, ma la paga l'azienda.
+  vistaMasterBancaCorp: {
+    vistaMasterBanca: true, schede: schede("banca"), vuoto: false,
+    _con: ['qualunque cosa scegli qui', 'agent-conto-piega', 'value="conaptCorp" selected'],
+    giocatori: [{
+      id: "2", nome: "Suit", eddies: 10, eddiesNoti: true,
+      casaRiga: "Conapt corporativo · pagata dall'azienda", corporativo: true,
+      alloggi: [{ chiave: "conaptCorp", nome: "Conapt corporativo", costo: 0, scelto: true }],
+      vitti: []
+    }]
   },
   // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
   vistaMasterBancaTavoloVuoto: {
@@ -1275,7 +1297,7 @@ const visteMaster = {
   vistaMasterPosta: {
     _con: ['data-action="postaInvia"', 'data-action="scriviGruppo"',
            'name="mdest-555-0142"', 'name="gruppoNomeMaster"', 'name="bersaglio"'],
-    _senza: ['data-action="postaNuovo"'],
+    _senza: ['data-action="postaNuovo"', 'agent-voce-aperta'],
     schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "foto.png",
     haDestinatari: true, gruppoNome: "", filoAperto: false,
@@ -1286,7 +1308,8 @@ const visteMaster = {
   // Un filo aperto: si legge e si risponde, e le spunte non ci sono.
   vistaMasterPostaFilo: {
     vistaMasterPosta: true,
-    _con: ['data-action="postaInvia"', 'data-action="postaNuovo"', "ci sei?"],
+    _con: ['data-action="postaInvia"', 'data-action="postaNuovo"', "ci sei?",
+           'agent-voce-aperta', 'data-action="postaCancella"', '> Cancella'],
     _senza: ['name="mdest-555-0142"', 'data-action="scriviGruppo"', 'name="bersaglio"'],
     schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "",
@@ -1413,26 +1436,45 @@ const visteMaster = {
         distrutto: false, duelli: 0, vinti: 0, persi: 0 }
     ]
   },
+  // Il calendario: la griglia del mese, il giorno toccato e i suoi eventi.
   vistaMasterTempo: {
     schede: schede("tempo"), dataLunga: "lunedi' 1 gennaio 2045", oraDelMondo: "00:00",
-    settimanaNumero: 1, mesiAuto: true, rubricaVuota: false, scheda: null, vuoto: false,
+    settimanaNumero: 1, mesiAuto: true, rubricaVuota: false, scheda: null,
     giornoOra: "2045-01-01", orarioOra: "00:00",
     salti: [{ chiave: "giorno", secondi: 86400, etichetta: "1 giorno" }],
-    voci: [{ id: "1", titolo: "Consegna a Watson", riga: "3 gennaio 2045" }],
+    intestazioneMese: "GENNAIO 2045", iniziali: ["L", "M", "M", "G", "V", "S", "D"],
+    celle: [{ chiave: "2044-12-31", numero: 31, fuori: true },
+            { chiave: "2045-01-01", numero: 1, oggi: true },
+            { chiave: "2045-01-03", numero: 3, scelto: true, punto: true }],
+    precedente: -1, seguente: 1, tornaOggi: false,
+    giornoLungo: "martedi' 3 gennaio", haEventiGiorno: true,
+    eventiGiorno: [{ id: "1", titolo: "Consegna a Watson", testo: "il furgone" }],
     coda: [{ attore: "a1", id: "d1", nome: "Zero", settimana: 1,
              etichetta: "Officina", icona: "i", nota: "ripara la moto" }],
     codaVuota: false,
     _con: ['data-action="tempoAvanza"', 'data-action="tempoMese"',
            'data-action="tempoImposta"', 'name="tempoGiorno"', 'name="tempoOrario"',
-           'data-action="dtChiudi"', 'name="dtEsito-d1"']
+           'data-action="dtChiudi"', 'name="dtEsito-d1"',
+           'data-action="calGiorno" data-giorno="2045-01-03"', 'agent-cal-punto',
+           'data-action="calMese"', 'Consegna a Watson', 'data-action="fascicoloNuovo"'],
+    _senza: ['name="calTitolo"']
+  },
+  // Un giorno senza eventi: lo dice, e il tasto per aggiungerne resta.
+  vistaMasterTempoGiornoVuoto: {
+    vistaMasterTempo: true, schede: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
+    settimanaNumero: 1, mesiAuto: true, giornoOra: "2045-01-01", orarioOra: "00:00",
+    salti: [], coda: [], codaVuota: true, celle: [], iniziali: [], tornaOggi: true,
+    haEventiGiorno: false, eventiGiorno: [], giornoLungo: "g",
+    _con: ['data-action="fascicoloNuovo"', 'data-mese="0"']
   },
   vistaMasterTempoEvento: {
     vistaMasterTempo: true, schede: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
-    settimanaNumero: 1, mesiAuto: false, rubricaVuota: true, vuoto: true, voci: [],
+    settimanaNumero: 1, mesiAuto: false, rubricaVuota: true,
     giornoOra: "2045-01-01", orarioOra: "00:00",
-    salti: [], coda: [], codaVuota: true,
-    scheda: { nuova: true, id: "", titolo: "", giorno: "2045-01-01", testo: "" },
-    _senza: ['data-action="calElimina"']
+    salti: [], coda: [], codaVuota: true, celle: [], iniziali: [],
+    scheda: { nuova: true, id: "", titolo: "", giorno: "2045-01-03", testo: "" },
+    _con: ['name="calTitolo"', 'value="2045-01-03"', 'data-action="calSalva"'],
+    _senza: ['data-action="calElimina"', 'data-action="fascicoloNuovo"']
   },
   vistaMasterStati: {
     schede: schede("stati"), vuoto: false,

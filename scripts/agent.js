@@ -10267,6 +10267,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       tempoAuto: AgentMaster.#onTempoAuto,
       calSalva: AgentMaster.#onCalSalva,
       calElimina: AgentMaster.#onCalElimina,
+      calMese: AgentMaster.#onCalMese,
+      calGiorno: AgentMaster.#onCalGiorno,
       dtChiudi: AgentMaster.#onDtChiudi,
       riparaDaConsole: AgentMaster.#onRiparaDaConsole,
       revocaStato: AgentMaster.#onRevocaStato,
@@ -10288,6 +10290,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       scriviGruppo: AgentMaster.#onScriviGruppo,
       postaInvia: AgentMaster.#onPostaInvia,
       postaNuovo: AgentMaster.#onPostaNuovo,
+      postaCancella: AgentMaster.#onPostaCancella,
       apriFilo: AgentMaster.#onApriFilo
     }
   };
@@ -10325,6 +10328,40 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       schermo.scrollTop = this._scorrimento ?? 0;
       schermo.addEventListener("scroll", () => { this._scorrimento = schermo.scrollTop; });
     }
+
+    // Le righe della banca aperte restano aperte dopo un pagamento: il
+    // ridisegno rifa' il DOM, e una riga che si richiude da sola a ogni
+    // tasto costringe a riaprirla ogni volta.
+    this.stato.contiAperti ??= new Set();
+    for (const piega of this.element.querySelectorAll("details[data-riga-id]")) {
+      piega.addEventListener("toggle", () => {
+        if (piega.open) this.stato.contiAperti.add(piega.dataset.rigaId);
+        else this.stato.contiAperti.delete(piega.dataset.rigaId);
+      });
+    }
+
+    // Alloggio e vitto si scrivono appena cambiano: sono due tendine, e un
+    // tasto «salva» accanto a ognuna sarebbe un passo che si dimentica.
+    for (const tendina of this.element.querySelectorAll("select[data-casa]")) {
+      tendina.addEventListener("change", () => AgentMaster.#casaCambia.call(this, tendina));
+    }
+  }
+
+  /**
+   * Il master trasloca un personaggio o gli cambia il vitto. Scrive diretto:
+   * possiede ogni scheda. Vale anche per un Corporativo — e' il master a
+   * decidere dove l'azienda lo mette — e il canone resta zero finche' resta
+   * Corporativo.
+   */
+  static async #casaCambia(tendina) {
+    const attore = game.actors.get(tendina.dataset.id);
+    const campo = tendina.dataset.casa;
+    const tabella = campo === "alloggio" ? alloggi() : vitti();
+    if (!attore || !["alloggio", "vitto"].includes(campo) || !tabella[tendina.value]) return;
+
+    const attuale = attore.getFlag(MODULO, "casa") ?? {};
+    await attore.setFlag(MODULO, "casa", { ...attuale, [campo]: tendina.value });
+    this.render();
   }
 
   _onClose(options) {
@@ -10353,27 +10390,6 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this._orologio) window.clearInterval(this._orologio);
     this._orologio = null;
   }
-
-  /**
-   * La marca da mettere sulla scocca per ogni linguetta. La console e' un
-   * Agent anche qui: apri la banca e diventa verde NIGHT CITY TRUST, apri
-   * l'NCPD e diventa blu, esattamente come sul telefono di un giocatore.
-   *
-   * Le linguette che sull'Agent non hanno marchio (posta, effetti, tavolo)
-   * ricadono su `console`, che ha il suo — il banco resta riconoscibile.
-   */
-  static MARCHE = {
-    banca: "banca",
-    ncpd: "ncpd",
-    posta: "console",
-    ziggurat: "ziggurat",
-    arena: "gladiator",
-    tempo: "console",
-    stati: "console",
-    corp: "corp",
-    braindance: "braindance",
-    tavolo: "console"
-  };
 
   /**
    * Le linguette che lavorano sui personaggi del tavolo: con il tavolo
@@ -10422,17 +10438,16 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // Quello che sta fuori dai blocchi delle viste — barra di stato,
     // testata, linguette — legge solo da qui: e' la stessa regola che vale
     // sull'Agent per la barra di stato.
-    const aperta = base.schede.find(s => s.attiva) ?? base.schede[0];
     const master = identitaMaster();
 
     Object.assign(base, {
-      appCorrente: AgentMaster.MARCHE[scheda] ?? "console",
-      etichettaScheda: aperta.etichetta,
-      iconaScheda: aperta.icona,
+      // Un colore solo per tutte le linguette: la banca verde, l'NCPD blu e
+      // l'arena arancione facevano dieci schermate di dieci colori, e il
+      // banco va guardato per ore. Le marche restano sul telefono.
+      appCorrente: "console",
       nomeMaster: master.nome,
       numeroMaster: master.numero,
-      haIdentita: !!master.numero,
-      scanlines: game.settings.get(MODULO, "scanlines") !== false
+      haIdentita: !!master.numero
     });
 
     switch (scheda) {
@@ -10463,6 +10478,23 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const voci = calendarioVoci()
       .slice()
       .sort((a, b) => String(a.giorno).localeCompare(String(b.giorno)));
+
+    // La griglia del mese, la stessa dell'App Calendario: `grigliaMese()` e'
+    // una funzione pura e non sa niente di chi la mostra.
+    const chiaveOggi = chiaveGiorno(ora);
+    const scarto = Number(this.stato.mese) || 0;
+    const scelto = this.stato.giorno ?? chiaveOggi;
+    const conEventi = new Set(voci.map(v => v.giorno));
+    const { primo, celle } = grigliaMese(scarto, ora);
+    for (const c of celle) {
+      if (c.fuori) continue;
+      c.oggi = c.chiave === chiaveOggi;
+      c.scelto = c.chiave === scelto;
+      c.punto = conEventi.has(c.chiave);
+    }
+    const eventiGiorno = voci
+      .filter(v => v.giorno === scelto)
+      .map(v => ({ id: v.id, titolo: v.titolo || "—", testo: v.testo ?? "" }));
 
     const aperta = this.stato.fascicolo
       ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
@@ -10514,17 +10546,23 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         { chiave: "settimana", secondi: SETTIMANA, etichetta: game.i18n.localize("CPRX.TempoUnaSettimana") }
       ],
 
-      voci: voci.map(v => ({
-        id: v.id,
-        titolo: v.titolo || "—",
-        riga: formattaData(daChiaveGiorno(v.giorno) ?? ora, { day: "numeric", month: "long", year: "numeric" })
-      })),
-      vuoto: voci.length === 0,
+      intestazioneMese: formattaData(primo, { month: "long", year: "numeric" }).toUpperCase(),
+      iniziali: GIORNI_INIZIALI.map(k => game.i18n.localize(k)),
+      celle,
+      seguente: scarto + 1,
+      precedente: scarto - 1,
+      tornaOggi: scarto !== 0,
+      giornoLungo: formattaData(daChiaveGiorno(scelto) ?? ora,
+        { weekday: "long", day: "numeric", month: "long" }),
+      eventiGiorno,
+      haEventiGiorno: eventiGiorno.length > 0,
+
+      // Un evento nuovo nasce sul giorno toccato nella griglia.
       scheda: aperta ? {
         nuova: this.stato.fascicolo === "nuovo",
         id: aperta.id ?? "",
         titolo: aperta.titolo ?? "",
-        giorno: aperta.giorno ?? chiaveGiorno(ora),
+        giorno: aperta.giorno ?? scelto,
         testo: aperta.testo ?? ""
       } : null,
 
@@ -10868,6 +10906,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   #contestoBanca() {
     const giocatori = elencoGiocatori();
     const spese = giocatori.map(a => statoCasa(a));
+    const tabAlloggi = alloggi();
+    const tabVitti = vitti();
 
     return {
       vistaMasterBanca: true,
@@ -10880,6 +10920,20 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
           eddies: eddies.valore === null ? "—" : eddies.valore,
           eddiesNoti: eddies.valore !== null,
           mensile: spese[i].totale,
+          // Dove vive e quanto costa, in una riga che si legge a riga chiusa.
+          casaRiga: spese[i].corporativo
+            ? `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${game.i18n.localize("CPRX.ConsoleCasaPagata")}`
+            : `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${spese[i].totale} eb/${game.i18n.localize("CPRX.ConsoleMese")}`,
+          corporativo: spese[i].corporativo,
+          alloggi: Object.entries(tabAlloggi).map(([chiave, def]) => ({
+            chiave, nome: etichettaCasa(def), costo: def.canone,
+            scelto: chiave === spese[i].alloggio
+          })),
+          vitti: Object.entries(tabVitti).map(([chiave, def]) => ({
+            chiave, nome: etichettaCasa(def), costo: def.costo,
+            scelto: chiave === spese[i].vitto
+          })),
+          aperta: this.stato.contiAperti?.has(a.id) ?? false,
           arretrati: spese[i].arretrati,
           // I Punti Miglioria del Quartier Generale: li assegna il master,
           // sono quello che la squadra si e' costruita. Il giocatore li
@@ -11450,6 +11504,21 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  /** Sfoglia i mesi: `data-mese` e' lo scarto da adesso, come nell'App. */
+  static #onCalMese(event, target) {
+    this.stato.mese = Number(target.dataset.mese) || 0;
+    if (this.stato.mese === 0) this.stato.giorno = null;
+    this.stato.fascicolo = null;
+    this.render();
+  }
+
+  /** Tocca un giorno: sotto la griglia compaiono i suoi eventi. */
+  static #onCalGiorno(event, target) {
+    this.stato.giorno = target.dataset.giorno;
+    this.stato.fascicolo = null;
+    this.render();
+  }
+
   static async #onCalSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("calTitolo");
@@ -11478,6 +11547,13 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await scriviCalendario(voci);
     this.stato.fascicolo = null;
+    // La griglia va dove sta l'evento appena salvato: chi lo ha spostato a
+    // un altro mese lo deve vedere li', non cercarlo.
+    const data = daChiaveGiorno(giorno);
+    const ora = istante();
+    this.stato.giorno = giorno;
+    this.stato.mese = (data.getUTCFullYear() - ora.getUTCFullYear()) * 12
+      + (data.getUTCMonth() - ora.getUTCMonth());
     this.render();
   }
 
@@ -11839,6 +11915,38 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Chiude il filo aperto e torna al modulo per un messaggio nuovo. */
+  /**
+   * Cancella una conversazione del numero libero. Come sul telefono, sparisce
+   * solo da qui: la copia sulla scheda dell'altro resta dov'e'. La chiave e'
+   * un numero o `g:<id>` per un gruppo, la stessa forma di `stato.conversazione`.
+   */
+  static async #onPostaCancella(event, target) {
+    const chiave = target.dataset.chiave;
+    if (!chiave) return;
+
+    const conferma = await AgentMaster.#chiediConferma(
+      game.i18n.localize("CPRX.PostaCancella"),
+      game.i18n.localize("CPRX.PostaCancellaTesto")
+    );
+    if (!conferma) return;
+
+    const master = identitaMaster();
+    const mio = normalizzaNumero(master.numero);
+    const gruppo = eChiaveGruppo(chiave) ? idGruppoDa(chiave) : null;
+    const numero = gruppo ? null : normalizzaNumero(chiave);
+
+    const resta = master.filo.filter(voce => {
+      if (gruppo) return voce.idGruppo !== gruppo;
+      if (voce.idGruppo) return true;
+      const altro = normalizzaNumero(voce.da) === mio ? voce.a : voce.da;
+      return normalizzaNumero(altro) !== numero;
+    });
+
+    await scriviIdentitaMaster({ filo: resta });
+    if (this.stato.conversazione === chiave) this.stato.conversazione = null;
+    this.render();
+  }
+
   static #onPostaNuovo() {
     this.stato.conversazione = null;
     this.render();
@@ -12120,12 +12228,22 @@ Hooks.once("init", () => {
   game.settings.register(MODULO, "posizioneTasto", {
     name: "CPRX.ImpostazionePosizione", hint: "CPRX.ImpostazionePosizioneNota",
     scope: "client", config: true, type: String,
+    // Di serie il tasto e' una bolla che si trascina dove da' meno
+    // fastidio: una barra di scene piena o uno schermo piccolo non sono
+    // posti dove decidere noi dove metterlo.
     choices: {
-      navigazione: "CPRX.PosizioneNavigazione",
       flottante: "CPRX.PosizioneFlottante",
+      navigazione: "CPRX.PosizioneNavigazione",
       nessuno: "CPRX.PosizioneNessuno"
     },
-    default: "navigazione", onChange: () => inserisciTasto()
+    default: "flottante", onChange: () => inserisciTasto()
+  });
+
+  // Dove l'utente ha lasciato la bolla, in frazioni dello schermo e non in
+  // pixel: chi passa dal portatile al monitor grande la ritrova nello
+  // stesso angolo, non fuori dai bordi.
+  game.settings.register(MODULO, "puntoTasto", {
+    scope: "client", config: false, type: Object, default: {}
   });
 
   game.settings.register(MODULO, "tastoBarra", {
@@ -12318,7 +12436,12 @@ Hooks.once("init", () => {
     trovaReputazione, muoviReputazione,
     numeroDi, assegnaNumero, assegnaNumeri, attorePerNumero, normalizzaNumero,
     invia, traffico, conversazioni, filo,
-    schedario, scriviSchedario, consegnaArretrati
+    schedario, scriviSchedario, consegnaArretrati,
+    // La bolla persa da qualche parte torna nel suo angolo di serie.
+    rimettiTasto: async () => {
+      await game.settings.set(MODULO, "puntoTasto", {});
+      inserisciTasto();
+    }
   };
 });
 
@@ -12396,14 +12519,105 @@ function inserisciTasto() {
   tasto.id = "cprx-agent-tasto";
   tasto.type = "button";
   tasto.className = `cprx-tasto cprx-tasto--${modo}`;
-  tasto.title = game.i18n.localize("CPRX.ApriAgent");
-  tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i><span>AGENT</span>`;
-  tasto.addEventListener("click", () => apriAgentGiusto());
 
-  const alto = document.getElementById("ui-top");
-  if (modo === "navigazione" && alto) alto.appendChild(tasto);
-  else document.body.appendChild(tasto);
+  if (modo === "navigazione") {
+    tasto.title = game.i18n.localize("CPRX.ApriAgent");
+    tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i><span>AGENT</span>`;
+    tasto.addEventListener("click", () => apriAgentGiusto());
+    const alto = document.getElementById("ui-top");
+    (alto ?? document.body).appendChild(tasto);
+    return;
+  }
+
+  // La bolla. Il titolo dice anche che si sposta: un tasto che si trascina
+  // e non lo dice, non lo trascina nessuno.
+  tasto.title = `${game.i18n.localize("CPRX.ApriAgent")} — ${game.i18n.localize("CPRX.TastoSposta")}`;
+  tasto.setAttribute("aria-label", game.i18n.localize("CPRX.ApriAgent"));
+  tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i>`;
+  document.body.appendChild(tasto);
+  piazzaTasto(tasto);
+  agganciaBolla(tasto);
 }
+
+/** Dove va la bolla: quella salvata, o in basso a destra accanto alla chat. */
+function piazzaTasto(tasto, punto = game.settings.get(MODULO, "puntoTasto")) {
+  const lato = tasto.offsetWidth || 48;
+  const largo = window.innerWidth;
+  const alto = window.innerHeight;
+  const x = Number.isFinite(punto?.x) ? punto.x * largo : largo - 330 - lato;
+  const y = Number.isFinite(punto?.y) ? punto.y * alto : alto - 110 - lato;
+  // Mai fuori dallo schermo: una finestra rimpicciolita non deve perdere
+  // la bolla oltre il bordo, dove non la ritrova piu' nessuno.
+  tasto.style.left = `${Math.round(Math.min(Math.max(4, x), largo - lato - 4))}px`;
+  tasto.style.top = `${Math.round(Math.min(Math.max(4, y), alto - lato - 4))}px`;
+}
+
+/**
+ * Trascinare e premere sono lo stesso gesto fino a quando il dito non si
+ * sposta: sotto i cinque pixel e' un clic e apre l'Agent, oltre e' uno
+ * spostamento e non apre niente. Il punto si salva al rilascio, non a ogni
+ * movimento — un'impostazione scritta sessanta volte al secondo e' un
+ * rumore che nessuno vuole.
+ */
+function agganciaBolla(tasto) {
+  let partenza = null;
+  let spostato = false;
+
+  tasto.addEventListener("pointerdown", (evento) => {
+    if (evento.button !== 0) return;
+    partenza = {
+      x: evento.clientX, y: evento.clientY,
+      left: tasto.offsetLeft, top: tasto.offsetTop
+    };
+    spostato = false;
+    tasto.setPointerCapture(evento.pointerId);
+  });
+
+  tasto.addEventListener("pointermove", (evento) => {
+    if (!partenza) return;
+    const dx = evento.clientX - partenza.x;
+    const dy = evento.clientY - partenza.y;
+    if (!spostato && Math.hypot(dx, dy) < 5) return;
+    spostato = true;
+    tasto.classList.add("in-trascinamento");
+    const lato = tasto.offsetWidth;
+    tasto.style.left = `${Math.min(Math.max(4, partenza.left + dx), window.innerWidth - lato - 4)}px`;
+    tasto.style.top = `${Math.min(Math.max(4, partenza.top + dy), window.innerHeight - lato - 4)}px`;
+  });
+
+  tasto.addEventListener("pointerup", async () => {
+    if (!partenza) return;
+    partenza = null;
+    tasto.classList.remove("in-trascinamento");
+    if (!spostato) {
+      apriAgentGiusto();
+      return;
+    }
+    await game.settings.set(MODULO, "puntoTasto", {
+      x: tasto.offsetLeft / window.innerWidth,
+      y: tasto.offsetTop / window.innerHeight
+    });
+  });
+
+  tasto.addEventListener("pointercancel", () => {
+    partenza = null;
+    tasto.classList.remove("in-trascinamento");
+  });
+
+  // Da tastiera si apre e basta: il trascinamento e' un gesto del mouse.
+  tasto.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter" || evento.key === " ") {
+      evento.preventDefault();
+      apriAgentGiusto();
+    }
+  });
+}
+
+// Lo schermo cambia misura: la bolla resta nel suo angolo e dentro i bordi.
+window.addEventListener("resize", () => {
+  const tasto = document.getElementById("cprx-agent-tasto");
+  if (tasto?.classList.contains("cprx-tasto--flottante")) piazzaTasto(tasto);
+});
 
 Hooks.once("ready", async () => {
   inserisciTasto();

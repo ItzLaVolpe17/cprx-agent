@@ -2871,12 +2871,38 @@
   margin: 0.25rem auto 0 0.5rem;
 }
 
-/* In alto a destra, appena a sinistra della barra laterale. */
+/* La bolla: tonda, grande quanto un dito, e si trascina dove da' meno
+   fastidio. La posizione la scrive il codice in `left`/`top`; qui c'e'
+   solo la forma. `touch-action: none` serve al trascinamento su tablet:
+   senza, il browser si prende il gesto per scorrere la pagina. */
 #cprx-agent-tasto.cprx-tasto--flottante {
   position: fixed;
-  top: 8px;
-  right: 316px;
   z-index: 70;
+  width: 48px;
+  max-width: none;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 217, 10, 0.55);
+  background: rgba(16, 16, 20, 0.88);
+  color: #f5d90a;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+#cprx-agent-tasto.cprx-tasto--flottante:hover { transform: scale(1.06); }
+#cprx-agent-tasto.cprx-tasto--flottante.in-trascinamento {
+  cursor: grabbing;
+  transform: scale(1.1);
+  transition: none;
+  opacity: 0.85;
+}
+#cprx-agent-tasto.cprx-tasto--flottante:focus-visible {
+  outline: 2px solid #f5d90a;
+  outline-offset: 2px;
 }
 
 /* =====================================================================
@@ -3870,43 +3896,6 @@
   font-size: 0.5rem;
   letter-spacing: 0.14em;
   color: var(--agent-tenue);
-}
-
-/* La testata della console sta fuori da `.agent-schermo`, quindi le regole
-   dell'insegna (che partono da `.agent-schermo > .agent-testata`) qui non
-   arrivano: se le rifa' da sola, senza i margini negativi che li' servono
-   ad annullare il padding dello schermo. */
-.cprx-agent .agent-console-testata {
-  position: relative;
-  flex: 0 0 auto;
-  padding: 0.6rem 0.75rem 0.5rem;
-  border-bottom: 1px solid var(--agent-linea);
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--app-tinta) 12%, transparent), transparent);
-}
-
-.cprx-agent .agent-console-testata::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--app-tinta);
-}
-
-.cprx-agent .agent-console-testata::after {
-  content: var(--app-marchio);
-  position: absolute;
-  left: 0.75rem;
-  bottom: 0.1rem;
-  font-family: var(--agent-mono);
-  font-size: 0.42rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--app-tinta);
-  opacity: 0.75;
-  pointer-events: none;
 }
 
 .cprx-agent .agent-schede {
@@ -6226,3 +6215,118 @@
   box-sizing: border-box;
   max-width: 100%;
 }
+
+/* ------------------------------------------------------------------ */
+/* La console, sobria                                                  */
+/* ------------------------------------------------------------------ */
+
+/* Un colore solo: un bianco appena caldo. I tasti pieni, le linguette
+   accese e i titoli di sezione lo prendono da qui, e il rosso resta il
+   segno del banco — «GM» e il filo in cima — senza dover competere con
+   il verde della banca o il blu dell'NCPD. Pesa una classe in piu' di
+   `.agent-scocca.app-console`, che e' la tinta della console vista dal
+   telefono (l'icona nella griglia di un GM). */
+.cprx-agent .agent-scocca.agent-console.app-console {
+  --app-tinta: #e8e6df;
+  --app-su-tinta: #121214;
+  --app-marchio: "";
+  --agent-separatore: rgba(255, 255, 255, 0.08);
+  --agent-orlo-pannello: rgba(255, 255, 255, 0.06);
+  background: #121316;
+  background-image: none;
+}
+
+/* Linguette: due file da cinque, senza reticolo. Quella aperta si
+   riconosce dalla riga sotto e dal testo chiaro, non da un riquadro. */
+.cprx-agent .agent-console .agent-schede {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  background: transparent;
+  padding: 0.15rem 0.35rem;
+}
+.cprx-agent .agent-console button.agent-scheda-tasto,
+.cprx-agent .agent-scocca.agent-console button.agent-scheda-tasto {
+  background: transparent;
+  padding: 0.45rem 0.15rem 0.4rem;
+  gap: 0.25rem;
+  color: rgba(232, 230, 223, 0.45);
+}
+.cprx-agent .agent-scocca.agent-console button.agent-scheda-tasto:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(232, 230, 223, 0.8);
+}
+.cprx-agent .agent-scocca.agent-console button.agent-scheda-tasto.attiva {
+  background: transparent;
+  color: var(--app-tinta);
+  box-shadow: inset 0 -2px 0 var(--app-tinta);
+}
+.cprx-agent .agent-console .agent-scheda-tasto span {
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+}
+
+/* La guida: testo e basta, senza icona colorata e senza riga tratteggiata. */
+.cprx-agent .agent-console .agent-console-guida {
+  font-size: 0.82rem;
+  padding: 0.5rem 0.85rem 0.45rem;
+  border-bottom: 1px solid var(--agent-separatore);
+  color: rgba(232, 230, 223, 0.55);
+}
+
+/* La barra di stato: ora, GM, chi sei. */
+.cprx-agent .agent-console .agent-stato { gap: 0.5rem; }
+.cprx-agent .agent-console .agent-os {
+  margin-left: auto;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+}
+
+/* Banca della console: un personaggio per riga, chiusa. Il triangolo di
+   serie del <summary> sparisce e al suo posto c'e' una freccia a destra
+   che gira quando la riga si apre. */
+.cprx-agent .agent-console .agent-conto-riga {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.cprx-agent .agent-conto-piega > summary {
+  list-style: none;
+  cursor: pointer;
+  position: relative;
+  padding: 0.6rem 2rem 0.6rem 0.75rem;
+}
+.cprx-agent .agent-conto-piega > summary::-webkit-details-marker { display: none; }
+.cprx-agent .agent-conto-piega > summary::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--agent-tenue);
+  transition: transform 120ms ease;
+}
+.cprx-agent .agent-conto-piega[open] > summary::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+.cprx-agent .agent-conto-piega > summary:hover { background: rgba(255, 255, 255, 0.03); }
+.cprx-agent .agent-conto-dentro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.2rem 0.75rem 0.8rem;
+}
+.cprx-agent .agent-conto-dentro > .agent-campo-nome { margin-top: 0.35rem; }
+.cprx-agent .agent-conto-dentro select { flex: 1 1 0; min-width: 0; }
+
+/* La conversazione aperta nell'elenco della posta. */
+.cprx-agent .agent-voce.agent-voce-aperta {
+  box-shadow: inset 3px 0 0 var(--app-tinta, var(--agent-accento));
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Nella console anche le cifre secondarie restano nel bianco del banco:
+   il ciano del quadro dell'Agent qui sarebbe un secondo colore. */
+.cprx-agent .agent-console .agent-conto-numero-riga { color: var(--agent-tenue); }
