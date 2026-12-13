@@ -575,7 +575,6 @@
   "CPRX.GardenPubblica": "Post",
   "CPRX.GardenPubblicato": "Post sent to the Patch.",
   "CPRX.GardenVuoto": "The Patch is empty. Write something.",
-  "CPRX.GardenCuore": "Heart on a post",
   "CPRX.BangImporto": "Amount to send",
   "CPRX.BangAltroImporto": "Another amount",
   "CPRX.BangDestinatari": "Agents in AltLink range",
@@ -923,5 +922,18 @@
   "CPRX.ConsoleCasa": "Housing and food",
   "CPRX.ConsoleCasaCorp": "Corporate: the company pays for housing and food, whatever you pick here.",
   "CPRX.ConsoleCasaPagata": "paid by the company",
-  "CPRX.ConsoleMese": "month"
+  "CPRX.ConsoleMese": "month",
+  "CPRX.ConsoleGruppoSessione": "At the table",
+  "CPRX.ConsoleGruppoArchivi": "Archives",
+  "CPRX.ConsoleZiggurat": "City Database",
+  "CPRX.Guida.garden": "Garden's public board. Post and comment as an NPC under the name you choose, and delete posts or comments you don't want left around.",
+  "CPRX.GardenCancella": "Delete post",
+  "CPRX.GardenCancellaTesto": "The post disappears from the board for everyone, along with its comments. It won't come back.",
+  "CPRX.GardenCancellaCommento": "Delete comment",
+  "CPRX.GardenCommenta": "Comment",
+  "CPRX.GardenCommentaScrivi": "Write a comment",
+  "CPRX.GardenFirma": "Signature",
+  "CPRX.GardenRedazione": "Garden staff",
+  "CPRX.GardenBacheca": "Board",
+  "CPRX.GardenTuo": "yours"
 }

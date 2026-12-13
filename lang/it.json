@@ -575,7 +575,6 @@
   "CPRX.GardenPubblica": "Pubblica",
   "CPRX.GardenPubblicato": "Post mandato alla Patch.",
   "CPRX.GardenVuoto": "La Patch e' vuota. Scrivi qualcosa.",
-  "CPRX.GardenCuore": "Cuore su un post",
   "CPRX.BangImporto": "Importo da inviare",
   "CPRX.BangAltroImporto": "Un altro importo",
   "CPRX.BangDestinatari": "Agent nel raggio AltLink",
@@ -923,5 +922,18 @@
   "CPRX.ConsoleCasa": "Casa e vitto",
   "CPRX.ConsoleCasaCorp": "Corporativo: casa e vitto li paga l'azienda, qualunque cosa scegli qui.",
   "CPRX.ConsoleCasaPagata": "pagata dall'azienda",
-  "CPRX.ConsoleMese": "mese"
+  "CPRX.ConsoleMese": "mese",
+  "CPRX.ConsoleGruppoSessione": "Al tavolo",
+  "CPRX.ConsoleGruppoArchivi": "Archivi",
+  "CPRX.ConsoleZiggurat": "Database Urbano",
+  "CPRX.Guida.garden": "La bacheca pubblica di Garden. Pubblica e commenta come un PNG con la firma che scegli, e cancella i post o i commenti che non vuoi lasciare in giro.",
+  "CPRX.GardenCancella": "Cancella post",
+  "CPRX.GardenCancellaTesto": "Il post sparisce dalla bacheca per tutti, insieme ai suoi commenti. Non torna.",
+  "CPRX.GardenCancellaCommento": "Cancella commento",
+  "CPRX.GardenCommenta": "Commenta",
+  "CPRX.GardenCommentaScrivi": "Scrivi un commento",
+  "CPRX.GardenFirma": "Firma",
+  "CPRX.GardenRedazione": "Redazione Garden",
+  "CPRX.GardenBacheca": "Bacheca",
+  "CPRX.GardenTuo": "tuo"
 }

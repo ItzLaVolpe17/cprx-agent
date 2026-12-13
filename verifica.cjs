@@ -731,12 +731,32 @@ const viste = {
     appCorrente: "zpost", vistaZpost: true, zpostScritte: true, composto: "",
     zpostLinguette: [], zpostVuoto: true, zpostElenco: []
   },
+  // Il proprio post ha il cestino, quello di un altro no; il proprio
+  // commento ha la x. Il campo del commento compare solo sul post aperto.
   vistaGarden: {
-    appCorrente: "garden", _con: ["app-garden", 'data-action="gardenCuore"', 'data-action="gardenPubblica"'],
+    appCorrente: "garden",
+    _con: ["app-garden", 'data-action="gardenCuore"', 'data-action="gardenPubblica"',
+           'data-action="gardenCancella"', 'data-action="gardenCommentaApri"',
+           'data-action="gardenCancellaCommento"', 'data-commento="c1"',
+           'name="gardenCommento"', "Ci vediamo dentro."],
     vistaGarden: true, gardenPuoScrivere: true, gardenVuoto: false,
     gardenVoci: [
       { id: "1", autore: "EZ-8", iniziale: "E", testo: "Stasera all'Atlantis.",
-        quando: "08/08 01:12", cuori: 3, mio: true }
+        quando: "08/08 01:12", cuori: 3, acceso: true, mio: true,
+        commenti: [{ id: "c1", autore: "Zero", testo: "Ci vediamo dentro.", quando: "08/08 01:20", mio: true }],
+        haCommenti: true, quantiCommenti: 1, commentaAperto: true }
+    ]
+  },
+  // Il post di un altro: niente cestino, niente x sul commento altrui.
+  vistaGardenAltrui: {
+    appCorrente: "garden", vistaGarden: true, gardenPuoScrivere: true, gardenVuoto: false,
+    _con: ['data-action="gardenCommentaApri"'],
+    _senza: ['data-action="gardenCancella"', 'data-action="gardenCancellaCommento"', 'name="gardenCommento"'],
+    gardenVoci: [
+      { id: "2", autore: "Rogue", iniziale: "R", testo: "Lavoro pulito.", quando: "—",
+        cuori: 0, acceso: false, mio: false,
+        commenti: [{ id: "c2", autore: "Nix", testo: "Quanto paga?", quando: "—", mio: false }],
+        haCommenti: true, quantiCommenti: 1, commentaAperto: false }
     ]
   },
   vistaGardenVuoto: {
@@ -1198,13 +1218,19 @@ function senzaInstradamento(html) {
 const modelloMaster = Handlebars.compile(
   fs.readFileSync(path.join(RADICE, "templates/master.hbs"), "utf8"));
 
-const schede = (a) => ["banca", "ncpd", "posta", "ziggurat", "arena", "tempo", "stati", "tavolo"]
-  .map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
+const SESSIONE = ["tavolo", "posta", "banca", "tempo", "stati", "arena"];
+const ARCHIVI = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
+const voci = (elenco, a) => elenco.map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
+const schede = (a) => [
+  { titolo: "Al tavolo", schede: voci(SESSIONE, a) },
+  { titolo: "Archivi", schede: voci(ARCHIVI, a) }
+];
 
 /* Quello che sta fuori dalle viste — scocca, barra di stato, testata — legge
    solo da qui, come sull'Agent. Se manca, la console si rende senza marca. */
 const baseMaster = {
   appCorrente: "console",
+  titoloScheda: "Titolo della scheda",
   guidaScheda: "A cosa serve questa linguetta."
 };
 
@@ -1213,14 +1239,17 @@ const visteMaster = {
     // Un colore solo: la scocca della console resta `app-console` anche
     // sulla banca, e la testata di marca non c'e' piu'.
     // Non e' un telefono: niente barra di stato, niente orologio, niente GM.
-    _con: ['agent-console-guida', 'app-console',
+    _con: ['agent-console-guida', 'app-console', 'agent-console-lato',
+           'agent-console-voce attiva', 'data-scheda="garden"', 'Archivi',
+           '<h2>Titolo della scheda</h2>',
            'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"',
            'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
            'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
     _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
              'data-orologio', 'agent-stato', '>GM<',
-             'agent-batteria', 'app-banca', 'qualunque cosa scegli qui'],
-    schede: schede("banca"), vuoto: false,
+             'agent-batteria', 'app-banca', 'qualunque cosa scegli qui',
+             'agent-schede', 'agent-scheda-tasto'],
+    gruppi: schede("banca"), vuoto: false,
     giocatori: [{
       id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true,
       casaRiga: "Cubicolo · 500 eb/mese", corporativo: false, aperta: true, pmqg: 10,
@@ -1229,9 +1258,31 @@ const visteMaster = {
       vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }]
     }]
   },
+  // Garden dal banco: ogni post e ogni commento si cancella, e la firma
+  // e' quella scelta dal master.
+  vistaMasterGarden: {
+    gruppi: schede("garden"), gardenVuoto: false, gardenFirma: "Redazione Garden",
+    _con: ['data-action="gardenMPubblica"', 'name="gardenFirma"', 'value="Redazione Garden"',
+           'data-action="gardenMCancella"', 'data-action="gardenMCancellaCommento"',
+           'data-action="gardenMCommentaApri"', 'agent-console-tuo', 'name="gardenCommento"',
+           'data-action="gardenMCommenta"'],
+    gardenVoci: [
+      { id: "1", autore: "EZ-8", testo: "Stasera all'Atlantis.", quando: "—", master: false, cuori: 2,
+        commenti: [{ id: "c1", autore: "Fixer", testo: "Occhi aperti.", quando: "—", master: true }],
+        haCommenti: true, commentaAperto: true },
+      { id: "2", autore: "Fixer", testo: "Cerco un netrunner.", quando: "—", master: true, cuori: 0,
+        commenti: [], haCommenti: false, commentaAperto: false }
+    ]
+  },
+  vistaMasterGardenVuoto: {
+    vistaMasterGarden: true, gruppi: schede("garden"), gardenVuoto: true, gardenVoci: [],
+    gardenFirma: "Fixer",
+    _con: ['data-action="gardenMPubblica"'],
+    _senza: ['data-action="gardenMCancella"']
+  },
   // Un Corporativo: la casa la sceglie il master, ma la paga l'azienda.
   vistaMasterBancaCorp: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: false,
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: false,
     _con: ['qualunque cosa scegli qui', 'agent-conto-piega', 'value="conaptCorp" selected'],
     giocatori: [{
       id: "2", nome: "Suit", eddies: 10, eddiesNoti: true,
@@ -1242,14 +1293,14 @@ const visteMaster = {
   },
   // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
   vistaMasterBancaTavoloVuoto: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: [],
     avvisoTavolo: true,
     _con: ['agent-console-avviso', 'data-scheda="tavolo"']
   },
   /* Alloggi e vitto: una riga del manuale riprezzata (col prezzo di serie
      accanto) e una homebrew, che si modifica nel nome e si toglie. */
   vistaMasterBancaCasa: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: [],
     _con: ['data-action="casaSalvaVoce"', 'data-action="casaAggiungi"', 'name="nomeNuovo"'],
     casaGruppi: [
       {
@@ -1271,19 +1322,19 @@ const visteMaster = {
     ]
   },
   vistaMasterBancaVuota: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: []
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: []
   },
   vistaMasterNcpd: {
-    schede: schede("ncpd"), vuoto: false, scheda: null,
+    gruppi: schede("ncpd"), vuoto: false, scheda: null,
     voci: [{ id: "1", nome: "Rogue", riga: "R · 5000 eb" }]
   },
   vistaMasterNcpdModifica: {
-    vistaMasterNcpd: true, schede: schede("ncpd"), vuoto: false, voci: [],
+    vistaMasterNcpd: true, gruppi: schede("ncpd"), vuoto: false, voci: [],
     scheda: { nuova: false, id: "1", nome: "Rogue", alias: "R",
               taglia: "5000", mandati: "M", precedenti: "P" }
   },
   vistaMasterNcpdNuova: {
-    vistaMasterNcpd: true, schede: schede("ncpd"), vuoto: true, voci: [],
+    vistaMasterNcpd: true, gruppi: schede("ncpd"), vuoto: true, voci: [],
     _senza: ['data-action="fascicoloElimina"'],
     scheda: { nuova: true, id: "", nome: "", alias: "", taglia: "", mandati: "", precedenti: "" }
   },
@@ -1293,7 +1344,7 @@ const visteMaster = {
     _con: ['data-action="postaInvia"', 'data-action="scriviGruppo"',
            'name="mdest-555-0142"', 'name="gruppoNomeMaster"', 'name="bersaglio"'],
     _senza: ['data-action="postaNuovo"', 'agent-voce-aperta'],
-    schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "foto.png",
     haDestinatari: true, gruppoNome: "", filoAperto: false,
     destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
@@ -1306,7 +1357,7 @@ const visteMaster = {
     _con: ['data-action="postaInvia"', 'data-action="postaNuovo"', "ci sei?",
            'agent-voce-aperta', 'data-action="postaCancella"', '> Cancella'],
     _senza: ['name="mdest-555-0142"', 'data-action="scriviGruppo"', 'name="bersaglio"'],
-    schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "",
     haDestinatari: true, gruppoNome: "", filoAperto: true, filoNome: "Zero",
     destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
@@ -1320,7 +1371,7 @@ const visteMaster = {
   vistaMasterPostaGruppo: {
     _con: ['agent-gruppo-membri', 'agent-bolla-mittente', 'data-chiave="g:abc123"'],
     vistaMasterPosta: true,
-    schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     bersaglio: "", haFili: true, immagine: "", gruppoNome: "La banda",
     haDestinatari: true, filoAperto: true,
     destinatari: [{ numero: "555-0142", nome: "Zero", scelto: false }],
@@ -1332,16 +1383,16 @@ const visteMaster = {
     }
   },
   vistaMasterPostaSpenta: {
-    vistaMasterPosta: true, schede: schede("posta"), nome: "", numero: "",
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "", numero: "",
     configurata: false, bersaglio: "", fili: [], haFili: false, conversazione: null,
     destinatari: [], haDestinatari: false, gruppoNome: ""
   },
   vistaMasterZiggurat: {
-    schede: schede("ziggurat"), vuoto: false, scheda: null,
+    gruppi: schede("ziggurat"), vuoto: false, scheda: null,
     voci: [{ id: "1", nome: "Afterlife", riga: "Locali · Night City · Watson" }]
   },
   vistaMasterZigguratModifica: {
-    vistaMasterZiggurat: true, schede: schede("ziggurat"), vuoto: false, voci: [],
+    vistaMasterZiggurat: true, gruppi: schede("ziggurat"), vuoto: false, voci: [],
     scheda: {
       nuova: false, id: "1", nome: "Afterlife", citta: "Night City",
       zona: "Watson", testo: "Il bar dei Solo.",
@@ -1353,7 +1404,7 @@ const visteMaster = {
   /* Il badge si assegna da qui, e da qui si installa l'App: nel telefono
      del giocatore non c'e' un tasto che faccia nessuna delle due cose. */
   vistaMasterCorp: {
-    schede: schede("corp"), vuoto: false, scheda: null,
+    gruppi: schede("corp"), vuoto: false, scheda: null,
     _con: ['data-action="corpSospendi"', 'data-action="corpAvvisoElimina"',
            'data-action="corpAssegna"', 'data-action="corpApp"', 'name="corpQuale"'],
     voci: [{ id: "1", titolo: "Protocollo di sicurezza", riga: "Bacheca · Arasaka · OBBLIGO · 12/08" }],
@@ -1369,7 +1420,7 @@ const visteMaster = {
   /* Chi non ha un badge sta in elenco lo stesso: e' li' che glielo si da'.
      Senza Corporazione non c'e' niente da sospendere. */
   vistaMasterCorpSenzaBadge: {
-    vistaMasterCorp: true, schede: schede("corp"), vuoto: true, voci: [], scheda: null,
+    vistaMasterCorp: true, gruppi: schede("corp"), vuoto: true, voci: [], scheda: null,
     _con: ['data-action="corpAssegna"', 'data-action="corpApp"'],
     _senza: ['data-action="corpSospendi"'],
     badge: [{
@@ -1381,7 +1432,7 @@ const visteMaster = {
     haBadge: true
   },
   vistaMasterCorpModifica: {
-    vistaMasterCorp: true, schede: schede("corp"), vuoto: false, voci: [],
+    vistaMasterCorp: true, gruppi: schede("corp"), vuoto: false, voci: [],
     badge: [], haBadge: false,
     _con: ['name="corpTitolo"', 'name="corpDestinataria"', 'name="corpTipo"',
            'name="corpLivelloArea"', 'name="corpImporto"'],
@@ -1397,14 +1448,14 @@ const visteMaster = {
   /* La libreria degli shard: si scrive solo da qui, come il casellario e il
      Database Urbano. */
   vistaMasterBd: {
-    schede: schede("braindance"), vuoto: false, scheda: null,
+    gruppi: schede("braindance"), vuoto: false, scheda: null,
     _con: ['data-action="fascicoloNuovo"', 'data-action="bdElimina"',
            'data-action="fascicoloApri"'],
     _senza: ['name="bdTitolo"'],
     voci: [{ id: "1", titolo: "Ultimo respiro", riga: "Illegale · 2′ · VD 15 · A chiunque · SCROLLER" }]
   },
   vistaMasterBdModifica: {
-    vistaMasterBd: true, schede: schede("braindance"), vuoto: false, voci: [],
+    vistaMasterBd: true, gruppi: schede("braindance"), vuoto: false, voci: [],
     _con: ['name="bdTitolo"', 'name="bdAutore"', 'name="bdGenere"',
            'name="bdDestinatario"', 'name="bdDurata"', 'name="bdVd"',
            'name="bdMeta"', 'name="bdTesto"', 'data-action="bdSalva"'],
@@ -1418,12 +1469,12 @@ const visteMaster = {
     }
   },
   vistaMasterBdVuota: {
-    vistaMasterBd: true, schede: schede("braindance"), vuoto: true, voci: [], scheda: null,
+    vistaMasterBd: true, gruppi: schede("braindance"), vuoto: true, voci: [], scheda: null,
     _con: ['data-action="fascicoloNuovo"'],
     _senza: ['data-action="bdElimina"']
   },
   vistaMasterArena: {
-    schede: schede("arena"), vuoto: false, danno: "2d6",
+    gruppi: schede("arena"), vuoto: false, danno: "2d6",
     righe: [
       { id: "1", nome: "Zero", gladiatore: "Ronin", haGladiatore: true,
         distrutto: true, duelli: 4, vinti: 3, persi: 1 },
@@ -1433,7 +1484,7 @@ const visteMaster = {
   },
   // Il calendario: la griglia del mese, il giorno toccato e i suoi eventi.
   vistaMasterTempo: {
-    schede: schede("tempo"), dataLunga: "lunedi' 1 gennaio 2045", oraDelMondo: "00:00",
+    gruppi: schede("tempo"), dataLunga: "lunedi' 1 gennaio 2045", oraDelMondo: "00:00",
     settimanaNumero: 1, mesiAuto: true, rubricaVuota: false, scheda: null,
     giornoOra: "2045-01-01", orarioOra: "00:00",
     salti: [{ chiave: "giorno", secondi: 86400, etichetta: "1 giorno" }],
@@ -1456,14 +1507,14 @@ const visteMaster = {
   },
   // Un giorno senza eventi: lo dice, e il tasto per aggiungerne resta.
   vistaMasterTempoGiornoVuoto: {
-    vistaMasterTempo: true, schede: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
+    vistaMasterTempo: true, gruppi: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
     settimanaNumero: 1, mesiAuto: true, giornoOra: "2045-01-01", orarioOra: "00:00",
     salti: [], coda: [], codaVuota: true, celle: [], iniziali: [], tornaOggi: true,
     haEventiGiorno: false, eventiGiorno: [], giornoLungo: "g",
     _con: ['data-action="fascicoloNuovo"', 'data-mese="0"']
   },
   vistaMasterTempoEvento: {
-    vistaMasterTempo: true, schede: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
+    vistaMasterTempo: true, gruppi: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
     settimanaNumero: 1, mesiAuto: false, rubricaVuota: true,
     giornoOra: "2045-01-01", orarioOra: "00:00",
     salti: [], coda: [], codaVuota: true, celle: [], iniziali: [],
@@ -1472,7 +1523,7 @@ const visteMaster = {
     _senza: ['data-action="calElimina"', 'data-action="fascicoloNuovo"']
   },
   vistaMasterStati: {
-    schede: schede("stati"), vuoto: false,
+    gruppi: schede("stati"), vuoto: false,
     _con: ['data-action="revocaStato"', 'data-flag="medscan"', 'data-id="1"'],
     righe: [{
       id: "1", nome: "Zero",
@@ -1486,7 +1537,7 @@ const visteMaster = {
     }]
   },
   vistaMasterStatiScaduto: {
-    vistaMasterStati: true, schede: schede("stati"), vuoto: false,
+    vistaMasterStati: true, gruppi: schede("stati"), vuoto: false,
     righe: [{
       id: "2", nome: "Rogue",
       stati: [{ flag: "medscan", nome: "MedScan", testo: "Chirurgia",
@@ -1494,10 +1545,10 @@ const visteMaster = {
     }]
   },
   vistaMasterStatiVuoto: {
-    vistaMasterStati: true, schede: schede("stati"), vuoto: true, righe: []
+    vistaMasterStati: true, gruppi: schede("stati"), vuoto: true, righe: []
   },
   vistaMasterTavolo: {
-    schede: schede("tavolo"), vuoto: false,
+    gruppi: schede("tavolo"), vuoto: false,
     giocatori: [
       { id: "1", nome: "Zero", numero: "555-0142",
         repNota: true, rep: 6, repLivello: "Ti conoscono in citta'" },

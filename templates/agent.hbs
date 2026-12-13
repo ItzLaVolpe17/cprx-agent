@@ -2682,14 +2682,63 @@
             <span class="agent-voce-titolo">{{this.autore}}</span>
             <span class="agent-etichetta">{{this.quando}}</span>
           </span>
+          {{!-- Si cancella solo il proprio post: il permesso lo ricontrolla
+                il postino, qui c'e' solo il tasto. --}}
+          {{#if this.mio}}{{#if ../gardenPuoScrivere}}
+          <button type="button" class="agent-solo-icona agent-post-togli" data-action="gardenCancella"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.GardenCancella'}}"
+                  aria-label="{{localize 'CPRX.GardenCancella'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          {{/if}}{{/if}}
         </header>
         <p class="agent-post-testo">{{this.testo}}</p>
         <footer>
-          <button type="button" class="agent-post-cuore {{#if this.mio}}acceso{{/if}}"
+          <button type="button" class="agent-post-cuore {{#if this.acceso}}acceso{{/if}}"
                   data-action="gardenCuore" data-id="{{this.id}}">
             <i class="fa-solid fa-heart"></i> {{this.cuori}}
           </button>
+          {{#if ../gardenPuoScrivere}}
+          <button type="button" class="agent-post-cuore {{#if this.commentaAperto}}acceso{{/if}}"
+                  data-action="gardenCommentaApri" data-id="{{this.id}}">
+            <i class="fa-solid fa-comment"></i> {{this.quantiCommenti}}
+          </button>
+          {{else}}
+          <span class="agent-post-conta"><i class="fa-solid fa-comment"></i> {{this.quantiCommenti}}</span>
+          {{/if}}
         </footer>
+
+        {{#if this.haCommenti}}
+        <ul class="agent-post-commenti">
+          {{#each this.commenti}}
+          <li>
+            <span class="agent-post-commento-testa">
+              <b>{{this.autore}}</b>
+              <span class="agent-etichetta">{{this.quando}}</span>
+              {{#if this.mio}}
+              <button type="button" class="agent-solo-icona agent-post-togli" data-action="gardenCancellaCommento"
+                      data-id="{{../id}}" data-commento="{{this.id}}"
+                      title="{{localize 'CPRX.GardenCancellaCommento'}}"
+                      aria-label="{{localize 'CPRX.GardenCancellaCommento'}}">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              {{/if}}
+            </span>
+            <span class="agent-post-commento-testo">{{this.testo}}</span>
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+
+        {{#if this.commentaAperto}}
+        <div class="agent-post-rispondi">
+          <input type="text" name="gardenCommento" placeholder="{{localize 'CPRX.GardenCommentaScrivi'}}" />
+          <button type="button" class="agent-solo-icona" data-action="gardenCommenta" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.GardenCommenta'}}" aria-label="{{localize 'CPRX.GardenCommenta'}}">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+        {{/if}}
       </article>
       {{/each}}
     </div>

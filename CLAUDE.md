@@ -27,7 +27,7 @@ module.json            manifest
 scripts/agent.js       tutto il codice: schema app, rete, meccaniche,
                        finestra, console del master, catalogo, hook
 templates/agent.hbs    template unico, un blocco {{#if}} per ogni vista
-templates/master.hbs   la console del master, dieci schede
+templates/master.hbs   la console del master, undici schede
 styles/agent.css       temi e presentazione
 lang/it.json           testi italiani
 lang/en.json           testi inglesi
@@ -35,6 +35,7 @@ verifica.cjs           rende ogni vista fuori da Foundry, non viene caricato
 verifica-tempo.cjs     prova l'aritmetica del calendario, sempre fuori
 verifica-soldi.cjs     prova il giro dei soldi, sempre fuori
 verifica-roach.cjs     prova il motore di Roach Race, sempre fuori
+verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
 
@@ -96,8 +97,17 @@ Adesso è **un pannello di lavoro**, ed è voluto:
   del gioco sta nella scheda Tempo, il numero libero nella scheda Posta;
 - **niente scocca da telefono**: angoli vivi, niente filo rosso, niente
   vetro, spazzata, tacche e batteria;
-- **niente testata**: la linguetta accesa dice già dove sei;
-- **un colore solo**, un bianco appena caldo, per tutte le linguette. La
+- **niente testata di marca**: sopra il contenuto c'è un titolo semplice
+  (`titoloScheda`) e la riga di guida, come in qualunque finestra di lavoro;
+- **le voci in una colonna a sinistra, scritte**: icona e parola, divise in
+  due gruppi — «Al tavolo» e «Archivi» (`gruppi` nel contesto,
+  `.agent-console-lato`). Prima erano dieci icone in due file con una sigla
+  sotto, e per trovare la scheda giusta bisognava riconoscere un disegno;
+- **il carattere di Foundry**, non quelli dell'Agent: la scocca ridefinisce
+  `--agent-mono` e `--agent-titoli` su `var(--font-primary)`, e le etichette
+  perdono maiuscole e spaziatura. Il monospaziato maiuscolo è la voce del
+  telefono, e qui faceva sembrare il banco un'altra App;
+- **un colore solo**, un bianco appena caldo, per tutte le voci. La
   scocca porta sempre `app-console` e la regola
   `.agent-scocca.agent-console.app-console` ridefinisce la tinta;
 - **i titoli di sezione senza parentesi quadre**: sono la forma dei titoli
@@ -110,18 +120,20 @@ riscriverle tutte. Quello che la fa sembrare un telefono lo annulla
 `.agent-scocca.agent-console`.
 
 A distinguerla dall'Agent di un giocatore bastano il titolo della finestra,
-la cornice di Foundry (l'Agent non ce l'ha) e le linguette.
+la cornice di Foundry (l'Agent non ce l'ha), la colonna delle voci e il
+carattere. La finestra è larga 720: due colonne non ci stavano nei 460 di
+prima.
 
-Dieci linguette, **nell'ordine in cui servono**: tavolo, posta, banca,
-tempo, effetti attivi, arena, NCPD, Database Urbano, Corp Link e libreria
-braindance. Prima c'erano gli strumenti di tutti i giorni, poi gli archivi
-che si compilano a sessione ferma. Il tavolo sta in testa perché quasi tutto
+Undici voci, **nell'ordine in cui servono**: tavolo, posta, banca,
+tempo, effetti attivi, arena — poi gli archivi: NCPD, Database Urbano, Corp
+Link, libreria braindance e Garden. Prima gli strumenti di tutti i giorni,
+poi quello che si compila a sessione ferma. Il tavolo sta in testa perché quasi tutto
 il resto ne dipende: banca, posta, arena, effetti e badge girano sui
 personaggi del tavolo (`AgentMaster.SERVE_TAVOLO`). Finché il tavolo è vuoto
 la console **si apre lì**, e su quelle cinque linguette compare un avviso col
 tasto che ci porta, invece di cinque schermate vuote senza spiegazione.
 
-Sotto le linguette c'è **una riga che dice a cosa serve quella aperta**
+Sotto il titolo c'è **una riga che dice a cosa serve la scheda aperta**
 (`CPRX.Guida.<scheda>`, una chiave per linguetta). Non è un manuale: è la
 frase che un master al primo giro non sa e che nessuna icona gli dice.
 
@@ -142,7 +154,7 @@ crearlo. «Metti la data» sta piegata: si fa a inizio campagna.
 
 I tasti della console **portano la scritta**, non solo l'icona: Accredita,
 Addebita, Ripara, Spegni, Salva badge. Un'icona da sola va bene sul telefono,
-dove i gesti sono quelli di ogni telefono; su un banco di dieci schede ogni
+dove i gesti sono quelli di ogni telefono; su un banco di undici schede ogni
 riga ha i suoi, e indovinare cosa fa un dischetto accanto a una tendina è il
 modo di sbagliare scheda. Le tabelle che si toccano una volta — alloggi e
 vitto, l'identità del numero libero, la chat di gruppo — stanno piegate in un
@@ -1624,7 +1636,7 @@ niente di diverso nel giro dell'acquisto.
 |---|---|---|
 | Ask Alex Anything | 0 (gratuita) | «Cerca ed esamina informazioni sulla CitiNet locale.» La CitiNet locale **è il Database Urbano di Ziggurat**: Alex non tiene un secondo archivio, cerca in quello. Il riassunto è il conto delle voci e delle categorie che le hanno prodotte — non un testo generato. Il tasto tira una prova di **Archivistica** vera: STAT + abilità + il bonus dell'Agent |
 | ZPost | 0 | La posta. Corrispondenza come gli SMS — stesso filo, stesso ufficio postale — ma con **oggetto** e testo lungo, e per questo `TIPO.EMAIL` la tiene separata: in Messaggi non compare, e nemmeno il contrario |
-| Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo |
+| Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo. Sotto ogni post ci sono i commenti, e ognuno cancella i propri post e i propri commenti. Il master modera dalla console. Vedi «Garden» qui sotto |
 | BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta. Cambia il gesto: importi pronti e i destinatari presi dalla rubrica |
 | HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
 | Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
@@ -1649,6 +1661,42 @@ Tre cose da sapere prima di toccarle:
 - **Un post di Garden si firma con l'handle**, non col nome della scheda:
   su una bacheca pubblica ci va il nome di strada. E si firma, punto — chi
   vuole restare coperto non pubblica.
+
+### Garden
+
+Ogni cambiamento della bacheca — pubblicare, commentare, cancellare, il
+cuore — è **un ordine** (`{ azione, id, ... }`) e passa da una funzione
+pura sola, `opGarden(voci, ordine)`, che torna le voci nuove o `null` se non
+cambia niente. La chiamano solo due mani, perché `gardenPatch` è
+un'impostazione di mondo: il postino, dentro `consegna()`, per le buste dei
+giocatori (`mandaGarden()` → busta di servizio con `garden: ordine`), e il
+master direttamente dalla console (`eseguiGarden()`).
+
+**I permessi stanno in `opGarden()`, non nei tasti**, perché alla busta si
+arriva anche da macro. Un giocatore cancella solo quello che porta il suo
+numero — post o commento. Il master (`master: true`) cancella tutto, e
+`consegna()` lo concede solo a una busta scritta da un GM: il numero di un
+ordine è sempre quello di chi ha mandato la busta (`f.da`), non quello
+scritto dentro. Cancellare un post si porta via anche i suoi commenti.
+
+**Ogni ordine è idempotente.** Una busta in giacenza può passare due volte
+— dall'hook e da `consegnaArretrati()` — quindi il cuore porta lo stato
+voluto (`acceso: true|false`) e non «inverti», e un commento o un post con
+un id già presente non si raddoppia. Prima il cuore era un «inverti»
+eseguito nell'hook: una busta rimasta in giacenza non lo applicava mai, e
+una applicata due volte lo toglieva. Le buste vecchie con `gardenCuore` le
+traduce `consegna()`.
+
+Un commento ha la stessa forma di un post, senza cuori: `{ id, autore,
+numero, testo, quando, mondo, master }`, al massimo
+`GARDEN_COMMENTI_MASSIMO` (40) per post, poi cadono i più vecchi. Il campo
+per commentare si apre un post alla volta (`stato.gardenCommenta`).
+
+Il master pubblica e commenta **con la firma che sceglie** — di serie il
+nome del numero libero, altrimenti «Redazione Garden» — perché su una
+bacheca pubblica parla un PNG, non «il master». La voce porta `master:
+true`: nella console compare la targhetta «tuo», nell'Agent niente, così
+nessun giocatore sa quale PNG è il master.
 
 ### Roach Race
 
@@ -1966,6 +2014,7 @@ node verifica.cjs
 node verifica-tempo.cjs
 node verifica-soldi.cjs
 node verifica-roach.cjs
+node verifica-garden.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -1989,9 +2038,14 @@ di fila, e per ognuno la gara deve finire, l'ordine d'arrivo deve essere
 completo e coerente coi tempi, e la rete deve stare nei limiti — almeno
 quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via.
 
+`verifica-garden.cjs` prova `opGarden()`: chi può cancellare cosa (il
+proprio sì, quello di un altro no, il master tutto), i commenti sotto il
+post giusto, il tetto dei commenti, e che ogni ordine rifatto due volte
+torni `null`.
+
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centotrentatré casi: tutte le viste dei due template, più le varianti che
+centotrentasei casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2003,7 +2057,8 @@ creazione, la posta del master con e senza numero libero configurato e col
 filo di gruppo aperto, il calendario nelle sue tre facce (settimana
 dichiarata, modulo aperto, settimana chiusa dal master), StreetWire con e
 senza una reputazione leggibile, e le dieci App del DLC — Alex con e senza
-database, ZPost in elenco, aperta e vuota, Garden pieno e vuoto, HusTool con e
+database, ZPost in elenco, aperta e vuota, Garden pieno (col proprio post e
+commento), coi post di altri e vuoto, la bacheca della console piena e vuota, HusTool con e
 senza storico, Roach Race a corsa aperta, chiusa, in gara, finita e senza
 corse, WatchBox spento, acceso e su un Agent
 interno, Brainwasher a metà ciclo e completo, Elftracker collegato, in

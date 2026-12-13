@@ -967,18 +967,32 @@ async function consegna(messaggio) {
   // Un post di Garden non ha un destinatario: va sulla bacheca del tavolo,
   // che e' un'impostazione di mondo e quindi la scrive solo il postino.
   if (f.tipo === TIPO.GARDEN && game.user.isGM) {
-    const voci = gardenPatch();
-    if (!voci.some(v => v.id === f.idVoce)) {
-      await scriviGardenPatch([...voci, {
-        id: f.idVoce,
-        autore: f.daNome || f.da || "—",
-        numero: f.da ?? "",
-        testo: f.testo ?? "",
-        quando: f.quando ?? Date.now(),
-        mondo: f.mondo ?? oraMondo(),
-        cuori: []
-      }]);
-    }
+    await eseguiGarden({
+      azione: "pubblica",
+      id: f.idVoce,
+      autore: f.daNome || f.da || "—",
+      numero: f.da ?? "",
+      testo: f.testo ?? "",
+      quando: f.quando ?? Date.now(),
+      mondo: f.mondo ?? oraMondo()
+    });
+  }
+
+  // Gli altri ordini sulla bacheca — commenti, cancellazioni, cuori —
+  // viaggiano su una busta di servizio. Il numero e' quello di chi l'ha
+  // mandata, e `master` vale solo se a scriverla e' stato un GM: dalla
+  // busta di un giocatore non si cancella il post di un altro.
+  if (game.user.isGM && (f.garden?.azione || f.gardenCuore?.id)) {
+    const autore = messaggio.author ?? messaggio.user;
+    const op = f.garden?.azione
+      ? { ...f.garden }
+      // Le buste di prima portavano solo «inverti il cuore».
+      : {
+        azione: "cuore", id: f.gardenCuore.id,
+        acceso: !(gardenPatch().find(v => v.id === f.gardenCuore.id)?.cuori ?? [])
+          .includes(f.gardenCuore.numero)
+      };
+    await eseguiGarden({ ...op, numero: f.da ?? op.numero, master: !!op.master && !!autore?.isGM });
   }
 
   if (f.tipo === TIPO.ROACH && game.user.isGM) await depositaRoach(f);
@@ -3637,6 +3651,130 @@ async function scriviGardenPatch(voci) {
     { voci: voci.slice(-GARDEN_MASSIMO) });
 }
 
+/** Quanti commenti tiene un post: oltre, cadono i piu' vecchi. */
+const GARDEN_COMMENTI_MASSIMO = 40;
+
+/**
+ * Tutto quello che cambia la bacheca passa da qui: pubblicare, commentare,
+ * cancellare, il cuore. E' una funzione pura — prende le voci e un ordine,
+ * torna le voci nuove, o `null` se non cambia niente — e la chiama solo chi
+ * puo' scrivere l'impostazione di mondo: il postino per le buste dei
+ * giocatori, il master direttamente dalla console.
+ *
+ * Il permesso sta qui e non nei tasti, perche' alla busta si arriva anche
+ * da macro: un giocatore cancella **solo quello che porta il suo numero**,
+ * il master (`master: true`, che `consegna()` concede solo a una busta
+ * scritta da un GM) cancella tutto.
+ *
+ * Ogni ordine e' idempotente — rifarlo non cambia niente — perche' una
+ * busta in giacenza puo' passare due volte: dal postino che la trova
+ * arrivando e dall'hook. Per questo il cuore porta lo stato voluto
+ * (`acceso`) e non «inverti».
+ */
+function opGarden(voci, op) {
+  if (!Array.isArray(voci) || !op?.azione) return null;
+  const trova = () => voci.find(v => v.id === op.id);
+  const puo = (numero) => !!op.master || (!!op.numero && numero === op.numero);
+
+  switch (op.azione) {
+    case "pubblica": {
+      const testo = String(op.testo ?? "").trim();
+      if (!op.id || !testo || trova()) return null;
+      return [...voci, {
+        id: op.id,
+        autore: op.autore || "—",
+        numero: op.numero ?? "",
+        testo,
+        quando: op.quando ?? 0,
+        mondo: op.mondo ?? null,
+        master: !!op.master,
+        cuori: [],
+        commenti: []
+      }];
+    }
+
+    case "commenta": {
+      const voce = trova();
+      const testo = String(op.testo ?? "").trim();
+      if (!voce || !testo || !op.idCommento) return null;
+      const commenti = Array.isArray(voce.commenti) ? voce.commenti : [];
+      if (commenti.some(c => c.id === op.idCommento)) return null;
+      const nuovi = [...commenti, {
+        id: op.idCommento,
+        autore: op.autore || "—",
+        numero: op.numero ?? "",
+        testo,
+        quando: op.quando ?? 0,
+        mondo: op.mondo ?? null,
+        master: !!op.master
+      }].slice(-GARDEN_COMMENTI_MASSIMO);
+      return voci.map(v => (v.id === voce.id ? { ...v, commenti: nuovi } : v));
+    }
+
+    case "cancella": {
+      const voce = trova();
+      if (!voce || !puo(voce.numero)) return null;
+      return voci.filter(v => v.id !== voce.id);
+    }
+
+    case "cancellaCommento": {
+      const voce = trova();
+      const commenti = Array.isArray(voce?.commenti) ? voce.commenti : [];
+      const commento = commenti.find(c => c.id === op.idCommento);
+      if (!commento || !puo(commento.numero)) return null;
+      return voci.map(v => (v.id === voce.id
+        ? { ...v, commenti: commenti.filter(c => c.id !== commento.id) }
+        : v));
+    }
+
+    case "cuore": {
+      const voce = trova();
+      if (!voce || !op.numero) return null;
+      const cuori = Array.isArray(voce.cuori) ? voce.cuori : [];
+      const presente = cuori.includes(op.numero);
+      if (!!op.acceso === presente) return null;
+      const nuovi = op.acceso ? [...cuori, op.numero] : cuori.filter(n => n !== op.numero);
+      return voci.map(v => (v.id === voce.id ? { ...v, cuori: nuovi } : v));
+    }
+
+    default:
+      return null;
+  }
+}
+
+/** Esegue un ordine sulla bacheca. Solo un GM: l'impostazione e' di mondo. */
+async function eseguiGarden(op) {
+  if (!game.user.isGM) return false;
+  const nuove = opGarden(gardenPatch(), op);
+  if (!nuove) return false;
+  await scriviGardenPatch(nuove);
+  return true;
+}
+
+/**
+ * Un ordine sulla bacheca da un Agent. Un GM scrive e basta; un giocatore
+ * manda una busta di servizio e la esegue il postino — la stessa strada
+ * del post, per la stessa ragione.
+ */
+async function mandaGarden(attore, op) {
+  const mio = numeroDi(attore);
+  if (!mio) return false;
+  const ordine = { ...op, numero: mio, master: false };
+  if (game.user.isGM) return eseguiGarden(ordine);
+
+  await invia({
+    tipo: TIPO.SERVIZIO,
+    app: "garden",
+    titolo: APP_ACQUISTABILI.garden.nome,
+    da: mio,
+    daAttore: attore,
+    anonimo: false,
+    testo: game.i18n.localize("CPRX.AppGardenTitolo"),
+    garden: ordine
+  });
+  return true;
+}
+
 /* --- Roach Race: dove stanno le corse --------------------------------- */
 
 /** L'archivio delle corse del tavolo: un'impostazione di mondo, come Garden. */
@@ -4192,6 +4330,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       zpostInvia: Agent.#onZpostInvia,
       gardenPubblica: Agent.#onGardenPubblica,
       gardenCuore: Agent.#onGardenCuore,
+      gardenCommentaApri: Agent.#onGardenCommentaApri,
+      gardenCommenta: Agent.#onGardenCommenta,
+      gardenCancella: Agent.#onGardenCancella,
+      gardenCancellaCommento: Agent.#onGardenCancellaCommento,
       bangImporto: Agent.#onBangImporto,
       bangDestinatario: Agent.#onBangDestinatario,
       bangInvia: Agent.#onBangInvia,
@@ -5702,24 +5844,41 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   #contestoGarden() {
     const mio = numeroDi(this.attore);
     const quando = (voce) => momentoTesto(momento(voce));
+    const aperto = this.stato.gardenCommenta ?? null;
 
-    const voci = [...gardenPatch()].reverse().slice(0, 40).map(v => ({
-      id: v.id,
-      autore: v.autore || "—",
-      iniziale: iniziali(v.autore || "—"),
-      testo: v.testo ?? "",
-      quando: quando(v),
-      cuori: Array.isArray(v.cuori) ? v.cuori.length : 0,
-      // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
-      // non in un contatore che chiunque puo' far salire premendo due volte.
-      mio: Array.isArray(v.cuori) && !!mio && v.cuori.includes(mio)
-    }));
+    const voci = [...gardenPatch()].reverse().slice(0, 40).map(v => {
+      const commenti = (Array.isArray(v.commenti) ? v.commenti : []).map(c => ({
+        id: c.id,
+        autore: c.autore || "—",
+        testo: c.testo ?? "",
+        quando: quando(c),
+        // Si cancella solo quello che porta il proprio numero.
+        mio: !!mio && c.numero === mio
+      }));
+      return {
+        id: v.id,
+        autore: v.autore || "—",
+        iniziale: iniziali(v.autore || "—"),
+        testo: v.testo ?? "",
+        quando: quando(v),
+        cuori: Array.isArray(v.cuori) ? v.cuori.length : 0,
+        // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
+        // non in un contatore che chiunque puo' far salire premendo due volte.
+        acceso: Array.isArray(v.cuori) && !!mio && v.cuori.includes(mio),
+        mio: !!mio && v.numero === mio,
+        commenti,
+        haCommenti: commenti.length > 0,
+        quantiCommenti: commenti.length,
+        commentaAperto: aperto === v.id
+      };
+    });
 
+    const puo = this.puoScrivere && !!mio;
     return {
       vistaGarden: true,
       gardenVuoto: voci.length === 0,
       gardenVoci: voci,
-      gardenPuoScrivere: this.puoScrivere && !!mio
+      gardenPuoScrivere: puo
     };
   }
 
@@ -9279,36 +9438,70 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * Il cuore. La bacheca e' un'impostazione di mondo, quindi lo scrive un
-   * GM: da un client giocatore l'aggiornamento fallisce in silenzio, e per
-   * questo il tasto passa dalla stessa busta del post.
+   * GM: da un client giocatore passa dalla busta, come il post. L'ordine
+   * porta lo stato voluto, non «inverti»: rifatto due volte non cambia.
    */
   static async #onGardenCuore(event, target) {
+    if (!this.puoScrivere) return;
     const mio = numeroDi(this.attore);
+    const voce = gardenPatch().find(v => v.id === target.dataset.id);
+    if (!mio || !voce) return;
+
+    const acceso = !(Array.isArray(voce.cuori) && voce.cuori.includes(mio));
+    await mandaGarden(this.attore, { azione: "cuore", id: voce.id, acceso });
+    this.render();
+  }
+
+  /** Apre o chiude il campo del commento sotto un post: uno alla volta. */
+  static #onGardenCommentaApri(event, target) {
+    const id = target.dataset.id;
+    this.stato = { ...this.stato, gardenCommenta: this.stato.gardenCommenta === id ? null : id };
+    this.render();
+  }
+
+  static async #onGardenCommenta(event, target) {
+    if (!this.puoScrivere) return;
+    const campo = this.element.querySelector('[name="gardenCommento"]');
+    const testo = (campo?.value ?? "").trim();
+    if (!testo) return;
+
+    const mio = await assegnaNumero(this.attore);
     if (!mio) return;
 
-    const id = target.dataset.id;
-    const voci = gardenPatch();
-    const voce = voci.find(v => v.id === id);
-    if (!voce) return;
+    await mandaGarden(this.attore, {
+      azione: "commenta",
+      id: target.dataset.id,
+      idCommento: foundry.utils.randomID(),
+      // Si firma con l'handle, come il post.
+      autore: identita(this.attore).handle,
+      testo,
+      quando: Date.now(),
+      mondo: oraMondo()
+    });
 
-    const cuori = Array.isArray(voce.cuori) ? voce.cuori : [];
-    const nuovi = cuori.includes(mio) ? cuori.filter(n => n !== mio) : [...cuori, mio];
+    this.stato = { ...this.stato, gardenCommenta: null };
+    this.render();
+  }
 
-    if (game.user.isGM) {
-      await scriviGardenPatch(voci.map(v => (v.id === id ? { ...v, cuori: nuovi } : v)));
-    } else {
-      await invia({
-        tipo: TIPO.SERVIZIO,
-        app: "garden",
-        titolo: APP_ACQUISTABILI.garden.nome,
-        da: mio,
-        daAttore: this.attore,
-        anonimo: false,
-        testo: game.i18n.localize("CPRX.GardenCuore"),
-        gardenCuore: { id, numero: mio }
-      });
-    }
+  /** Il proprio post, e con lui i commenti che aveva sotto. */
+  static async #onGardenCancella(event, target) {
+    if (!this.puoScrivere) return;
+    const conferma = await Agent.#chiediConferma(
+      game.i18n.localize("CPRX.GardenCancella"),
+      game.i18n.localize("CPRX.GardenCancellaTesto"));
+    if (!conferma) return;
 
+    await mandaGarden(this.attore, { azione: "cancella", id: target.dataset.id });
+    this.render();
+  }
+
+  static async #onGardenCancellaCommento(event, target) {
+    if (!this.puoScrivere) return;
+    await mandaGarden(this.attore, {
+      azione: "cancellaCommento",
+      id: target.dataset.id,
+      idCommento: target.dataset.commento
+    });
     this.render();
   }
 
@@ -10239,9 +10432,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       resizable: true,
       minimizable: true
     },
-    // Poco piu' larga dell'Agent di un giocatore (400): le stesse forme, ma
-    // qui dentro ci stanno righe con tre campi e due tasti.
-    position: { width: 460, height: 700 },
+    // Larga quanto serve a due colonne: le voci scritte a sinistra, e a
+    // destra righe con tre campi e due tasti.
+    position: { width: 720, height: 720 },
     actions: {
       scheda: AgentMaster.#onScheda,
       fascicoloNuovo: AgentMaster.#onFascicoloNuovo,
@@ -10260,6 +10453,12 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       // Braindance: la libreria degli shard
       bdSalva: AgentMaster.#onBdSalva,
       bdElimina: AgentMaster.#onBdElimina,
+      // Garden: la bacheca, con il cestino del moderatore
+      gardenMPubblica: AgentMaster.#onGardenMPubblica,
+      gardenMCommentaApri: AgentMaster.#onGardenMCommentaApri,
+      gardenMCommenta: AgentMaster.#onGardenMCommenta,
+      gardenMCancella: AgentMaster.#onGardenMCancella,
+      gardenMCancellaCommento: AgentMaster.#onGardenMCancellaCommento,
       // Tempo, calendario e downtime
       tempoAvanza: AgentMaster.#onTempoAvanza,
       tempoMese: AgentMaster.#onTempoMese,
@@ -10377,29 +10576,31 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // si fanno a ogni sessione (scrivere, pagare, far passare il tempo),
     // poi quello che si controlla, poi gli archivi che si compilano una
     // volta e si toccano di rado.
+    const voce = (chiave, etichetta, icona) => ({
+      chiave, etichetta, icona, attiva: scheda === chiave
+    });
+    const gruppi = [
+      { titolo: game.i18n.localize("CPRX.ConsoleGruppoSessione"), schede: [
+        voce("tavolo", game.i18n.localize("CPRX.Tavolo"), "fa-solid fa-users"),
+        voce("posta", game.i18n.localize("CPRX.AppMessaggi"), APP.messaggi.icona),
+        voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona),
+        voce("tempo", game.i18n.localize("CPRX.TempoTitolo"), APP.calendario.icona),
+        voce("stati", game.i18n.localize("CPRX.StatiTitolo"), "fa-solid fa-wand-magic-sparkles"),
+        voce("arena", game.i18n.localize("CPRX.ArenaTitolo"), APP_ACQUISTABILI.gladiator.icona)
+      ] },
+      { titolo: game.i18n.localize("CPRX.ConsoleGruppoArchivi"), schede: [
+        voce("ncpd", "NCPD", APP_ACQUISTABILI.ncpd.icona),
+        voce("ziggurat", game.i18n.localize("CPRX.ConsoleZiggurat"), APP_ACQUISTABILI.ziggurat.icona),
+        voce("corp", APP_ACQUISTABILI.corp.nome, APP_ACQUISTABILI.corp.icona),
+        voce("braindance", game.i18n.localize("CPRX.BdShard"), APP_ACQUISTABILI.braindance.icona),
+        voce("garden", APP_ACQUISTABILI.garden.nome, APP_ACQUISTABILI.garden.icona)
+      ] }
+    ];
+    const aperta = gruppi.flatMap(g => g.schede).find(v => v.attiva);
+
     const base = {
-      schede: [
-        { chiave: "tavolo", etichetta: game.i18n.localize("CPRX.Tavolo"),
-          icona: "fa-solid fa-users", attiva: scheda === "tavolo" },
-        { chiave: "posta", etichetta: game.i18n.localize("CPRX.AppMessaggi"),
-          icona: APP.messaggi.icona, attiva: scheda === "posta" },
-        { chiave: "banca", etichetta: game.i18n.localize("CPRX.AppBanca"),
-          icona: APP.banca.icona, attiva: scheda === "banca" },
-        { chiave: "tempo", etichetta: game.i18n.localize("CPRX.TempoTitolo"),
-          icona: APP.calendario.icona, attiva: scheda === "tempo" },
-        { chiave: "stati", etichetta: game.i18n.localize("CPRX.StatiTitolo"),
-          icona: "fa-solid fa-wand-magic-sparkles", attiva: scheda === "stati" },
-        { chiave: "arena", etichetta: game.i18n.localize("CPRX.ArenaTitolo"),
-          icona: APP_ACQUISTABILI.gladiator.icona, attiva: scheda === "arena" },
-        { chiave: "ncpd", etichetta: "NCPD",
-          icona: APP_ACQUISTABILI.ncpd.icona, attiva: scheda === "ncpd" },
-        { chiave: "ziggurat", etichetta: "Ziggurat",
-          icona: APP_ACQUISTABILI.ziggurat.icona, attiva: scheda === "ziggurat" },
-        { chiave: "corp", etichetta: APP_ACQUISTABILI.corp.nome,
-          icona: APP_ACQUISTABILI.corp.icona, attiva: scheda === "corp" },
-        { chiave: "braindance", etichetta: game.i18n.localize("CPRX.BdShard"),
-          icona: APP_ACQUISTABILI.braindance.icona, attiva: scheda === "braindance" }
-      ],
+      gruppi,
+      titoloScheda: aperta?.etichetta ?? "",
       // Una riga sotto le linguette che dice a cosa serve quella aperta:
       // dieci linguette con un'icona e una parola non bastano a capirlo.
       guidaScheda: game.i18n.localize(`CPRX.Guida.${scheda}`),
@@ -10420,6 +10621,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       case "stati": return { ...base, ...this.#contestoStati() };
       case "corp": return { ...base, ...this.#contestoCorp() };
       case "braindance": return { ...base, ...this.#contestoBraindance() };
+      case "garden": return { ...base, ...this.#contestoGarden() };
       default: return { ...base, ...this.#contestoBanca() };
     }
   }
@@ -10657,6 +10859,47 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         })
       } : null
     };
+  }
+
+  /**
+   * Garden visto dal banco: la bacheca intera, con il cestino su ogni post
+   * e su ogni commento. Il master ci scrive diretto — l'impostazione e' di
+   * mondo — e firma col nome che sceglie: su una bacheca pubblica parla un
+   * PNG, non «il master».
+   */
+  #contestoGarden() {
+    const quando = (voce) => momentoTesto(momento(voce));
+    const aperto = this.stato.gardenCommenta ?? null;
+    const voci = [...gardenPatch()].reverse().map(v => {
+      const commenti = (Array.isArray(v.commenti) ? v.commenti : []).map(c => ({
+        id: c.id, autore: c.autore || "—", testo: c.testo ?? "",
+        quando: quando(c), master: !!c.master
+      }));
+      return {
+        id: v.id,
+        autore: v.autore || "—",
+        testo: v.testo ?? "",
+        quando: quando(v),
+        master: !!v.master,
+        cuori: Array.isArray(v.cuori) ? v.cuori.length : 0,
+        commenti,
+        haCommenti: commenti.length > 0,
+        commentaAperto: aperto === v.id
+      };
+    });
+    return {
+      vistaMasterGarden: true,
+      gardenVuoto: voci.length === 0,
+      gardenVoci: voci,
+      gardenFirma: this.#firmaGarden()
+    };
+  }
+
+  /** La firma del master su Garden: quella usata l'ultima volta, o il numero libero. */
+  #firmaGarden() {
+    return this.stato.gardenFirma
+      || identitaMaster().nome
+      || game.i18n.localize("CPRX.GardenRedazione");
   }
 
   /**
@@ -11306,6 +11549,77 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.stato.fascicolo === id) this.stato.fascicolo = null;
     this.render();
   }
+
+  /* --- Garden ------------------------------------------------------- */
+
+  /** La firma si rilegge dal campo a ogni gesto, e resta per il prossimo. */
+  #leggiFirma() {
+    const campo = this.element.querySelector('[name="gardenFirma"]');
+    const firma = (campo?.value ?? "").trim();
+    if (firma) this.stato.gardenFirma = firma;
+    return this.#firmaGarden();
+  }
+
+  static async #onGardenMPubblica() {
+    const campo = this.element.querySelector('[name="gardenTesto"]');
+    const testo = (campo?.value ?? "").trim();
+    if (!testo) return;
+    await eseguiGarden({
+      azione: "pubblica",
+      id: foundry.utils.randomID(),
+      autore: this.#leggiFirma(),
+      numero: identitaMaster().numero,
+      testo,
+      quando: Date.now(),
+      mondo: oraMondo(),
+      master: true
+    });
+    this.render();
+  }
+
+  static #onGardenMCommentaApri(event, target) {
+    this.#leggiFirma();
+    const id = target.dataset.id;
+    this.stato.gardenCommenta = this.stato.gardenCommenta === id ? null : id;
+    this.render();
+  }
+
+  static async #onGardenMCommenta(event, target) {
+    const campo = this.element.querySelector('[name="gardenCommento"]');
+    const testo = (campo?.value ?? "").trim();
+    if (!testo) return;
+    await eseguiGarden({
+      azione: "commenta",
+      id: target.dataset.id,
+      idCommento: foundry.utils.randomID(),
+      autore: this.#leggiFirma(),
+      numero: identitaMaster().numero,
+      testo,
+      quando: Date.now(),
+      mondo: oraMondo(),
+      master: true
+    });
+    this.stato.gardenCommenta = null;
+    this.render();
+  }
+
+  static async #onGardenMCancella(event, target) {
+    const conferma = await AgentMaster.#chiediConferma(
+      game.i18n.localize("CPRX.GardenCancella"),
+      game.i18n.localize("CPRX.GardenCancellaTesto"));
+    if (!conferma) return;
+    await eseguiGarden({ azione: "cancella", id: target.dataset.id, master: true });
+    this.render();
+  }
+
+  static async #onGardenMCancellaCommento(event, target) {
+    await eseguiGarden({
+      azione: "cancellaCommento", id: target.dataset.id,
+      idCommento: target.dataset.commento, master: true
+    });
+    this.render();
+  }
+
 
   /**
    * Assegna il badge: Corporazione e livello. Il master possiede ogni
@@ -12716,22 +13030,9 @@ Hooks.on("createChatMessage", async (messaggio) => {
     if (bersaglio && toccaAMe(bersaglio)) await applicaRemoto(f);
   }
 
-  // Un cuore su Garden: la bacheca e' un'impostazione di mondo, quindi lo
-  // scrive un GM — lo stesso eletto che fa il postino, altrimenti con tre
-  // GM collegati il cuore verrebbe messo e tolto tre volte.
-  if (f.gardenCuore?.id && sonoIlPostino()) {
-    const voci = gardenPatch();
-    const voce = voci.find(v => v.id === f.gardenCuore.id);
-    if (voce) {
-      const cuori = Array.isArray(voce.cuori) ? voce.cuori : [];
-      const numero = f.gardenCuore.numero;
-      const nuovi = cuori.includes(numero)
-        ? cuori.filter(n => n !== numero)
-        : [...cuori, numero];
-      await scriviGardenPatch(voci.map(v =>
-        (v.id === voce.id ? { ...v, cuori: nuovi } : v)));
-    }
-  }
+  // Gli ordini su Garden (cuori, commenti, cancellazioni) li esegue
+  // `consegna()`, che chiama solo il postino: un GM solo, e anche per le
+  // buste rimaste in giacenza.
 
   const autore = messaggio.author?.id ?? messaggio.user?.id;
 
