@@ -699,7 +699,10 @@ function identitaMaster() {
   return {
     nome: dati.nome ?? "",
     numero: dati.numero ?? "",
-    filo: Array.isArray(dati.filo) ? dati.filo : []
+    filo: Array.isArray(dati.filo) ? dati.filo : [],
+    // Le mail del numero libero gia' aperte dalla console: la stessa
+    // regola di `zpostLette`, una per una e non per filo.
+    mailLette: Array.isArray(dati.mailLette) ? dati.mailLette : []
   };
 }
 
@@ -1381,6 +1384,53 @@ async function segnaLetta(attore, chiave) {
   await attore.setFlag(MODULO, "letti", letti);
 }
 
+/* --- la posta di ZPost: cosa e' gia' stato letto ---------------------- */
+
+/**
+ * Una mail si legge una alla volta, non per filo: la posta non ha fili, e
+ * aprire la casella non vuol dire aver letto tutto quello che c'e' dentro.
+ * Per questo il segno non sta in `letti` (una soglia per filo) ma in un
+ * elenco di identificativi, `zpostLette`, potato a ogni scrittura su
+ * quelli che l'archivio ha ancora: una mail caduta oltre `limiteFilo` non
+ * ha bisogno di restare segnata.
+ */
+function postaLette(attore) {
+  return new Set(attore?.getFlag(MODULO, "zpostLette") ?? []);
+}
+
+/** Le mail in arrivo non ancora aperte, dalla piu' vecchia. */
+function postaNonLetta(attore) {
+  if (!attore) return [];
+  const lette = postaLette(attore);
+  return traffico(attore).filter(v =>
+    v.tipo === TIPO.EMAIL && v.daAttore !== attore.id && !lette.has(v.idVoce));
+}
+
+async function segnaPostaLetta(attore, idVoce) {
+  if (!attore?.isOwner || !idVoce) return;
+  const lette = postaLette(attore);
+  if (lette.has(idVoce)) return;
+  const vive = new Set(traffico(attore)
+    .filter(v => v.tipo === TIPO.EMAIL)
+    .map(v => v.idVoce));
+  const resta = [...lette].filter(id => vive.has(id));
+  resta.push(idVoce);
+  await attore.setFlag(MODULO, "zpostLette", resta);
+}
+
+/** Toglie una mail sola dalla propria scheda: la copia dell'altro resta. */
+async function cancellaMail(attore, idVoce) {
+  if (!attore?.isOwner || !idVoce) return;
+  const resta = filo(attore).filter(v => v.idVoce !== idVoce);
+  await attore.setFlag(MODULO, "filo", resta);
+}
+
+/** «Re: » una volta sola, anche dopo dieci risposte. */
+function oggettoRisposta(oggetto) {
+  const pulito = String(oggetto ?? "").replace(/^\s*((re|r|ri)\s*:\s*)+/i, "").trim();
+  return pulito ? `Re: ${pulito}` : "";
+}
+
 /**
  * Lo stato della chiamata non e' scritto da nessuna parte: si ricava
  * dall'ultima catena di voci con lo stesso `idChiamata`. Cosi' uno squillo
@@ -1912,7 +1962,7 @@ function setupFatto(attore) {
  */
 const CHIAVI_RIPRISTINO = [
   "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
-  "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste",
+  "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste", "zpostLette",
   "casa", "corp", "calendario", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",
@@ -4328,6 +4378,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       zpostChiudi: Agent.#onZpostChiudi,
       zpostRispondi: Agent.#onZpostRispondi,
       zpostInvia: Agent.#onZpostInvia,
+      zpostNuova: Agent.#onZpostNuova,
+      zpostInoltra: Agent.#onZpostInoltra,
+      zpostCancella: Agent.#onZpostCancella,
       gardenPubblica: Agent.#onGardenPubblica,
       gardenCuore: Agent.#onGardenCuore,
       gardenCommentaApri: Agent.#onGardenCommentaApri,
@@ -4599,7 +4652,10 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         // Corp Link porta il nome della Corporazione: sulla griglia di un
         // dipendente Arasaka l'icona dice «Arasaka». Il nome del prodotto
         // resta in vetrina, che e' l'unico posto dove lo compri.
-        etichetta: nomeAppPer(this.attore, chiave)
+        etichetta: nomeAppPer(this.attore, chiave),
+        // Le App comprate non contavano niente: una mail nuova non lasciava
+        // traccia sull'icona di ZPost.
+        conteggio: chiave === "zpost" ? postaNonLetta(this.attore).length : 0
       }));
 
     const pagina = Math.min(PAGINE_HOME - 1, Math.max(0, this._pagina ?? 0));
@@ -4696,6 +4752,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   #contestoNotifiche(ora) {
     const mio = this.attore.id;
     const letti = this.attore.getFlag(MODULO, "letti") ?? {};
+    const lette = postaLette(this.attore);
     const avvisi = [];
 
     for (const v of traffico(this.attore)) {
@@ -4738,6 +4795,16 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           // non c'e' piu' niente da vedere.
           app: "telefono", scheda: "recenti",
           nuovo: !risposta && v.quando > (Number(this.attore.getFlag(MODULO, "chiamateViste")) || 0)
+        });
+      } else if (v.tipo === TIPO.EMAIL) {
+        // Una mail si apre lei, non la casella: la notifica porta l'oggetto,
+        // perche' e' l'oggetto che dice di cosa si tratta.
+        avvisi.push({
+          genere: "posta", icona: APP_ACQUISTABILI.zpost.icona,
+          titolo: this.#mittenteMail(v),
+          testo: v.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
+          mondo: v.mondo, quando: v.quando, app: "zpost", email: v.idVoce,
+          nuovo: !lette.has(v.idVoce)
         });
       } else if (v.tipo === TIPO.SFIDA && v.stato === "invito") {
         avvisi.push({
@@ -4829,15 +4896,17 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const chiuso = Math.max(Number(this.attore.getFlag(MODULO, "bannerVisto")) || 0,
       Number(this._bannerChiuso) || 0);
 
+    const lette = postaLette(this.attore);
     let ultima = null;
     for (const v of traffico(this.attore)) {
       if (v.daAttore === mio) continue;
-      if (v.tipo !== TIPO.SMS && !(v.tipo === TIPO.CHIAMATA && v.stato === "squilla")) continue;
+      if (v.tipo !== TIPO.SMS && v.tipo !== TIPO.EMAIL
+        && !(v.tipo === TIPO.CHIAMATA && v.stato === "squilla")) continue;
 
       const chiave = v.idGruppo ? chiaveGruppo(v.idGruppo) : v.da;
       const nuovo = v.tipo === TIPO.SMS
         ? v.quando > (letti[chiave] ?? 0)
-        : v.quando > viste;
+        : (v.tipo === TIPO.EMAIL ? !lette.has(v.idVoce) : v.quando > viste);
       if (!nuovo || v.quando <= chiuso) continue;
       if (!ultima || v.quando > ultima.quando) ultima = { ...v, chiave };
     }
@@ -4847,6 +4916,23 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // Il filo che stai leggendo non ha bisogno di una striscia che te lo
     // annunci.
     if (this.stato.app === "messaggi" && this.stato.conversazione === ultima.chiave) return {};
+
+    // Una mail ha la sua striscia: chi, l'oggetto, e toccarla la apre.
+    if (ultima.tipo === TIPO.EMAIL) {
+      if (this.stato.app === "zpost" && this.stato.email === ultima.idVoce) return {};
+      return {
+        banner: {
+          titolo: this.#mittenteMail(ultima),
+          testo: ultima.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
+          app: APP_ACQUISTABILI.zpost.nome,
+          icona: APP_ACQUISTABILI.zpost.icona,
+          genere: "sms",
+          numero: "",
+          email: ultima.idVoce,
+          quando: ultima.quando
+        }
+      };
+    }
 
     const coperto = !ultima.idGruppo && this.#coperto(ultima.da, !!ultima.anonimo);
     const chi = coperto
@@ -4915,7 +5001,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const chiave = {
       [TIPO.SMS]: "CPRX.RegistroSms",
       [TIPO.CHIAMATA]: "CPRX.RegistroChiamata",
-      [TIPO.SFIDA]: "CPRX.RegistroSfida"
+      [TIPO.SFIDA]: "CPRX.RegistroSfida",
+      [TIPO.EMAIL]: "CPRX.RegistroMail"
     }[voce.tipo] ?? "CPRX.RegistroTraffico";
 
     const uscente = voce.daAttore === this.attore.id;
@@ -5201,6 +5288,18 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Come si chiama, per me, il numero che ha scritto questa riga. */
   #nomeDaNumero(numero, ripiego = "") {
     return nomePerNumero(this.attore, numero) || ripiego || numero || "—";
+  }
+
+  /**
+   * Chi firma una mail. Coperto resta `???`; una mail del master porta la
+   * firma che ha scelto lui — «Arasaka · Risorse Umane» — e non il nome
+   * che il giocatore ha dato in rubrica al numero libero: su una mail il
+   * mittente e' quello che c'e' scritto, ed e' il master a scriverlo.
+   */
+  #mittenteMail(v) {
+    if (this.#coperto(v.da, !!v.anonimo)) return etichettaCoperta();
+    if (v.daMaster && v.daNome) return v.daNome;
+    return this.#nomeDaNumero(v.da, v.daNome);
   }
 
   #contestoConversazione(chiave) {
@@ -5775,11 +5874,37 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const voci = traffico(this.attore)
       .filter(v => v.tipo === TIPO.EMAIL)
       .map(v => ({ ...v, uscente: v.daAttore === this.attore.id }));
+    const lette = postaLette(this.attore);
+    const senzaOggetto = game.i18n.localize("CPRX.ZpostSenzaOggetto");
+    const quando = (voce) => momentoTesto(momento(voce));
+    const destinatarioDi = (v) => this.#nomeDaNumero(v.a, v.aNome);
+
+    // Scrivere ha una schermata sua: in fondo a un elenco di mail un modulo
+    // sempre aperto era la stessa riga di troppo che c'era nei Messaggi.
+    if (this.stato.zpostScrivi) {
+      const coperti = numeriCoperti(this.attore);
+      const risposta = this.stato.zpostA ?? null;
+      const rubrica = leggiVoci(this.attore, "contatti")
+        .filter(c => c.numero && !coperti.has(normalizzaNumero(c.numero)))
+        .map(c => ({ numero: normalizzaNumero(c.numero), nome: c.nome || normalizzaNumero(c.numero) }))
+        .sort((a, b) => a.nome.localeCompare(b.nome));
+      return {
+        vistaZpost: true,
+        zpostScrivi: true,
+        // Chi risponde non sceglie il destinatario, e non lo vede scritto
+        // in un campo: di un numero coperto si mostra solo `???`, e il
+        // numero vero resta in `stato.zpostA`, che non si rende.
+        zpostRisposta: risposta ? { nome: risposta.nome } : null,
+        zpostRubrica: rubrica,
+        haRubrica: rubrica.length > 0,
+        zpostOggetto: this.stato.zpostOggetto ?? "",
+        zpostTesto: this.stato.zpostTesto ?? ""
+      };
+    }
+
     const aperta = this.stato.email
       ? voci.find(v => v.idVoce === this.stato.email) ?? null
       : null;
-
-    const quando = (voce) => momentoTesto(momento(voce));
 
     if (aperta) {
       const coperto = this.#coperto(aperta.da, aperta.anonimo);
@@ -5787,14 +5912,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         vistaZpost: true,
         zpostAperta: {
           idVoce: aperta.idVoce,
-          oggetto: aperta.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
+          oggetto: aperta.oggetto || senzaOggetto,
           testo: aperta.testo ?? "",
           mittente: aperta.uscente
             ? game.i18n.localize("CPRX.ZpostIo")
-            : (coperto ? etichettaCoperta() : this.#nomeDaNumero(aperta.da, aperta.daNome)),
-          // Di un numero coperto non si risponde scrivendo la cifra: il
-          // tasto passa da `data-numero`, come ovunque.
-          numero: aperta.uscente ? aperta.a : aperta.da,
+            : this.#mittenteMail(aperta),
+          destinatario: aperta.uscente ? destinatarioDi(aperta) : game.i18n.localize("CPRX.ZpostIo"),
           coperto,
           uscente: !!aperta.uscente,
           quando: quando(aperta)
@@ -5803,22 +5926,21 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     const scritte = this.stato.zpostScritte === true;
+    const nuove = voci.filter(v => !v.uscente && !lette.has(v.idVoce)).length;
     const elenco = voci
       .filter(v => (scritte ? v.uscente : !v.uscente))
       .slice()
       .reverse()
       .map(v => {
-        const coperto = this.#coperto(v.da, v.anonimo);
-        const chi = v.uscente
-          ? this.#nomeDaNumero(v.a, v.aNome)
-          : (coperto ? etichettaCoperta() : this.#nomeDaNumero(v.da, v.daNome));
+        const chi = v.uscente ? destinatarioDi(v) : this.#mittenteMail(v);
         return {
           idVoce: v.idVoce,
           chi,
           iniziale: iniziali(chi),
-          oggetto: v.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
+          oggetto: v.oggetto || senzaOggetto,
           anteprima: (v.testo ?? "").slice(0, 80),
-          quando: quando(v)
+          quando: quando(v),
+          nuovo: !v.uscente && !lette.has(v.idVoce)
         };
       });
 
@@ -5826,12 +5948,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       vistaZpost: true,
       zpostScritte: scritte,
       zpostLinguette: [
-        { chiave: "ricevute", etichetta: game.i18n.localize("CPRX.ZpostRicevute"), attiva: !scritte },
+        { chiave: "ricevute", attiva: !scritte,
+          etichetta: game.i18n.localize("CPRX.ZpostRicevute") + (nuove ? ` · ${nuove}` : "") },
         { chiave: "inviate", etichetta: game.i18n.localize("CPRX.ZpostInviate"), attiva: scritte }
       ],
       zpostVuoto: elenco.length === 0,
-      zpostElenco: elenco,
-      composto: this.stato.composto ?? ""
+      zpostElenco: elenco
     };
   }
 
@@ -7396,6 +7518,15 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#avviaRoach();
     this.#agganciaTrascinamento();
 
+    // ZPost: scegliere dalla rubrica riempie il campo del numero, senza
+    // ridisegnare — un `render()` qui butterebbe via oggetto e testo. Una
+    // tendina si ascolta al cambio: le azioni di ApplicationV2 sono clic.
+    this.element.querySelector('select[name="zpostRubrica"]')
+      ?.addEventListener("change", (evento) => {
+        const campo = this.element.querySelector('[name="composto"]');
+        if (campo) campo.value = evento.currentTarget.value ?? "";
+      });
+
     // Scorrimento conservato: dopo un acquisto la lista deve restare dov'era.
     // Sulla home scorre la pagina attiva, non il contenitore che le tiene
     // affiancate — quello si muove in orizzontale e non scorre mai.
@@ -7679,8 +7810,11 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   // delle chiamate perse e alle tessere del dock.
   static #onApriApp(event, target) {
     const extra = target.dataset.scheda ? { telefonoScheda: target.dataset.scheda } : {};
+    // Una notifica di posta apre la mail, non la casella.
+    if (target.dataset.email) extra.email = target.dataset.email;
     this.#vai(target.dataset.app, extra);
     if (extra.telefonoScheda === "recenti") this.#segnaChiamateViste();
+    if (extra.email) segnaPostaLetta(this.attore, extra.email);
   }
 
   static #onHome() { this.#vai(null); }
@@ -9353,21 +9487,80 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onZpostApri(event, target) {
     this.stato = { ...this.stato, email: target.dataset.id };
     this._scorrimento = 0;
+    segnaPostaLetta(this.attore, target.dataset.id);
     this.render();
   }
 
   static #onZpostChiudi() {
-    this.stato = { ...this.stato, email: null };
+    this.stato = { ...this.stato, email: null, zpostScrivi: false,
+      zpostA: null, zpostOggetto: "", zpostTesto: "" };
     this._scorrimento = 0;
     this.render();
   }
 
-  /** Rispondere: si riapre il modulo con il numero gia' dentro. */
-  static #onZpostRispondi(event, target) {
+  /** La mail aperta, per chi risponde o inoltra. */
+  #mailAperta() {
+    return traffico(this.attore)
+      .find(v => v.tipo === TIPO.EMAIL && v.idVoce === this.stato.email) ?? null;
+  }
+
+  static #onZpostNuova() {
+    this.stato = { ...this.stato, email: null, zpostScrivi: true,
+      zpostA: null, zpostOggetto: "", zpostTesto: "" };
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  /**
+   * Rispondere: il destinatario e' chi ti ha scritto, e l'oggetto prende
+   * «Re: » una volta sola. Il numero sta in `stato.zpostA` e non in un
+   * campo: un numero coperto non deve finire scritto nel modulo — prima ci
+   * finiva, ed era l'unico posto dell'Agent dove la copertura cadeva.
+   */
+  static #onZpostRispondi() {
+    const mail = this.#mailAperta();
+    if (!mail || mail.daAttore === this.attore.id) return;
     this.stato = {
-      ...this.stato, email: null, zpostScritte: false,
-      composto: target.dataset.numero ?? ""
+      ...this.stato, email: null, zpostScrivi: true, zpostScritte: false,
+      zpostA: { numero: mail.da, nome: this.#mittenteMail({ ...mail }) },
+      zpostOggetto: oggettoRisposta(mail.oggetto),
+      zpostTesto: ""
     };
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  /**
+   * Inoltrare: il testo viaggia con la sua intestazione, il destinatario lo
+   * scegli tu. Un mittente coperto resta `???` anche dentro l'inoltro.
+   */
+  static #onZpostInoltra() {
+    const mail = this.#mailAperta();
+    if (!mail) return;
+    const uscente = mail.daAttore === this.attore.id;
+    const da = uscente ? game.i18n.localize("CPRX.ZpostIo") : this.#mittenteMail(mail);
+    const oggetto = String(mail.oggetto ?? "").replace(/^\s*(fwd?|i)\s*:\s*/i, "").trim();
+    const intestazione = game.i18n.format("CPRX.ZpostInoltroTesta",
+      { da, quando: momentoTesto(momento(mail)) });
+    this.stato = {
+      ...this.stato, email: null, zpostScrivi: true,
+      zpostA: null,
+      zpostOggetto: oggetto ? `Fwd: ${oggetto}` : "",
+      zpostTesto: `\n\n${intestazione}\n${mail.testo ?? ""}`
+    };
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  static async #onZpostCancella() {
+    const id = this.stato.email;
+    if (!id || !this.puoScrivere) return;
+    const conferma = await Agent.#chiediConferma(
+      game.i18n.localize("CPRX.ZpostCancella"),
+      game.i18n.localize("CPRX.ZpostCancellaTesto"));
+    if (!conferma) return;
+    await cancellaMail(this.attore, id);
+    this.stato = { ...this.stato, email: null };
     this._scorrimento = 0;
     this.render();
   }
@@ -9375,7 +9568,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onZpostInvia() {
     if (!this.puoScrivere) return;
 
-    const numero = this.element.querySelector('[name="composto"]')?.value ?? "";
+    const numero = this.stato.zpostA?.numero
+      || this.element.querySelector('[name="composto"]')?.value
+      || "";
     const oggetto = (this.element.querySelector('[name="oggetto"]')?.value ?? "").trim();
     const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim();
 
@@ -9398,7 +9593,11 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       testo
     });
 
-    this.stato = { ...this.stato, composto: "" };
+    ui.notifications.info(game.i18n.localize("CPRX.ZpostInviata"));
+    // Dopo l'invio si torna alle inviate: e' li' che la mail compare.
+    this.stato = { ...this.stato, email: null, zpostScrivi: false, zpostScritte: true,
+      zpostA: null, zpostOggetto: "", zpostTesto: "" };
+    this._scorrimento = 0;
     this.render();
   }
 
@@ -9935,6 +10134,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static async #onBannerApri(event, target) {
     await this.#segnaStrisciaVista(Number(target.dataset.quando) || Date.now(), { ridisegna: false });
+
+    if (target.dataset.email) {
+      this.#vai("zpost", { email: target.dataset.email });
+      await segnaPostaLetta(this.attore, target.dataset.email);
+      return;
+    }
 
     const numero = target.dataset.numero || "";
     if (numero) {
@@ -10490,7 +10695,15 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       postaInvia: AgentMaster.#onPostaInvia,
       postaNuovo: AgentMaster.#onPostaNuovo,
       postaCancella: AgentMaster.#onPostaCancella,
-      apriFilo: AgentMaster.#onApriFilo
+      apriFilo: AgentMaster.#onApriFilo,
+      // La posta di ZPost dal numero libero
+      postaModo: AgentMaster.#onPostaModo,
+      mailApri: AgentMaster.#onMailApri,
+      mailChiudi: AgentMaster.#onMailChiudi,
+      mailNuova: AgentMaster.#onMailNuova,
+      mailRispondi: AgentMaster.#onMailRispondi,
+      mailInvia: AgentMaster.#onMailInvia,
+      mailCancella: AgentMaster.#onMailCancella
     }
   };
 
@@ -11285,6 +11498,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       vistaMasterPosta: true,
+      ...this.#contestoMail(master, mioNumero),
       nome: master.nome,
       numero: master.numero,
       configurata: !!master.numero,
@@ -11325,6 +11539,60 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
           ora: oraDi(momento(v))
         }))
       } : null
+    };
+  }
+
+  /**
+   * La posta di ZPost dal numero libero. Le mail stanno nello stesso
+   * archivio dei messaggi (`identitaMaster().filo`) ma non si mescolano:
+   * sul telefono di chi riceve finiscono in ZPost e non in Messaggi, e qui
+   * hanno la loro linguetta. Prima la console le scartava del tutto — una
+   * mail di un giocatore al numero libero veniva archiviata e non la
+   * vedeva nessuno.
+   */
+  #contestoMail(master, mioNumero) {
+    const lette = new Set(master.mailLette);
+    const nomeDi = (numero, ripiego = "") =>
+      attorePerNumero(numero)?.name || ripiego || numero || "—";
+    const senzaOggetto = game.i18n.localize("CPRX.ZpostSenzaOggetto");
+
+    const mail = master.filo
+      .filter(v => v.tipo === TIPO.EMAIL)
+      .map(v => ({ ...v, uscente: normalizzaNumero(v.da) === mioNumero }));
+    const nuove = mail.filter(v => !v.uscente && !lette.has(v.idVoce)).length;
+
+    const modoMail = this.stato.postaModo === "mail";
+    if (!modoMail) return { modoMail: false, mailNuove: nuove };
+
+    const aperta = mail.find(v => v.idVoce === this.stato.mailAperta) ?? null;
+    const risposta = this.stato.mailA ?? null;
+
+    return {
+      modoMail: true,
+      mailNuove: nuove,
+      mailAperta: aperta ? {
+        idVoce: aperta.idVoce,
+        uscente: aperta.uscente,
+        oggetto: aperta.oggetto || senzaOggetto,
+        da: aperta.uscente ? (aperta.daNome || master.nome) : nomeDi(aperta.da, aperta.daNome),
+        a: aperta.uscente ? nomeDi(aperta.a, aperta.aNome) : master.nome,
+        testo: aperta.testo ?? "",
+        quando: momentoTesto(momento(aperta))
+      } : null,
+      mailScrivi: !aperta && !!this.stato.mailScrivi,
+      mailRisposta: risposta ? { nome: risposta.nome } : null,
+      mailOggetto: this.stato.mailOggetto ?? "",
+      mailFirma: this.stato.mailFirma ?? master.nome,
+      mailElenco: mail.slice().reverse().map(v => ({
+        idVoce: v.idVoce,
+        uscente: v.uscente,
+        chi: v.uscente ? nomeDi(v.a, v.aNome) : nomeDi(v.da, v.daNome),
+        oggetto: v.oggetto || senzaOggetto,
+        quando: momentoTesto(momento(v)),
+        nuova: !v.uscente && !lette.has(v.idVoce),
+        aperta: aperta?.idVoce === v.idVoce
+      })),
+      haMail: mail.length > 0
     };
   }
 
@@ -12188,6 +12456,127 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     return AgentMaster.#onScriviLibero.call(this);
   }
 
+  /* --- la posta di ZPost dal numero libero --- */
+
+  static #onPostaModo(event, target) {
+    this.stato.postaModo = target.dataset.modo === "mail" ? "mail" : "sms";
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  static async #onMailApri(event, target) {
+    const id = target.dataset.id;
+    this.stato.mailAperta = id;
+    this.stato.mailScrivi = false;
+    this.stato.mailA = null;
+    const master = identitaMaster();
+    if (id && !master.mailLette.includes(id)) {
+      const vive = new Set(master.filo.filter(v => v.tipo === TIPO.EMAIL).map(v => v.idVoce));
+      await scriviIdentitaMaster({ mailLette: [...master.mailLette.filter(x => vive.has(x)), id] });
+    }
+    this.render();
+  }
+
+  static #onMailChiudi() {
+    Object.assign(this.stato, { mailAperta: null, mailScrivi: false, mailA: null, mailOggetto: "" });
+    this.render();
+  }
+
+  static #onMailNuova() {
+    Object.assign(this.stato, { mailAperta: null, mailScrivi: true, mailA: null, mailOggetto: "" });
+    this.render();
+  }
+
+  static #onMailRispondi() {
+    const mail = identitaMaster().filo
+      .find(v => v.tipo === TIPO.EMAIL && v.idVoce === this.stato.mailAperta);
+    if (!mail) return;
+    Object.assign(this.stato, {
+      mailAperta: null, mailScrivi: true,
+      mailA: { numero: mail.da, nome: attorePerNumero(mail.da)?.name || mail.daNome || mail.da },
+      mailOggetto: oggettoRisposta(mail.oggetto)
+    });
+    this.render();
+  }
+
+  /**
+   * Una mail a ognuno degli spuntati, come «Invia» dei messaggi: copie
+   * separate, nessuno sa degli altri. La firma e' quella scritta nel campo
+   * — «Arasaka · Risorse Umane», «Night City Trust» — ed e' quella che il
+   * giocatore legge come mittente; rispondendo, la risposta torna comunque
+   * al numero libero.
+   */
+  static async #onMailInvia() {
+    const master = identitaMaster();
+    if (!master.numero) {
+      ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
+      return;
+    }
+
+    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
+    const testo = leggi("mailTesto");
+    const oggetto = leggi("mailOggetto");
+    const firma = leggi("mailFirma") || master.nome;
+    if (!testo) {
+      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      return;
+    }
+    this.stato.mailFirma = firma;
+
+    const numeri = this.stato.mailA?.numero
+      ? [normalizzaNumero(this.stato.mailA.numero)]
+      : this.#destinatariSpuntati();
+    if (!numeri.length) {
+      ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
+      return;
+    }
+
+    let mandate = 0;
+    const spenti = [];
+    for (const numero of numeri) {
+      const destinatario = attorePerNumero(numero);
+      if (!destinatario) { spenti.push(numero); continue; }
+      await invia({
+        tipo: TIPO.EMAIL,
+        da: master.numero,
+        a: numero,
+        daNome: firma,
+        daAttore: null,
+        aAttore: destinatario,
+        daMaster: true,
+        anonimo: false,
+        oggetto,
+        testo
+      });
+      mandate += 1;
+    }
+
+    if (spenti.length) {
+      ui.notifications.warn(game.i18n.format("CPRX.GruppoNumeriSpenti", { numeri: spenti.join(", ") }));
+    }
+    if (!mandate) return;
+    ui.notifications.info(game.i18n.format("CPRX.MailMandate", { quante: mandate }));
+    Object.assign(this.stato, { mailScrivi: false, mailA: null, mailOggetto: "" });
+    this.render();
+  }
+
+  /** Come sul telefono: sparisce dalla console, la copia di chi la riceve resta. */
+  static async #onMailCancella(event, target) {
+    const id = target.dataset.id;
+    if (!id) return;
+    const conferma = await AgentMaster.#chiediConferma(
+      game.i18n.localize("CPRX.ZpostCancella"),
+      game.i18n.localize("CPRX.ZpostCancellaTesto"));
+    if (!conferma) return;
+    const master = identitaMaster();
+    await scriviIdentitaMaster({
+      filo: master.filo.filter(v => v.idVoce !== id),
+      mailLette: master.mailLette.filter(x => x !== id)
+    });
+    if (this.stato.mailAperta === id) this.stato.mailAperta = null;
+    this.render();
+  }
+
   /** Chiude il filo aperto e torna al modulo per un messaggio nuovo. */
   /**
    * Cancella una conversazione del numero libero. Come sul telefono, sparisce
@@ -12210,6 +12599,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const numero = gruppo ? null : normalizzaNumero(chiave);
 
     const resta = master.filo.filter(voce => {
+      // Cancellare una chat non si porta via la posta con quel numero: le
+      // mail stanno nella scheda Mail, e si cancellano da li'.
+      if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) return true;
       if (gruppo) return voce.idGruppo !== gruppo;
       if (voce.idGruppo) return true;
       const altro = normalizzaNumero(voce.da) === mio ? voce.a : voce.da;
@@ -12973,7 +13365,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
   // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
   // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "letti", "banca", "calendario", "casa", "bannerVisto", "roachrace"]);
+  const zitte = new Set(["filo", "letti", "zpostLette", "banca", "calendario", "casa", "bannerVisto", "roachrace"]);
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
 
@@ -13066,6 +13458,14 @@ function avvisaDestinatario(f) {
     case TIPO.SMS:
       suona(SUONO_MESSAGGIO);
       ui.notifications.info(game.i18n.format("CPRX.AvvisoMessaggio", { nome }));
+      break;
+
+    // Una mail arriva come un messaggio: stesso suono, e l'avviso dice
+    // l'oggetto, che e' la cosa che fa decidere se aprirla adesso.
+    case TIPO.EMAIL:
+      suona(SUONO_MESSAGGIO);
+      ui.notifications.info(game.i18n.format("CPRX.AvvisoMail",
+        { nome, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
       break;
 
     case TIPO.CHIAMATA:

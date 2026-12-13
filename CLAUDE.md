@@ -1176,6 +1176,7 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `numero` | numero di rete, `555-0142` |
 | `filo` | l'archivio: messaggi, chiamate, sfide e servizi di questo Agent |
 | `letti` | `{ chiaveFilo: quando }` — un numero, o `g:<id>` per un gruppo; serve solo ai pallini dei non letti |
+| `zpostLette` | `[idVoce]` — le mail di ZPost già aperte, una per una; potato sulle mail che l'archivio ha ancora |
 | `chiamateViste` | quando hai aperto i recenti l'ultima volta: spegne il pallino delle perse |
 | `appPossedute` | `[chiave]` — App comprate, per sempre |
 | `appInstallate` | `[chiave]` — App attualmente sulla schermata |
@@ -1307,6 +1308,33 @@ messaggio» (`postaNuovo`) lo riporta. Il gruppo del master ha il numero
 libero fra i membri: `spedisciAlGruppo()` riconosce quel numero, marca
 `aMaster` e il postino ne archivia la copia nell'impostazione di mondo, come
 per la corrispondenza a due.
+
+### La posta del master
+
+In cima alla scheda Posta ci sono due linguette, **Messaggi** e **Mail**
+(`stato.postaModo`). Le mail stanno nello stesso archivio dei messaggi —
+`identitaMaster().filo` — ma non si mescolano: sul telefono di chi riceve
+finiscono in ZPost e non in Messaggi, e qui hanno la loro linguetta, con
+le nuove contate accanto al nome.
+
+Prima la console le **scartava**: `#contestoPosta()` leggeva solo SMS e
+chiamate, e una mail di un giocatore al numero libero veniva archiviata e
+non la vedeva nessuno. E cancellare una chat si portava via anche le mail
+con quel numero: `#onPostaCancella` adesso lascia stare tutto quello che
+non è SMS o chiamata.
+
+Una mail nuova va agli spuntati più i numeri scritti a mano, **una a
+testa** (`mailInvia`): nessuno vede gli altri destinatari, come «Invia» dei
+messaggi. Ha una **firma** (`mailFirma`, di serie il nome del numero
+libero): è il mittente che il giocatore legge — «Arasaka · Risorse Umane»,
+«Night City Trust» — e vince anche sul nome che il giocatore ha dato in
+rubrica al numero libero (`#mittenteMail()`), perché su una mail il mittente
+è quello che c'è scritto. Le risposte tornano comunque al numero libero.
+
+Le mail aperte dalla console stanno in `identitaMaster().mailLette`, che
+`identitaMaster()` deve restituire: `scriviIdentitaMaster()` riscrive
+l'oggetto per intero partendo da lì, e un campo che non restituisce si
+perde alla prima scrittura.
 
 ## Numero coperto
 
@@ -1625,6 +1653,10 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     sinistra. Misurare i riquadri non lo vede — il riquadro è al centro, il
     disegno no — si misurano i pixel accesi. Sulla bolla l'icona copre tutto
     il bottone e si centra con una griglia, a spaziatura zero.
+45. **Un `<span>` vuoto in mezzo a un testo non ha misura.** `.agent-punto`
+    era pensato per una riga flessibile, dove `width` e `height` valgono;
+    messo dentro una riga di testo spariva. Porta `display: inline-block`,
+    che in una riga flessibile non cambia niente.
 
 ## Cosa fanno le App
 
@@ -1651,7 +1683,7 @@ niente di diverso nel giro dell'acquisto.
 | App | Costo | Cosa fa |
 |---|---|---|
 | Ask Alex Anything | 0 (gratuita) | «Cerca ed esamina informazioni sulla CitiNet locale.» La CitiNet locale **è il Database Urbano di Ziggurat**: Alex non tiene un secondo archivio, cerca in quello. Il riassunto è il conto delle voci e delle categorie che le hanno prodotte — non un testo generato. Il tasto tira una prova di **Archivistica** vera: STAT + abilità + il bonus dell'Agent |
-| ZPost | 0 | La posta. Corrispondenza come gli SMS — stesso filo, stesso ufficio postale — ma con **oggetto** e testo lungo, e per questo `TIPO.EMAIL` la tiene separata: in Messaggi non compare, e nemmeno il contrario |
+| ZPost | 0 | La posta. Corrispondenza come gli SMS — stesso filo, stesso ufficio postale — ma con **oggetto** e testo lungo, e per questo `TIPO.EMAIL` la tiene separata: in Messaggi non compare, e nemmeno il contrario. Si scrive, si risponde, si inoltra e si cancella; arriva col suono, la notifica e la striscia. Vedi «ZPost» qui sotto |
 | Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo. Sotto ogni post ci sono i commenti, e ognuno cancella i propri post e i propri commenti. Il master modera dalla console. Vedi «Garden» qui sotto |
 | BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta. Cambia il gesto: importi pronti e i destinatari presi dalla rubrica |
 | HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
@@ -1677,6 +1709,37 @@ Tre cose da sapere prima di toccarle:
 - **Un post di Garden si firma con l'handle**, non col nome della scheda:
   su una bacheca pubblica ci va il nome di strada. E si firma, punto — chi
   vuole restare coperto non pubblica.
+
+### ZPost
+
+La posta aveva l'archivio e il modulo, e nient'altro: una mail arrivava
+senza suono, senza notifica, senza striscia e senza pallino, e chi non
+apriva ZPost di sua iniziativa non la vedeva mai. Adesso arriva come un
+messaggio — `avvisaDestinatario()` ha il suo `case`, il quadro e la
+striscia la mostrano con l'oggetto, l'icona porta il numero delle nuove — e
+toccarla apre **quella mail**, non la casella (`data-email`, letto da
+`#onApriApp()` e `#onBannerApri()`).
+
+**Il non letto è per mail, non per filo.** La posta non ha fili, e aprire
+la casella non vuol dire aver letto tutto: il segno sta in `zpostLette`, un
+elenco di `idVoce`, e non nella mappa `letti` dei messaggi.
+
+**Scrivere ha una schermata sua** (`stato.zpostScrivi`): in fondo
+all'elenco c'era un modulo sempre aperto, lo stesso errore che i Messaggi
+avevano già tolto. Il destinatario si sceglie dalla rubrica — una tendina
+che riempie il campo del numero senza ridisegnare, ascoltata in
+`_onRender` perché le azioni di ApplicationV2 sono clic — o si scrive.
+
+**Rispondere non scrive il numero da nessuna parte.** Prima il tasto
+metteva il numero del mittente nel campo del modulo, e con un mittente
+coperto era l'unico punto dell'Agent dove la copertura cadeva. Il numero
+adesso sta in `stato.zpostA`, che non si rende: sullo schermo c'è «A: ???».
+L'oggetto prende «Re: » una volta sola (`oggettoRisposta()`), e «Inoltra»
+porta il testo con un'intestazione che dice da chi veniva — `???` se era
+coperto.
+
+«Cancella» toglie la mail dalla propria scheda (`cancellaMail()`), come una
+chat: la copia dell'altro resta.
 
 ### Garden
 
@@ -2061,7 +2124,7 @@ torni `null`.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centotrentasei casi: tutte le viste dei due template, più le varianti che
+centoquarantuno casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2087,7 +2150,13 @@ nelle sue quattro linguette, Casa con e senza lo sconto del Quartier
 Generale, e la scheda Corp Link della console — archivio in elenco e in
 modifica, badge assegnato e badge da assegnare.
 
-Dall'ultimo giro: il Braindance Player con la libreria piena, su un BD nero
+Dall'ultimo giro: ZPost in elenco (col pallino del non letto e senza
+modulo), nella schermata per scrivere con la rubrica, in risposta a un
+mittente coperto — dove il numero non deve comparire, nemmeno in un campo —
+e con una mail aperta e i suoi tre tasti; e la linguetta Mail della console,
+col modulo aperto, con una mail aperta e vuota.
+
+Prima ancora: il Braindance Player con la libreria piena, su un BD nero
 (dove compare il VD della prova) e a libreria vuota, la libreria degli shard
 della console in elenco, in modifica e vuota, e la striscia di notifica —
 scoperta e coperta. La striscia si rende **fuori** dalle viste, quindi il suo

@@ -1410,6 +1410,10 @@
 /* Il punto del non letto. Sostituisce il contatore: quante righe non hai
    letto non cambia niente, che ce ne siano lo cambia. */
 .cprx-agent .agent-punto {
+  /* In una riga flessibile conta `flex`; fuori, dentro un testo, senza
+     `inline-block` il punto non ha misura e non si vede. */
+  display: inline-block;
+  vertical-align: middle;
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
@@ -3274,6 +3278,8 @@
    giallo la corrispondenza, cyan i soldi in entrata e il master, rosso
    quello che e' andato storto. */
 .cprx-agent .agent-avviso.genere-sms,
+.cprx-agent .agent-avviso.genere-gruppo,
+.cprx-agent .agent-avviso.genere-posta,
 .cprx-agent .agent-avviso.genere-chiamata { border-left-color: var(--agent-accento); }
 .cprx-agent .agent-avviso.genere-entrata,
 .cprx-agent .agent-avviso.genere-master { border-left-color: var(--agent-secondo); }
@@ -4106,6 +4112,23 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ZPost: la schermata per scrivere. Il destinatario in risposta e' una
+   riga di testo, non un campo — vedi #onZpostRispondi. */
+.cprx-agent .agent-zpost-modulo { flex: 0 0 auto; }
+.cprx-agent .agent-zpost-modulo textarea { min-height: 9rem; }
+.cprx-agent .agent-zpost-a {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+  font-size: 0.9rem;
+}
+.cprx-agent .agent-zpost-a .agent-etichetta { margin-right: 0.35rem; }
+.cprx-agent .agent-zpost-azioni { flex: 0 0 auto; }
+
+/* La console: le due linguette della posta stanno sopra a tutto. */
+.cprx-agent .agent-console .agent-console-modi { margin-bottom: 0.35rem; }
 
 /* Garden: i post non sono un elenco, sono schede staccate — una bacheca
    con sei righe attaccate non si legge. */

@@ -289,6 +289,128 @@
     <p class="agent-vuoto">{{localize "CPRX.IdentitaMancante"}}</p>
     {{else}}
 
+    {{!-- Due modi di scrivere dallo stesso numero: i messaggi e la posta
+          di ZPost. Sono due archivi diversi anche sul telefono di chi
+          riceve, e qui restano due linguette. --}}
+    <div class="agent-pillole agent-console-modi">
+      <button type="button" class="agent-pillola {{#unless modoMail}}attiva{{/unless}}"
+              data-action="postaModo" data-modo="sms">
+        <i class="fa-solid fa-comment-sms"></i> {{localize "CPRX.PostaModoSms"}}
+      </button>
+      <button type="button" class="agent-pillola {{#if modoMail}}attiva{{/if}}"
+              data-action="postaModo" data-modo="mail">
+        <i class="fa-solid fa-envelope"></i> {{localize "CPRX.PostaModoMail"}}{{#if mailNuove}} · {{mailNuove}}{{/if}}
+      </button>
+    </div>
+
+    {{#if modoMail}}
+    {{#if mailAperta}}
+    {{!-- Una mail aperta: chi, a chi, l'oggetto e il testo. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{mailAperta.oggetto}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">
+      {{localize "CPRX.ZpostDa"}} <b>{{mailAperta.da}}</b> ·
+      {{localize "CPRX.ZpostA"}} <b>{{mailAperta.a}}</b> · {{mailAperta.quando}}
+    </p>
+    <p class="agent-lettera">{{mailAperta.testo}}</p>
+    <div class="agent-azioni-riga">
+      {{#unless mailAperta.uscente}}
+      <button type="button" class="agent-primario" data-action="mailRispondi">
+        <i class="fa-solid fa-reply"></i> {{localize "CPRX.ZpostRispondi"}}
+      </button>
+      {{/unless}}
+      <button type="button" data-action="mailCancella" data-id="{{mailAperta.idVoce}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostCancellaBreve"}}
+      </button>
+      <button type="button" data-action="mailChiudi">
+        <i class="fa-solid fa-xmark"></i> {{localize "CPRX.Chiudi"}}
+      </button>
+    </div>
+    {{else}}
+    {{#if mailScrivi}}
+    {{!-- Una mail nuova: a chi, con quale firma, l'oggetto e il testo. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{#if mailRisposta}}{{localize "CPRX.ZpostRispondi"}}{{else}}{{localize "CPRX.ZpostScrivi"}}{{/if}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    {{#if mailRisposta}}
+    <p class="agent-nota">{{localize "CPRX.ZpostA"}} <b>{{mailRisposta.nome}}</b></p>
+    {{else}}
+    {{#if haDestinatari}}
+    <ul class="agent-elenco agent-scelte">
+      {{#each destinatari}}
+      <li class="agent-voce">
+        <label class="agent-scelta">
+          <input type="checkbox" name="mdest-{{this.numero}}" />
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{this.numero}}</span>
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    <input type="text" name="bersaglio" value=""
+           placeholder="{{localize 'CPRX.PostaAltriNumeri'}}" />
+    {{/if}}
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.MailFirma"}}</span>
+      <input type="text" name="mailFirma" value="{{mailFirma}}" placeholder="{{nome}}" />
+    </label>
+    <input type="text" name="mailOggetto" value="{{mailOggetto}}"
+           placeholder="{{localize 'CPRX.ZpostOggetto'}}" />
+    <textarea name="mailTesto" rows="8" placeholder="{{localize 'CPRX.ZpostTesto'}}"></textarea>
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="mailInvia">
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.MailInvia"}}
+      </button>
+      <button type="button" data-action="mailChiudi">
+        <i class="fa-solid fa-xmark"></i> {{localize "CPRX.Annulla"}}
+      </button>
+    </div>
+    {{#unless mailRisposta}}
+    <p class="agent-nota">{{localize "CPRX.MailInvioNota"}}</p>
+    {{/unless}}
+    {{else}}
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="mailNuova">
+        <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.ZpostNuova"}}
+      </button>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{!-- La casella, in arrivo e inviate insieme: la freccia dice quale. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.MailCasella"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    {{#if haMail}}
+    <ul class="agent-elenco">
+      {{#each mailElenco}}
+      <li class="agent-voce{{#if this.aperta}} agent-voce-aperta{{/if}}">
+        <button type="button" class="agent-voce-apri" data-action="mailApri" data-id="{{this.idVoce}}">
+          <span class="agent-voce-titolo">
+            <i class="fa-solid {{#if this.uscente}}fa-arrow-up-right-from-square{{else}}fa-inbox{{/if}}"></i>
+            {{this.chi}}{{#if this.nuova}} <span class="agent-punto"></span>{{/if}}
+          </span>
+          <span class="agent-voce-sotto">{{this.oggetto}} · {{this.quando}}</span>
+        </button>
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="mailCancella"
+                  data-id="{{this.idVoce}}" title="{{localize 'CPRX.ZpostCancella'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.ZpostVuoto"}}</p>
+    {{/if}}
+    {{else}}
+
     {{#if haFili}}
     <div class="agent-sezione-riga">
       <span class="agent-etichetta">{{localize "CPRX.Recenti"}}</span>
@@ -410,6 +532,7 @@
     </details>
     {{/if}}
     {{/unless}}
+    {{/if}}
     {{/unless}}
   </div>
   {{/if}}

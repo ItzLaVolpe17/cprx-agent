@@ -704,7 +704,10 @@ const viste = {
     alexQuante: 0, alexFonti: "", alexRisultati: [], alexTroppi: false
   },
   vistaZpost: {
-    appCorrente: "zpost", _con: ["app-zpost", 'data-action="zpostApri"', 'data-action="zpostInvia"'],
+    // L'elenco non porta piu' il modulo: scrivere ha una schermata sua.
+    appCorrente: "zpost", _con: ["app-zpost", 'data-action="zpostApri"', 'data-action="zpostNuova"',
+      "agent-punto"],
+    _senza: ['data-action="zpostInvia"', 'name="oggetto"'],
     vistaZpost: true, zpostScritte: false, composto: "",
     zpostLinguette: [
       { chiave: "ricevute", etichetta: "In arrivo", attiva: true },
@@ -713,17 +716,40 @@ const viste = {
     zpostVuoto: false,
     zpostElenco: [
       { idVoce: "a", chi: "Wakako", iniziale: "W", oggetto: "Contratto",
-        anteprima: "Allegato il percorso.", quando: "08/08 01:12" }
+        anteprima: "Allegato il percorso.", quando: "08/08 01:12", nuovo: true }
     ]
+  },
+  // Scrivere: la rubrica fra cui scegliere, il numero, oggetto e testo.
+  vistaZpostScrivi: {
+    appCorrente: "zpost", vistaZpost: true, zpostScrivi: true,
+    _con: ['data-action="zpostInvia"', 'name="zpostRubrica"', 'name="composto"', "Wakako",
+      'value="Fwd: Contratto"', "testo inoltrato"],
+    _senza: ['data-action="zpostApri"', "agent-zpost-a"],
+    zpostRisposta: null, haRubrica: true,
+    zpostRubrica: [{ numero: "555-0001", nome: "Wakako" }],
+    zpostOggetto: "Fwd: Contratto", zpostTesto: "testo inoltrato"
+  },
+  // Rispondere a un mittente coperto: il destinatario e' `???`, e il
+  // numero non compare da nessuna parte — prima finiva nel campo.
+  vistaZpostRispostaCoperta: {
+    appCorrente: "zpost", vistaZpost: true, zpostScrivi: true,
+    _con: ['data-action="zpostInvia"', "agent-zpost-a", "???", 'value="Re: Lavoro"'],
+    _senza: ['name="composto"', 'name="zpostRubrica"'],
+    _vietato: ["555-0666"],
+    zpostRisposta: { nome: "???" }, haRubrica: true,
+    zpostRubrica: [{ numero: "555-0001", nome: "Wakako" }],
+    zpostOggetto: "Re: Lavoro", zpostTesto: ""
   },
   /* Una email aperta: si legge, si risponde, e il numero non ci va scritto. */
   vistaZpostAperta: {
-    appCorrente: "zpost", _con: ['data-action="zpostRispondi"'],
+    appCorrente: "zpost",
+    _con: ['data-action="zpostRispondi"', 'data-action="zpostInoltra"', 'data-action="zpostCancella"'],
     _senza: ['data-action="zpostApri"'],
+    _vietato: ["555-0001"],
     vistaZpost: true,
     zpostAperta: {
       idVoce: "a", oggetto: "Contratto", testo: "Ci vediamo alle due.",
-      mittente: "Wakako", numero: "555-0001", coperto: false,
+      mittente: "Wakako", destinatario: "Io", coperto: false,
       uscente: false, quando: "08/08 01:12"
     }
   },
@@ -1381,6 +1407,42 @@ const visteMaster = {
       membriTesto: "Fixer, Zero, Rogue",
       voci: [{ uscente: false, mittente: "Rogue", testo: "si parte", ora: "21:04" }]
     }
+  },
+  // La linguetta Mail della posta: casella, mail nuova col modulo aperto.
+  vistaMasterMailScrivi: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 1,
+    _con: ['data-action="mailInvia"', 'name="mailFirma"', 'name="mailOggetto"', 'name="mailTesto"',
+           'name="mdest-555-0142"', 'data-action="mailApri"', "Mail · 1", "agent-punto", "Offerta"],
+    _senza: ['data-action="postaInvia"', 'data-action="scriviGruppo"', 'name="testoLibero"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero", scelto: false }],
+    mailAperta: null, mailScrivi: true, mailRisposta: null,
+    mailOggetto: "", mailFirma: "Arasaka · Risorse Umane",
+    mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
+                   quando: "08/08 01:12", nuova: true, aperta: false }],
+    haMail: true
+  },
+  // Una mail aperta nella console: chi, a chi, testo e i tre tasti.
+  vistaMasterMailAperta: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 0,
+    _con: ['data-action="mailRispondi"', 'data-action="mailCancella"', 'data-action="mailChiudi"',
+           "Ci sto.", "agent-voce-aperta"],
+    _senza: ['data-action="mailInvia"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haDestinatari: true, destinatari: [],
+    mailAperta: { idVoce: "m1", uscente: false, oggetto: "Offerta", da: "Zero", a: "Fixer",
+                  testo: "Ci sto.", quando: "08/08 01:12" },
+    mailScrivi: false, mailRisposta: null, mailOggetto: "", mailFirma: "Fixer",
+    mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
+                   quando: "08/08 01:12", nuova: false, aperta: true }],
+    haMail: true
+  },
+  vistaMasterMailVuota: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 0,
+    _con: ['data-action="mailNuova"', "Nessuna email."],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haDestinatari: false, destinatari: [], mailAperta: null, mailScrivi: false,
+    mailElenco: [], haMail: false
   },
   vistaMasterPostaSpenta: {
     vistaMasterPosta: true, gruppi: schede("posta"), nome: "", numero: "",
