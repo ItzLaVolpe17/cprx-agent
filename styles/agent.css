@@ -6330,3 +6330,25 @@
 /* Nella console anche le cifre secondarie restano nel bianco del banco:
    il ciano del quadro dell'Agent qui sarebbe un secondo colore. */
 .cprx-agent .agent-console .agent-conto-numero-riga { color: var(--agent-tenue); }
+
+/* La console non e' un telefono: niente scocca tonda, niente filo rosso
+   in cima, niente parentesi quadre sui titoli. Sta dentro la cornice di
+   Foundry come qualunque altra finestra di lavoro. */
+.cprx-agent .agent-scocca.agent-console {
+  border-radius: 0;
+  box-shadow: none;
+}
+.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child::before,
+.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child::after {
+  content: none;
+}
+.cprx-agent .agent-console .agent-schede { padding-top: 0.35rem; }
+
+/* L'icona della bolla al centro: Foundry da' un margine a destra alle
+   icone dentro i bottoni, pensato per un'icona seguita da una scritta. */
+#cprx-agent-tasto.cprx-tasto--flottante > i {
+  margin: 0;
+  width: 1em;
+  line-height: 1;
+  text-align: center;
+}

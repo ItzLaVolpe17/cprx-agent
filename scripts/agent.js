@@ -10309,17 +10309,15 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     return AgentMaster.istanza;
   }
 
-  // Nella barra del titolo la console si presenta come gli altri Agent —
-  // «Agent — Console GM» accanto ad «Agent — Zero»: e' lo stesso apparecchio,
-  // in mano a un'altra persona.
+  // Il titolo dice cos'e' e basta: non e' un Agent, e «Agent — Console GM»
+  // accanto ad «Agent — Zero» faceva pensare al telefono di qualcuno.
   get title() {
-    return `${game.i18n.localize("CPRX.TitoloAgent")} — ${game.i18n.localize("CPRX.ConsoleMaster")}`;
+    return game.i18n.localize("CPRX.ConsoleMaster");
   }
 
   _onRender(context, options) {
     super._onRender?.(context, options);
     applicaTemaA(this.element);
-    this.#avviaOrologio();
 
     // Lo scorrimento si conserva: chiudere un fascicolo o pagare qualcuno
     // non deve riportare la lista in cima.
@@ -10362,33 +10360,6 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const attuale = attore.getFlag(MODULO, "casa") ?? {};
     await attore.setFlag(MODULO, "casa", { ...attuale, [campo]: tendina.value });
     this.render();
-  }
-
-  _onClose(options) {
-    this.#fermaOrologio();
-    super._onClose?.(options);
-  }
-
-  /** Lo stesso orologio della barra di stato dell'Agent, stesso attributo. */
-  #avviaOrologio() {
-    this.#fermaOrologio();
-    const scrivi = () => {
-      const campi = this.element?.querySelectorAll("[data-orologio]");
-      if (!campi?.length) return;
-      // L'ora del gioco, non quella del monitor: se il master non fa
-      // avanzare il tempo, l'orologio resta fermo, ed e' giusto cosi'.
-      const ora = istante();
-      const testo =
-        `${String(ora.getUTCHours()).padStart(2, "0")}:${String(ora.getUTCMinutes()).padStart(2, "0")}`;
-      for (const campo of campi) campo.textContent = testo;
-    };
-    scrivi();
-    this._orologio = window.setInterval(scrivi, 15000);
-  }
-
-  #fermaOrologio() {
-    if (this._orologio) window.clearInterval(this._orologio);
-    this._orologio = null;
   }
 
   /**
@@ -10435,20 +10406,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       avvisoTavolo: tavoloVuoto && AgentMaster.SERVE_TAVOLO.has(scheda)
     };
 
-    // Quello che sta fuori dai blocchi delle viste — barra di stato,
-    // testata, linguette — legge solo da qui: e' la stessa regola che vale
-    // sull'Agent per la barra di stato.
-    const master = identitaMaster();
-
-    Object.assign(base, {
-      // Un colore solo per tutte le linguette: la banca verde, l'NCPD blu e
-      // l'arena arancione facevano dieci schermate di dieci colori, e il
-      // banco va guardato per ore. Le marche restano sul telefono.
-      appCorrente: "console",
-      nomeMaster: master.nome,
-      numeroMaster: master.numero,
-      haIdentita: !!master.numero
-    });
+    // Un colore solo per tutte le linguette: la banca verde, l'NCPD blu e
+    // l'arena arancione facevano dieci schermate di dieci colori.
+    base.appCorrente = "console";
 
     switch (scheda) {
       case "ncpd": return { ...base, ...this.#contestoNcpd() };

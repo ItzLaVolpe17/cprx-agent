@@ -1205,7 +1205,6 @@ const schede = (a) => ["banca", "ncpd", "posta", "ziggurat", "arena", "tempo", "
    solo da qui, come sull'Agent. Se manca, la console si rende senza marca. */
 const baseMaster = {
   appCorrente: "console",
-  nomeMaster: "Fixer", numeroMaster: "555-9000", haIdentita: true,
   guidaScheda: "A cosa serve questa linguetta."
 };
 
@@ -1213,12 +1212,13 @@ const visteMaster = {
   vistaMasterBanca: {
     // Un colore solo: la scocca della console resta `app-console` anche
     // sulla banca, e la testata di marca non c'e' piu'.
-    _con: ['data-orologio', '>GM<', 'agent-console-guida', 'app-console',
-           'Fixer · 555-9000',
+    // Non e' un telefono: niente barra di stato, niente orologio, niente GM.
+    _con: ['agent-console-guida', 'app-console',
            'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"',
            'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
            'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
     _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
+             'data-orologio', 'agent-stato', '>GM<',
              'agent-batteria', 'app-banca', 'qualunque cosa scegli qui'],
     schede: schede("banca"), vuoto: false,
     giocatori: [{
@@ -1245,11 +1245,6 @@ const visteMaster = {
     vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
     avvisoTavolo: true,
     _con: ['agent-console-avviso', 'data-scheda="tavolo"']
-  },
-  // Console senza numero libero: al posto del numero, la barra lo dice.
-  vistaMasterBancaSenzaIdentita: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
-    nomeMaster: "", numeroMaster: "", haIdentita: false
   },
   /* Alloggi e vitto: una riga del manuale riprezzata (col prezzo di serie
      accanto) e una homebrew, che si modifica nel nome e si toglie. */

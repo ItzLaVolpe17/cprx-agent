@@ -81,39 +81,36 @@ la **console del master** — `AgentMaster`, template suo (`master.hbs`).
 Un giocatore senza token riceve l'avviso di sempre: per lui non c'è niente da
 aprire.
 
-### La console è un banco, non un telefono
+### La console non è un Agent
 
-Prima era «un Agent anche lei»: stessa scocca, stessa testata di marca, e la
-marca che cambiava con la linguetta — la banca verde NIGHT CITY TRUST, l'NCPD
-blu, l'arena arancione. Sul telefono quella varietà è giusta, perché ogni App
-è un'altra azienda. Su un banco che il master guarda per tutta la sessione
-erano dieci schermate di dieci colori, più vetro, spazzata, tacche e batteria
-finte: è stato il primo motivo per cui la console sembrava confusa.
+Prima era «un Agent anche lei»: stessa scocca tonda, barra di stato con ora,
+`GM` e numero, testata di marca, e la marca che cambiava con la linguetta —
+la banca verde, l'NCPD blu, l'arena arancione. L'idea era che il master non
+dovesse chiedersi quale finestra avesse in mano. In pratica la console
+sembrava il telefono di qualcuno, e dieci schermate di dieci colori erano il
+primo motivo per cui sembrava confusa.
 
-Adesso è **sobria**, ed è voluto:
+Adesso è **un pannello di lavoro**, ed è voluto:
 
+- **niente barra di stato**: niente ora, niente `GM`, niente numero. L'ora
+  del gioco sta nella scheda Tempo, il numero libero nella scheda Posta;
+- **niente scocca da telefono**: angoli vivi, niente filo rosso, niente
+  vetro, spazzata, tacche e batteria;
+- **niente testata**: la linguetta accesa dice già dove sei;
 - **un colore solo**, un bianco appena caldo, per tutte le linguette. La
   scocca porta sempre `app-console` e la regola
-  `.agent-scocca.agent-console.app-console` ridefinisce la tinta. Non c'è più
-  `AgentMaster.MARCHE`;
-- **niente testata**: la linguetta accesa dice già dove sei, e il nome del
-  numero libero sta nella barra di stato;
-- **niente vetro, spazzata, tacche e batteria**: sul banco non misurano
-  niente e non decorano niente che serva;
-- **linguette su due file da cinque**, senza reticolo: quella aperta ha la
-  riga sotto e il testo chiaro.
+  `.agent-scocca.agent-console.app-console` ridefinisce la tinta;
+- **i titoli di sezione senza parentesi quadre**: sono la forma dei titoli
+  dell'Agent, e qui non servono;
+- **il titolo della finestra è «Console del master»**, non «Agent — …».
 
-Resta il tema del tavolo (`applicaTemaA()`), e restano i segni che la
-distinguono dall'Agent di un giocatore:
+La classe `agent-scocca` resta sull'elemento radice solo perché le regole
+sui bottoni e sui campi passano da lì (trappola 4): toglierla voleva dire
+riscriverle tutte. Quello che la fa sembrare un telefono lo annulla
+`.agent-scocca.agent-console`.
 
-| | Agent di un personaggio | Console |
-|---|---|---|
-| titolo | `Agent — Zero` | `Agent — Console GM` |
-| barra di stato | `NET`, verde | **`GM`, rosso**, più nome e numero libero |
-| bordo alto | niente | filo rosso |
-
-Il rosso è `--console-rosso`, e adesso è **l'unico** colore che non sia il
-bianco del banco: per questo si vede.
+A distinguerla dall'Agent di un giocatore bastano il titolo della finestra,
+la cornice di Foundry (l'Agent non ce l'ha) e le linguette.
 
 Dieci linguette, **nell'ordine in cui servono**: tavolo, posta, banca,
 tempo, effetti attivi, arena, NCPD, Database Urbano, Corp Link e libreria
@@ -1994,7 +1991,7 @@ quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centotrentaquattro casi: tutte le viste dei due template, più le varianti che
+centotrentatré casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2026,7 +2023,8 @@ scoperta e coperta. La striscia si rende **fuori** dalle viste, quindi il suo
 caso accende una vista qualsiasi e guarda solo la striscia: è lo stesso modo
 in cui si prova il dock.
 
-E la console sobria — senza testata, senza marca della linguetta, con la
+E la console sobria — senza barra di stato, senza testata, senza marca
+della linguetta, con la
 riga della banca aperta, le due tendine di casa e vitto e la variante del
 Corporativo — il calendario del master con un giorno pieno, uno vuoto e il
 modulo dell'evento nato sul giorno toccato. E la console col tavolo vuoto

@@ -1,20 +1,8 @@
-{{!-- La console del master. Non e' il telefono di nessuno: e' un banco, e
-      un banco si guarda per ore. Per questo e' sobria — un colore solo, niente
-      vetro, niente spazzata, niente testata — e il segno che dice «questa e'
-      la console» e' uno: «GM» in rosso nella barra di stato, piu' il filo
-      rosso in cima. --}}
+{{!-- La console del master. Non e' un Agent e non deve sembrarlo: e' un
+      pannello di lavoro. Linguette, una riga che dice a cosa serve quella
+      aperta, e il contenuto — niente barra di stato, niente scocca tonda,
+      niente vetro. --}}
 <div class="agent-scocca agent-console app-{{appCorrente}}">
-
-  {{!-- La barra di stato: l'ora del gioco, «GM» in rosso e chi sei quando
-        scrivi. Niente tacche e niente batteria: sul banco non servono a
-        niente, e ogni cosa che non serve e' una cosa in piu' da guardare. --}}
-  <div class="agent-stato">
-    <span class="agent-ora" data-orologio>--:--</span>
-    <span class="agent-rete">GM</span>
-    <span class="agent-os">
-      {{#if haIdentita}}{{#if nomeMaster}}{{nomeMaster}} · {{/if}}{{numeroMaster}}{{else}}{{localize "CPRX.ConsoleSenzaNumero"}}{{/if}}
-    </span>
-  </div>
 
   <nav class="agent-schede">
     {{#each schede}}
