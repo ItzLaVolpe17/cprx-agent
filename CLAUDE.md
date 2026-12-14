@@ -304,6 +304,37 @@ L'addebito viene prima: se fallisce non parte niente. Resta il buco già noto
 degli acquisti — soldi tolti e messaggio mai partito — che senza transazioni
 non si chiude.
 
+### I quattro tasti sotto la carta
+
+**Invia, Richiedi, Richieste, Scadenze.** Prima il terzo era «Carta», che
+apriva un pannello con intestatario, numero dell'Agent e seriale — tre
+cose già scritte altrove, e al tavolo sembrava un tasto che non faceva
+niente — e il quarto «Componi», che apriva il tastierino del telefono.
+In una banca nessuno dei due voleva dire niente. L'intestatario adesso è
+stampato sulla carta, sotto il numero, come su una carta vera.
+
+**Le richieste viaggiano come SMS**, ma l'SMS porta anche `richiesta: {
+importo, causale }`. Chi la riceve la trova in due posti: nella bolla del
+messaggio, col tasto «Paga N eb», e nel pannello Richieste della Banca, con
+«Paga» e «Ignora». Pagare apre il bonifico **già compilato** — a chi,
+quanto, perché — e resta da confermare: per questo una richiesta falsa
+creata da macro non toglie niente a nessuno. Il bonifico chiude la
+richiesta solo se va a chi l'ha fatta (`stato.richiestaDa`): cambiato il
+destinatario, resta aperta. Le chiuse stanno in `richiesteChiuse`, un
+elenco di `idVoce` potato come `zpostLette`. Il numero di quelle aperte sta
+sul tasto, sull'icona della Banca e sulla tessera del dock
+(`richiesteAperte()`).
+
+**Le scadenze sono il conto del primo del mese letto prima che arrivi**:
+casa e vitto, le App a canone installate, l'abbonamento a Elflines (a zero
+se il vitto lo comprende). `scadenzeDelMese()` rifà gli stessi conti di
+`riscuotiMese()` e `rinnovaAbbonamenti()` senza scrivere niente — chi
+cambia una di quelle due cambia anche questa, e `verifica-soldi.cjs`
+controlla che la cifra annunciata sia quella addebitata. Il pannello dice
+se i soldi non bastano, se c'è un arretrato (col tasto per House), se il
+master riscuote a mano (`mesiAuto` spento) o se il personaggio non è nel
+tavolo — e allora non lo tocca nessuno. Ogni riga apre la sua App.
+
 ## La schermata principale
 
 Viene dal progetto Claude Design **"Agent Phone Cyberpunk"**
@@ -1268,6 +1299,7 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `filo` | l'archivio: messaggi, chiamate, sfide e servizi di questo Agent |
 | `letti` | `{ chiaveFilo: quando }` — un numero, o `g:<id>` per un gruppo; serve solo ai pallini dei non letti |
 | `zpostLette` | `[idVoce]` — le mail di ZPost già aperte, una per una; potato sulle mail che l'archivio ha ancora |
+| `richiesteChiuse` | `[idVoce]` — le richieste di soldi pagate o ignorate; potato come `zpostLette` |
 | `chiamateViste` | quando hai aperto i recenti l'ultima volta: spegne il pallino delle perse |
 | `appPossedute` | `[chiave]` — App comprate, per sempre |
 | `appInstallate` | `[chiave]` — App attualmente sulla schermata |
@@ -2417,7 +2449,8 @@ funzioni si estraggono da `agent.js` e si eseguono quelle, in un mondo finto
 con un attore e `deltaLedgerProperty()`.
 Prova anche le buste false: un accredito negativo, un `applica` su un
 flag che non è MedScan o con i `changes` scritti a mano, un esito di
-duello senza sfida, con una sfida scritta da altri o amichevole.
+duello senza sfida, con una sfida scritta da altri o amichevole. E che le
+scadenze annunciate dalla Banca siano quelle che il mese addebita.
 
 `verifica-roach.cjs` fa lo stesso con il motore di Roach Race: la corsa è
 deterministica dal seme, quindi si prova senza Foundry — quattrocento semi
@@ -2445,7 +2478,7 @@ no, il modulo di modifica, l'account vuoto e quello della prima versione.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centosessantanove casi: tutte le viste dei due template, più le varianti che
+centosettantaquattro casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2464,7 +2497,12 @@ corse, WatchBox spento, acceso e su un Agent
 interno, Brainwasher a metà ciclo e completo, Sentinel con e senza nodi esposti, Patch Pro in
 bozze e vuota, la home senza sfondo e le impostazioni col selettore.
 
-Dall'ultimo giro ci sono anche i cinque passi della prima accensione (con la
+Dall'ultimo giro: la Banca coi tasti Richieste e Scadenze (e senza Carta e
+Componi), le richieste ricevute — una coperta, dove il numero non deve
+comparire — e vuote, le scadenze con l'arretrato e i soldi che non bastano
+e fuori dal tavolo, e la bolla di una richiesta aperta e una chiusa.
+
+Prima ancora ci sono anche i cinque passi della prima accensione (con la
 variante del Corporativo, che non sceglie dove vive), Corp Link senza badge e
 nelle sue quattro linguette, Casa con e senza lo sconto del Quartier
 Generale, e la scheda Corp Link della console — archivio in elenco e in

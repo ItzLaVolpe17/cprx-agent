@@ -61,7 +61,9 @@ const FUNZIONI = [
   // L'abbonamento a Elflines passa dallo stesso giro del mese.
   // Chi puo' scrivere cosa sulla scheda di un altro.
   "remotoAmmesso", "scrittaDa", "esitoAutentico", "filo",
-  "interoFra", "statoElflines", "eloAbbonamentoIncluso", "casaExtra", "tabellaCasa", "vitti"
+  "interoFra", "statoElflines", "eloAbbonamentoIncluso", "casaExtra", "tabellaCasa", "vitti",
+  // Le scadenze della Banca leggono lo stesso conto prima che arrivi.
+  "scadenzeDelMese"
 ];
 const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE",
   "TIPO", "MEDSCAN_LIVELLI",
@@ -130,7 +132,11 @@ const scatola = {
   },
   // statoCasa() vera si porta dietro mezzo modulo (Corporativo, migliorie):
   // qui serve solo il vitto.
-  statoCasa: (attore) => ({ vitto: attore.getFlag(MODULO, "casa")?.vitto ?? "kibble" })
+  statoCasa: (attore) => {
+    const c = attore.getFlag(MODULO, "casa") ?? {};
+    return { vitto: c.vitto ?? "kibble", corporativo: !!c.corp, totale: c.corp ? 0 : (c.totale ?? 0),
+      arretrati: c.arretrati ?? 0 };
+  }
 };
 vm.createContext(scatola);
 
@@ -345,6 +351,28 @@ function uguale(attuale, atteso, cosa) {
     const b = attoreFinto({ soldi: 100, flag: { elflines: { nome: "Vecchio", classe: "ranger" } } });
     await f.rinnovaAbbonamenti(b);
     uguale([a.system.wealth.value, b.system.wealth.value], [100, 100], "saldi");
+  });
+
+  await prova("Scadenze: quello che la Banca annuncia e' quello che il mese addebita", async () => {
+    const a = attoreFinto({ soldi: 1000, flag: {
+      appPossedute: ["brainwasher"], appInstallate: ["brainwasher"],
+      elflines: elfo, casa: { vitto: "kibble", totale: 400, arretrati: 2 } } });
+    const sc = f.scadenzeDelMese(a);
+    uguale(sc.voci.map(v => [v.chiave, v.importo]),
+      [["casa", 400], ["app:brainwasher", 50], ["elflines", 20]], "voci");
+    uguale(sc.totale, 470, "totale");
+    uguale(sc.arretratoImporto, 800, "arretrato");
+    // Gli abbonamenti li scala rinnovaAbbonamenti: tutto tranne la casa.
+    await f.rinnovaAbbonamenti(a);
+    uguale(1000 - a.system.wealth.value, sc.totale - 400, "abbonamenti addebitati");
+  });
+
+  await prova("Scadenze: il Corporativo non paga casa, Elflines compreso non conta", async () => {
+    const a = attoreFinto({ flag: { elflines: elfo, casa: { vitto: "generico", corp: true } } });
+    const sc = f.scadenzeDelMese(a);
+    uguale(sc.voci.map(v => [v.chiave, v.importo, !!(v.gratis || v.incluso)]),
+      [["casa", 0, true], ["elflines", 0, true]], "voci");
+    uguale(sc.totale, 0, "totale");
   });
 
   console.log(falliti ? `\n${falliti} su ${fatti} non passano` : `\ntutto a posto (${fatti})`);

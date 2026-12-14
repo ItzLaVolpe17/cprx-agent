@@ -4333,6 +4333,27 @@
   color: color-mix(in srgb, var(--agent-testo) 80%, var(--agent-fondo));
 }
 
+/* Numero e intestatario, uno sopra l'altro: come su una carta vera, il
+   nome stampato e' quello di strada. Prima stava in un pannello a parte,
+   dietro un tasto «Carta» che sembrava non fare niente. */
+.cprx-agent .agent-carta-titolare {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.cprx-agent .agent-carta-nome {
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--agent-testo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cprx-agent .agent-carta-scadenza {
   display: flex;
   flex-direction: column;
@@ -4369,6 +4390,64 @@
 }
 
 .cprx-agent .agent-conto-tasto i { font-size: 0.9rem; color: var(--app-tinta, var(--agent-accento)); }
+
+/* Il conto delle richieste aperte, nell'angolo del tasto. */
+.cprx-agent .agent-scocca button.agent-conto-tasto { position: relative; }
+.cprx-agent .agent-conto-tasto-conta {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.3rem;
+  min-width: 1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--app-tinta, var(--agent-accento));
+  color: var(--app-su-tinta, var(--agent-fondo));
+  font-family: var(--agent-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+}
+
+/* Una richiesta: chi, perche', quanto, e sotto i due tasti. */
+.cprx-agent .agent-richiesta {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.6rem 0.75rem;
+}
+.cprx-agent .agent-richiesta-tasti {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+.cprx-agent .agent-scocca .agent-richiesta-tasti button.agent-pillola { flex: 0 0 auto; width: auto; }
+.cprx-agent .agent-richiesta-cifra {
+  font-family: var(--agent-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--agent-testo);
+  white-space: nowrap;
+}
+.cprx-agent .agent-richiesta-cifra.tenue { color: var(--agent-tenue); }
+
+/* Nella bolla: il tasto per pagare, o la riga che dice che e' chiusa. */
+.cprx-agent .agent-scocca .agent-bolla button.agent-bolla-paga {
+  display: block;
+  width: auto;
+  margin-top: 0.4rem;
+}
+.cprx-agent .agent-bolla-chiusa {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--agent-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--agent-tenue);
+}
 
 .cprx-agent .agent-conto-tasto span {
   font-family: var(--agent-mono);

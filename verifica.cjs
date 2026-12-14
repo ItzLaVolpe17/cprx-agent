@@ -126,11 +126,16 @@ const viste = {
   vistaBanca: {
     appCorrente: "banca",
     _con: ["app-banca", "agent-carta-chip", "agent-flusso", 'data-action="filtroBanca"',
-           'data-action="bancaPannello"'],
+           'data-action="bancaPannello"', 'data-pannello="richieste"', 'data-pannello="scadenze"',
+           "agent-carta-nome", "agent-conto-tasto-conta"],
+    // «Carta» e «Componi» non ci sono piu': il primo mostrava dati gia'
+    // scritti altrove, il secondo apriva il tastierino del telefono.
+    _senza: ['data-pannello="carta"', "fa-qrcode"],
+    richieste: { conta: 2, vuoto: false, righe: [] },
     eddies: 999280, eddiesNoti: true, eddiesOrigine: "system.wealth.value",
     intestatario: "Zero", numeroMio: "555-0142", bersaglio: "",
     numeroCarta: "4471 \u00b7\u00b7 \u00b7\u00b7 8820", scadenzaCarta: "08/79", seriale: "CR-I77-ZRV",
-    bancaModulo: "", bancaInvio: false, bancaRichiesta: false, bancaCarta: false,
+    bancaModulo: "", bancaInvio: false, bancaRichiesta: false, bancaRichieste: false,
     settimana: [{ etichetta: "GIO", dentro: 40, fuori: 10 }, { etichetta: "VEN", dentro: 0, fuori: 100 }],
     nettoSettimana: 1900, entrateMese: 48200, usciteMese: 12750,
     filtriBanca: [
@@ -155,7 +160,7 @@ const viste = {
     eddies: 4000, intestatario: "Zero", numeroMio: "555-0142",
     bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000", scadenzaCarta: "01/79",
     seriale: "CR-000-000", bancaModulo: "invia", bancaInvio: true,
-    bancaRichiesta: false, bancaCarta: false, bancaPassi: true, eddiesNoti: true,
+    bancaRichiesta: false, bancaRichieste: false, bancaPassi: true, eddiesNoti: true,
     trasf: { chiedi: false, destinatari: [], vuoto: false,
       scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
       importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
@@ -175,11 +180,69 @@ const viste = {
     settimana: [], filtriBanca: [], vuoto: true, giorni: []
   },
 
+  /* Le richieste ricevute: chi, quanto, perche', e i due tasti. Una
+     richiesta coperta resta ??? e il numero non compare. */
+  vistaBancaRichieste: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ['data-action="bancaPagaRichiesta"', 'data-action="bancaIgnoraRichiesta"',
+           "Affitto del garage", "300 eb", "???"],
+    _vietato: ["555-0099"],
+    eddies: 4000, eddiesNoti: true, intestatario: "Zero", bancaModulo: "richieste", bancaRichieste: true,
+    richieste: { conta: 2, vuoto: false, righe: [
+      { id: "r1", nome: "Rogue", iniziale: "R", importo: 300, causale: "Affitto del garage", quando: "21:04" },
+      { id: "r2", nome: "???", iniziale: "?", importo: 50, causale: "Senza causale", quando: "12 ago" }
+    ] },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+  vistaBancaRichiesteVuote: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ["Nessuno ti ha chiesto soldi"],
+    _senza: ['data-action="bancaPagaRichiesta"', "agent-conto-tasto-conta"],
+    eddies: 4000, eddiesNoti: true, bancaModulo: "richieste", bancaRichieste: true,
+    richieste: { conta: 0, vuoto: true, righe: [] },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+  /* Le scadenze: casa, un abbonamento, Elflines compreso nel vitto, i soldi
+     che non bastano e un arretrato, col tasto che porta a House. */
+  vistaBancaScadenze: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ["Casa e vitto", "Brainwasher", "Compreso nel vitto", "Mancano {quanto} eb",
+           'data-app="casa"', 'data-app="brainwasher"', "Sei indietro di"],
+    _senza: ["Non sei nel tavolo", "riscuote il mese a mano"],
+    eddies: 1000, eddiesNoti: true, bancaModulo: "scadenze", bancaScadenze: true,
+    richieste: { conta: 0, vuoto: true, righe: [] },
+    scadenze: {
+      data: "1 settembre 2075", giorni: 24,
+      righe: [
+        { nome: "Casa e vitto", sotto: "Conapt · Generico", importo: 1100, gratis: false, app: "casa" },
+        { nome: "Brainwasher", sotto: "Abbonamento mensile", importo: 50, gratis: false, app: "brainwasher" },
+        { nome: "Elflines Online", sotto: "Compreso nel vitto", importo: 0, gratis: true, app: "elflines" }
+      ],
+      totale: 1150, dopo: -150, manca: 150, arretrati: 2, arretratoImporto: 2200,
+      auto: true, nelTavolo: true
+    },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+  vistaBancaScadenzeFuori: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ["Non sei nel tavolo", "Li paga l", "primo del mese è domani"],
+    _senza: ["Mancano", "Salda da House", "−0"],
+    eddies: 1000, eddiesNoti: true, bancaModulo: "scadenze", bancaScadenze: true,
+    richieste: { conta: 0, vuoto: true, righe: [] },
+    scadenze: {
+      data: "1 settembre 2075", giorni: 1, domani: true,
+      righe: [{ nome: "Casa e vitto", sotto: "Li paga l'azienda", importo: 0, gratis: true, app: "casa" }],
+      totale: 0, dopo: 1000, manca: 0, arretrati: 0, arretratoImporto: 0,
+      auto: false, nelTavolo: false
+    },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+
   vistaBancaVuota: {
     vistaBanca: true, eddies: "\u2014", eddiesNoti: false, intestatario: "Zero",
     numeroMio: "555-0142", bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000",
     scadenzaCarta: "01/79", seriale: "CR-000-000", bancaModulo: "", bancaInvio: false,
-    bancaRichiesta: false, bancaCarta: false,
+    bancaRichiesta: false, bancaRichieste: false,
     settimana: [], nettoSettimana: 0, entrateMese: 0, usciteMese: 0,
     filtriBanca: [], vuoto: true, giorni: []
   },
@@ -536,6 +599,19 @@ const viste = {
     numeroAltro: "555-0001", chiaveFilo: "555-0001",
     raggiungibile: true, inRubrica: false, vuoto: false, coperto: false,
     voci: [{ uscente: true, chiamata: false, testo: "ciao", ora: "21:04" }]
+  },
+  /* Una richiesta di soldi nel filo: aperta porta «Paga», chiusa lo dice. */
+  vistaConversazioneRichiesta: {
+    _con: ['data-action="bancaPagaRichiesta"', "Paga {quanto} eb", "Richiesta chiusa"],
+    vistaConversazione: true,
+    numeroAltro: "555-0001", chiaveFilo: "555-0001",
+    raggiungibile: true, inRubrica: true, vuoto: false, coperto: false,
+    voci: [
+      { uscente: false, chiamata: false, testo: "Ti chiedo 50 eb — birra", ora: "20:00",
+        richiesta: { id: "r0", importo: 50, aperta: false } },
+      { uscente: false, chiamata: false, testo: "Ti chiedo 300 eb — garage", ora: "21:04",
+        richiesta: { id: "r1", importo: 300, aperta: true } }
+    ]
   },
   vistaConversazioneCoperta: {
     _vietato: ["555-0001"],

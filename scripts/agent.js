@@ -743,6 +743,77 @@ async function segnaMovimento(attore, voce) {
   return true;
 }
 
+/* --- le richieste di soldi ------------------------------------------- */
+
+/**
+ * «Richiedi» manda un SMS, e l'SMS porta anche `richiesta: { importo,
+ * causale }`: chi lo riceve trova la richiesta nella Banca e la paga con un
+ * tocco, invece di ricopiare a mano numero e cifra. Pagare non e' automatico
+ * — chi riceve decide — e per questo una richiesta falsa non toglie niente a
+ * nessuno: riempie un modulo che va confermato.
+ *
+ * Il segno di chiusura (pagata o ignorata) sta in `richiesteChiuse`, un
+ * elenco di `idVoce` come `zpostLette`, potato su quello che l'archivio ha
+ * ancora.
+ */
+function richiesteChiuse(attore) {
+  return new Set(attore?.getFlag?.(MODULO, "richiesteChiuse") ?? []);
+}
+
+function eRichiesta(voce) {
+  return voce?.tipo === TIPO.SMS && !voce.idGruppo
+    && Number(voce.richiesta?.importo) > 0;
+}
+
+/** Le richieste ricevute e non ancora chiuse, dalla piu' recente. */
+function richiesteAperte(attore) {
+  if (!attore) return [];
+  const chiuse = richiesteChiuse(attore);
+  return traffico(attore)
+    .filter(v => eRichiesta(v) && v.daAttore !== attore.id && !chiuse.has(v.idVoce))
+    .sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+}
+
+async function chiudiRichiesta(attore, idVoce) {
+  if (!attore?.isOwner || !idVoce) return;
+  const chiuse = richiesteChiuse(attore);
+  if (chiuse.has(idVoce)) return;
+  const vive = new Set(traffico(attore).filter(eRichiesta).map(v => v.idVoce));
+  const resta = [...chiuse].filter(id => vive.has(id));
+  resta.push(idVoce);
+  await attore.setFlag(MODULO, "richiesteChiuse", resta);
+}
+
+/**
+ * Cosa ti verra' addebitato il primo del mese: lo stesso conto di
+ * `riscuotiMese()` e `rinnovaAbbonamenti()`, letto prima che succeda. Non
+ * tiene niente di suo — se una di quelle due cambia, questa va cambiata con
+ * loro.
+ */
+function scadenzeDelMese(attore) {
+  const voci = [];
+  const casa = statoCasa(attore);
+  voci.push({ chiave: "casa", importo: casa.corporativo ? 0 : casa.totale, gratis: casa.corporativo });
+
+  for (const chiave of appInstallate(attore)) {
+    const def = APP_ACQUISTABILI[chiave];
+    if (def?.mensile && def.prezzo > 0) voci.push({ chiave: `app:${chiave}`, nome: def.nome, importo: def.prezzo });
+  }
+
+  const elo = statoElflines(attore);
+  if (elo && !elo.vecchio && elo.abbonamento) {
+    const incluso = eloAbbonamentoIncluso(attore);
+    voci.push({ chiave: "elflines", importo: incluso ? 0 : ELO_ABBONAMENTO, incluso });
+  }
+
+  return {
+    voci,
+    totale: voci.reduce((s, v) => s + v.importo, 0),
+    arretrati: casa.arretrati,
+    arretratoImporto: casa.corporativo ? 0 : casa.arretrati * casa.totale
+  };
+}
+
 /* --- numero coperto --------------------------------------------------- */
 
 /**
@@ -2093,7 +2164,7 @@ function setupFatto(attore) {
 const CHIAVI_RIPRISTINO = [
   "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
   "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste", "zpostLette",
-  "casa", "corp", "calendario", "downtime",
+  "richiesteChiuse", "casa", "corp", "calendario", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",
   "gladiatore", "bannerVisto"
@@ -5009,6 +5080,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       filtroBanca: Agent.#onFiltroBanca,
       fasciaStore: Agent.#onFasciaStore,
       bancaPannello: Agent.#onBancaPannello,
+      bancaPagaRichiesta: Agent.#onBancaPagaRichiesta,
+      bancaIgnoraRichiesta: Agent.#onBancaIgnoraRichiesta,
       bancaRichiedi: Agent.#onBancaRichiedi,
       sfondo: Agent.#onSfondo,
       apriContatto: Agent.#onApriContatto,
@@ -5330,7 +5403,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           // distanza. Qui ci va la Banca, che invece si apre di continuo.
           app: "banca", icona: APP.banca.icona,
           etichetta: game.i18n.localize("CPRX.AppBanca"),
-          attiva: app === "banca"
+          attiva: app === "banca",
+          conteggio: richiesteAperte(this.attore).length
         },
         {
           app: "lavori", icona: APP.lavori.icona,
@@ -5398,7 +5472,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           ? messaggiNonLetti(this.attore)
           : (chiave === "telefono"
               ? chiamatePerse(this.attore)
-              : (def.speciale ? 0 : leggiVoci(this.attore, chiave).length))
+              : (chiave === "banca"
+                  ? richiesteAperte(this.attore).length
+                  : (def.speciale ? 0 : leggiVoci(this.attore, chiave).length)))
       })),
       installate,
       quanteApp: Object.keys(APP).filter(c => !APP[c].dentro).length + installate.length,
@@ -6014,6 +6090,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const attore = attorePerNumero(numero)
       ?? (numero === normalizzaNumero(identitaMaster().numero) ? { name: identitaMaster().nome } : null);
     const coperto = !!conversazione?.coperto;
+    const chiuse = richiesteChiuse(this.attore);
 
     return {
       vistaConversazione: true,
@@ -6031,7 +6108,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         chiamata: v.tipo === TIPO.CHIAMATA,
         immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
         testo: v.tipo === TIPO.CHIAMATA ? this.#testoChiamata(v, numero, coperto) : v.testo,
-        ora: oraDi(momento(v))
+        ora: oraDi(momento(v)),
+        // Una richiesta di soldi ricevuta porta il suo tasto «Paga» finche'
+        // e' aperta; chiusa, una riga che lo dice.
+        richiesta: !v.uscente && eRichiesta(v)
+          ? { id: v.idVoce, importo: Math.floor(Number(v.richiesta.importo)), aperta: !chiuse.has(v.idVoce) }
+          : null
       }))
     };
   }
@@ -6230,15 +6312,16 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bancaModulo: this.stato.bancaModulo ?? "",
       bancaInvio: this.stato.bancaModulo === "invia",
       bancaRichiesta: this.stato.bancaModulo === "richiedi",
-      bancaCarta: this.stato.bancaModulo === "carta",
+      bancaRichieste: this.stato.bancaModulo === "richieste",
+      bancaScadenze: this.stato.bancaModulo === "scadenze",
+      richieste: this.#contestoRichieste(),
+      scadenze: this.stato.bancaModulo === "scadenze" ? this.#contestoScadenze(eddies) : null,
       // Mandare e chiedere hanno una schermata loro: carta, grafico e
       // movimenti spariscono finche' non hai finito o annullato.
       bancaPassi: ["invia", "richiedi"].includes(this.stato.bancaModulo),
       trasf: ["invia", "richiedi"].includes(this.stato.bancaModulo)
         ? this.#contestoTrasferimento(this.stato.bancaModulo === "richiedi" ? "chiedi" : "invia")
         : null,
-      seriale: serialeDi(this.attore),
-
       settimana: settimana.map(g => ({
         etichetta: g.etichetta,
         dentro: Math.round((g.dentro / piu) * 100),
@@ -6819,6 +6902,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         scelto: importo === v
       })),
       pronto: !!scelto && importo > 0,
+      // Pagando una richiesta la causale arriva gia' scritta.
+      causale: this.stato.causale ?? "",
       chi,
       formato,
       etichetta: importo > 0
@@ -8955,8 +9040,13 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * I quattro tasti sotto la carta. Ognuno apre un pannello e nessuno e'
-   * finto: mandare, chiedere, guardare i dati della carta. Premuto due
-   * volte richiude — sono interruttori, non pagine.
+   * finto: mandare, chiedere, le richieste che ti sono arrivate, e quello
+   * che ti verra' addebitato il primo del mese. Premuto due volte richiude
+   * — sono interruttori, non pagine.
+   *
+   * Prima il terzo era «Carta», che mostrava intestatario, numero e seriale
+   * gia' scritti altrove, e il quarto «Componi», che apriva il tastierino
+   * del telefono: due tasti che in una banca non volevano dire niente.
    */
   static #onBancaPannello(event, target) {
     const quale = target.dataset.pannello;
@@ -8964,9 +9054,121 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ...this.stato,
       bancaModulo: this.stato.bancaModulo === quale ? "" : quale,
       bersaglio: "",
-      importo: 0
+      importo: 0,
+      causale: "",
+      richiestaId: null,
+      richiestaDa: null
     };
     this.render();
+  }
+
+  /**
+   * «Paga» su una richiesta: si apre il bonifico gia' compilato — a chi,
+   * quanto e perche' — e resta da confermare. Funziona dalla Banca e dalla
+   * bolla del messaggio, che porta lo stesso tasto.
+   */
+  static #onBancaPagaRichiesta(event, target) {
+    const voce = richiesteAperte(this.attore).find(v => v.idVoce === target.dataset.richiesta);
+    if (!voce) return;
+    this.#vai("banca", {
+      bancaModulo: "invia",
+      bersaglio: normalizzaNumero(voce.da),
+      importo: Math.floor(Number(voce.richiesta.importo)),
+      causale: String(voce.richiesta.causale ?? ""),
+      richiestaId: voce.idVoce,
+      richiestaDa: normalizzaNumero(voce.da)
+    });
+  }
+
+  /** «Ignora»: la richiesta esce dall'elenco. Non parte niente. */
+  static async #onBancaIgnoraRichiesta(event, target) {
+    if (!this.puoScrivere) return;
+    await chiudiRichiesta(this.attore, target.dataset.richiesta);
+    this.render();
+  }
+
+  /** Le richieste aperte, pronte per il pannello e per il tasto. */
+  #contestoRichieste() {
+    const coperti = numeriCoperti(this.attore);
+    const aperte = richiesteAperte(this.attore);
+    return {
+      conta: aperte.length,
+      vuoto: aperte.length === 0,
+      righe: aperte.slice(0, 20).map(v => {
+        const numero = normalizzaNumero(v.da);
+        const nome = (coperti.has(numero) || v.anonimo)
+          ? etichettaCoperta()
+          : (nomePerNumero(this.attore, numero) || v.daNome || numero);
+        return {
+          id: v.idVoce,
+          nome,
+          iniziale: iniziali(nome),
+          importo: Math.floor(Number(v.richiesta.importo)),
+          causale: v.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
+          quando: etichettaQuando(v)
+        };
+      })
+    };
+  }
+
+  /**
+   * Il pannello delle scadenze: cosa parte il primo del mese, quando, e se
+   * ci stai dentro. I conti sono quelli di `scadenzeDelMese()`.
+   */
+  #contestoScadenze(eddies) {
+    const sc = scadenzeDelMese(this.attore);
+    const casa = statoCasa(this.attore);
+    const ora = istante();
+    const primo = Date.UTC(ora.getUTCFullYear(), ora.getUTCMonth() + 1, 1);
+    const giorni = Math.max(1, Math.ceil(secondiAlMeseProssimo(ora) / 86400));
+
+    const righe = sc.voci.map(v => {
+      if (v.chiave === "casa") {
+        return {
+          nome: game.i18n.localize("CPRX.ScadCasa"),
+          sotto: v.gratis
+            ? game.i18n.localize("CPRX.ScadPagaAzienda")
+            : `${etichettaCasa(alloggi()[casa.alloggio])} · ${etichettaCasa(vitti()[casa.vitto])}`,
+          importo: v.importo,
+          gratis: v.importo === 0,
+          app: "casa"
+        };
+      }
+      if (v.chiave === "elflines") {
+        return {
+          nome: game.i18n.localize("CPRX.ScadElflines"),
+          sotto: v.incluso ? game.i18n.localize("CPRX.ScadIncluso") : game.i18n.localize("CPRX.ScadAbbonamento"),
+          importo: v.importo,
+          gratis: v.importo === 0,
+          app: "elflines"
+        };
+      }
+      return {
+        nome: v.nome,
+        sotto: game.i18n.localize("CPRX.ScadAbbonamento"),
+        importo: v.importo,
+        gratis: false,
+        app: v.chiave.slice(4)
+      };
+    });
+
+    const saldo = eddies.valore;
+    const dopo = saldo === null ? null : saldo - sc.totale;
+    return {
+      data: giornoDi(primo, { day: "numeric", month: "long", year: "numeric" }),
+      giorni,
+      domani: giorni === 1,
+      righe,
+      totale: sc.totale,
+      dopo,
+      manca: dopo !== null && dopo < 0 ? -dopo : 0,
+      arretrati: sc.arretrati,
+      arretratoImporto: sc.arretratoImporto,
+      // Chi non e' nel tavolo del master non lo tocca nessuno, e
+      // `mesiAuto` spento vuol dire che il mese lo riscuote il master.
+      auto: game.settings.get(MODULO, "mesiAuto") !== false,
+      nelTavolo: elencoGiocatori().some(a => a.id === this.attore.id)
+    };
   }
 
   /**
@@ -8999,7 +9201,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       testo: game.i18n.format("CPRX.BancaRichiestaTesto", {
         quanto,
         causale: causale || game.i18n.localize("CPRX.BancaSenzaCausale")
-      })
+      }),
+      richiesta: { importo: quanto, causale }
     });
 
     this.stato = { ...this.stato, bancaModulo: "", bersaglio: "", importo: 0 };
@@ -10913,8 +11116,17 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     });
 
+    // Se il bonifico paga una richiesta, e va a chi l'ha fatta, la
+    // richiesta si chiude. Cambiato il destinatario, resta aperta.
+    if (this.stato.richiestaId && normalizzaNumero(rotta.altro) === this.stato.richiestaDa) {
+      await chiudiRichiesta(this.attore, this.stato.richiestaId);
+    }
+
     // Fatto: si torna al primo passo, e la Banca torna al conto.
-    this.stato = { ...this.stato, importo: 0, bersaglio: "", bancaModulo: "" };
+    this.stato = {
+      ...this.stato, importo: 0, bersaglio: "", bancaModulo: "",
+      causale: "", richiestaId: null, richiestaDa: null
+    };
     ui.notifications.info(game.i18n.format("CPRX.BancaInviato", { quanto }));
     this.render();
   }
@@ -15441,7 +15653,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
   // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
   // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "letti", "zpostLette", "banca", "calendario", "casa", "bannerVisto", "roachrace"]);
+  const zitte = new Set(["filo", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace"]);
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
 
