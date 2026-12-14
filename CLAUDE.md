@@ -143,8 +143,9 @@ frase che un master al primo giro non sa e che nessuna icona gli dice.
 
 Le righe della **Banca** sono una per personaggio, chiuse (`<details>`
 dentro `.agent-conto-riga`): nome, soldi, dove vive e quanto paga si leggono
-senza aprire niente. Aperta, la riga ha soldi, **casa e vitto** e punti del
-QG. Casa e vitto sono due tendine che si scrivono al cambio
+senza aprire niente. Aperta, la riga ha soldi e **casa e vitto**. I punti
+del QG **non** stanno lì: hanno una sezione aperta sotto le righe (vedi «Il
+Quartier Generale»). Casa e vitto sono due tendine che si scrivono al cambio
 (`select[data-casa]`, ascoltate in `_onRender`, `#casaCambia`): il master
 trasloca un personaggio quando la storia lo trasloca, senza chiedere al
 giocatore di aprire House. Le righe aperte restano aperte dopo un
@@ -913,6 +914,25 @@ volta: sono quello che la squadra si è costruita, non una cosa che si compra
 col portafogli. Il giocatore li spende dall'App. Smontare una miglioria
 restituisce i punti per intero: al tavolo vuol dire che nessuno resta
 incastrato in una scelta.
+
+**C'erano già, e non li trovava nessuno.** Nella console stavano in fondo
+alla riga chiusa di ogni personaggio, due tasti «+10» e «−10» senza
+scritta; in House la sezione stava sotto alloggio, vitto e «Paga il mese»,
+oltre la piega, con righe che dicevano «40 PMQG» e non sembravano tasti.
+Al tavolo il risultato era «manca un modo di dare e usare i punti». Adesso:
+
+- nella console i punti hanno **una sezione aperta** sotto le righe della
+  Banca (`.agent-qg-console`): una riga per persona con punti e migliorie
+  costruite, «+ 10 punti» e «− 10 punti» con la scritta, e «+10 punti a
+  tutto il tavolo» (`data-tutti`, gira su `elencoGiocatori()`) per quando
+  la squadra se li guadagna insieme;
+- chi **riceve** punti riceve un avviso col suono (`segnaAvviso()` con
+  `app: "casa"`), che apre House. Toglierli non avvisa: è una correzione;
+- in House i punti sono la **quarta cella** sotto il totale, e la sezione
+  sta **sopra** alloggio e vitto. Il marchietto a destra di ogni miglioria
+  dice cosa fa il tocco — «Costruisci · 40», «Smonta · +40», «Mancano N» —
+  e quella che non ti puoi permettere è spenta (`alPrezzo`). Senza punti e
+  senza niente costruito una riga dice da dove arrivano (`qgSenzaPunti`).
 
 ## La reputazione
 
@@ -2560,7 +2580,7 @@ no, il modulo di modifica, l'account vuoto e quello della prima versione.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centosettantotto casi: tutte le viste dei due template, più le varianti che
+centosettantanove casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di

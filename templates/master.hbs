@@ -167,16 +167,45 @@
             {{/each}}
           </select>
         </div>
-
-        {{!-- I Punti Miglioria del Quartier Generale, a dieci per volta: e'
-              il taglio con cui il DLC li assegna. --}}
-        <div class="agent-azioni-riga agent-azioni-seconda">
-          <span class="agent-azioni-nome">{{localize "CPRX.ConsolePmqg"}} · {{this.pmqg}}</span>
-          <button type="button" data-action="casaPmqg" data-id="{{this.id}}" data-delta="10">+10</button>
-          <button type="button" data-action="casaPmqg" data-id="{{this.id}}" data-delta="-10">−10</button>
-        </div>
         </div>
         </details>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{!-- I Punti Miglioria del Quartier Generale. Prima stavano in fondo
+          alla riga chiusa di ogni personaggio, e un master non li trovava:
+          adesso hanno una sezione loro, aperta, una riga per persona. A
+          dieci per volta, il taglio con cui il DLC li assegna; il giocatore
+          li spende dall'App House, e gli arriva un avviso che lo dice. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgTitolo"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">{{localize "CPRX.ConsoleQgNota"}}</p>
+    <div class="agent-riga">
+      <button type="button" class="agent-largo" data-action="casaPmqg" data-tutti="1" data-delta="10">
+        <i class="fa-solid fa-people-group"></i> {{localize "CPRX.ConsoleQgTutti"}}
+      </button>
+    </div>
+    <ul class="agent-elenco agent-qg-console">
+      {{#each giocatori}}
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}} · {{this.pmqg}} PMQG</span>
+          <span class="agent-voce-sotto">
+            {{#if this.qgCostruite}}{{this.qgCostruite}}{{else}}{{localize "CPRX.ConsoleQgNiente"}}{{/if}}
+          </span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="casaPmqg" data-id="{{this.id}}" data-delta="10">
+            <i class="fa-solid fa-plus"></i> {{localize "CPRX.ConsoleQgDai"}}
+          </button>
+          <button type="button" data-action="casaPmqg" data-id="{{this.id}}" data-delta="-10"
+                  {{#unless this.pmqg}}disabled{{/unless}}>
+            <i class="fa-solid fa-minus"></i> {{localize "CPRX.ConsoleQgTogli"}}
+          </button>
+        </div>
       </li>
       {{/each}}
     </ul>

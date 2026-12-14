@@ -336,8 +336,12 @@ const viste = {
   },
   vistaCasa: {
     appCorrente: "casa",
+    // Il tasto di una miglioria dice cosa fa: costruisci, smonta, o quanti
+    // punti mancano — e quella che non ti puoi permettere e' spenta.
     _con: ["app-casa", 'data-action="casaScegli"', 'data-action="casaPaga"',
-           'data-action="casaMiglioria"', "agent-qg-riga"],
+           'data-action="casaMiglioria"', "agent-qg-riga", "Costruisci · {costo}",
+           "Smonta · +{costo}", "Mancano {n}", "80 PMQG"],
+    _senza: ["Non hai Punti Miglioria"],
     alloggio: "conapt", vitto: "generico", corporativo: false,
     canone: 1000, cibo: 500, totale: 1500, arretrati: 0, sconto: 0, haSconto: false,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
@@ -349,10 +353,25 @@ const viste = {
       { chiave: "riduzione", nome: "Riduzione dell'affitto", nota: "Un terzo in meno.",
         costo: 40, attiva: false, alPrezzo: false },
       { chiave: "orto", nome: "Orto idroponico", nota: "Verdure fresche.",
-        costo: 40, attiva: true, alPrezzo: false }
+        costo: 40, attiva: true, alPrezzo: false },
+      { chiave: "salotto", nome: "Salotto", nota: "Spazio comune.",
+        costo: 120, attiva: false, alPrezzo: true, mancano: 40 }
     ],
     storico: [], haStorico: false,
     ultimoTesto: "08/08/2077"
+  },
+  /* Nessun punto e niente costruito: la riga che dice da dove arrivano i
+     punti, altrimenti quattro righe spente sembrano un guasto. */
+  vistaCasaSenzaPunti: {
+    vistaCasa: true, appCorrente: "casa", alloggio: "conapt", vitto: "generico",
+    corporativo: false, canone: 1000, cibo: 500, totale: 1500, arretrati: 0,
+    etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
+    alloggi: [], vitti: [], eddies: 9000, eddiesNoti: true, haArretrati: false,
+    puoPagare: true, puoScrivere: true, pmqg: 0, qgSenzaPunti: true,
+    _con: ["Non hai Punti Miglioria", "Mancano {n}", "disabled"],
+    migliorieVoci: [{ chiave: "riduzione", nome: "Riduzione", nota: "Un terzo in meno.",
+                      costo: 40, attiva: false, alPrezzo: true, mancano: 40 }],
+    storico: [], haStorico: false, ultimoTesto: "mai"
   },
   /* Con una miglioria che sconta, il totale non torna con le tabelle: la
      riga che lo dice deve esserci, altrimenti sembra un errore. */
@@ -1602,7 +1621,12 @@ const visteMaster = {
            '<h2>Titolo della scheda</h2>',
            'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"',
            'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
-           'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
+           'value="cubicolo" selected', 'Cubicolo · 500 eb/mese',
+           // I punti del QG hanno una sezione aperta, non stanno piu' dentro
+           // la riga chiusa: chi ha cosa si legge senza aprire niente.
+           'agent-qg-console', 'data-tutti="1"', 'data-action="casaPmqg" data-id="1" data-delta="10"',
+           'data-delta="-10"', 'Zero · 10 PMQG', 'Orto idroponico',
+           'Kiwi · 0 PMQG', 'Nessuna miglioria costruita'],
     _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
              'data-action="richiestaPaga"', 'agent-console-conta',
              'data-orologio', 'agent-stato', '>GM<',
@@ -1614,7 +1638,12 @@ const visteMaster = {
       casaRiga: "Cubicolo · 500 eb/mese", corporativo: false, aperta: true, pmqg: 10,
       alloggi: [{ chiave: "cubicolo", nome: "Cubicolo", costo: 500, scelto: true },
                 { chiave: "conapt", nome: "Conapt", costo: 1000, scelto: false }],
-      vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }]
+      vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }],
+      qgCostruite: "Orto idroponico"
+    }, {
+      id: "2", nome: "Kiwi", numero: "555-0200", eddies: 100, eddiesNoti: true,
+      casaRiga: "Conapt · 1500 eb/mese", corporativo: false, aperta: false, pmqg: 0,
+      alloggi: [], vitti: [], qgCostruite: ""
     }]
   },
   // Garden dal banco: ogni post e ogni commento si cancella, e la firma

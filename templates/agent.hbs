@@ -816,6 +816,10 @@
           <span class="agent-cella-valore">{{arretrati}}</span>
           <span class="agent-cella-nome">{{localize "CPRX.CasaArretrati"}}</span>
         </div>
+        <div class="agent-cella">
+          <span class="agent-cella-valore">{{pmqg}}</span>
+          <span class="agent-cella-nome">PMQG</span>
+        </div>
       </div>
 
       {{#if haSconto}}
@@ -848,6 +852,38 @@
         <span class="agent-riga-nome">{{localize "CPRX.CasaUltimoPagamento"}}</span>
         <span class="agent-riga-valore">{{ultimoTesto}}</span>
       </div>
+    </div>
+
+    {{!-- Il Quartier Generale. Sta qui, sopra alloggio e vitto, perche' in
+          fondo finiva sotto la piega e nessuno lo trovava. I Punti li
+          assegna il master dalla console: sono quello che la squadra si e'
+          costruita, non una cosa che si compra col portafogli. Il tasto a
+          destra dice cosa fa — costruisci, smonta, quanti ne mancano. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgTitolo"}}</span>
+      <span class="agent-filetto"></span>
+      <span class="agent-etichetta acceso">{{pmqg}} PMQG</span>
+    </div>
+    {{#if qgSenzaPunti}}
+    <p class="agent-nota">{{localize "CPRX.QgSenzaPunti"}}</p>
+    {{/if}}
+    <div class="agent-elenco">
+      {{#each migliorieVoci}}
+      <button type="button" class="agent-voce agent-qg-riga {{#if this.attiva}}costruita{{/if}}"
+              data-action="casaMiglioria" data-miglioria="{{this.chiave}}"
+              {{#unless ../puoScrivere}}disabled{{/unless}}
+              {{#if this.alPrezzo}}disabled{{/if}}>
+        <span class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{this.nota}}</span>
+        </span>
+        <span class="agent-marchietto">
+          {{#if this.attiva}}{{localize "CPRX.QgSmonta" costo=this.costo}}
+          {{else if this.alPrezzo}}{{localize "CPRX.QgMancano" n=this.mancano}}
+          {{else}}{{localize "CPRX.QgCostruisci" costo=this.costo}}{{/if}}
+        </span>
+      </button>
+      {{/each}}
     </div>
 
     {{!-- Alloggio e vitto sono pillole e non due menu a tendina: sono
@@ -888,29 +924,6 @@
     </button>
     {{/if}}
     {{/unless}}
-
-    {{!-- Il Quartier Generale. I Punti Miglioria li assegna il master dalla
-          console: sono quello che la squadra si e' costruita, non una cosa
-          che si compra col portafogli. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.QgTitolo"}} · {{pmqg}} PMQG</span>
-      <span class="agent-filetto"></span>
-    </div>
-    <div class="agent-elenco">
-      {{#each migliorieVoci}}
-      <button type="button" class="agent-voce agent-qg-riga {{#if this.attiva}}costruita{{/if}}"
-              data-action="casaMiglioria" data-miglioria="{{this.chiave}}"
-              {{#unless ../puoScrivere}}disabled{{/unless}}>
-        <span class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.nota}}</span>
-        </span>
-        <span class="agent-marchietto">
-          {{#if this.attiva}}{{localize "CPRX.QgAttiva"}}{{else}}{{this.costo}} PMQG{{/if}}
-        </span>
-      </button>
-      {{/each}}
-    </div>
 
     {{#if haStorico}}
     <div class="agent-sezione-riga">

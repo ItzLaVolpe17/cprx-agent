@@ -6616,8 +6616,14 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         attiva: stato.migliorie.includes(chiave),
         // Una che non hai e non ti puoi permettere resta in elenco, spenta:
         // l'elenco dice cosa si puo' costruire, non cosa hai gia' pagato.
-        alPrezzo: !stato.migliorie.includes(chiave) && stato.pmqg < def.costo
+        alPrezzo: !stato.migliorie.includes(chiave) && stato.pmqg < def.costo,
+        // Il tasto dice cosa fa, non quanto costa e basta: una riga con
+        // scritto «40 PMQG» non sembrava una cosa da premere.
+        mancano: Math.max(0, def.costo - stato.pmqg)
       })),
+      // Senza punti e senza niente costruito il giocatore deve sapere da
+      // dove arrivano, altrimenti quattro righe spente sembrano un guasto.
+      qgSenzaPunti: stato.pmqg === 0 && stato.migliorie.length === 0,
       haSconto: stato.sconto > 0,
 
       /* --- lo storico, che viene dalla banca --- */
@@ -13594,7 +13600,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
           // I Punti Miglioria del Quartier Generale: li assegna il master,
           // sono quello che la squadra si e' costruita. Il giocatore li
           // spende dall'App Casa, non se li da'.
-          pmqg: spese[i].pmqg
+          pmqg: spese[i].pmqg,
+          qgCostruite: spese[i].migliorie
+            .map(m => game.i18n.localize(`CPRX.Qg_${m}`)).join(", ")
         };
       }),
       // Il canone di tutti insieme: e' il numero che serve per decidere se
@@ -14034,15 +14042,32 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * resta — smontarlo e' una scelta del giocatore.
    */
   static async #onCasaPmqg(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
+    // `data-tutti`: la squadra ha fatto qualcosa insieme, e il master non
+    // deve aprire sei righe per dare dieci punti a ognuno.
+    const attori = target.dataset.tutti
+      ? elencoGiocatori()
+      : [game.actors.get(target.dataset.id)].filter(Boolean);
+    if (!attori.length) return;
 
     const delta = Number(target.dataset.delta) || 0;
-    const attuale = attore.getFlag(MODULO, "casa") ?? {};
-    const punti = Math.max(0, (Number(attuale.pmqg) || 0) + delta);
+    for (const attore of attori) {
+      const attuale = attore.getFlag(MODULO, "casa") ?? {};
+      const prima = Math.max(0, Number(attuale.pmqg) || 0);
+      const punti = Math.max(0, prima + delta);
+      if (punti === prima) continue;
 
-    await attore.setFlag(MODULO, "casa", { ...attuale, pmqg: punti });
-    Agent.istanze.get(attore.id)?.aggiorna();
+      await attore.setFlag(MODULO, "casa", { ...attuale, pmqg: punti });
+      // Chi riceve punti lo deve sapere, e deve sapere dove spenderli: la
+      // riga porta ad House. Toglierli non suona — e' una correzione.
+      if (punti > prima) {
+        await segnaAvviso(attore, {
+          app: "casa", icona: APP.casa.icona, squilla: true,
+          titolo: game.i18n.format("CPRX.QgAvvisoPunti", { punti: punti - prima }),
+          testo: game.i18n.format("CPRX.QgAvvisoPuntiTesto", { totale: punti })
+        });
+      }
+      Agent.istanze.get(attore.id)?.aggiorna();
+    }
     this.render();
   }
 
