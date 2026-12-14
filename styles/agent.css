@@ -6666,6 +6666,83 @@
 }
 .cprx-agent .agent-console .agent-posta-identita.aperta > * + * { margin-top: 0.45rem; }
 
+/* I PNG del master: chi parla dalla console. Non sono pillole come
+   Messaggi e Mail sotto — quelle scelgono cosa guardi, queste chi sei — e
+   per questo hanno un'altra faccia: il tondo con le iniziali, il nome, il
+   numero, come una scheda di rubrica. La scelta porta il filo d'accento a
+   sinistra; il pallino dice che a quel PNG e' arrivato qualcosa. */
+.cprx-agent .agent-console .agent-png {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cprx-agent .agent-console .agent-png-titolo {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+.cprx-agent .agent-console .agent-png-elenco {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-voce {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: 0.5rem;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 9.5rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.45rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  line-height: 1.15;
+  text-align: left;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-voce:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-voce.scelta {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+}
+.cprx-agent .agent-console .agent-png-voce .agent-tondo-iniziali {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 0.72rem;
+}
+.cprx-agent .agent-console .agent-png-testo {
+  display: flex;
+  flex-direction: column;
+}
+.cprx-agent .agent-console .agent-png-testo b { font-size: 0.9rem; }
+.cprx-agent .agent-console .agent-png-testo small { font-size: 0.72rem; opacity: 0.6; }
+.cprx-agent .agent-console .agent-png-testo .fa-phone-volume { color: #5ef2a0; opacity: 1; }
+.cprx-agent .agent-scocca.agent-console button.agent-png-nuovo {
+  display: flex;
+  min-width: 0;
+  padding: 0.35rem 0.8rem;
+  border-style: dashed;
+  opacity: 0.75;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-nuovo:hover { opacity: 1; }
+.cprx-agent .agent-scocca.agent-console button.agent-png-modifica {
+  align-self: flex-start;
+  width: auto;
+  font-size: 0.8rem;
+}
+.cprx-agent .agent-console .agent-console-png,
+.cprx-agent .agent-console-chiamata-png {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
 /* La barra in cima a una schermata: indietro a sinistra, il titolo, i
    comandi della schermata a destra. */
 .cprx-agent .agent-console .agent-posta-barra {

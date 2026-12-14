@@ -37,6 +37,7 @@ verifica-soldi.cjs     prova il giro dei soldi, sempre fuori
 verifica-roach.cjs     prova il motore di Roach Race, sempre fuori
 verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
 verifica-elflines.cjs  prova le regole di Elflines Online, sempre fuori
+verifica-png.cjs       prova i PNG del master e dove va la loro posta
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
 
@@ -95,7 +96,7 @@ primo motivo per cui sembrava confusa.
 Adesso è **un pannello di lavoro**, ed è voluto:
 
 - **niente barra di stato**: niente ora, niente `GM`, niente numero. L'ora
-  del gioco sta nella scheda Tempo, il numero libero nella scheda Posta;
+  del gioco sta nella scheda Tempo, i PNG del master nella scheda Posta;
 - **niente scocca da telefono**: angoli vivi, niente filo rosso, niente
   vetro, spazzata, tacche e batteria;
 - **niente testata di marca**: sopra il contenuto c'è un titolo semplice
@@ -160,7 +161,7 @@ Addebita, Ripara, Spegni, Salva badge. Un'icona da sola va bene sul telefono,
 dove i gesti sono quelli di ogni telefono; su un banco di undici schede ogni
 riga ha i suoi, e indovinare cosa fa un dischetto accanto a una tendina è il
 modo di sbagliare scheda. Le tabelle che si toccano una volta — alloggi e
-vitto, l'identità del numero libero, la chat di gruppo — stanno piegate in un
+vitto, il modulo di un PNG, la chat di gruppo — stanno piegate in un
 `<details>` (`.agent-console-piega`): ci sono, ma non stanno fra il master e
 quello che fa a ogni sessione.
 
@@ -185,14 +186,18 @@ eletti. Chi aggiunge un'App con uno stato persistente la aggiunga a
 
 La console non è il telefono di nessuno. Per scrivere *come* qualcuno il
 master ha due strade: **impersonare** un attore (apre il suo Agent vero, con
-il suo numero — nessuna macchina nuova sotto) oppure il **numero libero**, che
-non ha una scheda dietro. Il destinatario si sceglie dall'elenco del tavolo —
-il master non deve ricordarsi i numeri dei suoi giocatori — e il campo libero
-resta per chi nel tavolo non c'è. Quel numero vive nell'impostazione di mondo
-`identitaMaster`, insieme al suo archivio: `#rotta()` lo riconosce e
-restituisce `attoreAltro: null, aMaster: true`, e il postino ne scrive una
-copia lì oltre che sulla scheda di chi riceve. È l'unico capo di corrispondenza
-senza attore, e l'unico che scriva in un'impostazione invece che in un flag.
+il suo numero — nessuna macchina nuova sotto) oppure uno dei suoi **PNG**,
+che non hanno una scheda dietro. Il destinatario si sceglie dall'elenco del
+tavolo — il master non deve ricordarsi i numeri dei suoi giocatori — e il
+campo libero resta per chi nel tavolo non c'è. I PNG vivono nell'impostazione
+di mondo `identitaMaster`, ognuno col suo archivio: `#rotta()` li riconosce e
+restituisce `attoreAltro: null, aMaster: true`, e il postino scrive una copia
+nell'archivio del PNG toccato oltre che sulla scheda di chi riceve. Sono gli
+unici capi di corrispondenza senza attore, e gli unici che scrivano in
+un'impostazione invece che in un flag. Vedi «I PNG del master».
+
+«Numero libero», nel resto di questo file e nei commenti, è il nome di
+prima: vuol dire un PNG del master.
 
 ## La prima accensione
 
@@ -325,16 +330,18 @@ elenco di `idVoce` potato come `zpostLette`. Il numero di quelle aperte sta
 sul tasto, sull'icona della Banca e sulla tessera del dock
 (`richiesteAperte()`).
 
-**Le richieste al numero libero le paga il master dalla console.** Il
-numero libero non ha una scheda e quindi un portafogli: «Paga» —
-nella bolla del filo e in cima alla scheda Banca — accredita direttamente
-chi ha chiesto, come ogni pagamento del master, scrive la riga nel suo
-registro e gli risponde nel filo dal numero libero («Ti ho mandato 300 eb»),
-così il giocatore sa che è arrivato e da chi. «Rifiuta» chiude e basta.
-Le chiuse stanno in `identitaMaster().richiesteChiuse`, che
-`identitaMaster()` deve restituire per la stessa ragione di `mailLette`; il
-numero delle aperte sta accanto alla voce Banca della console
-(`richiesteAlMaster()`).
+**Le richieste ai PNG le paga il master dalla console.** Un PNG non ha
+una scheda e quindi un portafogli: «Paga» — nella bolla del filo e in cima
+alla scheda Banca — accredita direttamente chi ha chiesto, come ogni
+pagamento del master, scrive la riga nel suo registro e gli risponde nel
+filo **dal PNG a cui l'aveva chiesta** («Ti ho mandato 300 eb»), anche se
+in quel momento il master sta parlando come un altro: così il giocatore sa
+che è arrivato e da chi. «Rifiuta» chiude e basta. La Banca mostra le
+richieste di **tutti** i PNG, con scritto per chi («per Sgt. Ortega») quando
+i PNG sono più d'uno: `richiesteAlMaster()` senza argomenti le prende
+tutte, e ogni voce porta `_identita`. Le chiuse stanno nel
+`richiesteChiuse` del PNG; il numero delle aperte sta accanto alla voce
+Banca della console.
 
 **Le scadenze sono il conto del primo del mese letto prima che arrivi**:
 casa e vitto, le App a canone installate, l'abbonamento a Elflines (a zero
@@ -1439,13 +1446,12 @@ in privato** — la stessa riga in fili separati, nessuno sa degli altri — o
 scelta non conta, e la nota sotto lo dice. `postaNuovoInvia` legge la
 tendina; `postaInvia` adesso risponde **solo** nel filo aperto.
 
-Sopra le due linguette c'è una riga sola che dice **chi stai facendo
-parlare** — «Scrivi come Fixer · 555-9000» — con «Cambia» che apre il
-modulo dell'identità (`identitaApri`). Era una tabella piegata in fondo, e
-il master non sapeva con che nome stesse scrivendo. Senza numero libero il
-modulo è l'unica cosa sulla scheda.
+Sopra le due linguette c'è **chi stai facendo parlare**: i PNG, uno per
+scheda, e «Modifica» sotto per nome e numero di quello scelto. Vedi «I PNG
+del master». Senza PNG il modulo per crearne uno è l'unica cosa sulla
+scheda.
 
-I non letti del master stanno in `identitaMaster().letti`, la stessa forma
+I non letti del master stanno nei `letti` di ogni PNG, la stessa forma
 della mappa `letti` di un attore: aprire un filo lo segna letto
 (`#segnaFiloLetto()`). Il filo aperto scorre da solo in fondo
 (`data-filo-aperto`), una volta per filo.
@@ -1462,10 +1468,16 @@ finestra no.
 
 Non c'è una seconda macchina delle chiamate. Il corpo di `chiamataCorrente()`
 è diventato `statoChiamata(voci, mio, opzioni)`, e la console lo chiama sulle
-voci del numero libero (`trafficoMaster()`: l'archivio più le buste ancora in
-giro, come `traffico()` per un attore) con `copre: false` — il master vede i
-numeri, la copertura vale solo dentro un Agent. Dal filo di un giocatore
-«Chiama» (`masterChiama`) fa partire una chiamata dal numero libero.
+voci di un PNG (`trafficoMaster(id)`: il suo archivio più le buste ancora in
+giro che lo toccano, come `traffico()` per un attore) con `copre: false` — il
+master vede i numeri, la copertura vale solo dentro un Agent. Dal filo di un
+giocatore «Chiama» (`masterChiama`) fa partire una chiamata dal PNG scelto.
+
+`chiamataMaster()` senza argomenti guarda **tutti** i PNG, prima quello
+scelto: il fixer squilla anche mentre il master scrive come la poliziotta.
+La chiamata porta `identita`, e Rispondi e Riaggancia parlano con la voce del
+PNG chiamato, non di quello scelto. Con più PNG la striscia dice per chi è
+(«per Sgt. Ortega»), e la scheda del PNG chiamato porta la cornetta.
 
 Un intervallo da un secondo (`#avviaSquillo()`) aggiorna la durata scrivendo
 sul DOM e ridisegna solo quando la faccia della chiamata cambia — squilla, in
@@ -1497,10 +1509,68 @@ libero): è il mittente che il giocatore legge — «Arasaka · Risorse Umane»,
 rubrica al numero libero (`#mittenteMail()`), perché su una mail il mittente
 è quello che c'è scritto. Le risposte tornano comunque al numero libero.
 
-Le mail aperte dalla console stanno in `identitaMaster().mailLette`, che
-`identitaMaster()` deve restituire: `scriviIdentitaMaster()` riscrive
-l'oggetto per intero partendo da lì, e un campo che non restituisce si
-perde alla prima scrittura.
+Le mail aperte dalla console stanno nei `mailLette` del PNG, che
+`pulisciIdentita()` deve restituire: `scriviIdentitaMaster()` riscrive il
+PNG per intero partendo da lì, e un campo che non restituisce si perde alla
+prima scrittura.
+
+### I PNG del master
+
+Il master gioca più PNG, e molti non hanno una scheda: il fixer, la
+centralinista di Arasaka, il ricettatore. Prima c'era **un** numero libero,
+e tutta la posta finiva in un archivio solo — un giocatore che scriveva al
+ricettatore lo vedeva rispondere col nome del fixer. Adesso i PNG sono una
+lista, e ognuno ha **il suo archivio**: messaggi, chiamate, mail, letti e
+richieste chiuse. Due PNG non si leggono la posta a vicenda, come due
+telefoni.
+
+```js
+// impostazione di mondo `identitaMaster`
+{ identita: [{ id, nome, numero, filo, letti, mailLette, richiesteChiuse }], attiva: id }
+```
+
+**La forma vecchia si legge ancora**: un oggetto solo con `nome`, `numero` e
+`filo` diventa una lista di un PNG con l'id fisso `libero` (`datiMaster()`),
+e la prima scrittura salva la forma nuova. Chi aggiorna non perde la posta.
+
+Due modi di chiedere, e la differenza conta:
+
+| chi | cosa usa | perché |
+|---|---|---|
+| la console che scrive, segna letto, cancella | `identitaMaster()` — il PNG **scelto** | è quello con cui il master sta parlando |
+| chi instrada: postino, `#rotta()`, `invia()`, gli avvisi, il nome sul display di un Agent | `identitaPerNumero()`, `numeriMaster()`, `voceDiIdentita()` — **tutti** | un giocatore scrive al fixer anche mentre il master parla come la poliziotta |
+
+Il postino scrive la copia nell'archivio di **ogni** PNG che la voce tocca
+(da lui, a lui, o lui fra i membri di un gruppo) e solo in quello.
+
+`identitaMaster()` senza PNG torna un guscio con `id: null` e `numero: ""`:
+chi la legge non deve controllare `null`. `scriviIdentitaMaster()` su un PNG
+che non c'è ne crea uno **solo se la scrittura porta un numero** — segnare
+letto un filo senza PNG lasciava un PNG senza nome nell'elenco.
+
+**Un numero è di uno solo.** `numeroMasterLibero()` rifiuta il numero di un
+attore e quello di un altro PNG, e `assegnaNumero()` non dà mai a un attore
+il numero di un PNG: due capi con lo stesso numero vorrebbero dire posta
+consegnata a caso. «Numero a caso» riempie il campo e non salva: cambiare
+per sbaglio il numero di un PNG in uso vuol dire che i giocatori non lo
+trovano più.
+
+Nella console i PNG sono **schede d'identità**, non pillole: tondo con le
+iniziali, nome, numero. Messaggi e Mail, subito sotto, sono pillole e
+scelgono *cosa guardi*; i PNG scelgono *chi sei*, e con la stessa faccia
+sembravano due file dello stesso filtro. Il pallino dice che a quel PNG è
+arrivato qualcosa (`nuoviMaster(id)`), e la somma su tutti sta accanto alla
+voce Messaggi della console. Cambiare PNG richiude il filo e la mail aperti
+(`#azzeraPosta()`): erano la posta di un altro.
+
+Eliminare un PNG si porta via il suo archivio; le conversazioni sui
+telefoni dei giocatori restano, ma da quel momento il numero non risponde
+più («numero inesistente»).
+
+Gli avvisi dicono a quale PNG è arrivato («Sgt. Ortega · messaggio da
+Kiwi»), e un PNG che scrive a un altro PNG non è posta in arrivo:
+`#destinatariSpuntati()` li toglie dai destinatari, e `avvisaMaster()` non
+suona.
 
 ## Numero coperto
 
@@ -2442,6 +2512,7 @@ node verifica-soldi.cjs
 node verifica-roach.cjs
 node verifica-garden.cjs
 node verifica-elflines.cjs
+node verifica-png.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -2489,7 +2560,7 @@ no, il modulo di modifica, l'account vuoto e quello della prima versione.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centosettantasei casi: tutte le viste dei due template, più le varianti che
+centosettantotto casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2508,7 +2579,20 @@ corse, WatchBox spento, acceso e su un Agent
 interno, Brainwasher a metà ciclo e completo, Sentinel con e senza nodi esposti, Patch Pro in
 bozze e vuota, la home senza sfondo e le impostazioni col selettore.
 
-Dall'ultimo giro: la Banca coi tasti Richieste e Scadenze (e senza Carta e
+Dall'ultimo giro: la posta del master con più PNG — la scheda scelta, il
+pallino su quello a cui è arrivato qualcosa, la cornetta su quello che
+squilla — il modulo di un PNG che c'è già (col tasto per eliminarlo) e
+quello del primo PNG, senza «Annulla»; e «per Sgt. Ortega» sulla striscia
+della chiamata e su una richiesta nella Banca.
+
+`verifica-png.cjs` prova i PNG fuori da Foundry, estraendo le funzioni come
+`verifica-soldi.cjs`: la forma vecchia letta e riscritta senza perdere la
+posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce
+vada solo al PNG che tocca — busta in giro compresa — i non letti e le
+richieste per PNG, e che senza PNG una scrittura senza numero non ne crei
+uno vuoto.
+
+Prima ancora: la Banca coi tasti Richieste e Scadenze (e senza Carta e
 Componi), le richieste ricevute — una coperta, dove il numero non deve
 comparire — e vuote, le scadenze con l'arretrato e i soldi che non bastano
 e fuori dal tavolo, e la bolla di una richiesta aperta e una chiusa; nella

@@ -607,6 +607,9 @@ async function assegnaNumero(attore, { forza = false } = {}) {
 
   const usati = rubricaNumeri();
   usati.delete(numeroDi(attore));
+  // I numeri dei PNG del master non hanno una scheda, ma sono presi lo
+  // stesso: due capi con un numero solo vorrebbero dire posta a caso.
+  for (const n of numeriMaster()) usati.set(n, null);
 
   let seme = 0;
   for (const carattere of attore.id) seme = (seme * 31 + carattere.charCodeAt(0)) % 10000;
@@ -693,26 +696,173 @@ async function scriviElencoGiocatori(ids) {
   return game.settings.set(MODULO, "elencoGiocatori", { ids });
 }
 
-/** L'identita' libera del master: un nome e un numero senza scheda dietro. */
-function identitaMaster() {
-  const dati = game.settings.get(MODULO, "identitaMaster") ?? {};
+/* --- le identita' del master ------------------------------------------ */
+
+/**
+ * Il master gioca piu' PNG, e molti non hanno una scheda: il fixer, la
+ * centralinista di Arasaka, il ricettatore. Ognuno e' un'**identita'** —
+ * un nome e un numero — con il **suo** archivio: messaggi, chiamate, mail,
+ * i letti e le richieste di soldi chiuse. Due PNG non si leggono la posta a
+ * vicenda, come due telefoni.
+ *
+ * L'impostazione `identitaMaster` tiene `{ identita: [...], attiva }`. La
+ * forma vecchia — un oggetto solo con `nome`, `numero` e `filo` — si legge
+ * come una lista di un'identita' con l'id fisso `libero`, cosi' chi
+ * aggiorna non perde niente, e la prima scrittura la riscrive nuova.
+ *
+ * `identitaMaster()` torna **quella attiva**: e' il PNG con cui la console
+ * sta scrivendo, e quasi tutti i chiamanti vogliono quello. Chi instrada —
+ * il postino, `#rotta()`, gli avvisi — guarda invece **tutte**, con
+ * `identitaPerNumero()`: un giocatore scrive al fixer anche mentre il
+ * master sta parlando come la poliziotta.
+ */
+function pulisciIdentita(dati, id) {
   return {
-    nome: dati.nome ?? "",
-    numero: dati.numero ?? "",
-    filo: Array.isArray(dati.filo) ? dati.filo : [],
-    // Le mail del numero libero gia' aperte dalla console: la stessa
-    // regola di `zpostLette`, una per una e non per filo.
-    mailLette: Array.isArray(dati.mailLette) ? dati.mailLette : [],
-    // Le richieste di soldi al numero libero gia' pagate o rifiutate.
-    richiesteChiuse: Array.isArray(dati.richiesteChiuse) ? dati.richiesteChiuse : [],
+    id: dati?.id || id || foundry.utils.randomID(),
+    nome: dati?.nome ?? "",
+    numero: normalizzaNumero(dati?.numero ?? "") || "",
+    filo: Array.isArray(dati?.filo) ? dati.filo : [],
+    // Le mail gia' aperte dalla console: la stessa regola di `zpostLette`,
+    // una per una e non per filo.
+    mailLette: Array.isArray(dati?.mailLette) ? dati.mailLette : [],
+    // Le richieste di soldi a questo numero gia' pagate o rifiutate.
+    richiesteChiuse: Array.isArray(dati?.richiesteChiuse) ? dati.richiesteChiuse : [],
     // I messaggi letti dalla console, per filo: la stessa forma di `letti`
     // su un Agent — `{ chiave: quando }`, numero o `g:<id>`.
-    letti: (dati.letti && typeof dati.letti === "object") ? dati.letti : {}
+    letti: (dati?.letti && typeof dati.letti === "object") ? dati.letti : {}
   };
 }
 
-async function scriviIdentitaMaster(parziale) {
-  return game.settings.set(MODULO, "identitaMaster", { ...identitaMaster(), ...parziale });
+/** Tutta l'impostazione, gia' nella forma nuova. */
+function datiMaster() {
+  const grezzi = game.settings.get(MODULO, "identitaMaster") ?? {};
+  if (Array.isArray(grezzi.identita)) {
+    const identita = grezzi.identita.map(d => pulisciIdentita(d));
+    const attiva = identita.some(i => i.id === grezzi.attiva) ? grezzi.attiva : (identita[0]?.id ?? null);
+    return { identita, attiva };
+  }
+  // La forma di prima: un numero libero solo. Diventa la prima identita'.
+  const vecchia = (grezzi.nome || grezzi.numero || grezzi.filo?.length)
+    ? [pulisciIdentita(grezzi, "libero")]
+    : [];
+  return { identita: vecchia, attiva: vecchia[0]?.id ?? null };
+}
+
+async function scriviDatiMaster(dati) {
+  return game.settings.set(MODULO, "identitaMaster", {
+    identita: dati.identita, attiva: dati.attiva ?? null
+  });
+}
+
+function identitaMasterTutte() {
+  return datiMaster().identita;
+}
+
+/**
+ * L'identita' attiva, o quella con questo id. Senza identita' torna un
+ * guscio vuoto — `numero: ""` — cosi' chi la legge non deve controllare
+ * `null` prima di chiedere il nome.
+ */
+function identitaMaster(id = null) {
+  const dati = datiMaster();
+  const cerca = id ?? dati.attiva;
+  return dati.identita.find(i => i.id === cerca) ?? { ...pulisciIdentita({}, "guscio"), id: null };
+}
+
+/** L'identita' del master che ha questo numero, o `null`. */
+function identitaPerNumero(grezzo) {
+  const numero = normalizzaNumero(grezzo);
+  if (!numero) return null;
+  return identitaMasterTutte().find(i => i.numero === numero) ?? null;
+}
+
+/** I numeri di tutti i PNG del master. */
+function numeriMaster() {
+  return new Set(identitaMasterTutte().map(i => i.numero).filter(Boolean));
+}
+
+/**
+ * Scrive su un'identita' — quella attiva se non si dice quale. Se quella
+ * identita' non c'e', ne nasce una solo se la scrittura porta un numero:
+ * segnare letto un filo quando non c'e' nessun PNG non deve lasciare un
+ * PNG senza nome e senza numero nell'elenco.
+ */
+async function scriviIdentitaMaster(parziale, id = null) {
+  const dati = datiMaster();
+  const cerca = id ?? dati.attiva;
+  const indice = dati.identita.findIndex(i => i.id === cerca);
+  if (indice >= 0) {
+    dati.identita[indice] = pulisciIdentita({ ...dati.identita[indice], ...parziale });
+  } else {
+    if (!normalizzaNumero(parziale?.numero)) return null;
+    const nuova = pulisciIdentita({ ...parziale, id: cerca ?? undefined });
+    dati.identita.push(nuova);
+    if (!dati.attiva) dati.attiva = nuova.id;
+  }
+  return scriviDatiMaster(dati);
+}
+
+/** Un PNG nuovo: nasce attivo, perche' lo si crea per scriverci subito. */
+async function aggiungiIdentitaMaster({ nome = "", numero = "" } = {}) {
+  const dati = datiMaster();
+  const nuova = pulisciIdentita({ nome, numero });
+  dati.identita.push(nuova);
+  dati.attiva = nuova.id;
+  await scriviDatiMaster(dati);
+  return nuova;
+}
+
+async function attivaIdentitaMaster(id) {
+  const dati = datiMaster();
+  if (!dati.identita.some(i => i.id === id) || dati.attiva === id) return;
+  dati.attiva = id;
+  await scriviDatiMaster(dati);
+}
+
+/**
+ * Toglie un PNG e il suo archivio. Le copie sulle schede dei giocatori
+ * restano — come cancellare una chat — ma da li' quel numero non risponde
+ * piu': scrivergli torna «numero inesistente».
+ */
+async function eliminaIdentitaMaster(id) {
+  const dati = datiMaster();
+  dati.identita = dati.identita.filter(i => i.id !== id);
+  if (dati.attiva === id) dati.attiva = dati.identita[0]?.id ?? null;
+  await scriviDatiMaster(dati);
+}
+
+/**
+ * Un numero e' libero per un PNG se non e' di un attore e non e' gia' di
+ * un altro PNG. `tranne` e' l'identita' che si sta modificando: il suo
+ * numero e' gia' suo.
+ */
+function numeroMasterLibero(numero, tranne = null) {
+  const n = normalizzaNumero(numero);
+  if (!n) return false;
+  if (attorePerNumero(n)) return false;
+  return !identitaMasterTutte().some(i => i.numero === n && i.id !== tranne);
+}
+
+/** Un numero a caso che non sia di nessuno, per un PNG nuovo. */
+function numeroMasterProposto() {
+  const prefisso = prefissoNumeri();
+  for (let passo = 0; passo < 10000; passo++) {
+    const candidato = `${prefisso}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
+    if (numeroMasterLibero(candidato)) return candidato;
+  }
+  return "";
+}
+
+/**
+ * La voce tocca questa identita'? Da lei, a lei, o lei fra i membri di un
+ * gruppo. E' la regola con cui il postino sceglie in quale archivio
+ * scrivere, e con cui `trafficoMaster()` sceglie le buste ancora in giro.
+ */
+function voceDiIdentita(voce, identita) {
+  const mio = identita?.numero;
+  if (!mio) return false;
+  if (normalizzaNumero(voce.da) === mio || normalizzaNumero(voce.a) === mio) return true;
+  return Array.isArray(voce.membri) && voce.membri.some(n => normalizzaNumero(n) === mio);
 }
 
 /* --- banca ------------------------------------------------------------ */
@@ -787,28 +937,36 @@ async function chiudiRichiesta(attore, idVoce) {
 }
 
 /**
- * Le richieste di soldi arrivate al numero libero del master. Il numero
- * libero non ha una scheda e quindi un portafogli: «Paga» accredita
- * direttamente chi ha chiesto, come ogni pagamento del master, e il master
- * possiede ogni scheda.
+ * Le richieste di soldi arrivate ai PNG del master. Un PNG non ha una
+ * scheda e quindi un portafogli: «Paga» accredita direttamente chi ha
+ * chiesto, come ogni pagamento del master, e il master possiede ogni
+ * scheda. Senza `id` le guarda tutte, perche' la Banca della console
+ * mostra le richieste di ogni PNG; ogni voce porta `_identita`, l'id del
+ * PNG a cui e' arrivata.
  */
-function richiesteAlMaster() {
-  const master = identitaMaster();
-  const mio = normalizzaNumero(master.numero);
-  if (!mio) return [];
-  const chiuse = new Set(master.richiesteChiuse);
-  return trafficoMaster()
-    .filter(v => eRichiesta(v) && normalizzaNumero(v.da) !== mio && !chiuse.has(v.idVoce))
-    .sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+function richiesteAlMaster(id = null) {
+  const elenco = id ? [identitaMaster(id)] : identitaMasterTutte();
+  const voci = [];
+  for (const identita of elenco) {
+    const mio = identita.numero;
+    if (!mio) continue;
+    const chiuse = new Set(identita.richiesteChiuse);
+    for (const v of trafficoMaster(identita.id)) {
+      if (!eRichiesta(v) || normalizzaNumero(v.da) === mio || chiuse.has(v.idVoce)) continue;
+      if (normalizzaNumero(v.a) !== mio) continue;
+      voci.push({ ...v, _identita: identita.id });
+    }
+  }
+  return voci.sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
 }
 
-async function chiudiRichiestaMaster(idVoce) {
-  const master = identitaMaster();
-  if (!idVoce || master.richiesteChiuse.includes(idVoce)) return;
-  const vive = new Set(trafficoMaster().filter(eRichiesta).map(v => v.idVoce));
+async function chiudiRichiestaMaster(idVoce, id = null) {
+  const master = identitaMaster(id);
+  if (!idVoce || !master.id || master.richiesteChiuse.includes(idVoce)) return;
+  const vive = new Set(trafficoMaster(master.id).filter(eRichiesta).map(v => v.idVoce));
   await scriviIdentitaMaster({
-    richiesteChiuse: [...master.richiesteChiuse.filter(id => vive.has(id)), idVoce]
-  });
+    richiesteChiuse: [...master.richiesteChiuse.filter(i => vive.has(i)), idVoce]
+  }, master.id);
 }
 
 /**
@@ -1119,17 +1277,20 @@ async function consegna(messaggio) {
       if (attore) await archivia(attore, voce);
     }
 
-    // Il capo senza scheda: il numero libero del master. Il suo archivio e'
+    // I capi senza scheda: i PNG del master. Il loro archivio e'
     // un'impostazione di mondo, quindi lo scrive solo il postino — che e'
-    // un GM, l'unico che possa scriverci.
+    // un GM, l'unico che possa scriverci. La copia va nell'archivio di ogni
+    // PNG che la voce tocca, e solo in quello: due PNG non si leggono la
+    // posta a vicenda.
     if ((f.aMaster || f.daMaster) && game.user.isGM) {
-      const master = identitaMaster();
-      if (!master.filo.some(v => v.idVoce === voce.idVoce)) {
+      const limite = limiteFilo();
+      for (const master of identitaMasterTutte()) {
+        if (!voceDiIdentita(voce, master)) continue;
+        if (master.filo.some(v => v.idVoce === voce.idVoce)) continue;
         const filoNuovo = [...master.filo, voce].sort((a, b) => a.quando - b.quando);
-        const limite = limiteFilo();
         await scriviIdentitaMaster({
           filo: filoNuovo.length > limite ? filoNuovo.slice(-limite) : filoNuovo
-        });
+        }, master.id);
       }
     }
   }
@@ -1298,8 +1459,8 @@ async function invia(dati) {
     daAttore: daAttore?.id ?? null,
     aAttore: aAttore?.id ?? null,
     aAttori: aAttori.map(a => a.id),
-    daNome: dati.daNome ?? daAttore?.name ?? (dati.daMaster ? identitaMaster().nome : ""),
-    aNome: dati.aNome ?? aAttore?.name ?? (dati.aMaster ? identitaMaster().nome : ""),
+    daNome: dati.daNome ?? daAttore?.name ?? (dati.daMaster ? (identitaPerNumero(dati.da)?.nome ?? "") : ""),
+    aNome: dati.aNome ?? aAttore?.name ?? (dati.aMaster ? (identitaPerNumero(dati.a)?.nome ?? "") : ""),
     // In un gruppo il numero non si copre: entrarci vuol dire mostrarlo a
     // tutti quelli che ci sono dentro, e un `???` in mezzo a sei persone
     // non sarebbe copertura, sarebbe un buco nell'elenco dei membri.
@@ -1342,13 +1503,13 @@ async function spedisciAlGruppo({
     return false;
   }
 
-  const numeroMaster = normalizzaNumero(identitaMaster().numero);
+  const delMaster = numeriMaster();
   const attori = [];
   const spenti = [];
   let aMaster = false;
 
   for (const numero of destinatari) {
-    if (numeroMaster && numero === numeroMaster) { aMaster = true; continue; }
+    if (delMaster.has(numero)) { aMaster = true; continue; }
     const attore = attorePerNumero(numero);
     if (attore) attori.push(attore);
     else spenti.push(numero);
@@ -1617,37 +1778,50 @@ function oggettoRisposta(oggetto) {
  * nessun altro in linea.
  */
 function chiamataCorrente(attore) {
-  const libero = normalizzaNumero(identitaMaster().numero);
   return statoChiamata(traffico(attore), numeroDi(attore), {
     coperti: numeriCoperti(attore),
-    // Il numero libero non ha una scheda: quando chiama il master, sul
-    // display va il nome che si e' dato, non dieci cifre.
+    // Un PNG del master non ha una scheda: quando chiama, sul display va
+    // il nome che il master gli ha dato, non dieci cifre.
     nomeDi: (n) => nomePerNumero(attore, n) || attorePerNumero(n)?.name
-      || (libero && n === libero ? identitaMaster().nome : "") || n
+      || identitaPerNumero(n)?.nome || n
   });
 }
 
 /**
- * La chiamata del numero libero del master. Stessa macchina di un Agent —
- * le voci sono le stesse, cambia solo da dove si leggono — e nessuna
- * copertura: la console vede i nomi, come per i messaggi.
+ * La chiamata di un PNG del master. Stessa macchina di un Agent — le voci
+ * sono le stesse, cambia solo da dove si leggono — e nessuna copertura: la
+ * console vede i nomi, come per i messaggi.
+ *
+ * Senza `id` cerca su **tutti** i PNG, prima quello attivo: il fixer
+ * squilla anche mentre il master sta scrivendo come la poliziotta, e la
+ * striscia deve dire a chi stanno telefonando. La chiamata porta
+ * `identita`, l'id del PNG che risponde.
  */
-function chiamataMaster() {
-  const numero = normalizzaNumero(identitaMaster().numero);
-  if (!numero) return null;
-  return statoChiamata(trafficoMaster(), numero, {
-    coperti: new Set(), copre: false,
-    nomeDi: (n) => attorePerNumero(n)?.name || n
-  });
+function chiamataMaster(id = null) {
+  const attiva = identitaMaster();
+  const elenco = id
+    ? [identitaMaster(id)]
+    : [attiva, ...identitaMasterTutte().filter(i => i.id !== attiva.id)];
+  for (const identita of elenco) {
+    if (!identita.numero) continue;
+    const c = statoChiamata(trafficoMaster(identita.id), identita.numero, {
+      coperti: new Set(), copre: false,
+      nomeDi: (n) => attorePerNumero(n)?.name || identitaPerNumero(n)?.nome || n
+    });
+    if (c) return { ...c, identita: identita.id, identitaNome: identita.nome || identita.numero };
+  }
+  return null;
 }
 
 /**
- * Il traffico del numero libero: l'archivio nell'impostazione di mondo piu'
- * le buste ancora in giro, come `traffico()` per un attore. Senza le buste
- * uno squillo al master si vedrebbe solo dopo che il postino l'ha
- * archiviato — e dopo 45 secondi non squilla piu'.
+ * Il traffico di un PNG del master: il suo archivio nell'impostazione di
+ * mondo piu' le buste ancora in giro che lo toccano, come `traffico()` per
+ * un attore. Senza le buste uno squillo al master si vedrebbe solo dopo
+ * che il postino l'ha archiviato — e dopo 45 secondi non squilla piu'.
  */
-function trafficoMaster() {
+function trafficoMaster(id = null) {
+  const master = identitaMaster(id);
+  if (!master.numero && !master.filo.length) return [];
   const viste = new Set();
   const voci = [];
   const inGiro = [];
@@ -1655,9 +1829,10 @@ function trafficoMaster() {
     const f = messaggio.flags?.[MODULO];
     if (!f?.tipo || !TIPI_DA_ARCHIVIARE.has(f.tipo)) continue;
     if (!f.aMaster && !f.daMaster) continue;
+    if (!voceDiIdentita(f, master)) continue;
     inGiro.push({ ...f, quando: f.quando ?? messaggio.timestamp });
   }
-  for (const voce of [...identitaMaster().filo, ...inGiro]) {
+  for (const voce of [...master.filo, ...inGiro]) {
     if (voce.idVoce) {
       if (viste.has(voce.idVoce)) continue;
       viste.add(voce.idVoce);
@@ -1665,6 +1840,32 @@ function trafficoMaster() {
     voci.push(voce);
   }
   return voci.sort((a, b) => a.quando - b.quando);
+}
+
+/**
+ * Quanto c'e' di nuovo per un PNG: messaggi non letti (per filo, con la
+ * mappa `letti`) e mail non aperte. E' il pallino accanto al suo nome nella
+ * console, e la somma su tutti e' il numero accanto alla voce Posta: un
+ * giocatore che scrive al fixer mentre il master parla come la poliziotta
+ * deve vedersi lo stesso.
+ */
+function nuoviMaster(id = null) {
+  const master = identitaMaster(id);
+  const mio = master.numero;
+  if (!mio) return { sms: 0, mail: 0, totale: 0 };
+  const lette = new Set(master.mailLette);
+  let sms = 0;
+  let mail = 0;
+  for (const v of trafficoMaster(master.id)) {
+    if (normalizzaNumero(v.da) === mio) continue;
+    if (v.tipo === TIPO.EMAIL) {
+      if (!lette.has(v.idVoce)) mail += 1;
+    } else if (v.tipo === TIPO.SMS) {
+      const chiave = v.idGruppo ? chiaveGruppo(v.idGruppo) : normalizzaNumero(v.da);
+      if ((v.quando ?? 0) > (master.letti[chiave] ?? 0)) sms += 1;
+    }
+  }
+  return { sms, mail, totale: sms + mail };
 }
 
 /**
@@ -1783,12 +1984,12 @@ async function spedisciChiamata({
   const destinatari = numeri.filter(n => n !== mio);
   if (!destinatari.length) return false;
 
-  const numeroMaster = normalizzaNumero(identitaMaster().numero);
+  const delMaster = numeriMaster();
   const attori = [];
   let aMaster = false;
 
   for (const numero of destinatari) {
-    if (numeroMaster && numero === numeroMaster) { aMaster = true; continue; }
+    if (delMaster.has(numero)) { aMaster = true; continue; }
     const attore = attorePerNumero(numero);
     if (attore) attori.push(attore);
   }
@@ -6114,8 +6315,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const numero = chiave;
     const conversazione = conversazioni(this.attore).find(c => c.chiave === numero);
     // Il numero libero del master risponde anche se non e' un attore.
-    const attore = attorePerNumero(numero)
-      ?? (numero === normalizzaNumero(identitaMaster().numero) ? { name: identitaMaster().nome } : null);
+    const png = identitaPerNumero(numero);
+    const attore = attorePerNumero(numero) ?? (png ? { name: png.nome || png.numero } : null);
     const coperto = !!conversazione?.coperto;
     const chiuse = richiesteChiuse(this.attore);
 
@@ -9635,7 +9836,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // Il numero libero del master non ha una scheda dietro: la sua posta la
     // archivia il postino nell'impostazione di mondo, non su un attore.
-    if (altro === normalizzaNumero(identitaMaster().numero)) {
+    if (identitaPerNumero(altro)) {
       return { mio, altro, attoreAltro: null, aMaster: true };
     }
 
@@ -12506,6 +12707,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       postaNuovoInvia: AgentMaster.#onPostaNuovoInvia,
       postaElenco: AgentMaster.#onPostaElenco,
       identitaApri: AgentMaster.#onIdentitaApri,
+      identitaNuova: AgentMaster.#onIdentitaNuova,
+      identitaScegli: AgentMaster.#onIdentitaScegli,
+      identitaElimina: AgentMaster.#onIdentitaElimina,
       postaCancella: AgentMaster.#onPostaCancella,
       apriFilo: AgentMaster.#onApriFilo,
       // Le chiamate del numero libero
@@ -12693,6 +12897,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       inLinea: c.connesso,
       chiamo: c.uscente && !c.connesso,
       nome: c.nome,
+      // Con piu' PNG la striscia dice chi stanno chiamando: il master deve
+      // sapere con che voce rispondere prima di premere.
+      png: identitaMasterTutte().length > 1 ? c.identitaNome : "",
       durata: durataDa(c.rispostaQuando)
     };
   }
@@ -12735,7 +12942,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const gruppi = [
       { titolo: game.i18n.localize("CPRX.ConsoleGruppoSessione"), schede: [
         voce("tavolo", game.i18n.localize("CPRX.Tavolo"), "fa-solid fa-users"),
-        voce("posta", game.i18n.localize("CPRX.AppMessaggi"), APP.messaggi.icona),
+        voce("posta", game.i18n.localize("CPRX.AppMessaggi"), APP.messaggi.icona,
+          identitaMasterTutte().reduce((somma, i) => somma + nuoviMaster(i.id).totale, 0)),
         voce("incarichi", game.i18n.localize("CPRX.AppLavori"), APP.lavori.icona),
         voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona, richiesteAlMaster().length),
         voce("tempo", game.i18n.localize("CPRX.TempoTitolo"), APP.calendario.icona),
@@ -13349,6 +13557,10 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         return {
           id: v.idVoce,
           nome: chi ? identita(chi).handle : (v.daNome || v.da),
+          // A quale PNG l'hanno chiesta: con un PNG solo non serve dirlo.
+          png: identitaMasterTutte().length > 1
+            ? (identitaMaster(v._identita).nome || identitaMaster(v._identita).numero)
+            : "",
           importo: Math.floor(Number(v.richiesta.importo)),
           causale: v.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
           quando: etichettaQuando(v),
@@ -13562,7 +13774,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       nome: master.nome,
       numero: master.numero,
       configurata: !!master.numero,
-      identitaApri: !master.numero || !!this.stato.identitaApri,
+      ...this.#contestoPng(master),
       immagine: this.stato.immagine ?? "",
       destinatari,
       haDestinatari: destinatari.length > 0,
@@ -13610,6 +13822,37 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
             : null
         })),
         vuoto: !aperto?.voci.length
+      } : null
+    };
+  }
+
+  /**
+   * I PNG del master: chi parla dalla console. Una fila di pillole — una
+   * per PNG, col pallino se gli e' arrivato qualcosa — e il modulo per
+   * crearne uno o cambiarne nome e numero. Senza PNG il modulo e' l'unica
+   * cosa sulla scheda: non c'e' niente da cui scrivere.
+   */
+  #contestoPng(master) {
+    const tutte = identitaMasterTutte();
+    const modo = !tutte.length ? "nuova" : (this.stato.identitaModulo ?? null);
+    const squilla = chiamataMaster();
+    return {
+      pngs: tutte.map(i => ({
+        id: i.id,
+        nome: i.nome || i.numero || "—",
+        iniziale: iniziali(i.nome || i.numero || "?"),
+        numero: i.numero,
+        attiva: i.id === master.id,
+        nuovi: nuoviMaster(i.id).totale,
+        squilla: squilla?.identita === i.id && squilla.inArrivo
+      })),
+      haPng: tutte.length > 0,
+      piuPng: tutte.length > 1,
+      identitaModulo: modo ? {
+        nuova: modo === "nuova",
+        nome: modo === "nuova" ? "" : master.nome,
+        numero: modo === "nuova" ? (this.stato.identitaProposto ?? "") : master.numero,
+        annullabile: tutte.length > 0
       } : null
     };
   }
@@ -14586,7 +14829,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const quanto = Math.floor(Number(voce.richiesta.importo));
     if (!attore || !(quanto > 0)) return;
 
-    const master = identitaMaster();
+    // Paga e risponde il PNG a cui l'hanno chiesta, non quello attivo.
+    const master = identitaMaster(voce._identita);
     const causale = voce.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale");
     if (!(await accredita(attore, quanto, causale))) {
       ui.notifications.warn(game.i18n.localize("CPRX.BancaNonApplicabile"));
@@ -14599,7 +14843,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       causale,
       controparte: master.nome || game.i18n.localize("CPRX.BancaFixer")
     });
-    await chiudiRichiestaMaster(voce.idVoce);
+    await chiudiRichiestaMaster(voce.idVoce, master.id);
 
     if (master.numero) {
       await invia({
@@ -14622,7 +14866,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** «Rifiuta»: la richiesta si chiude e non si muove niente. */
   static async #onRichiestaRifiuta(event, target) {
-    await chiudiRichiestaMaster(target.dataset.richiesta);
+    const voce = richiesteAlMaster().find(v => v.idVoce === target.dataset.richiesta);
+    if (voce) await chiudiRichiestaMaster(voce.idVoce, voce._identita);
     this.render();
   }
 
@@ -14639,32 +14884,93 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  /**
+   * Salva il modulo del PNG: uno nuovo, o nome e numero di quello attivo.
+   * Il numero non puo' essere di un personaggio ne' di un altro PNG: due
+   * capi con lo stesso numero vorrebbero dire posta consegnata a caso.
+   */
   static async #onSalvaIdentita() {
     const nome = (this.element.querySelector('[name="nomeLibero"]')?.value ?? "").trim();
     const numero = normalizzaNumero(this.element.querySelector('[name="numeroLibero"]')?.value ?? "");
+    const nuova = !identitaMasterTutte().length || this.stato.identitaModulo === "nuova";
+    const attiva = identitaMaster();
 
-    if (numero && attorePerNumero(numero)) {
+    if (!numero) {
+      ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
+      return;
+    }
+    if (!numeroMasterLibero(numero, nuova ? null : attiva.id)) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumeroGiaPreso"));
       return;
     }
 
-    await scriviIdentitaMaster({ nome, numero });
-    this.stato.identitaApri = false;
+    if (nuova) await aggiungiIdentitaMaster({ nome, numero });
+    else await scriviIdentitaMaster({ nome, numero }, attiva.id);
+
+    this.stato.identitaModulo = null;
+    AgentMaster.#azzeraPosta(this);
     this.render();
   }
 
-  /** Un numero libero pescato a caso, che non sia gia' di qualcuno. */
-  static async #onRigeneraIdentita() {
-    const usati = rubricaNumeri();
-    const prefisso = prefissoNumeri();
-    for (let passo = 0; passo < 10000; passo++) {
-      const candidato = `${prefisso}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
-      if (usati.has(candidato)) continue;
-      await scriviIdentitaMaster({ numero: candidato });
-      this.render();
+  /**
+   * Un numero pescato a caso, che non sia gia' di qualcuno. Riempie il
+   * campo e basta: salvare e' il tasto accanto, e un numero cambiato per
+   * sbaglio su un PNG in uso vorrebbe dire che i giocatori non lo trovano
+   * piu'.
+   */
+  static #onRigeneraIdentita() {
+    const candidato = numeroMasterProposto();
+    if (!candidato) {
+      ui.notifications.error(game.i18n.localize("CPRX.NumeriEsauriti"));
       return;
     }
-    ui.notifications.error(game.i18n.localize("CPRX.NumeriEsauriti"));
+    const campo = this.element.querySelector('[name="numeroLibero"]');
+    if (campo) campo.value = candidato;
+  }
+
+  /** «Nuovo PNG»: il modulo vuoto, con un numero gia' pescato. */
+  static #onIdentitaNuova() {
+    const apri = this.stato.identitaModulo !== "nuova";
+    this.stato.identitaModulo = apri ? "nuova" : null;
+    this.stato.identitaProposto = apri ? numeroMasterProposto() : "";
+    this.render();
+  }
+
+  /** Cambiare PNG chiude tutto quello che era aperto: era la posta di un altro. */
+  static async #onIdentitaScegli(event, target) {
+    const id = target.dataset.id;
+    if (!id) return;
+    this.stato.identitaModulo = null;
+    AgentMaster.#azzeraPosta(this);
+    await attivaIdentitaMaster(id);
+    this.render();
+  }
+
+  /**
+   * Toglie il PNG attivo, con il suo archivio. Le conversazioni sulle
+   * schede dei giocatori restano, ma da quel momento il numero non
+   * risponde piu'.
+   */
+  static async #onIdentitaElimina() {
+    const master = identitaMaster();
+    if (!master.id) return;
+    const conferma = await AgentMaster.#chiediConferma(
+      game.i18n.localize("CPRX.PngElimina"),
+      game.i18n.format("CPRX.PngEliminaTesto", { nome: master.nome || master.numero }));
+    if (!conferma) return;
+    await eliminaIdentitaMaster(master.id);
+    this.stato.identitaModulo = null;
+    AgentMaster.#azzeraPosta(this);
+    this.render();
+  }
+
+  /** La posta aperta appartiene a un PNG: cambiandolo, si torna all'elenco. */
+  static #azzeraPosta(finestra) {
+    Object.assign(finestra.stato, {
+      conversazione: null, postaVista: null, immagine: "",
+      mailAperta: null, mailScrivi: false, mailA: null, mailOggetto: "", mailFirma: null
+    });
+    finestra._scorrimento = 0;
   }
 
   /** Apre l'Agent vero di un attore: da li' il master scrive come lui. */
@@ -14730,8 +15036,9 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  /** «Modifica»: nome e numero del PNG attivo. */
   static #onIdentitaApri() {
-    this.stato.identitaApri = !this.stato.identitaApri;
+    this.stato.identitaModulo = this.stato.identitaModulo === "modifica" ? null : "modifica";
     this.render();
   }
 
@@ -14747,7 +15054,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onMasterRispondi() {
     const c = chiamataMaster();
     if (!c?.inArrivo) return;
-    const master = identitaMaster();
+    // Risponde il PNG che stanno chiamando, anche se non e' quello attivo.
+    const master = identitaMaster(c.identita);
     await spedisciChiamata({
       idChiamata: c.idChiamata, stato: "risposta", membri: c.membri,
       da: master.numero, daMaster: true, daNome: master.nome,
@@ -14760,7 +15068,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onMasterRiaggancia() {
     const c = chiamataMaster();
     if (!c) return;
-    const master = identitaMaster();
+    const master = identitaMaster(c.identita);
     await spedisciChiamata({
       idChiamata: c.idChiamata,
       stato: c.mioStato === "squilla"
@@ -15064,7 +15372,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** I numeri spuntati nell'elenco del tavolo, piu' quelli scritti a mano. */
   #destinatariSpuntati() {
-    const master = normalizzaNumero(identitaMaster().numero);
+    // Nessun PNG scrive a un altro PNG: sarebbe il master che parla da solo.
+    const delMaster = numeriMaster();
 
     const spuntati = [...this.element.querySelectorAll('[name^="mdest-"]')]
       .filter(c => c.checked)
@@ -15075,7 +15384,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       .map(n => normalizzaNumero(n))
       .filter(Boolean);
 
-    return [...new Set([...spuntati, ...sciolti])].filter(n => n && n !== master);
+    return [...new Set([...spuntati, ...sciolti])].filter(n => n && !delMaster.has(n));
   }
 
   /**
@@ -15442,15 +15751,18 @@ Hooks.once("init", () => {
   });
 
   // L'identita' libera del master, per scrivere da un numero senza scheda.
+  // I PNG del master: nomi e numeri senza scheda dietro, ognuno col suo
+  // archivio. `{ identita: [...], attiva }` — vedi `datiMaster()`.
   game.settings.register(MODULO, "identitaMaster", {
     scope: "world", config: false, type: Object,
-    default: { nome: "", numero: "", filo: [] },
+    default: { identita: [], attiva: null },
     onChange: () => ridisegnaTutte()
   });
 
   game.modules.get(MODULO).api = {
     Agent, AgentMaster, APP, APP_ACQUISTABILI, TEMI, TIPO,
     elencoGiocatori, scriviElencoGiocatori, identitaMaster, scriviIdentitaMaster,
+    identitaMasterTutte, aggiungiIdentitaMaster, attivaIdentitaMaster, eliminaIdentitaMaster,
     movimenti, accredita,
     leggiVoci, scriviVoci, trovaEddies, svuotaCatalogo, diagnostica,
     trovaReputazione, muoviReputazione,
@@ -15846,21 +16158,28 @@ Hooks.on("createChatMessage", async (messaggio) => {
  */
 function avvisaMaster(f) {
   if (!game.user.isGM || !f.aMaster) return;
+  // Un PNG che scrive a un altro PNG non e' posta in arrivo: e' il master
+  // che parla da solo.
+  if (identitaPerNumero(f.da)) return;
   const nome = attorePerNumero(f.da)?.name || f.daNome || f.da || "—";
+  // A quale PNG: con piu' identita' «messaggio da Kiwi» non dice chi deve
+  // rispondere.
+  const destinatario = identitaMasterTutte().find(i => voceDiIdentita(f, i));
+  const png = destinatario?.nome || destinatario?.numero || "—";
   switch (f.tipo) {
     case TIPO.SMS:
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMessaggio", { nome }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMessaggio", { nome, png }));
       break;
     case TIPO.EMAIL:
       suona(SUONO_MESSAGGIO);
       ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMail",
-        { nome, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
+        { nome, png, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
       break;
     case TIPO.CHIAMATA:
-      if (f.stato !== "squilla" || normalizzaNumero(f.da) === normalizzaNumero(identitaMaster().numero)) break;
+      if (f.stato !== "squilla") break;
       suona(SUONO_CHIAMATA);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoChiamata", { nome }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoChiamata", { nome, png }));
       AgentMaster.apri();
       break;
   }

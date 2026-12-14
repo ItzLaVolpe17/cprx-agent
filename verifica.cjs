@@ -1585,6 +1585,13 @@ const baseMaster = {
   guidaScheda: "A cosa serve questa linguetta."
 };
 
+// I PNG del master: uno attivo, e un altro a cui e' arrivato qualcosa
+// mentre si parlava come il primo.
+const PNG = [
+  { id: "p1", nome: "Fixer", iniziale: "FI", numero: "555-9000", attiva: true, nuovi: 0, squilla: false },
+  { id: "p2", nome: "Sgt. Ortega", iniziale: "SO", numero: "555-9001", attiva: false, nuovi: 2, squilla: false }
+];
+
 const visteMaster = {
   vistaMasterBanca: {
     // Un colore solo: la scocca della console resta `app-console` anche
@@ -1650,11 +1657,12 @@ const visteMaster = {
     gruppi: schede("banca").map(g => ({ ...g, schede: g.schede.map(v =>
       v.chiave === "banca" ? { ...v, conta: 2 } : v) })),
     richieste: [
-      { id: "r1", nome: "Zero", importo: 300, causale: "Munizioni", quando: "21:04", pagabile: true },
+      { id: "r1", nome: "Zero", importo: 300, causale: "Munizioni", quando: "21:04", pagabile: true,
+        png: "Sgt. Ortega" },
       { id: "r2", nome: "555-0777", importo: 50, causale: "Senza causale", quando: "12 ago", pagabile: false }
     ],
     _con: ['agent-console-conta', 'data-action="richiestaPaga" data-richiesta="r1"',
-           'data-action="richiestaRifiuta" data-richiesta="r2"', "Munizioni"],
+           'data-action="richiestaRifiuta" data-richiesta="r2"', "Munizioni", "agent-console-png"],
     _senza: ['data-action="richiestaPaga" data-richiesta="r2"']
   },
   // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
@@ -1708,11 +1716,11 @@ const visteMaster = {
   // tasto per un messaggio nuovo in cima. Niente modulo, niente spunte.
   vistaMasterPosta: {
     _con: ['data-action="postaNuovo"', 'data-action="apriFilo"', 'data-action="postaCancella"',
-           'data-action="identitaApri"', "Scrivi come", "Messaggi · 1", "agent-punto", "Tu: ok"],
+           'data-action="identitaApri"', "Parli come", "Messaggi · 1", "agent-punto", "Tu: ok"],
     _senza: ['data-action="postaInvia"', 'name="testoLibero"', 'name="mdest-555-0142"',
              'name="nomeLibero"', 'data-action="mailInvia"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    identitaApri: false, modoMail: false, mailNuove: 0, smsNuovi: 1,
+    haPng: true, pngs: PNG, modoMail: false, mailNuove: 0, smsNuovi: 1,
     postaElenco: true, postaNuovo: false, postaFilo: false,
     haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
     haFili: true,
@@ -1728,7 +1736,7 @@ const visteMaster = {
            'data-action="postaNuovoInvia"', 'data-action="postaElenco"', "agent-posta-passo"],
     _senza: ['data-action="apriFilo"', 'data-action="postaInvia"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: true, postaFilo: false,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: true, postaFilo: false,
     haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
     immagine: "foto.png", fili: [], haFili: false, conversazione: null
   },
@@ -1741,7 +1749,7 @@ const visteMaster = {
     _senza: ['name="mdest-555-0142"', 'name="postaComeInvio"', 'data-action="apriFilo"',
              'name="bersaglio"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
     haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
       chiave: "555-0142", gruppo: false, nome: "Zero", numero: "555-0142", chiamabile: true,
@@ -1757,7 +1765,7 @@ const visteMaster = {
     _con: ['data-action="richiestaPaga" data-richiesta="r1"', 'data-action="richiestaRifiuta"',
            "Richiesta chiusa"],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
     haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
       chiave: "555-0142", gruppo: false, nome: "Zero", numero: "555-0142", chiamabile: true,
@@ -1775,7 +1783,7 @@ const visteMaster = {
     _senza: ['data-action="masterChiama"'],
     vistaMasterPosta: true,
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
     haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
       chiave: "g:abc123", gruppo: true, nome: "La banda", numero: "", chiamabile: false,
@@ -1786,10 +1794,37 @@ const visteMaster = {
   // Senza numero libero: solo il modulo per sceglierlo, e nient'altro.
   vistaMasterPostaSpenta: {
     vistaMasterPosta: true, gruppi: schede("posta"), nome: "", numero: "",
-    configurata: false, identitaApri: true, fili: [], haFili: false, conversazione: null,
+    configurata: false, haPng: false, pngs: [], fili: [], haFili: false, conversazione: null,
+    identitaModulo: { nuova: true, nome: "", numero: "555-4321", annullabile: false },
     destinatari: [], haDestinatari: false,
-    _con: ['name="nomeLibero"', 'data-action="salvaIdentita"', 'data-action="rigeneraIdentita"'],
-    _senza: ['data-action="postaModo"', 'data-action="postaNuovo"', 'data-action="identitaApri"']
+    _con: ['name="nomeLibero"', 'data-action="salvaIdentita"', 'data-action="rigeneraIdentita"',
+           'value="555-4321"', "Nuovo PNG"],
+    _senza: ['data-action="postaModo"', 'data-action="postaNuovo"', 'data-action="identitaApri"',
+             'data-action="identitaElimina"', 'data-action="identitaScegli"', "Annulla"]
+  },
+  // Piu' PNG: una pillola per uno, l'attivo acceso, il pallino su quello a
+  // cui e' arrivato qualcosa, e la cornetta su quello che squilla.
+  vistaMasterPostaPng: {
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "Fixer", numero: "555-9000",
+    configurata: true, haPng: true, modoMail: false, smsNuovi: 0, mailNuove: 0,
+    pngs: [PNG[0], { ...PNG[1], squilla: true }],
+    postaElenco: true, fili: [], haFili: false, conversazione: null,
+    destinatari: [], haDestinatari: false,
+    _con: ['data-action="identitaScegli" data-id="p1"', 'data-action="identitaScegli" data-id="p2"',
+           "Sgt. Ortega", "agent-png-voce scelta", "agent-punto", "fa-phone-volume",
+           'data-action="identitaNuova"', 'data-action="identitaApri"', "Parli come"],
+    _senza: ['name="nomeLibero"']
+  },
+  // Il modulo di un PNG che c'e' gia': nome e numero suoi, e si elimina.
+  vistaMasterPostaPngModifica: {
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "Fixer", numero: "555-9000",
+    configurata: true, haPng: true, pngs: PNG, modoMail: false,
+    identitaModulo: { nuova: false, nome: "Fixer", numero: "555-9000", annullabile: true },
+    postaElenco: true, fili: [], haFili: false, conversazione: null,
+    destinatari: [], haDestinatari: false,
+    _con: ['name="nomeLibero" value="Fixer"', 'value="555-9000"', 'data-action="identitaElimina"',
+           "Nome e numero del PNG", 'data-action="identitaApri">Annulla'],
+    _senza: ["agent-png-modifica"]
   },
   // La linguetta Mail: la mail nuova ha una schermata sua.
   vistaMasterMailScrivi: {
@@ -1836,15 +1871,17 @@ const visteMaster = {
   // La chiamata al numero libero: la striscia sta sopra qualunque scheda.
   vistaMasterChiamataInArrivo: {
     vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
-    chiamata: { inArrivo: true, inLinea: false, chiamo: false, nome: "Zero", durata: "00:00" },
-    _con: ['data-action="masterRispondi"', 'data-action="masterRiaggancia"', "Ti sta chiamando", "Zero"],
+    chiamata: { inArrivo: true, inLinea: false, chiamo: false, nome: "Zero", durata: "00:00",
+                png: "Sgt. Ortega" },
+    _con: ['data-action="masterRispondi"', 'data-action="masterRiaggancia"', "Ti sta chiamando", "Zero",
+           "agent-console-chiamata-png"],
     _senza: ["data-durata-master"]
   },
   vistaMasterChiamataInLinea: {
     vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
-    chiamata: { inArrivo: false, inLinea: true, chiamo: false, nome: "Zero", durata: "01:12" },
+    chiamata: { inArrivo: false, inLinea: true, chiamo: false, nome: "Zero", durata: "01:12", png: "" },
     _con: ['data-action="masterRiaggancia"', "data-durata-master", "01:12", "Riaggancia"],
-    _senza: ['data-action="masterRispondi"']
+    _senza: ['data-action="masterRispondi"', "agent-console-chiamata-png"]
   },
   vistaMasterZiggurat: {
     gruppi: schede("ziggurat"), vuoto: false, scheda: null,

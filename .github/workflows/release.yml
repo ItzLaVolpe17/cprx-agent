@@ -48,6 +48,7 @@ jobs:
           node verifica-roach.cjs
           node verifica-garden.cjs
           node verifica-elflines.cjs
+          node verifica-png.cjs
 
       - name: Manifest e pacchetto
         if: steps.v.outputs.esiste != '1'

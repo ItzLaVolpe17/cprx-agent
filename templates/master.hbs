@@ -34,6 +34,7 @@
     <i class="fa-solid {{#if chiamata.inArrivo}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
     <span class="agent-console-chiamata-testo">
       {{#if chiamata.inArrivo}}{{localize "CPRX.MasterChiamaIn"}} <b>{{chiamata.nome}}</b>{{/if}}
+      {{#if chiamata.png}}<span class="agent-console-chiamata-png">· {{localize "CPRX.PngPer" png=chiamata.png}}</span>{{/if}}
       {{#if chiamata.chiamo}}{{localize "CPRX.MasterStaChiamando"}} <b>{{chiamata.nome}}</b>…{{/if}}
       {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLinea"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
     </span>
@@ -74,7 +75,7 @@
       {{#each richieste}}
       <li class="agent-voce agent-richiesta-master">
         <span class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}} · {{this.importo}} eb</span>
+          <span class="agent-voce-titolo">{{this.nome}} · {{this.importo}} eb{{#if this.png}} <span class="agent-console-png">· {{localize "CPRX.PngPer" png=this.png}}</span>{{/if}}</span>
           <span class="agent-voce-sotto">{{this.causale}} · {{this.quando}}</span>
         </span>
         {{#if this.pagabile}}
@@ -315,16 +316,46 @@
   {{!-- ============================== POSTA ========================== --}}
   {{#if vistaMasterPosta}}
   <div class="agent-schermo agent-posta">
-    {{!-- Chi sei quando scrivi da qui. Una riga sola quando c'e'; il
-          modulo si apre solo per cambiarla, o finche' non c'e'. --}}
-    {{#if identitaApri}}
+    {{!-- Chi parla da qui: i PNG del master, uno per pillola, col pallino
+          se gli e' arrivato qualcosa. Ognuno ha la sua posta; cambiare PNG
+          cambia tutto quello che sta sotto. --}}
+    {{#if haPng}}
+    <div class="agent-png">
+      <span class="agent-png-titolo">{{localize "CPRX.PngParliCome"}}</span>
+      <div class="agent-png-elenco">
+        {{#each pngs}}
+        <button type="button" class="agent-png-voce {{#if this.attiva}}scelta{{/if}}"
+                data-action="identitaScegli" data-id="{{this.id}}">
+          <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
+          <span class="agent-png-testo">
+            <b>{{this.nome}}</b>
+            <small>{{#if this.squilla}}<i class="fa-solid fa-phone-volume"></i> {{/if}}{{this.numero}}</small>
+          </span>
+          {{#if this.nuovi}}<span class="agent-punto"></span>{{/if}}
+        </button>
+        {{/each}}
+        <button type="button" class="agent-png-voce agent-png-nuovo" data-action="identitaNuova">
+          <i class="fa-solid fa-plus"></i> {{localize "CPRX.PngNuovo"}}
+        </button>
+      </div>
+      {{#unless identitaModulo}}
+      <button type="button" class="agent-tasto-testo agent-png-modifica" data-action="identitaApri">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.PngModifica"}} {{nome}}
+      </button>
+      {{/unless}}
+    </div>
+    {{/if}}
+
+    {{#if identitaModulo}}
     <div class="agent-posta-identita aperta">
-      <p class="agent-posta-titolo">{{localize "CPRX.IdentitaLibera"}}</p>
+      <p class="agent-posta-titolo">
+        {{#if identitaModulo.nuova}}{{localize "CPRX.PngNuovoTitolo"}}{{else}}{{localize "CPRX.PngModificaTitolo"}}{{/if}}
+      </p>
       <p class="agent-nota">{{localize "CPRX.IdentitaLiberaNota"}}</p>
       <div class="agent-riga">
-        <input type="text" name="nomeLibero" value="{{nome}}"
+        <input type="text" name="nomeLibero" value="{{identitaModulo.nome}}"
                placeholder="{{localize 'CPRX.IdentitaNome'}}" />
-        <input type="text" name="numeroLibero" value="{{numero}}"
+        <input type="text" name="numeroLibero" value="{{identitaModulo.numero}}"
                placeholder="{{localize 'CPRX.Numero'}}" />
       </div>
       <div class="agent-azioni-riga">
@@ -332,20 +363,17 @@
           <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
         </button>
         <button type="button" data-action="rigeneraIdentita">
-          <i class="fa-solid fa-dice"></i> {{localize "CPRX.RigeneraNumero"}}
+          <i class="fa-solid fa-dice"></i> {{localize "CPRX.PngPesca"}}
         </button>
-        {{#if configurata}}
-        <button type="button" data-action="identitaApri">{{localize "CPRX.Annulla"}}</button>
+        {{#unless identitaModulo.nuova}}
+        <button type="button" data-action="identitaElimina">
+          <i class="fa-solid fa-trash"></i> {{localize "CPRX.PngElimina"}}
+        </button>
+        {{/unless}}
+        {{#if identitaModulo.annullabile}}
+        <button type="button" data-action="{{#if identitaModulo.nuova}}identitaNuova{{else}}identitaApri{{/if}}">{{localize "CPRX.Annulla"}}</button>
         {{/if}}
       </div>
-    </div>
-    {{else}}
-    <div class="agent-posta-identita">
-      <i class="fa-solid fa-id-badge"></i>
-      <span>{{localize "CPRX.PostaScriviCome"}} <b>{{nome}}</b> · {{numero}}</span>
-      <button type="button" class="agent-tasto-testo" data-action="identitaApri">
-        <i class="fa-solid fa-pen"></i> {{localize "CPRX.PostaCambia"}}
-      </button>
     </div>
     {{/if}}
 
