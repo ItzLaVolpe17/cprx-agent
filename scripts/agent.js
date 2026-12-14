@@ -703,6 +703,8 @@ function identitaMaster() {
     // Le mail del numero libero gia' aperte dalla console: la stessa
     // regola di `zpostLette`, una per una e non per filo.
     mailLette: Array.isArray(dati.mailLette) ? dati.mailLette : [],
+    // Le richieste di soldi al numero libero gia' pagate o rifiutate.
+    richiesteChiuse: Array.isArray(dati.richiesteChiuse) ? dati.richiesteChiuse : [],
     // I messaggi letti dalla console, per filo: la stessa forma di `letti`
     // su un Agent — `{ chiave: quando }`, numero o `g:<id>`.
     letti: (dati.letti && typeof dati.letti === "object") ? dati.letti : {}
@@ -782,6 +784,31 @@ async function chiudiRichiesta(attore, idVoce) {
   const resta = [...chiuse].filter(id => vive.has(id));
   resta.push(idVoce);
   await attore.setFlag(MODULO, "richiesteChiuse", resta);
+}
+
+/**
+ * Le richieste di soldi arrivate al numero libero del master. Il numero
+ * libero non ha una scheda e quindi un portafogli: «Paga» accredita
+ * direttamente chi ha chiesto, come ogni pagamento del master, e il master
+ * possiede ogni scheda.
+ */
+function richiesteAlMaster() {
+  const master = identitaMaster();
+  const mio = normalizzaNumero(master.numero);
+  if (!mio) return [];
+  const chiuse = new Set(master.richiesteChiuse);
+  return trafficoMaster()
+    .filter(v => eRichiesta(v) && normalizzaNumero(v.da) !== mio && !chiuse.has(v.idVoce))
+    .sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+}
+
+async function chiudiRichiestaMaster(idVoce) {
+  const master = identitaMaster();
+  if (!idVoce || master.richiesteChiuse.includes(idVoce)) return;
+  const vive = new Set(trafficoMaster().filter(eRichiesta).map(v => v.idVoce));
+  await scriviIdentitaMaster({
+    richiesteChiuse: [...master.richiesteChiuse.filter(id => vive.has(id)), idVoce]
+  });
 }
 
 /**
@@ -12473,6 +12500,8 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       rigeneraIdentita: AgentMaster.#onRigeneraIdentita,
       impersona: AgentMaster.#onImpersona,
       postaInvia: AgentMaster.#onPostaInvia,
+      richiestaPaga: AgentMaster.#onRichiestaPaga,
+      richiestaRifiuta: AgentMaster.#onRichiestaRifiuta,
       postaNuovo: AgentMaster.#onPostaNuovo,
       postaNuovoInvia: AgentMaster.#onPostaNuovoInvia,
       postaElenco: AgentMaster.#onPostaElenco,
@@ -12700,15 +12729,15 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // si fanno a ogni sessione (scrivere, pagare, far passare il tempo),
     // poi quello che si controlla, poi gli archivi che si compilano una
     // volta e si toccano di rado.
-    const voce = (chiave, etichetta, icona) => ({
-      chiave, etichetta, icona, attiva: scheda === chiave
+    const voce = (chiave, etichetta, icona, conta = 0) => ({
+      chiave, etichetta, icona, conta, attiva: scheda === chiave
     });
     const gruppi = [
       { titolo: game.i18n.localize("CPRX.ConsoleGruppoSessione"), schede: [
         voce("tavolo", game.i18n.localize("CPRX.Tavolo"), "fa-solid fa-users"),
         voce("posta", game.i18n.localize("CPRX.AppMessaggi"), APP.messaggi.icona),
         voce("incarichi", game.i18n.localize("CPRX.AppLavori"), APP.lavori.icona),
-        voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona),
+        voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona, richiesteAlMaster().length),
         voce("tempo", game.i18n.localize("CPRX.TempoTitolo"), APP.calendario.icona),
         voce("stati", game.i18n.localize("CPRX.StatiTitolo"), "fa-solid fa-wand-magic-sparkles"),
         voce("arena", game.i18n.localize("CPRX.ArenaTitolo"), APP_ACQUISTABILI.gladiator.icona)
@@ -13315,6 +13344,17 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       vistaMasterBanca: true,
+      richieste: richiesteAlMaster().map(v => {
+        const chi = game.actors.get(v.daAttore) ?? attorePerNumero(v.da);
+        return {
+          id: v.idVoce,
+          nome: chi ? identita(chi).handle : (v.daNome || v.da),
+          importo: Math.floor(Number(v.richiesta.importo)),
+          causale: v.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
+          quando: etichettaQuando(v),
+          pagabile: !!chi
+        };
+      }),
       giocatori: giocatori.map((a, i) => {
         const eddies = trovaEddies(a);
         return {
@@ -13561,7 +13601,13 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
             : "",
           testo: testoVoce(v),
           immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
-          ora: etichettaQuando(v)
+          ora: etichettaQuando(v),
+          // Una richiesta di soldi al numero libero: Paga e Rifiuta finche'
+          // e' aperta, poi una riga che lo dice.
+          richiesta: !v.uscente && eRichiesta(v)
+            ? { id: v.idVoce, importo: Math.floor(Number(v.richiesta.importo)),
+                aperta: !master.richiesteChiuse.includes(v.idVoce) }
+            : null
         })),
         vuoto: !aperto?.voci.length
       } : null
@@ -14524,6 +14570,59 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }));
 
     Agent.istanze.get(attore.id)?.aggiorna();
+    this.render();
+  }
+
+  /**
+   * «Paga» su una richiesta arrivata al numero libero. Il numero libero
+   * non ha soldi suoi: il master accredita chi ha chiesto, scrive la riga
+   * nel suo registro e gli risponde nel filo, cosi' il giocatore sa che e'
+   * arrivato e da chi.
+   */
+  static async #onRichiestaPaga(event, target) {
+    const voce = richiesteAlMaster().find(v => v.idVoce === target.dataset.richiesta);
+    if (!voce) return;
+    const attore = game.actors.get(voce.daAttore) ?? attorePerNumero(voce.da);
+    const quanto = Math.floor(Number(voce.richiesta.importo));
+    if (!attore || !(quanto > 0)) return;
+
+    const master = identitaMaster();
+    const causale = voce.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale");
+    if (!(await accredita(attore, quanto, causale))) {
+      ui.notifications.warn(game.i18n.localize("CPRX.BancaNonApplicabile"));
+      return;
+    }
+    await segnaMovimento(attore, {
+      id: foundry.utils.randomID(),
+      quando: Date.now(), mondo: oraMondo(),
+      importo: quanto,
+      causale,
+      controparte: master.nome || game.i18n.localize("CPRX.BancaFixer")
+    });
+    await chiudiRichiestaMaster(voce.idVoce);
+
+    if (master.numero) {
+      await invia({
+        tipo: TIPO.SMS,
+        testo: game.i18n.format("CPRX.RichiestaPagataTesto", { quanto, causale }),
+        da: master.numero,
+        a: normalizzaNumero(voce.da),
+        daNome: master.nome,
+        daAttore: null,
+        aAttore: attore,
+        daMaster: true,
+        anonimo: false
+      });
+    }
+
+    ui.notifications.info(game.i18n.format("CPRX.BancaFatto", { quanto, nome: attore.name }));
+    Agent.istanze.get(attore.id)?.aggiorna();
+    this.render();
+  }
+
+  /** «Rifiuta»: la richiesta si chiude e non si muove niente. */
+  static async #onRichiestaRifiuta(event, target) {
+    await chiudiRichiestaMaster(target.dataset.richiesta);
     this.render();
   }
 

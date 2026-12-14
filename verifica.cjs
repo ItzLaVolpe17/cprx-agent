@@ -1597,6 +1597,7 @@ const visteMaster = {
            'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
            'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
     _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
+             'data-action="richiestaPaga"', 'agent-console-conta',
              'data-orologio', 'agent-stato', '>GM<',
              'agent-batteria', 'app-banca', 'qualunque cosa scegli qui',
              'agent-schede', 'agent-scheda-tasto'],
@@ -1641,6 +1642,20 @@ const visteMaster = {
       alloggi: [{ chiave: "conaptCorp", nome: "Conapt corporativo", costo: 0, scelto: true }],
       vitti: []
     }]
+  },
+  // Le richieste di soldi al numero libero: in cima alla Banca, col numero
+  // accanto alla voce. Chi non ha piu' una scheda si puo' solo rifiutare.
+  vistaMasterBancaRichieste: {
+    vistaMasterBanca: true, vuoto: true, giocatori: [],
+    gruppi: schede("banca").map(g => ({ ...g, schede: g.schede.map(v =>
+      v.chiave === "banca" ? { ...v, conta: 2 } : v) })),
+    richieste: [
+      { id: "r1", nome: "Zero", importo: 300, causale: "Munizioni", quando: "21:04", pagabile: true },
+      { id: "r2", nome: "555-0777", importo: 50, causale: "Senza causale", quando: "12 ago", pagabile: false }
+    ],
+    _con: ['agent-console-conta', 'data-action="richiestaPaga" data-richiesta="r1"',
+           'data-action="richiestaRifiuta" data-richiesta="r2"', "Munizioni"],
+    _senza: ['data-action="richiestaPaga" data-richiesta="r2"']
   },
   // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
   vistaMasterBancaTavoloVuoto: {
@@ -1733,6 +1748,24 @@ const visteMaster = {
       membriTesto: "", vuoto: false,
       voci: [{ uscente: false, chiamata: true, mittente: "", testo: "Chiamata ricevuta", ora: "21:00" },
              { uscente: true, chiamata: false, mittente: "", testo: "ci sei?", ora: "21:04" }]
+    }
+  },
+  // Una richiesta di soldi nel filo del master: aperta Paga e Rifiuta,
+  // chiusa una riga che lo dice.
+  vistaMasterPostaRichiesta: {
+    vistaMasterPosta: true,
+    _con: ['data-action="richiestaPaga" data-richiesta="r1"', 'data-action="richiestaRifiuta"',
+           "Richiesta chiusa"],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    identitaApri: false, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
+    conversazione: {
+      chiave: "555-0142", gruppo: false, nome: "Zero", numero: "555-0142", chiamabile: true,
+      membriTesto: "", vuoto: false,
+      voci: [{ uscente: false, chiamata: false, mittente: "", testo: "Ti chiedo 50 eb — birra", ora: "20:00",
+               richiesta: { id: "r0", importo: 50, aperta: false } },
+             { uscente: false, chiamata: false, mittente: "", testo: "Ti chiedo 300 eb — munizioni", ora: "21:04",
+               richiesta: { id: "r1", importo: 300, aperta: true } }]
     }
   },
   // Il filo di gruppo del master: la riga dei membri, chi parla, e niente

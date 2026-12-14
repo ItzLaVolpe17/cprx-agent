@@ -13,7 +13,7 @@
     {{#each this.schede}}
     <button type="button" class="agent-console-voce {{#if this.attiva}}attiva{{/if}}"
             data-action="scheda" data-scheda="{{this.chiave}}">
-      <i class="{{this.icona}}"></i><span>{{this.etichetta}}</span>
+      <i class="{{this.icona}}"></i><span>{{this.etichetta}}{{#if this.conta}} <b class="agent-console-conta">{{this.conta}}</b>{{/if}}</span>
     </button>
     {{/each}}
     {{/each}}
@@ -63,6 +63,33 @@
   {{!-- ============================= BANCA ============================ --}}
   {{#if vistaMasterBanca}}
   <div class="agent-schermo">
+    {{#if richieste.length}}
+    {{!-- Le richieste di soldi arrivate al numero libero. Il numero libero
+          non ha un portafogli: «Paga» accredita chi ha chiesto. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.RichiesteAlMaster"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each richieste}}
+      <li class="agent-voce agent-richiesta-master">
+        <span class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}} · {{this.importo}} eb</span>
+          <span class="agent-voce-sotto">{{this.causale}} · {{this.quando}}</span>
+        </span>
+        {{#if this.pagabile}}
+        <button type="button" class="agent-primario" data-action="richiestaPaga" data-richiesta="{{this.id}}">
+          <i class="fa-solid fa-check"></i> {{localize "CPRX.BancaPaga"}}
+        </button>
+        {{/if}}
+        <button type="button" data-action="richiestaRifiuta" data-richiesta="{{this.id}}">
+          {{localize "CPRX.RichiestaRifiuta"}}
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
     <div class="agent-sezione-riga">
       <span class="agent-etichetta">{{localize "CPRX.BancaPagamenti"}}</span>
       <span class="agent-filetto"></span>
@@ -480,6 +507,20 @@
         {{/if}}
         {{#if this.immagine}}<img class="agent-bolla-immagine" src="{{this.immagine}}" alt="" />{{/if}}
         <span class="agent-bolla-testo">{{#if this.chiamata}}<i class="fa-solid fa-phone"></i> {{/if}}{{this.testo}}</span>
+        {{#if this.richiesta}}
+        {{#if this.richiesta.aperta}}
+        <span class="agent-bolla-richiesta">
+          <button type="button" class="agent-primario" data-action="richiestaPaga" data-richiesta="{{this.richiesta.id}}">
+            <i class="fa-solid fa-check"></i> {{localize "CPRX.BancaPagaQuanto" quanto=this.richiesta.importo}}
+          </button>
+          <button type="button" data-action="richiestaRifiuta" data-richiesta="{{this.richiesta.id}}">
+            {{localize "CPRX.RichiestaRifiuta"}}
+          </button>
+        </span>
+        {{else}}
+        <span class="agent-bolla-chiusa">{{localize "CPRX.BancaRichiestaChiusa"}}</span>
+        {{/if}}
+        {{/if}}
         <span class="agent-bolla-ora">{{this.ora}}</span>
       </li>
       {{/each}}

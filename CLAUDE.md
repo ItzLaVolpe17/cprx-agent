@@ -325,6 +325,17 @@ elenco di `idVoce` potato come `zpostLette`. Il numero di quelle aperte sta
 sul tasto, sull'icona della Banca e sulla tessera del dock
 (`richiesteAperte()`).
 
+**Le richieste al numero libero le paga il master dalla console.** Il
+numero libero non ha una scheda e quindi un portafogli: «Paga» —
+nella bolla del filo e in cima alla scheda Banca — accredita direttamente
+chi ha chiesto, come ogni pagamento del master, scrive la riga nel suo
+registro e gli risponde nel filo dal numero libero («Ti ho mandato 300 eb»),
+così il giocatore sa che è arrivato e da chi. «Rifiuta» chiude e basta.
+Le chiuse stanno in `identitaMaster().richiesteChiuse`, che
+`identitaMaster()` deve restituire per la stessa ragione di `mailLette`; il
+numero delle aperte sta accanto alla voce Banca della console
+(`richiesteAlMaster()`).
+
 **Le scadenze sono il conto del primo del mese letto prima che arrivi**:
 casa e vitto, le App a canone installate, l'abbonamento a Elflines (a zero
 se il vitto lo comprende). `scadenzeDelMese()` rifà gli stessi conti di
@@ -2478,7 +2489,7 @@ no, il modulo di modifica, l'account vuoto e quello della prima versione.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centosettantaquattro casi: tutte le viste dei due template, più le varianti che
+centosettantasei casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2500,7 +2511,8 @@ bozze e vuota, la home senza sfondo e le impostazioni col selettore.
 Dall'ultimo giro: la Banca coi tasti Richieste e Scadenze (e senza Carta e
 Componi), le richieste ricevute — una coperta, dove il numero non deve
 comparire — e vuote, le scadenze con l'arretrato e i soldi che non bastano
-e fuori dal tavolo, e la bolla di una richiesta aperta e una chiusa.
+e fuori dal tavolo, e la bolla di una richiesta aperta e una chiusa; nella
+console, le richieste al numero libero in cima alla Banca e nel filo.
 
 Prima ancora ci sono anche i cinque passi della prima accensione (con la
 variante del Corporativo, che non sceglie dove vive), Corp Link senza badge e

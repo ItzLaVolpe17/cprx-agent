@@ -6505,6 +6505,36 @@
   overflow-wrap: anywhere;
   text-align: left;
 }
+/* Le richieste aperte accanto alla voce Banca. */
+.cprx-agent .agent-console-conta {
+  display: inline-block;
+  min-width: 1.1rem;
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--agent-allarme, #ff3b52);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+/* Una richiesta di soldi nella console: chi e quanto, poi i due tasti. */
+.cprx-agent .agent-richiesta-master {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+}
+.cprx-agent .agent-richiesta-master > .agent-voce-testo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.cprx-agent .agent-scocca .agent-richiesta-master > button,
+.cprx-agent .agent-scocca .agent-bolla-richiesta > button { flex: 0 0 auto; width: auto; }
+.cprx-agent .agent-bolla-richiesta {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
 .cprx-agent .agent-scocca.agent-console button.agent-console-voce:hover {
   background: rgba(255, 255, 255, 0.05);
   color: var(--app-tinta);
