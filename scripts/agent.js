@@ -101,6 +101,9 @@ const APP = {
   telefono: { etichetta: "CPRX.AppTelefono", icona: "fa-solid fa-phone", speciale: "telefono" },
   banca: { etichetta: "CPRX.AppBanca", icona: "fa-solid fa-building-columns", speciale: "banca" },
   casa: { etichetta: "CPRX.AppCasa", icona: "fa-solid fa-house-chimney", speciale: "casa" },
+  // Il Quartier Generale ha un'App sua e non sta dentro House: un tavolo
+  // che non lo usa lo spegne dalla console, e l'icona sparisce.
+  qg: { etichetta: "CPRX.AppQg", icona: "fa-solid fa-warehouse", speciale: "qg" },
   negozio: { etichetta: "CPRX.AppNegozio", icona: "fa-solid fa-cart-shopping", speciale: "negozio" },
   appstore: { etichetta: "CPRX.AppStore", icona: "fa-solid fa-cloud-arrow-down", speciale: "appstore" },
   // Le impostazioni sono un'App come le altre: l'ingranaggio nella barra di
@@ -2584,22 +2587,292 @@ function eCorporativo(attore) {
 }
 
 /**
- * Le migliorie del Quartier Generale, dal DLC «Non c'e' Posto Come Casa».
- * Costano Punti Miglioria (PMQG) e due di loro toccano il conto del mese:
- * la riduzione dell'affitto e l'orto idroponico. Le altre due sono
- * finzione — un'infermeria e un salotto non cambiano una cifra, cambiano
- * dove succedono le cose.
+ * Il Quartier Generale, dal DLC «Non c'e' Posto Come Casa».
  *
- * Gli sconti sono quelli del prototipo, e sono percentuali di proposito:
- * «una fascia in meno» non si puo' scrivere in una tabella dove il master
- * ha aggiunto alloggi suoi.
+ * La prima versione era inventata: punti per personaggio, quattro migliorie
+ * di cui una (l'orto) che il manuale non ha, e uno sconto d'affitto di un
+ * terzo che il manuale non dice. Adesso segue il DLC:
+ *
+ * - i **PMQG sono della squadra**, non di un personaggio: il GM li assegna
+ *   insieme ai PM della colonna Gruppo, e si spendono con una decisione
+ *   collettiva — nel modulo un giocatore **propone**, il master **approva**;
+ * - le **migliorie sono dodici**, 40 PMQG l'una, ognuna si compra una volta
+ *   e prende **un potenziamento** da 40. Due fanno eccezione: la Riduzione
+ *   dell'Affitto prende un potenziamento per letto fino a raddoppiare i letti
+ *   del QG, il Sostegno Morale fino a dieci;
+ * - **i punti non tornano**: il manuale non prevede di smontare, e
+ *   un'Autorimessa distrutta li perde per scritto. Togliere una miglioria
+ *   dalla console e' una distruzione, non un rimborso;
+ * - senza **accesso** al QG i benefici non valgono.
+ *
+ * Del modulo fanno conti solo due migliorie, perche' sono le due che
+ * toccano i soldi che il modulo tiene gia': la Riduzione dell'Affitto (per
+ * chi vive nel QG, una categoria piu' in basso nella tabella degli alloggi)
+ * e il Sostegno Morale (50 eb in meno di vitto a testa). Il resto sono
+ * bonus a prove, guarigione, progetti: stanno scritti nell'App, e li
+ * applica il tavolo — la stessa scelta del tempo morto.
  */
-const MIGLIORIE_QG = {
-  riduzione: { costo: 40, scontoCanone: 0.33 },
-  infermeria: { costo: 40 },
-  salotto: { costo: 40 },
-  orto: { costo: 40, scontoCibo: 0.2 }
+const QG_COSTO = 40;
+
+const QG_MIGLIORIE = {
+  autorimessa: { potenziamenti: 1 },
+  addestramento: { potenziamenti: 1 },
+  infermeria: { potenziamenti: 1 },
+  laboratorio: { potenziamenti: 1 },
+  lavagna: { potenziamenti: 1 },
+  postazione: { potenziamenti: 1 },
+  prigione: { potenziamenti: 1 },
+  riduzione: { potenziamenti: "letti" },
+  server: { potenziamenti: 1 },
+  salotto: { potenziamenti: 1 },
+  sostegno: { potenziamenti: 10 },
+  studio: { potenziamenti: 1 }
 };
+
+/** Quali livelli del Sostegno Morale rimpiazzano un livello piu' basso. */
+const QG_SOSTEGNO_SOSTITUISCE = { 4: 1, 8: 6, 9: 4 };
+const QG_SCONTO_SOSTEGNO = 50;
+const QG_CAPSULA = 100;
+const QG_REGISTRO_MASSIMO = 40;
+const QG_PROPOSTE_MASSIME = 5;
+
+/**
+ * Il QG come sta nell'impostazione di mondo `qg`, ripulito: chiavi che non
+ * esistono fuori, potenziamenti tagliati al massimo, numeri interi.
+ */
+function pulisciQg(dati) {
+  const d = (dati && typeof dati === "object") ? dati : {};
+  const letti = Math.max(1, Math.floor(Number(d.letti) || 1));
+  const migliorie = {};
+  for (const [chiave, valore] of Object.entries(d.migliorie ?? {})) {
+    if (!QG_MIGLIORIE[chiave]) continue;
+    const massimo = QG_MIGLIORIE[chiave].potenziamenti === "letti" ? letti : QG_MIGLIORIE[chiave].potenziamenti;
+    migliorie[chiave] = Math.min(massimo, Math.max(0, Math.floor(Number(valore) || 0)));
+  }
+  return {
+    versione: 1,
+    attivo: d.attivo !== false,
+    accesso: d.accesso !== false,
+    nome: String(d.nome ?? ""),
+    luogo: String(d.luogo ?? ""),
+    descrizione: String(d.descrizione ?? ""),
+    note: String(d.note ?? ""),
+    letti,
+    pmqg: Math.max(0, Math.floor(Number(d.pmqg) || 0)),
+    migliorie,
+    postazionePersa: !!d.postazionePersa,
+    registro: Array.isArray(d.registro) ? d.registro.slice(-QG_REGISTRO_MASSIMO) : []
+  };
+}
+
+/** Quanti potenziamenti prende una miglioria in questo QG. */
+function potenziamentiMassimi(qg, chiave) {
+  const def = QG_MIGLIORIE[chiave];
+  if (!def) return 0;
+  return def.potenziamenti === "letti" ? qg.letti : def.potenziamenti;
+}
+
+/**
+ * I bonus del Sostegno Morale accesi con `n` potenziamenti. Alcuni livelli
+ * rimpiazzano uno piu' basso (il 4 il primo, il 9 il quarto, l'8 il sesto):
+ * restano solo quelli che nessuno ha rimpiazzato.
+ */
+function bonusSostegno(n) {
+  const fino = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
+  const livelli = Array.from({ length: fino }, (_, i) => i + 1);
+  const spenti = new Set(livelli.map(l => QG_SOSTEGNO_SOSTITUISCE[l]).filter(Boolean));
+  return livelli.filter(l => !spenti.has(l));
+}
+
+/**
+ * L'affitto «una categoria piu' in basso»: il canone piu' alto fra quelli
+ * piu' bassi del tuo, saltando gli alloggi forniti dalla Corp e quelli a
+ * zero. Chi sta gia' nel piu' economico paga quanto un Hotel a Capsule
+ * ridotto, cioe' 100 eb, se pagava di piu'.
+ */
+function canoneRidotto(canone, tabella) {
+  if (!(canone > 0)) return canone;
+  const piuBassi = Object.values(tabella ?? {})
+    .filter(d => !d.corporativo && d.canone > 0 && d.canone < canone)
+    .map(d => d.canone);
+  return piuBassi.length ? Math.max(...piuBassi) : Math.min(canone, QG_CAPSULA);
+}
+
+/**
+ * Ogni cambiamento del QG e' un ordine, e passa da qui. Torna `{ qg }` con
+ * il QG nuovo, o `{ errore }` con il motivo per cui non si puo'. Pura:
+ * l'ora del registro arriva nell'ordine (`ora: { quando, mondo }`).
+ *
+ * La Postazione di Lavoro ha una regola sua: se va persa, spendere PMQG in
+ * altro prima di ricostruirla fa andare via il membro della squadra. Non
+ * blocca — il manuale da' la scelta — ma l'ordine torna `avviso` e il
+ * registro lo scrive.
+ */
+function opQg(qgDati, ordine) {
+  const qg = pulisciQg(qgDati);
+  const o = ordine ?? {};
+  const riga = (extra) => ({ id: o.id ?? `${o.ora?.quando ?? 0}-${qg.registro.length}`,
+    quando: o.ora?.quando ?? null, mondo: o.ora?.mondo ?? null, chi: o.chi ?? "", ...extra });
+  const scrivi = (extra) => { qg.registro = [...qg.registro, riga(extra)].slice(-QG_REGISTRO_MASSIMO); };
+
+  switch (o.azione) {
+    case "punti": {
+      const delta = Math.trunc(Number(o.delta) || 0);
+      const pmqg = Math.max(0, qg.pmqg + delta);
+      if (pmqg === qg.pmqg) return { errore: "niente" };
+      scrivi({ tipo: "punti", delta: pmqg - qg.pmqg, motivo: String(o.motivo ?? "") });
+      qg.pmqg = pmqg;
+      return { qg };
+    }
+    case "compra":
+    case "potenzia": {
+      const chiave = o.chiave;
+      if (!QG_MIGLIORIE[chiave]) return { errore: "chiave" };
+      const ha = chiave in qg.migliorie;
+      if (o.azione === "compra" && ha) return { errore: "gia" };
+      if (o.azione === "potenzia" && !ha) return { errore: "nonCostruita" };
+      if (o.azione === "potenzia" && qg.migliorie[chiave] >= potenziamentiMassimi(qg, chiave)) {
+        return { errore: "massimo" };
+      }
+      if (qg.pmqg < QG_COSTO) return { errore: "punti" };
+
+      let avviso = null;
+      if (qg.postazionePersa) {
+        if (chiave === "postazione") {
+          qg.postazionePersa = false;
+        } else {
+          qg.postazionePersa = false;
+          avviso = "postazione";
+          scrivi({ tipo: "postazioneVia" });
+        }
+      }
+      qg.pmqg -= QG_COSTO;
+      qg.migliorie[chiave] = o.azione === "compra" ? 0 : qg.migliorie[chiave] + 1;
+      scrivi({ tipo: o.azione, chiave, livello: qg.migliorie[chiave] });
+      return { qg, avviso };
+    }
+    case "togli": {
+      if (!(o.chiave in qg.migliorie)) return { errore: "nonCostruita" };
+      delete qg.migliorie[o.chiave];
+      if (o.chiave === "postazione") qg.postazionePersa = true;
+      scrivi({ tipo: "togli", chiave: o.chiave });
+      return { qg };
+    }
+    case "depotenzia": {
+      if (!(qg.migliorie[o.chiave] > 0)) return { errore: "niente" };
+      qg.migliorie[o.chiave] -= 1;
+      scrivi({ tipo: "depotenzia", chiave: o.chiave, livello: qg.migliorie[o.chiave] });
+      return { qg };
+    }
+    case "lascia": {
+      // La squadra rinuncia alla Postazione per sempre: il membro se ne va
+      // e la regola smette di pesare.
+      if (!qg.postazionePersa) return { errore: "niente" };
+      qg.postazionePersa = false;
+      scrivi({ tipo: "postazioneVia" });
+      return { qg };
+    }
+    case "dati": {
+      for (const campo of ["nome", "luogo", "descrizione", "note"]) {
+        if (campo in o) qg[campo] = String(o[campo] ?? "");
+      }
+      if ("letti" in o) {
+        qg.letti = Math.max(1, Math.floor(Number(o.letti) || 1));
+        if ("riduzione" in qg.migliorie) qg.migliorie.riduzione = Math.min(qg.migliorie.riduzione, qg.letti);
+      }
+      return { qg };
+    }
+    case "accesso":
+    case "attivo": {
+      qg[o.azione] = !!o.valore;
+      if (o.azione === "accesso") scrivi({ tipo: o.valore ? "accessoTorna" : "accessoPerso" });
+      return { qg };
+    }
+  }
+  return { errore: "azione" };
+}
+
+/** Un'App di serie sta sulla griglia se non vive dentro un'altra — e il QG solo se il tavolo lo usa. */
+function appDiSerieVisibile(chiave, def) {
+  if (def?.dentro) return false;
+  if (chiave === "qg") return statoQg().attivo;
+  return true;
+}
+
+function statoQg() {
+  return pulisciQg(game.settings.get(MODULO, "qg"));
+}
+
+/** I benefici valgono solo se il tavolo usa il QG e la squadra ci puo' entrare. */
+function qgInVigore(qg = statoQg()) {
+  return qg.attivo && qg.accesso;
+}
+
+async function scriviQg(qg) {
+  return game.settings.set(MODULO, "qg", pulisciQg(qg));
+}
+
+/** Le proposte aperte di tutti i personaggi, le piu' vecchie prima. */
+function proposteQg() {
+  return game.actors.contents.flatMap(a => {
+    const elenco = a.getFlag(MODULO, "qgProposte");
+    return (Array.isArray(elenco) ? elenco : [])
+      .filter(p => p && QG_MIGLIORIE[p.chiave])
+      .map(p => ({ ...p, attoreId: a.id, chi: identita(a).handle }));
+  }).sort((a, b) => (a.quando ?? 0) - (b.quando ?? 0));
+}
+
+/** Una riga del registro del QG, scritta per chi la legge. */
+function testoRegistroQg(r) {
+  const nome = r.chiave ? game.i18n.localize(`CPRX.Qg_${r.chiave}`) : "";
+  const chi = r.chi ? ` · ${r.chi}` : "";
+  switch (r.tipo) {
+    case "punti":
+      return game.i18n.format(r.delta > 0 ? "CPRX.QgRegPiu" : "CPRX.QgRegMeno",
+        { n: Math.abs(r.delta), motivo: r.motivo ? ` · ${r.motivo}` : "" });
+    case "compra": return game.i18n.format("CPRX.QgRegCompra", { nome }) + chi;
+    case "potenzia": return game.i18n.format("CPRX.QgRegPotenzia", { nome, n: r.livello }) + chi;
+    case "togli": return game.i18n.format("CPRX.QgRegTogli", { nome });
+    case "depotenzia": return game.i18n.format("CPRX.QgRegDepotenzia", { nome });
+    case "postazioneVia": return game.i18n.localize("CPRX.QgRegPostazioneVia");
+    case "accessoPerso": return game.i18n.localize("CPRX.QgRegAccessoPerso");
+    case "accessoTorna": return game.i18n.localize("CPRX.QgRegAccessoTorna");
+  }
+  return "—";
+}
+
+/**
+ * Il QG della prima versione stava sulle schede: punti e migliorie di ogni
+ * personaggio. Alla prima apertura dopo l'aggiornamento il postino li
+ * raccoglie nel conto della squadra — le migliorie che esistono anche nel
+ * manuale restano costruite, quelle doppie e l'orto (che il manuale non ha)
+ * tornano in punti, e chi aveva la riduzione risulta vivere nel QG.
+ */
+async function migraQgVecchio() {
+  if (game.settings.get(MODULO, "qg")?.versione) return;
+  const vecchie = { riduzione: "riduzione", infermeria: "infermeria", salotto: "salotto" };
+  const qg = pulisciQg({});
+  let trovato = false;
+  for (const attore of game.actors.contents) {
+    const casa = attore.getFlag(MODULO, "casa");
+    if (!casa) continue;
+    const punti = Math.max(0, Math.floor(Number(casa.pmqg) || 0));
+    const fatte = Array.isArray(casa.migliorie) ? casa.migliorie : [];
+    if (!punti && !fatte.length) continue;
+    trovato = true;
+    qg.pmqg += punti;
+    for (const m of fatte) {
+      const nuova = vecchie[m];
+      if (nuova && !(nuova in qg.migliorie)) qg.migliorie[nuova] = 0;
+      else qg.pmqg += QG_COSTO;
+    }
+    if (fatte.includes("riduzione")) {
+      await attore.setFlag(MODULO, "casa", { ...casa, nelQg: true });
+    }
+  }
+  if (trovato) await scriviQg(qg);
+  else await game.settings.set(MODULO, "qg", { ...game.settings.get(MODULO, "qg"), versione: 1 });
+}
 
 function statoCasa(attore) {
   const stato = attore?.getFlag(MODULO, "casa") ?? {};
@@ -2611,22 +2884,18 @@ function statoCasa(attore) {
     : (corp ? "conaptCorp" : "conapt");
   const vitto = tabellaVitti[stato.vitto] ? stato.vitto : "generico";
 
-  const migliorie = Array.isArray(stato.migliorie)
-    ? stato.migliorie.filter(m => MIGLIORIE_QG[m])
-    : [];
-
   const canonePieno = corp ? 0 : tabellaAlloggi[alloggio].canone;
   const ciboPieno = corp ? 0 : tabellaVitti[vitto].costo;
 
-  // Gli sconti si arrotondano **prima** di sottrarre: un totale che non
-  // torna con le due righe che lo compongono e' un totale che nessuno crede.
-  const scontoCanone = migliorie.includes("riduzione")
-    ? Math.round(canonePieno * MIGLIORIE_QG.riduzione.scontoCanone) : 0;
-  const scontoCibo = migliorie.includes("orto")
-    ? Math.round(ciboPieno * MIGLIORIE_QG.orto.scontoCibo) : 0;
-
-  const canone = canonePieno - scontoCanone;
-  const cibo = ciboPieno - scontoCibo;
+  // Il QG della squadra: la Riduzione vale per chi ci vive, il Sostegno
+  // Morale per tutti. Senza accesso al QG, nessuno dei due.
+  const qg = statoQg();
+  const vigore = qgInVigore(qg);
+  const nelQg = !!stato.nelQg;
+  const canone = vigore && nelQg && "riduzione" in qg.migliorie
+    ? canoneRidotto(canonePieno, tabellaAlloggi) : canonePieno;
+  const cibo = vigore && "sostegno" in qg.migliorie
+    ? Math.max(0, ciboPieno - QG_SCONTO_SOSTEGNO) : ciboPieno;
 
   return {
     alloggio,
@@ -2636,10 +2905,9 @@ function statoCasa(attore) {
     cibo,
     canonePieno,
     ciboPieno,
-    sconto: scontoCanone + scontoCibo,
+    nelQg,
+    sconto: (canonePieno - canone) + (ciboPieno - cibo),
     totale: canone + cibo,
-    migliorie,
-    pmqg: Math.max(0, Math.floor(Number(stato.pmqg) || 0)),
     // Quanti mesi il master ha segnato come non pagati.
     arretrati: Number(stato.arretrati) || 0,
     ultimoPagamento: stato.ultimoPagamento ?? null
@@ -5266,7 +5534,9 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bancaInvia: Agent.#onBancaInvia,
       casaScegli: Agent.#onCasaScegli,
       casaPaga: Agent.#onCasaPaga,
-      casaMiglioria: Agent.#onCasaMiglioria,
+      qgProponi: Agent.#onQgProponi,
+      qgRitira: Agent.#onQgRitira,
+      qgNelQg: Agent.#onQgNelQg,
       // Calendario e downtime
       calMese: Agent.#onCalMese,
       calGiorno: Agent.#onCalGiorno,
@@ -5553,6 +5823,8 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         return { ...base, ...this.#contestoBanca() };
       case "casa":
         return { ...base, ...this.#contestoCasa() };
+      case "qg":
+        return { ...base, ...this.#contestoQg() };
       case "calendario":
         return { ...base, ...this.#contestoCalendario() };
     }
@@ -5692,7 +5964,7 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
       /* --- pagina 1: applicazioni --- */
       // Un'App con `dentro` non ha una casella sua: ci si arriva da un'altra.
-      app: Object.entries(APP).filter(([, def]) => !def.dentro).map(([chiave, def]) => ({
+      app: Object.entries(APP).filter(([chiave, def]) => appDiSerieVisibile(chiave, def)).map(([chiave, def]) => ({
         chiave,
         icona: def.icona,
         etichetta: game.i18n.localize(def.etichetta),
@@ -5702,10 +5974,12 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
               ? chiamatePerse(this.attore)
               : (chiave === "banca"
                   ? richiesteAperte(this.attore).length
-                  : (def.speciale ? 0 : leggiVoci(this.attore, chiave).length)))
+                  : (chiave === "qg"
+                      ? proposteQg().length
+                      : (def.speciale ? 0 : leggiVoci(this.attore, chiave).length))))
       })),
       installate,
-      quanteApp: Object.keys(APP).filter(c => !APP[c].dentro).length + installate.length,
+      quanteApp: Object.keys(APP).filter(c => appDiSerieVisibile(c, APP[c])).length + installate.length,
 
       /* --- pagina 2: rete e sistema --- */
       ...this.#contestoSistema(ora)
@@ -6581,6 +6855,81 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * banca con la causale del canone. Un secondo registro sarebbe una seconda
    * verita', ed e' la stessa ragione per cui la Banca non tiene un saldo suo.
    */
+  /**
+   * Il Quartier Generale della squadra. Il conto dei PMQG e le migliorie
+   * stanno in un'impostazione di mondo e li scrive solo il master: da qui un
+   * giocatore **propone** — la spesa e' una decisione della squadra — e
+   * dice se ci vive, che e' l'unica cosa sua.
+   */
+  #contestoQg() {
+    const qg = statoQg();
+    const proposte = proposteQg();
+    const mie = proposte.filter(p => p.attoreId === this.attore.id);
+    const proposta = (chiave, tipo) => proposte.find(p => p.chiave === chiave && p.tipo === tipo);
+
+    const voci = Object.keys(QG_MIGLIORIE).map(chiave => {
+      const costruita = chiave in qg.migliorie;
+      const livello = qg.migliorie[chiave] ?? 0;
+      const massimo = potenziamentiMassimi(qg, chiave);
+      const tipo = costruita ? "potenzia" : "compra";
+      const aperta = costruita && livello >= massimo ? null : proposta(chiave, tipo);
+      return {
+        chiave,
+        nome: game.i18n.localize(`CPRX.Qg_${chiave}`),
+        nota: game.i18n.localize(`CPRX.Qg_${chiave}_Nota`),
+        pot: game.i18n.localize(`CPRX.Qg_${chiave}_Pot`),
+        costruita,
+        livello,
+        massimo,
+        multiplo: massimo > 1,
+        completa: costruita && livello >= massimo,
+        tipo,
+        // Il tasto dice cosa fai: proporre di costruire, di potenziare, o
+        // che la proposta c'e' gia' (di chi).
+        propostaDi: aperta?.chi ?? "",
+        propostaMia: aperta?.attoreId === this.attore.id ? aperta.id : "",
+        abbordabile: qg.pmqg >= QG_COSTO,
+        sostegno: chiave === "sostegno" && costruita
+          ? bonusSostegno(livello).map(n => ({ n, testo: game.i18n.localize(`CPRX.QgSostegno_${n}`) }))
+          : []
+      };
+    });
+
+    const registro = qg.registro.slice(-6).reverse().map(r => ({
+      testo: testoRegistroQg(r),
+      quando: etichettaQuando(r)
+    }));
+
+    return {
+      vistaQg: true,
+      etichettaApp: game.i18n.localize("CPRX.AppQg"),
+      iconaApp: APP.qg.icona,
+      qgAttivo: qg.attivo,
+      qgAccesso: qg.accesso,
+      qgNome: qg.nome || game.i18n.localize("CPRX.QgSenzaNome"),
+      qgLuogo: qg.luogo,
+      qgDescrizione: qg.descrizione,
+      qgNote: qg.note,
+      pmqg: qg.pmqg,
+      quanteCostruite: voci.filter(v => v.costruita).length,
+      costruite: voci.filter(v => v.costruita),
+      disponibili: voci.filter(v => !v.costruita),
+      costo: QG_COSTO,
+      postazionePersa: qg.postazionePersa,
+      nelQg: statoCasa(this.attore).nelQg,
+      haRiduzione: "riduzione" in qg.migliorie,
+      proposte: proposte.map(p => ({
+        id: p.id, chi: p.chi, mia: p.attoreId === this.attore.id,
+        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.QgPropostaPotenzia" : "CPRX.QgPropostaCompra",
+          { nome: game.i18n.localize(`CPRX.Qg_${p.chiave}`) })
+      })),
+      haProposte: proposte.length > 0,
+      troppeProposte: mie.length >= QG_PROPOSTE_MASSIME,
+      registro,
+      haRegistro: registro.length > 0
+    };
+  }
+
   #contestoCasa() {
     const stato = statoCasa(this.attore);
     const eddies = trovaEddies(this.attore);
@@ -6607,23 +6956,6 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       iconaApp: APP.casa.icona,
       ...stato,
 
-      /* --- le migliorie del Quartier Generale --- */
-      migliorieVoci: Object.entries(MIGLIORIE_QG).map(([chiave, def]) => ({
-        chiave,
-        nome: game.i18n.localize(`CPRX.Qg_${chiave}`),
-        nota: game.i18n.localize(`CPRX.Qg_${chiave}_Nota`),
-        costo: def.costo,
-        attiva: stato.migliorie.includes(chiave),
-        // Una che non hai e non ti puoi permettere resta in elenco, spenta:
-        // l'elenco dice cosa si puo' costruire, non cosa hai gia' pagato.
-        alPrezzo: !stato.migliorie.includes(chiave) && stato.pmqg < def.costo,
-        // Il tasto dice cosa fa, non quanto costa e basta: una riga con
-        // scritto «40 PMQG» non sembrava una cosa da premere.
-        mancano: Math.max(0, def.costo - stato.pmqg)
-      })),
-      // Senza punti e senza niente costruito il giocatore deve sapere da
-      // dove arrivano, altrimenti quattro righe spente sembrano un guasto.
-      qgSenzaPunti: stato.pmqg === 0 && stato.migliorie.length === 0,
       haSconto: stato.sconto > 0,
 
       /* --- lo storico, che viene dalla banca --- */
@@ -10281,6 +10613,54 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Se c'e' un arretrato, si salda quello: chi deve un mese non sta pagando
    * in anticipo il prossimo.
    */
+  /**
+   * Propone di costruire o potenziare una miglioria. La proposta sta sulla
+   * scheda di chi la fa — e' l'unica cosa che un giocatore puo' scrivere —
+   * e la vede tutto il tavolo; il master la approva dalla console.
+   */
+  static async #onQgProponi(event, target) {
+    if (!this.puoScrivere) return;
+    const chiave = target.dataset.chiave;
+    const tipo = target.dataset.tipo === "potenzia" ? "potenzia" : "compra";
+    const qg = statoQg();
+    if (!qg.attivo) return;
+
+    // La prova a secco: una proposta che il master non potrebbe approvare
+    // non parte, e il giocatore sa subito perche'.
+    const prova = opQg(qg, { azione: tipo, chiave });
+    if (prova.errore) {
+      ui.notifications.warn(game.i18n.localize(`CPRX.QgErrore_${prova.errore}`));
+      return;
+    }
+    if (proposteQg().some(p => p.chiave === chiave && p.tipo === tipo)) return;
+
+    const attuali = this.attore.getFlag(MODULO, "qgProposte") ?? [];
+    if (attuali.length >= QG_PROPOSTE_MASSIME) {
+      ui.notifications.warn(game.i18n.localize("CPRX.QgTroppeProposte"));
+      return;
+    }
+    await this.attore.setFlag(MODULO, "qgProposte", [...attuali, {
+      id: foundry.utils.randomID(), chiave, tipo, quando: Date.now(), mondo: oraMondo()
+    }]);
+    ui.notifications.info(game.i18n.localize("CPRX.QgPropostaInviata"));
+    this.render();
+  }
+
+  static async #onQgRitira(event, target) {
+    if (!this.puoScrivere) return;
+    const attuali = this.attore.getFlag(MODULO, "qgProposte") ?? [];
+    await this.attore.setFlag(MODULO, "qgProposte", attuali.filter(p => p.id !== target.dataset.id));
+    this.render();
+  }
+
+  /** Vivere nel QG: e' cio' che fa valere la Riduzione dell'Affitto. */
+  static async #onQgNelQg() {
+    if (!this.puoScrivere) return;
+    const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
+    await this.attore.setFlag(MODULO, "casa", { ...attuale, nelQg: !attuale.nelQg });
+    this.render();
+  }
+
   static async #onCasaPaga() {
     if (!this.puoScrivere) return;
 
@@ -10312,36 +10692,6 @@ class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     });
 
     ui.notifications.info(game.i18n.localize("CPRX.CasaPagato"));
-    this.render();
-  }
-
-  /**
-   * Costruisce o smonta una miglioria del Quartier Generale. I Punti tornano
-   * indietro per intero smontandola: e' quello che fa il prototipo, e al
-   * tavolo vuol dire che nessuno resta incastrato in una scelta.
-   */
-  static async #onCasaMiglioria(event, target) {
-    if (!this.puoScrivere) return;
-
-    const chiave = target.dataset.miglioria;
-    const def = MIGLIORIE_QG[chiave];
-    if (!def) return;
-
-    const stato = statoCasa(this.attore);
-    const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
-    const attiva = stato.migliorie.includes(chiave);
-
-    if (!attiva && stato.pmqg < def.costo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.QgPuntiInsufficienti"));
-      return;
-    }
-
-    await this.attore.setFlag(MODULO, "casa", {
-      ...attuale,
-      migliorie: attiva ? stato.migliorie.filter(m => m !== chiave)
-        : [...stato.migliorie, chiave],
-      pmqg: attiva ? stato.pmqg + def.costo : stato.pmqg - def.costo
-    });
     this.render();
   }
 
@@ -12693,13 +13043,23 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       revocaStato: AgentMaster.#onRevocaStato,
       riscuotiMese: AgentMaster.#onRiscuotiMese,
       condona: AgentMaster.#onCondona,
-      casaPmqg: AgentMaster.#onCasaPmqg,
       casaSalvaVoce: AgentMaster.#onCasaSalvaVoce,
       casaEliminaVoce: AgentMaster.#onCasaEliminaVoce,
       casaAggiungi: AgentMaster.#onCasaAggiungi,
       mandaImmagine: AgentMaster.#onMandaImmagine,
       togliImmagine: AgentMaster.#onTogliImmagine,
       paga: AgentMaster.#onPaga,
+      qgAttiva: AgentMaster.#onQgAttiva,
+      qgAccesso: AgentMaster.#onQgAccesso,
+      qgPunti: AgentMaster.#onQgPunti,
+      qgApprova: AgentMaster.#onQgApprova,
+      qgRifiuta: AgentMaster.#onQgRifiuta,
+      qgCompra: AgentMaster.#onQgCompra,
+      qgTogli: AgentMaster.#onQgTogli,
+      qgDepotenzia: AgentMaster.#onQgDepotenzia,
+      qgLascia: AgentMaster.#onQgLascia,
+      qgSalvaDati: AgentMaster.#onQgSalvaDati,
+      qgNelQgMaster: AgentMaster.#onQgNelQgMaster,
       repMuovi: AgentMaster.#onRepMuovi,
       aggiungiGiocatore: AgentMaster.#onAggiungiGiocatore,
       togliGiocatore: AgentMaster.#onTogliGiocatore,
@@ -12952,6 +13312,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
           identitaMasterTutte().reduce((somma, i) => somma + nuoviMaster(i.id).totale, 0)),
         voce("incarichi", game.i18n.localize("CPRX.AppLavori"), APP.lavori.icona),
         voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona, richiesteAlMaster().length),
+        voce("qg", game.i18n.localize("CPRX.AppQg"), APP.qg.icona, proposteQg().length),
         voce("tempo", game.i18n.localize("CPRX.TempoTitolo"), APP.calendario.icona),
         voce("stati", game.i18n.localize("CPRX.StatiTitolo"), "fa-solid fa-wand-magic-sparkles"),
         voce("arena", game.i18n.localize("CPRX.ArenaTitolo"), APP_ACQUISTABILI.gladiator.icona)
@@ -12992,6 +13353,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       case "braindance": return { ...base, ...this.#contestoBraindance() };
       case "garden": return { ...base, ...this.#contestoGarden() };
       case "incarichi": return { ...base, ...this.#contestoIncarichi() };
+      case "qg": return { ...base, ...this.#contestoQg() };
       default: return { ...base, ...this.#contestoBanca() };
     }
   }
@@ -13596,13 +13958,7 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
             scelto: chiave === spese[i].vitto
           })),
           aperta: this.stato.contiAperti?.has(a.id) ?? false,
-          arretrati: spese[i].arretrati,
-          // I Punti Miglioria del Quartier Generale: li assegna il master,
-          // sono quello che la squadra si e' costruita. Il giocatore li
-          // spende dall'App Casa, non se li da'.
-          pmqg: spese[i].pmqg,
-          qgCostruite: spese[i].migliorie
-            .map(m => game.i18n.localize(`CPRX.Qg_${m}`)).join(", ")
+          arretrati: spese[i].arretrati
         };
       }),
       // Il canone di tutti insieme: e' il numero che serve per decidere se
@@ -14033,41 +14389,194 @@ class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * I Punti Miglioria del Quartier Generale. Li da' il master: sono quello
-   * che la squadra si e' costruita, non una cosa che si compra. Il giocatore
-   * li spende dall'App Casa.
-   *
-   * Non scendono sotto zero e non si riprendono i punti gia' spesi: se il
-   * master toglie punti a chi ha gia' costruito, quello che ha costruito
-   * resta — smontarlo e' una scelta del giocatore.
+   * Il Quartier Generale dal banco. Qui si fa tutto quello che il telefono
+   * di un giocatore non fa: dare i PMQG alla squadra, approvare le proposte,
+   * comprare e togliere migliorie, dire chi ci vive, scrivere com'e' fatto.
+   * Spento, la scheda ha solo l'interruttore: un tavolo che non usa il QG
+   * non deve vedersi dodici migliorie davanti.
    */
-  static async #onCasaPmqg(event, target) {
-    // `data-tutti`: la squadra ha fatto qualcosa insieme, e il master non
-    // deve aprire sei righe per dare dieci punti a ognuno.
-    const attori = target.dataset.tutti
-      ? elencoGiocatori()
-      : [game.actors.get(target.dataset.id)].filter(Boolean);
-    if (!attori.length) return;
+  #contestoQg() {
+    const qg = statoQg();
+    const proposte = proposteQg().map(p => {
+      const prova = opQg(qg, { azione: p.tipo, chiave: p.chiave });
+      return {
+        id: p.id, attore: p.attoreId, chi: p.chi,
+        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.QgPropostaPotenzia" : "CPRX.QgPropostaCompra",
+          { nome: game.i18n.localize(`CPRX.Qg_${p.chiave}`) }),
+        // Una proposta che adesso non passa resta in elenco, col perche':
+        // i punti possono arrivare dopo.
+        blocco: prova.errore ? game.i18n.localize(`CPRX.QgErrore_${prova.errore}`) : ""
+      };
+    });
 
-    const delta = Number(target.dataset.delta) || 0;
-    for (const attore of attori) {
-      const attuale = attore.getFlag(MODULO, "casa") ?? {};
-      const prima = Math.max(0, Number(attuale.pmqg) || 0);
-      const punti = Math.max(0, prima + delta);
-      if (punti === prima) continue;
+    const migliorie = Object.keys(QG_MIGLIORIE).map(chiave => {
+      const costruita = chiave in qg.migliorie;
+      const livello = qg.migliorie[chiave] ?? 0;
+      const massimo = potenziamentiMassimi(qg, chiave);
+      return {
+        chiave,
+        nome: game.i18n.localize(`CPRX.Qg_${chiave}`),
+        nota: game.i18n.localize(`CPRX.Qg_${chiave}_Nota`),
+        costruita, livello, massimo,
+        potenziabile: costruita && livello < massimo,
+        haPotenziamenti: livello > 0,
+        abbordabile: qg.pmqg >= QG_COSTO
+      };
+    });
 
-      await attore.setFlag(MODULO, "casa", { ...attuale, pmqg: punti });
-      // Chi riceve punti lo deve sapere, e deve sapere dove spenderli: la
-      // riga porta ad House. Toglierli non suona — e' una correzione.
-      if (punti > prima) {
-        await segnaAvviso(attore, {
-          app: "casa", icona: APP.casa.icona, squilla: true,
-          titolo: game.i18n.format("CPRX.QgAvvisoPunti", { punti: punti - prima }),
-          testo: game.i18n.format("CPRX.QgAvvisoPuntiTesto", { totale: punti })
-        });
-      }
-      Agent.istanze.get(attore.id)?.aggiorna();
+    const giocatori = elencoGiocatori().map(a => {
+      const casa = statoCasa(a);
+      return { id: a.id, nome: identita(a).handle, nelQg: casa.nelQg, sconto: casa.sconto };
+    });
+
+    return {
+      vistaMasterQg: true,
+      qgAttivo: qg.attivo,
+      qgAccesso: qg.accesso,
+      pmqg: qg.pmqg,
+      costo: QG_COSTO,
+      qgNome: qg.nome, qgLuogo: qg.luogo, qgDescrizione: qg.descrizione,
+      qgNote: qg.note, qgLetti: qg.letti,
+      postazionePersa: qg.postazionePersa,
+      proposte, haProposte: proposte.length > 0,
+      costruite: migliorie.filter(m => m.costruita),
+      disponibili: migliorie.filter(m => !m.costruita),
+      giocatori, tavoloVuoto: giocatori.length === 0,
+      registro: qg.registro.slice(-10).reverse().map(r => ({
+        testo: testoRegistroQg(r), quando: etichettaQuando(r)
+      }))
+    };
+  }
+
+  /**
+   * Esegue un ordine sul QG, lo scrive e avvisa il tavolo quando c'e' da
+   * avvisare: punti arrivati, una miglioria nuova. Torna il risultato di
+   * `opQg()`, cosi' chi chiama sa se e' andata.
+   */
+  async #eseguiQg(ordine, { chi = "" } = {}) {
+    const esito = opQg(statoQg(), { ...ordine, chi, ora: { quando: Date.now(), mondo: oraMondo() } });
+    if (esito.errore) {
+      if (esito.errore !== "niente") ui.notifications.warn(game.i18n.localize(`CPRX.QgErrore_${esito.errore}`));
+      return esito;
     }
+    await scriviQg(esito.qg);
+    if (esito.avviso === "postazione") ui.notifications.warn(game.i18n.localize("CPRX.QgRegPostazioneVia"));
+
+    let titolo = null;
+    if (ordine.azione === "punti" && ordine.delta > 0) {
+      titolo = game.i18n.format("CPRX.QgAvvisoPunti", { n: ordine.delta });
+    } else if (ordine.azione === "compra" || ordine.azione === "potenzia") {
+      const nome = game.i18n.localize(`CPRX.Qg_${ordine.chiave}`);
+      titolo = game.i18n.format(ordine.azione === "compra" ? "CPRX.QgAvvisoCompra" : "CPRX.QgAvvisoPotenzia", { nome });
+    }
+    if (titolo) {
+      const testo = game.i18n.format("CPRX.QgAvvisoTesto", { n: esito.qg.pmqg });
+      for (const attore of elencoGiocatori()) {
+        await segnaAvviso(attore, { app: "qg", icona: APP.qg.icona, squilla: true, titolo, testo });
+      }
+    }
+    return esito;
+  }
+
+  static async #onQgAttiva() {
+    await this.#eseguiQg({ azione: "attivo", valore: !statoQg().attivo });
+    this.render();
+  }
+
+  static async #onQgAccesso() {
+    await this.#eseguiQg({ azione: "accesso", valore: !statoQg().accesso });
+    this.render();
+  }
+
+  /** Dare o togliere PMQG: l'importo dal campo, o quello scritto sul tasto. */
+  static async #onQgPunti(event, target) {
+    const campo = this.element.querySelector('[name="qgImporto"]');
+    const importo = Math.abs(Math.floor(Number(target.dataset.importo ?? campo?.value) || 0));
+    if (!importo) {
+      ui.notifications.warn(game.i18n.localize("CPRX.QgImportoMancante"));
+      return;
+    }
+    const motivo = this.element.querySelector('[name="qgMotivo"]')?.value?.trim() ?? "";
+    const esito = await this.#eseguiQg({
+      azione: "punti", delta: target.dataset.segno === "meno" ? -importo : importo, motivo
+    });
+    if (!esito.errore && campo) campo.value = "";
+    this.render();
+  }
+
+  /** Approvare una proposta e' comprarla a nome di chi l'ha fatta, e chiuderla. */
+  static async #onQgApprova(event, target) {
+    const attore = game.actors.get(target.dataset.attore);
+    const elenco = attore?.getFlag(MODULO, "qgProposte") ?? [];
+    const proposta = elenco.find(p => p.id === target.dataset.id);
+    if (!proposta) return;
+    const esito = await this.#eseguiQg({ azione: proposta.tipo, chiave: proposta.chiave },
+      { chi: identita(attore).handle });
+    if (esito.errore) return;
+    await attore.setFlag(MODULO, "qgProposte", elenco.filter(p => p.id !== proposta.id));
+    this.render();
+  }
+
+  static async #onQgRifiuta(event, target) {
+    const attore = game.actors.get(target.dataset.attore);
+    const elenco = attore?.getFlag(MODULO, "qgProposte") ?? [];
+    const proposta = elenco.find(p => p.id === target.dataset.id);
+    if (!proposta) return;
+    await attore.setFlag(MODULO, "qgProposte", elenco.filter(p => p.id !== proposta.id));
+    await segnaAvviso(attore, {
+      app: "qg", icona: APP.qg.icona,
+      titolo: game.i18n.format("CPRX.QgAvvisoRifiutata", { nome: game.i18n.localize(`CPRX.Qg_${proposta.chiave}`) }),
+      testo: ""
+    });
+    this.render();
+  }
+
+  /** Il master compra o potenzia da se': la squadra ha deciso al tavolo. */
+  static async #onQgCompra(event, target) {
+    const tipo = target.dataset.tipo === "potenzia" ? "potenzia" : "compra";
+    await this.#eseguiQg({ azione: tipo, chiave: target.dataset.chiave });
+    this.render();
+  }
+
+  /**
+   * Togliere una miglioria e' perderla: distrutta, sgomberata, rubata. I
+   * punti non tornano, ed e' il manuale — per questo chiede conferma.
+   */
+  static async #onQgTogli(event, target) {
+    const nome = game.i18n.localize(`CPRX.Qg_${target.dataset.chiave}`);
+    const si = await AgentMaster.#chiediConferma(
+      game.i18n.format("CPRX.QgTogliTitolo", { nome }), game.i18n.localize("CPRX.QgTogliTesto"));
+    if (!si) return;
+    await this.#eseguiQg({ azione: "togli", chiave: target.dataset.chiave });
+    this.render();
+  }
+
+  static async #onQgDepotenzia(event, target) {
+    await this.#eseguiQg({ azione: "depotenzia", chiave: target.dataset.chiave });
+    this.render();
+  }
+
+  static async #onQgLascia() {
+    await this.#eseguiQg({ azione: "lascia" });
+    this.render();
+  }
+
+  static async #onQgSalvaDati() {
+    const leggi = (nome) => this.element.querySelector(`[name="${nome}"]`)?.value ?? "";
+    await this.#eseguiQg({
+      azione: "dati", nome: leggi("qgNome").trim(), luogo: leggi("qgLuogo").trim(),
+      descrizione: leggi("qgDescrizione"), note: leggi("qgNote"), letti: leggi("qgLetti")
+    });
+    this.render();
+  }
+
+  /** Chi vive nel QG: lo dice il giocatore dall'App, o il master da qui. */
+  static async #onQgNelQgMaster(event, target) {
+    const attore = game.actors.get(target.dataset.id);
+    if (!attore) return;
+    const attuale = attore.getFlag(MODULO, "casa") ?? {};
+    await attore.setFlag(MODULO, "casa", { ...attuale, nelQg: !attuale.nelQg });
+    Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   }
 
@@ -15702,6 +16211,13 @@ Hooks.once("init", () => {
   // Gli incarichi del master: per tutto il tavolo o per un personaggio.
   // Li scrive solo la console; l'App Incarichi li legge accanto a quelli
   // che ogni giocatore si scrive da solo.
+  // Il Quartier Generale della squadra: PMQG, migliorie, chi lo ha. Lo
+  // scrive solo il master; i giocatori propongono dalle loro schede.
+  game.settings.register(MODULO, "qg", {
+    scope: "world", config: false, type: Object, default: {},
+    onChange: () => ridisegnaTutte()
+  });
+
   game.settings.register(MODULO, "incarichi", {
     scope: "world", config: false, type: Array, default: [],
     onChange: () => ridisegnaTutte()
@@ -15984,6 +16500,10 @@ Hooks.once("ready", async () => {
   const mio = game.user?.character;
   if (mio?.isOwner && !numeroDi(mio)) await assegnaNumero(mio);
 
+  // Il QG della prima versione stava sulle schede: un GM solo lo raccoglie
+  // nel conto della squadra, una volta.
+  if (game.user.isGM && sonoIlPostino()) await migraQgVecchio();
+
   // Chi apre per primo fra i GM svuota la giacenza: la posta arrivata mentre
   // non c'era nessun postino viene archiviata adesso.
   await consegnaArretrati();
@@ -16054,6 +16574,9 @@ function suonaAvvisi(attore) {
   }
 }
 
+/** Quante proposte per il QG aveva ogni scheda l'ultima volta che l'abbiamo vista. */
+const PROPOSTE_VISTE = new Map();
+
 Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
   if (!nostri) {
@@ -16070,6 +16593,19 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   Agent.istanze.get(attore.id)?.aggiorna();
   // Il saldo di un giocatore cambia sotto gli occhi del master.
   AgentMaster.istanza?.aggiorna();
+
+  // Una proposta per il QG la vede tutto il tavolo, non solo chi l'ha fatta;
+  // e al master arriva un avviso, perche' tocca a lui approvarla.
+  if ("qgProposte" in nostri) {
+    for (const finestra of Agent.istanze.values()) finestra.aggiorna();
+    // Solo quando crescono: ritirare una proposta non e' una notizia.
+    const nuove = (nostri.qgProposte ?? []).length;
+    const prima = PROPOSTE_VISTE.get(attore.id) ?? 0;
+    PROPOSTE_VISTE.set(attore.id, nuove);
+    if (game.user.isGM && idUtente !== game.user.id && nuove > prima && sonoIlPostino()) {
+      ui.notifications.info(game.i18n.format("CPRX.QgAvvisoMaster", { chi: identita(attore).handle }));
+    }
+  }
 
   if (idUtente === game.user.id) return;
   if (!attore.isOwner) return;
@@ -16089,7 +16625,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
   // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
   // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace"]);
+  const zitte = new Set(["filo", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace", "qgProposte"]);
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
 

@@ -3926,6 +3926,7 @@
 .cprx-agent .agent-scocca.app-reputazione,
 .cprx-agent .agent-scocca.app-console,
 .cprx-agent .agent-scocca.app-casa,
+.cprx-agent .agent-scocca.app-qg,
 .cprx-agent .agent-scocca.app-sentinel,
 .cprx-agent .agent-scocca.app-patchpro,
 .cprx-agent .agent-scocca.app-alex,
@@ -5631,26 +5632,64 @@
   color: var(--agent-critico);
 }
 
-/* --- le migliorie del Quartier Generale -------------------------------- */
+/* --- il Quartier Generale ------------------------------------------- */
 
-/* Una miglioria costruita si tinge, non si riempie: e' la stessa regola dei
-   filtri, il pieno resta del `.agent-cta`.
-   La classe e' `costruita` e non `attiva` di proposito: `button.attiva` e'
-   gia' presa dalla regola generica che riempie di accento — su una riga
-   d'elenco larga tutto lo schermo faceva una fascia colorata col titolo
-   dentro, illeggibile. */
-.cprx-agent .agent-scocca button.agent-qg-riga {
-  width: 100%;
-  text-align: left;
+/* Ocra da cantiere: il QG e' la cosa che la squadra si costruisce, e accanto
+   all'azzurro di House non deve sembrare la stessa App. */
+.cprx-agent .agent-scocca.app-qg,
+.cprx-agent .agent-icona.app-qg,
+.cprx-agent .agent-voce.app-qg {
+  --app-tinta: #e8a33d;
+  --app-su-tinta: #1a1004;
+  --app-marchio: "QUARTIER GENERALE";
 }
 
-.cprx-agent .agent-qg-riga.costruita {
+/* Una miglioria: la piega col nome e cosa fa a sinistra, il tasto a destra.
+   La piega si apre sul potenziamento, che e' la riga che si legge una volta. */
+.cprx-agent .agent-qg-voce { align-items: flex-start; }
+.cprx-agent .agent-qg-voce.costruita {
   box-shadow: inset 3px 0 0 var(--agent-accento);
 }
-
-.cprx-agent .agent-qg-riga.costruita .agent-marchietto {
+.cprx-agent .agent-qg-piega { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-qg-piega > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.cprx-agent .agent-qg-piega > summary::-webkit-details-marker { display: none; }
+.cprx-agent .agent-qg-piega > .agent-nota { margin: 0.4rem 0 0; }
+.cprx-agent .agent-qg-voce .agent-voce-titolo .agent-marchietto {
+  margin-left: 0.4rem;
   color: var(--agent-accento);
 }
+.cprx-agent .agent-qg-azione {
+  flex: 0 0 auto;
+  align-self: center;
+}
+.cprx-agent .agent-scocca .agent-qg-azione button { width: auto; white-space: nowrap; }
+.cprx-agent .agent-qg-sostegno {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-qg-sostegno b {
+  display: inline-block;
+  min-width: 1.4rem;
+  color: var(--agent-accento);
+  font-family: var(--agent-mono);
+}
+.cprx-agent .agent-qg-testo { white-space: pre-line; }
+
+/* Nella console le migliorie portano tre tasti con la scritta: vanno sotto
+   il nome, non accanto, o il nome si stringe a una parola per riga. */
+.cprx-agent .agent-qg-console .agent-voce,
+.cprx-agent .agent-console .agent-qg-console > li {
+  flex-wrap: wrap;
+}
+.cprx-agent .agent-qg-console .agent-voce-testo { flex: 1 1 14rem; }
 
 /* --- Corp Link -------------------------------------------------------- */
 

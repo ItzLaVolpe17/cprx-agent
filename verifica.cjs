@@ -336,42 +336,18 @@ const viste = {
   },
   vistaCasa: {
     appCorrente: "casa",
-    // Il tasto di una miglioria dice cosa fa: costruisci, smonta, o quanti
-    // punti mancano — e quella che non ti puoi permettere e' spenta.
-    _con: ["app-casa", 'data-action="casaScegli"', 'data-action="casaPaga"',
-           'data-action="casaMiglioria"', "agent-qg-riga", "Costruisci · {costo}",
-           "Smonta · +{costo}", "Mancano {n}", "80 PMQG"],
-    _senza: ["Non hai Punti Miglioria"],
+    // Il QG non sta piu' qui: ha un'App sua.
+    _con: ["app-casa", 'data-action="casaScegli"', 'data-action="casaPaga"'],
+    _senza: ["casaMiglioria", "PMQG", "agent-qg"],
     alloggio: "conapt", vitto: "generico", corporativo: false,
     canone: 1000, cibo: 500, totale: 1500, arretrati: 0, sconto: 0, haSconto: false,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
     alloggi: [{ chiave: "conapt", etichetta: "Conapt", canone: 1000, scelto: true }],
     vitti: [{ chiave: "generico", etichetta: "Cibo generico", costo: 500, scelto: true }],
     eddies: 9000, eddiesNoti: true, scoperto: false, haArretrati: false,
-    puoPagare: true, pmqg: 80,
-    migliorieVoci: [
-      { chiave: "riduzione", nome: "Riduzione dell'affitto", nota: "Un terzo in meno.",
-        costo: 40, attiva: false, alPrezzo: false },
-      { chiave: "orto", nome: "Orto idroponico", nota: "Verdure fresche.",
-        costo: 40, attiva: true, alPrezzo: false },
-      { chiave: "salotto", nome: "Salotto", nota: "Spazio comune.",
-        costo: 120, attiva: false, alPrezzo: true, mancano: 40 }
-    ],
+    puoPagare: true,
     storico: [], haStorico: false,
     ultimoTesto: "08/08/2077"
-  },
-  /* Nessun punto e niente costruito: la riga che dice da dove arrivano i
-     punti, altrimenti quattro righe spente sembrano un guasto. */
-  vistaCasaSenzaPunti: {
-    vistaCasa: true, appCorrente: "casa", alloggio: "conapt", vitto: "generico",
-    corporativo: false, canone: 1000, cibo: 500, totale: 1500, arretrati: 0,
-    etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
-    alloggi: [], vitti: [], eddies: 9000, eddiesNoti: true, haArretrati: false,
-    puoPagare: true, puoScrivere: true, pmqg: 0, qgSenzaPunti: true,
-    _con: ["Non hai Punti Miglioria", "Mancano {n}", "disabled"],
-    migliorieVoci: [{ chiave: "riduzione", nome: "Riduzione", nota: "Un terzo in meno.",
-                      costo: 40, attiva: false, alPrezzo: true, mancano: 40 }],
-    storico: [], haStorico: false, ultimoTesto: "mai"
   },
   /* Con una miglioria che sconta, il totale non torna con le tabelle: la
      riga che lo dice deve esserci, altrimenti sembra un errore. */
@@ -381,9 +357,7 @@ const viste = {
     canone: 670, cibo: 400, totale: 1070, arretrati: 0, sconto: 430, haSconto: true,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
     alloggi: [], vitti: [], eddies: 9000, eddiesNoti: true, scoperto: false,
-    haArretrati: false, puoPagare: true, pmqg: 0,
-    migliorieVoci: [{ chiave: "riduzione", nome: "Riduzione dell'affitto",
-                      nota: "Un terzo in meno.", costo: 40, attiva: true, alPrezzo: false }],
+    haArretrati: false, puoPagare: true,
     storico: [{ quando: "01/08", importo: -1070, controparte: "Padrone di casa" }],
     haStorico: true, ultimoTesto: "01/08/2077"
   },
@@ -395,12 +369,9 @@ const viste = {
     vitti: [{ chiave: "buono", etichetta: "Cibo buono", costo: 1000, scelto: true }],
     eddies: 500, eddiesNoti: true, scoperto: false, haArretrati: false,
     // Un Corporativo non sceglie dove vive e non paga: casa e vitto glieli
-    // da' l'azienda. Il Quartier Generale invece resta — quello e' della
-    // squadra, non del datore di lavoro.
+    // da' l'azienda.
     _senza: ['data-action="casaScegli"', 'data-action="casaPaga"'],
-    _con: ['data-action="casaMiglioria"'],
-    puoPagare: false, pmqg: 0, migliorieVoci: [{ chiave: "salotto", nome: "Salotto",
-      nota: "Spazio comune.", costo: 40, attiva: false, alPrezzo: true }],
+    puoPagare: false,
     storico: [], haStorico: false,
     ultimoTesto: "mai"
   },
@@ -426,6 +397,56 @@ const viste = {
   /* Il calendario. La griglia si prova piena: un mese che comincia di
      giovedi' ha caselle fuori mese in testa e in coda, ed e' li' che una
      griglia storta si vede. */
+  /* Il Quartier Generale: il conto della squadra, una proposta di un altro
+     e una mia, una miglioria costruita col Sostegno Morale a tre (il
+     terzo livello acceso), e le altre da proporre. Nessun tasto che compra:
+     da un telefono si propone, compra il master. */
+  vistaQg: {
+    appCorrente: "qg", puoScrivere: true,
+    _con: ["app-qg", 'data-action="qgProponi"', 'data-tipo="compra"', 'data-tipo="potenzia"',
+           'data-action="qgRitira"', 'data-action="qgNelQg"', "Vivo nel QG", "proposta da {chi}",
+           "agent-qg-sostegno", "FORTUNA +1", "Mighty Manor", "120"],
+    _senza: ['data-action="qgCompra"', 'data-action="qgTogli"', 'data-action="qgPunti"',
+             "agent-arena-avviso"],
+    etichettaApp: "QG", iconaApp: "i", qgAttivo: true, qgAccesso: true,
+    qgNome: "Mighty Manor", qgLuogo: "Santo Domingo", qgDescrizione: "Garage", qgNote: "",
+    pmqg: 120, quanteCostruite: 1, costo: 40, postazionePersa: false, nelQg: true,
+    haRiduzione: false, troppeProposte: false,
+    costruite: [{ chiave: "sostegno", nome: "Sostegno Morale", nota: "50 eb in meno", pot: "Fino a dieci",
+      costruita: true, livello: 3, massimo: 10, multiplo: true, completa: false, tipo: "potenzia",
+      propostaDi: "", propostaMia: "", abbordabile: true,
+      sostegno: [{ n: 2, testo: "Si guarisce" }, { n: 3, testo: "FORTUNA +1 a tutti" }] }],
+    disponibili: [
+      { chiave: "studio", nome: "Studio", nota: "Rocker +2", pot: "Progetto", costruita: false,
+        livello: 0, massimo: 1, tipo: "compra", propostaDi: "Kiwi", propostaMia: "", abbordabile: true, sostegno: [] },
+      { chiave: "laboratorio", nome: "Laboratorio", nota: "Due progetti", pot: "Tre", costruita: false,
+        livello: 0, massimo: 1, tipo: "compra", propostaDi: "Zero", propostaMia: "pm1", abbordabile: true, sostegno: [] },
+      { chiave: "prigione", nome: "Prigione", nota: "Un prigioniero", pot: "Tre celle", costruita: false,
+        livello: 0, massimo: 1, tipo: "compra", propostaDi: "", propostaMia: "", abbordabile: true, sostegno: [] }
+    ],
+    proposte: [{ id: "pk", chi: "Kiwi", mia: false, cosa: "Costruire: Studio" },
+               { id: "pm1", chi: "Zero", mia: true, cosa: "Costruire: Laboratorio" }],
+    haProposte: true,
+    registro: [{ testo: "+40 PMQG", quando: "01/08" }], haRegistro: true
+  },
+  /* Senza accesso e con la Postazione persa: i due avvisi. Senza punti i
+     tasti per proporre sono spenti. */
+  vistaQgSenzaAccesso: {
+    vistaQg: true, appCorrente: "qg", puoScrivere: true,
+    _con: ["agent-arena-avviso", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
+           "Non vivo nel QG"],
+    etichettaApp: "QG", iconaApp: "i", qgAttivo: true, qgAccesso: false, qgNome: "QG",
+    pmqg: 0, quanteCostruite: 0, costo: 40, postazionePersa: true, nelQg: false,
+    costruite: [], disponibili: [{ chiave: "studio", nome: "Studio", nota: "n", pot: "p",
+      tipo: "compra", propostaDi: "", propostaMia: "", abbordabile: false, sostegno: [] }],
+    proposte: [], haProposte: false, registro: [], haRegistro: false
+  },
+  /* Il tavolo non usa il QG: se ci si arriva lo stesso, lo dice e basta. */
+  vistaQgSpento: {
+    vistaQg: true, appCorrente: "qg", qgAttivo: false, etichettaApp: "QG", iconaApp: "i",
+    _con: ["non usa il Quartier Generale"],
+    _senza: ['data-action="qgProponi"', "agent-conto-cifra"]
+  },
   vistaCalendario: {
     etichettaApp: "Calendario", iconaApp: "i", puoScrivere: true,
     oggiLungo: "lunedi' 3 gennaio 2045", oggiOra: "08:00", settimanaNumero: 1,
@@ -1588,7 +1609,7 @@ function senzaInstradamento(html) {
 const modelloMaster = Handlebars.compile(
   fs.readFileSync(path.join(RADICE, "templates/master.hbs"), "utf8"));
 
-const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "tempo", "stati", "arena"];
+const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "qg", "tempo", "stati", "arena"];
 const ARCHIVI = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
 const voci = (elenco, a) => elenco.map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
 const schede = (a) => [
@@ -1619,32 +1640,63 @@ const visteMaster = {
     _con: ['agent-console-guida', 'app-console', 'agent-console-lato',
            'agent-console-voce attiva', 'data-scheda="garden"', 'Archivi',
            '<h2>Titolo della scheda</h2>',
-           'data-segno="piu"', 'data-segno="meno"', 'data-delta="10"',
+           'data-segno="piu"', 'data-segno="meno"',
            'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
-           'value="cubicolo" selected', 'Cubicolo · 500 eb/mese',
-           // I punti del QG hanno una sezione aperta, non stanno piu' dentro
-           // la riga chiusa: chi ha cosa si legge senza aprire niente.
-           'agent-qg-console', 'data-tutti="1"', 'data-action="casaPmqg" data-id="1" data-delta="10"',
-           'data-delta="-10"', 'Zero · 10 PMQG', 'Orto idroponico',
-           'Kiwi · 0 PMQG', 'Nessuna miglioria costruita'],
+           'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
     _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
              'data-action="richiestaPaga"', 'agent-console-conta',
              'data-orologio', 'agent-stato', '>GM<',
              'agent-batteria', 'app-banca', 'qualunque cosa scegli qui',
-             'agent-schede', 'agent-scheda-tasto'],
+             'agent-schede', 'agent-scheda-tasto', 'casaPmqg', 'PMQG'],
     gruppi: schede("banca"), vuoto: false,
     giocatori: [{
       id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true,
-      casaRiga: "Cubicolo · 500 eb/mese", corporativo: false, aperta: true, pmqg: 10,
+      casaRiga: "Cubicolo · 500 eb/mese", corporativo: false, aperta: true,
       alloggi: [{ chiave: "cubicolo", nome: "Cubicolo", costo: 500, scelto: true },
                 { chiave: "conapt", nome: "Conapt", costo: 1000, scelto: false }],
-      vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }],
-      qgCostruite: "Orto idroponico"
+      vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }]
     }, {
       id: "2", nome: "Kiwi", numero: "555-0200", eddies: 100, eddiesNoti: true,
-      casaRiga: "Conapt · 1500 eb/mese", corporativo: false, aperta: false, pmqg: 0,
-      alloggi: [], vitti: [], qgCostruite: ""
+      casaRiga: "Conapt · 1500 eb/mese", corporativo: false, aperta: false,
+      alloggi: [], vitti: []
     }]
+  },
+  /* Il QG dal banco: punti, una proposta che passa e una che non passa
+     (col perche'), una miglioria potenziabile e una al massimo, chi ci vive. */
+  vistaMasterQg: {
+    gruppi: schede("qg"),
+    _con: ['data-action="qgAttiva"', 'data-action="qgPunti"', 'name="qgImporto"', 'data-importo="40"',
+           'data-action="qgApprova"', 'data-action="qgRifiuta"', 'data-attore="a1"',
+           'data-action="qgCompra" data-tipo="potenzia" data-chiave="sostegno"',
+           'data-action="qgDepotenzia"', 'data-action="qgTogli"', 'data-tipo="compra" data-chiave="studio"',
+           'data-action="qgNelQgMaster"', 'data-action="qgAccesso"', 'data-action="qgSalvaDati"',
+           'name="qgLetti"', 'value="Mighty Manor"', "agent-moroso", "Alla squadra non bastano",
+           "Postazione di Lavoro è andata persa", 'data-action="qgLascia"'],
+    _senza: ['data-tipo="potenzia" data-chiave="autorimessa"'],
+    qgAttivo: true, qgAccesso: true, pmqg: 80, costo: 40,
+    qgNome: "Mighty Manor", qgLuogo: "Santo Domingo", qgDescrizione: "", qgNote: "", qgLetti: 2,
+    postazionePersa: true,
+    proposte: [
+      { id: "p1", attore: "a1", chi: "Kiwi", cosa: "Costruire: Studio", blocco: "" },
+      { id: "p2", attore: "a2", chi: "Zero", cosa: "Potenziare: Sostegno Morale", blocco: "Alla squadra non bastano i PMQG." }
+    ],
+    haProposte: true,
+    costruite: [
+      { chiave: "sostegno", nome: "Sostegno Morale", nota: "n", costruita: true, livello: 3, massimo: 10,
+        potenziabile: true, haPotenziamenti: true, abbordabile: true },
+      { chiave: "autorimessa", nome: "Autorimessa", nota: "n", costruita: true, livello: 1, massimo: 1,
+        potenziabile: false, haPotenziamenti: true, abbordabile: true }
+    ],
+    disponibili: [{ chiave: "studio", nome: "Studio", nota: "n", costruita: false, abbordabile: true }],
+    giocatori: [{ id: "a1", nome: "Kiwi", nelQg: true, sconto: 850 }, { id: "a2", nome: "Zero", nelQg: false, sconto: 0 }],
+    tavoloVuoto: false,
+    registro: [{ testo: "+40 PMQG · prima missione", quando: "01/08" }]
+  },
+  /* Spento: c'e' solo l'interruttore e la riga che dice cosa succede. */
+  vistaMasterQgSpento: {
+    vistaMasterQg: true, gruppi: schede("qg"), qgAttivo: false,
+    _con: ['data-action="qgAttiva"', "il QG compare come App"],
+    _senza: ['data-action="qgPunti"', 'data-action="qgCompra"']
   },
   // Garden dal banco: ogni post e ogni commento si cancella, e la firma
   // e' quella scelta dal master.

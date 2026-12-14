@@ -38,6 +38,7 @@ verifica-roach.cjs     prova il motore di Roach Race, sempre fuori
 verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
 verifica-elflines.cjs  prova le regole di Elflines Online, sempre fuori
 verifica-png.cjs       prova i PNG del master e dove va la loro posta
+verifica-qg.cjs        prova le regole del Quartier Generale
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
 
@@ -128,8 +129,8 @@ la cornice di Foundry (l'Agent non ce l'ha), la colonna delle voci e il
 carattere. La finestra è larga 720: due colonne non ci stavano nei 460 di
 prima.
 
-Dodici voci, **nell'ordine in cui servono**: tavolo, posta, incarichi, banca,
-tempo, effetti attivi, arena — poi gli archivi: NCPD, Database Urbano, Corp
+Tredici voci, **nell'ordine in cui servono**: tavolo, posta, incarichi, banca,
+QG, tempo, effetti attivi, arena — poi gli archivi: NCPD, Database Urbano, Corp
 Link, libreria braindance e Garden. Prima gli strumenti di tutti i giorni,
 poi quello che si compila a sessione ferma. Il tavolo sta in testa perché quasi tutto
 il resto ne dipende: banca, posta, arena, effetti e badge girano sui
@@ -143,9 +144,8 @@ frase che un master al primo giro non sa e che nessuna icona gli dice.
 
 Le righe della **Banca** sono una per personaggio, chiuse (`<details>`
 dentro `.agent-conto-riga`): nome, soldi, dove vive e quanto paga si leggono
-senza aprire niente. Aperta, la riga ha soldi e **casa e vitto**. I punti
-del QG **non** stanno lì: hanno una sezione aperta sotto le righe (vedi «Il
-Quartier Generale»). Casa e vitto sono due tendine che si scrivono al cambio
+senza aprire niente. Aperta, la riga ha soldi e **casa e vitto**. Il QG
+non sta qui: ha una scheda sua (vedi «Il Quartier Generale»). Casa e vitto sono due tendine che si scrivono al cambio
 (`select[data-casa]`, ascoltate in `_onRender`, `#casaCambia`): il master
 trasloca un personaggio quando la storia lo trasloca, senza chiedere al
 giocatore di aprire House. Le righe aperte restano aperte dopo un
@@ -644,9 +644,11 @@ con la scritta «di serie» e nessun tasto: non c'è niente da comprare e niente
 da togliere, e `#onDisinstallaApp()` rifiuta comunque, perché da macro ci si
 arriva.
 
-Casa e Calendario non sono in quell'elenco e restano lo stesso sulla griglia:
-non sono App di Black Chrome, sono due meccaniche del modulo — l'affitto e il
-tempo morto — e non hanno un prezzo da mettere in vetrina.
+Casa, QG e Calendario non sono in quell'elenco e restano lo stesso sulla
+griglia: non sono App di Black Chrome, sono meccaniche del modulo — l'affitto,
+la base della squadra e il tempo morto — e non hanno un prezzo da mettere in
+vetrina. Il QG è l'unica che si spegne: con l'impostazione `qg` spenta
+dalla console, `appDiSerieVisibile()` la toglie dalla griglia.
 
 ## Il quadro
 
@@ -897,42 +899,71 @@ c'è più e con lui è sparito `#onCasaSalva`.
 
 ### Il Quartier Generale
 
-Dal DLC «Non c'è Posto Come Casa»: quattro migliorie (`MIGLIORIE_QG`), 40
-Punti Miglioria l'una. Due toccano il conto del mese — la riduzione
-dell'affitto (un terzo) e l'orto idroponico (un quinto sul vitto) — e due
-sono finzione: un'infermeria e un salotto non cambiano una cifra, cambiano
-dove succedono le cose.
+Ha un'App sua, **QG** (`APP.qg`, tinta ocra `#e8a33d`), e una scheda sua
+nella console. House non ne sa più niente se non lo sconto, che compare
+nel conto del mese.
 
-Gli sconti sono **percentuali** di proposito: «una fascia in meno» non si può
-scrivere in una tabella dove il master ha aggiunto alloggi suoi. E si
-arrotondano prima di sottrarre, perché un totale che non torna con le due
-righe che lo compongono è un totale che nessuno crede — quando uno sconto c'è,
-la scheda lo dice.
+**La prima versione era inventata**, ed è stata buttata: punti per
+personaggio, quattro migliorie di cui una — l'orto idroponico — che il
+manuale non ha, uno sconto d'affitto «di un terzo» che il manuale non dice,
+e smontare rimborsava. Adesso segue il DLC «Non c'è Posto Come Casa» (il
+PDF non sta nel repository, come i manuali di Elflines):
 
-**I punti li dà il master**, dalla scheda Banca della console, a dieci per
-volta: sono quello che la squadra si è costruita, non una cosa che si compra
-col portafogli. Il giocatore li spende dall'App. Smontare una miglioria
-restituisce i punti per intero: al tavolo vuol dire che nessuno resta
-incastrato in una scelta.
+- i **PMQG sono della squadra**: il master li dà insieme ai PM della colonna
+  Gruppo, nella stessa quantità. Stanno nell'impostazione di mondo `qg`,
+  non sulle schede;
+- **dodici migliorie** (`QG_MIGLIORIE`), 40 PMQG l'una (`QG_COSTO`), e
+  ognuna si compra una volta e prende **un potenziamento** da 40. La
+  Riduzione dell'Affitto ne prende uno per letto fino a raddoppiare i
+  `letti` del QG; il Sostegno Morale fino a dieci, con la tabella dei
+  livelli dove il 4 rimpiazza l'1, il 9 il 4 e l'8 il 6
+  (`bonusSostegno()`);
+- **i punti non tornano**. Togliere una miglioria dalla console è
+  perderla, e chiede conferma;
+- **la spesa è una decisione della squadra**: dal telefono si **propone**
+  (flag `qgProposte` sulla propria scheda, l'unica cosa che un giocatore
+  può scrivere), il tavolo vede tutte le proposte, e il master **approva**
+  o rifiuta. Il master può anche comprare direttamente;
+- la **Postazione di Lavoro** persa va ricostruita prima di spendere in
+  altro, o il membro della squadra se ne va. Il modulo non blocca — il
+  manuale dà la scelta — ma `opQg()` torna `avviso: "postazione"` e il
+  registro lo scrive;
+- senza **accesso** al QG (un tasto nella console) i benefici non valgono.
 
-**C'erano già, e non li trovava nessuno.** Nella console stavano in fondo
-alla riga chiusa di ogni personaggio, due tasti «+10» e «−10» senza
-scritta; in House la sezione stava sotto alloggio, vitto e «Paga il mese»,
-oltre la piega, con righe che dicevano «40 PMQG» e non sembravano tasti.
-Al tavolo il risultato era «manca un modo di dare e usare i punti». Adesso:
+**Il modulo fa i conti solo di due migliorie**, perché sono le due che
+toccano soldi che il modulo tiene già:
 
-- nella console i punti hanno **una sezione aperta** sotto le righe della
-  Banca (`.agent-qg-console`): una riga per persona con punti e migliorie
-  costruite, «+ 10 punti» e «− 10 punti» con la scritta, e «+10 punti a
-  tutto il tavolo» (`data-tutti`, gira su `elencoGiocatori()`) per quando
-  la squadra se li guadagna insieme;
-- chi **riceve** punti riceve un avviso col suono (`segnaAvviso()` con
-  `app: "casa"`), che apre House. Toglierli non avvisa: è una correzione;
-- in House i punti sono la **quarta cella** sotto il totale, e la sezione
-  sta **sopra** alloggio e vitto. Il marchietto a destra di ogni miglioria
-  dice cosa fa il tocco — «Costruisci · 40», «Smonta · +40», «Mancano N» —
-  e quella che non ti puoi permettere è spenta (`alPrezzo`). Senza punti e
-  senza niente costruito una riga dice da dove arrivano (`qgSenzaPunti`).
+| miglioria | conto | per chi |
+|---|---|---|
+| Riduzione dell'Affitto | l'affitto della categoria più bassa (`canoneRidotto()`): il canone più alto fra quelli più bassi del tuo, saltando gli alloggi della Corp; dal più economico si scende a 100 eb | chi ha `casa.nelQg`, che si accende dall'App o dalla console |
+| Sostegno Morale | 50 eb in meno di vitto (`QG_SCONTO_SOSTEGNO`) | tutti |
+
+Il resto — bonus alle prove, guarigione, progetti, Umanità a inizio mese,
+FORTUNA — sta scritto nell'App e lo applica il tavolo. È la scelta del
+tempo morto: i percorsi sulla scheda li decide il sistema, e indovinarli
+voleva dire rompere in silenzio.
+
+Con la tabella degli alloggi del modulo la categoria più bassa è un salto
+grosso (il conapt da 1000 scende al cubicolo da 200): il manuale ragiona
+sulla sua tabella delle proprietà, che ha più righe. Chi vuole salti più
+corti aggiunge alloggi homebrew, e `canoneRidotto()` li usa.
+
+Ogni cambiamento è un ordine e passa da una funzione pura sola,
+`opQg(qg, ordine)`, che torna `{ qg }` o `{ errore }` — come `opGarden()`.
+La usano la console (`#eseguiQg()`, che scrive e avvisa il tavolo) e
+l'App, a secco, per non far partire una proposta che non passerebbe.
+`verifica-qg.cjs` la prova.
+
+Gli avvisi passano da `segnaAvviso()` con `app: "qg"`: punti arrivati e
+migliorie nuove squillano a tutto il tavolo, una proposta rifiutata lo
+dice solo a chi l'ha fatta, e al master arriva una finestrella quando le
+proposte di qualcuno crescono (`PROPOSTE_VISTE`).
+
+**Il QG della prima versione si converte da solo.** Alla prima apertura
+un GM (il postino) raccoglie i punti di tutte le schede nel conto della
+squadra (`migraQgVecchio()`); riduzione, infermeria e salotto restano
+costruite, i doppioni e l'orto tornano in punti, e chi aveva la riduzione
+risulta vivere nel QG. Lo fa una volta: il segno è `versione` sul QG.
 
 ## La reputazione
 
@@ -1264,6 +1295,7 @@ le variabili — non c'è una regola per ogni elemento di ogni App.
 | StreetWire | magenta `#ff4f9a` | NIGHT CITY WIRE |
 | Negozio | fucsia `#e04ba0` | STREETWARE |
 | House | azzurro `#8ec5ff` | ALLOGGIO E SPESE |
+| QG | ocra `#e8a33d` | QUARTIER GENERALE |
 | Calendario | rosso corallo `#ff6b6b` | AGENDA E SCADENZE |
 | Corp Link | rosso corp `#e03b3b` | PORTALE DIPENDENTI |
 | App Store | viola `#9b6cff` | BLACK CHROME |
@@ -1349,7 +1381,8 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `roachrace` | `{ corse, vinte, contate }` — le corse di Roach Race su cui hai puntato |
 | `bannerVisto` | l'ora dell'ultima striscia già annunciata: non riscende riaprendo l'Agent |
 | `downtime` | le settimane dichiarate, con l'esito scritto dal master |
-| `casa` | alloggio, vitto, arretrati, migliorie del QG e Punti Miglioria |
+| `casa` | alloggio, vitto, arretrati, e `nelQg` se vive nel Quartier Generale |
+| `qgProposte` | `[{ id, chiave, tipo, quando, mondo }]` — le spese del QG proposte da questo personaggio, finché il master non le approva o rifiuta |
 | `sentinel`, `patchpro` | qualità del dispositivo e controscansioni, bozze della Patch |
 | `sfondo` | quale sfondo, fra quelli che il modulo si porta dietro |
 | `calendario` | `{ avvisi }` — settimane e mesi passati, per le notifiche |
@@ -1371,7 +1404,8 @@ il casellario dell'NCPD (`ncpdSchedario`), il Database Urbano di Ziggurat, la
 archivio aziendale di Corp Link (`corpArchivio`), la libreria degli shard
 braindance (`bdArchivio`), il calendario del tavolo (`calendario`), gli
 incarichi del master (`incarichi`), la
-bacheca di Garden (`gardenPatch`) e le corse di Roach Race (`roachCorse`).
+bacheca di Garden (`gardenPatch`), le corse di Roach Race (`roachCorse`) e il
+Quartier Generale della squadra (`qg`).
 Sono impostazioni di mondo. Su quasi tutte scrive solo il GM; su Garden e
 Roach Race scrive chiunque abbia l'App, ma non direttamente — il post o la
 puntata passa dalla busta e lo deposita il postino, che è un GM.
@@ -2533,6 +2567,7 @@ node verifica-roach.cjs
 node verifica-garden.cjs
 node verifica-elflines.cjs
 node verifica-png.cjs
+node verifica-qg.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -2580,7 +2615,7 @@ no, il modulo di modifica, l'account vuoto e quello della prima versione.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centosettantanove casi: tutte le viste dei due template, più le varianti che
+centottantatré casi: tutte le viste dei due template, più le varianti che
 accendono blocchi diversi — le tre pagine della home, blocco con e senza
 avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
 nuovo aperto, conversazione coperta e scoperta, filo di
@@ -2611,6 +2646,17 @@ posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce
 vada solo al PNG che tocca — busta in giro compresa — i non letti e le
 richieste per PNG, e che senza PNG una scrittura senza numero non ne crei
 uno vuoto.
+
+`verifica-qg.cjs` prova il Quartier Generale contro il DLC: dodici
+migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto,
+il Sostegno fino a dieci), i punti che non tornano togliendo, la
+Postazione di Lavoro persa, l'affitto una categoria più in basso saltando
+gli alloggi della Corp, e i livelli del Sostegno che si rimpiazzano.
+
+Nelle schermate: l'App QG con proposte di altri e mie, una miglioria col
+Sostegno a tre, senza accesso e con la Postazione persa, e spenta; la
+scheda QG della console con una proposta che passa e una che non passa,
+e spenta. House non deve più portare niente del QG.
 
 Prima ancora: la Banca coi tasti Richieste e Scadenze (e senza Carta e
 Componi), le richieste ricevute — una coperta, dove il numero non deve
