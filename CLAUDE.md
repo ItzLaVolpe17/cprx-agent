@@ -24,8 +24,15 @@ scheda di un altro, e' spiegato in "L'ufficio postale".
 
 ```
 module.json            manifest
-scripts/agent.js       tutto il codice: schema app, rete, meccaniche,
-                       finestra, console del master, catalogo, hook
+scripts/agent.js       l'ingresso: impostazioni, hook, il tasto, l'API
+scripts/comune.js      costanti e cataloghi: App, temi, sfondi, suoni
+scripts/rete.js        numeri, PNG, banca, copertura, ora di gioco,
+                       gruppi, ufficio postale, ZPost, NCPD, carte in chat
+scripts/personaggio.js statistiche, identita', prima accensione, casa,
+                       QG, Corp Link, reputazione, calendario
+scripts/meccaniche.js  effetti, arena, le App e il catalogo della Vetrina
+scripts/finestra.js    la classe Agent
+scripts/master.js      la classe AgentMaster
 templates/agent.hbs    template unico, un blocco {{#if}} per ogni vista
 templates/master.hbs   la console del master, tredici schede
 styles/agent.css       temi e presentazione
@@ -39,8 +46,41 @@ verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
 verifica-elflines.cjs  prova le regole di Elflines Online, sempre fuori
 verifica-png.cjs       prova i PNG del master e dove va la loro posta
 verifica-qg.cjs        prova le regole del Quartier Generale
+verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
+verifica-moduli.mjs    carica il modulo vero con globali finti
+verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
+
+### I pezzi di `agent.js`
+
+Fino alla 0.17.0 il codice stava in un file solo da quasi diciassettemila
+righe. Adesso sono sette **moduli ES**, ed è stata una divisione meccanica:
+ogni pezzo è un tratto contiguo del file di prima, con gli `import` in testa
+e `export` davanti a quello che serve altrove. Nessuna riga di logica è
+cambiata — `verifica-sorgente.cjs`, che toglie gli uni e l'altro e rimette i
+pezzi in fila, ridà il file di prima byte per byte.
+
+Le regole:
+
+- **nel manifest c'è solo `agent.js`**: gli altri li carica lui con gli
+  `import`. Un pezzo nuovo non va in `esmodules`, va importato — e va
+  aggiunto all'elenco di `verifica-sorgente.cjs`, che si rifiuta di partire
+  se in `scripts/` c'è un file che non conosce;
+- **gli import fra pezzi sono circolari**, ed è normale: `rete.js` chiama
+  funzioni di `meccaniche.js` e viceversa. Funziona perché le funzioni sono
+  pronte prima che qualunque pezzo giri. Le **costanti no**: una costante
+  di primo livello calcolata chiamando un altro pezzo (`const X =
+  funzioneDiAltrove()`) può trovare quel pezzo non ancora caricato. Si
+  calcola dentro una funzione, o si mette nel pezzo che la usa. È il caso
+  che `verifica-moduli.mjs` prende;
+- **un import si legge e basta**: un `let` di primo livello si riassegna
+  solo nel suo file (`CATALOGO` in `meccaniche.js`). Da fuori si passa da
+  una funzione, come `api.svuotaCatalogo()`;
+- `finestra.js` e `master.js` sono grossi perché una classe con i campi
+  privati (`#contestoQualcosa()`) non si divide in due file senza
+  riscriverla. Dividerli vuol dire cambiare codice, non spostarlo, ed è un
+  lavoro a parte.
 
 ## Chi apre cosa
 
@@ -1009,7 +1049,7 @@ chiunque, sotto solo chi ti ha in rubrica.
 ## Il calendario e il tempo morto
 
 `worldTime` è un contatore di secondi senza data: Foundry v12 non ha un
-calendario. La data la fa `agent.js`, mettendo quello zero su un giorno vero —
+calendario. La data la fa il modulo (`istante()`), mettendo quello zero su un giorno vero —
 l'impostazione **`dataZero`**, di serie `2045-01-01`.
 
 I conti si fanno **in UTC**, e non è pignoleria: con l'ora locale un mondo
@@ -1243,7 +1283,7 @@ quando gli effetti non avevano modificatori — si vedevano lo stesso.
 **L'effetto si costruisce sempre nel codice.** Non c'è nessun Item-modello da
 cui copiare e nessun compendio: `accendiEffetto()` mette insieme icona, nome,
 durata e `changes` e li scrive sulla scheda. Chi deve cambiare un bonus cambia
-`MEDSCAN_LIVELLI` o `EFFETTI[chiave].modifiche()` in `agent.js`, e basta.
+`MEDSCAN_LIVELLI` o `EFFETTI[chiave].modifiche()` in `meccaniche.js`, e basta.
 
 C'era una strada dei modelli — un Item del mondo per effetto, i `changes`
 scritti dal master, un tasto nella console — nata quando il modulo non sapeva
@@ -2067,6 +2107,12 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     — importi, nomi di flag, `changes` di un effetto, chi ha perso — va
     controllato contro le regole dell'App, non eseguito. Vedi «Una busta
     non è una prova».
+51. **`node --check` non controlla un modulo ES.** Su un `.js` con `import`
+    ed `export` esce con 0 anche con un errore di sintassi dentro (provato
+    con Node 22): il controllo di prima, `node --check scripts/agent.js`,
+    dopo la divisione non avrebbe più visto niente. Si controlla da stdin
+    dicendo che è un modulo, `node --input-type=module --check < file`, e
+    lo fanno il giro qui sotto e il workflow di release.
 
 ## Cosa fanno le App
 
@@ -2137,7 +2183,7 @@ gratuiti sul sito di R. Talsorian (pagina dei download, sezione Elflines):
 **I PDF e il testo estratto non stanno nel repository**, e non ci devono
 finire: sono marcati col nome di chi li ha scaricati.
 
-Le regole, e dove stanno nel codice (`ELO_*` in `agent.js`):
+Le regole, e dove stanno nel codice (`ELO_*` in `meccaniche.js`):
 
 - **Creazione** come un personaggio di Cyberpunk RED senza Ruolo: 50 punti
   su nove STAT (niente FORTUNA), ognuna fra 3 e 8, e **vanno spesi tutti**;
@@ -2577,7 +2623,7 @@ vince sempre.
 
 ## Come estendere
 
-- **Nuova app con elenco** (tipo contatti o note): una voce in `APP` con i suoi
+- **Nuova app con elenco** (tipo contatti o note): una voce in `APP` (`comune.js`) con i suoi
   `campi`. Elenco, modulo, salvataggio e cancellazione sono generici. I tipi
   di campo sono `text`, `number`, `textarea`, `select` e `check`; un campo con
   `numero: true` viene normalizzato al salvataggio; con `contattabile` la voce
@@ -2586,30 +2632,35 @@ vince sempre.
   in `agent.css` con `--app-tinta`, `--app-su-tinta` e `--app-marchio`, più
   la chiave nell'elenco delle App di marca che ridefiniscono `--agent-accento`.
   Senza quel blocco l'App segue il tema, che per un'App di sistema è giusto.
-- **Nuova app acquistabile:** una voce in `APP_ACQUISTABILI` con nome,
+- **Nuova app acquistabile:** una voce in `APP_ACQUISTABILI` (`comune.js`) con nome,
   produttore, prezzo, disponibilità, icona e chiave di descrizione. Se le dai
-  anche `vista: "nome"`, servono tre cose in più: un `#contestoNome()`, la
-  riga corrispondente nella mappa dei costruttori dentro `_prepareContext`, e
+  anche `vista: "nome"`, servono tre cose in più: un `#contestoNome()` in
+  `finestra.js`, la riga corrispondente nello `switch` di `_prepareContext`, e
   un blocco `{{#if vistaNome}}` nel template. Senza `vista` l'App mostra solo
   la sua scheda.
-- **Nuovo tipo di traffico:** una voce in `TIPO`, e la decisione se sta in
+- **Nuovo tipo di traffico:** una voce in `TIPO` (`comune.js`), e la decisione se sta in
   `TIPI_DA_ARCHIVIARE` (resta nel filo) o se è un ordine di servizio che si
-  consuma. Poi un `case` in `cartaChat()` e la lettura in chi lo consuma. Se
+  consuma. Poi un `case` in `cartaChat()` (`rete.js`) e la lettura in chi lo consuma. Se
   deve toccare la scheda di un altro, passa da `applica: { su, flag, valore }`
   invece di scrivere direttamente — e il flag va aggiunto a `remotoAmmesso()`,
   che ricostruisce valore ed effetto dalle regole dell'App invece di
   fidarsi della busta. Vedi «Una busta non è una prova».
 - **Nuovo tema:** un blocco di variabili in `agent.css` sotto `.tema-<nome>`,
-  una voce in `TEMI`, una regola `.macchia-<nome>` per il colore nelle
+  una voce in `TEMI` (`comune.js`), una regola `.macchia-<nome>` per il colore nelle
   impostazioni. Le variabili sono otto piu' due: `--agent-secondo` e
   `--agent-critico` servono al quadro della home e stanno di serie nel
   blocco base, quindi un tema le ridefinisce solo se ha motivo. `acido` e'
   l'unico che si porta dietro anche la propria tipografia.
+- **Una funzione nuova usata da un altro pezzo:** `export` davanti, e
+  l'`import` nel pezzo che la usa. Un export dimenticato lo trova
+  `verifica-moduli.mjs`, un import dimenticato `verifica-import.cjs`.
 
 ## Verifiche prima di consegnare una modifica
 
 ```bash
-node --check scripts/agent.js
+for f in scripts/*.js; do node --input-type=module --check < "$f"; done
+node verifica-moduli.mjs
+node verifica-import.cjs
 python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
 node verifica.cjs
 node verifica-tempo.cjs
@@ -2626,8 +2677,9 @@ che non passa non esce.
 
 ### Le prove sulle funzioni pure
 
-Sette file, e nessuno tiene una copia del codice: **estraggono le funzioni da
-`agent.js` con `vm` ed eseguono quelle**. Una copia si sarebbe scollata dal
+Sette file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
+modulo con `vm` ed eseguono quelle** — il testo lo dà `verifica-sorgente.cjs`,
+che rimette in fila i pezzi senza import ed `export`. Una copia si sarebbe scollata dal
 codice vero al primo ritocco, e una prova che passa mentre il modulo è rotto è
 peggio di nessuna prova. Il prezzo è che rinominare una funzione fa fallire
 l'estrazione con un errore esplicito — che è il comportamento giusto.
@@ -2641,6 +2693,22 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 | `verifica-elflines.cjs` | le regole di Elflines contro i personaggi pronti di Expansion Pack 1: la creazione del Sage e del Warmheart con 50 e 60 punti, i punti ferita (40, 30, 50), la salita di Rango che rifiuta tutto quello che il manuale non permette, i titoli, il nome della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un incantesimo che c'era già |
 | `verifica-png.cjs` | i PNG del master: la forma vecchia letta e riscritta senza perdere la posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce vada solo al PNG che tocca — busta in giro compresa — i non letti e le richieste per PNG, e che senza PNG una scrittura senza numero non ne crei uno vuoto |
 | `verifica-qg.cjs` | il Quartier Generale contro il DLC: dodici migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto, il Sostegno fino a dieci), i punti che non tornano togliendo, la Postazione di Lavoro persa, l'affitto una categoria più in basso saltando gli alloggi della Corp, i livelli del Sostegno che si rimpiazzano |
+
+`verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
+vero** con dei globali finti che rispondono a tutto. Prende quello che le
+estrazioni non vedono — un import di un nome che un pezzo non esporta, una
+costante usata prima che il suo pezzo sia caricato, un hook che non si
+aggancia più. Il controllo di sintassi va fatto come sopra, da stdin e come
+modulo: vedi la trappola 51.
+
+Quello che `verifica-moduli.mjs` non può vedere è un **import dimenticato**:
+il modulo si carica lo stesso, e il nome manca solo quando gira la funzione
+che lo usa. Lo prende `verifica-import.cjs`, che passa ogni pezzo da ESLint
+con la sola regola `no-undef`: un nome né dichiarato né importato, e fuori
+dall'elenco dei globali di Foundry e del browser che il modulo usa davvero,
+è un import che manca. ESLint, come Handlebars, si installa fuori dal
+repository (`eslint@9.17.0`) e si passa con `NODE_PATH`. Chi usa un globale
+nuovo lo aggiunge a `GLOBALI` lì dentro.
 
 È lì che va messa qualunque cosa si possa provare senza Foundry. Le funzioni
 pure stanno fuori dalle finestre apposta: `grigliaMese()` è nata dentro

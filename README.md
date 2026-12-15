@@ -40,9 +40,11 @@ L'elenco completo, e cosa prova ognuna, sta in CLAUDE.md alla sezione
 «Verifiche prima di consegnare una modifica». Lo stesso giro lo fa il
 workflow di release: una versione che non passa non esce.
 
-`verifica.cjs` ha bisogno di Handlebars: su Windows lo prende
-dall'installazione di Foundry, altrove si installa `handlebars@4.7.8` fuori
-dal repository e si passa con `NODE_PATH` o `FOUNDRY_HANDLEBARS`.
+`verifica.cjs` ha bisogno di Handlebars e `verifica-import.cjs` di ESLint.
+Nessuno dei due sta nel repository: si installano fuori
+(`npm install --prefix <cartella> handlebars@4.7.8 eslint@9.17.0`) e si
+passano con `NODE_PATH=<cartella>/node_modules`. Su Windows Handlebars lo
+prende anche dall'installazione di Foundry.
 
 I due file di lingua devono avere le stesse chiavi:
 

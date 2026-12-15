@@ -38,11 +38,17 @@ jobs:
       - name: Verifiche
         if: steps.v.outputs.esiste != '1'
         run: |
-          node --check scripts/agent.js
+          # I pezzi sono moduli ES: su un file .js con import ed export,
+          # `node --check file.js` esce con 0 anche con un errore di sintassi
+          # (provato con Node 22). Letto da stdin come modulo, invece, lo trova.
+          for f in scripts/*.js; do node --input-type=module --check < "$f"; done
+          node verifica-moduli.mjs
           python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
-          # La stessa Handlebars di Foundry v12, fuori dal repository.
-          npm install --prefix "$RUNNER_TEMP/hb" handlebars@4.7.8 --no-save --silent
+          # La stessa Handlebars di Foundry v12, e ESLint per gli import dei
+          # pezzi: tutti e due fuori dal repository.
+          npm install --prefix "$RUNNER_TEMP/hb" handlebars@4.7.8 eslint@9.17.0 --no-save --silent
           NODE_PATH="$RUNNER_TEMP/hb/node_modules" node verifica.cjs
+          NODE_PATH="$RUNNER_TEMP/hb/node_modules" node verifica-import.cjs
           node verifica-tempo.cjs
           node verifica-soldi.cjs
           node verifica-roach.cjs

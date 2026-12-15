@@ -8,20 +8,18 @@
  * se il modulo e il manuale non danno lo stesso numero, sbaglia il modulo.
  *
  * Come le altre verifiche **non ricopia niente**: costanti e funzioni si
- * estraggono da `agent.js` e si eseguono quelle.
+ * estraggono dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle.
  *
  *     node verifica-elflines.cjs
  */
 
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 
-const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8");
+const sorgente = require("./verifica-sorgente.cjs");
 
 function estrai(nome) {
   const m = new RegExp(`^function ${nome}\\(`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-elflines: ${nome}() non c'e' piu' in agent.js`);
+  if (!m) throw new Error(`verifica-elflines: ${nome}() non c'e' piu' nel modulo`);
   const fine = sorgente.indexOf("\n}\n", m.index);
   if (fine < 0) throw new Error(`verifica-elflines: ${nome}() non si chiude`);
   return sorgente.slice(m.index, fine + 3);

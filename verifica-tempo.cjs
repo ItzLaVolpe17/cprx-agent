@@ -1,7 +1,7 @@
 /**
  * Prova l'aritmetica del calendario fuori da Foundry.
  *
- * Le funzioni **non sono ricopiate qui**: si estraggono da `agent.js` e si
+ * Le funzioni **non sono ricopiate qui**: si estraggono dal modulo (`verifica-sorgente.cjs`) e si
  * eseguono quelle. Una copia si sarebbe scollata dal codice vero al primo
  * ritocco, e una prova che passa mentre il modulo e' rotto e' peggio di
  * nessuna prova.
@@ -13,11 +13,9 @@
  *     node verifica-tempo.cjs
  */
 
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 
-const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8");
+const sorgente = require("./verifica-sorgente.cjs");
 
 /**
  * Le funzioni da provare, prese per nome dal sorgente. Si taglia dalla
@@ -26,7 +24,7 @@ const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8
  */
 function estrai(nome) {
   const inizio = sorgente.indexOf(`function ${nome}(`);
-  if (inizio < 0) throw new Error(`verifica-tempo: ${nome}() non c'e' piu' in agent.js`);
+  if (inizio < 0) throw new Error(`verifica-tempo: ${nome}() non c'e' piu' nel modulo`);
   const fine = sorgente.indexOf("\n}\n", inizio);
   if (fine < 0) throw new Error(`verifica-tempo: ${nome}() non si chiude`);
   return sorgente.slice(inizio, fine + 3);

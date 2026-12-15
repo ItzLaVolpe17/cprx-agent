@@ -4,21 +4,19 @@
  * finisca nell'archivio di un altro.
  *
  * Come `verifica-soldi.cjs`, **non ricopia niente**: le funzioni si
- * estraggono da `agent.js` e si eseguono quelle, dentro un mondo finto con
+ * estraggono dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle, dentro un mondo finto con
  * un'impostazione `identitaMaster` vera e un paio di attori con un numero.
  *
  *     node verifica-png.cjs
  */
 
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 
-const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8");
+const sorgente = require("./verifica-sorgente.cjs");
 
 function estrai(nome) {
   const m = new RegExp(`^(async )?function ${nome}\\(`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-png: ${nome}() non c'e' piu' in agent.js`);
+  if (!m) throw new Error(`verifica-png: ${nome}() non c'e' piu' nel modulo`);
   const riga = sorgente.slice(m.index, sorgente.indexOf("\n", m.index));
   if (riga.trimEnd().endsWith("}")) return riga + "\n";
   const fine = sorgente.indexOf("\n}\n", m.index);

@@ -4,20 +4,18 @@
  * numero, che le puntate tardive non contino.
  *
  * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * da `agent.js` e si eseguono quelle.
+ * dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle.
  *
  *     node verifica-roach.cjs
  */
 
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 
-const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8");
+const sorgente = require("./verifica-sorgente.cjs");
 
 function estrai(nome) {
   const m = new RegExp(`^(async )?function ${nome}\\(`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-roach: ${nome}() non c'e' piu' in agent.js`);
+  if (!m) throw new Error(`verifica-roach: ${nome}() non c'e' piu' nel modulo`);
   const riga = sorgente.slice(m.index, sorgente.indexOf("\n", m.index));
   if (riga.trimEnd().endsWith("}")) return riga + "\n";
   const fine = sorgente.indexOf("\n}\n", m.index);

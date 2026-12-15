@@ -3,21 +3,19 @@
  * che i commenti si attacchino al post giusto, che ogni ordine rifatto due
  * volte non cambi niente — una busta in giacenza puo' passare due volte.
  *
- * Come le altre verifiche **non ricopia niente**: `opGarden()` si estrae da
- * `agent.js` e si esegue quella.
+ * Come le altre verifiche **non ricopia niente**: `opGarden()` si estrae dal
+ * modulo (`verifica-sorgente.cjs`) e si esegue quella.
  *
  *     node verifica-garden.cjs
  */
 
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 
-const sorgente = fs.readFileSync(path.join(__dirname, "scripts/agent.js"), "utf8");
+const sorgente = require("./verifica-sorgente.cjs");
 
 function estrai(nome) {
   const m = new RegExp(`^(async )?function ${nome}\\(`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-garden: ${nome}() non c'e' piu' in agent.js`);
+  if (!m) throw new Error(`verifica-garden: ${nome}() non c'e' piu' nel modulo`);
   const fine = sorgente.indexOf("\n}\n", m.index);
   if (fine < 0) throw new Error(`verifica-garden: ${nome}() non si chiude`);
   return sorgente.slice(m.index, fine + 3);
