@@ -27,7 +27,7 @@ module.json            manifest
 scripts/agent.js       tutto il codice: schema app, rete, meccaniche,
                        finestra, console del master, catalogo, hook
 templates/agent.hbs    template unico, un blocco {{#if}} per ogni vista
-templates/master.hbs   la console del master, undici schede
+templates/master.hbs   la console del master, tredici schede
 styles/agent.css       temi e presentazione
 lang/it.json           testi italiani
 lang/en.json           testi inglesi
@@ -53,8 +53,8 @@ perché da macro ci si arriva comunque.
 
 Il master non è mai vincolato: gli serve poter guardare dentro il telefono di
 chiunque, anche di un NPC a cui non ha mai messo l'oggetto in tasca.
-L'impostazione di mondo `richiediOggetto`, **di serie accesa**, toglie del
-tutto il vincolo per i tavoli che l'Agent lo danno per scontato.
+L'impostazione di mondo `richiediOggetto` è **di serie accesa**; spenta,
+toglie del tutto il vincolo per i tavoli che l'Agent lo danno per scontato.
 
 Il confronto sul nome è **volutamente largo** (`/agent/i`, non `\bagent\b`).
 Il sistema traduce i compendi con babele, e nelle sue tabelle l'oggetto si
@@ -159,7 +159,7 @@ crearlo. «Metti la data» sta piegata: si fa a inizio campagna.
 
 I tasti della console **portano la scritta**, non solo l'icona: Accredita,
 Addebita, Ripara, Spegni, Salva badge. Un'icona da sola va bene sul telefono,
-dove i gesti sono quelli di ogni telefono; su un banco di undici schede ogni
+dove i gesti sono quelli di ogni telefono; su un banco di tredici schede ogni
 riga ha i suoi, e indovinare cosa fa un dischetto accanto a una tendina è il
 modo di sbagliare scheda. Le tabelle che si toccano una volta — alloggi e
 vitto, il modulo di un PNG, la chat di gruppo — stanno piegate in un
@@ -362,7 +362,7 @@ orizzontale, dentro `vistaHome`:
 
 | pagina | cosa c'e' |
 |---|---|
-| 0 · quadro | data, orologio grande, blocco identita', scheda del dispositivo ridotta a tre righe, **notifiche** — **non scorre**: quello che non ci sta viene tagliato |
+| 0 · quadro | data, orologio grande, blocco identita', tre cifre (rubrica, lavori aperti, street cred), **notifiche** — **non scorre**: quello che non ci sta viene tagliato |
 | 1 · applicazioni | la griglia, App di serie e App comprate |
 | 2 · rete e sistema | numero, riempimento dell'archivio, stato del dispositivo, registro del traffico |
 
@@ -377,8 +377,9 @@ un'App e tornare indietro deve riportarti dov'eri, e `#vai()` azzera `stato`.
 
 ### Le notifiche
 
-`#contestoNotifiche()` mette insieme tre sorgenti e ordina per data: il filo
-(messaggi, squilli, sfide — **solo in arrivo**), il registro della banca, e le
+`#contestoNotifiche()` mette insieme quattro sorgenti e ordina per data: il
+filo (messaggi, squilli, sfide, mail — **solo in arrivo**), il registro della
+banca, gli avvisi del flag `calendario` (vedi «Le notifiche del tempo») e le
 voci `daMaster` di contatti, lavori e note. Ne restano otto.
 
 Ogni riga dice *cos'è successo*, non cosa c'è scritto: `Chiamata persa`,
@@ -498,7 +499,7 @@ legge, il monospaziato per etichette, sigle e cifre. La regola sta su
 una riga d'elenco spesso lo è, e la regola generica sui bottoni li porta
 tutti al monospaziato.
 
-Cinque pezzi ricorrono ovunque e stanno in un posto solo, sotto «i pezzi che
+Otto pezzi ricorrono ovunque e stanno in un posto solo, sotto «i pezzi che
 ricorrono in ogni App»:
 
 | classe | cos'è |
@@ -550,8 +551,9 @@ Mandare soldi è una funzione sola, `#eseguiTrasferimento(app)`, per BangMe
 e per la Banca — prima erano due copie dello stesso giro. Il campo
 dell'importo aggiorna la frase del tasto e il saldo che resta scrivendo sul
 DOM (`#scriviImporto()`), non ridisegnando: un `render()` a ogni cifra
-toglierebbe il fuoco dal campo. Al numero libero del master non si mandano
-soldi: non ha una scheda dove accreditarli, e prima la Banca ci provava e si
+toglierebbe il fuoco dal campo. A un PNG del master non si mandano soldi:
+non ha una scheda dove accreditarli (una richiesta di un giocatore a un PNG la
+paga il master dalla console, vedi «La banca»), e prima la Banca ci provava e si
 rompeva a metà.
 
 Il titolo di sezione porta le **parentesi quadre** del prototipo, e le porta
@@ -801,8 +803,8 @@ Il **dock** è l'altro pezzo del mockup che mancava: quattro tessere fisse
 sotto lo schermo — Phone, Messaggi, Banca, Incarichi. Sta in `base`, come la
 barra di stato. La rubrica non ci va: sta dentro Phone, a un tocco.
 
-**Sul vetro di blocco, dentro una chiamata e su un Agent bruciato il dock non
-c'è**: quelle tre viste coprono tutto lo schermo, e ci si arriva passando
+**Sul vetro di blocco, nella prima accensione, dentro una chiamata e su un
+Agent bruciato il dock non c'è**: quelle quattro viste coprono tutto lo schermo, e ci si arriva passando
 `dock: null` nel loro contesto — è l'unico modo per spegnere una cosa che
 sta in `base`.
 
@@ -1192,7 +1194,7 @@ arriva a nessuno, e la console lo dice.
 
 ## Gli effetti sulla scheda
 
-MedScan e Ziggurat creano un **ActiveEffect** vero, con icona e durata: si
+MedScan, Ziggurat e Big IAAA creano un **ActiveEffect** vero, con icona e durata: si
 vede sul token e nella lista effetti, non solo dentro l'App.
 
 **Il `+1` si somma davvero**, e i percorsi non sono indovinati:
@@ -1210,6 +1212,7 @@ stessa degli effetti scritti a mano che già girano nel mondo di prova:
 | MedScan 100 E$ | `bonuses.firstAid`, `bonuses.paramedic` |
 | MedScan 500 E$ | `bonuses.surgery`, `bonuses.medicalTechSkill` |
 | Ziggurat | `bonuses.localExpert` (+1, Black Chrome p. 14) |
+| Big IAAA | `bonuses.librarySearch` (+1: la differenza fra il +2 di serie e il +3 dell'App) |
 
 **Un `change` senza il flag del sistema fa sparire l'effetto dalla scheda.**
 `CPRMod` (in `rolls/cpr-modifiers.js`) legge:
@@ -1261,6 +1264,7 @@ chiave è morta. Si riscrive qui.
 |---|---|---|
 | MedScan | 1 o 4 ore di mondo | Sì |
 | Ziggurat | nessuna | **No** — è l'App comprata, non un buff |
+| Big IAAA | nessuna | **No** — come Ziggurat |
 
 `EFFETTI[chiave].revocabile` è il posto unico dove sta questa regola, e
 `spegniEffetto()` la rispetta senza che il chiamante debba saperla.
@@ -1304,6 +1308,10 @@ le variabili — non c'è una regola per ogni elemento di ogni App.
 | Braindance Player | viola `#b06cff` | ZETATECH · RIPRODUTTORE BD |
 | Console GM | rosso `#ff3b52` | NIGHT CITY CONTROL · GM |
 
+L'ultima riga è rimasta nel foglio di stile ma **non si vede**: la console
+non è più un Agent, e `.agent-scocca.agent-console.app-console` la ridipinge
+di un bianco appena caldo senza marchio (vedi «La console non è un Agent»).
+
 Le dieci App del DLC hanno le loro, e sono quelle del prototipo: Alex
 `#5ad1ff`, ZPost `#c98cff`, Garden `#6ee7a8`, BangMe! `#ffb02e`, HusTool
 `#ff8a3d`, Roach Race `#ff5f9e`, WatchBox `#4ad9b5`, Brainwasher `#a0b6ff`,
@@ -1331,23 +1339,27 @@ stato nel filo colorato a sinistra.
 ## Architettura
 
 La finestra è una `ApplicationV2` con `HandlebarsApplicationMixin`, una sola
-PART. La navigazione è tenuta in `this.stato`:
-
-```js
-{ app, modifica, categoria, sotto, ricerca, soloAbbordabili, mostraCategorie,
-  conversazione, composto, bersaglio, foto, nota }
-```
+PART. La navigazione è tenuta in `this.stato`, che di base è
+`{ app, modifica }`: ogni App ci aggiunge le chiavi sue (`telefonoScheda`,
+`conversazione`, `zpostScrivi`, `gardenFeed`, `bancaModulo`, `bersaglio`…), e
+`#vai()` le azzera tutte cambiando App. Quello che deve sopravvivere al cambio
+di App sta sull'istanza con il trattino basso (`_pagina`, `_sbloccato`,
+`_setupPasso`, `_chiamataSfondo`, `_compositore`).
 
 `_prepareContext` smista su `this.stato.app` e ogni vista ha il suo metodo
 privato `#contestoQualcosa()`. Il template accende un solo blocco per volta.
 
-Due viste scavalcano tutto, in quest'ordine, prima ancora di guardare
+Quattro viste scavalcano tutto, in quest'ordine, prima ancora di guardare
 `this.stato.app`:
 
 1. **Agent distrutto** — un duello perso brucia il dispositivo e non resta
    niente da usare.
 2. **Chiamata in corso** — un telefono che squilla ha la precedenza su
-   qualunque cosa tu stessi facendo.
+   qualunque cosa tu stessi facendo. Una chiamata già risposta e mandata in
+   secondo piano non scavalca: resta la striscia in cima.
+3. **Prima accensione** — solo per chi possiede la scheda (vedi «La prima
+   accensione»).
+4. **Vetro di blocco** — finché `_sbloccato` è falso.
 
 Le azioni sono dichiarate in `DEFAULT_OPTIONS.actions` e agganciate nel
 template con `data-action`. I valori dei moduli si leggono direttamente dal
@@ -1389,6 +1401,12 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `setup` | `{ fatto, quando }` — la prima accensione è stata fatta |
 | `corp` | per chi lavori: Corporazione, livello del badge, sospensione |
 | `braindance` | shard scelto, filtri sensoriali, quali hai già guardato |
+| `gladiatore`, `arena` | l'id dell'attore gladiatore collegato; il curriculum dei duelli |
+| `corporativo`, `traumaExec` | scritti a mano dal master, nessuna schermata: il primo fa trattare il personaggio da Corporativo anche senza il ruolo sulla scheda e anche con `corpGratis` spento, il secondo lo rende abbonato Trauma Team Executive (MedScan gratis) anche senza l'oggetto dell'abbonamento in inventario |
+
+Un flag del modulo sta anche sugli **ActiveEffect** che crea: `origine` dice
+da quale App viene l'effetto (`medscan`, `ziggurat`, `bigiaaa`…), ed è così
+che `spegniEffetto()` ritrova il suo e non tocca quelli scritti a mano.
 
 Una voce di `contatti` porta anche `nascosto`: verso quella persona, e solo
 verso quella, il proprio numero esce coperto.
@@ -1405,10 +1423,43 @@ archivio aziendale di Corp Link (`corpArchivio`), la libreria degli shard
 braindance (`bdArchivio`), il calendario del tavolo (`calendario`), gli
 incarichi del master (`incarichi`), la
 bacheca di Garden (`gardenPatch`), le corse di Roach Race (`roachCorse`) e il
-Quartier Generale della squadra (`qg`).
+Quartier Generale della squadra (`qg`). Con loro stanno tre impostazioni che
+non sono archivi ma configurazione del tavolo: i PNG del master
+(`identitaMaster`), il tavolo stesso (`elencoGiocatori`) e alloggi e vitto
+homebrew (`casaExtra`).
 Sono impostazioni di mondo. Su quasi tutte scrive solo il GM; su Garden e
 Roach Race scrive chiunque abbia l'App, ma non direttamente — il post o la
 puntata passa dalla busta e lo deposita il postino, che è un GM.
+
+## Le impostazioni
+
+Quelle che compaiono nelle impostazioni di Foundry. Le altre — gli archivi,
+il QG, i PNG, il tavolo, la posizione della bolla (`puntoTasto`) — non hanno
+una riga lì: si scrivono dalla console o dal gesto, e stanno descritte dove
+servono.
+
+| chiave | ambito | di serie | cosa fa |
+|---|---|---|---|
+| `tema`, `accento` | client | `notte`, vuoto | tema dell'Agent e colore d'accento personale |
+| `scanlines` | client | sì | le righe di scansione sullo schermo |
+| `posizioneTasto` | client | `flottante` | la bolla da trascinare o la targhetta accanto alle scene |
+| `tastoBarra` | client | no | il tasto anche nella barra degli strumenti |
+| `suoni` | client | sì | suoni di messaggi, chiamate e avvisi |
+| `apriSuChiamata` | client | sì | l'Agent si apre da solo quando squilla |
+| `avvisaModifiche` | client | sì | la finestrella «Agent aggiornato» (le chiavi zitte restano zitte) |
+| `richiediOggetto` | mondo | sì | serve l'oggetto Agent in inventario per aprirlo |
+| `prefissoNumeri` | mondo | `555` | il prefisso dei numeri assegnati |
+| `prezzoAgent` | mondo | 100 | quanto costa un Agent nuovo dopo uno bruciato |
+| `percorsoEddies` | mondo | vuoto | forza il percorso degli eurodollari sulla scheda (`trovaEddies()`) |
+| `compendiNegozio` | mondo | vuoto | quali compendi indicizza la Vetrina; scritta, vince sempre |
+| `avanzaTempo` | mondo | sì | le App che durano (4Tify, HusTool, WatchBox, il riavvio di Sentinel, Braindance) muovono l'orologio, se a premere è un GM |
+| `gmVedeCoperti` | mondo | no | il GM vede i numeri coperti nell'Agent |
+| `limiteFilo` | mondo | 300 | quante voci tiene l'archivio di un Agent |
+| `repPubblica` | mondo | 5 | la REP oltre la quale il nome gira da solo |
+| `dataZero` | mondo | `2045-01-01` | il giorno a cui corrisponde `worldTime` zero |
+| `mesiAuto` | mondo | sì | il canone scatta da solo al primo del mese |
+| `corpGratis` | mondo | sì | il Corporativo, riconosciuto dal ruolo, non paga casa e vitto |
+| `dannoArena` | mondo | `2d6` | il danno di un colpo nel duello dei gladiatori |
 
 ## L'ufficio postale
 
@@ -1510,7 +1561,7 @@ della mappa `letti` di un attore: aprire un filo lo segna letto
 (`#segnaFiloLetto()`). Il filo aperto scorre da solo in fondo
 (`data-filo-aperto`), una volta per filo.
 
-### Le chiamate al numero libero
+### Le chiamate ai PNG
 
 Prima squillavano nel vuoto: il giocatore chiamava il numero libero, la
 console non aveva una schermata di chiamata e dopo 45 secondi era «persa».
@@ -1557,11 +1608,11 @@ non è SMS o chiamata.
 
 Una mail nuova va agli spuntati più i numeri scritti a mano, **una a
 testa** (`mailInvia`): nessuno vede gli altri destinatari, come «Invia» dei
-messaggi. Ha una **firma** (`mailFirma`, di serie il nome del numero
-libero): è il mittente che il giocatore legge — «Arasaka · Risorse Umane»,
+messaggi. Ha una **firma** (`mailFirma`, di serie il nome del PNG
+scelto): è il mittente che il giocatore legge — «Arasaka · Risorse Umane»,
 «Night City Trust» — e vince anche sul nome che il giocatore ha dato in
-rubrica al numero libero (`#mittenteMail()`), perché su una mail il mittente
-è quello che c'è scritto. Le risposte tornano comunque al numero libero.
+rubrica a quel PNG (`#mittenteMail()`), perché su una mail il mittente
+è quello che c'è scritto. Le risposte tornano comunque al numero del PNG.
 
 Le mail aperte dalla console stanno nei `mailLette` del PNG, che
 `pulisciIdentita()` deve restituire: `scriviIdentitaMaster()` riscrive il
@@ -2221,15 +2272,15 @@ numero, testo, quando, mondo, master }`, al massimo
 per commentare si apre un post alla volta (`stato.gardenCommenta`).
 
 Il master pubblica e commenta **con la firma che sceglie** — di serie il
-nome del numero libero, altrimenti «Redazione Garden» — perché su una
+nome del PNG scelto, altrimenti «Redazione Garden» — perché su una
 bacheca pubblica parla un PNG, non «il master». La voce porta `master:
 true`: nella console compare la targhetta «tuo», nell'Agent niente, così
 nessun giocatore sa quale PNG è il master.
 
 **Un commento avvisa l'autore del post**, col suono e una riga nel quadro
 (`avvisaAutoreGarden()`, chiamata dopo un `commenta` riuscito). Non suona a
-chi commenta il proprio post, e non c'è avviso sui post del master: il
-numero libero non ha un telefono da far suonare.
+chi commenta il proprio post, e non c'è avviso sui post del master: un
+PNG non ha un telefono da far suonare.
 
 ### Roach Race
 
@@ -2505,9 +2556,9 @@ vince sempre.
   giacenza si legge insieme al filo — ma finché non entra un GM le buste
   restano nel mondo, invisibili, e non c'è nessuno che le cancelli.
 - **Si può scrivere solo a numeri che esistono.** Il destinatario deve essere
-  un attore del mondo con un numero assegnato; non ci sono numeri di servizio
-  senza attore dietro. Per un fixer che non è un personaggio, basta creargli
-  un attore e aprire il suo Agent una volta.
+  un attore del mondo con un numero assegnato oppure uno dei PNG del master
+  (vedi «I PNG del master»). A un numero che non è di nessuno la posta non
+  arriva: «numero inesistente».
 - **Le voci vecchie cadono.** Oltre `limiteFilo` (300 di serie) l'archivio
   taglia le più vecchie: non è un registro perpetuo.
 - **Le carte in chat si dipingono da sole.** `.cprx-carta` non eredita fondo
@@ -2573,176 +2624,124 @@ node verifica-qg.cjs
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
 che non passa non esce.
 
-`verifica.cjs` compila il template e lo rende una volta per ogni vista: gli
-errori di blocchi non chiusi (`{{#unless}}` chiuso con `{{/if}}`) non si vedono
-altrimenti fino a runtime. Il suo helper `localize` segna anche le chiavi di
-lingua dimenticate. Handlebars lo prende da Foundry su Windows; altrove
-(una sessione cloud, la CI) si installa `handlebars@4.7.8` fuori dal
-repository e si passa con `NODE_PATH` o `FOUNDRY_HANDLEBARS`.
+### Le prove sulle funzioni pure
 
-`verifica-soldi.cjs` prova il giro dei soldi — addebiti, rimborsi, accrediti
-sulla busta, abbonamenti — con lo stesso metodo di `verifica-tempo.cjs`: le
-funzioni si estraggono da `agent.js` e si eseguono quelle, in un mondo finto
-con un attore e `deltaLedgerProperty()`.
-Prova anche le buste false: un accredito negativo, un `applica` su un
-flag che non è MedScan o con i `changes` scritti a mano, un esito di
-duello senza sfida, con una sfida scritta da altri o amichevole. E che le
-scadenze annunciate dalla Banca siano quelle che il mese addebita.
+Sette file, e nessuno tiene una copia del codice: **estraggono le funzioni da
+`agent.js` con `vm` ed eseguono quelle**. Una copia si sarebbe scollata dal
+codice vero al primo ritocco, e una prova che passa mentre il modulo è rotto è
+peggio di nessuna prova. Il prezzo è che rinominare una funzione fa fallire
+l'estrazione con un errore esplicito — che è il comportamento giusto.
 
-`verifica-roach.cjs` fa lo stesso con il motore di Roach Race: la corsa è
-deterministica dal seme, quindi si prova senza Foundry — quattrocento semi
-di fila, e per ognuno la gara deve finire, l'ordine d'arrivo deve essere
-completo e coerente coi tempi, e la rete deve stare nei limiti — almeno
-quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via.
-
-`verifica-garden.cjs` prova `opGarden()`: chi può cancellare cosa (il
-proprio sì, quello di un altro no, il master tutto), i commenti sotto il
-post giusto, il tetto dei commenti, e che ogni ordine rifatto due volte
-torni `null`.
-
-`verifica-elflines.cjs` prova le regole di Elflines contro i personaggi
-pronti di Expansion Pack 1: la creazione del Sage e del Warmheart passa
-con 50 e 60 punti, i punti ferita tornano (40, 30, 50), la salita di
-Rango rifiuta tutto quello che il manuale non permette, i titoli, il nome
-della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un
-incantesimo che c'era già.
-
-Dall'ultimo giro `verifica.cjs` ha anche Elflines rifatta: la creazione a
-tendine (dove la FORTUNA non c'è e nessuna STAT si scrive a mano), la
-scheda nelle quattro linguette, la salita di Rango alla fase delle STAT e a
-quella delle abilità, l'elfo malato dopo la morte, la magia sintonizzata e
-no, il modulo di modifica, l'account vuoto e quello della prima versione.
-
-`verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
-Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
-centottantatré casi: tutte le viste dei due template, più le varianti che
-accendono blocchi diversi — le tre pagine della home, blocco con e senza
-avvisi, banca piena e vuota, i messaggi con e senza il campo del numero
-nuovo aperto, conversazione coperta e scoperta, filo di
-gruppo, modulo del gruppo nuovo con e senza rubrica, chiamata in arrivo e in
-linea, le quattro linguette di Phone più la scheda di un contatto (in
-rubrica e coperta), i preferiti pieni e vuoti, NCPD in elenco, fascicolo
-aperto e vuoto, il casellario del master in elenco, in modifica e in
-creazione, la posta del master con e senza numero libero configurato e col
-filo di gruppo aperto, il calendario nelle sue tre facce (settimana
-dichiarata, modulo aperto, settimana chiusa dal master), StreetWire con e
-senza una reputazione leggibile, e le dieci App del DLC — Alex con e senza
-database, ZPost in elenco, aperta e vuota, Garden pieno (col proprio post e
-commento), coi post di altri e vuoto, la bacheca della console piena e vuota, HusTool con e
-senza storico, Roach Race a corsa aperta, chiusa, in gara, finita e senza
-corse, WatchBox spento, acceso e su un Agent
-interno, Brainwasher a metà ciclo e completo, Sentinel con e senza nodi esposti, Patch Pro in
-bozze e vuota, la home senza sfondo e le impostazioni col selettore.
-
-Dall'ultimo giro: la posta del master con più PNG — la scheda scelta, il
-pallino su quello a cui è arrivato qualcosa, la cornetta su quello che
-squilla — il modulo di un PNG che c'è già (col tasto per eliminarlo) e
-quello del primo PNG, senza «Annulla»; e «per Sgt. Ortega» sulla striscia
-della chiamata e su una richiesta nella Banca.
-
-`verifica-png.cjs` prova i PNG fuori da Foundry, estraendo le funzioni come
-`verifica-soldi.cjs`: la forma vecchia letta e riscritta senza perdere la
-posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce
-vada solo al PNG che tocca — busta in giro compresa — i non letti e le
-richieste per PNG, e che senza PNG una scrittura senza numero non ne crei
-uno vuoto.
-
-`verifica-qg.cjs` prova il Quartier Generale contro il DLC: dodici
-migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto,
-il Sostegno fino a dieci), i punti che non tornano togliendo, la
-Postazione di Lavoro persa, l'affitto una categoria più in basso saltando
-gli alloggi della Corp, e i livelli del Sostegno che si rimpiazzano.
-
-Nelle schermate: l'App QG con proposte di altri e mie, una miglioria col
-Sostegno a tre, senza accesso e con la Postazione persa, e spenta; la
-scheda QG della console con una proposta che passa e una che non passa,
-e spenta. House non deve più portare niente del QG.
-
-Prima ancora: la Banca coi tasti Richieste e Scadenze (e senza Carta e
-Componi), le richieste ricevute — una coperta, dove il numero non deve
-comparire — e vuote, le scadenze con l'arretrato e i soldi che non bastano
-e fuori dal tavolo, e la bolla di una richiesta aperta e una chiusa; nella
-console, le richieste al numero libero in cima alla Banca e nel filo.
-
-Prima ancora ci sono anche i cinque passi della prima accensione (con la
-variante del Corporativo, che non sceglie dove vive), Corp Link senza badge e
-nelle sue quattro linguette, Casa con e senza lo sconto del Quartier
-Generale, e la scheda Corp Link della console — archivio in elenco e in
-modifica, badge assegnato e badge da assegnare.
-
-Dall'ultimo giro: ZPost in elenco (col pallino del non letto e senza
-modulo), nella schermata per scrivere con la rubrica, in risposta a un
-mittente coperto — dove il numero non deve comparire, nemmeno in un campo —
-e con una mail aperta e i suoi tre tasti; e la linguetta Mail della console,
-col modulo aperto, con una mail aperta e vuota.
-
-Dall'ultimo giro: gli incarichi del master — sul telefono con la
-targhetta e senza i tasti di modifica, nella console in elenco, vuota, col
-modulo nuovo (che parte da «tutto il tavolo») e in modifica; Garden nel feed, col post di un altro, col post aperto e le risposte, nel
-compositore e vuoto; Patch Pro nelle bozze, con una bozza ripresa, nei
-pubblicati, nei migliori, nelle risposte e vuoto.
-
-Prima ancora: il Braindance Player con la libreria piena, su un BD nero
-(dove compare il VD della prova) e a libreria vuota, la libreria degli shard
-della console in elenco, in modifica e vuota, e la striscia di notifica —
-scoperta e coperta. La striscia si rende **fuori** dalle viste, quindi il suo
-caso accende una vista qualsiasi e guarda solo la striscia: è lo stesso modo
-in cui si prova il dock.
-
-E la console sobria — senza barra di stato, senza testata, senza marca
-della linguetta, con la
-riga della banca aperta, le due tendine di casa e vitto e la variante del
-Corporativo — il calendario del master con un giorno pieno, uno vuoto e il
-modulo dell'evento nato sul giorno toccato. E la console col tavolo vuoto
-(l'avviso col tasto che porta al tavolo) e la
-posta nelle sue tre schermate — elenco, nuovo messaggio coi tre passi, filo
-aperto (anche di gruppo) — più la scheda senza numero libero, dove c'è solo
-il modulo dell'identità; la striscia della chiamata al numero libero, in
-arrivo e in linea; e il calendario del master con un evento privato e la
-tendina «Chi lo vede» nel modulo. E i moduli a passi: BangMe al primo passo
-(nessun tasto d'invio, il numero coperto solo in `data-numero`) e
-all'ultimo, la Banca che manda e che chiede, MedScan con un livello scelto
-per un altro Agent, il Gladiator col gladiatore collegato e nessuno da
-sfidare.
-
-Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
-pezzi di marcatura che **devono** esserci (la classe di marca di ogni App
-sta lì: se qualcuno toglie `app-{{appCorrente}}` dalla scocca, saltano otto
-casi in una volta), `_vietato` è
-l'elenco delle stringhe che non devono comparire nella resa una volta tolti
-gli attributi `data-numero` — è così che si prende un numero coperto sfuggito
-in un testo — e `_senza` sono pezzi di marcatura che non devono esserci (il
-tasto salva-contatto in un filo coperto, il tasto modifica su un contatto
-coperto).
-
-`verifica-tempo.cjs` prova l'aritmetica del calendario fuori da Foundry, e
-**non ne tiene una copia**: estrae le funzioni da `agent.js` con `vm` e
-esegue quelle. Una copia si sarebbe scollata dal codice vero al primo ritocco,
-e una prova che passa mentre il modulo è rotto è peggio di nessuna prova. Il
-prezzo è che rinominare una di quelle funzioni fa fallire l'estrazione con un
-errore esplicito — che è il comportamento giusto. Sono cinquantanove casi:
-bisestili, mesi a cavallo d'anno, griglie di venticinque mesi di fila, il salto
-al mese prossimo ripetuto dodici volte, e i due numeri di settimana.
+| file | cosa prova |
+|---|---|
+| `verifica-tempo.cjs` | il calendario: bisestili, mesi a cavallo d'anno, griglie di venticinque mesi di fila, il salto al mese prossimo ripetuto dodici volte, i due numeri di settimana, le date di gioco delle voci. Ottantadue casi |
+| `verifica-soldi.cjs` | il giro dei soldi in un mondo finto con un attore e `deltaLedgerProperty()`: addebiti, rimborsi, accrediti sulla busta, abbonamenti, che le scadenze annunciate dalla Banca siano quelle che il mese addebita — e le buste false: un accredito negativo, un `applica` su un flag che non è MedScan o con i `changes` scritti a mano, un esito di duello senza sfida, con una sfida scritta da altri o amichevole |
+| `verifica-roach.cjs` | il motore di Roach Race, deterministico dal seme: quattrocento semi di fila, e per ognuno la gara deve finire, l'ordine d'arrivo essere completo e coerente coi tempi, la rete stare nei limiti — almeno quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via |
+| `verifica-garden.cjs` | `opGarden()`: chi può cancellare cosa (il proprio sì, quello di un altro no, il master tutto), i commenti sotto il post giusto, il tetto dei commenti, e che ogni ordine rifatto due volte torni `null` |
+| `verifica-elflines.cjs` | le regole di Elflines contro i personaggi pronti di Expansion Pack 1: la creazione del Sage e del Warmheart con 50 e 60 punti, i punti ferita (40, 30, 50), la salita di Rango che rifiuta tutto quello che il manuale non permette, i titoli, il nome della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un incantesimo che c'era già |
+| `verifica-png.cjs` | i PNG del master: la forma vecchia letta e riscritta senza perdere la posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce vada solo al PNG che tocca — busta in giro compresa — i non letti e le richieste per PNG, e che senza PNG una scrittura senza numero non ne crei uno vuoto |
+| `verifica-qg.cjs` | il Quartier Generale contro il DLC: dodici migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto, il Sostegno fino a dieci), i punti che non tornano togliendo, la Postazione di Lavoro persa, l'affitto una categoria più in basso saltando gli alloggi della Corp, i livelli del Sostegno che si rimpiazzano |
 
 È lì che va messa qualunque cosa si possa provare senza Foundry. Le funzioni
 pure stanno fuori dalle finestre apposta: `grigliaMese()` è nata dentro
 `#contestoCalendario()` e ne è stata tirata fuori proprio per poterla provare.
 
-Restano fuori da qualunque verifica automatica il giro dei permessi (chi vede
-cosa), l'elezione del postino e dell'applicante, e la consegna della giacenza:
-quelli si provano solo con due browser aperti su due utenti diversi, e almeno
-una volta con il GM scollegato.
+### Le schermate: `verifica.cjs`
 
-Anche la comparsa del tasto si prova a mano, da un client **giocatore**: su un
-personaggio senza Agent in inventario non deve esserci in nessuno dei quattro
-posti, e deve comparire nell'istante in cui l'oggetto entra nell'inventario —
-senza ricaricare.
+Compila **tutti e due** i template, `agent.hbs` e `master.hbs`, e li rende una
+volta per caso: gli errori di blocchi non chiusi (`{{#unless}}` chiuso con
+`{{/if}}`) altrimenti non si vedono fino a runtime. Il suo helper `localize`
+segna anche le chiavi di lingua dimenticate. Handlebars lo prende da Foundry
+su Windows; altrove (una sessione cloud, la CI) si installa
+`handlebars@4.7.8` fuori dal repository e si passa con `NODE_PATH` o
+`FOUNDRY_HANDLEBARS`.
 
-La copertura si prova nello stesso modo, e il giro completo è: A nasconde il
-numero verso B, scrive a B, poi **chiama** B e B risponde — la telefonata è il
-punto dove si rompeva. Sul lato di B: nessun numero nel filo, nel display
-della chiamata e in rubrica, niente tasto per salvare il contatto, e il filo
-resta coperto anche dopo che B ha risposto e richiamato.
+Sono centottantatré casi: ogni vista, più le varianti che accendono blocchi
+diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
+
+- **la scocca**: le tre pagine della home, la home senza sfondo, il vetro di
+  blocco con e senza avvisi, i cinque passi della prima accensione (con la
+  variante del Corporativo, che non sceglie dove vive), le impostazioni col
+  selettore dello sfondo, la striscia di notifica scoperta e coperta. La
+  striscia e il dock si rendono **fuori** dalle viste: il loro caso accende
+  una vista qualsiasi e guarda solo loro;
+- **Phone e Messaggi**: le quattro linguette, la scheda di un contatto (in
+  rubrica e coperta), i preferiti pieni e vuoti, la chiamata in arrivo e in
+  linea, i messaggi con e senza il campo del numero nuovo, una conversazione
+  coperta e una scoperta, il filo di gruppo, il gruppo nuovo con e senza
+  rubrica;
+- **i soldi**: la Banca piena e vuota, i tasti Richieste e Scadenze (e
+  niente Carta né Componi), le richieste ricevute — una coperta, dove il
+  numero non deve comparire — e vuote, le scadenze con l'arretrato, coi
+  soldi che non bastano e fuori dal tavolo, la bolla di una richiesta aperta
+  e chiusa; i moduli a passi — BangMe al primo passo (nessun tasto d'invio,
+  il numero coperto solo in `data-numero`) e all'ultimo, la Banca che manda
+  e che chiede, MedScan per un altro Agent, il Gladiator col gladiatore
+  collegato e nessuno da sfidare;
+- **casa e QG**: House con e senza lo sconto del QG e senza niente del QG
+  dentro; l'App QG con proposte di altri e mie, il Sostegno a tre, senza
+  accesso, con la Postazione persa e spenta;
+- **le App**: NCPD in elenco, col fascicolo aperto e vuoto; StreetWire con
+  e senza una reputazione leggibile; il calendario nelle sue tre facce;
+  gli incarichi del master sul telefono, con la targhetta e senza i tasti di
+  modifica; Corp Link senza badge e nelle quattro linguette; il Braindance
+  Player pieno, su un BD nero (col VD della prova) e vuoto; Elflines nella
+  creazione a tendine, nelle quattro linguette, nella salita di Rango alle
+  due fasi, malato dopo la morte, con la magia sintonizzata e no, nel modulo
+  di modifica, vuota e della prima versione;
+- **le App del DLC**: Alex con e senza database; ZPost in elenco col
+  pallino, nella schermata per scrivere, in risposta a un mittente coperto
+  — dove il numero non deve comparire, nemmeno in un campo — e con una mail
+  aperta; Garden nel feed, col post di un altro, col post aperto e le
+  risposte, nel compositore e vuoto; Patch Pro nelle quattro linguette, con
+  una bozza ripresa e vuota; HusTool con e senza storico; Roach Race a corsa
+  aperta, chiusa, in gara, finita e senza corse; WatchBox spento, acceso e
+  su un Agent interno; Brainwasher a metà ciclo e completo; Sentinel con e
+  senza nodi esposti;
+- **la console**: sobria (senza barra di stato, testata né marca); col
+  tavolo vuoto e l'avviso che porta al tavolo; la riga della banca aperta
+  con casa e vitto e la variante del Corporativo, le richieste ai PNG in
+  cima alla Banca e nel filo; la posta nelle tre schermate — elenco, nuovo
+  messaggio coi tre passi, filo aperto anche di gruppo — e senza PNG, dove
+  c'è solo il modulo; più PNG, col pallino e la cornetta, il modulo di un
+  PNG che c'è già e quello del primo; la linguetta Mail col modulo, con una
+  mail aperta e vuota; la striscia della chiamata in arrivo e in linea, con
+  «per Sgt. Ortega»; il calendario con un giorno pieno, uno vuoto, un evento
+  privato e il modulo nato sul giorno toccato; gli incarichi in elenco,
+  vuoti, nuovi e in modifica; il casellario NCPD in elenco, in modifica e in
+  creazione; la bacheca di Garden piena e vuota; la libreria degli shard in
+  elenco, in modifica e vuota; Corp Link con l'archivio in elenco e in
+  modifica e i badge; la scheda QG con una proposta che passa e una no, e
+  spenta.
+
+Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
+pezzi di marcatura che **devono** esserci (la classe di marca di ogni App
+sta lì: se qualcuno toglie `app-{{appCorrente}}` dalla scocca, saltano otto
+casi in una volta), `_vietato` è l'elenco delle stringhe che non devono
+comparire nella resa una volta tolti gli attributi `data-numero` — è così che
+si prende un numero coperto sfuggito in un testo — e `_senza` sono pezzi di
+marcatura che non devono esserci (il tasto salva-contatto in un filo
+coperto, il tasto modifica su un contatto coperto).
+
+### Le prove a mano
+
+Restano fuori da qualunque verifica automatica, e si fanno con **due browser
+aperti su due utenti diversi**, un GM e un giocatore:
+
+1. **il tasto**: su un personaggio senza Agent in inventario non c'è in
+   nessuno dei quattro posti, e compare nell'istante in cui l'oggetto entra
+   nell'inventario — senza ricaricare;
+2. **la posta**: un messaggio, una chiamata, una mail fra due giocatori, e
+   che in chat non resti niente;
+3. **la giacenza**: la stessa cosa **col GM scollegato**, poi il GM entra e
+   la posta si archivia; un bonifico fatto in quel momento arriva una volta
+   sola;
+4. **l'elezione**: con due GM collegati l'affitto del mese si paga una volta;
+5. **la copertura**: A nasconde il numero verso B, scrive a B, poi **chiama**
+   B e B risponde — la telefonata è il punto dove si rompeva. Sul lato di B:
+   nessun numero nel filo, nel display della chiamata e in rubrica, niente
+   tasto per salvare il contatto, e il filo resta coperto anche dopo che B ha
+   risposto e richiamato.
 
 Diagnostica in console dentro Foundry:
 
