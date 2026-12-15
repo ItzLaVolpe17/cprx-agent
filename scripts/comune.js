@@ -88,9 +88,12 @@ export const APP = {
     etichetta: "CPRX.AppNote",
     icona: "fa-solid fa-note-sticky",
     nuovo: "CPRX.NuovaNota",
+    // Il testo si scrive coi segni di `formattaNota()` e si legge
+    // formattato: toccare una nota la apre, la matita la modifica.
+    formatta: true,
     campi: [
       { chiave: "titolo", etichetta: "CPRX.CampoTitolo", tipo: "text", richiesto: true },
-      { chiave: "testo", etichetta: "CPRX.CampoTesto", tipo: "textarea" }
+      { chiave: "testo", etichetta: "CPRX.CampoTesto", tipo: "textarea", righe: 10, aiuto: "CPRX.NotaAiuto" }
     ],
     titolo: (v) => v.titolo || "—",
     sottotitolo: (v) => (v.testo ?? "").slice(0, 60)
@@ -542,6 +545,162 @@ export const DURATA_INVITO = 10 * 60000;
 
 export const SUONO_MESSAGGIO = "sounds/notify.wav";
 export const SUONO_CHIAMATA = "sounds/drums.wav";
+
+/* ------------------------------------------------------------------ */
+/* Le note formattate                                                   */
+/*                                                                      */
+/* Una nota resta testo semplice sulla scheda: la formattazione e' una   */
+/* manciata di segni che si scrivono a mano e si leggono anche crudi —   */
+/* `**grassetto**`, `- elenco`, `- [ ] da fare`. Un editor vero         */
+/* (ProseMirror) triplicava il codice, e una nota scritta con quello     */
+/* fuori dall'Agent sarebbe stata HTML illeggibile.                      */
+/*                                                                      */
+/* La regola che non si tocca: si **sfugge prima** e si formatta dopo.  */
+/* Nessun segno inventato dal giocatore arriva al DOM come marcatura.   */
+/* ------------------------------------------------------------------ */
+
+const NOTA_SPUNTA = /^(\s*[-*]\s+)\[( |x|X)\](\s+|$)/;
+const NOTA_PUNTO = /^\s*[-*]\s+(.*)$/;
+const NOTA_NUMERO = /^\s*\d+[.)]\s+(.*)$/;
+const NOTA_TITOLO = /^\s*#{1,3}\s+(.*)$/;
+const NOTA_RIGA = /^\s*(-{3,}|_{3,}|\*{3,})\s*$/;
+
+/** Grassetto, corsivo, barrato e codice dentro una riga già sfuggita. */
+function formattaInLinea(sfuggito) {
+  return sfuggito
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/~~(.+?)~~/g, "<s>$1</s>")
+    .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, "$1<em>$2</em>")
+    .replace(/(^|[^_\w])_([^_\s][^_]*?)_(?!\w)/g, "$1<em>$2</em>");
+}
+
+/**
+ * Il testo di una nota in HTML. Le caselle portano il numero della riga
+ * (`data-riga`), che e' l'unico modo di sapere quale spuntare: due voci
+ * uguali in una lista della spesa sono due righe diverse.
+ *
+ * Con `spuntabile` le caselle sono bottoni con `data-action="notaSpunta"`;
+ * senza, sono icone e basta — chi non puo' scrivere la nota la legge.
+ */
+export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
+  const righe = String(testo ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const pezzi = [];
+  let lista = null;        // "ul" | "ol" | "spunte"
+  let paragrafo = [];
+
+  const chiudiParagrafo = () => {
+    if (paragrafo.length) pezzi.push(`<p>${paragrafo.join("<br>")}</p>`);
+    paragrafo = [];
+  };
+  const chiudiLista = () => {
+    if (lista) pezzi.push(lista === "ol" ? "</ol>" : "</ul>");
+    lista = null;
+  };
+  const apriLista = (tipo) => {
+    if (lista === tipo) return;
+    chiudiLista();
+    chiudiParagrafo();
+    pezzi.push(tipo === "ol" ? "<ol>" : `<ul${tipo === "spunte" ? ' class="agent-nota-spunte"' : ""}>`);
+    lista = tipo;
+  };
+
+  righe.forEach((riga, indice) => {
+    const spunta = riga.match(NOTA_SPUNTA);
+    if (spunta) {
+      apriLista("spunte");
+      const fatta = spunta[2] !== " ";
+      const resto = formattaInLinea(esc(riga.slice(spunta[0].length)));
+      const icona = `<i class="${fatta ? "fa-solid fa-square-check" : "fa-regular fa-square"}"></i>`;
+      const casella = spuntabile
+        ? `<button type="button" class="agent-nota-spunta" data-action="notaSpunta" data-id="${esc(id)}" data-riga="${indice}" aria-pressed="${fatta}">${icona}</button>`
+        : `<span class="agent-nota-spunta">${icona}</span>`;
+      pezzi.push(`<li class="${fatta ? "fatta" : ""}">${casella}<span>${resto}</span></li>`);
+      return;
+    }
+    const punto = riga.match(NOTA_PUNTO);
+    if (punto && !NOTA_RIGA.test(riga)) {
+      apriLista("ul");
+      pezzi.push(`<li>${formattaInLinea(esc(punto[1]))}</li>`);
+      return;
+    }
+    const numero = riga.match(NOTA_NUMERO);
+    if (numero) {
+      apriLista("ol");
+      pezzi.push(`<li>${formattaInLinea(esc(numero[1]))}</li>`);
+      return;
+    }
+
+    chiudiLista();
+    if (!riga.trim()) { chiudiParagrafo(); return; }
+    if (NOTA_RIGA.test(riga)) { chiudiParagrafo(); pezzi.push("<hr>"); return; }
+    const titolo = riga.match(NOTA_TITOLO);
+    if (titolo) {
+      chiudiParagrafo();
+      pezzi.push(`<h4>${formattaInLinea(esc(titolo[1]))}</h4>`);
+      return;
+    }
+    paragrafo.push(formattaInLinea(esc(riga)));
+  });
+  chiudiLista();
+  chiudiParagrafo();
+  return pezzi.join("");
+}
+
+/**
+ * La stessa nota senza segni, per l'anteprima dell'elenco e per la
+ * ricerca: tre righe tagliate a meta' di un `**` si leggono peggio del
+ * testo crudo.
+ */
+export function testoNota(testo) {
+  return String(testo ?? "").replace(/\r\n?/g, "\n").split("\n")
+    .map(riga => {
+      if (NOTA_RIGA.test(riga)) return "";
+      const spunta = riga.match(NOTA_SPUNTA);
+      if (spunta) return `${spunta[2] === " " ? "☐" : "☑"} ${riga.slice(spunta[0].length)}`;
+      const titolo = riga.match(NOTA_TITOLO);
+      if (titolo) return titolo[1];
+      const punto = riga.match(NOTA_PUNTO);
+      if (punto) return `· ${punto[1]}`;
+      return riga;
+    })
+    .join("\n")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/~~(.+?)~~/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, "$1$2")
+    .replace(/(^|[^_\w])_([^_\s][^_]*?)_(?!\w)/g, "$1$2")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Quante caselle ha una nota e quante sono spuntate. */
+export function spunteNota(testo) {
+  let fatte = 0;
+  let totali = 0;
+  for (const riga of String(testo ?? "").split(/\r\n?|\n/)) {
+    const spunta = riga.match(NOTA_SPUNTA);
+    if (!spunta) continue;
+    totali += 1;
+    if (spunta[2] !== " ") fatte += 1;
+  }
+  return { fatte, totali };
+}
+
+/**
+ * Spunta o toglie la spunta alla casella di una riga. Se quella riga non
+ * e' una casella torna il testo com'era: una nota cambiata da un'altra
+ * parte nel frattempo non deve prendersi una `[x]` nel posto sbagliato.
+ */
+export function spuntaNota(testo, indice) {
+  const righe = String(testo ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const riga = righe[indice];
+  const spunta = riga?.match(NOTA_SPUNTA);
+  if (!spunta) return testo;
+  const segno = spunta[2] === " " ? "x" : " ";
+  righe[indice] = `${spunta[1]}[${segno}]${spunta[3]}${riga.slice(spunta[0].length)}`;
+  return righe.join("\n");
+}
 
 export function esc(testo) {
   return String(testo ?? "").replace(/[&<>"']/g, c =>

@@ -23,12 +23,12 @@ import {
 } from "./rete.js";
 import {
   NOMI_AGENT, agentDistrutto, avvisiDi, haAgentInterno, haOggettoAgent,
-  identita, migraQgVecchio, muoviReputazione, puoAvereAgent, tempoAvanzato,
-  trovaReputazione
+  identita, migraQgVecchio, muoviReputazione, puoAvereAgent,
+  sessioneAutomatica, tempoAvanzato, trovaReputazione
 } from "./personaggio.js";
 import {
   appInstallate, appPossedute, avvisaCorsaRoach, bruciaAgent, leggiVoci,
-  scriviVoci, svuotaCatalogo
+  precaricaCatalogo, scriviVoci, svuotaCatalogo
 } from "./meccaniche.js";
 import {
   Agent
@@ -94,6 +94,14 @@ Hooks.once("init", () => {
   game.settings.register(MODULO, "tastoBarra", {
     name: "CPRX.ImpostazioneTastoBarra", hint: "CPRX.ImpostazioneTastoBarraNota",
     scope: "client", config: true, type: Boolean, default: false
+  });
+
+  // La Vetrina legge sessanta compendi la prima volta che si apre: con la
+  // precarica lo fa in sottofondo poco dopo l'avvio. Chi ha una macchina
+  // lenta, o la Vetrina non la usa mai, la spegne.
+  game.settings.register(MODULO, "precaricaVetrina", {
+    name: "CPRX.ImpostazionePrecarica", hint: "CPRX.ImpostazionePrecaricaNota",
+    scope: "client", config: true, type: Boolean, default: true
   });
 
   // Le righe di scansione e la spazzata luminosa sul vetro. Chi le trova
@@ -279,6 +287,13 @@ Hooks.once("init", () => {
   game.settings.register(MODULO, "elencoGiocatori", {
     scope: "world", config: false, type: Object, default: { ids: [] },
     onChange: () => ridisegnaTutte()
+  });
+
+  // La sessione: quando e' cominciata, e soldi e REP del tavolo in quel
+  // momento. La legge solo il riepilogo della console.
+  game.settings.register(MODULO, "sessione", {
+    scope: "world", config: false, type: Object, default: {},
+    onChange: () => AgentMaster.istanza?.aggiorna()
   });
 
   // L'identita' libera del master, per scrivere da un numero senza scheda.
@@ -494,9 +509,20 @@ Hooks.once("ready", async () => {
   // nel conto della squadra, una volta.
   if (game.user.isGM && sonoIlPostino()) await migraQgVecchio();
 
+  // Una sessione nuova, se l'ultima e' di un'altra sera.
+  await sessioneAutomatica();
+
   // Chi apre per primo fra i GM svuota la giacenza: la posta arrivata mentre
   // non c'era nessun postino viene archiviata adesso.
   await consegnaArretrati();
+
+  // La Vetrina si prepara in sottofondo, dopo che il mondo ha finito di
+  // caricare: nei primi secondi Foundry ha di meglio da fare. Solo per chi
+  // la Vetrina la puo' aprire.
+  if (game.settings.get(MODULO, "precaricaVetrina")) {
+    const serve = game.user.isGM || game.actors.some(a => a.isOwner && puoAvereAgent(a));
+    if (serve) window.setTimeout(() => precaricaCatalogo(), 5000);
+  }
 });
 
 /** Se il postino si scollega, il prossimo GM eredita la giacenza. */

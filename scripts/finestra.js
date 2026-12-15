@@ -6,8 +6,8 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  PAGINE_HOME, SFONDI, TEMI, TIPO, accredita, paga, percorsoSfondo,
-  sfondoDi, trovaEddies
+  PAGINE_HOME, SFONDI, TEMI, TIPO, accredita, esc, formattaNota, paga,
+  percorsoSfondo, sfondoDi, spuntaNota, spunteNota, testoNota, trovaEddies
 } from "./comune.js";
 import {
   ESITO_CHIAMATA, annuncia, applicaTemaA, assegnaNumero, attorePerNumero,
@@ -26,14 +26,15 @@ import {
   AREE_CORP, ATTIVITA, GIORNI_INIZIALI, LIVELLI_REP, LIVELLO_CORP_MASSIMO,
   QG_COSTO, QG_MIGLIORIE, QG_PROPOSTE_MASSIME, SETUP_PASSI, agentDistrutto,
   alloggi, appDiSerieVisibile, avvisiDi, bonusSostegno, calendarioPubblico,
-  chiaveGiorno, corpArchivio, daChiaveGiorno, downtimeDi, eCorporativo,
-  etichettaCasa, etichettaSettimana, etichettaStatoIncarico, formattaData,
-  grigliaMese, haAgentInterno, handleSuggeriti, identita, incarichiPer,
-  istante, livelloRep, nomeAppPer, numeroCarta, opQg, potenziamentiMassimi,
-  proposteQg, puoAvereAgent, repPubblica, ripristinaAgent, salutoCon,
-  scadenzaCarta, scriviDowntime, secondiAlMeseProssimo, serialeDi,
-  settimanaDellAnno, settimanaDiGioco, setupFatto, statistica, statoCasa,
-  statoCorp, statoQg, testoRegistroQg, tiroCpr, trovaReputazione, vitti
+  chiaveGiorno, corpArchivio, daChiaveGiorno, datiBackup, downtimeDi,
+  eCorporativo, etichettaCasa, etichettaSettimana, etichettaStatoIncarico,
+  formattaData, grigliaMese, haAgentInterno, handleSuggeriti, identita,
+  importaAgent, incarichiPer, istante, livelloRep, nomeAppPer, numeroCarta,
+  opQg, potenziamentiMassimi, preparaBackup, proposteQg, puoAvereAgent,
+  repPubblica, ripristinaAgent, salutoCon, scadenzaCarta, scriviDowntime,
+  secondiAlMeseProssimo, serialeDi, settimanaDellAnno, settimanaDiGioco,
+  setupFatto, statistica, statoCasa, statoCorp, statoQg, testoRegistroQg,
+  tiroCpr, trovaReputazione, vitti
 } from "./personaggio.js";
 import {
   APP_DI_SERIE, BD_FILTRI, BD_GENERI, BRAINWASHER_GIORNI, ELO_ABBONAMENTO,
@@ -48,10 +49,11 @@ import {
   WATCHBOX_LATO, WATCHBOX_MAPPATURA, WATCHBOX_VD_FURTIVITA, ZIGGURAT_BONUS,
   ZIGGURAT_CATEGORIE, abbonatoTrauma, accendiEffetto, appInstallate,
   appPossedute, arenaBilancio, arenaStorico, assePerCategoria, avanzaTempo,
-  bdArchivio, bonusArchivistica, bozzePatch, brainwasherOggiFatta, catalogo,
-  contaPuntateRoach, corsaRoachAttiva, corseRoach, eloAbbonamentoIncluso,
-  eloAbilitaAttuali, eloEvolvi, eloHaMagia, eloNomePietra, eloPf, eloRango,
-  eloSali, eloScelteSalita, eloStatAttuali, eloTiraIncantesimi, eloTitolo,
+  avanzamentoCatalogo, bdArchivio, bonusArchivistica, bozzePatch,
+  brainwasherOggiFatta, catalogo, catalogoPronto, contaPuntateRoach,
+  corsaRoachAttiva, corseRoach, eloAbbonamentoIncluso, eloAbilitaAttuali,
+  eloEvolvi, eloHaMagia, eloNomePietra, eloPf, eloRango, eloSali,
+  eloScelteSalita, eloStatAttuali, eloTiraIncantesimi, eloTitolo,
   eloValidaCreazione, etichettaTipo, faseCorsaRoach, gardenPatch, genereBd,
   gladiatoreDi, handleSocial, interoFra, inviaRoach, leggiVoci, leggibile,
   mandaGarden, ondaBd, oraMondo, pistaRoach, posizioniRoach, prezzoDi,
@@ -117,6 +119,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       elimina: Agent.#onElimina,
       salva: Agent.#onSalva,
       annulla: Agent.#onAnnulla,
+      // Le note: si aprono per leggerle, e le caselle si spuntano da li'
+      notaApri: Agent.#onNotaApri,
+      notaChiudi: Agent.#onNotaChiudi,
+      notaSpunta: Agent.#onNotaSpunta,
       scegliTema: Agent.#onScegliTema,
       salvaPreferenze: Agent.#onSalvaPreferenze,
       // Prima accensione
@@ -124,6 +130,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       setupHandle: Agent.#onSetupHandle,
       setupIndietro: Agent.#onSetupIndietro,
       ripristina: Agent.#onRipristina,
+      agentEsporta: Agent.#onAgentEsporta,
+      agentImporta: Agent.#onAgentImporta,
       // Corp Link
       corpScheda: Agent.#onCorpScheda,
       commuta: Agent.#onCommuta,
@@ -463,6 +471,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = leggiVoci(this.attore, this.stato.app);
     if (this.stato.modifica) return { ...base, ...this.#contestoModulo(def, voci) };
+    // Una nota aperta si legge formattata; se nel frattempo e' sparita
+    // (cancellata da un'altra finestra) si torna all'elenco.
+    if (def.formatta && this.stato.notaAperta) {
+      const nota = voci.find(v => v.id === this.stato.notaAperta);
+      if (nota) return { ...base, ...this.#contestoNota(def, nota) };
+      this.stato.notaAperta = null;
+    }
     // I lavori hanno una schermata loro: committente, avanzamento e paga
     // sono tre cose che l'elenco generico appiattirebbe in una riga sola.
     if (this.stato.app === "lavori") return { ...base, ...this.#contestoLavori(def, voci) };
@@ -3394,8 +3409,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         titolo: coperto ? etichettaCoperta() : def.titolo(v),
         sottotitolo: coperto ? "" : def.sottotitolo(v),
         // Il corpo per intero, non la scia: una nota si legge dall'elenco,
-        // e tre righe dicono molto piu' di sessanta caratteri.
-        corpo: coperto ? "" : (v.testo ?? ""),
+        // e tre righe dicono molto piu' di sessanta caratteri. Senza i
+        // segni: l'elenco taglia a tre righe, e un `**` mozzato si legge
+        // peggio del testo. Formattata la si legge aprendola.
+        corpo: coperto ? "" : (def.formatta ? testoNota(v.testo) : (v.testo ?? "")),
+        spunte: def.formatta ? spunteNota(v.testo) : null,
         quando: v.creato
           ? giornoDi(momento(v), { day: "2-digit", month: "short" }).toUpperCase()
           : "",
@@ -3411,6 +3429,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       vistaLista: true,
+      formattato: !!def.formatta,
       etichettaApp: game.i18n.localize(def.etichetta),
       iconaApp: def.icona,
       // Il tasto in fondo dice cosa aggiunge, non «nuova voce»: in Note e'
@@ -3495,6 +3514,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         eTesto: c.tipo === "text",
         eNumero: c.tipo === "number",
         eArea: c.tipo === "textarea",
+        righe: c.righe ?? 4,
+        aiuto: c.aiuto ? game.i18n.localize(c.aiuto) : "",
         eSelect: c.tipo === "select",
         eCheck: c.tipo === "check",
         acceso: c.tipo === "check" && !!esistente[c.chiave],
@@ -3504,6 +3525,29 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           selezionato: (esistente[c.chiave] ?? c.predefinito) === o.valore
         }))
       }))
+    };
+  }
+
+  /**
+   * Una nota aperta: il testo formattato per intero, e le caselle che si
+   * spuntano toccandole. La matita porta al modulo, e salvando si torna
+   * qui — `notaAperta` resta in `stato` mentre si modifica.
+   */
+  #contestoNota(def, nota) {
+    const spunte = spunteNota(nota.testo);
+    return {
+      vistaNota: true,
+      etichettaApp: game.i18n.localize(def.etichetta),
+      iconaApp: def.icona,
+      nota: {
+        id: nota.id,
+        titolo: def.titolo(nota),
+        quando: nota.creato ? momentoTesto(momento(nota)) : "",
+        daMaster: !!nota.daMaster,
+        html: formattaNota(nota.testo, { spuntabile: this.puoScrivere, id: nota.id }),
+        vuota: !String(nota.testo ?? "").trim(),
+        spunte: spunte.totali ? spunte : null
+      }
     };
   }
 
@@ -3581,7 +3625,27 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   async #contestoNegozio() {
     const eddies = trovaEddies(this.attore);
-    const tutti = await catalogo();
+
+    // Il catalogo non si aspetta piu' dentro il ridisegno: la finestra
+    // restava ferma per i secondi dell'indicizzazione, senza dire niente.
+    // Finche' non e' pronto la Vetrina mostra a che punto e', e si
+    // ridisegna da sola quando ha finito.
+    const tutti = catalogoPronto();
+    if (!tutti) {
+      this._attesaCatalogo ??= catalogo().then(() => {
+        this._attesaCatalogo = null;
+        if (this.stato.app === "negozio") this.aggiorna();
+      });
+      const { fatti, totali } = avanzamentoCatalogo();
+      return {
+        vistaNegozio: true,
+        etichettaApp: game.i18n.localize("CPRX.AppNegozio"),
+        iconaApp: APP.negozio.icona,
+        eddies: eddies.valore,
+        eddiesNoti: eddies.valore !== null,
+        caricamento: { fatti, totali }
+      };
+    }
     const cerca = (this.stato.ricerca ?? "").trim().toLowerCase();
     const categoria = this.stato.categoria ?? null;
 
@@ -3796,6 +3860,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.#avviaOrologio();
     this.#avviaRoach();
+    this.#avviaAttesaCatalogo(context.caricamento);
     this.#agganciaTrascinamento();
 
     // ZPost: scegliere dalla rubrica riempie il campo del numero, senza
@@ -3936,6 +4001,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#fermaOrologio();
     this.#fermaCronometro();
     this.#fermaRoach();
+    this.#fermaAttesaCatalogo();
     this.#staccaTasti();
     this.#staccaTrascinamento();
     this._avviato = false;
@@ -4503,6 +4569,37 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onAnnulla() {
     if (this.#tornaDentro()) return;
     this.stato.modifica = null;
+    this.render();
+  }
+
+  static #onNotaApri(event, target) {
+    // I tasti dentro la scheda (matita, cestino) hanno la loro azione:
+    // ApplicationV2 prende il `data-action` piu' vicino, quindi qui ci si
+    // arriva solo toccando la scheda fuori da quei tasti.
+    this.stato.notaAperta = target.dataset.id;
+    this.render();
+  }
+
+  static #onNotaChiudi() {
+    this.stato.notaAperta = null;
+    this.render();
+  }
+
+  /**
+   * Spunta una casella. Rilegge la nota dalla scheda invece di fidarsi di
+   * quella resa: se nel frattempo e' cambiata, `spuntaNota()` non tocca una
+   * riga che non e' piu' una casella.
+   */
+  static async #onNotaSpunta(event, target) {
+    if (!this.puoScrivere) return;
+    const app = this.stato.app;
+    const voci = leggiVoci(this.attore, app);
+    const indice = voci.findIndex(v => v.id === target.dataset.id);
+    if (indice < 0) return;
+    const testo = spuntaNota(voci[indice].testo, Number(target.dataset.riga));
+    if (testo === voci[indice].testo) return;
+    voci[indice] = { ...voci[indice], testo };
+    await scriviVoci(this.attore, app, voci);
     this.render();
   }
 
@@ -6486,6 +6583,30 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._timerRoach = null;
   }
 
+  /**
+   * Mentre la Vetrina aspetta il catalogo, il conto dei compendi letti si
+   * scrive sul DOM: un ridisegno per compendio rifarebbe la schermata
+   * sessanta volte. Quando il catalogo e' pronto ridisegna `catalogo()`.
+   */
+  #avviaAttesaCatalogo(caricamento) {
+    this.#fermaAttesaCatalogo();
+    if (!caricamento) return;
+    this._timerCatalogo = window.setInterval(() => {
+      if (!this.rendered || !this.element) return this.#fermaAttesaCatalogo();
+      const { fatti, totali } = avanzamentoCatalogo();
+      for (const nodo of this.element.querySelectorAll("[data-catalogo-fatti]")) nodo.textContent = String(fatti);
+      for (const nodo of this.element.querySelectorAll("[data-catalogo-totali]")) nodo.textContent = String(totali);
+      for (const nodo of this.element.querySelectorAll("[data-catalogo-barra]")) {
+        nodo.style.setProperty("--pieno", `${totali ? Math.round(fatti / totali * 100) : 0}%`);
+      }
+    }, 250);
+  }
+
+  #fermaAttesaCatalogo() {
+    window.clearInterval(this._timerCatalogo);
+    this._timerCatalogo = null;
+  }
+
   /* --- WatchBox ----------------------------------------------------- */
 
   /**
@@ -7342,6 +7463,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = leggiVoci(this.attore, this.stato.app).filter(v => v.id !== id);
     await scriviVoci(this.attore, this.stato.app, voci);
+    if (this.stato.notaAperta === id) this.stato.notaAperta = null;
     if (this.#tornaDentro()) return;
     this.render();
   }
@@ -7515,6 +7637,89 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._pagina = 0;
     this.render();
     ui.notifications.info(game.i18n.localize("CPRX.RipristinoFatto"));
+  }
+
+  /**
+   * L'Agent in un file. Si scarica dal browser con un collegamento creato al
+   * volo: non passa dal server e non tocca la cartella dei dati.
+   */
+  static #onAgentEsporta() {
+    if (!this.puoScrivere) return;
+    const contenuto = datiBackup(this.attore.flags?.[MODULO] ?? {}, {
+      nome: this.attore.name,
+      versioneModulo: game.modules.get(MODULO)?.version ?? "",
+      quando: Date.now()
+    });
+    const nomeFile = `agent-${(this.attore.name || "senza-nome").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "agent"}.json`;
+    const blob = new Blob([JSON.stringify(contenuto, null, 2)], { type: "application/json" });
+    const indirizzo = URL.createObjectURL(blob);
+    const collegamento = document.createElement("a");
+    collegamento.href = indirizzo;
+    collegamento.download = nomeFile;
+    document.body.appendChild(collegamento);
+    collegamento.click();
+    collegamento.remove();
+    window.setTimeout(() => URL.revokeObjectURL(indirizzo), 1000);
+    ui.notifications.info(game.i18n.format("CPRX.BackupEsportato", { file: nomeFile }));
+  }
+
+  /**
+   * Un file scelto dal disco di chi gioca e letto nel browser: non e' un
+   * `FilePicker` e non carica niente nel mondo (trappola 1). Il campo si
+   * crea al volo e non sta nel template — un `input[type=file]` passerebbe
+   * dalla regola generica sugli input (trappola 20).
+   */
+  static async #onAgentImporta() {
+    if (!this.puoScrivere) return;
+    const file = await new Promise((risolvi) => {
+      const campo = document.createElement("input");
+      campo.type = "file";
+      campo.accept = "application/json,.json";
+      campo.addEventListener("change", () => risolvi(campo.files?.[0] ?? null), { once: true });
+      campo.addEventListener("cancel", () => risolvi(null), { once: true });
+      campo.click();
+    });
+    if (!file) return;
+
+    let letto;
+    try {
+      letto = JSON.parse(await file.text());
+    } catch {
+      ui.notifications.error(game.i18n.localize("CPRX.BackupNonValido"));
+      return;
+    }
+
+    const master = game.user.isGM;
+    const piano = preparaBackup(letto, {
+      master, limiteFilo: limiteFilo(),
+      gladiatoreValido: (id) => !!game.actors.get(id)
+    });
+    if (piano.errore) {
+      ui.notifications.error(game.i18n.localize(piano.errore));
+      return;
+    }
+
+    // Il nome nel file l'ha scritto chiunque: si sfugge prima di metterlo
+    // nella finestra di conferma, che e' HTML.
+    const righe = [game.i18n.format("CPRX.BackupConferma", {
+      nome: esc(piano.nome || "—"),
+      data: piano.esportato ? esc(new Date(piano.esportato).toLocaleString(game.i18n.lang)) : "—",
+      attore: esc(this.attore.name)
+    })];
+    if (!master) righe.push(game.i18n.localize("CPRX.BackupSoloPersonali"));
+    if (piano.saltate.length) {
+      righe.push(game.i18n.format("CPRX.BackupSaltate", { chiavi: esc(piano.saltate.join(", ")) }));
+    }
+    const ok = await Agent.#chiediConferma(game.i18n.localize("CPRX.BackupImporta"), righe.join("</p><p>"));
+    if (!ok) return;
+
+    await importaAgent(this.attore, piano);
+    this.stato = { app: null, modifica: null };
+    this._pagina = 0;
+    this.render();
+    ui.notifications.info(game.i18n.localize("CPRX.BackupImportato"));
   }
 
   static async #onSalvaPreferenze() {

@@ -34,7 +34,7 @@ scripts/meccaniche.js  effetti, arena, le App e il catalogo della Vetrina
 scripts/finestra.js    la classe Agent
 scripts/master.js      la classe AgentMaster
 templates/agent.hbs    template unico, un blocco {{#if}} per ogni vista
-templates/master.hbs   la console del master, tredici schede
+templates/master.hbs   la console del master, quattordici schede
 styles/agent.css       temi e presentazione
 lang/it.json           testi italiani
 lang/en.json           testi inglesi
@@ -46,6 +46,9 @@ verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
 verifica-elflines.cjs  prova le regole di Elflines Online, sempre fuori
 verifica-png.cjs       prova i PNG del master e dove va la loro posta
 verifica-qg.cjs        prova le regole del Quartier Generale
+verifica-note.cjs      prova la formattazione delle note
+verifica-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
+verifica-sessione.cjs  prova il riepilogo della sessione
 verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
 verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
@@ -169,14 +172,14 @@ la cornice di Foundry (l'Agent non ce l'ha), la colonna delle voci e il
 carattere. La finestra è larga 720: due colonne non ci stavano nei 460 di
 prima.
 
-Tredici voci, **nell'ordine in cui servono**: tavolo, posta, incarichi, banca,
-QG, tempo, effetti attivi, arena — poi gli archivi: NCPD, Database Urbano, Corp
+Quattordici voci, **nell'ordine in cui servono**: tavolo, posta, incarichi, banca,
+QG, tempo, effetti attivi, arena, sessione — poi gli archivi: NCPD, Database Urbano, Corp
 Link, libreria braindance e Garden. Prima gli strumenti di tutti i giorni,
 poi quello che si compila a sessione ferma. Il tavolo sta in testa perché quasi tutto
-il resto ne dipende: banca, posta, arena, effetti e badge girano sui
+il resto ne dipende: banca, posta, arena, effetti, badge e riepilogo girano sui
 personaggi del tavolo (`AgentMaster.SERVE_TAVOLO`). Finché il tavolo è vuoto
-la console **si apre lì**, e su quelle cinque linguette compare un avviso col
-tasto che ci porta, invece di cinque schermate vuote senza spiegazione.
+la console **si apre lì**, e su quelle sei linguette compare un avviso col
+tasto che ci porta, invece di sei schermate vuote senza spiegazione.
 
 Sotto il titolo c'è **una riga che dice a cosa serve la scheda aperta**
 (`CPRX.Guida.<scheda>`, una chiave per linguetta). Non è un manuale: è la
@@ -199,7 +202,7 @@ crearlo. «Metti la data» sta piegata: si fa a inizio campagna.
 
 I tasti della console **portano la scritta**, non solo l'icona: Accredita,
 Addebita, Ripara, Spegni, Salva badge. Un'icona da sola va bene sul telefono,
-dove i gesti sono quelli di ogni telefono; su un banco di tredici schede ogni
+dove i gesti sono quelli di ogni telefono; su un banco di quattordici schede ogni
 riga ha i suoi, e indovinare cosa fa un dischetto accanto a una tendina è il
 modo di sbagliare scheda. Le tabelle che si toccano una volta — alloggi e
 vitto, il modulo di un PNG, la chat di gruppo — stanno piegate in un
@@ -239,6 +242,43 @@ un'impostazione invece che in un flag. Vedi «I PNG del master».
 
 «Numero libero», nel resto di questo file e nei commenti, è il nome di
 prima: vuol dire un PNG del master.
+
+### Il riepilogo della sessione
+
+La scheda **Sessione** dice cosa è successo al tavolo da quando la sessione è
+cominciata: per ogni personaggio i soldi e la REP guadagnati o persi, i
+movimenti della banca, quanti messaggi, mail e chiamate; la posta arrivata ai
+PNG; quanto tempo di gioco è passato; e **cosa resta da sistemare** —
+richieste di soldi ai PNG, proposte del QG, dichiarazioni di tempo morto
+aperte, effetti scaduti ancora sulla scheda — ognuna col tasto che porta alla
+sua scheda. «Copia il riepilogo» lo mette negli appunti in testo semplice,
+per il diario della campagna.
+
+**Non tiene un registro suo.** Legge quelli che ci sono già — il registro
+della banca, il `filo`, i ledger del sistema — e li taglia sull'ora d'inizio.
+L'unica cosa scritta è l'impostazione di mondo `sessione`:
+
+```js
+{ inizio, mondo, eddies: { idAttore: n }, rep: { idAttore: n } }
+```
+
+`inizio` è l'ora vera (`Date.now()`), e su quella si taglia tutto: la
+sessione è una serata al tavolo, e in una serata il master può far passare un
+mese di gioco o nemmeno un minuto. `mondo` serve solo a dire quanto tempo di
+gioco è passato. Le due fotografie servono perché **il ledger della
+reputazione non ha date**: senza sapere quanta REP c'era a inizio serata,
+«+1 stasera» non si potrebbe dire. Chi entra nel tavolo a sessione iniziata
+non ha fotografia, e la sua differenza resta vuota invece di essere inventata.
+
+**Una sessione nuova comincia da sola** al primo avvio del postino, se
+l'ultima è cominciata più di dodici ore prima (`SESSIONE_SCADE`): un master
+che si scorda di premere non deve trovarsi il riepilogo di tre serate
+insieme. Il tasto «Nuova sessione» c'è comunque.
+
+I conti sono di `riassuntoSessione()`, pura, che `verifica-sessione.cjs`
+prova: una chiamata conta una volta anche se nel filo è una catena di
+squillo, risposta e chiusura, e una voce passata due volte dalla giacenza
+conta una volta sola (`idVoce`).
 
 ## La prima accensione
 
@@ -295,7 +335,52 @@ sulla **scheda** e non sul telefono, e le App comprate sono **pagate** — un
 ripristino non ripresenta il conto. Si riscaricano da sole, come dopo un
 Agent bruciato. Nemmeno il numero se ne va: è la scheda SIM, non i dati.
 
-La conferma non è cerimonia: rubrica, note e archivio non tornano.
+La conferma non è cerimonia: rubrica, note e archivio non tornano — a meno
+di averli esportati prima.
+
+### Esportare e importare
+
+Sopra il ripristino, nelle impostazioni: l'Agent va in un file JSON e torna
+da un file JSON. Serve a un personaggio che cambia mondo, a un backup prima
+della sessione che finirà male, al telefono di un PNG da riusare.
+
+Il file **si scarica dal browser** (un `Blob` e un collegamento creato al
+volo) e **si legge dal disco di chi gioca** (un `input[type=file]` creato al
+volo, mai nel template). Nessuno dei due passa dal server: non è un
+`FilePicker` e non carica niente nel mondo, quindi la trappola 1 resta in
+piedi.
+
+Il file è testo, e chiunque lo può scrivere a mano: per questo **chi importa
+non decide tutto**. Le chiavi stanno in tre elenchi in `personaggio.js`:
+
+| elenco | chi lo importa | cosa c'è |
+|---|---|---|
+| `CHIAVI_BACKUP_PERSONALI` | il proprietario della scheda | identità, preferenze, rubrica, note, incarichi, archivio, registro della banca, statistiche di Roach Race, HusTool, bozze di Patch Pro, Braindance |
+| `CHIAVI_BACKUP_MASTER` | solo un GM | App comprate e installate, badge della Corp, casa e arretrati, tempo morto, WatchBox, Brainwasher, Elflines, Sentinel, arena, Agent bruciato, `corporativo`, `traumaExec`, il gladiatore (se l'attore c'è in questo mondo) |
+| nessuno | — | il numero (è la SIM di questo mondo), le proposte del QG, e gli stati legati a un effetto sulla scheda: MedScan, Ziggurat, Big IAAA, 4Tify |
+
+Le chiavi personali sono le stesse che il ripristino cancella: scriverle a
+mano non dà niente che il giocatore non possa già scriversi. Quelle del
+master valgono soldi (App pagate, oro di Elflines comprato con eb veri) o
+decisioni del tavolo (il badge, gli arretrati, l'esito del tempo morto).
+Gli stati con un effetto restano fuori perché l'effetto sta fra gli
+ActiveEffect e non nel file: il flag senza l'effetto direbbe una cosa che la
+scheda non fa. Soldi e reputazione stanno sulla scheda, come per il
+ripristino.
+
+Importare **sostituisce**: le chiavi che l'importatore può toccare e che il
+file non ha si tolgono. Un giocatore non tocca le chiavi del master nemmeno
+per toglierle. Una chiave con la forma sbagliata (una lista che non è una
+lista) si salta e resta com'era, e la conferma elenca tutto quello che è
+stato saltato. Il nome nel file si sfugge prima di finire nella conferma, che
+è HTML.
+
+`preparaBackup()` è pura e decide tutto; `importaAgent()` scrive in due
+aggiornamenti — prima toglie, poi scrive — perché in uno solo Foundry fonde
+gli oggetti, e una `casa` importata si sarebbe mescolata con quella di
+prima. Il file porta `formato` e `versione`: un file di una versione più
+nuova del modulo si rifiuta invece di indovinare. `verifica-backup.cjs`
+prova tutti questi casi.
 
 ## La schermata di blocco
 
@@ -874,6 +959,23 @@ sarebbe stata sei righe di pillole prima di vedere il primo oggetto.
 «Solo abbordabili» è diventato due pillole invece di un interruttore a icona:
 `#onAbbordabili()` legge `data-tutti` per sapere quale delle due ha premuto.
 
+**Il catalogo non si aspetta dentro il ridisegno.** Prima `#contestoNegozio()`
+faceva `await catalogo()`, e la finestra restava ferma per i secondi
+dell'indicizzazione senza dire niente. Adesso legge `catalogoPronto()`: se il
+catalogo non c'è ancora, la Vetrina mostra una barra coi compendi letti
+(`avanzamentoCatalogo()`, scritta sul DOM da un timer come gli orologi) e si
+ridisegna con `aggiorna()` quando ha finito. Il timer si ferma alla
+chiusura, come quello di Roach Race.
+
+**La precarica** fa il lavoro prima che serva: cinque secondi dopo `ready`,
+`precaricaCatalogo()` costruisce il catalogo in sottofondo — solo per un GM o
+per chi possiede un personaggio che può avere l'Agent, e solo con
+l'impostazione client `precaricaVetrina` accesa (di serie sì). Precarica e
+Vetrina aperta nello stesso momento ricevono la stessa promessa: non si
+indicizza due volte. Se la costruzione fallisce tutta, il catalogo torna a
+niente e la prossima richiesta riprova — una promessa rifiutata tenuta in
+memoria avrebbe chiuso la Vetrina per la sessione.
+
 ## Casa e vitto
 
 L'App **House** tiene dove vivi e quanto ti costa: alloggio (cubicolo, conapt,
@@ -1198,6 +1300,35 @@ li usano altre App (Garden), e chi ha `squilla` fa suonare il telefono:
 `suonaAvvisi()`, dall'hook `updateActor`, suona una volta sola per avviso e
 mai per quelli più vecchi dell'avvio del client.
 
+## Le note
+
+Una nota resta **testo semplice sulla scheda**, e si scrive con una manciata
+di segni che si leggono anche crudi: `**grassetto**`, `*corsivo*`,
+`~~barrato~~`, `` `codice` ``, `# titolo`, `- elenco`, `1. numerato`, `---`
+per una riga, e `- [ ] da fare` / `- [x] fatto` per le caselle. Un editor
+vero (ProseMirror) triplicava il codice, e una nota scritta con quello
+sarebbe stata HTML illeggibile fuori dall'Agent. Sotto il campo c'è la riga
+che ricorda i segni (`aiuto` sul campo, `CPRX.NotaAiuto`).
+
+L'elenco mostra l'anteprima **senza segni** (`testoNota()`) — tre righe
+tagliate a metà di un `**` si leggono peggio del testo — e il conto delle
+caselle. Toccare una scheda apre la nota (`stato.notaAperta`), formattata da
+`formattaNota()`; la matita porta al modulo, e salvando si torna alla nota
+aperta. Le caselle si spuntano toccandole (`notaSpunta`): portano il numero
+della loro riga, e `spuntaNota()` cambia solo quella riga e solo se è ancora
+una casella — una nota cambiata nel frattempo non prende una `[x]` nel posto
+sbagliato.
+
+**La regola che non si tocca: si sfugge prima e si formatta dopo.**
+`formattaNota()` passa ogni riga da `esc()` e solo dopo aggiunge i suoi tag,
+quindi nessun segno scritto dal giocatore arriva al DOM come marcatura. È
+l'unico posto dove il template usa la triplice graffa su un testo di un
+giocatore (vedi la trappola 52). Le regole stanno in `comune.js` accanto a
+`esc()`, e `verifica-note.cjs` prova anche i tag scritti a mano.
+
+`formatta: true` sulla voce di `APP` accende tutto questo: un'altra App a
+elenco che lo volesse lo aggiunge lì.
+
 ## Gli incarichi
 
 L'App Incarichi (`lavori`) ha due sorgenti, e non si confondono:
@@ -1463,10 +1594,11 @@ archivio aziendale di Corp Link (`corpArchivio`), la libreria degli shard
 braindance (`bdArchivio`), il calendario del tavolo (`calendario`), gli
 incarichi del master (`incarichi`), la
 bacheca di Garden (`gardenPatch`), le corse di Roach Race (`roachCorse`) e il
-Quartier Generale della squadra (`qg`). Con loro stanno tre impostazioni che
+Quartier Generale della squadra (`qg`). Con loro stanno quattro impostazioni che
 non sono archivi ma configurazione del tavolo: i PNG del master
-(`identitaMaster`), il tavolo stesso (`elencoGiocatori`) e alloggi e vitto
-homebrew (`casaExtra`).
+(`identitaMaster`), il tavolo stesso (`elencoGiocatori`), alloggi e vitto
+homebrew (`casaExtra`) e l'inizio della sessione con la sua fotografia
+(`sessione`).
 Sono impostazioni di mondo. Su quasi tutte scrive solo il GM; su Garden e
 Roach Race scrive chiunque abbia l'App, ma non direttamente — il post o la
 puntata passa dalla busta e lo deposita il postino, che è un GM.
@@ -1474,7 +1606,7 @@ puntata passa dalla busta e lo deposita il postino, che è un GM.
 ## Le impostazioni
 
 Quelle che compaiono nelle impostazioni di Foundry. Le altre — gli archivi,
-il QG, i PNG, il tavolo, la posizione della bolla (`puntoTasto`) — non hanno
+il QG, i PNG, il tavolo, la sessione, la posizione della bolla (`puntoTasto`) — non hanno
 una riga lì: si scrivono dalla console o dal gesto, e stanno descritte dove
 servono.
 
@@ -1484,6 +1616,7 @@ servono.
 | `scanlines` | client | sì | le righe di scansione sullo schermo |
 | `posizioneTasto` | client | `flottante` | la bolla da trascinare o la targhetta accanto alle scene |
 | `tastoBarra` | client | no | il tasto anche nella barra degli strumenti |
+| `precaricaVetrina` | client | sì | il catalogo della Vetrina si costruisce in sottofondo poco dopo l'avvio |
 | `suoni` | client | sì | suoni di messaggi, chiamate e avvisi |
 | `apriSuChiamata` | client | sì | l'Agent si apre da solo quando squilla |
 | `avvisaModifiche` | client | sì | la finestrella «Agent aggiornato» (le chiavi zitte restano zitte) |
@@ -2113,6 +2246,15 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     dopo la divisione non avrebbe più visto niente. Si controlla da stdin
     dicendo che è un modulo, `node --input-type=module --check < file`, e
     lo fanno il giro qui sotto e il workflow di release.
+52. **La triplice graffa solo su HTML costruito dal modulo.** `{{{ }}}`
+    nel template non sfugge niente: un testo di un giocatore messo lì
+    arriva al DOM come marcatura, con i suoi `<script>` e i suoi
+    `onerror`. Oggi la usa solo la nota aperta (`{{{nota.html}}}`), e
+    quell'HTML esce da `formattaNota()`, che passa ogni riga da `esc()`
+    **prima** di aggiungere i suoi tag. Chi formatta un altro testo fa lo
+    stesso giro — sfuggire, poi formattare — e mai al contrario:
+    formattare prima vuol dire sfuggire anche i tag buoni, o peggio
+    lasciar passare quelli cattivi.
 
 ## Cosa fanno le App
 
@@ -2576,7 +2718,9 @@ riscaricano da sole.
 
 Il catalogo della Vetrina indicizza tutti i compendi di oggetti e resta in
 memoria per la sessione (`CATALOGO`). Sessanta compendi richiedono qualche
-secondo alla prima apertura. `api.svuotaCatalogo()` lo ricostruisce.
+secondo: con `precaricaVetrina` accesa li legge in sottofondo dopo l'avvio,
+e se la Vetrina si apre prima mostra a che punto è invece di bloccare la
+finestra (vedi «La Vetrina»). `api.svuotaCatalogo()` lo ricostruisce.
 
 **Con i Compendi Extra attivi** (`cprx-compendi`) i compendi del sistema
 restano fuori: quel modulo rifà in italiano tutti gli oggetti — il Manuale Base
@@ -2590,8 +2734,8 @@ vince sempre.
 - **L'acquisto non è atomico.** Scalare i soldi e creare l'oggetto sono due
   operazioni: se la seconda fallisce i soldi tornano indietro, ma un crollo nel
   mezzo esatto li perde. Foundry non ha transazioni.
-- Le note sono testo semplice, non testo formattato: ProseMirror triplicava il
-  codice.
+- Le note hanno una formattazione a segni, non un editor: niente immagini,
+  link o tabelle. ProseMirror triplicava il codice.
 - Le App sono definite nel codice (`APP_ACQUISTABILI`), non in un compendio.
   Aggiungerne una è una voce nell'oggetto più due chiavi nei file di lingua.
 - **Le buste, finché esistono, arrivano a tutti i client.** Foundry filtra
@@ -2670,6 +2814,9 @@ node verifica-garden.cjs
 node verifica-elflines.cjs
 node verifica-png.cjs
 node verifica-qg.cjs
+node verifica-note.cjs
+node verifica-backup.cjs
+node verifica-sessione.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -2677,7 +2824,7 @@ che non passa non esce.
 
 ### Le prove sulle funzioni pure
 
-Sette file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
+Dieci file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
 modulo con `vm` ed eseguono quelle** — il testo lo dà `verifica-sorgente.cjs`,
 che rimette in fila i pezzi senza import ed `export`. Una copia si sarebbe scollata dal
 codice vero al primo ritocco, e una prova che passa mentre il modulo è rotto è
@@ -2693,6 +2840,9 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 | `verifica-elflines.cjs` | le regole di Elflines contro i personaggi pronti di Expansion Pack 1: la creazione del Sage e del Warmheart con 50 e 60 punti, i punti ferita (40, 30, 50), la salita di Rango che rifiuta tutto quello che il manuale non permette, i titoli, il nome della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un incantesimo che c'era già |
 | `verifica-png.cjs` | i PNG del master: la forma vecchia letta e riscritta senza perdere la posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce vada solo al PNG che tocca — busta in giro compresa — i non letti e le richieste per PNG, e che senza PNG una scrittura senza numero non ne crei uno vuoto |
 | `verifica-qg.cjs` | il Quartier Generale contro il DLC: dodici migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto, il Sostegno fino a dieci), i punti che non tornano togliendo, la Postazione di Lavoro persa, l'affitto una categoria più in basso saltando gli alloggi della Corp, i livelli del Sostegno che si rimpiazzano |
+| `verifica-note.cjs` | la formattazione delle note: ogni segno, i tag scritti a mano che escono sfuggiti, l'anteprima senza segni, il conto delle caselle, e che spuntare tocchi solo la riga giusta e solo se è ancora una casella |
+| `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è |
+| `verifica-sessione.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
 
 `verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
 vero** con dei globali finti che rispondono a tutto. Prende quello che le
@@ -2724,13 +2874,14 @@ su Windows; altrove (una sessione cloud, la CI) si installa
 `handlebars@4.7.8` fuori dal repository e si passa con `NODE_PATH` o
 `FOUNDRY_HANDLEBARS`.
 
-Sono centottantatré casi: ogni vista, più le varianti che accendono blocchi
+Sono centonovantuno casi: ogni vista, più le varianti che accendono blocchi
 diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
 
 - **la scocca**: le tre pagine della home, la home senza sfondo, il vetro di
   blocco con e senza avvisi, i cinque passi della prima accensione (con la
   variante del Corporativo, che non sceglie dove vive), le impostazioni col
-  selettore dello sfondo, la striscia di notifica scoperta e coperta. La
+  selettore dello sfondo e i tasti per esportare e importare (e nessun
+  `type="file"` nel template), la striscia di notifica scoperta e coperta. La
   striscia e il dock si rendono **fuori** dalle viste: il loro caso accende
   una vista qualsiasi e guarda solo loro;
 - **Phone e Messaggi**: le quattro linguette, la scheda di un contatto (in
@@ -2749,6 +2900,10 @@ diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
 - **casa e QG**: House con e senza lo sconto del QG e senza niente del QG
   dentro; l'App QG con proposte di altri e mie, il Sostegno a tre, senza
   accesso, con la Postazione persa e spenta;
+- **le note**: l'elenco con l'anteprima senza segni e il conto delle
+  caselle, la nota aperta con le caselle da spuntare, quella del master in
+  sola lettura, la nota vuota, il modulo con la riga d'aiuto;
+- **la Vetrina** mentre il catalogo si costruisce, con la barra;
 - **le App**: NCPD in elenco, col fascicolo aperto e vuoto; StreetWire con
   e senza una reputazione leggibile; il calendario nelle sue tre facce;
   gli incarichi del master sul telefono, con la targhetta e senza i tasti di
@@ -2780,7 +2935,7 @@ diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
   creazione; la bacheca di Garden piena e vuota; la libreria degli shard in
   elenco, in modifica e vuota; Corp Link con l'archivio in elenco e in
   modifica e i badge; la scheda QG con una proposta che passa e una no, e
-  spenta.
+  spenta; il riepilogo della sessione pieno e senza una sessione cominciata.
 
 Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
 pezzi di marcatura che **devono** esserci (la classe di marca di ogni App

@@ -2638,6 +2638,21 @@
       </button>
     </div>
 
+    {{#if caricamento}}
+    {{!-- Il catalogo si sta ancora costruendo: la Vetrina dice a che punto
+          e' e si ridisegna da sola quando ha finito. I numeri li aggiorna
+          un timer sul DOM, non un ridisegno. --}}
+    <div class="agent-vetrina-attesa">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <p>{{localize "CPRX.IndicizzoCataloghi"}}</p>
+      <div class="agent-vetrina-barra" data-catalogo-barra style="--pieno: 0%"><span></span></div>
+      <span class="agent-etichetta">
+        <span data-catalogo-fatti>{{caricamento.fatti}}</span> / <span data-catalogo-totali>{{caricamento.totali}}</span>
+        {{localize "CPRX.VetrinaCompendi"}}
+      </span>
+    </div>
+    {{else}}
+
     {{#if eddiesNoti}}
     <div class="agent-pillole">
       <button type="button" class="agent-pillola {{#unless soloAbbordabili}}attiva{{/unless}}"
@@ -2728,6 +2743,7 @@
     <p class="agent-vuoto">{{localize "CPRX.TroppiRisultati"}}</p>
     {{/if}}
     {{/if}}
+    {{/if}}{{!-- caricamento --}}
   </div>
   {{/if}}
 
@@ -2838,6 +2854,21 @@
     <button type="button" class="agent-tasto-lungo" data-action="blocca">
       {{localize "CPRX.BloccaDispositivo"}}
     </button>
+
+    {{!-- Il telefono in un file, e un file nel telefono. Cosa viaggia e chi
+          lo importa lo decide `preparaBackup()`: qui ci sono solo i tasti. --}}
+    {{#if puoScrivere}}
+    <h4 class="agent-sezione">{{localize "CPRX.Backup"}}</h4>
+    <p class="agent-nota">{{localize "CPRX.BackupNota"}}</p>
+    <div class="agent-nota-comandi">
+      <button type="button" class="agent-tasto-lungo" data-action="agentEsporta">
+        <i class="fa-solid fa-file-export"></i> {{localize "CPRX.BackupEsporta"}}
+      </button>
+      <button type="button" class="agent-tasto-lungo" data-action="agentImporta">
+        <i class="fa-solid fa-file-import"></i> {{localize "CPRX.BackupImporta"}}
+      </button>
+    </div>
+    {{/if}}
 
     {{!-- Il ripristino riporta il telefono alla prima accensione: rifai il
           setup da capo. Non tocca le App comprate ne' i soldi, che stanno
@@ -4476,7 +4507,8 @@
           righe di testo dicono molto piu' di un titolo. --}}
     <div class="agent-note">
       {{#each voci}}
-      <article class="agent-nota-scheda">
+      <article class="agent-nota-scheda{{#if ../formattato}} apribile{{/if}}"
+               {{#if ../formattato}}data-action="notaApri" data-id="{{this.id}}"{{/if}}>
         <header>
           <span class="agent-nota-titolo">
             {{this.titolo}}
@@ -4485,6 +4517,9 @@
           {{#if this.quando}}<span class="agent-etichetta">{{this.quando}}</span>{{/if}}
         </header>
         {{#if this.corpo}}<p class="agent-nota-testo">{{this.corpo}}</p>{{/if}}
+        {{#if this.spunte.totali}}
+        <span class="agent-nota-conto"><i class="fa-solid fa-list-check"></i> {{this.spunte.fatte}}/{{this.spunte.totali}}</span>
+        {{/if}}
 
         <div class="agent-gig-azioni">
           {{#unless this.coperto}}
@@ -4509,6 +4544,47 @@
           non e' piu' un piu' in un angolo della testata. --}}
     {{#if puoScrivere}}
     <button type="button" class="agent-tasto-lungo" data-action="nuovo">{{etichettaNuovo}}</button>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{#if vistaNota}}
+  {{!-- Una nota aperta: il testo formattato per intero. L'HTML viene da
+        `formattaNota()`, che sfugge tutto quello che il giocatore ha scritto
+        prima di aggiungere i suoi tag: per questo e' l'unico posto dove la
+        triplice graffa e' ammessa su un testo di un giocatore. --}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="notaChiudi">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    <article class="agent-nota-aperta">
+      <header>
+        <h4 class="agent-nota-titolo">
+          {{nota.titolo}}
+          {{#if nota.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.DaMaster'}}"></i>{{/if}}
+        </h4>
+        <span class="agent-etichetta">{{nota.quando}}{{#if nota.spunte}} · <i class="fa-solid fa-list-check"></i> {{nota.spunte.fatte}}/{{nota.spunte.totali}}{{/if}}</span>
+      </header>
+      {{#if nota.vuota}}
+      <p class="agent-vuoto">{{localize "CPRX.NotaVuota"}}</p>
+      {{else}}
+      <div class="agent-nota-corpo">{{{nota.html}}}</div>
+      {{/if}}
+    </article>
+
+    {{#if puoScrivere}}
+    <div class="agent-nota-comandi">
+      <button type="button" class="agent-cta" data-action="modifica" data-id="{{nota.id}}">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.Modifica"}}
+      </button>
+      <button type="button" class="agent-tasto-lungo" data-action="elimina" data-id="{{nota.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Elimina"}}
+      </button>
+    </div>
     {{/if}}
   </div>
   {{/if}}
@@ -4541,7 +4617,8 @@
         <input type="number" name="{{this.chiave}}" value="{{this.valore}}" {{#unless ../puoScrivere}}disabled{{/unless}} />
         {{/if}}
         {{#if this.eArea}}
-        <textarea name="{{this.chiave}}" rows="4" {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.valore}}</textarea>
+        <textarea name="{{this.chiave}}" rows="{{this.righe}}" {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.valore}}</textarea>
+        {{#if this.aiuto}}<small class="agent-campo-aiuto">{{this.aiuto}}</small>{{/if}}
         {{/if}}
         {{#if this.eSelect}}
         <select name="{{this.chiave}}" {{#unless ../puoScrivere}}disabled{{/unless}}>

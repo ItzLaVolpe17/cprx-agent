@@ -1674,6 +1674,10 @@ function rifattoDaiCompendiExtra(pacchetto) {
 
 let CATALOGO = null;
 let CATALOGO_IN_CORSO = null;
+// Quanti compendi sono gia' stati letti: la Vetrina lo mostra mentre aspetta,
+// e sessanta compendi senza un numero che si muove sembrano un telefono
+// piantato.
+let CATALOGO_AVANZAMENTO = { fatti: 0, totali: 0 };
 
 async function costruisciCatalogo() {
   const filtro = (game.settings.get(MODULO, "compendiNegozio") ?? "")
@@ -1685,8 +1689,10 @@ async function costruisciCatalogo() {
       : filtro.includes(p.metadata.id)));
 
   const articoli = [];
+  CATALOGO_AVANZAMENTO = { fatti: 0, totali: pacchetti.length };
 
   for (const pacchetto of pacchetti) {
+    CATALOGO_AVANZAMENTO.fatti += 1;
     let indice;
     try {
       indice = await pacchetto.getIndex({
@@ -1723,22 +1729,60 @@ async function costruisciCatalogo() {
   return articoli;
 }
 
+/**
+ * Il catalogo, costruito una volta sola. Chi lo chiede mentre si sta
+ * costruendo riceve la stessa promessa: la precarica e la Vetrina aperta
+ * nello stesso momento non indicizzano due volte.
+ *
+ * Se la costruzione fallisce tutta (non un compendio: quelli si saltano)
+ * si torna a niente, e la prossima richiesta riprova — una promessa
+ * rifiutata tenuta in memoria avrebbe chiuso la Vetrina per la sessione.
+ */
 export async function catalogo() {
   if (CATALOGO) return CATALOGO;
   if (!CATALOGO_IN_CORSO) {
-    ui.notifications.info(game.i18n.localize("CPRX.IndicizzoCataloghi"));
-    CATALOGO_IN_CORSO = costruisciCatalogo().then(a => {
-      CATALOGO = a;
-      CATALOGO_IN_CORSO = null;
-      return a;
-    });
+    const giro = costruisciCatalogo()
+      .then(a => {
+        if (CATALOGO_IN_CORSO === giro) CATALOGO = a;
+        return a;
+      })
+      .catch(errore => {
+        console.error("cprx-agent | catalogo della Vetrina non costruito:", errore);
+        return [];
+      })
+      .finally(() => {
+        if (CATALOGO_IN_CORSO === giro) CATALOGO_IN_CORSO = null;
+      });
+    CATALOGO_IN_CORSO = giro;
   }
   return CATALOGO_IN_CORSO;
+}
+
+/** Il catalogo se e' gia' pronto, altrimenti `null`: non aspetta niente. */
+export function catalogoPronto() {
+  return CATALOGO;
+}
+
+/** A che punto e' la costruzione: `{ fatti, totali }` compendi. */
+export function avanzamentoCatalogo() {
+  return { ...CATALOGO_AVANZAMENTO };
+}
+
+/**
+ * La precarica: il catalogo si costruisce in sottofondo poco dopo
+ * l'avvio, cosi' la prima apertura della Vetrina non aspetta. Gira solo
+ * per chi la Vetrina la puo' aprire — un GM, o un giocatore con un Agent
+ * in tasca — e mai due volte.
+ */
+export function precaricaCatalogo() {
+  if (CATALOGO || CATALOGO_IN_CORSO) return;
+  catalogo();
 }
 
 export function svuotaCatalogo() {
   CATALOGO = null;
   CATALOGO_IN_CORSO = null;
+  CATALOGO_AVANZAMENTO = { fatti: 0, totali: 0 };
 }
 
 export function etichettaTipo(tipo) {

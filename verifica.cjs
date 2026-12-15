@@ -1467,6 +1467,13 @@ const viste = {
     repPortata: "", repScala: [], repRegistro: [], repHaRegistro: false,
     _senza: ['agent-rep-scala', 'agent-conto-cifra']
   },
+  // Il catalogo non e' ancora pronto: niente banco, niente merce, la barra.
+  vistaNegozioAttesa: {
+    vistaNegozio: true, appCorrente: "negozio", eddiesNoti: true, eddies: 900,
+    caricamento: { fatti: 12, totali: 60 },
+    _con: ["data-catalogo-barra", "data-catalogo-fatti", "agent-vetrina-attesa"],
+    _senza: ['data-action="abbordabili"']
+  },
   vistaNegozioBanco: {
     vistaNegozio: true, appCorrente: "negozio",
     _con: ['data-action="scegliCategoria"'],
@@ -1515,8 +1522,10 @@ const viste = {
      un percorso, nessun selettore di file. */
   vistaImpostazioni: {
     _con: ['data-action="sfondo"', 'data-sfondo="arasaka"', 'data-action="blocca"', 'agent-identita-scheda',
-           'data-action="ripristina"'],
-    _senza: ['name="sfondoPercorso"', "FilePicker"],
+           'data-action="ripristina"', 'data-action="agentEsporta"', 'data-action="agentImporta"'],
+    // L'import legge un file dal disco di chi gioca, ma il campo si crea al
+    // volo: nel template non c'e' nessun selettore di file.
+    _senza: ['name="sfondoPercorso"', "FilePicker", 'type="file"'],
     temi: [{ chiave: "notte", etichetta: "Notte", attivo: true }],
     accento: "#fff", handle: "Zero", nomeVero: "Anastasia Laskowska", salutoHandle: true,
     iniziale: "ZE", identitaNome: "Zero", identitaRiga: "AGENT · POCKET · Il tuo numero 555-0142",
@@ -1585,6 +1594,37 @@ const viste = {
       { id: "2", titolo: "???", sottotitolo: "", numero: "555-0002", coperto: true }
     ]
   },
+  // Le note: l'elenco si apre toccando la scheda e porta il conto delle
+  // caselle; aperta, la nota e' formattata e le caselle si spuntano.
+  vistaListaNote: {
+    vistaLista: true, formattato: true, etichettaNuovo: "+ Nuova nota", vuoto: false,
+    _con: ['data-action="notaApri" data-id="n1"', "agent-nota-conto", "1/3", "apribile"],
+    voci: [{ id: "n1", titolo: "Spesa", corpo: "☐ kibble\n☑ munizioni", quando: "08 AGO",
+      spunte: { fatte: 1, totali: 3 } }]
+  },
+  vistaNota: {
+    _con: ['data-action="notaChiudi"', 'data-action="notaSpunta"', "<strong>due</strong>",
+      'data-action="modifica" data-id="n1"', 'data-action="elimina" data-id="n1"'],
+    nota: { id: "n1", titolo: "Il colpo", quando: "12/08 21:04", spunte: { fatte: 0, totali: 1 },
+      html: '<p>Prendi <strong>due</strong> pistole</p><ul class="agent-nota-spunte"><li class=""><button type="button" class="agent-nota-spunta" data-action="notaSpunta" data-id="n1" data-riga="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul>' }
+  },
+  vistaNotaSolaLettura: {
+    vistaNota: true, puoScrivere: false,
+    _senza: ['data-action="modifica"', 'data-action="elimina"'],
+    nota: { id: "n1", titolo: "Del master", quando: "—", daMaster: true, html: "<p>x</p>" }
+  },
+  vistaNotaVuota: {
+    vistaNota: true, _con: ["agent-vuoto"],
+    nota: { id: "n2", titolo: "Vuota", quando: "—", vuota: true, html: "" }
+  },
+  vistaFormNota: {
+    vistaForm: true, nuovo: false,
+    _con: ['rows="10"', "agent-campo-aiuto"],
+    campi: [
+      { chiave: "titolo", etichetta: "Titolo", richiesto: true, valore: "x", eTesto: true, opzioni: [] },
+      { chiave: "testo", etichetta: "Testo", eArea: true, righe: 10, aiuto: "**grassetto**", valore: "", opzioni: [] }
+    ]
+  },
   vistaForm: {
     nuovo: true,
     campi: [
@@ -1609,7 +1649,7 @@ function senzaInstradamento(html) {
 const modelloMaster = Handlebars.compile(
   fs.readFileSync(path.join(RADICE, "templates/master.hbs"), "utf8"));
 
-const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "qg", "tempo", "stati", "arena"];
+const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "qg", "tempo", "stati", "arena", "sessione"];
 const ARCHIVI = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
 const voci = (elenco, a) => elenco.map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
 const schede = (a) => [
@@ -1633,6 +1673,29 @@ const PNG = [
 ];
 
 const visteMaster = {
+  // Il riepilogo della sessione: uno che ha fatto qualcosa e uno no, la
+  // posta arrivata ai PNG, e le cose da sistemare col tasto per andarci.
+  vistaMasterSessione: {
+    gruppi: schede("sessione"),
+    _con: ['data-action="sessioneCopia"', 'data-action="sessioneNuova"', 'data-riga-id="s-1"',
+           'data-scheda="banca"', "+400 eb", "agent-sessione-giu", "REP +1", "Fixer"],
+    inizio: "mar 15 dic, 20:31", durata: "2 h 05 min", giocoDa: "3 mar 2045", giocoA: "5 mar 2045",
+    tempoPassato: "2 giorni passati", nuoviIncarichi: 1, post: 3, attivi: 1,
+    persone: [
+      { id: "1", nome: "Zero", attivo: true, aperta: true, deltaEddies: "+400", eddiesSu: true, deltaRep: "+1",
+        entrate: 600, uscite: 200, sms: { inviati: 3, ricevuti: 4 }, mail: { inviate: 0, ricevute: 1 }, chiamate: 2,
+        movimenti: [{ importo: "+600", entrata: true, causale: "Paga del lavoro" },
+                    { importo: "-200", entrata: false, causale: "Medkit" }], altriMovimenti: 0 },
+      { id: "2", nome: "Kiwi", attivo: false, deltaEddies: null, sms: { inviati: 0, ricevuti: 0 },
+        mail: { inviate: 0, ricevute: 0 }, chiamate: 0, movimenti: [] }
+    ],
+    png: [{ nome: "Fixer", messaggi: 2, mail: 0, chiamate: 1 }], haPng: true,
+    daFare: [{ scheda: "banca", icona: "i", testo: "1 richieste di soldi ai PNG" }], haDaFare: true
+  },
+  vistaMasterSessioneVuota: {
+    vistaMasterSessione: true, senzaSessione: true, gruppi: schede("sessione"),
+    _con: ['data-action="sessioneNuova"'], _senza: ['data-action="sessioneCopia"']
+  },
   vistaMasterBanca: {
     // Un colore solo: la scocca della console resta `app-console` anche
     // sulla banca, e la testata di marca non c'e' piu'.

@@ -56,6 +56,9 @@ jobs:
           node verifica-elflines.cjs
           node verifica-png.cjs
           node verifica-qg.cjs
+          node verifica-note.cjs
+          node verifica-backup.cjs
+          node verifica-sessione.cjs
 
       - name: Manifest e pacchetto
         if: steps.v.outputs.esiste != '1'

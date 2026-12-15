@@ -33,7 +33,9 @@ try {
  */
 const GLOBALI = [
   "foundry", "game", "ui", "canvas", "Hooks", "ChatMessage", "Roll",
-  "FilePicker", "fromUuid", "CSS", "console", "document", "window"
+  "FilePicker", "fromUuid", "CSS", "console", "document", "window",
+  // Del browser: il file dell'esportazione e gli appunti del riepilogo.
+  "Blob", "URL", "navigator"
 ];
 
 const cartella = path.join(__dirname, "scripts");

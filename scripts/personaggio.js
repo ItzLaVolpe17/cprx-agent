@@ -7,7 +7,7 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO, accredita, trovaEddies
+  APP_ACQUISTABILI, MODULO, TIPO, accredita, trovaEddies
 } from "./comune.js";
 import {
   elencoGiocatori, segnaMovimento, sonoIlPostino
@@ -211,6 +211,146 @@ export async function ripristinaAgent(attore) {
   const cancella = {};
   for (const chiave of CHIAVI_RIPRISTINO) cancella[`flags.${MODULO}.-=${chiave}`] = null;
   await attore.update(cancella);
+  return true;
+}
+
+/* --- esportare e importare un Agent ----------------------------------- */
+
+/**
+ * Un Agent si porta via in un file JSON: per un personaggio che cambia
+ * mondo, per un backup prima di una sessione che finira' male, per il
+ * telefono di un PNG che il master vuole riusare.
+ *
+ * Il file e' **testo che chiunque puo' scrivere a mano**, quindi chi importa
+ * non decide tutto. Le chiavi sono in tre elenchi:
+ *
+ * - quelle **personali** le importa il proprietario della scheda: stanno sul
+ *   dispositivo e sono sue — identita', rubrica, note, archivio, preferenze.
+ *   Sono le stesse cose che il ripristino cancella, e scriverle a mano non
+ *   da' niente che il giocatore non possa gia' scriversi;
+ * - quelle **del master** le importa solo un GM: App comprate (sono pagate),
+ *   badge della Corporazione, casa e arretrati, l'esito del tempo morto,
+ *   l'account di Elflines (l'oro si compra con soldi veri);
+ * - **mai**: il numero (e' la SIM di questo mondo, non i dati), le proposte
+ *   per il QG (erano per un altro tavolo) e gli stati legati a un effetto
+ *   sulla scheda — MedScan, Ziggurat, Big IAAA, 4Tify. L'effetto sta fra gli
+ *   ActiveEffect, non nel file, e un flag senza il suo effetto direbbe una
+ *   cosa che la scheda non fa.
+ *
+ * Soldi e reputazione non ci sono: stanno sulla scheda, come per il
+ * ripristino. Il registro della banca viaggia, ed e' solo storia.
+ */
+export const FORMATO_BACKUP = "cprx-agent";
+export const VERSIONE_BACKUP = 1;
+
+const CHIAVI_BACKUP_PERSONALI = [
+  "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
+  "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste",
+  "zpostLette", "richiesteChiuse", "calendario", "bannerVisto",
+  "roachrace", "hustool", "patchpro", "braindance"
+];
+
+const CHIAVI_BACKUP_MASTER = [
+  "appPossedute", "appInstallate", "corp", "casa", "downtime", "watchbox",
+  "brainwasher", "elflines", "sentinel", "arena", "agentDistrutto",
+  "corporativo", "traumaExec", "gladiatore"
+];
+
+// La forma che ogni chiave deve avere. Una chiave scritta storta si salta,
+// invece di finire sulla scheda e rompere la vista che la legge.
+const FORMA_BACKUP = {
+  lista: new Set(["contatti", "note", "lavori", "banca", "filo", "zpostLette",
+    "richiesteChiuse", "appPossedute", "appInstallate"]),
+  testo: new Set(["handle", "nomeVero", "saluto", "sfondo", "gladiatore"]),
+  vero: new Set(["gps", "agentInterno", "agentDistrutto", "corporativo", "traumaExec"]),
+  numero: new Set(["chiamateViste", "bannerVisto"])
+};
+
+function formaBackupGiusta(chiave, valore) {
+  if (FORMA_BACKUP.lista.has(chiave)) return Array.isArray(valore);
+  if (FORMA_BACKUP.testo.has(chiave)) return typeof valore === "string";
+  if (FORMA_BACKUP.vero.has(chiave)) return typeof valore === "boolean";
+  if (FORMA_BACKUP.numero.has(chiave)) return typeof valore === "number" && Number.isFinite(valore);
+  return !!valore && typeof valore === "object" && !Array.isArray(valore);
+}
+
+/** Il contenuto del file: solo le chiavi che un import sa rimettere. */
+export function datiBackup(flag, { nome = "", versioneModulo = "", quando = 0 } = {}) {
+  const dati = {};
+  for (const chiave of [...CHIAVI_BACKUP_PERSONALI, ...CHIAVI_BACKUP_MASTER]) {
+    if (flag?.[chiave] !== undefined) dati[chiave] = flag[chiave];
+  }
+  return {
+    formato: FORMATO_BACKUP, versione: VERSIONE_BACKUP,
+    modulo: versioneModulo, esportato: quando, nome, dati
+  };
+}
+
+/**
+ * Cosa farebbe l'import di un file, senza scrivere niente. Torna
+ * `{ errore }` (una chiave di lingua) se il file non e' un Agent, oppure:
+ *
+ * - `scrivi`: le chiavi da mettere sulla scheda, col loro valore;
+ * - `togli`: le chiavi che l'importatore puo' toccare e che il file non ha.
+ *   Importare **sostituisce**: una rubrica vuota nel file vuol dire una
+ *   rubrica vuota, non «tieni quella di prima»;
+ * - `saltate`: le chiavi del file che non si importano — per permesso, per
+ *   forma, o perche' non si importano mai.
+ *
+ * Un giocatore non tocca le chiavi del master nemmeno per toglierle.
+ */
+export function preparaBackup(file, { master = false, limiteFilo = 0, gladiatoreValido = () => true } = {}) {
+  if (!file || typeof file !== "object" || file.formato !== FORMATO_BACKUP) {
+    return { errore: "CPRX.BackupNonValido" };
+  }
+  if (!Number.isInteger(file.versione) || file.versione > VERSIONE_BACKUP) {
+    return { errore: "CPRX.BackupTroppoNuovo" };
+  }
+  const dati = file.dati;
+  if (!dati || typeof dati !== "object" || Array.isArray(dati)) {
+    return { errore: "CPRX.BackupNonValido" };
+  }
+
+  const permesse = master
+    ? [...CHIAVI_BACKUP_PERSONALI, ...CHIAVI_BACKUP_MASTER]
+    : [...CHIAVI_BACKUP_PERSONALI];
+  const scrivi = {};
+  const togli = [];
+  const saltate = [];
+
+  for (const chiave of permesse) {
+    if (!(chiave in dati)) { togli.push(chiave); continue; }
+    let valore = dati[chiave];
+    if (!formaBackupGiusta(chiave, valore)) { saltate.push(chiave); continue; }
+    if (chiave === "gladiatore" && !gladiatoreValido(valore)) { saltate.push(chiave); continue; }
+    if (chiave === "filo" && limiteFilo > 0 && valore.length > limiteFilo) valore = valore.slice(-limiteFilo);
+    scrivi[chiave] = valore;
+  }
+  for (const chiave of Object.keys(dati)) {
+    if (!permesse.includes(chiave)) saltate.push(chiave);
+  }
+
+  return {
+    scrivi, togli, saltate,
+    nome: typeof file.nome === "string" ? file.nome : "",
+    esportato: Number.isFinite(file.esportato) ? file.esportato : 0
+  };
+}
+
+/**
+ * Scrive un import preparato. Due aggiornamenti e non uno: prima si
+ * tolgono le chiavi, poi si scrivono. In un aggiornamento solo Foundry
+ * **fonde** gli oggetti — `casa` importata si sarebbe mescolata con quella
+ * di prima, e un arretrato cancellato nel file sarebbe rimasto sulla scheda.
+ */
+export async function importaAgent(attore, { scrivi = {}, togli = [] } = {}) {
+  if (!attore?.isOwner) return false;
+  const cancella = {};
+  for (const chiave of [...togli, ...Object.keys(scrivi)]) cancella[`flags.${MODULO}.-=${chiave}`] = null;
+  if (Object.keys(cancella).length) await attore.update(cancella);
+  const nuovi = {};
+  for (const [chiave, valore] of Object.entries(scrivi)) nuovi[`flags.${MODULO}.${chiave}`] = valore;
+  if (Object.keys(nuovi).length) await attore.update(nuovi);
   return true;
 }
 
@@ -1489,3 +1629,100 @@ export async function tempoAvanzato(nuovo, delta, opzioni = {}) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* La sessione                                                          */
+/*                                                                      */
+/* Il riepilogo della console: cosa e' successo al tavolo da quando la  */
+/* sessione e' cominciata. Non tiene un registro suo — legge quelli che */
+/* ci sono gia' (banca, filo, ledger del sistema) e li taglia sull'ora  */
+/* d'inizio. L'unica cosa scritta e' quell'ora, piu' una fotografia di  */
+/* soldi e REP: il ledger della reputazione non ha date, e senza la     */
+/* fotografia «quanta REP stasera» non si saprebbe.                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Dopo quanto una sessione si considera finita. Al primo avvio di un GM,
+ * se l'ultima e' cominciata prima di cosi', ne comincia una nuova da sola:
+ * una sessione non dura dodici ore, e un master che si scorda di premere
+ * «nuova sessione» non deve trovarsi il riepilogo di tre serate insieme.
+ */
+export const SESSIONE_SCADE = 12 * 60 * 60 * 1000;
+
+export function sessioneCorrente() {
+  const dati = game.settings.get(MODULO, "sessione");
+  return dati && Number.isFinite(dati.inizio) ? dati : null;
+}
+
+/** Comincia una sessione adesso: l'ora, e la fotografia del tavolo. */
+export async function nuovaSessione() {
+  if (!game.user.isGM) return null;
+  const eddies = {};
+  const rep = {};
+  for (const attore of elencoGiocatori()) {
+    eddies[attore.id] = trovaEddies(attore).valore;
+    rep[attore.id] = trovaReputazione(attore).valore;
+  }
+  const dati = { inizio: Date.now(), mondo: oraMondo(), eddies, rep };
+  await game.settings.set(MODULO, "sessione", dati);
+  return dati;
+}
+
+/** Al primo avvio del postino: se l'ultima sessione e' vecchia, ne apre una. */
+export async function sessioneAutomatica(adesso = Date.now()) {
+  if (!game.user.isGM || !sonoIlPostino()) return;
+  const sessione = sessioneCorrente();
+  if (sessione && adesso - sessione.inizio < SESSIONE_SCADE) return;
+  await nuovaSessione();
+}
+
+/**
+ * Il riassunto di un personaggio da un istante in poi. Pura: riceve i
+ * registri gia' letti, e `verifica-sessione.cjs` la prova cosi'.
+ *
+ * Tutto si taglia su `quando` — l'ora vera — e non su `mondo`: la sessione
+ * e' una serata al tavolo, e in una serata il master puo' far passare un
+ * mese di gioco o nemmeno un minuto.
+ *
+ * Una chiamata conta una volta sola, anche se nel filo e' una catena di
+ * squillo, risposta e chiusura. Le voci senza `quando` sono di prima.
+ */
+export function riassuntoSessione({ id, banca = [], filo = [], eddies = {}, rep = {} } = {}, inizio = 0) {
+  const dopo = (v) => Number.isFinite(v?.quando) && v.quando >= inizio;
+
+  const movimenti = banca.filter(dopo)
+    .map(v => ({ importo: Number(v.importo) || 0, causale: v.causale ?? "", controparte: v.controparte ?? "", quando: v.quando }))
+    .filter(v => v.importo !== 0)
+    .sort((a, b) => a.quando - b.quando);
+  const entrate = movimenti.filter(v => v.importo > 0).reduce((somma, v) => somma + v.importo, 0);
+  const uscite = movimenti.filter(v => v.importo < 0).reduce((somma, v) => somma - v.importo, 0);
+
+  const sms = { inviati: 0, ricevuti: 0 };
+  const mail = { inviate: 0, ricevute: 0 };
+  const chiamate = new Set();
+  const visti = new Set();
+  for (const v of filo) {
+    if (!dopo(v)) continue;
+    // La stessa voce puo' stare due volte se la giacenza e' passata due
+    // volte prima di essere archiviata: si conta per `idVoce`.
+    if (v.idVoce) {
+      if (visti.has(v.idVoce)) continue;
+      visti.add(v.idVoce);
+    }
+    const mia = v.daAttore === id;
+    if (v.tipo === TIPO.SMS) sms[mia ? "inviati" : "ricevuti"] += 1;
+    else if (v.tipo === TIPO.EMAIL) mail[mia ? "inviate" : "ricevute"] += 1;
+    else if (v.tipo === TIPO.CHIAMATA && v.idChiamata) chiamate.add(v.idChiamata);
+  }
+
+  const differenza = (prima, adesso) =>
+    Number.isFinite(prima) && Number.isFinite(adesso) ? adesso - prima : null;
+  const deltaEddies = differenza(eddies.inizio, eddies.ora);
+  const deltaRep = differenza(rep.inizio, rep.ora);
+
+  return {
+    movimenti, entrate, uscite, deltaEddies, deltaRep, sms, mail,
+    chiamate: chiamate.size,
+    attivo: movimenti.length > 0 || sms.inviati + sms.ricevuti + mail.inviate + mail.ricevute > 0
+      || chiamate.size > 0 || !!deltaEddies || !!deltaRep
+  };
+}

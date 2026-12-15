@@ -4734,6 +4734,127 @@
   overflow: hidden;
 }
 
+/* --- Le note formattate ------------------------------------------------ */
+
+/* Una nota si apre toccandola: l'anteprima tiene gli a capo (una lista
+   della spesa su una riga sola non si legge) e i segni li toglie
+   `testoNota()`. */
+.cprx-agent .agent-nota-scheda.apribile { cursor: pointer; }
+.cprx-agent .agent-nota-scheda.apribile .agent-nota-testo { white-space: pre-line; }
+
+.cprx-agent .agent-nota-conto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-campo-aiuto {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--agent-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-nota-aperta {
+  flex: 0 0 auto;
+  padding: 0.9rem;
+  border-radius: var(--agent-raggio);
+  background: var(--agent-pannello);
+}
+
+.cprx-agent .agent-nota-aperta > header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--agent-separatore);
+}
+
+/* Aperta, il titolo va a capo: tagliarlo aveva senso solo in elenco. */
+.cprx-agent .agent-nota-aperta .agent-nota-titolo {
+  margin: 0;
+  white-space: normal;
+}
+
+.cprx-agent .agent-nota-corpo {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.cprx-agent .agent-nota-corpo > :first-child { margin-top: 0; }
+.cprx-agent .agent-nota-corpo > :last-child { margin-bottom: 0; }
+.cprx-agent .agent-nota-corpo p { margin: 0 0 0.6rem; }
+.cprx-agent .agent-nota-corpo h4 {
+  margin: 0.8rem 0 0.35rem;
+  font-family: var(--agent-titoli);
+  font-size: 1rem;
+  color: var(--agent-accento);
+  border: 0;
+}
+.cprx-agent .agent-nota-corpo ul,
+.cprx-agent .agent-nota-corpo ol { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+.cprx-agent .agent-nota-corpo li { margin: 0.15rem 0; }
+.cprx-agent .agent-nota-corpo hr {
+  margin: 0.7rem 0;
+  border: 0;
+  border-top: 1px dashed var(--agent-separatore);
+}
+.cprx-agent .agent-nota-corpo code {
+  font-family: var(--agent-mono);
+  font-size: 0.85em;
+  padding: 0 0.25em;
+  background: var(--agent-rilievo);
+}
+
+/* Le caselle: una lista senza puntini, la casella al posto del puntino. */
+.cprx-agent .agent-nota-corpo ul.agent-nota-spunte { list-style: none; padding-left: 0; }
+.cprx-agent .agent-nota-spunte li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.cprx-agent .agent-nota-spunte li.fatta > span:last-child {
+  color: var(--agent-tenue);
+  text-decoration: line-through;
+}
+
+/* E' un bottone, e i bottoni della scocca hanno gia' bordo, fondo e
+   larghezza piena (trappole 31 e 32): qui si azzera tutto. */
+.cprx-agent .agent-nota-spunta,
+.cprx-agent .agent-scocca button.agent-nota-spunta,
+.cprx-agent .agent-scocca button.agent-nota-spunta:hover {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 1;
+  font-size: 1rem;
+  color: var(--agent-accento);
+}
+
+/* Due tasti pieni affiancati escono dallo schermo (trappola 49): in
+   colonna, il comando sopra. */
+.cprx-agent .agent-nota-comandi {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
 /* Sette colonne dentro la scheda d'apertura: quanto hai pubblicato nella
    settimana. La colonna piu' alta fa da scala, quindi la percentuale la
    calcola il contesto — qui c'e' solo la forma. */
@@ -7849,3 +7970,59 @@
 .cprx-agent .agent-studio-top-corpo { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .cprx-agent .agent-studio-top-corpo .agent-x-testo { margin: 0; }
 .cprx-agent .agent-studio-top-corpo .agent-studio-riga { margin-top: 0; }
+
+/* --- La Vetrina mentre legge i cataloghi ------------------------------- */
+
+.cprx-agent .agent-vetrina-attesa {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-vetrina-attesa > i { font-size: 1.6rem; color: var(--agent-accento); }
+.cprx-agent .agent-vetrina-attesa > p { margin: 0; }
+
+.cprx-agent .agent-vetrina-barra {
+  width: 100%;
+  height: 4px;
+  background: var(--agent-rilievo);
+  overflow: hidden;
+}
+
+.cprx-agent .agent-vetrina-barra > span {
+  display: block;
+  width: var(--pieno, 0%);
+  height: 100%;
+  background: var(--agent-accento);
+  transition: width 200ms linear;
+}
+
+/* --- Il riepilogo della sessione (console) ----------------------------- */
+
+.cprx-agent .agent-sessione-su { color: var(--agent-secondo, #35d0e0); }
+.cprx-agent .agent-sessione-giu { color: var(--agent-critico, #ff4d5e); }
+
+.cprx-agent .agent-sessione-movimenti {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.cprx-agent .agent-sessione-movimenti > li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px dashed var(--agent-separatore);
+}
+
+.cprx-agent .agent-sessione-movimenti > li > b {
+  flex: 0 0 6.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

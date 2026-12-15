@@ -1607,6 +1607,138 @@
   </div>
   {{/if}}
 
+  {{!-- ============================== SESSIONE ======================= --}}
+  {{!-- Cosa e' successo da quando la sessione e' cominciata. Si legge e
+        basta: ogni cosa da sistemare ha il tasto che porta alla sua scheda,
+        e il riepilogo si copia negli appunti della campagna. --}}
+  {{#if vistaMasterSessione}}
+  <div class="agent-schermo">
+    {{#if senzaSessione}}
+    <p class="agent-vuoto">{{localize "CPRX.SessioneMai"}}</p>
+    <button type="button" class="agent-primario" data-action="sessioneNuova">
+      <i class="fa-solid fa-play"></i> {{localize "CPRX.SessioneComincia"}}
+    </button>
+    {{else}}
+    <ul class="agent-elenco agent-sessione-testa">
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-sotto">{{localize "CPRX.SessioneDa"}}</span>
+          <span class="agent-voce-titolo">{{inizio}} · {{durata}}</span>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-sotto">{{localize "CPRX.SessioneInGioco"}}</span>
+          <span class="agent-voce-titolo">{{giocoDa}} → {{giocoA}} · {{tempoPassato}}</span>
+        </div>
+      </li>
+      {{#if nuoviIncarichi}}
+      <li class="agent-voce"><div class="agent-voce-testo">
+        <span class="agent-voce-titolo">{{localize "CPRX.SessioneIncarichi"}}: {{nuoviIncarichi}}</span>
+      </div></li>
+      {{/if}}
+      {{#if post}}
+      <li class="agent-voce"><div class="agent-voce-testo">
+        <span class="agent-voce-titolo">{{localize "CPRX.SessionePost"}}: {{post}}</span>
+      </div></li>
+      {{/if}}
+    </ul>
+
+    {{#if haDaFare}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.SessioneDaFare"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each daFare}}
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo"><i class="{{this.icona}}"></i> {{this.testo}}</span>
+        </div>
+        <div class="agent-voce-azioni">
+          <button type="button" data-action="scheda" data-scheda="{{this.scheda}}">
+            <i class="fa-solid fa-arrow-right"></i> {{localize "CPRX.SessioneVai"}}
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.Tavolo"}}</span>
+      <span class="agent-filetto"></span>
+      <span class="agent-etichetta">{{attivi}}/{{persone.length}}</span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each persone}}
+      <li class="agent-conto-riga" data-riga>
+        <details class="agent-conto-piega" data-riga-id="s-{{this.id}}" {{#if this.aperta}}open{{/if}}>
+        <summary class="agent-conto-chi">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">
+            {{#if this.attivo}}
+            {{#if this.deltaEddies}}<b class="{{#if this.eddiesSu}}agent-sessione-su{{/if}}{{#if this.eddiesGiu}}agent-sessione-giu{{/if}}">{{this.deltaEddies}} eb</b> · {{/if}}
+            {{#if this.deltaRep}}REP {{this.deltaRep}} · {{/if}}
+            <i class="fa-solid fa-comment-sms"></i> {{this.sms.inviati}}↑ {{this.sms.ricevuti}}↓
+            · <i class="fa-solid fa-envelope"></i> {{this.mail.inviate}}↑ {{this.mail.ricevute}}↓
+            · <i class="fa-solid fa-phone"></i> {{this.chiamate}}
+            {{else}}
+            {{localize "CPRX.SessioneNiente"}}
+            {{/if}}
+          </span>
+        </summary>
+        <div class="agent-conto-dentro">
+          {{#if this.movimenti.length}}
+          <span class="agent-campo-nome">{{localize "CPRX.SessioneMovimenti"}} · +{{this.entrate}} / −{{this.uscite}} eb</span>
+          <ul class="agent-sessione-movimenti">
+            {{#each this.movimenti}}
+            <li><b class="{{#if this.entrata}}agent-sessione-su{{else}}agent-sessione-giu{{/if}}">{{this.importo}} eb</b> {{this.causale}}</li>
+            {{/each}}
+          </ul>
+          {{#if this.altriMovimenti}}<p class="agent-nota">{{localize "CPRX.SessioneAltri"}} {{this.altriMovimenti}}</p>{{/if}}
+          {{else}}
+          <p class="agent-nota">{{localize "CPRX.SessioneNessunMovimento"}}</p>
+          {{/if}}
+        </div>
+        </details>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if haPng}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.SessionePng"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each png}}
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">
+            <i class="fa-solid fa-comment-sms"></i> {{this.messaggi}}
+            · <i class="fa-solid fa-envelope"></i> {{this.mail}}
+            · <i class="fa-solid fa-phone"></i> {{this.chiamate}}
+          </span>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="sessioneCopia">
+        <i class="fa-solid fa-copy"></i> {{localize "CPRX.SessioneCopia"}}
+      </button>
+      <button type="button" data-action="sessioneNuova">
+        <i class="fa-solid fa-rotate"></i> {{localize "CPRX.SessioneNuova"}}
+      </button>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+
   {{!-- ============================== TAVOLO ========================= --}}
   {{#if vistaMasterTavolo}}
   <div class="agent-schermo">
