@@ -6,7 +6,7 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  PAGINE_HOME, SFONDI, TEMI, TIPO, accredita, esc, formattaNota, paga,
+  PAGINE_HOME, SFONDI, TEMI, TIPO, accredita, davanti, esc, formattaNota, paga,
   percorsoSfondo, sfondoDi, spuntaNota, spunteNota, testoNota, trovaEddies
 } from "./comune.js";
 import {
@@ -316,7 +316,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       finestra = new Agent(attore, { id: `cprx-agent-${attore.id}` });
       Agent.istanze.set(attore.id, finestra);
     }
-    finestra.render(true);
+    // Davanti a tutto, anche se era gia' aperto: aperto dalla scheda del
+    // personaggio finiva sotto la scheda stessa, e sembrava non aperto.
+    davanti(finestra.render(true), finestra);
 
     // Un Agent senza numero non e' raggiungibile: glielo si da' qui, alla
     // prima apertura, invece di scrivere su tutte le schede del mondo.
@@ -4055,14 +4057,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // Cliccare in un punto qualunque del telefono lo porta davanti: senza
     // cornice non lo fa piu' Foundry.
-    const davanti = () => this.bringToFront();
+    const inPrimoPiano = () => this.bringToFront();
 
     manico.addEventListener("pointerdown", parti);
-    this.element.addEventListener("pointerdown", davanti);
+    this.element.addEventListener("pointerdown", inPrimoPiano);
 
     this._staccaTrascinamento = () => {
       manico.removeEventListener("pointerdown", parti);
-      this.element?.removeEventListener("pointerdown", davanti);
+      this.element?.removeEventListener("pointerdown", inPrimoPiano);
     };
   }
 

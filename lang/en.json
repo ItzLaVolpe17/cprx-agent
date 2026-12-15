@@ -1389,5 +1389,6 @@
   "CPRX.SessioneCopiato": "Summary copied to the clipboard.",
   "CPRX.SessioneNonCopiato": "The browser did not allow writing to the clipboard.",
   "CPRX.SessioneNuova": "New session",
-  "CPRX.SessioneNuovaConferma": "The summary starts over from now: the table's money and REP are captured again. Nothing is deleted."
+  "CPRX.SessioneNuovaConferma": "The summary starts over from now: the table's money and REP are captured again. Nothing is deleted.",
+  "CPRX.QgQuantiPunti": "How many HQIP"
 }

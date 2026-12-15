@@ -1389,5 +1389,6 @@
   "CPRX.SessioneCopiato": "Riepilogo copiato negli appunti.",
   "CPRX.SessioneNonCopiato": "Il browser non ha lasciato scrivere negli appunti.",
   "CPRX.SessioneNuova": "Nuova sessione",
-  "CPRX.SessioneNuovaConferma": "Il riepilogo ricomincia da adesso: soldi e REP del tavolo si fotografano di nuovo. Non si cancella niente."
+  "CPRX.SessioneNuovaConferma": "Il riepilogo ricomincia da adesso: soldi e REP del tavolo si fotografano di nuovo. Non si cancella niente.",
+  "CPRX.QgQuantiPunti": "Quanti PMQG"
 }

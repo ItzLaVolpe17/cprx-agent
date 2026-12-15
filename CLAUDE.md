@@ -624,6 +624,11 @@ legge, il monospaziato per etichette, sigle e cifre. La regola sta su
 una riga d'elenco spesso lo è, e la regola generica sui bottoni li porta
 tutti al monospaziato.
 
+**Nessun testo sotto i 10 pixel** (`0.625rem`). Etichette e sigle in
+monospaziato maiuscolo scendevano fino a 6: su un monitor da 1080p non si
+leggevano, e su un Mac sembravano a posto (trappola 56). Lo controlla
+`verifica.cjs`, quindi una misura nuova più piccola non passa.
+
 Otto pezzi ricorrono ovunque e stanno in un posto solo, sotto «i pezzi che
 ricorrono in ogni App»:
 
@@ -1498,7 +1503,17 @@ l'ha rende la stringa vuota, e il template non sa niente di tutto questo.
 
 **La testata arriva a filo dei bordi** con margini negativi che annullano il
 padding di `.agent-schermo` (`1.15rem` in alto, `0.75rem` ai lati). Se quel
-padding cambia, vanno cambiati anche quelli.
+padding cambia, vanno cambiati anche quelli — e con loro il `top` della
+testata, che è lo stesso numero col segno meno.
+
+**E la testata non scorre.** È `position: sticky` in cima allo schermo, con
+un fondo pieno (`var(--agent-fondo)`) sotto la sfumatura della tinta. Prima
+scorreva via col contenuto, e con lei il tasto indietro: il dock non ha una
+home, quindi chi scendeva in un elenco lungo restava senza un modo di
+uscire. Il fondo pieno serve perché sotto una testata trasparente il testo
+che scorre si legge attraverso il titolo. Un'App che ridipinge la testata
+(MedScan) rimette `var(--agent-fondo)` come ultimo strato. Vedi la trappola
+53.
 
 Oltre alla tinta, alcune App hanno una forma propria: la Banca è un estratto
 conto (righe zebrate, cifre tabellari, nessuna cornice), l'NCPD è un terminale
@@ -2255,6 +2270,31 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     stesso giro — sfuggire, poi formattare — e mai al contrario:
     formattare prima vuol dire sfuggire anche i tag buoni, o peggio
     lasciar passare quelli cattivi.
+53. **`sticky` si ferma dentro il padding del contenitore.** La testata
+    con `top: 0` restava diciotto pixel sotto il bordo dello schermo —
+    il `1.15rem` di padding alto — e in quella fessura passava il
+    contenuto che scorreva. `top` va messo negativo quanto il padding
+    (`-1.15rem`), lo stesso numero dei margini negativi.
+54. **Il focus va disegnato dentro il bottone.** Con `outline-offset`
+    positivo il contorno sta fuori, e lo taglia qualunque contenitore con
+    `overflow` o lo copre la voce accanto: nella colonna della console ne
+    restava un filo a sinistra, e con Tab non si capiva dove si era. La
+    regola è `.cprx-agent.cprx-agent :is(button, summary, a,
+    [tabindex]):focus-visible`, con `outline-offset: -2px` e il peso doppio
+    per passare sopra le regole dei bottoni di ogni App.
+55. **`render(true)` non porta la finestra davanti.** Aperto dalla scheda
+    del personaggio, l'Agent finiva sotto la scheda, e uno già aperto
+    restava dov'era: sembrava che il tasto non facesse niente. Le due
+    finestre si aprono con `davanti(finestra.render(true), finestra)`
+    (`comune.js`), che aspetta il disegno, la riapre se era ridotta a
+    icona e chiama `bringToFront()`.
+56. **Sul Retina il testo minuscolo sembra leggibile.** Uno schermo a
+    densità doppia disegna nitida anche una scritta da 7 pixel, e una
+    revisione fatta guardando un Mac non la segnala. Il minimo è
+    **0.625rem (10 pixel)**, e lo controlla `verifica.cjs` sul foglio di
+    stile: una regola sotto quella misura fa fallire la verifica. L'unica
+    eccezione sono le lettere sotto le cifre del tastierino, che sono
+    decorazione.
 
 ## Cosa fanno le App
 
@@ -2873,6 +2913,9 @@ segna anche le chiavi di lingua dimenticate. Handlebars lo prende da Foundry
 su Windows; altrove (una sessione cloud, la CI) si installa
 `handlebars@4.7.8` fuori dal repository e si passa con `NODE_PATH` o
 `FOUNDRY_HANDLEBARS`.
+
+In fondo controlla anche il foglio di stile: **nessun testo sotto
+0.625rem** (vedi la trappola 56).
 
 Sono centonovantuno casi: ogni vista, più le varianti che accendono blocchi
 diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:

@@ -6,7 +6,7 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  TIPO, accredita, trovaEddies
+  TIPO, accredita, davanti, trovaEddies
 } from "./comune.js";
 import {
   aggiungiIdentitaMaster, applicaTemaA, attivaIdentitaMaster,
@@ -236,7 +236,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       return null;
     }
     AgentMaster.istanza ??= new AgentMaster();
-    AgentMaster.istanza.render(true);
+    davanti(AgentMaster.istanza.render(true), AgentMaster.istanza);
     return AgentMaster.istanza;
   }
 

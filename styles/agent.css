@@ -196,7 +196,7 @@
   background: var(--agent-pannello);
   color: var(--agent-tenue);
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: grab;
@@ -220,7 +220,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--agent-tenue);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   line-height: 1;
 }
 
@@ -351,7 +351,7 @@
   padding: 0.45rem 0.8rem 0.3rem;
   background: transparent;
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   color: var(--agent-tenue);
   flex: 0 0 auto;
@@ -439,7 +439,7 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   background: transparent;
   border: 1px solid transparent;
   color: var(--agent-tenue);
@@ -635,7 +635,7 @@
 
 .cprx-agent .agent-blocco-riga {
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -684,7 +684,7 @@
 
 .cprx-agent .agent-dato-nome {
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -772,7 +772,7 @@
     color-mix(in srgb, var(--agent-fondo) 90%, transparent));
   color: var(--agent-testo);
   font-family: var(--agent-mono);
-  font-size: 0.42rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-align: center;
   overflow: hidden;
@@ -791,7 +791,7 @@
   border-radius: 50%;
   background: var(--agent-accento);
   color: var(--agent-su-accento);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
 }
 
 /* --- griglia app ---------------------------------------------------- */
@@ -867,7 +867,7 @@
    senza, su una foto chiara sparisce. */
 .cprx-agent .agent-icona-nome {
   font-family: var(--agent-mono);
-  font-size: 0.47rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   line-height: 1.25;
@@ -891,7 +891,7 @@
   background: var(--agent-critico);
   color: var(--agent-fondo);
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   line-height: 15px;
   text-align: center;
   box-shadow: 0 0 13px color-mix(in srgb, var(--agent-critico) 60%, transparent);
@@ -904,7 +904,7 @@
   margin: 0 0 0.35rem;
   border: none;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -948,7 +948,7 @@
 
 .cprx-agent .agent-recente-app {
   font-family: var(--agent-mono);
-  font-size: 0.56rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -999,9 +999,11 @@
   color: var(--agent-accento);
 }
 
+/* Spento si deve vedere che e' spento, ma la scritta si deve ancora
+   leggere: a 0.3 un tasto tenue come «Salva in bozza» spariva nel nero. */
 .cprx-agent .agent-scocca button[disabled],
 .cprx-agent .agent-scocca button[disabled]:hover {
-  opacity: 0.3;
+  opacity: 0.45;
   cursor: not-allowed;
   background: transparent;
   border-color: var(--agent-linea);
@@ -1187,7 +1189,7 @@
   box-shadow: var(--agent-velo-orlo);
   color: var(--agent-tenue);
   font-family: var(--agent-mono);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1354,7 +1356,7 @@
   box-shadow: var(--agent-velo-orlo);
   color: var(--agent-tenue);
   font-family: var(--agent-mono);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -1389,7 +1391,7 @@
   flex: 0 0 auto;
   align-self: center;
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -1456,7 +1458,7 @@
 .cprx-agent .agent-filo-quando {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   color: var(--agent-tenue);
 }
 
@@ -1487,7 +1489,7 @@
 .cprx-agent .agent-store-serie {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -1548,7 +1550,7 @@
   box-shadow: var(--agent-velo-orlo);
   color: var(--agent-tenue);
   font-family: var(--agent-mono);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1640,7 +1642,7 @@
     var(--agent-rilievo) 0 5px,
     var(--agent-pannello) 5px 10px);
   font-family: var(--agent-mono);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   color: var(--agent-tenue);
 }
@@ -1672,7 +1674,7 @@
 
 .cprx-agent .agent-articolo-scorta {
   font-family: var(--agent-mono);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -1737,7 +1739,7 @@
 
 .cprx-agent .agent-scheda-riga {
   font-family: var(--agent-mono);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -1784,7 +1786,7 @@
 
 .cprx-agent .agent-campo-nome {
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--agent-tenue);
@@ -1810,6 +1812,17 @@
   outline: 2px solid var(--agent-accento);
   outline-offset: 1px;
   box-shadow: none;
+}
+
+/* Il focus da tastiera sta DENTRO il bottone. Fuori (`outline-offset`
+   positivo) lo tagliava qualunque contenitore con `overflow` — la colonna
+   della console, gli elenchi che scorrono — e lo coprivano le voci vicine:
+   di tutto il contorno restava un filo sul bordo sinistro, e navigando con
+   Tab non si capiva dove si era. Il peso doppio di `.cprx-agent` serve a
+   passare sopra le regole dei bottoni di ogni App e a quelle di Foundry. */
+.cprx-agent.cprx-agent :is(button, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--app-tinta, var(--agent-accento));
+  outline-offset: -2px;
 }
 
 .cprx-agent textarea { resize: vertical; }
@@ -1879,7 +1892,7 @@
 
 .cprx-agent .agent-chiamata-stato {
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -1948,7 +1961,7 @@
 
 .cprx-agent .agent-chiamata-comando span {
   font-family: var(--agent-mono);
-  font-size: 0.47rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-align: center;
@@ -1989,7 +2002,7 @@
   gap: 0.25rem;
 }
 
-.cprx-agent .agent-chiamata-gente li i { font-size: 0.6rem; }
+.cprx-agent .agent-chiamata-gente li i { font-size: 0.625rem; }
 .cprx-agent .agent-chiamata-gente li.in-linea { color: var(--agent-testo); }
 .cprx-agent .agent-chiamata-gente li.in-linea i { color: var(--agent-ok, #2fbf6b); }
 
@@ -2086,7 +2099,7 @@
   box-shadow: 0 0 10px color-mix(in srgb, var(--agent-allarme) 60%, transparent);
   color: #fff;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   line-height: 18px;
   text-align: center;
 }
@@ -2147,7 +2160,7 @@
 .cprx-agent .agent-bolla-ora {
   align-self: flex-end;
   font-family: var(--agent-mono);
-  font-size: 0.54rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   color: var(--agent-tenue);
 }
@@ -2156,7 +2169,7 @@
    dentro lo stesso filo e non si capisce chi ti sta scrivendo. */
 .cprx-agent .agent-bolla-mittente {
   font-family: var(--agent-mono);
-  font-size: 0.56rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--agent-accento);
@@ -2175,7 +2188,7 @@
   color: var(--agent-tenue);
 }
 
-.cprx-agent .agent-gruppo-membri i { font-size: 0.62rem; }
+.cprx-agent .agent-gruppo-membri i { font-size: 0.625rem; }
 .cprx-agent .agent-gruppo-membri span { overflow-wrap: anywhere; }
 
 /* Un elenco di caselle: la spunta a sinistra, il nome accanto.
@@ -2226,7 +2239,7 @@
 
 .cprx-agent .agent-bolla.squillo .agent-bolla-testo {
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2306,7 +2319,7 @@
 
 .cprx-agent .agent-display-nota {
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--app-tinta, var(--agent-accento));
@@ -2351,7 +2364,7 @@
 
 .cprx-agent .agent-tasto-lettere {
   font-family: var(--agent-mono);
-  font-size: 0.44rem;
+  font-size: 0.56rem;
   letter-spacing: 0.18em;
   color: var(--agent-tenue);
   min-height: 0.6em;
@@ -2605,7 +2618,7 @@
 
 .cprx-agent .agent-linguetta-basso span {
   font-family: var(--agent-mono);
-  font-size: 0.48rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -2831,7 +2844,7 @@
 .cprx-carta .cprx-carta-riga {
   flex: 0 0 auto;
   font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
-  font-size: 0.56rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   color: var(--carta-tenue);
 }
@@ -2874,7 +2887,7 @@
   border-radius: 0;
   color: #f5d90a;
   font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1;
@@ -3051,7 +3064,7 @@
 
 .cprx-agent .agent-etichetta {
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3090,7 +3103,7 @@
 
 .cprx-agent .agent-data {
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.3em;
   color: var(--agent-tenue);
   margin: 0.35rem 0 0.1rem;
@@ -3176,7 +3189,7 @@
 .cprx-agent .agent-blocco-vero,
 .cprx-agent .agent-blocco-riga {
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3211,7 +3224,7 @@
 
 .cprx-agent .agent-conto-numero-riga {
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   color: var(--agent-secondo);
 }
@@ -3252,7 +3265,7 @@
   display: block;
   margin-top: 0.2rem;
   font-family: var(--agent-mono);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3362,7 +3375,7 @@
 .cprx-agent .agent-avviso-ora {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   color: var(--agent-tenue);
 }
 
@@ -3407,7 +3420,7 @@
   display: block;
   margin-top: 0.3rem;
   font-family: var(--agent-mono);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   color: var(--agent-tenue);
 }
@@ -3480,7 +3493,7 @@
 .cprx-agent .agent-riga-vai > i {
   flex: 0 0 auto;
   color: var(--agent-tenue);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
 }
 
 .cprx-agent .agent-scocca button.agent-riga-vai:hover > i { color: var(--agent-accento); }
@@ -3600,7 +3613,7 @@
 
 .cprx-agent .agent-setup-sotto {
   font-family: var(--agent-mono);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3665,7 +3678,7 @@
 
 .cprx-agent .agent-blocco-data {
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3687,7 +3700,7 @@
   border-left: 2px solid var(--agent-accento);
   background: var(--agent-pannello);
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3721,7 +3734,7 @@
 .cprx-agent .agent-blocco-invito {
   margin-top: 0.55rem;
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -3870,7 +3883,7 @@
 
 .cprx-agent .agent-dock-tessera span {
   font-family: var(--agent-mono);
-  font-size: 0.45rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   overflow: hidden;
@@ -4196,7 +4209,7 @@
   background: var(--agent-rilievo);
   color: var(--agent-tenue);
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
 }
 
@@ -4227,7 +4240,7 @@
   gap: 0.35rem;
   padding: 0.25rem 0.4rem;
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   color: var(--agent-tenue);
 }
 
@@ -4404,7 +4417,7 @@
   background: var(--app-tinta, var(--agent-accento));
   color: var(--app-su-tinta, var(--agent-fondo));
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   font-weight: 700;
   line-height: 1rem;
   text-align: center;
@@ -4444,7 +4457,7 @@
   display: block;
   margin-top: 0.3rem;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -4452,7 +4465,7 @@
 
 .cprx-agent .agent-conto-tasto span {
   font-family: var(--agent-mono);
-  font-size: 0.45rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -4513,7 +4526,7 @@
   gap: 0.9rem;
   margin-top: 0.6rem;
   font-family: var(--agent-mono);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -4603,7 +4616,7 @@
 .cprx-agent .agent-gig-stato {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--gig-tinta, var(--agent-tenue));
@@ -4682,7 +4695,7 @@
 
 .cprx-agent .agent-scocca button.agent-store-tasto {
   align-self: center;
-  font-size: 0.55rem;
+  font-size: 0.625rem;
 }
 
 .cprx-agent .agent-scocca button.agent-store-tasto[disabled] { opacity: 0.35; }
@@ -5033,15 +5046,28 @@
 /* --- la testata diventa l'insegna dell'App ---------------------------- */
 
 /* L'insegna arriva a filo dei bordi: i margini negativi annullano il
-   padding di `.agent-schermo` (1.15rem in alto, 0.75rem ai lati). */
+   padding di `.agent-schermo` (1.15rem in alto, 0.75rem ai lati).
+
+   Ed e' ferma: `sticky` in cima allo schermo che scorre. Prima scorreva
+   via col contenuto, e con lei il tasto indietro — il dock non ha una
+   «home», quindi chi scorreva un elenco lungo restava senza un modo di
+   uscire finche' non tornava su. `top` e' negativo quanto il padding
+   alto dello schermo: `sticky` si ferma dentro quel padding, e con
+   `top: 0` la testata restava diciotto pixel sotto il bordo, con il
+   contenuto che passava nella fessura sopra. Il fondo pieno
+   sotto la sfumatura non e' decorazione: senza, il contenuto che le
+   scorre sotto si leggerebbe attraverso il titolo. */
 .cprx-agent .agent-schermo > .agent-testata {
-  position: relative;
+  position: sticky;
+  top: -1.15rem;
+  z-index: 6;
   flex: 0 0 auto;
   margin: -1.15rem -0.75rem 0;
   padding: 0.7rem 0.75rem 0.55rem;
   border-bottom: 1px solid color-mix(in srgb, var(--app-tinta) 28%, transparent);
   background: linear-gradient(120deg,
-    color-mix(in srgb, var(--app-tinta) 13%, transparent), transparent 60%);
+    color-mix(in srgb, var(--app-tinta) 13%, transparent), transparent 60%),
+    var(--agent-fondo);
 }
 
 /* La spia di marca. Prima qui c'era un filo lungo tutto il bordo alto:
@@ -5071,7 +5097,7 @@
   left: 3.4rem;
   bottom: 0.12rem;
   font-family: var(--agent-mono);
-  font-size: 0.42rem;
+  font-size: 0.625rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--app-tinta);
@@ -5180,7 +5206,8 @@
 
 .cprx-agent .agent-scocca.app-medscan .agent-schermo > .agent-testata {
   background: linear-gradient(180deg,
-    color-mix(in srgb, var(--app-tinta) 18%, transparent), transparent);
+    color-mix(in srgb, var(--app-tinta) 18%, transparent), transparent),
+    var(--agent-fondo);
 }
 
 .cprx-agent .agent-scocca.app-medscan .agent-voce { box-shadow: inset 3px 0 0 var(--app-tinta); }
@@ -5403,7 +5430,7 @@
   display: flex;
   gap: 0.7rem;
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -5419,7 +5446,7 @@
 
 .cprx-agent .agent-arena-posta {
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   color: var(--app-tinta);
 }
@@ -5449,7 +5476,7 @@
 .cprx-agent .agent-arena-esito {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--agent-allarme);
@@ -5496,7 +5523,7 @@
 .cprx-agent .agent-reparto-conta {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   color: var(--agent-tenue);
 }
 
@@ -5518,7 +5545,7 @@
   background: transparent;
   color: var(--agent-tenue);
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: normal;
@@ -5534,7 +5561,7 @@
 
 .cprx-agent .agent-briciola-qui {
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--agent-testo);
@@ -5545,7 +5572,7 @@
 .cprx-agent .agent-moroso {
   color: var(--agent-allarme);
   font-family: var(--agent-mono);
-  font-size: 0.55rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -5657,7 +5684,7 @@
 
 .cprx-agent .agent-cal-iniziale {
   text-align: center;
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   letter-spacing: 0.06em;
   color: var(--agent-tenue);
   padding-bottom: 0.2rem;
@@ -5743,7 +5770,7 @@
   flex: 0 0 auto;
   min-width: 3.2rem;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--agent-accento);
@@ -6049,7 +6076,7 @@
 .cprx-agent .agent-banner-app {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--agent-debole);
@@ -6072,7 +6099,7 @@
   border-radius: 50%;
   border: 1px solid var(--agent-linea);
   color: var(--agent-tenue);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
 }
 
 /* =====================================================================
@@ -6146,7 +6173,7 @@
 .cprx-agent .agent-bd-avviso i {
   flex: 0 0 auto;
   margin-top: 0.35rem;
-  font-size: 0.4rem;
+  font-size: 0.625rem;
   color: var(--agent-ok);
 }
 
@@ -7157,7 +7184,7 @@
   border: 1px solid color-mix(in srgb, var(--agent-tenue) 60%, transparent);
   border-radius: 999px;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--agent-tenue);
@@ -7787,7 +7814,7 @@
     radial-gradient(circle, var(--agent-fondo) 58%, transparent 60%),
     conic-gradient(var(--agent-accento) var(--pieno, 0%), color-mix(in srgb, var(--agent-testo) 15%, transparent) 0);
   font-family: var(--agent-mono);
-  font-size: 0.62rem;
+  font-size: 0.625rem;
   color: var(--agent-tenue);
 }
 .cprx-agent .agent-x-contatore.poco { color: var(--agent-critico, #ff4d5e); }
@@ -7895,13 +7922,13 @@
 .cprx-agent .agent-studio-tot {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
-  font-size: 0.6rem;
+  font-size: 0.625rem;
   line-height: 1;
   padding-bottom: 0.15rem;
   text-align: center;
   color: var(--agent-tenue);
 }
-.cprx-agent .agent-studio-giorno { font-family: var(--agent-mono); font-size: 0.6rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-giorno { font-family: var(--agent-mono); font-size: 0.625rem; color: var(--agent-tenue); }
 .cprx-agent .agent-studio-colonna.oggi .agent-studio-giorno { color: var(--agent-accento); }
 
 .cprx-agent .agent-studio .agent-x-schede { margin-top: 0; }

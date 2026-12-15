@@ -707,6 +707,19 @@ export function esc(testo) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+/**
+ * Porta una finestra davanti alle altre appena ha finito di disegnarsi.
+ * `render(true)` non lo fa: una finestra aperta dalla scheda di un
+ * personaggio restava sotto la scheda, e una gia' aperta restava dov'era.
+ * Se era ridotta a icona, la riapre.
+ */
+export function davanti(resa, finestra) {
+  Promise.resolve(resa).then(() => {
+    if (finestra?.minimized) finestra.maximize?.();
+    finestra?.bringToFront?.();
+  }).catch(() => {});
+}
+
 export function suona(percorso) {
   if (!game.settings.get(MODULO, "suoni")) return;
   const aiuto = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;

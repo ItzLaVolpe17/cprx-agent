@@ -1053,7 +1053,7 @@
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-riga">
-      <input type="number" name="qgImporto" min="1" step="1" placeholder="PMQG" />
+      <input type="number" name="qgImporto" min="1" step="1" placeholder="{{localize 'CPRX.QgQuantiPunti'}}" />
       <input type="text" name="qgMotivo" placeholder="{{localize 'CPRX.QgMotivo'}}" />
     </div>
     <div class="agent-azioni-riga">
@@ -1808,9 +1808,11 @@
       </label>
       <div class="agent-modulo-azioni">
         <button type="button" data-action="repMuovi" data-id="{{this.id}}" data-quanto="-1">−1</button>
-        <button type="button" class="agent-primario" data-action="repMuovi"
+        {{!-- Tre tasti uguali: togliere e dare REP sono la stessa decisione,
+              e un +1 pieno accanto a un −1 vuoto suggeriva quale premere. --}}
+        <button type="button" data-action="repMuovi"
                 data-id="{{this.id}}" data-quanto="1">+1</button>
-        <button type="button" class="agent-primario" data-action="repMuovi"
+        <button type="button" data-action="repMuovi"
                 data-id="{{this.id}}" data-quanto="2">+2</button>
       </div>
       {{/if}}

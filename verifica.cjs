@@ -2288,6 +2288,23 @@ for (const [nome, dati] of Object.entries(viste)) {
   }
 }
 
+// Il testo piu' piccolo del foglio di stile. Sotto i 10 pixel (0.625rem)
+// non si legge su un monitor normale, e sullo schermo Retina di un Mac
+// sembra nitido lo stesso: per questo si controlla qui e non a occhio.
+// Le lettere sotto le cifre del tastierino sono decorazione e restano
+// piu' piccole di proposito.
+{
+  const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8");
+  const ECCEZIONI = [".agent-tasto-lettere"];
+  for (const m of foglio.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const dim = /font-size:\s*([0-9.]+)rem/.exec(m[2]);
+    if (!dim || Number(dim[1]) >= 0.625) continue;
+    if (ECCEZIONI.some(e => m[1].includes(e))) continue;
+    errori += 1;
+    console.log(`ROTTA testo minuscolo: ${dim[1]}rem in ${m[1].trim().split("\n").pop()}`);
+  }
+}
+
 if (mancanti.size) {
   console.log("\nchiavi di lingua mancanti:");
   for (const chiave of [...mancanti].sort()) console.log("  " + chiave);
