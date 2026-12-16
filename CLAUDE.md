@@ -49,6 +49,7 @@ verifica-qg.cjs        prova le regole del Quartier Generale
 verifica-note.cjs      prova la formattazione delle note
 verifica-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
 verifica-sessione.cjs  prova il riepilogo della sessione
+verifica-dlc.cjs       prova HusTool, Alex, Big IAAA e le coperture di 4Tify
 verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
 verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
@@ -228,6 +229,18 @@ tasto: possiede ogni scheda, quindi scrive diretto senza buste né client
 eletti. Chi aggiunge un'App con uno stato persistente la aggiunga a
 `#contestoStati()` e all'elenco bianco di `#onRevocaStato()`.
 
+La stessa scheda ha due tasti che non spengono niente. **WatchBox si fa
+scattare da qui** («Fai scattare», con una nota facoltativa — «passi nel
+corridoio»): è il master a sapere se qualcuno è entrato nella stanza e se
+ha superato la Furtività, e senza questo tasto l'antifurto non suonava mai.
+`scattaWatchbox()` scrive l'allarme nel registro della stanza e manda al
+proprietario un avviso che squilla. E **i guai di HusTool** stanno qui
+finché il master non li segna «Fatto»: con un 10 il manuale lo manda alla
+tabella degli incontri, e la carta in chat da sola si perdeva. Al postino
+arriva anche una finestrella nell'istante in cui succede (`GUAI_VISTI` in
+`agent.js`, come `PROPOSTE_VISTE`), e il riepilogo della sessione li conta
+fra le cose da sistemare.
+
 La console non è il telefono di nessuno. Per scrivere *come* qualcuno il
 master ha due strade: **impersonare** un attore (apre il suo Agent vero, con
 il suo numero — nessuna macchina nuova sotto) oppure uno dei suoi **PNG**,
@@ -355,7 +368,7 @@ non decide tutto**. Le chiavi stanno in tre elenchi in `personaggio.js`:
 
 | elenco | chi lo importa | cosa c'è |
 |---|---|---|
-| `CHIAVI_BACKUP_PERSONALI` | il proprietario della scheda | identità, preferenze, rubrica, note, incarichi, archivio, registro della banca, statistiche di Roach Race, HusTool, bozze di Patch Pro, Braindance |
+| `CHIAVI_BACKUP_PERSONALI` | il proprietario della scheda | identità, preferenze, rubrica, note, incarichi, archivio, registro della banca, statistiche di Roach Race, HusTool, bozze di Patch Pro, Braindance, ricerche di Alex, storico di 4Tify |
 | `CHIAVI_BACKUP_MASTER` | solo un GM | App comprate e installate, badge della Corp, casa e arretrati, tempo morto, WatchBox, Brainwasher, Elflines, Sentinel, arena, Agent bruciato, `corporativo`, `traumaExec`, il gladiatore (se l'attore c'è in questo mondo) |
 | nessuno | — | il numero (è la SIM di questo mondo), le proposte del QG, e gli stati legati a un effetto sulla scheda: MedScan, Ziggurat, Big IAAA, 4Tify |
 
@@ -367,6 +380,11 @@ Gli stati con un effetto restano fuori perché l'effetto sta fra gli
 ActiveEffect e non nel file: il flag senza l'effetto direbbe una cosa che la
 scheda non fa. Soldi e reputazione stanno sulla scheda, come per il
 ripristino.
+
+Il controllo della forma (`FORMA_BACKUP`) deve conoscere le liste: una
+chiave che non sta in nessun elenco si aspetta un oggetto. `hustool` è una
+lista e fino alla 0.18 non c'era, quindi lo storico dei lavoretti si
+scartava a ogni import senza che nessuno se ne accorgesse.
 
 Importare **sostituisce**: le chiavi che l'importatore può toccare e che il
 file non ha si tolgono. Un giocatore non tocca le chiavi del master nemmeno
@@ -1573,9 +1591,11 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `appInstallate` | `[chiave]` — App attualmente sulla schermata |
 | `agentDistrutto` | `true` dopo un duello perso |
 | `agentInterno` | l'Agent è impiantato, non tascabile |
-| `fortify`, `medscan`, `ziggurat` | stato delle App corrispondenti |
-| `watchbox`, `brainwasher`, `bigiaaa` | stato delle App del DLC |
-| `hustool`, `elflines` | storico dei lavoretti; l'account dell'elfo (`{ versione: 2, nome, elfline, aspira, campo, stat, abilita, progressi, oro, pf, malattia, zaino, abbonamento, magia }`) — vedi «Elflines Online» |
+| `fortify`, `medscan`, `ziggurat` | stato delle App corrispondenti; `fortify` porta anche `id` e i `pf` della copertura, se scelta dall'elenco |
+| `fortifyStorico` | `[{ id, bersaglio, pf, quando, mondo, esito, dado }]` — le marcature di 4Tify, le ultime venti |
+| `alex` | `{ recenti: [{ testo, mondo }], ultimo: { totale, dado, modificatore, bonus, cerca, quando, mondo } }` — le ricerche di Alex e l'ultimo tiro |
+| `watchbox`, `brainwasher`, `bigiaaa` | stato delle App del DLC; `watchbox.allarmi` è il registro della stanza, scritto dal master |
+| `hustool`, `elflines` | storico dei lavoretti (`{ id, esito, paga, lavoro, gestito }` — `gestito` lo mette il master sui guai); l'account dell'elfo (`{ versione: 2, nome, elfline, aspira, campo, stat, abilita, progressi, oro, pf, malattia, zaino, abbonamento, magia }`) — vedi «Elflines Online» |
 | `roachrace` | `{ corse, vinte, contate }` — le corse di Roach Race su cui hai puntato |
 | `bannerVisto` | l'ora dell'ultima striscia già annunciata: non riscende riaprendo l'Agent |
 | `downtime` | le settimane dichiarate, con l'esito scritto dal master |
@@ -1619,6 +1639,37 @@ Roach Race scrive chiunque abbia l'App, ma non direttamente — il post o la
 puntata passa dalla busta e lo deposita il postino, che è un GM.
 
 ## Le impostazioni
+
+### Dentro l'Agent
+
+L'App Impostazioni è **un elenco di sezioni**, come su un telefono vero
+(`stato.impSezione`): in cima la scheda del profilo, poi tre gruppi —
+Personalizza (aspetto, suoni e notifiche), Rete (numero e privacy, App
+installate), Dispositivo (info, backup e ripristino) — e il blocco in
+fondo. Prima era una colonna sola con tutto dentro, e sembrava un modulo.
+
+- **Suoni e notifiche** sono le impostazioni client del modulo (`suoni`,
+  `apriSuChiamata`, `avvisaModifiche`; `scanlines` sta in Aspetto). Erano
+  solo nel menu di Foundry, e qui si trovano dove le cerca chi ha il
+  telefono in mano. Valgono per il computer, non per il personaggio, e la
+  sezione lo dice. Le cambia chiunque, anche senza possedere la scheda.
+- **Numero e privacy** mette insieme, con un interruttore ciascuno, i
+  contatti verso cui il numero esce coperto. Il segno resta sulla voce di
+  rubrica (`nascosto`): non è un elenco nuovo.
+- **App installate** sono le comprate, con «Disinstalla»; quelle di serie
+  non ci stanno, e Corp Link un dipendente non se la toglie.
+- **Info dispositivo** dice solo cose vere: modello, seriale, numero,
+  archivio su `limiteFilo`, quante App, la versione del modulo.
+
+**Niente interruttori finti**: Bluetooth, batteria, aggiornamenti di
+sistema. Un dato inventato accanto a quelli veri fa dubitare anche di
+quelli, la stessa ragione per cui la barra di stato non ha la percentuale.
+
+`#onSalvaPreferenze()` **scrive solo i campi che ci sono**. Con le
+sezioni un campo assente valeva «vuoto» o «spento»: salvare l'accento
+spegneva l'Agent interno.
+
+### In Foundry
 
 Quelle che compaiono nelle impostazioni di Foundry. Le altre — gli archivi,
 il QG, i PNG, il tavolo, la sessione, la posizione della bolla (`puntoTasto`) — non hanno
@@ -2282,6 +2333,13 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     regola è `.cprx-agent.cprx-agent :is(button, summary, a,
     [tabindex]):focus-visible`, con `outline-offset: -2px` e il peso doppio
     per passare sopra le regole dei bottoni di ogni App.
+    **La navigazione col Tab però non è un obiettivo**, e non va inseguita:
+    in Foundry v12 il Tab è una scorciatoia sua (passa da un token
+    all'altro) e la prende prima del browser quando il focus è su un
+    bottone. Rubargliela dall'Agent sarebbe peggio del difetto. La regola
+    resta perché il focus ci arriva comunque — un campo, un clic — e un
+    contorno tagliato è un difetto lo stesso; con il mouse `:focus-visible`
+    non si accende.
 55. **`render(true)` non porta la finestra davanti.** Aperto dalla scheda
     del personaggio, l'Agent finiva sotto la scheda, e uno già aperto
     restava dov'era: sembrava che il tasto non facesse niente. Le due
@@ -2305,7 +2363,7 @@ anche le conseguenze.
 | App | Cosa fa |
 |---|---|
 | Digital Gladiator | Colleghi la **scheda del tuo gladiatore** — un attore vero del mondo, il Solitario di Grado 4 del manuale — e sfidi un numero. Due modi: **amichevole**, che non brucia niente, e **classificata**, all'ultimo sangue. Il duello gira a round: iniziativa, colpi, armatura che assorbe, fino a che uno resta a zero. Chi perde una classificata si ritrova l'Agent distrutto, e se è interno anche la commozione cerebrale. Ogni duello lascia una riga nel curriculum. |
-| 4Tify | Scandisci una copertura, cinque minuti. Se chi agisce è un GM l'orologio del mondo avanza davvero. La marcatura resta sulla scheda finché non spendi il dado di danno in più, che l'App tira e mette in chat. |
+| 4Tify | Scandisci una copertura, cinque minuti. Se chi agisce è un GM l'orologio del mondo avanza davvero. La marcatura resta sulla scheda finché non spendi il dado di danno in più, che l'App tira e mette in chat. Sotto il campo ci sono le **coperture del Manuale Base coi loro PF** (`COPERTURE`): toccarne una scrive il nome, e la marcatura porta i PF. Le marcature passate stanno nello storico, con il dado speso. |
 | NCPD | Terminale di sola consultazione. Sfogli l'elenco e apri il fascicolo; **schedare qualcuno si fa dalla console del master**, non da qui. Niente ricerche, niente foto, niente richieste: se una faccia non è in elenco, non è schedata. |
 | MedScan | Uno specialista Trauma Team in linea. 100 E$ per un'ora: **+1 a Pronto Soccorso e Paramedico** per Stabilizzare o fare un Trattamento Rapido. 500 E$ per quattro ore: **+1 a Chirurgia o Tecnologia Medica**. Un abbonato **Trauma Team Executive** non paga. L'App dice a cosa serve il consulto, non solo quanto dura, e si può attivare sull'Agent di un altro. |
 | Ziggurat | Il **Database Urbano**: lo sportello unico della città, dai locali ai concerti ai servizi. Lo compila il master dalla console, chi ha l'App lo sfoglia per categoria e ci cerca dentro. Resta il tasto di consulto, che tira la prova di conoscenza della zona più il bonus della guida. |
@@ -2320,16 +2378,23 @@ niente di diverso nel giro dell'acquisto.
 
 | App | Costo | Cosa fa |
 |---|---|---|
-| Ask Alex Anything | 0 (gratuita) | «Cerca ed esamina informazioni sulla CitiNet locale.» La CitiNet locale **è il Database Urbano di Ziggurat**: Alex non tiene un secondo archivio, cerca in quello. Il riassunto è il conto delle voci e delle categorie che le hanno prodotte — non un testo generato. Il tasto tira una prova di **Archivistica** vera: STAT + abilità + il bonus dell'Agent |
+| Ask Alex Anything | 0 (gratuita) | «Cerca ed esamina informazioni sulla CitiNet locale.» La CitiNet locale sono **tre archivi pubblici che il modulo ha già**: il Database Urbano di Ziggurat, i post di Garden e gli eventi pubblici del calendario (`cercaCitinet()`). Niente casellario NCPD, niente posta, niente appunti del master. Prima di cercare mostra le categorie del Database con le loro voci e le ricerche recenti. Il riassunto è il conto delle voci e delle fonti — non un testo generato. Il tasto tira una prova di **Archivistica** vera: STAT + abilità + il bonus dell'Agent, e l'ultimo tiro resta scritto accanto alla **scala dei VD del Manuale Base** (`VD_LIVELLI`): il VD lo sceglie il master, l'App dice dove arriva il numero |
 | ZPost | 0 | La posta. Corrispondenza come gli SMS — stesso filo, stesso ufficio postale — ma con **oggetto** e testo lungo, e per questo `TIPO.EMAIL` la tiene separata: in Messaggi non compare, e nemmeno il contrario. Si scrive, si risponde, si inoltra e si cancella; arriva col suono, la notifica e la striscia. Vedi «ZPost» qui sotto |
 | Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo. Sotto ogni post ci sono i commenti, e ognuno cancella i propri post e i propri commenti. Il master modera dalla console. Vedi «Garden» qui sotto |
 | BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta, la stessa funzione. Cambia il gesto: tre passi, a chi (dalla rubrica), quanto (importi pronti), conferma |
-| HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM |
+| HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM. Le **tre offerte** vengono da un elenco chiuso (`HUSTOOL_LAVORETTI`) e sono **titoli e basta**: ognuna dura, paga e si tira allo stesso modo. Cambiano quando ne prendi una (`offerteHustool()`), non a ogni ridisegno. L'esito dell'ultimo si legge nell'App, e i guai arrivano al master (vedi «La console non è un Agent») |
 | Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
-| WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13** |
+| WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13**. A suonare lo fa il master dalla console: l'allarme finisce nel registro della stanza e il telefono squilla. La piantina a griglia è disegno (`aria-hidden`): l'ultimo allarme accende una cella scelta dal suo id, non dice dove è entrato qualcuno |
 | Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
 | Elflines Elftracker | 50 E$ | L'elfo di Elflines Online fatto con le regole dei manuali R. Talsorian: nove STAT, ventidue abilità, Rango da 0 a 10, titolo, punti ferita, oro, armeria, abbonamento e la Pietra incantata di «Magic Returns». Il modulo non ci tira niente sopra: è la scheda, non un secondo personaggio. Vedi «Elflines Online» qui sotto |
-| Big IAAA | 100 E$ | Porta il bonus ad Archivistica da +2 a +3, con un ActiveEffect vero. E manda i dati alla Ziggurat: sta nel manuale, sta nella schermata, **e non si può spegnere** |
+| Big IAAA | 100 E$ | Porta il bonus ad Archivistica da +2 a +3, con un ActiveEffect vero. E manda i dati alla Ziggurat: sta nel manuale, sta nella schermata, **e non si può spegnere**. Il registro «dati inviati» (`telemetriaIaaa()`) è fatto solo di cose che l'Agent ha davvero — le ricerche di Alex, quanti contatti, quante mail uscite, quanti post su Garden, il GPS — e non inventa traffico |
+
+**Le App vuote restano fedeli al manuale.** HusTool *è* un tasto che dà
+dieci eurodollari, Big IAAA *è* un +1 passivo. Quello che le riempie sono
+dati che il modulo ha già e testi di contorno da elenchi chiusi — mai una
+regola nuova: niente tetti di lavoretti, niente modificatori, niente
+«dati biometrici» che il manuale non dice. È la lezione della prima
+versione di Elflines e del QG, buttate perché inventate.
 
 **BabelChat non c'è**, ed è deliberato: è l'App Messaggi, che l'Agent ha già
 di serie. Aggiungerla sarebbe stata una seconda icona per la stessa cosa —
@@ -2857,6 +2922,7 @@ node verifica-qg.cjs
 node verifica-note.cjs
 node verifica-backup.cjs
 node verifica-sessione.cjs
+node verifica-dlc.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -2864,7 +2930,7 @@ che non passa non esce.
 
 ### Le prove sulle funzioni pure
 
-Dieci file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
+Undici file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
 modulo con `vm` ed eseguono quelle** — il testo lo dà `verifica-sorgente.cjs`,
 che rimette in fila i pezzi senza import ed `export`. Una copia si sarebbe scollata dal
 codice vero al primo ritocco, e una prova che passa mentre il modulo è rotto è
@@ -2883,6 +2949,7 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 | `verifica-note.cjs` | la formattazione delle note: ogni segno, i tag scritti a mano che escono sfuggiti, l'anteprima senza segni, il conto delle caselle, e che spuntare tocchi solo la riga giusta e solo se è ancora una casella |
 | `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è |
 | `verifica-sessione.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
+| `verifica-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco), la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
 
 `verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
 vero** con dei globali finti che rispondono a tutto. Prende quello che le
@@ -2917,14 +2984,17 @@ su Windows; altrove (una sessione cloud, la CI) si installa
 In fondo controlla anche il foglio di stile: **nessun testo sotto
 0.625rem** (vedi la trappola 56).
 
-Sono centonovantuno casi: ogni vista, più le varianti che accendono blocchi
+Sono duecentoquattro casi: ogni vista, più le varianti che accendono blocchi
 diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
 
 - **la scocca**: le tre pagine della home, la home senza sfondo, il vetro di
   blocco con e senza avvisi, i cinque passi della prima accensione (con la
-  variante del Corporativo, che non sceglie dove vive), le impostazioni col
-  selettore dello sfondo e i tasti per esportare e importare (e nessun
-  `type="file"` nel template), la striscia di notifica scoperta e coperta. La
+  variante del Corporativo, che non sceglie dove vive), le impostazioni
+  nell'elenco delle sezioni e in ognuna delle sette — il profilo coi campi,
+  l'aspetto col selettore dello sfondo, i suoni, la privacy piena e con la
+  rubrica vuota, le App (senza «Disinstalla» su Corp Link), il dispositivo,
+  il backup coi tasti per esportare e importare (e nessun `type="file"` nel
+  template), la striscia di notifica scoperta e coperta. La
   striscia e il dock si rendono **fuori** dalle viste: il loro caso accende
   una vista qualsiasi e guarda solo loro;
 - **Phone e Messaggi**: le quattro linguette, la scheda di un contatto (in
@@ -2955,14 +3025,18 @@ diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
   creazione a tendine, nelle quattro linguette, nella salita di Rango alle
   due fasi, malato dopo la morte, con la magia sintonizzata e no, nel modulo
   di modifica, vuota e della prima versione;
-- **le App del DLC**: Alex con e senza database; ZPost in elenco col
+- **le App del DLC**: Alex coi risultati delle tre fonti, all'apertura con
+  categorie, recenti e la scala dei VD, e senza database; 4Tify con la
+  marcatura e i suoi PF e con l'elenco delle coperture; ZPost in elenco col
   pallino, nella schermata per scrivere, in risposta a un mittente coperto
   — dove il numero non deve comparire, nemmeno in un campo — e con una mail
   aperta; Garden nel feed, col post di un altro, col post aperto e le
   risposte, nel compositore e vuoto; Patch Pro nelle quattro linguette, con
-  una bozza ripresa e vuota; HusTool con e senza storico; Roach Race a corsa
-  aperta, chiusa, in gara, finita e senza corse; WatchBox spento, acceso e
-  su un Agent interno; Brainwasher a metà ciclo e completo; Sentinel con e
+  una bozza ripresa e vuota; HusTool con le offerte e l'ultimo esito, nei
+  guai e senza storico; Roach Race a corsa
+  aperta, chiusa, in gara, finita e senza corse; WatchBox spento, acceso con un
+  allarme nel registro, acceso e tranquillo, e su un Agent interno; Big IAAA
+  col registro dei dati inviati; Brainwasher a metà ciclo e completo; Sentinel con e
   senza nodi esposti;
 - **la console**: sobria (senza barra di stato, testata né marca); col
   tavolo vuoto e l'avviso che porta al tavolo; la riga della banca aperta
@@ -2978,7 +3052,9 @@ diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:
   creazione; la bacheca di Garden piena e vuota; la libreria degli shard in
   elenco, in modifica e vuota; Corp Link con l'archivio in elenco e in
   modifica e i badge; la scheda QG con una proposta che passa e una no, e
-  spenta; il riepilogo della sessione pieno e senza una sessione cominciata.
+  spenta; gli effetti attivi con WatchBox da far scattare e un guaio di
+  HusTool da segnare fatto; il riepilogo della sessione pieno e senza una
+  sessione cominciata.
 
 Tre chiavi in più su una voce, e non finiscono nel contesto: `_con` sono
 pezzi di marcatura che **devono** esserci (la classe di marca di ogni App

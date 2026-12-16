@@ -1587,10 +1587,21 @@
           <span class="agent-voce-sotto">{{this.testo}} · {{this.nota}}</span>
         </div>
         <div class="agent-voce-azioni">
+          {{#if this.scatta}}
+          <input type="text" name="watchNota-{{../id}}" class="agent-watch-nota"
+                 placeholder="{{localize 'CPRX.WatchNotaSegnaposto'}}" />
+          <button type="button" data-action="watchScatta" data-id="{{../id}}">
+            <i class="fa-solid fa-bell"></i> {{localize "CPRX.WatchScatta"}}
+          </button>
+          {{/if}}
           {{#if this.fisso}}
           <span class="agent-etichetta" title="{{localize 'CPRX.StatiFissoNota'}}">
             {{localize "CPRX.StatiFisso"}}
           </span>
+          {{else if this.gestisci}}
+          <button type="button" data-action="husGestito" data-id="{{../id}}" data-voce="{{this.voce}}">
+            <i class="fa-solid fa-check"></i> {{localize "CPRX.StatiFatto"}}
+          </button>
           {{else}}
           <button type="button" class="agent-rosso" data-action="revocaStato"
                   data-id="{{../id}}" data-flag="{{this.flag}}"

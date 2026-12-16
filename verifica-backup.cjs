@@ -95,6 +95,19 @@ prova("un gladiatore che in questo mondo non c'e' si salta",
 
 /* --- i file storti ------------------------------------------------------- */
 
+// HusTool e lo storico di 4Tify sono liste: prima la forma si aspettava
+// un oggetto e lo storico dei lavoretti si scartava sempre.
+const liste = { ...letto, dati: { ...letto.dati,
+  hustool: [{ id: "h1", esito: "bene", paga: 10 }],
+  fortifyStorico: [{ id: "f1", bersaglio: "muretto" }],
+  alex: { recenti: [{ testo: "afterlife" }] } } };
+const conListe = preparaBackup(liste, { master: false });
+prova("lo storico di HusTool si importa", Array.isArray(conListe.scrivi.hustool) && !conListe.saltate.includes("hustool"));
+prova("lo storico di 4Tify si importa", Array.isArray(conListe.scrivi.fortifyStorico));
+prova("le ricerche di Alex si importano", !!conListe.scrivi.alex);
+prova("un HusTool scritto storto si salta",
+  preparaBackup({ ...letto, dati: { ...letto.dati, hustool: { a: 1 } } }, { master: false }).saltate.includes("hustool"));
+
 prova("un file che non e' un Agent", preparaBackup({ a: 1 }).errore === "CPRX.BackupNonValido");
 prova("niente file", preparaBackup(null).errore === "CPRX.BackupNonValido");
 prova("un file di una versione futura",

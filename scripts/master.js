@@ -38,7 +38,8 @@ import {
   BD_GENERI, BRAINWASHER_GIORNI, IAAA_BONUS_GRANDE, MEDSCAN_LIVELLI,
   WATCHBOX_VD_FURTIVITA, ZIGGURAT_CATEGORIE, appInstallate, appPossedute,
   arenaBilancio, bdArchivio, eseguiGarden, gardenPatch, genereBd,
-  gladiatoreDi, oraMondo, scriviBdArchivio, scriviZigguratDb, spegniEffetto,
+  gladiatoreDi, guaiHustool, leggiVoci, oraMondo, scattaWatchbox,
+  scriviBdArchivio, scriviVoci, scriviZigguratDb, spegniEffetto,
   statoBigIaaa, statoBrainwasher, statoFortify, statoMedscan, statoWatchbox,
   statoZiggurat, vdBd, zigguratDb
 } from "./meccaniche.js";
@@ -171,6 +172,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       dtChiudi: AgentMaster.#onDtChiudi,
       riparaDaConsole: AgentMaster.#onRiparaDaConsole,
       revocaStato: AgentMaster.#onRevocaStato,
+      watchScatta: AgentMaster.#onWatchScatta,
+      husGestito: AgentMaster.#onHusGestito,
       riscuotiMese: AgentMaster.#onRiscuotiMese,
       condona: AgentMaster.#onCondona,
       casaSalvaVoce: AgentMaster.#onCasaSalvaVoce,
@@ -994,13 +997,17 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const attore of game.actors) {
       dichiarazioni += downtimeDi(attore).filter(v => v.stato !== "chiuso").length;
     }
-    const scaduti = this.#contestoStati().righe
-      .reduce((somma, r) => somma + r.stati.filter(s => s.scaduto).length, 0);
+    // I guai di HusTool si contano a parte: non sono effetti scaduti, sono
+    // una tabella degli incontri da tirare.
+    const statiAperti = this.#contestoStati().righe.flatMap(r => r.stati);
+    const scaduti = statiAperti.filter(s => s.scaduto && s.flag !== "hustool").length;
+    const guai = statiAperti.filter(s => s.flag === "hustool").length;
     const daFare = [
       { scheda: "banca", icona: APP.banca.icona, conto: richiesteAlMaster().length, chiave: "CPRX.SessioneRichieste" },
       { scheda: "qg", icona: APP.qg.icona, conto: proposteQg().length, chiave: "CPRX.SessioneProposte" },
       { scheda: "tempo", icona: APP.calendario.icona, conto: dichiarazioni, chiave: "CPRX.SessioneDowntime" },
-      { scheda: "stati", icona: "fa-solid fa-wand-magic-sparkles", conto: scaduti, chiave: "CPRX.SessioneScaduti" }
+      { scheda: "stati", icona: "fa-solid fa-wand-magic-sparkles", conto: scaduti, chiave: "CPRX.SessioneScaduti" },
+      { scheda: "stati", icona: APP_ACQUISTABILI.hustool.icona, conto: guai, chiave: "CPRX.SessioneGuai" }
     ].filter(v => v.conto > 0)
       .map(v => ({ ...v, testo: game.i18n.format(v.chiave, { n: v.conto }) }));
 
@@ -1108,7 +1115,25 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
           flag: "watchbox",
           nome: APP_ACQUISTABILI.watchbox.nome,
           testo: statoWatchbox(attore).stanza,
-          nota: game.i18n.format("CPRX.StatiWatch", { vd: WATCHBOX_VD_FURTIVITA })
+          nota: game.i18n.format("CPRX.StatiWatch", { vd: WATCHBOX_VD_FURTIVITA }),
+          // Il master sa se qualcuno e' entrato nella stanza: da qui suona.
+          scatta: true
+        });
+      }
+
+      // I guai di HusTool: con un 10 il manuale manda il master alla
+      // tabella degli incontri. Restano qui finche' non li segna fatti.
+      for (const voce of guaiHustool(attore)) {
+        stati.push({
+          flag: "hustool",
+          voce: voce.id,
+          nome: APP_ACQUISTABILI.hustool.nome,
+          testo: voce.lavoro
+            ? game.i18n.localize(`CPRX.HusLav_${voce.lavoro}`)
+            : game.i18n.localize("CPRX.HusConGuai"),
+          nota: game.i18n.localize("CPRX.StatiHusGuai"),
+          gestisci: true,
+          scaduto: true
         });
       }
 
@@ -2397,6 +2422,30 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     ui.notifications.info(game.i18n.format("CPRX.StatiRevocato", { nome: attore.name }));
     Agent.istanze.get(attore.id)?.aggiorna();
+    this.render();
+  }
+
+  /**
+   * Fa scattare WatchBox: il telefono del proprietario squilla e la stanza
+   * prende una riga nel registro. La nota, se c'e', e' quello che il
+   * proprietario legge — «passi nel corridoio», «la porta si e' aperta».
+   */
+  static async #onWatchScatta(event, target) {
+    const attore = game.actors.get(target.dataset.id);
+    if (!attore) return;
+    const nota = this.element.querySelector(`[name="watchNota-${attore.id}"]`)?.value ?? "";
+    if (!(await scattaWatchbox(attore, nota))) return;
+    ui.notifications.info(game.i18n.format("CPRX.WatchScattato", { nome: identita(attore).handle }));
+    this.render();
+  }
+
+  /** Un guaio di HusTool e' stato sistemato al tavolo. */
+  static async #onHusGestito(event, target) {
+    const attore = game.actors.get(target.dataset.id);
+    const id = target.dataset.voce;
+    if (!attore || !id) return;
+    const voci = leggiVoci(attore, "hustool").map(v => (v.id === id ? { ...v, gestito: true } : v));
+    await scriviVoci(attore, "hustool", voci);
     this.render();
   }
 

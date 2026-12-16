@@ -27,7 +27,7 @@ import {
   sessioneAutomatica, tempoAvanzato, trovaReputazione
 } from "./personaggio.js";
 import {
-  appInstallate, appPossedute, avvisaCorsaRoach, bruciaAgent, leggiVoci,
+  appInstallate, appPossedute, avvisaCorsaRoach, bruciaAgent, guaiHustool, leggiVoci,
   precaricaCatalogo, scriviVoci, svuotaCatalogo
 } from "./meccaniche.js";
 import {
@@ -593,6 +593,16 @@ function suonaAvvisi(attore) {
 /** Quante proposte per il QG aveva ogni scheda l'ultima volta che l'abbiamo vista. */
 const PROPOSTE_VISTE = new Map();
 
+/**
+ * I guai di HusTool gia' annunciati al master, per id. Si parte da quelli
+ * che ci sono all'avvio: un guaio di ieri non e' una notizia, sta nella
+ * scheda «effetti attivi» finche' il master non lo segna fatto.
+ */
+const GUAI_VISTI = new Set();
+Hooks.once("ready", () => {
+  for (const attore of game.actors) for (const v of guaiHustool(attore)) GUAI_VISTI.add(v.id);
+});
+
 Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
   if (!nostri) {
@@ -623,6 +633,16 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
     }
   }
 
+  // Un lavoretto di HusTool finito nei guai: con un 10 il manuale manda il
+  // master alla tabella degli incontri, e la carta in chat da sola si perde.
+  if ("hustool" in nostri && game.user.isGM && sonoIlPostino()) {
+    for (const v of guaiHustool(attore)) {
+      if (GUAI_VISTI.has(v.id)) continue;
+      GUAI_VISTI.add(v.id);
+      ui.notifications.warn(game.i18n.format("CPRX.HusGuaiMaster", { chi: identita(attore).handle }));
+    }
+  }
+
   if (idUtente === game.user.id) return;
   if (!attore.isOwner) return;
 
@@ -641,7 +661,8 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
   // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
   // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace", "qgProposte"]);
+  const zitte = new Set(["filo", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace", "qgProposte",
+    "hustool", "watchbox", "alex", "fortifyStorico"]);
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
 

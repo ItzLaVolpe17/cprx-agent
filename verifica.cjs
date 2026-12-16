@@ -54,6 +54,32 @@ const base = {
   produttore: "Segotari", chiaveApp: "gladiator", appCorrente: "home"
 };
 
+/* Quello che ogni sezione delle Impostazioni si porta dietro. */
+const impBase = () => ({
+  vistaImpostazioni: true,
+  temi: [{ chiave: "notte", etichetta: "Notte", attivo: true }],
+  accento: "#fff", handle: "Zero", nomeVero: "Anastasia Laskowska", salutoHandle: true,
+  iniziale: "ZE", identitaNome: "Zero", identitaRiga: "AGENT · POCKET · 555-0142",
+  numero: "555-0142", agentInterno: true, gps: false, scanlines: true,
+  impLeve: [
+    { chiave: "suoni", acceso: true, nome: "Suoni", nota: "Messaggi, chiamate e avvisi" },
+    { chiave: "apriSuChiamata", acceso: false, nome: "Apri", nota: "Una chiamata" }
+  ],
+  impContatti: [{ id: "c1", nome: "Rogue", nascosto: true }, { id: "c2", nome: "Kiwi", nascosto: false }],
+  impCoperti: 1,
+  impApp: [
+    { chiave: "medscan", nome: "MedScan", produttore: "Trauma Team", icona: "i", mensile: false, fissa: false },
+    { chiave: "corp", nome: "Arasaka", produttore: "Corporate", icona: "i", mensile: false, fissa: true }
+  ],
+  impInfo: [{ nome: "Numero di serie", valore: "CR-0A1-B2C" }],
+  impArchivioPercento: 12,
+  sfondoScelto: "arasaka", sfondoNome: "ARASAKA",
+  sfondi: [
+    { chiave: "", etichetta: "Nessuno", url: "", scelto: false },
+    { chiave: "arasaka", etichetta: "ARASAKA", url: "a.jpg", scelto: true }
+  ]
+});
+
 const viste = {
   // La prima accensione: cinque passi, e ognuno accende un blocco diverso.
   // Il dock non c'e' — come sul vetro di blocco, non c'e' niente da aprire.
@@ -831,21 +857,53 @@ const viste = {
     _senza: ['data-action="sfida"']
   },
   vistaFortify: {
-    appCorrente: "fortify", _con: ["app-fortify"],
-    bersaglio: "", marcatura: { bersaglio: "muretto", quando: "21:04" }
+    appCorrente: "fortify", _con: ["app-fortify", "agent-fortify-pf", 'data-action="fortifyUsa"'],
+    _senza: ['data-action="fortifyCopertura"'],
+    bersaglio: "", marcatura: { bersaglio: "Portiera d'auto", pf: "25", quando: "21:04" },
+    coperture: [], fortifyStorico: [
+      { bersaglio: "Portiera d'auto", pf: "25", quando: "08/08 21:04", esito: "marcata, dado pronto" },
+      { bersaglio: "muretto", pf: null, quando: "07/08 20:00", esito: "dado speso: 4" }
+    ]
+  },
+  /* Senza marcatura: le coperture del manuale coi loro PF, da toccare. */
+  vistaFortifyCoperture: {
+    appCorrente: "fortify", vistaFortify: true,
+    _con: ['data-action="fortifyCopertura"', 'data-copertura="motore"', "agent-fortify-cop scelta",
+           'data-action="fortifyScandisci"'],
+    bersaglio: "Blocco motore", marcatura: null, fortifyStorico: [],
+    coperture: [
+      { chiave: "motore", nome: "Blocco motore", pf: "50", scelta: true },
+      { chiave: "finestrino", nome: "Finestrino blindato", pf: "15/30", scelta: false }
+    ]
   },
 
   /* --- le App del DLC «Tutto sugli Agent» -------------------------- */
 
   vistaAlex: {
-    appCorrente: "alex", _con: ["app-alex", "agent-cerca", 'data-action="alexTira"'],
+    appCorrente: "alex", _con: ["app-alex", "agent-cerca", 'data-action="alexTira"', "agent-alex-fonte",
+      'data-action="alexAzzera"'],
     vistaAlex: true, ricerca: "watson", alexBonus: 3, alexGrande: true,
-    alexHaDb: true, alexCercato: true, alexQuante: 2, alexFonti: "Locali · Zone",
+    alexHaDb: true, alexCercato: true, alexQuante: 3, alexFonti: "Database Urbano · Garden",
     alexRisultati: [
-      { nome: "Afterlife", riga: "Locali · Watson", testo: "Il bar dei solitari." },
-      { nome: "Watson", riga: "Zone", testo: "Distretto nord." }
+      { fonte: "Database Urbano", icona: "i", nome: "Afterlife", riga: "Locali · Watson", testo: "Il bar dei solitari." },
+      { fonte: "Database Urbano", icona: "i", nome: "Watson", riga: "Zone", testo: "Distretto nord." },
+      { fonte: "Garden", icona: "i", nome: "@zero", riga: "08/08 21:04", testo: "Watson stanotte e' blindata." }
     ],
-    alexTroppi: false
+    alexTroppi: false, alexCategorie: [], alexRecenti: [], alexUltimo: null
+  },
+  /* Prima di cercare: le categorie che hanno voci, le ricerche recenti e
+     l'ultimo tiro con la scala dei VD. */
+  vistaAlexApertura: {
+    appCorrente: "alex", vistaAlex: true, ricerca: "",
+    _con: ['data-action="alexScorciatoia"', 'data-categoria="locali"', 'data-testo="afterlife"',
+           "agent-alex-soglia superata", 'data-action="home"'],
+    _senza: ['data-action="alexAzzera"'],
+    alexBonus: 2, alexHaDb: true, alexCercato: false, alexQuante: 0, alexFonti: "",
+    alexRisultati: [], alexTroppi: false,
+    alexCategorie: [{ chiave: "locali", nome: "Locali", conto: 4, attiva: false }],
+    alexRecenti: [{ testo: "afterlife" }],
+    alexUltimo: { totale: 16, dettaglio: "7 + 9", cerca: "afterlife", quando: "08/08 21:04",
+      soglie: [{ vd: 13, nome: "Quotidiano", superata: true }, { vd: 17, nome: "Professionale", superata: false }] }
   },
   vistaAlexSenzaDb: {
     appCorrente: "alex", vistaAlex: true, ricerca: "",
@@ -994,16 +1052,35 @@ const viste = {
   },
 
   vistaHustool: {
-    appCorrente: "hustool", _con: ["app-hustool", 'data-action="husLavoretto"'],
+    appCorrente: "hustool", _con: ["app-hustool", 'data-action="husLavoretto"', 'data-lavoro="fila"',
+      "agent-hus-esito", "agent-hus-frase"],
     vistaHustool: true, husPaga: 10, husMinuti: 30, husVuoto: false, husTotale: 20,
+    husOfferte: [
+      { chiave: "fila", nome: "Fare la fila all'ufficio permessi" },
+      { chiave: "cane", nome: "Portare fuori un cane cyber" },
+      { chiave: "spesa", nome: "Fare la spesa per un anziano" }
+    ],
+    husUltimo: { nome: "Portare fuori un cane cyber", esito: "Lavoretto concluso",
+      frase: "Fatto e pagato.", pagaTesto: "+10 eb", male: false, guai: false, quando: "08/08 11:04" },
     husStorico: [
-      { titolo: "Lavoretto concluso", quando: "08/08 11:04", pagaTesto: "+10", male: false, guai: false },
-      { titolo: "Lavoretto andato male", quando: "07/08 09:00", pagaTesto: "0", male: true, guai: false }
+      { titolo: "Portare fuori un cane cyber", sotto: "Lavoretto concluso", quando: "08/08 11:04", pagaTesto: "+10", male: false, guai: false },
+      { titolo: "Lavoretto andato male", sotto: "", quando: "07/08 09:00", pagaTesto: "0", male: true, guai: false }
     ]
+  },
+  /* I guai: l'esito tinge il riquadro, e il master lo vede in console. */
+  vistaHustoolGuai: {
+    appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
+    _con: ["agent-hus-esito  guai"],
+    husVuoto: false, husTotale: 10, husOfferte: [],
+    husUltimo: { nome: "Consegnare un pacco", esito: "Concluso, con dei guai", frase: "Pagato, ma...",
+      pagaTesto: "+10 eb", male: false, guai: true, quando: "08/08 11:04" },
+    husStorico: []
   },
   vistaHustoolVuoto: {
     appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
-    husVuoto: true, husTotale: 0, husStorico: []
+    _con: ['data-action="husLavoretto"'], _senza: ["agent-hus-esito"],
+    husVuoto: true, husTotale: 0, husStorico: [], husUltimo: null,
+    husOfferte: [{ chiave: "fila", nome: "Fila" }]
   },
   vistaRoachAttesa: {
     appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachPunta"', "data-roach-conto", 'data-roach-quanti="0"', "data-roach-tot"],
@@ -1063,11 +1140,22 @@ const viste = {
     watchMinuti: 5, watchStanza: "", watchAttivo: false, watch: null
   },
   vistaWatchboxAttiva: {
-    appCorrente: "watchbox", _con: ['data-action="watchSpegni"'],
+    appCorrente: "watchbox", _con: ['data-action="watchSpegni"', "agent-watch-mappa", "agent-watch-cella accesa",
+      "agent-watch-allarme", "Passi nel corridoio"],
     _senza: ['data-action="watchAvvia"'],
     vistaWatchbox: true, watchInterno: false, watchLato: 20, watchVd: 13,
     watchMinuti: 5, watchStanza: "", watchAttivo: true,
-    watch: { stanza: "Retro del bar", quando: "08/08 01:12" }
+    watch: { stanza: "Retro del bar", quando: "08/08 01:12" },
+    watchAllarmi: [{ quando: "08/08 03:40", nota: "Passi nel corridoio" }],
+    watchCelle: Array.from({ length: 36 }, (_, i) => ({ accesa: i === 14 }))
+  },
+  /* Accesa e senza allarmi: la stanza e' tranquilla, e lo dice. */
+  vistaWatchboxQuieta: {
+    appCorrente: "watchbox", _senza: ["agent-watch-allarme", "agent-watch-cella accesa"],
+    vistaWatchbox: true, watchInterno: false, watchLato: 20, watchVd: 13,
+    watchMinuti: 5, watchStanza: "", watchAttivo: true,
+    watch: { stanza: "Retro del bar", quando: "08/08 01:12" },
+    watchAllarmi: [], watchCelle: [{ accesa: false }, { accesa: false }]
   },
   /* Con un Agent interno WatchBox non parte: il tasto non c'e' proprio. */
   vistaWatchboxInterno: {
@@ -1226,7 +1314,13 @@ const viste = {
   },
   vistaBigIaaa: {
     appCorrente: "bigiaaa", _con: ["app-bigiaaa", 'data-action="iaaaCommuta"'],
-    vistaBigIaaa: true, iaaaAcceso: true, iaaaBonus: 3, iaaaBase: 2, iaaaGrande: 3
+    vistaBigIaaa: true, iaaaAcceso: true, iaaaBonus: 3, iaaaBase: 2, iaaaGrande: 3,
+    _con: ["agent-iaaa-registro", "Ricerca «afterlife»", "agent-voce spento"],
+    iaaaTelemetria: [
+      { icona: "i", testo: "Ricerca «afterlife»", quando: "08/08 21:04", spento: false },
+      { icona: "i", testo: "Rubrica sincronizzata · 4 contatti", quando: "", spento: false },
+      { icona: "i", testo: "Posizione GPS · spenta", quando: "", spento: true }
+    ]
   },
   /* Sentinel: i due VD del manuale, i nodi, il riavvio. */
   vistaSentinel: {
@@ -1518,23 +1612,65 @@ const viste = {
                  soloMaster: true, gratuita: true, troppoCara: false }]
   },
   vistaInstallata: {},
+  /* Le impostazioni sono un elenco di sezioni: la scheda del profilo in
+     cima, tre gruppi, il blocco in fondo. Nessun campo e nessun selettore
+     di file: quelli stanno dentro le sezioni. */
+  vistaImpostazioni: {
+    _con: ['data-action="impSezione"', 'data-sezione="profilo"', 'data-sezione="aspetto"',
+           'data-sezione="backup"', 'data-action="blocca"', "agent-imp-tessera", "agent-identita-scheda"],
+    _senza: ['name="sfondoPercorso"', "FilePicker", 'type="file"', 'data-action="sfondo"', 'name="handle"'],
+    ...impBase(),
+    impElenco: true, impSezione: null, imp_elenco: true, impTitolo: "Impostazioni",
+    impGruppi: [
+      { nome: "Personalizza", voci: [
+        { chiave: "aspetto", icona: "i", nome: "Aspetto", valore: "Notte" },
+        { chiave: "suoni", icona: "i", nome: "Suoni e notifiche", valore: "Accesi" }] },
+      { nome: "Dispositivo", voci: [
+        { chiave: "backup", icona: "i", nome: "Backup e ripristino", valore: "" }] }
+    ]
+  },
+  vistaImpProfilo: {
+    _con: ['name="handle"', 'name="nomeVero"', 'name="saluto"', 'data-action="salvaPreferenze"',
+           'data-sezione=""'],
+    _senza: ['data-action="home"'],
+    ...impBase(), impSezione: "profilo", imp_profilo: true, impTitolo: "Profilo"
+  },
   /* Lo sfondo si sceglie da una lista chiusa: nessun campo dove scrivere
      un percorso, nessun selettore di file. */
-  vistaImpostazioni: {
-    _con: ['data-action="sfondo"', 'data-sfondo="arasaka"', 'data-action="blocca"', 'agent-identita-scheda',
-           'data-action="ripristina"', 'data-action="agentEsporta"', 'data-action="agentImporta"'],
-    // L'import legge un file dal disco di chi gioca, ma il campo si crea al
-    // volo: nel template non c'e' nessun selettore di file.
+  vistaImpAspetto: {
+    _con: ['data-action="sfondo"', 'data-sfondo="arasaka"', 'data-action="scegliTema"',
+           'data-chiave="scanlines"', 'name="accento"'],
     _senza: ['name="sfondoPercorso"', "FilePicker", 'type="file"'],
-    temi: [{ chiave: "notte", etichetta: "Notte", attivo: true }],
-    accento: "#fff", handle: "Zero", nomeVero: "Anastasia Laskowska", salutoHandle: true,
-    iniziale: "ZE", identitaNome: "Zero", identitaRiga: "AGENT · POCKET · Il tuo numero 555-0142",
-    numero: "555-0142", agentInterno: true, gps: false,
-    sfondoScelto: "arasaka", sfondoNome: "ARASAKA",
-    sfondi: [
-      { chiave: "", etichetta: "Nessuno", url: "", scelto: false },
-      { chiave: "arasaka", etichetta: "ARASAKA", url: "a.jpg", scelto: true }
-    ]
+    ...impBase(), impSezione: "aspetto", imp_aspetto: true, impTitolo: "Aspetto"
+  },
+  vistaImpSuoni: {
+    _con: ['data-action="impLeva"', 'data-chiave="suoni"', 'data-chiave="apriSuChiamata"', "agent-imp-leva-nota"],
+    ...impBase(), impSezione: "suoni", imp_suoni: true, impTitolo: "Suoni e notifiche"
+  },
+  /* Privacy: verso chi il numero esce coperto, tutto insieme. */
+  vistaImpPrivacy: {
+    _con: ['data-action="impNascondi"', 'data-id="c1"', 'data-flag="gps"', 'data-action="rigeneraNumero"'],
+    ...impBase(), impSezione: "privacy", imp_privacy: true, impTitolo: "Numero e privacy"
+  },
+  vistaImpPrivacyVuota: {
+    _senza: ['data-action="impNascondi"'],
+    ...impBase(), impContatti: [], impCoperti: 0,
+    impSezione: "privacy", imp_privacy: true, impTitolo: "Numero e privacy"
+  },
+  vistaImpApp: {
+    _con: ['data-action="disinstallaApp"', 'data-chiave="medscan"', 'data-app="appstore"'],
+    // Corp Link la mette il datore di lavoro: il dipendente non la toglie.
+    _senza: ['data-chiave="corp"'],
+    ...impBase(), impSezione: "app", imp_app: true, impTitolo: "App installate"
+  },
+  vistaImpDispositivo: {
+    _con: ["CR-0A1-B2C", 'data-flag="agentInterno"', "agent-imp-barra"],
+    ...impBase(), impSezione: "dispositivo", imp_dispositivo: true, impTitolo: "Info dispositivo"
+  },
+  vistaImpBackup: {
+    _con: ['data-action="ripristina"', 'data-action="agentEsporta"', 'data-action="agentImporta"'],
+    _senza: ['type="file"'],
+    ...impBase(), impSezione: "backup", imp_backup: true, impTitolo: "Backup e ripristino"
   },
   /* Senza sfondo scelto il velo non si rende: e' quello che tiene in piedi
      la home dei tavoli che lo sfondo non lo vogliono. */
@@ -2213,6 +2349,19 @@ const visteMaster = {
         { flag: "fortify", nome: "4Tify", testo: "muretto",
           nota: "dado di danno in piu' non ancora speso" },
         { flag: "ziggurat", nome: "Ziggurat", testo: "Night City", nota: "non scade", fisso: true }
+      ]
+    }]
+  },
+  /* WatchBox si fa scattare da qui, e i guai di HusTool si chiudono. */
+  vistaMasterStatiDlc: {
+    vistaMasterStati: true, gruppi: schede("stati"), vuoto: false,
+    _con: ['data-action="watchScatta"', 'name="watchNota-3"', 'data-action="husGestito"', 'data-voce="v1"'],
+    righe: [{
+      id: "3", nome: "Kiwi",
+      stati: [
+        { flag: "watchbox", nome: "WatchBox", testo: "Retro del bar", nota: "VD 13", scatta: true },
+        { flag: "hustool", voce: "v1", nome: "HusTool", testo: "Consegnare un pacco",
+          nota: "guai", gestisci: true, scaduto: true }
       ]
     }]
   },

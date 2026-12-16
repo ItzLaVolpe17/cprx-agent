@@ -41,8 +41,8 @@ import {
   ELO_ABILITA, ELO_ARMERIA, ELO_CREAZIONE, ELO_GP_PER_EB, ELO_INCANTESIMI,
   ELO_INCANTESIMI_NOTI, ELO_LUOGHI, ELO_PACCHI_GP, ELO_PIETRA_PREZZO,
   ELO_PIETRE_PACCO, ELO_RANGHI_STAT, ELO_RANGO_MAX, ELO_SERVER, ELO_STAT,
-  ELO_TASSA_MORTE, ELO_TITOLI, ELO_VALORE_RANGO_10, FORTIFY_SCANSIONE,
-  GARDEN_CARATTERI, HUSTOOL_DURATA, HUSTOOL_PAGA, IAAA_BONUS_BASE,
+  COPERTURE, ELO_TASSA_MORTE, ELO_TITOLI, ELO_VALORE_RANGO_10, FORTIFY_SCANSIONE, FORTIFY_STORICO_MASSIMO,
+  GARDEN_CARATTERI, HUSTOOL_DURATA, HUSTOOL_PAGA, IAAA_BONUS_BASE, offerteHustool,
   IAAA_BONUS_GRANDE, MEDSCAN_LIVELLI, NOMI_ARCHIVISTICA, NOMI_ELETTRONICA,
   NOMI_ESPERTO_LOCALE, NOMI_RESISTERE, ORDINE_TIPI, PATCHPRO_SCHEDE,
   QUALITA_AGENT, ROACH_ATTESA, ROACH_TRAGUARDO, SENTINEL_RIAVVIO,
@@ -54,6 +54,7 @@ import {
   corsaRoachAttiva, corseRoach, eloAbbonamentoIncluso, eloAbilitaAttuali,
   eloEvolvi, eloHaMagia, eloNomePietra, eloPf, eloRango, eloSali,
   eloScelteSalita, eloStatAttuali, eloTiraIncantesimi, eloTitolo,
+  aggiungiRecente, cercaCitinet, VD_LIVELLI, telemetriaIaaa,
   eloValidaCreazione, etichettaTipo, faseCorsaRoach, gardenPatch, genereBd,
   gladiatoreDi, handleSocial, interoFra, inviaRoach, leggiVoci, leggibile,
   mandaGarden, ondaBd, oraMondo, pistaRoach, posizioniRoach, prezzoDi,
@@ -125,6 +126,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       notaSpunta: Agent.#onNotaSpunta,
       scegliTema: Agent.#onScegliTema,
       salvaPreferenze: Agent.#onSalvaPreferenze,
+      impSezione: Agent.#onImpSezione,
+      impLeva: Agent.#onImpLeva,
+      impNascondi: Agent.#onImpNascondi,
       // Prima accensione
       setupAvanti: Agent.#onSetupAvanti,
       setupHandle: Agent.#onSetupHandle,
@@ -207,6 +211,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // 4Tify
       fortifyScandisci: Agent.#onFortifyScandisci,
       fortifyUsa: Agent.#onFortifyUsa,
+      fortifyCopertura: Agent.#onFortifyCopertura,
+      alexScorciatoia: Agent.#onAlexScorciatoia,
+      alexAzzera: Agent.#onAlexAzzera,
       fortifyScarta: Agent.#onFortifyScarta,
       // NCPD
       schedaApri: Agent.#onSchedaApri,
@@ -1803,35 +1810,85 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * l'App sa dire e' quante voci ha trovato e in quali categorie.
    */
   #contestoAlex() {
-    const cerca = (this.stato.ricerca ?? "").trim().toLowerCase();
+    const testo = (this.stato.ricerca ?? "").trim();
+    const categoria = this.stato.alexCategoria ?? "";
     const db = zigguratDb();
+    const garden = gardenPatch();
+    const calendario = calendarioPubblico();
+    const trovate = cercaCitinet({ testo, categoria, db, garden, calendario });
 
-    const trovate = !cerca ? [] : db.filter(v =>
-      [v.nome, v.testo, v.zona, v.citta].filter(Boolean).join(" ").toLowerCase().includes(cerca));
-
-    // Le categorie che hanno prodotto qualcosa: e' tutto quello che si puo'
+    const NOMI_FONTE = {
+      db: game.i18n.localize("CPRX.AlexFonteDb"),
+      garden: game.i18n.localize("CPRX.AlexFonteGarden"),
+      calendario: game.i18n.localize("CPRX.AlexFonteCalendario")
+    };
+    // Le fonti che hanno prodotto qualcosa: e' tutto quello che si puo'
     // dire onestamente sulla «confidenza» di una ricerca.
-    const fonti = [...new Set(trovate.map(v => v.categoria).filter(Boolean))]
-      .map(c => game.i18n.localize(ZIGGURAT_CATEGORIE[c] ?? c));
+    const fonti = [...new Set(trovate.map(r => r.fonte))].map(f => NOMI_FONTE[f]);
 
-    return {
-      vistaAlex: true,
-      ricerca: this.stato.ricerca ?? "",
-      alexBonus: bonusArchivistica(this.attore),
-      alexGrande: statoBigIaaa(this.attore),
-      alexHaDb: db.length > 0,
-      alexCercato: !!cerca,
-      alexQuante: trovate.length,
-      alexFonti: fonti.join(" · "),
-      alexRisultati: trovate.slice(0, 30).map(v => ({
+    const riga = ({ fonte, voce: v }) => {
+      if (fonte === "garden") return {
+        fonte: NOMI_FONTE.garden, icona: APP_ACQUISTABILI.garden.icona,
+        nome: v.autore ? handleSocial(v.autore) : "—",
+        riga: momentoTesto(momento(v)),
+        testo: v.testo ?? ""
+      };
+      if (fonte === "calendario") {
+        const giorno = daChiaveGiorno(v.giorno);
+        return {
+          fonte: NOMI_FONTE.calendario, icona: APP.calendario.icona,
+          nome: v.titolo ?? "—",
+          riga: giorno ? formattaData(giorno, { weekday: "short", day: "numeric", month: "short" }) : "",
+          testo: v.testo ?? ""
+        };
+      }
+      return {
+        fonte: NOMI_FONTE.db, icona: APP_ACQUISTABILI.ziggurat.icona,
         nome: v.nome ?? "—",
         testo: v.testo ?? "",
         riga: [
           game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? v.categoria ?? ""),
           v.zona, v.citta
         ].filter(Boolean).join(" · ")
-      })),
-      alexTroppi: trovate.length > 30
+      };
+    };
+
+    // Prima di cercare: le categorie del Database Urbano che hanno voci, e
+    // le ultime ricerche. Un campo vuoto e basta non dice cosa c'e' dentro.
+    const conti = {};
+    for (const v of db) if (v.categoria) conti[v.categoria] = (conti[v.categoria] ?? 0) + 1;
+    const dati = this.attore.getFlag(MODULO, "alex") ?? {};
+    const ultimo = dati.ultimo;
+
+    return {
+      vistaAlex: true,
+      ricerca: this.stato.ricerca ?? "",
+      alexBonus: bonusArchivistica(this.attore),
+      alexGrande: statoBigIaaa(this.attore),
+      alexHaDb: db.length + garden.length + calendario.length > 0,
+      alexCercato: !!testo || !!categoria,
+      alexCategoriaNome: categoria ? game.i18n.localize(ZIGGURAT_CATEGORIE[categoria] ?? categoria) : "",
+      alexCategorie: Object.entries(ZIGGURAT_CATEGORIE)
+        .filter(([chiave]) => conti[chiave])
+        .map(([chiave, etichetta]) => ({
+          chiave, nome: game.i18n.localize(etichetta), conto: conti[chiave], attiva: chiave === categoria
+        })),
+      alexRecenti: (Array.isArray(dati.recenti) ? dati.recenti : []).map(r => ({ testo: r.testo })),
+      alexQuante: trovate.length,
+      alexFonti: fonti.join(" · "),
+      alexRisultati: trovate.slice(0, 30).map(riga),
+      alexTroppi: trovate.length > 30,
+      // L'ultimo tiro resta qui, accanto alla tabella dei VD del manuale:
+      // il VD lo sceglie il master, l'App dice dove arriva il numero.
+      alexUltimo: ultimo ? {
+        totale: ultimo.totale,
+        dettaglio: `${ultimo.dado} + ${ultimo.modificatore}`,
+        cerca: ultimo.cerca,
+        quando: momentoTesto(momento(ultimo)),
+        soglie: VD_LIVELLI.map(l => ({
+          vd: l.vd, nome: game.i18n.localize(l.chiave), superata: ultimo.totale >= l.vd
+        }))
+      } : null
     };
   }
 
@@ -2109,15 +2166,38 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const voci = leggiVoci(this.attore, "hustool");
     const quando = (voce) => momentoTesto(momento(voce));
 
+    const esitoTesto = (v) => game.i18n.localize(v.esito === "male"
+      ? "CPRX.HusAndataMale"
+      : (v.esito === "guai" ? "CPRX.HusConGuai" : "CPRX.HusAndataBene"));
+    const nomeLavoro = (chiave) => chiave
+      ? game.i18n.localize(`CPRX.HusLav_${chiave}`)
+      : game.i18n.localize("CPRX.HusLavoretto");
+    const ultimo = voci.at(-1);
+
     return {
       vistaHustool: true,
       husPaga: HUSTOOL_PAGA,
       husMinuti: HUSTOOL_DURATA / 60,
+      // Le offerte cambiano quando ne prendi una, non a ogni ridisegno.
+      husOfferte: offerteHustool(this.attore.id, voci.length).map(chiave => ({
+        chiave, nome: nomeLavoro(chiave)
+      })),
+      // L'esito dell'ultimo lavoretto si legge qui, non solo nella carta in
+      // chat: e' la cosa che chi ha premuto vuole sapere.
+      husUltimo: ultimo ? {
+        nome: nomeLavoro(ultimo.lavoro),
+        esito: esitoTesto(ultimo),
+        frase: game.i18n.localize(`CPRX.HusFrase_${ultimo.esito}`),
+        pagaTesto: ultimo.paga > 0 ? `+${ultimo.paga} eb` : "0 eb",
+        male: ultimo.esito === "male",
+        guai: ultimo.esito === "guai",
+        quando: quando(ultimo)
+      } : null,
+      husFatti: voci.length,
       husVuoto: voci.length === 0,
       husStorico: [...voci].reverse().slice(0, 12).map(v => ({
-        titolo: game.i18n.localize(v.esito === "male"
-          ? "CPRX.HusAndataMale"
-          : (v.esito === "guai" ? "CPRX.HusConGuai" : "CPRX.HusAndataBene")),
+        titolo: v.lavoro ? nomeLavoro(v.lavoro) : esitoTesto(v),
+        sotto: v.lavoro ? esitoTesto(v) : "",
         quando: quando(v),
         // Un lavoretto andato male non paga «+0»: paga zero.
         pagaTesto: v.paga > 0 ? `+${v.paga}` : "0",
@@ -2253,6 +2333,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   #contestoWatchbox() {
     const stato = statoWatchbox(this.attore);
     const interno = haAgentInterno(this.attore);
+    const allarmi = Array.isArray(stato?.allarmi) ? stato.allarmi : [];
+    const ultimo = allarmi.at(-1);
+    let cellaAccesa = -1;
+    if (ultimo) {
+      let h = 0;
+      for (const c of String(ultimo.id)) h = (h * 31 + c.codePointAt(0)) >>> 0;
+      cellaAccesa = h % 36;
+    }
 
     return {
       vistaWatchbox: true,
@@ -2265,7 +2353,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       watch: stato ? {
         stanza: stato.stanza,
         quando: momentoTesto(momento(stato))
-      } : null
+      } : null,
+      // Gli allarmi li fa scattare il master dalla console: e' lui a sapere
+      // se qualcuno e' entrato. Qui c'e' il registro, dal piu' recente.
+      watchAllarmi: [...allarmi].reverse().map(a => ({
+        quando: momentoTesto(momento(a)),
+        nota: a.nota || game.i18n.localize("CPRX.WatchMovimento")
+      })),
+      // La piantina e' disegno: trentasei celle, e l'ultimo allarme ne
+      // accende una scelta dal suo id, cosi' resta la stessa a ogni
+      // ridisegno. Non dice dove e' entrato qualcuno — non lo sa nessuno.
+      watchCelle: stato ? Array.from({ length: 36 }, (_, i) => ({ accesa: i === cellaAccesa })) : []
     };
   }
 
@@ -2796,13 +2894,35 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #contestoBigIaaa() {
     const acceso = statoBigIaaa(this.attore);
+    const mio = normalizzaNumero(numeroDi(this.attore));
+    const dati = this.attore.getFlag(MODULO, "alex") ?? {};
+
+    // Cosa parte verso la Ziggurat. Ogni riga e' un dato che l'Agent ha
+    // davvero: niente traffico inventato, niente numeri a caso.
+    const righe = telemetriaIaaa({
+      ricerche: Array.isArray(dati.recenti) ? dati.recenti : [],
+      contatti: leggiVoci(this.attore, "contatti").length,
+      mail: filo(this.attore).filter(v => v.tipo === TIPO.EMAIL && normalizzaNumero(v.da) === mio).length,
+      post: mio ? gardenPatch().filter(v => normalizzaNumero(v.numero) === mio).length : 0,
+      gps: !!this.attore.getFlag(MODULO, "gps")
+    }).map(r => ({
+      icona: {
+        ricerca: "fa-solid fa-magnifying-glass", rubrica: "fa-solid fa-address-book",
+        posta: "fa-solid fa-envelope", garden: APP_ACQUISTABILI.garden.icona,
+        gps: "fa-solid fa-location-dot", gpsSpento: "fa-solid fa-location-dot"
+      }[r.tipo],
+      testo: game.i18n.format(`CPRX.IaaaTele_${r.tipo}`, { testo: r.testo ?? "", n: r.n ?? 0 }),
+      quando: r.mondo !== undefined && r.mondo !== null ? momentoTesto(momento({ mondo: r.mondo })) : "",
+      spento: r.tipo === "gpsSpento"
+    }));
 
     return {
       vistaBigIaaa: true,
       iaaaAcceso: acceso,
       iaaaBonus: acceso ? IAAA_BONUS_GRANDE : IAAA_BONUS_BASE,
       iaaaBase: IAAA_BONUS_BASE,
-      iaaaGrande: IAAA_BONUS_GRANDE
+      iaaaGrande: IAAA_BONUS_GRANDE,
+      iaaaTelemetria: righe
     };
   }
 
@@ -3253,15 +3373,40 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     return nomePerNumero(this.attore, numero) || (inArrivo ? voce.daNome : voce.aNome) || numero;
   }
 
+  /**
+   * 4Tify: cinque minuti su una copertura entro un metro, un dado in piu'
+   * al primo attacco contro di lei. Le coperture da toccare sono gli esempi
+   * del Manuale Base coi loro PF — un'informazione che il tavolo usa
+   * comunque, ed e' quella che una scansione di sicurezza ti direbbe.
+   */
   #contestoFortify() {
     const stato = statoFortify(this.attore);
+    const scelta = this.stato.fortifyCop ?? "";
+    const storico = leggiVoci(this.attore, "fortifyStorico");
     return {
       vistaFortify: true,
       bersaglio: this.stato.bersaglio ?? "",
       marcatura: stato ? {
         bersaglio: stato.bersaglio,
+        pf: stato.pf ?? null,
         quando: oraDi(momento(stato))
-      } : null
+      } : null,
+      coperture: COPERTURE.map(c => ({
+        chiave: c.chiave,
+        nome: game.i18n.localize(`CPRX.Cop_${c.chiave}`),
+        pf: c.pf,
+        scelta: c.chiave === scelta
+      })),
+      fortifyStorico: [...storico].reverse().slice(0, 8).map(v => ({
+        bersaglio: v.bersaglio,
+        pf: v.pf ?? null,
+        quando: momentoTesto(momento(v)),
+        esito: v.id && v.id === stato?.id
+          ? game.i18n.localize("CPRX.FortifyInCorso")
+          : (v.esito === "usato"
+            ? game.i18n.format("CPRX.FortifyUsato", { valore: v.dado ?? "—" })
+            : game.i18n.localize("CPRX.FortifySpenta"))
+      }))
     };
   }
 
@@ -3735,10 +3880,57 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
+  /**
+   * Le impostazioni come su un telefono vero: in cima chi sei, sotto un
+   * elenco di sezioni, e ogni sezione una schermata sua
+   * (`stato.impSezione`). Prima era tutto in una colonna — tema, sfondo,
+   * numero, nomi, accento, backup — e sembrava un modulo da compilare.
+   *
+   * Nessun interruttore finto: ogni riga e' un dato o un'impostazione che
+   * il modulo ha davvero. Le impostazioni client (suoni, apertura sulle
+   * chiamate, righe di scansione) erano solo nel menu di Foundry, e qui
+   * finalmente si trovano dove le cerca chi ha il telefono in mano.
+   */
   #contestoImpostazioni() {
     const temaAttuale = game.settings.get(MODULO, "tema");
+    const sezione = this.stato.impSezione ?? null;
+    const contatti = leggiVoci(this.attore, "contatti");
+    const coperti = contatti.filter(c => c.nascosto).length;
+    const comprate = appInstallate(this.attore).filter(k => APP_ACQUISTABILI[k] && !APP_ACQUISTABILI[k].diSerie);
+    const limite = Math.max(1, Number(game.settings.get(MODULO, "limiteFilo")) || 300);
+    const archivio = filo(this.attore).length;
+    const leva = (chiave) => !!game.settings.get(MODULO, chiave);
+    const nomeTema = game.i18n.localize(TEMI[temaAttuale] ?? "");
+
+    const voce = (chiave, icona, valore) => ({
+      chiave, icona, valore,
+      nome: game.i18n.localize(`CPRX.ImpSez_${chiave}`)
+    });
+
     return {
       vistaImpostazioni: true,
+      impSezione: sezione,
+      impTitolo: sezione ? game.i18n.localize(`CPRX.ImpSez_${sezione}`) : game.i18n.localize("CPRX.Impostazioni"),
+      impElenco: !sezione,
+      [`imp_${sezione ?? "elenco"}`]: true,
+
+      // L'elenco: tre gruppi, come le impostazioni di un telefono.
+      impGruppi: [
+        { nome: game.i18n.localize("CPRX.ImpGruppoTuo"), voci: [
+          voce("aspetto", "fa-solid fa-palette", nomeTema),
+          voce("suoni", "fa-solid fa-bell", leva("suoni") ? game.i18n.localize("CPRX.Acceso") : game.i18n.localize("CPRX.Spento"))
+        ] },
+        { nome: game.i18n.localize("CPRX.ImpGruppoRete"), voci: [
+          voce("privacy", "fa-solid fa-user-secret",
+            coperti ? game.i18n.format("CPRX.ImpCoperti", { n: coperti }) : numeroDi(this.attore)),
+          voce("app", "fa-solid fa-table-cells", String(comprate.length))
+        ] },
+        { nome: game.i18n.localize("CPRX.ImpGruppoDispositivo"), voci: [
+          voce("dispositivo", "fa-solid fa-microchip", this.#modelloAgent()),
+          ...(this.puoScrivere ? [voce("backup", "fa-solid fa-box-archive", "")] : [])
+        ] }
+      ],
+
       temi: Object.entries(TEMI).map(([chiave, etichetta]) => ({
         chiave,
         etichetta: game.i18n.localize(etichetta),
@@ -3752,14 +3944,51 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       salutoHandle: salutoCon(this.attore) === "handle",
       numero: numeroDi(this.attore),
       // La scheda d'identita' in cima: chi sei e su che linea, come sul
-      // telefono vero. Non e' un dato nuovo — e' quello che gia' si legge
-      // sparso fra il quadro e la pagina di sistema, messo dove si va a
-      // cercarlo.
+      // telefono vero.
       iniziale: iniziali(this.appellativo),
       identitaNome: this.appellativo,
       identitaRiga: `${this.#modelloAgent()} · ${numeroDi(this.attore)}`,
       agentInterno: !!this.attore.getFlag(MODULO, "agentInterno"),
       gps: !!this.attore.getFlag(MODULO, "gps"),
+
+      // Suoni e notifiche: le impostazioni client del modulo. Valgono per
+      // chi ha il monitor davanti, non per il personaggio — e la sezione
+      // lo dice.
+      scanlines: leva("scanlines"),
+      impLeve: ["suoni", "apriSuChiamata", "avvisaModifiche"].map(chiave => ({
+        chiave, acceso: leva(chiave),
+        nome: game.i18n.localize(`CPRX.ImpLeva_${chiave}`),
+        nota: game.i18n.localize(`CPRX.ImpLevaNota_${chiave}`)
+      })),
+
+      // Privacy: verso chi il numero esce coperto. Il segno sta sulla voce
+      // di rubrica, e qui si vede tutto insieme.
+      impContatti: contatti.map(c => ({
+        id: c.id, nome: c.nome || "—", nascosto: !!c.nascosto
+      })),
+      impCoperti: coperti,
+
+      // Le App comprate e installate: quelle di serie non si tolgono e
+      // non stanno qui.
+      impApp: comprate.map(k => ({
+        chiave: k,
+        nome: nomeAppPer(this.attore, k),
+        produttore: APP_ACQUISTABILI[k].produttore ?? "",
+        icona: APP_ACQUISTABILI[k].icona,
+        mensile: !!APP_ACQUISTABILI[k].mensile,
+        fissa: !!APP_ACQUISTABILI[k].soloMaster && !game.user.isGM
+      })),
+
+      // Info dispositivo: solo cose che l'Agent sa di se'.
+      impInfo: [
+        { nome: game.i18n.localize("CPRX.Dispositivo"), valore: this.#modelloAgent() },
+        { nome: game.i18n.localize("CPRX.NumeroSerie"), valore: serialeDi(this.attore) },
+        { nome: game.i18n.localize("CPRX.NumeroAgent"), valore: numeroDi(this.attore) || "—" },
+        { nome: game.i18n.localize("CPRX.ImpArchivio"), valore: `${archivio} / ${limite}` },
+        { nome: game.i18n.localize("CPRX.ImpAppInstallate"), valore: String(appInstallate(this.attore).length) },
+        { nome: game.i18n.localize("CPRX.ImpSistema"), valore: `CPRX OS ${game.modules.get(MODULO)?.version ?? ""}`.trim() }
+      ],
+      impArchivioPercento: Math.min(100, Math.round((archivio / limite) * 100)),
 
       // Lo sfondo. La prima tessera e' «nessuno»: senza, l'unico modo di
       // tornare al fondo del tema sarebbe non averne mai scelto uno.
@@ -5787,7 +6016,16 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    await this.attore.setFlag(MODULO, "fortify", { bersaglio, quando: Date.now(), mondo: oraMondo() });
+    // I PF si scrivono solo se la copertura e' quella toccata nell'elenco:
+    // un nome scritto a mano non ha un numero da manuale dietro.
+    const cop = COPERTURE.find(c => c.chiave === this.stato.fortifyCop);
+    const pf = cop && game.i18n.localize(`CPRX.Cop_${cop.chiave}`) === bersaglio ? cop.pf : null;
+    const id = foundry.utils.randomID();
+    const voce = { id, bersaglio, pf, quando: Date.now(), mondo: oraMondo() };
+
+    await this.attore.setFlag(MODULO, "fortify", voce);
+    await scriviVoci(this.attore, "fortifyStorico",
+      [...leggiVoci(this.attore, "fortifyStorico"), voce].slice(-FORTIFY_STORICO_MASSIMO));
     const avanzato = await avanzaTempo(FORTIFY_SCANSIONE);
 
     await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
@@ -5795,7 +6033,25 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         { bersaglio, minuti: FORTIFY_SCANSIONE / 60 }));
 
     this.stato.bersaglio = "";
+    this.stato.fortifyCop = "";
     this.render();
+  }
+
+  /** Tocca una copertura dell'elenco: il nome va nel campo. */
+  static #onFortifyCopertura(event, target) {
+    const cop = COPERTURE.find(c => c.chiave === target.dataset.copertura);
+    if (!cop) return;
+    this.stato.fortifyCop = cop.chiave;
+    this.stato.bersaglio = game.i18n.localize(`CPRX.Cop_${cop.chiave}`);
+    this.render();
+  }
+
+  /** Chiude la marcatura nello storico, col dado se e' stato speso. */
+  async #chiudiMarcatura(id, esito, dado = null) {
+    if (!id) return;
+    const voci = leggiVoci(this.attore, "fortifyStorico")
+      .map(v => (v.id === id ? { ...v, esito, dado } : v));
+    await scriviVoci(this.attore, "fortifyStorico", voci);
   }
 
   static async #onFortifyUsa() {
@@ -5804,6 +6060,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const tiro = await new Roll("1d6").evaluate();
     await this.attore.unsetFlag(MODULO, "fortify");
+    await this.#chiudiMarcatura(stato.id, "usato", tiro.total);
 
     await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
       game.i18n.format("CPRX.FortifyDado", { bersaglio: stato.bersaglio, valore: tiro.total }),
@@ -5814,7 +6071,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onFortifyScarta() {
     if (!this.puoScrivere) return;
+    const stato = statoFortify(this.attore);
     await this.attore.unsetFlag(MODULO, "fortify");
+    await this.#chiudiMarcatura(stato?.id, "scartato");
     this.render();
   }
 
@@ -6023,6 +6282,36 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static async #onAlexCerca() {
     this.stato.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
+    this.stato.alexCategoria = "";
+    this._scorrimento = 0;
+    // Le ricerche recenti stanno sulla scheda: si scrivono solo se e' tua.
+    if (this.puoScrivere && this.stato.ricerca.trim()) {
+      const dati = this.attore.getFlag(MODULO, "alex") ?? {};
+      await this.attore.setFlag(MODULO, "alex", {
+        ...dati, recenti: aggiungiRecente(dati.recenti, this.stato.ricerca, oraMondo())
+      });
+    }
+    this.render();
+  }
+
+  /** Una categoria del Database Urbano, o una ricerca recente. */
+  static #onAlexScorciatoia(event, target) {
+    if (target.dataset.categoria !== undefined) {
+      const stessa = this.stato.alexCategoria === target.dataset.categoria;
+      this.stato.alexCategoria = stessa ? "" : target.dataset.categoria;
+      this.stato.ricerca = "";
+    } else {
+      this.stato.ricerca = target.dataset.testo ?? "";
+      this.stato.alexCategoria = "";
+    }
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  /** Torna alla schermata d'apertura di Alex. */
+  static #onAlexAzzera() {
+    this.stato.ricerca = "";
+    this.stato.alexCategoria = "";
     this._scorrimento = 0;
     this.render();
   }
@@ -6035,6 +6324,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const bonus = bonusArchivistica(this.attore);
 
     const tiro = await tiroCpr(base + livello + bonus);
+
+    if (this.puoScrivere) {
+      const dati = this.attore.getFlag(MODULO, "alex") ?? {};
+      await this.attore.setFlag(MODULO, "alex", { ...dati, ultimo: {
+        totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore, bonus,
+        cerca: (this.stato.ricerca ?? "").trim(), quando: Date.now(), mondo: oraMondo()
+      } });
+    }
 
     await annuncia(this.attore, "fa-solid fa-magnifying-glass-chart",
       APP_ACQUISTABILI.alex.nome,
@@ -6449,8 +6746,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * guai, e il master tira sulla tabella degli incontri. I soldi si
    * accreditano davvero, e il tempo avanza se a premere e' un GM.
    */
-  static async #onHustoolLavoretto() {
+  static async #onHustoolLavoretto(event, target) {
     if (!this.puoScrivere) return;
+    // Il lavoretto scelto e' solo un titolo: si accetta se e' fra le
+    // offerte del momento, altrimenti il lavoretto resta senza nome.
+    const offerte = offerteHustool(this.attore.id, leggiVoci(this.attore, "hustool").length);
+    const lavoro = offerte.includes(target?.dataset?.lavoro) ? target.dataset.lavoro : null;
 
     const dado = await new Roll("1d10").evaluate();
     const risultato = dado.total;
@@ -6473,13 +6774,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = leggiVoci(this.attore, "hustool");
     await scriviVoci(this.attore, "hustool",
-      [...voci, { id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), esito, paga }].slice(-60));
+      [...voci, { id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), esito, paga, lavoro }].slice(-60));
 
     const avanzato = await avanzaTempo(HUSTOOL_DURATA);
 
     await annuncia(this.attore, "fa-solid fa-hand-holding-dollar",
       APP_ACQUISTABILI.hustool.nome,
-      game.i18n.format(`CPRX.HusEsito${esito.charAt(0).toUpperCase()}${esito.slice(1)}`, {
+      (lavoro ? `${game.i18n.localize(`CPRX.HusLav_${lavoro}`)} — ` : "")
+      + game.i18n.format(`CPRX.HusEsito${esito.charAt(0).toUpperCase()}${esito.slice(1)}`, {
         paga, minuti: HUSTOOL_DURATA / 60
       }) + (avanzato ? ` ${game.i18n.localize("CPRX.TempoAvanzato")}` : ""),
       [dado]);
@@ -7724,17 +8026,50 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     ui.notifications.info(game.i18n.localize("CPRX.BackupImportato"));
   }
 
+  /**
+   * Salva quello che c'e' nella sezione aperta, e solo quello. Prima le
+   * impostazioni erano una schermata sola e il tasto leggeva tutto; con le
+   * sezioni un campo che non c'e' tornava «vuoto» o «spento» e cancellava
+   * il valore — l'Agent interno si spegneva salvando l'accento.
+   */
   static async #onSalvaPreferenze() {
-    const leggi = (nome) => this.element.querySelector(`[name="${nome}"]`);
+    const campo = (nome) => this.element.querySelector(`[name="${nome}"]`);
 
-    await game.settings.set(MODULO, "accento", (leggi("accento")?.value ?? "").trim());
-    if (this.puoScrivere) {
-      await this.attore.setFlag(MODULO, "handle", (leggi("handle")?.value ?? "").trim());
-      await this.attore.setFlag(MODULO, "nomeVero", (leggi("nomeVero")?.value ?? "").trim());
-      await this.attore.setFlag(MODULO, "saluto", leggi("saluto")?.checked ? "nome" : "handle");
-      await this.attore.setFlag(MODULO, "agentInterno", !!leggi("agentInterno")?.checked);
-      await this.attore.setFlag(MODULO, "gps", !!leggi("gps")?.checked);
-    }
+    if (campo("accento")) await game.settings.set(MODULO, "accento", (campo("accento").value ?? "").trim());
+    if (!this.puoScrivere) return this.render();
+
+    if (campo("handle")) await this.attore.setFlag(MODULO, "handle", (campo("handle").value ?? "").trim());
+    if (campo("nomeVero")) await this.attore.setFlag(MODULO, "nomeVero", (campo("nomeVero").value ?? "").trim());
+    if (campo("saluto")) await this.attore.setFlag(MODULO, "saluto", campo("saluto").checked ? "nome" : "handle");
+    ui.notifications.info(game.i18n.localize("CPRX.ImpSalvato"));
+    this.render();
+  }
+
+  /** Entra in una sezione delle impostazioni, o torna all'elenco. */
+  static #onImpSezione(event, target) {
+    this.stato.impSezione = target.dataset.sezione || null;
+    this._scorrimento = 0;
+    this.render();
+  }
+
+  /**
+   * Le impostazioni client del modulo, dalle Impostazioni dell'Agent. Sono
+   * di chi ha il monitor davanti: le cambia chiunque, anche senza
+   * possedere la scheda. L'elenco e' chiuso.
+   */
+  static async #onImpLeva(event, target) {
+    const chiave = target.dataset.chiave;
+    if (!["suoni", "apriSuChiamata", "avvisaModifiche", "scanlines"].includes(chiave)) return;
+    await game.settings.set(MODULO, chiave, !game.settings.get(MODULO, chiave));
+    this.render();
+  }
+
+  /** Copre o scopre il numero verso un contatto, dalla sezione Privacy. */
+  static async #onImpNascondi(event, target) {
+    if (!this.puoScrivere) return;
+    const voci = leggiVoci(this.attore, "contatti")
+      .map(c => (c.id === target.dataset.id ? { ...c, nascosto: !c.nascosto } : c));
+    await scriviVoci(this.attore, "contatti", voci);
     this.render();
   }
 

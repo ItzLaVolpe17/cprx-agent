@@ -203,7 +203,7 @@ const CHIAVI_RIPRISTINO = [
   "richiesteChiuse", "casa", "corp", "calendario", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",
-  "gladiatore", "bannerVisto"
+  "gladiatore", "bannerVisto", "alex", "fortifyStorico"
 ];
 
 export async function ripristinaAgent(attore) {
@@ -247,7 +247,7 @@ const CHIAVI_BACKUP_PERSONALI = [
   "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
   "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste",
   "zpostLette", "richiesteChiuse", "calendario", "bannerVisto",
-  "roachrace", "hustool", "patchpro", "braindance"
+  "roachrace", "hustool", "patchpro", "braindance", "alex", "fortifyStorico"
 ];
 
 const CHIAVI_BACKUP_MASTER = [
@@ -259,8 +259,10 @@ const CHIAVI_BACKUP_MASTER = [
 // La forma che ogni chiave deve avere. Una chiave scritta storta si salta,
 // invece di finire sulla scheda e rompere la vista che la legge.
 const FORMA_BACKUP = {
+  // `hustool` e' una lista da sempre: prima non stava qui, e all'import
+  // lo storico dei lavoretti si scartava come «forma sbagliata».
   lista: new Set(["contatti", "note", "lavori", "banca", "filo", "zpostLette",
-    "richiesteChiuse", "appPossedute", "appInstallate"]),
+    "richiesteChiuse", "appPossedute", "appInstallate", "hustool", "fortifyStorico"]),
   testo: new Set(["handle", "nomeVero", "saluto", "sfondo", "gladiatore"]),
   vero: new Set(["gps", "agentInterno", "agentDistrutto", "corporativo", "traumaExec"]),
   numero: new Set(["chiamateViste", "bannerVisto"])

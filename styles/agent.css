@@ -6188,6 +6188,266 @@
 .cprx-agent .agent-bd-riga.corrente .agent-voce-titolo { color: var(--agent-accento); }
 
 /* =====================================================================
+   Le App del DLC riempite: WatchBox, HusTool, 4Tify, Alex, Big IAAA
+   Nessuna regola nuova: dati che il modulo ha gia' e testi di contorno.
+   ===================================================================== */
+
+/* WatchBox: la piantina della stanza. E' disegno — trentasei celle, una
+   accesa dall'ultimo allarme — e non una misura. */
+.cprx-agent .agent-watch-mappa {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  flex: 0 0 auto;
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  aspect-ratio: 1 / 1;
+  max-width: 11rem;
+  width: 100%;
+  align-self: center;
+  background: var(--agent-vetro);
+  box-shadow: var(--agent-orlo-pannello);
+}
+
+.cprx-agent .agent-watch-cella {
+  border: 1px dashed color-mix(in srgb, var(--agent-accento) 35%, transparent);
+}
+
+.cprx-agent .agent-watch-cella.accesa {
+  border-style: solid;
+  border-color: var(--agent-critico);
+  background: color-mix(in srgb, var(--agent-critico) 45%, transparent);
+  animation: cprx-watch-lampo 1.6s ease-in-out infinite;
+}
+
+@keyframes cprx-watch-lampo { 50% { opacity: 0.35; } }
+
+.cprx-agent .agent-watch-allarme { box-shadow: inset 3px 0 0 var(--agent-critico); }
+.cprx-agent .agent-watch-allarme .agent-voce-titolo i { color: var(--agent-critico); }
+
+/* Il campo della nota accanto a «Fai scattare», nella console. */
+.cprx-agent .agent-watch-nota { min-width: 10rem; }
+
+/* HusTool: l'esito dell'ultimo lavoretto, e le tre offerte. */
+.cprx-agent .agent-hus-esito.male { --app-tinta: var(--agent-critico); }
+.cprx-agent .agent-hus-esito.guai { box-shadow: inset 3px 0 0 var(--agent-critico); }
+
+.cprx-agent .agent-hus-frase {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--agent-testo);
+}
+
+.cprx-agent .agent-scocca button.agent-hus-prendi {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--agent-accento);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--agent-accento) 14%, transparent);
+  color: var(--agent-accento);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-scocca button.agent-hus-prendi:hover {
+  background: var(--agent-accento);
+  color: var(--app-su-tinta, #000);
+}
+
+/* 4Tify: la marcatura e le coperture del manuale. */
+.cprx-agent .agent-fortify-pf {
+  font-family: var(--agent-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-fortify-coperture {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  margin-top: 0.5rem;
+}
+
+.cprx-agent .agent-scocca button.agent-fortify-cop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: auto;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--agent-vetro);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--agent-accento) 45%, transparent);
+  color: var(--agent-testo);
+  text-align: left;
+  line-height: 1.2;
+}
+
+.cprx-agent .agent-scocca button.agent-fortify-cop:hover,
+.cprx-agent .agent-scocca button.agent-fortify-cop.scelta {
+  background: color-mix(in srgb, var(--agent-accento) 16%, var(--agent-vetro));
+  box-shadow: inset 2px 0 0 var(--agent-accento);
+}
+
+.cprx-agent .agent-fortify-cop-nome {
+  font-family: var(--agent-titoli, inherit);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-fortify-cop-pf {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-accento);
+}
+
+/* Alex: da dove viene ogni risultato, le ricerche recenti, e la scala dei
+   VD del manuale accanto all'ultimo tiro. */
+.cprx-agent .agent-alex-fonte {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--agent-accento);
+}
+
+/* Foundry centra il contenuto dei bottoni (trappola 43): una riga
+   d'elenco va agganciata a sinistra a mano. */
+.cprx-agent .agent-scocca button.agent-alex-recente {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.cprx-agent .agent-alex-recente .agent-voce-titolo i {
+  margin-right: 0.35rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-alex-soglie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
+}
+
+.cprx-agent .agent-alex-soglia {
+  padding: 0.2rem 0.45rem;
+  border: 1px dashed var(--agent-separatore);
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-alex-soglia b { color: var(--agent-testo); }
+
+.cprx-agent .agent-alex-soglia.superata {
+  border-style: solid;
+  border-color: var(--agent-accento);
+  color: var(--agent-accento);
+}
+
+/* Big IAAA: il registro di quello che parte verso la Ziggurat. */
+.cprx-agent .agent-iaaa-registro .agent-voce-titolo i {
+  width: 1.1rem;
+  margin-right: 0.3rem;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-iaaa-freccia {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-iaaa-registro .agent-voce.spento { opacity: 0.55; }
+.cprx-agent .agent-iaaa-registro .agent-voce.spento .agent-iaaa-freccia { visibility: hidden; }
+
+/* Le impostazioni: un elenco di sezioni, come un telefono vero. Ogni riga
+   ha la sua tessera tinta, il nome, il valore e la freccia. */
+.cprx-agent .agent-scocca button.agent-imp-profilo {
+  justify-content: flex-start;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  line-height: normal;
+}
+
+.cprx-agent .agent-imp-profilo .agent-identita-testo { flex: 1 1 auto; min-width: 0; }
+
+.cprx-agent .agent-imp-freccia {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-scocca button.agent-imp-voce,
+.cprx-agent .agent-scocca button.agent-imp-leva {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.65rem;
+  border-bottom: 1px dashed var(--agent-separatore);
+}
+
+.cprx-agent .agent-imp-voce .agent-riga-nome { flex: 1 1 auto; }
+
+.cprx-agent .agent-imp-tessera {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  background: color-mix(in srgb, var(--agent-accento) 16%, transparent);
+  color: var(--agent-accento);
+  font-size: 0.85rem;
+  clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
+}
+
+.cprx-agent .agent-imp-valore {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-imp-leva-testo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cprx-agent .agent-imp-leva-nota {
+  font-size: 0.75rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-imp-barra { flex: 0 0 auto; }
+
+/* =====================================================================
    Accessibilita'
    ===================================================================== */
 
@@ -6208,6 +6468,7 @@
   .cprx-agent .agent-spazzata { display: none; }
   .cprx-agent .agent-spia { animation: none; }
   .cprx-agent .agent-banner { animation: none; }
+  .cprx-agent .agent-watch-cella.accesa { animation: none; }
 }
 
 /* La striscia scende una volta sola: ai ridisegni successivi resta ferma,
