@@ -10,7 +10,7 @@ import {
   APP_ACQUISTABILI, MODULO, TIPO, accredita, trovaEddies, adesso, inCoda
 } from "./comune.js";
 import {
-  elencoGiocatori, segnaMovimento, sonoIlPostino
+  elencoGiocatori, postaDaVoci, segnaMovimento, sonoIlPostino, vociFilo
 } from "./rete.js";
 import {
   ELO_ABBONAMENTO, appInstallate, eloAbbonamentoIncluso, oraMondo,
@@ -199,7 +199,7 @@ export function setupFatto(attore) {
  */
 const CHIAVI_RIPRISTINO = [
   "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
-  "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste", "zpostLette",
+  "contatti", "note", "lavori", "banca", "filo", "posta", "letti", "chiamateViste", "zpostLette",
   "richiesteChiuse", "casa", "corp", "calendario", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",
@@ -282,6 +282,10 @@ export function datiBackup(flag, { nome = "", versioneModulo = "", quando = 0 } 
   for (const chiave of [...CHIAVI_BACKUP_PERSONALI, ...CHIAVI_BACKUP_MASTER]) {
     if (flag?.[chiave] !== undefined) dati[chiave] = flag[chiave];
   }
+  // Nel file l'archivio resta un elenco, qualunque sia la forma sulla scheda:
+  // un file esportato da una versione e importato in un'altra si legge
+  // sempre allo stesso modo.
+  if (flag?.filo !== undefined || flag?.posta !== undefined) dati.filo = vociFilo(flag);
   return {
     formato: FORMATO_BACKUP, versione: VERSIONE_BACKUP,
     modulo: versioneModulo, esportato: quando, nome, dati
@@ -347,11 +351,19 @@ export function preparaBackup(file, { master = false, limiteFilo = 0, gladiatore
  */
 export async function importaAgent(attore, { scrivi = {}, togli = [] } = {}) {
   if (!attore?.isOwner) return false;
+  // L'archivio nel file e' l'elenco `filo`; sulla scheda e' `posta`, una
+  // voce per chiave. Toglierlo vuol dire togliere tutte e due le forme.
   const cancella = {};
-  for (const chiave of [...togli, ...Object.keys(scrivi)]) cancella[`flags.${MODULO}.-=${chiave}`] = null;
+  for (const chiave of [...togli, ...Object.keys(scrivi)]) {
+    cancella[`flags.${MODULO}.-=${chiave}`] = null;
+    if (chiave === "filo") cancella[`flags.${MODULO}.-=posta`] = null;
+  }
   if (Object.keys(cancella).length) await attore.update(cancella);
   const nuovi = {};
-  for (const [chiave, valore] of Object.entries(scrivi)) nuovi[`flags.${MODULO}.${chiave}`] = valore;
+  for (const [chiave, valore] of Object.entries(scrivi)) {
+    if (chiave === "filo") nuovi[`flags.${MODULO}.posta`] = postaDaVoci(valore);
+    else nuovi[`flags.${MODULO}.${chiave}`] = valore;
+  }
   if (Object.keys(nuovi).length) await attore.update(nuovi);
   return true;
 }

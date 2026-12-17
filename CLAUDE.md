@@ -1603,7 +1603,7 @@ Tutto nei flag dell'attore, sotto `flags["cprx-agent"]`:
 | `banca` | registro dei movimenti — **non** il saldo, che sta sulla scheda |
 | `gps` | tracciamento acceso, spia nella barra di stato |
 | `numero` | numero di rete, `555-0142` |
-| `filo` | l'archivio: messaggi, chiamate, sfide e servizi di questo Agent |
+| `posta` | l'archivio: messaggi, chiamate, sfide e servizi di questo Agent, **una voce per chiave** (`{ idVoce: voce }`). Fino alla 0.19.2 era `filo`, un elenco: la lettura capisce ancora quella forma, e `migraFilo()` la converte. Nel testo «il filo» resta il nome dell'archivio; si legge sempre con `filo(attore)` |
 | `letti` | `{ chiaveFilo: quando }` — un numero, o `g:<id>` per un gruppo; serve solo ai pallini dei non letti |
 | `zpostLette` | `[idVoce]` — le mail di ZPost già aperte, una per una; potato sulle mail che l'archivio ha ancora |
 | `richiesteChiuse` | `[idVoce]` — le richieste di soldi pagate o ignorate; potato come `zpostLette` |
@@ -1641,8 +1641,10 @@ verso quella, il proprio numero esce coperto.
 Scelta deliberata: i flag sull'attore danno gratis i permessi (il giocatore
 possiede il proprio personaggio, il GM possiede tutto) e la propagazione a
 tutti i client, senza socket. Il prezzo è che un array dentro un flag va
-riscritto per intero a ogni modifica — irrilevante sotto le centinaia di voci.
-Il `filo` è capato dall'impostazione `limiteFilo`, di serie 300 voci.
+riscritto per intero a ogni modifica — irrilevante sotto le centinaia di voci,
+tranne che per l'archivio della posta, che cambia a ogni messaggio e per
+questo è un oggetto con una chiave per voce (vedi «Prestazioni»). L'archivio
+è capato dall'impostazione `limiteFilo`, di serie 300 voci.
 
 Fuori dai flag stanno gli archivi che non appartengono a nessun personaggio:
 il casellario dell'NCPD (`ncpdSchedario`), il Database Urbano di Ziggurat, la
@@ -2008,7 +2010,7 @@ mittente. Il contenuto della busta arriva a tutti i client comunque.
 
 ## Cancellare una chat
 
-`cancellaChat` filtra il `filo` togliendo le voci con quel numero all'altro
+`cancellaChat` toglie dall'archivio (`togliDalFilo()`, una riga `-=` per voce) le voci con quel numero all'altro
 capo — o, se la chiave è `g:<id>`, quelle di quel gruppo e solo quelle.
 Sparisce solo dalla propria scheda: la copia dell'altro resta dov'è,
 come in un telefono vero. Se qualche busta era ancora in giacenza, quelle
@@ -2125,8 +2127,9 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     client, ma leggere i dati da `f` — una copia dei flag, non il documento —
     è quello che rende la cosa a prova di corsa.
 13. **`updateActor` scatta a ogni messaggio, adesso.** Il postino riscrive il
-    `filo` di due schede per ogni riga di chat, quindi l'avviso «Agent
-    aggiornato» va zittito quando i cambi toccano solo `filo` e `letti`,
+    archivio di due schede per ogni riga di chat, quindi l'avviso «Agent
+    aggiornato» va zittito quando i cambi toccano solo `posta` (o `filo`,
+    la forma di prima) e `letti`,
     altrimenti il tavolo annega nelle notifiche doppie.
 14. **Il casellario NCPD è un'impostazione di mondo, non un flag.** Ci scrive
     solo il GM: `scriviSchedario()` chiamata da un client giocatore fallisce
@@ -2417,10 +2420,13 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     coda non aspetta mai un altro lavoro della stessa chiave — si
     aspetterebbero per sempre — per questo `consegna()` scrive i PNG con
     `modificaDatiMaster()` e non con `scriviIdentitaMaster()`.
-    Il `filo` di un attore non ci è mai cascato, ma per caso: `archivia()`
-    fa `push` sull'elenco che `getFlag()` restituisce, che è quello del
-    documento, e il giro dopo lo legge già cambiato. Non è una garanzia su
-    cui costruire. La coda vale **per un client solo**: due client che
+    L'archivio di un attore non ci è mai cascato, ma per caso: `archivia()`
+    faceva `push` sull'elenco che `getFlag()` restituisce, che è quello del
+    documento. Dalla 0.19.3 non serve più la fortuna: ogni voce è una chiave
+    sua (`posta`), e due voci scritte insieme toccano due chiavi diverse —
+    il server le fonde. `archivia()` passa comunque dalla coda
+    `filo:<id>`, perché il taglio delle più vecchie va contato su
+    un archivio aggiornato. La coda vale **per un client solo**: due client che
     scrivono la stessa cosa insieme restano un limite (vedi «Limiti noti»).
 58. **Un doppio clic fa due volte quello che il primo clic faceva.**
     ApplicationV2 non spegne il bottone mentre l'azione aspetta il server:
@@ -2933,16 +2939,37 @@ non mostra — i segni di «già visto», lo sfondo (`SOLO_TELEFONO` in
 `agent.js`). Chi aggiunge alla console una cosa che legge una di quelle
 chiavi la toglie da lì.
 
-**L'archivio della posta viaggia intero.** Il `filo` è un elenco dentro un
-flag, e Foundry un elenco cambiato lo rimanda tutto: con 300 voci sono
-circa 90 KB per scheda, due schede per messaggio, a ogni client collegato.
-Con sette persone al tavolo fa un megabyte e mezzo di traffico dal server
-per ogni messaggio, a archivi pieni. In rete locale non si sente; su un
-server lontano o lento può. Il rimedio vero è tenere il filo come oggetto
-con una chiave per voce, così che un messaggio nuovo viaggi da solo — ma
-cambia la forma di un dato che leggono il postino, il backup, il
-ripristino, la cancellazione delle chat e ZPost, ed è un lavoro a parte.
-Nel frattempo `limiteFilo` più basso è la leva che c'è.
+**L'archivio della posta viaggia una voce per volta.** Fino alla 0.19.2 era
+un elenco dentro un flag (`filo`), e Foundry un elenco cambiato lo rimanda
+tutto: con 300 voci erano circa 90 KB per scheda, due schede per messaggio,
+a ogni client collegato — un megabyte e mezzo dal server per ogni messaggio
+con sette persone al tavolo. Adesso è un oggetto (`posta`) con una chiave
+per voce, e un messaggio nuovo è un aggiornamento da trecento byte più,
+ad archivio pieno, una riga `-=` per la voce che cade.
+
+Le regole, tutte in `rete.js`:
+
+- **si legge solo con `filo(attore)`**, che torna l'elenco in ordine di
+  tempo e capisce tutte e due le forme (`vociFilo()`). Mai `getFlag("posta")`
+  per mostrare qualcosa: l'ordine delle chiavi non è quello del tempo;
+- **si scrive solo con `archivia()` e `togliDalFilo()`**, che passano dalla
+  coda `filo:<id>`. Un `setFlag(MODULO, "posta", …)` con un oggetto intero
+  **non toglie** le chiavi vecchie — Foundry fonde gli oggetti — quindi non
+  si usa;
+- la chiave è l'`idVoce` ripulito di tutto quello che non è lettera, cifra,
+  `-` o `_` (`chiaveVoce()`): un punto la farebbe leggere come un percorso;
+- **la forma vecchia si converte da sola**: il postino lo fa all'avvio su
+  tutte le schede (`migraFilo()`), e chiunque scriva l'archivio di una
+  scheda non ancora convertita la converte prima, in un aggiornamento solo
+  che toglie `filo` e scrive `posta`;
+- **nel file del backup l'archivio resta l'elenco `filo`**: `datiBackup()`
+  lo ricava dalla forma che c'è, e `importaAgent()` lo rimette come
+  `posta`. Un file esportato prima si importa dopo, e viceversa.
+
+Dove i conti erano a mano, ora li fa `cambiPerArchiviare()`, pura: cosa
+mandare per aggiungere una voce e togliere le più vecchie, o `null` se la
+voce c'è già o è lei quella di troppo. La provano `verifica-backup.cjs` e,
+con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
 
 ## Limiti noti
 
@@ -3061,10 +3088,10 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 | `verifica-png.cjs` | i PNG del master: la forma vecchia letta e riscritta senza perdere la posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce vada solo al PNG che tocca — busta in giro compresa — i non letti e le richieste per PNG, e che senza PNG una scrittura senza numero non ne crei uno vuoto |
 | `verifica-qg.cjs` | il Quartier Generale contro il DLC: dodici migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto, il Sostegno fino a dieci), i punti che non tornano togliendo, la Postazione di Lavoro persa, l'affitto una categoria più in basso saltando gli alloggi della Corp, i livelli del Sostegno che si rimpiazzano |
 | `verifica-note.cjs` | la formattazione delle note: ogni segno, i tag scritti a mano che escono sfuggiti, l'anteprima senza segni, il conto delle caselle, e che spuntare tocchi solo la riga giusta e solo se è ancora una casella |
-| `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è |
+| `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è, e l'archivio della posta: le due forme lette insieme senza doppioni, la conversione che tiene le più recenti, l'aggiunta che manda solo la voce nuova e toglie la più vecchia, il file che resta un elenco |
 | `verifica-sessione.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
 | `verifica-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco, anche oltre il sessantesimo lavoretto), lo storico che si ferma a sessanta tenendo i guai aperti, la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
-| `verifica-code.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) `adesso()` con e senza l'ora del server, e i ridisegni raccolti (`ridisegnoRaccolto()`: quattro richieste fanno un ridisegno, una finestra chiusa nel frattempo non si ridisegna) |
+| `verifica-code.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) `adesso()` con e senza l'ora del server, e i ridisegni raccolti (`ridisegnoRaccolto()`: quattro richieste fanno un ridisegno, una finestra chiusa nel frattempo non si ridisegna), e chi scrive l'archivio della posta, su una scheda finta che aggiorna come Foundry (`-=`, un giro di ritardo): un aggiornamento con la sola voce nuova, il taglio oltre il limite, due voci insieme, la conversione della forma vecchia in un colpo solo, `togliDalFilo()` |
 
 `verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
 vero** con dei globali finti che rispondono a tutto. Prende quello che le

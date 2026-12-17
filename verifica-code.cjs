@@ -26,11 +26,14 @@ function costante(nome) {
   return m[0];
 }
 
-const NOMI = ["adesso", "inCoda", "proteggiAzioni", "unaAllaVolta", "ridisegnoRaccolto"];
-const contesto = { Date, Promise, setTimeout, game: undefined };
+const NOMI = ["adesso", "inCoda", "proteggiAzioni", "unaAllaVolta", "ridisegnoRaccolto",
+  // L'archivio della posta: una voce per chiave, e chi lo scrive.
+  "limiteFilo", "chiaveVoce", "vociFilo", "postaDaVoci", "cambiPerArchiviare", "filo",
+  "migraFilo", "migraFiloOra", "archivia", "togliDalFilo"];
+const contesto = { Date, Promise, setTimeout, structuredClone, console, game: undefined };
 vm.createContext(contesto);
 const f = vm.runInContext(
-  [costante("CODE_LAVORI"), costante("RITARDO_AGGIORNA"), ...NOMI.map(estrai)].join("\n") + `\n({ ${NOMI.join(", ")} });`,
+  [costante("CODE_LAVORI"), costante("RITARDO_AGGIORNA"), costante("MODULO"), ...NOMI.map(estrai)].join("\n") + `\n({ ${NOMI.join(", ")} });`,
   contesto);
 
 let falliti = 0;
@@ -213,6 +216,83 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
     vero(finestra.disegni === 0, "ha ridisegnato una finestra chiusa");
     vero(f.ridisegnoRaccolto(finestra) === undefined, "chiusa, chiede lo stesso");
   });
+
+  /* --- l'archivio della posta ------------------------------------------ */
+
+  // Una scheda finta che aggiorna come Foundry: percorsi a punti, `-=` per
+  // togliere una chiave, e il cambiamento che arriva dopo un giro dal server.
+  function schedaFinta(flag = {}, ritardo = 15) {
+    const a = {
+      id: "A1", isOwner: true, aggiornamenti: [],
+      flags: { "cprx-agent": structuredClone(flag) },
+      getFlag(_m, k) { return this.flags["cprx-agent"][k]; },
+      async update(cambi) {
+        this.aggiornamenti.push(cambi);
+        await pausa(ritardo);
+        for (const [percorso, valore] of Object.entries(cambi)) {
+          const parti = percorso.split(".");
+          let o = this;
+          while (parti.length > 1) { const p = parti.shift(); o[p] ??= {}; o = o[p]; }
+          const ultima = parti[0];
+          if (ultima.startsWith("-=")) delete o[ultima.slice(2)];
+          else o[ultima] = structuredClone(valore);
+        }
+      }
+    };
+    return a;
+  }
+  const voce = (n) => ({ idVoce: `v${n}`, quando: n * 10, tipo: "sms" });
+  contesto.game = { settings: { get: () => 3 } };
+
+  await prova("archiviare manda solo la voce nuova, non l'archivio", async () => {
+    const a = schedaFinta({ posta: { v1: voce(1), v2: voce(2) } });
+    await f.archivia(a, voce(3));
+    vero(a.aggiornamenti.length === 1, `aggiornamenti ${a.aggiornamenti.length}`);
+    vero(Object.keys(a.aggiornamenti[0]).join() === "flags.cprx-agent.posta.v3", Object.keys(a.aggiornamenti[0]).join());
+    vero(f.filo(a).map(v => v.idVoce).join() === "v1,v2,v3", "archivio sbagliato");
+  });
+
+  await prova("oltre il limite cade la piu' vecchia", async () => {
+    const a = schedaFinta({ posta: { v1: voce(1), v2: voce(2), v3: voce(3) } });
+    await f.archivia(a, voce(4));
+    vero(f.filo(a).map(v => v.idVoce).join() === "v2,v3,v4", f.filo(a).map(v => v.idVoce).join());
+  });
+
+  await prova("due voci archiviate insieme restano tutte e due", async () => {
+    const a = schedaFinta({});
+    await Promise.all([f.archivia(a, voce(1)), f.archivia(a, voce(2))]);
+    vero(f.filo(a).length === 2, `voci ${f.filo(a).length}`);
+  });
+
+  await prova("la forma vecchia si converte in un aggiornamento solo", async () => {
+    const a = schedaFinta({ filo: [voce(1), voce(2), voce(3), voce(4)] });
+    vero(await f.migraFilo(a) === true, "non convertita");
+    vero(a.aggiornamenti.length === 1, `aggiornamenti ${a.aggiornamenti.length}`);
+    vero(a.getFlag("cprx-agent", "filo") === undefined, "il flag vecchio resta");
+    vero(Object.keys(a.getFlag("cprx-agent", "posta")).join() === "v2,v3,v4", "limite non applicato");
+    vero(await f.migraFilo(a) === false, "convertita due volte");
+  });
+
+  await prova("archiviare su una scheda vecchia la converte prima", async () => {
+    const a = schedaFinta({ filo: [voce(1)] });
+    await f.archivia(a, voce(2));
+    vero(a.getFlag("cprx-agent", "filo") === undefined, "il flag vecchio resta");
+    vero(f.filo(a).map(v => v.idVoce).join() === "v1,v2", "voci perse");
+  });
+
+  await prova("togliere una chat toglie solo quelle voci", async () => {
+    const a = schedaFinta({ posta: { v1: voce(1), v2: { ...voce(2), tipo: "email" }, v3: voce(3) } });
+    await f.togliDalFilo(a, v => v.tipo === "sms");
+    vero(f.filo(a).map(v => v.idVoce).join() === "v2", f.filo(a).map(v => v.idVoce).join());
+  });
+
+  await prova("chi non possiede la scheda non scrive", async () => {
+    const a = schedaFinta({});
+    a.isOwner = false;
+    vero(await f.archivia(a, voce(1)) === false, "ha scritto");
+    vero(a.aggiornamenti.length === 0, "ha mandato un aggiornamento");
+  });
+  contesto.game = undefined;
 
   console.log(falliti ? `\n${falliti} su ${fatti} non passano` : `\nverifica-code: tutto a posto (${fatti})`);
   process.exit(falliti ? 1 : 0);

@@ -20,7 +20,7 @@ import {
   normalizzaNumero, numeriCoperti, numeroDi, oggettoRisposta, oggiGioco,
   oraDi, postaLette, postaNonLetta, richiesteAperte, richiesteChiuse,
   scadenzeDelMese, schedario, segnaLetta, segnaMovimento, segnaPostaLetta, segnoPerConto,
-  sfidaAperta, spedisciAlGruppo, spedisciChiamata, traffico, vedoInChiaro
+  sfidaAperta, spedisciAlGruppo, spedisciChiamata, togliDalFilo, traffico, vedoInChiaro
 } from "./rete.js";
 import {
   AREE_CORP, ATTIVITA, GIORNI_INIZIALI, LIVELLI_REP, LIVELLO_CORP_MASSIMO,
@@ -5740,15 +5740,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!conferma) return;
 
     const idGruppo = idGruppoDa(chiave);
-    const restano = filo(this.attore).filter(voce => {
-      if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) return true;
-      if (idGruppo) return voce.idGruppo !== idGruppo;
-      if (voce.idGruppo) return true;
+    await togliDalFilo(this.attore, (voce) => {
+      if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) return false;
+      if (idGruppo) return voce.idGruppo === idGruppo;
+      if (voce.idGruppo) return false;
       const altro = voce.daAttore === this.attore.id ? voce.a : voce.da;
-      return altro !== chiave;
+      return altro === chiave;
     });
-
-    await this.attore.setFlag(MODULO, "filo", restano);
 
     if (this.stato.conversazione === chiave) this.#vai("messaggi");
     else this.render();

@@ -60,7 +60,7 @@ const FUNZIONI = [
   "rinnovaAbbonamenti", "oraMondo",
   // L'abbonamento a Elflines passa dallo stesso giro del mese.
   // Chi puo' scrivere cosa sulla scheda di un altro.
-  "remotoAmmesso", "scrittaDa", "esitoAutentico", "filo",
+  "remotoAmmesso", "scrittaDa", "esitoAutentico", "filo", "vociFilo", "chiaveVoce",
   "interoFra", "statoElflines", "eloAbbonamentoIncluso", "casaExtra", "tabellaCasa", "vitti",
   // Le scadenze della Banca leggono lo stesso conto prima che arrivi.
   "scadenzeDelMese"

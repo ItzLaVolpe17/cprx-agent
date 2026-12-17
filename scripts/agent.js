@@ -15,7 +15,7 @@ import {
   aggiungiIdentitaMaster, annuncia, applicaAccredito, applicaRemoto,
   applicanteDi, assegnaNumero, attivaIdentitaMaster, attorePerNumero,
   consegna, consegnaArretrati, conversazioni, elencoGiocatori, salvaBustaCancellata,
-  eliminaIdentitaMaster, esitoAutentico, filo, giacenza, identitaMaster,
+  eliminaIdentitaMaster, esitoAutentico, filo, giacenza, identitaMaster, migraFilo,
   identitaMasterTutte, identitaPerNumero, invia, messaggiNonLetti,
   movimenti, normalizzaNumero, numeriCoperti, numeroDi, schedario,
   scriviElencoGiocatori, scriviIdentitaMaster, scriviSchedario,
@@ -509,6 +509,14 @@ Hooks.once("ready", async () => {
   // nel conto della squadra, una volta.
   if (game.user.isGM && sonoIlPostino()) await migraQgVecchio();
 
+  // L'archivio della posta prima della 0.19.3 era un elenco: il postino lo
+  // converte su tutte le schede, una volta (vedi `migraFilo()`).
+  if (game.user.isGM && sonoIlPostino()) {
+    for (const attore of game.actors) {
+      try { await migraFilo(attore); } catch (errore) { console.warn("cprx-agent | archivio non convertito:", attore.name, errore); }
+    }
+  }
+
   // Una sessione nuova, se l'ultima e' di un'altra sera.
   await sessioneAutomatica();
 
@@ -666,7 +674,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
   // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
   // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace", "qgProposte",
+  const zitte = new Set(["filo", "posta", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace", "qgProposte",
     "hustool", "watchbox", "alex", "fortifyStorico"]);
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
