@@ -9,7 +9,7 @@
 
 import {
   APP, APP_ACQUISTABILI, MODULO, SUONO_CHIAMATA, SUONO_MESSAGGIO, TEMI,
-  TIPO, accredita, suona, trovaEddies
+  TIPO, accredita, suona, trovaEddies, adesso, inCoda
 } from "./comune.js";
 import {
   aggiungiIdentitaMaster, annuncia, applicaAccredito, applicaRemoto,
@@ -576,7 +576,7 @@ Hooks.on("getActorSheetHeaderButtons", (scheda, bottoni) => {
  * apre Foundry non deve sentire venti avvisi vecchi tutti insieme, quelli
  * li trova scritti nel quadro.
  */
-const AVVIO_CLIENT = Date.now();
+const AVVIO_CLIENT = adesso();
 const avvisiSuonati = new Map();
 
 function suonaAvvisi(attore) {
@@ -741,8 +741,10 @@ Hooks.on("createChatMessage", async (messaggio) => {
     AgentMaster.istanza?.aggiorna();
   }
 
-  // Per ultimo, cosi' chi doveva leggerla l'ha gia' letta.
-  if (sonoIlPostino()) await consegna(messaggio);
+  // Per ultimo, cosi' chi doveva leggerla l'ha gia' letta. Una busta per
+  // volta: due consegne sovrapposte leggevano tutte e due l'archivio di
+  // prima, e l'ultima a scrivere cancellava l'altra.
+  if (sonoIlPostino()) await inCoda("postino", () => consegna(messaggio));
   else for (const id of [f.daAttore, f.aAttore]) {
     if (id) Agent.istanze.get(id)?.aggiorna();
   }

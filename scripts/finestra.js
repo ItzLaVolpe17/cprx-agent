@@ -7,7 +7,7 @@
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
   PAGINE_HOME, SFONDI, TEMI, TIPO, accredita, davanti, esc, formattaNota, paga,
-  percorsoSfondo, sfondoDi, spuntaNota, spunteNota, testoNota, trovaEddies
+  percorsoSfondo, sfondoDi, spuntaNota, spunteNota, testoNota, trovaEddies, adesso, proteggiAzioni
 } from "./comune.js";
 import {
   ESITO_CHIAMATA, annuncia, applicaTemaA, assegnaNumero, attorePerNumero,
@@ -19,7 +19,7 @@ import {
   movimenti, nascondoCon, nomeGruppoPredefinito, nomePerNumero,
   normalizzaNumero, numeriCoperti, numeroDi, oggettoRisposta, oggiGioco,
   oraDi, postaLette, postaNonLetta, richiesteAperte, richiesteChiuse,
-  scadenzeDelMese, schedario, segnaLetta, segnaMovimento, segnaPostaLetta,
+  scadenzeDelMese, schedario, segnaLetta, segnaMovimento, segnaPostaLetta, segnoPerConto,
   sfidaAperta, spedisciAlGruppo, spedisciChiamata, traffico, vedoInChiaro
 } from "./rete.js";
 import {
@@ -42,7 +42,7 @@ import {
   ELO_INCANTESIMI_NOTI, ELO_LUOGHI, ELO_PACCHI_GP, ELO_PIETRA_PREZZO,
   ELO_PIETRE_PACCO, ELO_RANGHI_STAT, ELO_RANGO_MAX, ELO_SERVER, ELO_STAT,
   COPERTURE, ELO_TASSA_MORTE, ELO_TITOLI, ELO_VALORE_RANGO_10, FORTIFY_SCANSIONE, FORTIFY_STORICO_MASSIMO,
-  GARDEN_CARATTERI, HUSTOOL_DURATA, HUSTOOL_PAGA, IAAA_BONUS_BASE, offerteHustool,
+  GARDEN_CARATTERI, HUSTOOL_DURATA, HUSTOOL_PAGA, IAAA_BONUS_BASE, offerteHustool, giroHustool, aggiungiHustool,
   IAAA_BONUS_GRANDE, MEDSCAN_LIVELLI, NOMI_ARCHIVISTICA, NOMI_ELETTRONICA,
   NOMI_ESPERTO_LOCALE, NOMI_RESISTERE, ORDINE_TIPI, PATCHPRO_SCHEDE,
   QUALITA_AGENT, ROACH_ATTESA, ROACH_TRAGUARDO, SENTINEL_RIAVVIO,
@@ -301,6 +301,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bannerChiudi: Agent.#onBannerChiudi
     }
   };
+
+  // Un doppio clic non fa partire due volte la stessa azione: vedi
+  // `proteggiAzioni()`.
+  static {
+    proteggiAzioni(this.DEFAULT_OPTIONS.actions, { libere: ["agentImporta"] });
+  }
 
   static PARTS = { schermo: { template: `modules/${MODULO}/templates/agent.hbs` } };
 
@@ -1055,13 +1061,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** mm:ss da un istante di partenza. */
   static #durataTesto(da) {
-    const secondi = da ? Math.max(0, Math.floor((Date.now() - da) / 1000)) : 0;
+    const secondi = da ? Math.max(0, Math.floor((adesso() - da) / 1000)) : 0;
     return `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
   }
 
   #contestoChiamata(chiamata) {
     const durata = chiamata.rispostaQuando
-      ? Math.floor((Date.now() - chiamata.rispostaQuando) / 1000)
+      ? Math.floor((adesso() - chiamata.rispostaQuando) / 1000)
       : 0;
 
     const inCorso = chiamata.connesso;
@@ -2179,7 +2185,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       husPaga: HUSTOOL_PAGA,
       husMinuti: HUSTOOL_DURATA / 60,
       // Le offerte cambiano quando ne prendi una, non a ogni ridisegno.
-      husOfferte: offerteHustool(this.attore.id, voci.length).map(chiave => ({
+      husOfferte: offerteHustool(this.attore.id, giroHustool(voci)).map(chiave => ({
         chiave, nome: nomeLavoro(chiave)
       })),
       // L'esito dell'ultimo lavoretto si legge qui, non solo nella carta in
@@ -2214,7 +2220,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * dall'archivio e dall'ora: non c'e' uno stato da tenere allineato.
    */
   #contestoRoach() {
-    const ora = Date.now();
+    const ora = adesso();
     const corse = corseRoach();
     const attiva = corsaRoachAttiva(corse, ora);
     const corsa = attiva ?? ultimaCorsaRoach(corse, ora);
@@ -4190,10 +4196,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       schermo.addEventListener("scroll", () => { this._scorrimento = schermo.scrollTop; });
     }
 
-    // Le frecce cambiano pagina solo mentre la home e' aperta: dentro un'App
-    // non devono fare niente, nemmeno un ridisegno a vuoto.
+    // La home scorre col trascinamento e coi trattini. Le frecce no: in
+    // Foundry muovono il token selezionato — che e' proprio quello di cui
+    // hai aperto il telefono — e le prende prima dell'Agent, come il Tab.
     if (context.vistaHome) this.#agganciaScorrimentoPagine();
-    else this.#staccaTasti();
 
     const ricerca = this.element.querySelector('[name="ricerca"]');
     if (ricerca) {
@@ -4213,7 +4219,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       testo.addEventListener("keydown", (evento) => {
         if (evento.key !== "Enter" || evento.shiftKey) return;
         evento.preventDefault();
-        Agent.#onInviaSms.call(this);
+        // Dalla stessa azione del tasto, cosi' vale la stessa guardia.
+        this.options.actions.inviaSms.call(this, evento, testo);
       });
       if (schermo) {
         schermo.scrollTop = schermo.scrollHeight;
@@ -4233,7 +4240,6 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#fermaCronometro();
     this.#fermaRoach();
     this.#fermaAttesaCatalogo();
-    this.#staccaTasti();
     this.#staccaTrascinamento();
     this._avviato = false;
     // Chiudere la finestra e' mettere via il telefono: si riblocca.
@@ -4303,7 +4309,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * La home scorre di lato: frecce da tastiera e trascinamento.
+   * La home scorre di lato col trascinamento.
    *
    * Durante il trascinamento la trasformazione si scrive direttamente sul
    * nodo, senza ridisegnare: un render per movimento del dito rileggerebbe
@@ -4361,22 +4367,6 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     pista.addEventListener("pointerup", lascia);
     pista.addEventListener("pointercancel", lascia);
-
-    this.#staccaTasti();
-    this._tasti = (e) => {
-      if (ui.activeWindow !== this) return;
-      if (e.target?.closest?.("input, textarea, select")) return;
-      if (e.key === "ArrowRight") this.#vaiPagina(this._pagina + 1);
-      else if (e.key === "ArrowLeft") this.#vaiPagina(this._pagina - 1);
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", this._tasti);
-  }
-
-  #staccaTasti() {
-    if (this._tasti) window.removeEventListener("keydown", this._tasti);
-    this._tasti = null;
   }
 
   /**
@@ -4396,7 +4386,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       const scrivi = () => {
         const campi = this.element?.querySelectorAll("[data-durata]");
         if (!campi?.length) return;
-        const secondi = Math.floor((Date.now() - chiamata.rispostaQuando) / 1000);
+        const secondi = Math.floor((adesso() - chiamata.rispostaQuando) / 1000);
         const testo =
           `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
         for (const campo of campi) campo.textContent = testo;
@@ -4735,8 +4725,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Aprire i recenti spegne il pallino delle perse. */
   async #segnaChiamateViste() {
-    if (!this.attore?.isOwner) return;
-    await this.attore.setFlag(MODULO, "chiamateViste", Date.now());
+    if (!segnoPerConto(this.attore)) return;
+    await this.attore.setFlag(MODULO, "chiamateViste", adesso());
   }
 
   /** L'impronta. Il blocco torna da solo alla chiusura della finestra. */
@@ -4939,7 +4929,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (prezzo > 0) {
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: -prezzo,
         causale: documento.name,
         controparte: game.i18n.localize("CPRX.AppNegozio")
@@ -5001,7 +4991,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (def.prezzo > 0) {
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale: def.nome,
         controparte: def.produttore ?? game.i18n.localize("CPRX.AppStore")
@@ -5046,7 +5036,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale,
         controparte: def.produttore ?? ""
@@ -5395,7 +5385,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!mio) return;
 
     const secondi = chiamata.rispostaQuando
-      ? Math.round((Date.now() - chiamata.rispostaQuando) / 1000)
+      ? Math.round((adesso() - chiamata.rispostaQuando) / 1000)
       : 0;
 
     await spedisciChiamata({
@@ -5566,7 +5556,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     await this.attore.setFlag(MODULO, "qgProposte", [...attuali, {
-      id: foundry.utils.randomID(), chiave, tipo, quando: Date.now(), mondo: oraMondo()
+      id: foundry.utils.randomID(), chiave, tipo, quando: adesso(), mondo: oraMondo()
     }]);
     ui.notifications.info(game.i18n.localize("CPRX.QgPropostaInviata"));
     this.render();
@@ -5603,7 +5593,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       importo: -stato.totale,
       causale: game.i18n.localize("CPRX.CasaCausale"),
       controparte: game.i18n.localize("CPRX.CasaPadrone")
@@ -5613,7 +5603,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.attore.setFlag(MODULO, "casa", {
       ...attuale,
       arretrati: Math.max(0, (Number(attuale.arretrati) || 0) - 1),
-      ultimoPagamento: Date.now(),
+      ultimoPagamento: adesso(),
       ultimoPagamentoMondo: oraMondo()
     });
 
@@ -5680,7 +5670,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ...voci.filter(v => v.settimana !== settimana),
       {
         id: questa?.id ?? foundry.utils.randomID(),
-        creato: questa?.creato ?? Date.now(),
+        creato: questa?.creato ?? adesso(),
         mondo: questa?.mondo ?? oraMondo(),
         settimana,
         attivita,
@@ -5727,7 +5717,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     voci.push({
       id: foundry.utils.randomID(),
-      creato: Date.now(), mondo: oraMondo(),
+      creato: adesso(), mondo: oraMondo(),
       nome: attorePerNumero(numero)?.name || numero,
       numero
     });
@@ -5810,7 +5800,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       if (prezzo > 0) {
         await segnaMovimento(this.attore, {
           id: foundry.utils.randomID(),
-          quando: Date.now(), mondo: oraMondo(),
+          quando: adesso(), mondo: oraMondo(),
           importo: -prezzo,
           causale,
           controparte: game.i18n.localize("CPRX.AppNegozio")
@@ -5950,7 +5940,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const vinceMio = esito.vincitore === gladiatoreDi(this.attore);
     const voce = {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       modo: amichevole ? "amichevole" : "classificata",
       avversario: (vinceMio ? esito.perdente : esito.vincitore).name,
       vinto: vinceMio,
@@ -6021,7 +6011,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const cop = COPERTURE.find(c => c.chiave === this.stato.fortifyCop);
     const pf = cop && game.i18n.localize(`CPRX.Cop_${cop.chiave}`) === bersaglio ? cop.pf : null;
     const id = foundry.utils.randomID();
-    const voce = { id, bersaglio, pf, quando: Date.now(), mondo: oraMondo() };
+    const voce = { id, bersaglio, pf, quando: adesso(), mondo: oraMondo() };
 
     await this.attore.setFlag(MODULO, "fortify", voce);
     await scriviVoci(this.attore, "fortifyStorico",
@@ -6155,7 +6145,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale: game.i18n.localize(def.etichetta),
         controparte: APP_ACQUISTABILI.medscan.produttore
@@ -6329,7 +6319,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       const dati = this.attore.getFlag(MODULO, "alex") ?? {};
       await this.attore.setFlag(MODULO, "alex", { ...dati, ultimo: {
         totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore, bonus,
-        cerca: (this.stato.ricerca ?? "").trim(), quando: Date.now(), mondo: oraMondo()
+        cerca: (this.stato.ricerca ?? "").trim(), quando: adesso(), mondo: oraMondo()
       } });
     }
 
@@ -6561,7 +6551,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Si firma con l'handle, come il post.
       autore: identita(this.attore).handle,
       testo,
-      quando: Date.now(),
+      quando: adesso(),
       mondo: oraMondo()
     });
 
@@ -6669,7 +6659,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       importo: -quanto,
       causale,
       controparte: identita(rotta.attoreAltro).handle
@@ -6750,7 +6740,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.puoScrivere) return;
     // Il lavoretto scelto e' solo un titolo: si accetta se e' fra le
     // offerte del momento, altrimenti il lavoretto resta senza nome.
-    const offerte = offerteHustool(this.attore.id, leggiVoci(this.attore, "hustool").length);
+    const offerte = offerteHustool(this.attore.id, giroHustool(leggiVoci(this.attore, "hustool")));
     const lavoro = offerte.includes(target?.dataset?.lavoro) ? target.dataset.lavoro : null;
 
     const dado = await new Roll("1d10").evaluate();
@@ -6765,7 +6755,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: paga,
         causale: game.i18n.localize("CPRX.HusCausale"),
         controparte: APP_ACQUISTABILI.hustool.produttore
@@ -6774,7 +6764,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = leggiVoci(this.attore, "hustool");
     await scriviVoci(this.attore, "hustool",
-      [...voci, { id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), esito, paga, lavoro }].slice(-60));
+      aggiungiHustool(voci, { id: foundry.utils.randomID(), quando: adesso(), mondo: oraMondo(), esito, paga, lavoro }));
 
     const avanzato = await avanzaTempo(HUSTOOL_DURATA);
 
@@ -6798,7 +6788,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static async #onRoachApri() {
     if (!this.puoScrivere) return;
-    const ora = Date.now();
+    const ora = adesso();
     if (corsaRoachAttiva(corseRoach(), ora)) return this.aggiorna();
 
     await inviaRoach({
@@ -6817,7 +6807,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Punta su uno scarafaggio. Si puo' cambiare idea fino al via. */
   static async #onRoachPunta(event, target) {
     if (!this.puoScrivere) return;
-    const ora = Date.now();
+    const ora = adesso();
     const corsa = corsaRoachAttiva(corseRoach(), ora);
     if (!corsa || faseCorsaRoach(corsa, ora) !== "attesa") {
       ui.notifications.warn(game.i18n.localize("CPRX.RoachChiusa"));
@@ -6850,10 +6840,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const corsa = this._roach;
     if (!corsa || this.stato.app !== "roachrace") return;
 
-    const fasePartenza = faseCorsaRoach(corsa, Date.now());
+    const fasePartenza = faseCorsaRoach(corsa, adesso());
     const batti = () => {
       if (!this.rendered || !this.element) return this.#fermaRoach();
-      const ora = Date.now();
+      const ora = adesso();
       if (faseCorsaRoach(corsa, ora) !== fasePartenza) {
         this.#fermaRoach();
         this.aggiorna();
@@ -6932,7 +6922,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    await this.attore.setFlag(MODULO, "watchbox", { stanza, quando: Date.now(), mondo: oraMondo() });
+    await this.attore.setFlag(MODULO, "watchbox", { stanza, quando: adesso(), mondo: oraMondo() });
     const avanzato = await avanzaTempo(WATCHBOX_MAPPATURA);
 
     await annuncia(this.attore, "fa-solid fa-video", APP_ACQUISTABILI.watchbox.nome,
@@ -7023,7 +7013,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       importo: -Math.abs(importo),
       causale,
       controparte: "Segotari"
@@ -7094,7 +7084,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       zaino: {},
       abbonamento: true,
       magia: { pietre: pietra ? 1 : 0, sintonia: null, corrotta: false, breccia: null },
-      creato: Date.now()
+      creato: adesso()
     });
     this.stato = { ...this.stato, eloCrea: false, eloScheda: "zaino" };
     this.render();
@@ -7453,7 +7443,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await this.attore.setFlag(MODULO, "sentinel", {
       ...stato,
-      registro: [...stato.registro, { quando: Date.now(), mondo: oraMondo(), totale: tiro.totale }].slice(-30)
+      registro: [...stato.registro, { quando: adesso(), mondo: oraMondo(), totale: tiro.totale }].slice(-30)
     });
 
     await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
@@ -7473,7 +7463,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.puoScrivere) return;
 
     const stato = statoSentinel(this.attore);
-    await this.attore.setFlag(MODULO, "sentinel", { ...stato, riavvio: Date.now() });
+    await this.attore.setFlag(MODULO, "sentinel", { ...stato, riavvio: adesso() });
     const avanzato = await avanzaTempo(SENTINEL_RIAVVIO);
 
     await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
@@ -7491,7 +7481,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * regola delle notifiche del quadro, e passa dagli stessi due handler.
    */
   static async #onBannerApri(event, target) {
-    await this.#segnaStrisciaVista(Number(target.dataset.quando) || Date.now(), { ridisegna: false });
+    await this.#segnaStrisciaVista(Number(target.dataset.quando) || adesso(), { ridisegna: false });
 
     if (target.dataset.email) {
       this.#vai("zpost", { email: target.dataset.email });
@@ -7519,7 +7509,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static async #onBannerChiudi(event, target) {
     event.stopPropagation();
-    await this.#segnaStrisciaVista(Number(target.dataset.quando) || Date.now());
+    await this.#segnaStrisciaVista(Number(target.dataset.quando) || adesso());
   }
 
   /**
@@ -7548,8 +7538,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // La scrive chi possiede la scheda. Il master che guarda dentro il
     // telefono di un giocatore se la tiene sull'istanza: altrimenti, solo
     // aprendolo, la striscia sparirebbe al giocatore prima che la veda.
-    const delGiocatore = game.user.isGM && this.attore.hasPlayerOwner;
-    if (this.attore.isOwner && !delGiocatore && quando > gia) {
+    if (segnoPerConto(this.attore) && quando > gia) {
       await this.attore.setFlag(MODULO, "bannerVisto", quando);
     } else if (ridisegna) {
       this.aggiorna();
@@ -7684,7 +7673,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const indice = bozze.findIndex(v => v.id === this.stato.patchBozza);
     const nuove = indice >= 0
       ? bozze.map((v, i) => (i === indice ? { ...v, testo, mondo: oraMondo() } : v))
-      : [...bozze, { id: foundry.utils.randomID(), creato: Date.now(), mondo: oraMondo(), testo }].slice(-40);
+      : [...bozze, { id: foundry.utils.randomID(), creato: adesso(), mondo: oraMondo(), testo }].slice(-40);
     await this.attore.setFlag(MODULO, "patchpro", { bozze: nuove });
 
     if (campo) campo.value = "";
@@ -7798,7 +7787,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (nuovo) {
       voci.push({
         id: foundry.utils.randomID(),
-        creato: Date.now(), mondo: oraMondo(),
+        creato: adesso(), mondo: oraMondo(),
         daMaster: game.user.isGM && !this.attore.testUserPermission(game.user, "OWNER", { exact: true }),
         ...dati
       });
@@ -7893,7 +7882,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // sul telefono gia' usato. Va scritto **prima** di salvare il passo,
     // altrimenti il primo handle scritto chiude il giro a meta'.
     if (!this.attore.getFlag(MODULO, "setup")) {
-      await this.attore.setFlag(MODULO, "setup", { fatto: false, iniziato: Date.now() });
+      await this.attore.setFlag(MODULO, "setup", { fatto: false, iniziato: adesso() });
     }
 
     await this.#salvaPassoSetup(passo);
@@ -7907,7 +7896,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // Ultimo passo: il telefono e' configurato. Si apre gia' sbloccato —
     // hai appena finito di averlo in mano, farti rifare l'impronta subito
     // sarebbe stato solo un tasto in piu'.
-    await this.attore.setFlag(MODULO, "setup", { fatto: true, quando: Date.now(), mondo: oraMondo() });
+    await this.attore.setFlag(MODULO, "setup", { fatto: true, quando: adesso(), mondo: oraMondo() });
     this._setupPasso = 0;
     this._sbloccato = true;
     this.render();
@@ -7952,7 +7941,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const contenuto = datiBackup(this.attore.flags?.[MODULO] ?? {}, {
       nome: this.attore.name,
       versioneModulo: game.modules.get(MODULO)?.version ?? "",
-      quando: Date.now()
+      quando: adesso()
     });
     const nomeFile = `agent-${(this.attore.name || "senza-nome").toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")

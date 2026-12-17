@@ -435,6 +435,78 @@ export function trovaEddies(attore) {
   return { valore: null, origine: null };
 }
 
+/* ------------------------------------------------------------------ */
+/* L'ora e la coda                                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * L'ora vera, in millisecondi, **del server**. Le scadenze — uno squillo
+ * di 45 secondi, l'invito a duello, la partenza di Roach Race — si
+ * misurano confrontando l'ora scritta da un client con quella di un altro:
+ * con `Date.now()` un computer con l'orologio indietro di un minuto
+ * riceveva le chiamate gia' scadute, e non squillavano mai. Foundry tiene
+ * lo scarto fra client e server in `game.time.serverTime`; prima che sia
+ * pronto si ripiega sull'ora del computer.
+ */
+export function adesso() {
+  const server = Number(globalThis.game?.time?.serverTime);
+  return Number.isFinite(server) && server > 0 ? server : Date.now();
+}
+
+/**
+ * Le code: un lavoro per volta per ogni chiave. Leggere un archivio,
+ * cambiarlo e riscriverlo sono tre passi, e due giri sovrapposti leggevano
+ * tutti e due la versione di prima — l'ultimo a scrivere cancellava
+ * l'altro. Due puntate di Roach Race arrivate insieme ne lasciavano una.
+ * In coda il secondo giro legge quello che il primo ha scritto.
+ *
+ * Mai un lavoro in coda che aspetti un altro lavoro **della stessa
+ * chiave**: si aspetterebbero a vicenda per sempre. Chiavi diverse si
+ * possono annidare.
+ */
+const CODE_LAVORI = new Map();
+
+export function inCoda(chiave, lavoro) {
+  const prima = CODE_LAVORI.get(chiave) ?? Promise.resolve();
+  const dopo = prima.then(lavoro, lavoro);
+  const fine = dopo.catch(() => {});
+  CODE_LAVORI.set(chiave, fine);
+  fine.then(() => { if (CODE_LAVORI.get(chiave) === fine) CODE_LAVORI.delete(chiave); });
+  return dopo;
+}
+
+/**
+ * Un tasto, un'azione alla volta. ApplicationV2 non spegne un bottone
+ * mentre la sua azione aspetta il server, e un doppio clic su «Invia 200
+ * eb» la faceva partire due volte: tutti e due i giri leggevano lo stesso
+ * saldo, a chi mandava i soldi uscivano una volta sola e a chi li riceveva
+ * arrivavano due. Lo stesso per HusTool, l'App Store e la console.
+ *
+ * Si avvolge ogni azione della finestra: finche' una che aspetta qualcosa
+ * non ha finito, i clic sulla stessa finestra cadono nel vuoto. Un'azione
+ * che non aspetta niente torna subito e non tiene occupato nessuno.
+ *
+ * `libere` sono le azioni che aspettano una finestra del sistema — il
+ * selettore di file del browser, il FilePicker — che puo' chiudersi senza
+ * dire niente: in guardia, l'Agent resterebbe bloccato per sempre.
+ */
+export function proteggiAzioni(azioni, { libere = [] } = {}) {
+  for (const [nome, voce] of Object.entries(azioni)) {
+    if (typeof voce === "function" && !libere.includes(nome)) azioni[nome] = unaAllaVolta(voce);
+  }
+  return azioni;
+}
+
+function unaAllaVolta(gestore) {
+  return function (event, target) {
+    if (this._azioneInCorso) return undefined;
+    const esito = gestore.call(this, event, target);
+    if (!(esito instanceof Promise)) return esito;
+    this._azioneInCorso = true;
+    return esito.finally(() => { this._azioneInCorso = false; });
+  };
+}
+
 /**
  * Scala una somma dagli eurodollari. Restituisce false se non e' possibile.
  * Il segno lo mette lei, quindi **non serve per restituire**: un rimborso

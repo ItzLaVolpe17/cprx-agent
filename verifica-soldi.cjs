@@ -54,7 +54,9 @@ function costante(nome) {
 
 const FUNZIONI = [
   "trovaEddies", "paga", "accredita", "movimenti", "limiteFilo", "segnaMovimento",
-  "applicaAccredito", "applicaRemoto", "segnaAvviso", "appPossedute", "appInstallate",
+  "applicaAccredito", "applicaAccreditoOra", "applicaRemoto", "segnaAvviso",
+  // L'ora del server e le code, che i giri dei soldi usano.
+  "adesso", "inCoda", "appPossedute", "appInstallate",
   "rinnovaAbbonamenti", "oraMondo",
   // L'abbonamento a Elflines passa dallo stesso giro del mese.
   // Chi puo' scrivere cosa sulla scheda di un altro.
@@ -63,7 +65,7 @@ const FUNZIONI = [
   // Le scadenze della Banca leggono lo stesso conto prima che arrivi.
   "scadenzeDelMese"
 ];
-const COSTANTI = ["PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE",
+const COSTANTI = ["CODE_LAVORI", "PERCORSI_EDDIES", "AVVISI_MASSIMI", "APP_ACQUISTABILI", "APP_DI_SERIE",
   "TIPO", "MEDSCAN_LIVELLI",
   "VITTO", "ELO_STAT", "ELO_CREAZIONE", "ELO_RANGO_MAX", "ELO_TETTO", "ELO_ABBONAMENTO",
   "ELO_ABILITA", "ELO_TITOLI", "ELO_ARMERIA", "ELO_INCANTESIMI", "ELO_LUOGHI"];

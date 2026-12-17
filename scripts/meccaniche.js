@@ -7,7 +7,7 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO, SUONO_MESSAGGIO, TIPO, suona
+  APP_ACQUISTABILI, MODULO, SUONO_MESSAGGIO, TIPO, suona, adesso, inCoda
 } from "./comune.js";
 import {
   attorePerNumero, cartaChat, invia, normalizzaNumero, numeroDi
@@ -493,9 +493,9 @@ export const HUSTOOL_LAVORETTI = [
 export const HUSTOOL_OFFERTE = 3;
 
 /**
- * Le tre offerte del momento. Nascono da chi sei e da quanti lavoretti hai
- * gia' fatto: restano le stesse a ogni ridisegno, cambiano quando ne prendi
- * uno. Tre offerte che girano a ogni clic sarebbero una slot machine.
+ * Le tre offerte del momento. Nascono da chi sei e dal giro dello storico
+ * (`giroHustool()`): restano le stesse a ogni ridisegno, cambiano quando ne
+ * prendi uno. Tre offerte che girano a ogni clic sarebbero una slot machine.
  */
 export function offerteHustool(seme, fatti) {
   let h = 2166136261;
@@ -507,6 +507,33 @@ export function offerteHustool(seme, fatti) {
     scelte.push(restanti.splice(h % restanti.length, 1)[0]);
   }
   return scelte;
+}
+
+/**
+ * Il giro delle offerte: cambia a ogni lavoretto preso. Prima era il numero
+ * di lavoretti nello storico, e lo storico si ferma a `HUSTOOL_STORICO`:
+ * al sessantesimo le offerte restavano le stesse per sempre. L'id
+ * dell'ultimo lavoretto cambia ogni volta, anche a storico pieno.
+ */
+export function giroHustool(voci) {
+  return Array.isArray(voci) && voci.length ? `${voci.length}:${voci.at(-1)?.id ?? ""}` : 0;
+}
+
+/** Quanti lavoretti tiene lo storico. */
+export const HUSTOOL_STORICO = 60;
+
+/**
+ * Lo storico con un lavoretto in piu', tagliato a `HUSTOOL_STORICO` — ma
+ * senza buttare i guai che il master non ha ancora segnato «Fatto»:
+ * stanno nella sua console finche' non li sistema, e un giocatore che
+ * insiste con HusTool non deve farli sparire.
+ */
+export function aggiungiHustool(voci, nuova) {
+  const tutte = [...(Array.isArray(voci) ? voci : []), nuova];
+  if (tutte.length <= HUSTOOL_STORICO) return tutte;
+  const tenute = tutte.slice(-HUSTOOL_STORICO);
+  const aperti = tutte.slice(0, -HUSTOOL_STORICO).filter(v => v?.esito === "guai" && !v.gestito);
+  return [...aperti, ...tenute];
 }
 
 /** I guai di HusTool che il master non ha ancora sistemato. */
@@ -563,7 +590,7 @@ export async function scattaWatchbox(attore, nota = "") {
   const stato = statoWatchbox(attore);
   if (!stato) return false;
   const allarmi = [...(Array.isArray(stato.allarmi) ? stato.allarmi : []), {
-    id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), nota: String(nota ?? "").trim()
+    id: foundry.utils.randomID(), quando: adesso(), mondo: oraMondo(), nota: String(nota ?? "").trim()
   }].slice(-WATCHBOX_ALLARMI_MASSIMI);
   await attore.setFlag(MODULO, "watchbox", { ...stato, allarmi });
   await segnaAvviso(attore, {
@@ -1502,13 +1529,18 @@ export function tintaAvatar(nome) {
 }
 
 /** Esegue un ordine sulla bacheca. Solo un GM: l'impostazione e' di mondo. */
-export async function eseguiGarden(op) {
-  if (!game.user.isGM) return false;
-  const nuove = opGarden(gardenPatch(), op);
-  if (!nuove) return false;
-  await scriviGardenPatch(nuove);
-  if (op.azione === "commenta") await avvisaAutoreGarden(nuove, op);
-  return true;
+export function eseguiGarden(op) {
+  if (!game.user.isGM) return Promise.resolve(false);
+  // In coda: il postino e il master dalla console scrivono sulla stessa
+  // bacheca, e un ordine che legge prima che l'altro abbia scritto lo
+  // cancellerebbe.
+  return inCoda("garden", async () => {
+    const nuove = opGarden(gardenPatch(), op);
+    if (!nuove) return false;
+    await scriviGardenPatch(nuove);
+    if (op.azione === "commenta") await avvisaAutoreGarden(nuove, op);
+    return true;
+  });
 }
 
 /**
@@ -1585,7 +1617,13 @@ export function corseRoach() {
 }
 
 /** Il postino deposita la busta nell'archivio. Rifarlo e' innocuo. */
-export async function depositaRoach(f) {
+export function depositaRoach(f) {
+  // In coda anche se oggi la chiama solo il postino, che e' gia' in fila:
+  // due puntate arrivate insieme ne lasciavano una.
+  return inCoda("roach", () => depositaRoachOra(f));
+}
+
+async function depositaRoachOra(f) {
   let corse = archivioRoach();
   if (f.corsa?.id && !corse.some(c => c.id === f.corsa.id)) {
     corse = [...corse, { ...f.corsa, puntate: [] }];
@@ -1609,7 +1647,7 @@ export async function inviaRoach(dati) {
     tipo: TIPO.ROACH,
     idVoce: foundry.utils.randomID(),
     anonimo: false,
-    quando: Date.now(), mondo: oraMondo(),
+    quando: adesso(), mondo: oraMondo(),
     ...dati
   };
   return ChatMessage.create({

@@ -33,13 +33,14 @@ function costante(nome) {
 
 const FUNZIONI = [
   "prefissoNumeri", "normalizzaNumero", "numeroDi", "rubricaNumeri", "attorePerNumero",
-  "pulisciIdentita", "datiMaster", "scriviDatiMaster", "identitaMasterTutte", "identitaMaster",
+  "pulisciIdentita", "datiMaster", "scriviDatiMaster", "modificaDatiMaster", "inCoda",
+  "identitaMasterTutte", "identitaMaster",
   "identitaPerNumero", "numeriMaster", "scriviIdentitaMaster", "aggiungiIdentitaMaster",
   "attivaIdentitaMaster", "eliminaIdentitaMaster", "numeroMasterLibero", "numeroMasterProposto",
   "voceDiIdentita", "trafficoMaster", "nuoviMaster", "eRichiesta", "richiesteAlMaster",
   "chiudiRichiestaMaster", "chiaveGruppo"
 ];
-const COSTANTI = ["TIPO", "TIPI_DA_ARCHIVIARE", "PREFISSO_GRUPPO"];
+const COSTANTI = ["TIPO", "TIPI_DA_ARCHIVIARE", "PREFISSO_GRUPPO", "CODE_LAVORI", "NON_SCRIVERE"];
 
 /* --- il mondo finto ---------------------------------------------------- */
 
@@ -216,6 +217,28 @@ const sms = (idVoce, da, a, extra = {}) =>
     await f.scriviIdentitaMaster({ nome: "Centralino", numero: "555-1000" });
     uguale(f.identitaMasterTutte().length, 1, "uno");
     uguale(f.identitaMaster().nome, "Centralino", "attivo");
+  });
+
+  await prova("due scritture sovrapposte sui PNG non si cancellano a vicenda", async () => {
+    // Il server risponde dopo 40 ms: senza la coda la seconda scrittura
+    // leggeva i PNG di prima e si portava via la prima.
+    const set = scatola.game.settings.set;
+    scatola.game.settings.set = (m, k, v) =>
+      new Promise(r => setTimeout(() => r(set(m, k, v)), 40));
+    try {
+      const id = f.identitaMaster().id;
+      await Promise.all([
+        f.scriviIdentitaMaster({ letti: { "555-0142": 7 } }, id),
+        f.scriviIdentitaMaster({ filo: [sms("v20", "555-0142", "555-1000")] }, id),
+        f.aggiungiIdentitaMaster({ nome: "Ricettatore", numero: "555-2000" })
+      ]);
+      const centralino = f.identitaMasterTutte().find(i => i.id === id);
+      uguale(centralino.letti, { "555-0142": 7 }, "i letti");
+      uguale(centralino.filo.map(v => v.idVoce), ["v20"], "il filo");
+      uguale(f.identitaMasterTutte().map(i => i.nome), ["Centralino", "Ricettatore"], "il PNG nuovo");
+    } finally {
+      scatola.game.settings.set = set;
+    }
   });
 
   console.log(falliti ? `\n${falliti} su ${fatti} non passano` : `\nverifica-png: tutto a posto (${fatti})`);

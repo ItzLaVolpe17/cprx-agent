@@ -6,7 +6,7 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  TIPO, accredita, davanti, trovaEddies
+  TIPO, accredita, davanti, trovaEddies, adesso, proteggiAzioni
 } from "./comune.js";
 import {
   aggiungiIdentitaMaster, applicaTemaA, attivaIdentitaMaster,
@@ -228,6 +228,12 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       sessioneCopia: AgentMaster.#onSessioneCopia
     }
   };
+
+  // Un doppio clic non fa partire due volte la stessa azione: vedi
+  // `proteggiAzioni()`.
+  static {
+    proteggiAzioni(this.DEFAULT_OPTIONS.actions, { libere: ["mandaImmagine"] });
+  }
 
   static PARTS = { schermo: { template: `modules/${MODULO}/templates/master.hbs` } };
 
@@ -1020,7 +1026,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       vistaMasterSessione: true,
       inizio: new Date(inizio).toLocaleString(game.i18n.lang,
         { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
-      durata: durataSessione(Date.now() - inizio),
+      durata: durataSessione(adesso() - inizio),
       giocoDa: formattaData(istante(Number(sessione.mondo) || 0), { day: "numeric", month: "short", year: "numeric" }),
       giocoA: formattaData(istante(), { day: "numeric", month: "short", year: "numeric" }),
       tempoPassato: giorni > 0
@@ -1737,7 +1743,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * `opQg()`, cosi' chi chiama sa se e' andata.
    */
   async #eseguiQg(ordine, { chi = "" } = {}) {
-    const esito = opQg(statoQg(), { ...ordine, chi, ora: { quando: Date.now(), mondo: oraMondo() } });
+    const esito = opQg(statoQg(), { ...ordine, chi, ora: { quando: adesso(), mondo: oraMondo() } });
     if (esito.errore) {
       if (esito.errore !== "niente") ui.notifications.warn(game.i18n.localize(`CPRX.QgErrore_${esito.errore}`));
       return esito;
@@ -1889,7 +1895,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = corpArchivio();
     if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), ...dati });
+      voci.push({ id: foundry.utils.randomID(), quando: adesso(), mondo: oraMondo(), ...dati });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
       if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
@@ -1932,7 +1938,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = bdArchivio();
     if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), quando: Date.now(), mondo: oraMondo(), ...dati });
+      voci.push({ id: foundry.utils.randomID(), quando: adesso(), mondo: oraMondo(), ...dati });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
       if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
@@ -1970,7 +1976,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       autore: this.#leggiFirma(),
       numero: identitaMaster().numero,
       testo,
-      quando: Date.now(),
+      quando: adesso(),
       mondo: oraMondo(),
       master: true
     });
@@ -1995,7 +2001,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       autore: this.#leggiFirma(),
       numero: identitaMaster().numero,
       testo,
-      quando: Date.now(),
+      quando: adesso(),
       mondo: oraMondo(),
       master: true
     });
@@ -2291,7 +2297,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const voci = incarichiVoci();
     if (this.stato.fascicolo === "nuovo") {
-      const voce = { id: foundry.utils.randomID(), creato: Date.now(), mondo: oraMondo(), ...dati };
+      const voce = { id: foundry.utils.randomID(), creato: adesso(), mondo: oraMondo(), ...dati };
       voci.push(voce);
       await scriviIncarichi(voci);
       await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true });
@@ -2374,7 +2380,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       `[name="dtEsito-${target.dataset.id}"]`)?.value ?? "").trim();
 
     const voci = downtimeDi(attore).map(v => v.id === target.dataset.id
-      ? { ...v, stato: "chiuso", esito, chiuso: Date.now() }
+      ? { ...v, stato: "chiuso", esito, chiuso: adesso() }
       : v);
 
     await scriviDowntime(attore, voci);
@@ -2643,7 +2649,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     await segnaMovimento(attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       importo: segno * importo,
       causale,
       controparte: game.i18n.localize("CPRX.BancaFixer")
@@ -2679,7 +2685,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     await segnaMovimento(attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       importo: quanto,
       causale,
       controparte: master.nome || game.i18n.localize("CPRX.BancaFixer")
@@ -2887,7 +2893,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #segnaFiloLetto(chiave) {
     if (!chiave) return;
     const master = identitaMaster();
-    await scriviIdentitaMaster({ letti: { ...master.letti, [chiave]: Date.now() } });
+    await scriviIdentitaMaster({ letti: { ...master.letti, [chiave]: adesso() } });
   }
 
   /* --- le chiamate del numero libero --- */

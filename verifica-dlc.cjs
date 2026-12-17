@@ -29,8 +29,8 @@ function costante(nome) {
   return m[0];
 }
 
-const NOMI = ["offerteHustool", "cercaCitinet", "aggiungiRecente", "telemetriaIaaa"];
-const COSTANTI = ["HUSTOOL_LAVORETTI", "HUSTOOL_OFFERTE", "COPERTURE", "ALEX_RECENTI", "VD_LIVELLI"];
+const NOMI = ["offerteHustool", "giroHustool", "aggiungiHustool", "cercaCitinet", "aggiungiRecente", "telemetriaIaaa"];
+const COSTANTI = ["HUSTOOL_LAVORETTI", "HUSTOOL_STORICO", "HUSTOOL_OFFERTE", "COPERTURE", "ALEX_RECENTI", "VD_LIVELLI"];
 
 const contesto = {};
 vm.runInNewContext(
@@ -38,8 +38,8 @@ vm.runInNewContext(
     + `\nthis.esporta = { ${[...NOMI, ...COSTANTI].join(", ")} };`,
   contesto);
 const {
-  offerteHustool, cercaCitinet, aggiungiRecente, telemetriaIaaa,
-  HUSTOOL_LAVORETTI, HUSTOOL_OFFERTE, COPERTURE, ALEX_RECENTI, VD_LIVELLI
+  offerteHustool, giroHustool, aggiungiHustool, cercaCitinet, aggiungiRecente, telemetriaIaaa,
+  HUSTOOL_LAVORETTI, HUSTOOL_STORICO, HUSTOOL_OFFERTE, COPERTURE, ALEX_RECENTI, VD_LIVELLI
 } = contesto.esporta;
 
 let falliti = 0;
@@ -77,6 +77,30 @@ prova("le offerte cambiano prendendone una", cambiate >= 90);
 prova("in cento lavoretti esce tutto l'elenco", viste.size === HUSTOOL_LAVORETTI.length);
 prova("due personaggi non hanno le stesse offerte in tutto",
   [0, 1, 2, 3, 4].some(n => JSON.stringify(offerteHustool("attoreA", n)) !== JSON.stringify(offerteHustool("attoreB", n))));
+
+// Lo storico si ferma a HUSTOOL_STORICO: prima le offerte nascevano dalla
+// sua lunghezza, e da li' in poi restavano le stesse per sempre.
+let storico = [];
+let giriFermi = 0;
+let precedenti = offerteHustool("attoreA", giroHustool(storico));
+for (let n = 1; n <= HUSTOOL_STORICO + 40; n++) {
+  storico = aggiungiHustool(storico, { id: `l${n}`, esito: "bene" });
+  const ora = offerteHustool("attoreA", giroHustool(storico));
+  if (n > HUSTOOL_STORICO && JSON.stringify(ora) === JSON.stringify(precedenti)) giriFermi += 1;
+  precedenti = ora;
+}
+prova("lo storico resta a HUSTOOL_STORICO", storico.length === HUSTOOL_STORICO);
+prova("a storico pieno le offerte girano ancora", giriFermi <= 8);
+prova("il giro e' lo stesso a ogni ridisegno",
+  giroHustool(storico) === giroHustool([...storico]));
+
+// Un guaio non ancora sistemato dal master non esce dallo storico.
+storico = aggiungiHustool([], { id: "g1", esito: "guai" });
+storico = aggiungiHustool(storico, { id: "g2", esito: "guai", gestito: true });
+for (let n = 1; n <= HUSTOOL_STORICO + 5; n++) storico = aggiungiHustool(storico, { id: `b${n}`, esito: "bene" });
+prova("il guaio aperto resta nello storico", storico.some(v => v.id === "g1"));
+prova("il guaio gia' sistemato cade come gli altri", !storico.some(v => v.id === "g2"));
+prova("il guaio aperto non allunga lo storico di piu' di se stesso", storico.length === HUSTOOL_STORICO + 1);
 
 /* --- Alex: la CitiNet locale --------------------------------------------- */
 

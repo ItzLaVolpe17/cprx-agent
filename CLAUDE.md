@@ -50,6 +50,7 @@ verifica-note.cjs      prova la formattazione delle note
 verifica-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
 verifica-sessione.cjs  prova il riepilogo della sessione
 verifica-dlc.cjs       prova HusTool, Alex, Big IAAA e le coperture di 4Tify
+verifica-code.cjs      prova le code, la guardia sul doppio clic e l'ora del server
 verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
 verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
@@ -275,7 +276,7 @@ L'unica cosa scritta è l'impostazione di mondo `sessione`:
 { inizio, mondo, eddies: { idAttore: n }, rep: { idAttore: n } }
 ```
 
-`inizio` è l'ora vera (`Date.now()`), e su quella si taglia tutto: la
+`inizio` è l'ora vera (`adesso()`, l'ora del server), e su quella si taglia tutto: la
 sessione è una serata al tavolo, e in una serata il master può far passare un
 mese di gioco o nemmeno un minuto. `mondo` serve solo a dire quanto tempo di
 gioco è passato. Le due fotografie servono perché **il ledger della
@@ -509,8 +510,12 @@ orizzontale, dentro `vistaHome`:
 | 1 · applicazioni | la griglia, App di serie e App comprate |
 | 2 · rete e sistema | numero, riempimento dell'archivio, stato del dispositivo, registro del traffico |
 
-Si cambia pagina in tre modi: i trattini sotto la pista (`data-action="pagina"`),
-le frecce sinistra e destra, il trascinamento. Il trascinamento scrive la
+Si cambia pagina in due modi: i trattini sotto la pista (`data-action="pagina"`)
+e il trascinamento. **Le frecce no**: in Foundry muovono il token
+selezionato — che è proprio quello di cui hai aperto il telefono — e le
+prende prima dell'Agent, come il Tab (trappola 54). Fino alla 0.19.0 una
+freccia cambiava pagina *e* faceva fare un passo al personaggio, e con
+l'Agent aperto ma la mappa in mano la pagina girava da sola. Il trascinamento scrive la
 trasformazione **direttamente sul nodo** e ridisegna una volta sola quando si
 lascia: un render per movimento del dito rileggerebbe tutto il filo e
 perderebbe il gesto a meta'.
@@ -569,7 +574,10 @@ La striscia si chiude da sola dopo `STRISCIA_DURATA` (sei secondi), con la
 ×, o toccandola; in tutti e tre i casi passa da `#segnaStrisciaVista()`. Il
 flag lo scrive solo chi possiede la scheda, e **mai il GM che guarda dentro
 l'Agent di un giocatore**: lo segnerebbe visto al posto suo. In quel caso
-resta il valore sull'istanza. L'animazione d'ingresso parte una volta per
+resta il valore sull'istanza. La regola sta in `segnoPerConto()` e vale per
+**tutti** i segni di «già visto» — i letti dei messaggi, le mail aperte di
+ZPost, le chiamate perse guardate: fino alla 0.19.0 valeva solo qui, e un
+master che curiosava in un filo spegneva il pallino al giocatore. L'animazione d'ingresso parte una volta per
 riga (`_strisciaAnimata`): un ridisegno qualsiasi non la fa riscendere.
 
 Nessuna di queste strade segna niente per letto: il pallino nell'elenco
@@ -1261,7 +1269,7 @@ Per questo ogni voce nuova porta **due** istanti:
 
 | chiave | cos'è | serve a |
 |---|---|---|
-| `quando` | `Date.now()`, millisecondi veri | scadenze (squilli, inviti, chiamate), ordinamento, deduplicazione |
+| `quando` | `adesso()`, millisecondi veri **del server** | scadenze (squilli, inviti, chiamate), ordinamento, deduplicazione |
 | `mondo` | `oraMondo()`, secondi di `worldTime` | tutto quello che si **mostra** |
 
 `quando` resta perché le scadenze vanno misurate in tempo vero: uno squillo
@@ -1722,6 +1730,13 @@ Nel frattempo `traffico()` legge il `filo` e la giacenza insieme, senza
 doppioni (`idVoce`), quindi il giro funziona lo stesso — cambia solo che la
 posta non è ancora stata archiviata.
 
+**Il postino consegna una busta per volta** (`inCoda("postino", …)`
+nell'hook, e `consegnaArretrati()` passa dalla stessa coda). Dentro la
+consegna ci sono archivi che si leggono, si cambiano e si riscrivono — le
+corse di Roach Race, la bacheca di Garden, l'archivio dei PNG — e due
+consegne sovrapposte leggevano tutte e due quello di prima: l'ultima a
+scrivere cancellava l'altra. Vedi la trappola 57.
+
 Una busta ha due capi, o più: `daAttore` e `aAttore` per la corrispondenza a
 due, `aAttori` per un gruppo — il postino scrive una copia su ognuna di quelle
 schede. Vedi «I gruppi».
@@ -1886,6 +1901,8 @@ Due modi di chiedere, e la differenza conta:
 
 Il postino scrive la copia nell'archivio di **ogni** PNG che la voce tocca
 (da lui, a lui, o lui fra i membri di un gruppo) e solo in quello.
+
+Ogni scrittura sull'archivio dei PNG passa da `modificaDatiMaster()`, che legge, cambia e scrive dentro la coda `"png"` (trappola 57): il postino che archivia e il master che segna letto non si cancellano più a vicenda.
 
 `identitaMaster()` senza PNG torna un guscio con `id: null` e `numero: ""`:
 chi la legge non deve controllare `null`. `scriviIdentitaMaster()` su un PNG
@@ -2124,9 +2141,12 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     porta `position: relative; z-index: 11`. Senza, l'ora e la rete
     sparivano su home e vetro di blocco, le uniche due viste dove lo sfondo
     si vede — e da nessun'altra parte, il che rendeva il difetto illeggibile.
-19. **L'ascoltatore delle frecce sta su `window`.** Va staccato uscendo dalla
-    home e alla chiusura, altrimenti resta appeso e ridisegna a vuoto mentre
-    sei dentro un'App. Se ne occupa `#staccaTasti()`.
+19. **Le frecce non sono dell'Agent.** C'era un ascoltatore su `window` che
+    cambiava pagina della home, ma Foundry le frecce le prende prima — muovono
+    il token selezionato — e l'Agent resta `ui.activeWindow` anche dopo un
+    clic sulla mappa: una freccia faceva tutte e due le cose. È stato tolto.
+    Chi vuole scorciatoie da tastiera nell'Agent sappia che ogni tasto che
+    Foundry usa (frecce, Tab, WASD, spazio) è già preso.
 20. **La regola generica sugli input colpisce anche le checkbox.**
     `.cprx-agent input` dava bordo, fondo e padding a *qualunque* input: la
     checkbox disegnava la sua casella nativa dentro quel riquadro — due
@@ -2339,7 +2359,8 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     bottone. Rubargliela dall'Agent sarebbe peggio del difetto. La regola
     resta perché il focus ci arriva comunque — un campo, un clic — e un
     contorno tagliato è un difetto lo stesso; con il mouse `:focus-visible`
-    non si accende.
+    non si accende. Per lo stesso motivo le frecce non cambiano pagina
+    (trappola 19).
 55. **`render(true)` non porta la finestra davanti.** Aperto dalla scheda
     del personaggio, l'Agent finiva sotto la scheda, e uno già aperto
     restava dov'era: sembrava che il tasto non facesse niente. Le due
@@ -2353,6 +2374,49 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     stile: una regola sotto quella misura fa fallire la verifica. L'unica
     eccezione sono le lettere sotto le cifre del tastierino, che sono
     decorazione.
+
+57. **Leggere, cambiare e riscrivere sono tre passi.** Un archivio in
+    un'impostazione di mondo o in un flag si aggiorna leggendolo, facendone
+    una copia cambiata e riscrivendola: due giri sovrapposti leggono tutti
+    e due la versione di prima, e l'ultimo a scrivere cancella l'altro.
+    Succedeva alle puntate di Roach Race piazzate insieme, all'archivio di
+    un PNG (il postino archiviava una risposta mentre il master segnava
+    letto il filo) e agli avvisi di una scheda. Ogni giro di questo tipo
+    passa da `inCoda(chiave, lavoro)` (`comune.js`): `"postino"` per le
+    consegne, `"png"` per `modificaDatiMaster()`, `"garden"`, `"roach"`,
+    `avvisi:<id>`, `accredito:<id>`. **La lettura va dentro il lavoro in
+    coda**, non prima: una copia letta fuori è già vecchia. E un lavoro in
+    coda non aspetta mai un altro lavoro della stessa chiave — si
+    aspetterebbero per sempre — per questo `consegna()` scrive i PNG con
+    `modificaDatiMaster()` e non con `scriviIdentitaMaster()`.
+    Il `filo` di un attore non ci è mai cascato, ma per caso: `archivia()`
+    fa `push` sull'elenco che `getFlag()` restituisce, che è quello del
+    documento, e il giro dopo lo legge già cambiato. Non è una garanzia su
+    cui costruire. La coda vale **per un client solo**: due client che
+    scrivono la stessa cosa insieme restano un limite (vedi «Limiti noti»).
+58. **Un doppio clic fa due volte quello che il primo clic faceva.**
+    ApplicationV2 non spegne il bottone mentre l'azione aspetta il server:
+    due clic su «Invia 200 eb» leggevano lo stesso saldo, a chi mandava
+    uscivano una volta e a chi riceveva arrivavano due. Tutte le azioni
+    delle due finestre passano da `proteggiAzioni()` (un blocco `static`
+    sotto `DEFAULT_OPTIONS`): finché un'azione che aspetta non ha finito, i
+    clic sulla stessa finestra cadono. Un'azione che non aspetta niente
+    non blocca. Restano fuori (`libere`) le azioni che aspettano una
+    finestra del sistema che può chiudersi senza dirlo — il selettore di
+    file del browser, il FilePicker — perché lì la finestra resterebbe
+    occupata per sempre. Chi chiama un gestore da fuori (l'Invio nel filo)
+    passa da `this.options.actions.<nome>`, non da `Agent.#onQualcosa`,
+    così vale la stessa guardia.
+59. **L'ora di un client non è l'ora di un altro.** Uno squillo scade dopo
+    45 secondi misurati da chi riceve sull'ora scritta da chi chiama: con
+    `Date.now()` un computer con l'orologio indietro di un minuto riceveva
+    le chiamate già scadute, e non squillavano mai; le puntate di Roach
+    Race fuori dai tre secondi di tolleranza si scartavano senza dirlo.
+    Ogni ora vera del modulo passa da `adesso()`, che legge
+    `game.time.serverTime` (lo scarto col server lo misura Foundry) e
+    ripiega su `Date.now()` solo prima che Foundry sia pronto. Le voci
+    archiviate prima della 0.19.1 hanno l'ora del computer di chi le ha
+    scritte: per ordinarle va bene lo stesso.
 
 ## Cosa fanno le App
 
@@ -2382,7 +2446,7 @@ niente di diverso nel giro dell'acquisto.
 | ZPost | 0 | La posta. Corrispondenza come gli SMS — stesso filo, stesso ufficio postale — ma con **oggetto** e testo lungo, e per questo `TIPO.EMAIL` la tiene separata: in Messaggi non compare, e nemmeno il contrario. Si scrive, si risponde, si inoltra e si cancella; arriva col suono, la notifica e la striscia. Vedi «ZPost» qui sotto |
 | Garden | 0 | Il Data Pool locale: la bacheca del tavolo. È l'**unico archivio condiviso su cui scrivono anche i giocatori**, quindi i post viaggiano come buste e li deposita il postino. Il cuore è per numero, non un contatore: sta nell'elenco di chi l'ha messo. Sotto ogni post ci sono i commenti, e ognuno cancella i propri post e i propri commenti. Il master modera dalla console. Vedi «Garden» qui sotto |
 | BangMe! | 10 E$ | «Trasferire denaro tra due Agent con l'App installata.» I soldi sono quelli della scheda e la strada è quella della Banca — addebito diretto, accredito sulla busta, la stessa funzione. Cambia il gesto: tre passi, a chi (dalla rubrica), quanto (importi pronti), conferma |
-| HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM. Le **tre offerte** vengono da un elenco chiuso (`HUSTOOL_LAVORETTI`) e sono **titoli e basta**: ognuna dura, paga e si tira allo stesso modo. Cambiano quando ne prendi una (`offerteHustool()`), non a ogni ridisegno. L'esito dell'ultimo si legge nell'App, e i guai arrivano al master (vedi «La console non è un Agent») |
+| HusTool | 20 E$ | «Voglio il cash»: mezz'ora, dieci eurodollari, un 1d10. Con **1** va male e non prendi niente; con **10** finisce ma ci sono guai e il master tira sulla tabella degli incontri. I soldi si accreditano davvero, il tempo avanza se a premere è un GM. Le **tre offerte** vengono da un elenco chiuso (`HUSTOOL_LAVORETTI`) e sono **titoli e basta**: ognuna dura, paga e si tira allo stesso modo. Cambiano quando ne prendi una (`offerteHustool()` col giro di `giroHustool()`: l'id dell'ultimo lavoretto, perché lo storico si ferma a `HUSTOOL_STORICO` e il suo conto prima bloccava le offerte al sessantesimo), non a ogni ridisegno. Lo storico taglia i più vecchi ma **non i guai aperti** (`aggiungiHustool()`): restano finché il master non li segna «Fatto». L'esito dell'ultimo si legge nell'App, e i guai arrivano al master (vedi «La console non è un Agent») |
 | Roach Race | 20 E$ | Una corsa di scarafaggi su cui punta il tavolo. Chi apre la corsa dà un minuto a tutti per scegliere, poi i sei corrono. Ogni scarafaggio ha almeno quattro puntate dalla rete, e si vedono solo i conti, non i nomi. Vedi «Roach Race» qui sotto |
 | WatchBox | 50 E$ | Cinque minuti per mappare la stanza, poi l'Agent resta lì e suona. Due limiti veri: **non funziona con un Agent Interno** — va lasciato in mezzo alla stanza — e si elude con **Furtività VD 13**. A suonare lo fa il master dalla console: l'allarme finisce nel registro della stanza e il telefono squilla. La piantina a griglia è disegno (`aria-hidden`): l'ultimo allarme accende una cella scelta dal suo id, non dice dove è entrato qualcuno |
 | Brainwasher | 50 E$/mese | Il canone si paga davvero: `mensile: true` in `APP_ACQUISTABILI`, e `rinnovaAbbonamenti()` lo riscuote insieme all'affitto finché l'App è **installata**. Senza soldi l'abbonamento decade e l'App si disinstalla; reinstallarla paga il mese. Un'ora al giorno per una settimana, poi 1d10: **pari**, la terapia dura un giorno di meno; **dispari**, uno di più. Il conto è di **giorni di mondo**: due sessioni nello stesso giorno non contano due volte, altrimenti il ciclo di una settimana si chiude in tre secondi |
@@ -2923,6 +2987,7 @@ node verifica-note.cjs
 node verifica-backup.cjs
 node verifica-sessione.cjs
 node verifica-dlc.cjs
+node verifica-code.cjs
 ```
 
 Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
@@ -2930,7 +2995,7 @@ che non passa non esce.
 
 ### Le prove sulle funzioni pure
 
-Undici file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
+Dodici file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
 modulo con `vm` ed eseguono quelle** — il testo lo dà `verifica-sorgente.cjs`,
 che rimette in fila i pezzi senza import ed `export`. Una copia si sarebbe scollata dal
 codice vero al primo ritocco, e una prova che passa mentre il modulo è rotto è
@@ -2949,7 +3014,8 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 | `verifica-note.cjs` | la formattazione delle note: ogni segno, i tag scritti a mano che escono sfuggiti, l'anteprima senza segni, il conto delle caselle, e che spuntare tocchi solo la riga giusta e solo se è ancora una casella |
 | `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è |
 | `verifica-sessione.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
-| `verifica-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco), la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
+| `verifica-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco, anche oltre il sessantesimo lavoretto), lo storico che si ferma a sessanta tenendo i guai aperti, la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
+| `verifica-code.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) e `adesso()` con e senza l'ora del server |
 
 `verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
 vero** con dei globali finti che rispondono a tutto. Prende quello che le

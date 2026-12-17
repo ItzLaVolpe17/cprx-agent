@@ -7,7 +7,7 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO, TIPO, accredita, trovaEddies
+  APP_ACQUISTABILI, MODULO, TIPO, accredita, trovaEddies, adesso, inCoda
 } from "./comune.js";
 import {
   elencoGiocatori, segnaMovimento, sonoIlPostino
@@ -889,12 +889,12 @@ export async function riscuotiMese({ causale = null } = {}) {
     if (puoPagare && await accredita(attore, -stato.totale, causale ?? game.i18n.localize("CPRX.CasaCausale"))) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: -stato.totale,
         causale: causale ?? game.i18n.localize("CPRX.CasaCausale"),
         controparte: game.i18n.localize("CPRX.CasaPadrone")
       });
-      await attore.setFlag(MODULO, "casa", { ...attuale, ultimoPagamento: Date.now(), ultimoPagamentoMondo: oraMondo() });
+      await attore.setFlag(MODULO, "casa", { ...attuale, ultimoPagamento: adesso(), ultimoPagamentoMondo: oraMondo() });
       pagati += 1;
     } else {
       await attore.setFlag(MODULO, "casa", {
@@ -927,7 +927,7 @@ async function rinnovaAbbonamenti(attore) {
     if (await accredita(attore, -def.prezzo, causale)) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
-        quando: Date.now(), mondo: oraMondo(),
+        quando: adesso(), mondo: oraMondo(),
         importo: -def.prezzo,
         causale,
         controparte: def.produttore ?? ""
@@ -953,7 +953,7 @@ async function rinnovaAbbonamenti(attore) {
   if (await accredita(attore, -ELO_ABBONAMENTO, causale)) {
     await segnaMovimento(attore, {
       id: foundry.utils.randomID(),
-      quando: Date.now(), mondo: oraMondo(),
+      quando: adesso(), mondo: oraMondo(),
       importo: -ELO_ABBONAMENTO,
       causale,
       controparte: "Segotari"
@@ -1543,15 +1543,19 @@ const AVVISI_MASSIMI = 20;
  * scheda lo sente anche: la riga nel quadro da sola non la vede nessuno
  * finche' non torna alla home (vedi l'hook `updateActor`).
  */
-export async function segnaAvviso(attore, avviso) {
-  const attuali = attore.getFlag(MODULO, "calendario")?.avvisi ?? [];
-  const avvisi = [...(Array.isArray(attuali) ? attuali : []), {
-    id: foundry.utils.randomID(),
-    quando: Date.now(), mondo: oraMondo(),
-    ...avviso
-  }].slice(-AVVISI_MASSIMI);
+export function segnaAvviso(attore, avviso) {
+  // In coda per scheda: due avvisi scritti insieme — un incarico nuovo
+  // mentre scatta il mese — leggevano lo stesso elenco, e uno spariva.
+  return inCoda(`avvisi:${attore?.id ?? ""}`, () => {
+    const attuali = attore.getFlag(MODULO, "calendario")?.avvisi ?? [];
+    const avvisi = [...(Array.isArray(attuali) ? attuali : []), {
+      id: foundry.utils.randomID(),
+      quando: adesso(), mondo: oraMondo(),
+      ...avviso
+    }].slice(-AVVISI_MASSIMI);
 
-  return attore.setFlag(MODULO, "calendario", { avvisi });
+    return attore.setFlag(MODULO, "calendario", { avvisi });
+  });
 }
 
 export function avvisiDi(attore) {
@@ -1664,13 +1668,13 @@ export async function nuovaSessione() {
     eddies[attore.id] = trovaEddies(attore).valore;
     rep[attore.id] = trovaReputazione(attore).valore;
   }
-  const dati = { inizio: Date.now(), mondo: oraMondo(), eddies, rep };
+  const dati = { inizio: adesso(), mondo: oraMondo(), eddies, rep };
   await game.settings.set(MODULO, "sessione", dati);
   return dati;
 }
 
 /** Al primo avvio del postino: se l'ultima sessione e' vecchia, ne apre una. */
-export async function sessioneAutomatica(adesso = Date.now()) {
+export async function sessioneAutomatica(adesso = adesso()) {
   if (!game.user.isGM || !sonoIlPostino()) return;
   const sessione = sessioneCorrente();
   if (sessione && adesso - sessione.inizio < SESSIONE_SCADE) return;

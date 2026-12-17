@@ -7,7 +7,7 @@
 
 import {
   APP_ACQUISTABILI, DURATA_INVITO, DURATA_MASSIMA_CHIAMATA, DURATA_SQUILLO,
-  MODULO, TEMI, TIPI_DA_ARCHIVIARE, TIPO, accredita, esc
+  MODULO, TEMI, TIPI_DA_ARCHIVIARE, TIPO, accredita, esc, adesso, inCoda
 } from "./comune.js";
 import {
   dataZero, istante, statoCasa
@@ -216,6 +216,27 @@ async function scriviDatiMaster(dati) {
   });
 }
 
+/**
+ * Legge i PNG, li fa cambiare a `cambia` e li riscrive, **in coda**: il
+ * postino che archivia una risposta e il master che segna letto lo stesso
+ * filo riscrivevano tutti e due l'impostazione intera, e vinceva l'ultimo —
+ * la risposta spariva dall'archivio del PNG. `cambia` lavora sui dati che
+ * riceve e torna quello che chi chiama si aspetta; se torna `undefined`
+ * senza aver cambiato niente si scrive lo stesso, e non costa niente.
+ * Torna `NON_SCRIVERE` per fermarsi senza scrivere.
+ */
+const NON_SCRIVERE = Symbol("nonScrivere");
+
+function modificaDatiMaster(cambia) {
+  return inCoda("png", async () => {
+    const dati = datiMaster();
+    const esito = await cambia(dati);
+    if (esito === NON_SCRIVERE) return null;
+    const scritto = await scriviDatiMaster(dati);
+    return esito === undefined ? scritto : esito;
+  });
+}
+
 export function identitaMasterTutte() {
   return datiMaster().identita;
 }
@@ -249,36 +270,38 @@ export function numeriMaster() {
  * segnare letto un filo quando non c'e' nessun PNG non deve lasciare un
  * PNG senza nome e senza numero nell'elenco.
  */
-export async function scriviIdentitaMaster(parziale, id = null) {
-  const dati = datiMaster();
-  const cerca = id ?? dati.attiva;
-  const indice = dati.identita.findIndex(i => i.id === cerca);
-  if (indice >= 0) {
-    dati.identita[indice] = pulisciIdentita({ ...dati.identita[indice], ...parziale });
-  } else {
-    if (!normalizzaNumero(parziale?.numero)) return null;
+export function scriviIdentitaMaster(parziale, id = null) {
+  return modificaDatiMaster((dati) => {
+    const cerca = id ?? dati.attiva;
+    const indice = dati.identita.findIndex(i => i.id === cerca);
+    if (indice >= 0) {
+      dati.identita[indice] = pulisciIdentita({ ...dati.identita[indice], ...parziale });
+      return undefined;
+    }
+    if (!normalizzaNumero(parziale?.numero)) return NON_SCRIVERE;
     const nuova = pulisciIdentita({ ...parziale, id: cerca ?? undefined });
     dati.identita.push(nuova);
     if (!dati.attiva) dati.attiva = nuova.id;
-  }
-  return scriviDatiMaster(dati);
+    return undefined;
+  });
 }
 
 /** Un PNG nuovo: nasce attivo, perche' lo si crea per scriverci subito. */
-export async function aggiungiIdentitaMaster({ nome = "", numero = "" } = {}) {
-  const dati = datiMaster();
-  const nuova = pulisciIdentita({ nome, numero });
-  dati.identita.push(nuova);
-  dati.attiva = nuova.id;
-  await scriviDatiMaster(dati);
-  return nuova;
+export function aggiungiIdentitaMaster({ nome = "", numero = "" } = {}) {
+  return modificaDatiMaster((dati) => {
+    const nuova = pulisciIdentita({ nome, numero });
+    dati.identita.push(nuova);
+    dati.attiva = nuova.id;
+    return nuova;
+  });
 }
 
 export async function attivaIdentitaMaster(id) {
-  const dati = datiMaster();
-  if (!dati.identita.some(i => i.id === id) || dati.attiva === id) return;
-  dati.attiva = id;
-  await scriviDatiMaster(dati);
+  await modificaDatiMaster((dati) => {
+    if (!dati.identita.some(i => i.id === id) || dati.attiva === id) return NON_SCRIVERE;
+    dati.attiva = id;
+    return undefined;
+  });
 }
 
 /**
@@ -287,10 +310,11 @@ export async function attivaIdentitaMaster(id) {
  * piu': scrivergli torna «numero inesistente».
  */
 export async function eliminaIdentitaMaster(id) {
-  const dati = datiMaster();
-  dati.identita = dati.identita.filter(i => i.id !== id);
-  if (dati.attiva === id) dati.attiva = dati.identita[0]?.id ?? null;
-  await scriviDatiMaster(dati);
+  await modificaDatiMaster((dati) => {
+    dati.identita = dati.identita.filter(i => i.id !== id);
+    if (dati.attiva === id) dati.attiva = dati.identita[0]?.id ?? null;
+    return undefined;
+  });
 }
 
 /**
@@ -697,7 +721,7 @@ export async function consegna(messaggio) {
       autore: f.daNome || f.da || "—",
       numero: f.da ?? "",
       testo: f.testo ?? "",
-      quando: f.quando ?? Date.now(),
+      quando: f.quando ?? adesso(),
       mondo: f.mondo ?? oraMondo()
     });
   }
@@ -746,14 +770,19 @@ export async function consegna(messaggio) {
     // posta a vicenda.
     if ((f.aMaster || f.daMaster) && game.user.isGM) {
       const limite = limiteFilo();
-      for (const master of identitaMasterTutte()) {
-        if (!voceDiIdentita(voce, master)) continue;
-        if (master.filo.some(v => v.idVoce === voce.idVoce)) continue;
-        const filoNuovo = [...master.filo, voce].sort((a, b) => a.quando - b.quando);
-        await scriviIdentitaMaster({
-          filo: filoNuovo.length > limite ? filoNuovo.slice(-limite) : filoNuovo
-        }, master.id);
-      }
+      await modificaDatiMaster((dati) => {
+        let cambiato = false;
+        dati.identita = dati.identita.map((master) => {
+          if (!voceDiIdentita(voce, master)) return master;
+          if (master.filo.some(v => v.idVoce === voce.idVoce)) return master;
+          const filoNuovo = [...master.filo, voce].sort((a, b) => a.quando - b.quando);
+          cambiato = true;
+          return pulisciIdentita({
+            ...master, filo: filoNuovo.length > limite ? filoNuovo.slice(-limite) : filoNuovo
+          });
+        });
+        return cambiato ? undefined : NON_SCRIVERE;
+      });
     }
   }
 
@@ -771,7 +800,14 @@ export async function consegna(messaggio) {
  * nata, o da un giro di arretrati precedente — e rifarlo vorrebbe dire
  * pagare due volte.
  */
-export async function applicaAccredito(f) {
+export function applicaAccredito(f) {
+  // In coda per beneficiario: l'eletto e il postino possono essere lo
+  // stesso client, e due giri paralleli leggevano tutti e due un registro
+  // senza la riga — l'accredito passava due volte.
+  return inCoda(`accredito:${f?.accredito?.su ?? ""}`, () => applicaAccreditoOra(f));
+}
+
+async function applicaAccreditoOra(f) {
   const beneficiario = game.actors.get(f?.accredito?.su);
   if (!beneficiario?.isOwner) return false;
   // Un accredito porta soldi, non li toglie. La busta la puo' scrivere
@@ -788,7 +824,7 @@ export async function applicaAccredito(f) {
     }
     await segnaMovimento(beneficiario, {
       id: f.idVoce,
-      quando: f.quando ?? Date.now(),
+      quando: f.quando ?? adesso(),
       mondo: f.mondo ?? oraMondo(),
       importo: f.accredito.importo,
       causale: f.accredito.causale ?? "",
@@ -896,12 +932,17 @@ export function esitoAutentico(messaggio, f) {
 export async function consegnaArretrati() {
   if (!sonoIlPostino()) return 0;
 
+  // Nella stessa coda delle buste nuove: un GM che si collega mentre ne
+  // arriva una non deve consegnarla due volte in parallelo.
   const giacenza = game.messages.filter(m => m.flags?.[MODULO]?.tipo);
   for (const messaggio of giacenza) {
-    const f = messaggio.flags[MODULO];
-    if (f.accredito?.su) await applicaAccredito(f);
-    if (f.applica?.su) await applicaRemoto(f);
-    await consegna(messaggio);
+    await inCoda("postino", async () => {
+      if (!game.messages.has(messaggio.id)) return;
+      const f = messaggio.flags[MODULO];
+      if (f.accredito?.su) await applicaAccredito(f);
+      if (f.applica?.su) await applicaRemoto(f);
+      await consegna(messaggio);
+    });
   }
 
   if (giacenza.length) console.log(`cprx-agent | consegnate ${giacenza.length} buste`);
@@ -927,7 +968,7 @@ export async function invia(dati) {
     // tutti quelli che ci sono dentro, e un `???` in mezzo a sei persone
     // non sarebbe copertura, sarebbe un buco nell'elenco dei membri.
     anonimo: dati.idGruppo ? false : (dati.anonimo ?? nascondoCon(daAttore, dati.a)),
-    quando: Date.now(), mondo: oraMondo()
+    quando: adesso(), mondo: oraMondo()
   };
 
   // La classe sulla busta serve al foglio di stile: nasconde la riga in
@@ -1171,10 +1212,21 @@ export function messaggiNonLetti(attore) {
 }
 
 /** `chiave` e' un numero, oppure `g:<id>` per un gruppo. */
+/**
+ * I segni di «gia' visto» — letti, mail aperte, chiamate perse guardate,
+ * la striscia — sono di chi ha il telefono in mano. Il GM possiede ogni
+ * scheda, e prima bastava che curiosasse nell'Agent di un giocatore per
+ * spegnergli i pallini del non letto. Il GM li scrive solo sugli Agent che
+ * nessun giocatore possiede: i suoi PNG con una scheda.
+ */
+export function segnoPerConto(attore) {
+  return !!attore?.isOwner && !(game.user?.isGM && attore.hasPlayerOwner);
+}
+
 export async function segnaLetta(attore, chiave) {
-  if (!attore?.isOwner) return;
+  if (!segnoPerConto(attore)) return;
   const letti = { ...(attore.getFlag(MODULO, "letti") ?? {}) };
-  letti[chiave] = Date.now();
+  letti[chiave] = adesso();
   await attore.setFlag(MODULO, "letti", letti);
 }
 
@@ -1201,7 +1253,7 @@ export function postaNonLetta(attore) {
 }
 
 export async function segnaPostaLetta(attore, idVoce) {
-  if (!attore?.isOwner || !idVoce) return;
+  if (!segnoPerConto(attore) || !idVoce) return;
   const lette = postaLette(attore);
   if (lette.has(idVoce)) return;
   const vive = new Set(traffico(attore)
@@ -1376,9 +1428,9 @@ function statoChiamata(voci, mio, { coperti = new Set(), copre = true, nomeDi = 
   if (!inLinea.length && !squillano.length) return null;
 
   const risposta = eventi.find(v => v.stato === "risposta");
-  const scaduta = !inLinea.length && Date.now() - apertura.quando > DURATA_SQUILLO;
+  const scaduta = !inLinea.length && adesso() - apertura.quando > DURATA_SQUILLO;
   if (scaduta) return null;
-  if (risposta && Date.now() - risposta.quando > DURATA_MASSIMA_CHIAMATA) return null;
+  if (risposta && adesso() - risposta.quando > DURATA_MASSIMA_CHIAMATA) return null;
 
   const uscente = normalizzaNumero(apertura.da) === mio;
   const inArrivo = !uscente && mioStato === "squilla";
@@ -1428,7 +1480,7 @@ function statoChiamata(voci, mio, { coperti = new Set(), copre = true, nomeDi = 
     nomeGruppo: apertura.nomeGruppo ?? "",
     daQuando: apertura.quando,
     rispostaQuando: risposta?.quando ?? null,
-    scadeFra: inLinea.length ? 0 : Math.max(0, DURATA_SQUILLO - (Date.now() - apertura.quando))
+    scadeFra: inLinea.length ? 0 : Math.max(0, DURATA_SQUILLO - (adesso() - apertura.quando))
   };
 }
 
@@ -1486,7 +1538,7 @@ export async function spedisciChiamata({
 /** «mm:ss» da un istante in millisecondi veri: il cronometro di una telefonata. */
 export function durataDa(da) {
   if (!da) return "00:00";
-  const secondi = Math.max(0, Math.round((Date.now() - da) / 1000));
+  const secondi = Math.max(0, Math.round((adesso() - da) / 1000));
   return `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
 }
 
@@ -1565,7 +1617,7 @@ export function sfidaAperta(attore) {
   if (eventi[eventi.length - 1].stato !== "invito") return null;
 
   const apertura = eventi[0];
-  if (Date.now() - apertura.quando > DURATA_INVITO) return null;
+  if (adesso() - apertura.quando > DURATA_INVITO) return null;
 
   return { ...apertura, inArrivo: apertura.aAttore === attore.id };
 }
