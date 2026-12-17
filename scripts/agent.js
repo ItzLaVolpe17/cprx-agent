@@ -14,7 +14,7 @@ import {
 import {
   aggiungiIdentitaMaster, annuncia, applicaAccredito, applicaRemoto,
   applicanteDi, assegnaNumero, attivaIdentitaMaster, attorePerNumero,
-  consegna, consegnaArretrati, conversazioni, elencoGiocatori,
+  consegna, consegnaArretrati, conversazioni, elencoGiocatori, salvaBustaCancellata,
   eliminaIdentitaMaster, esitoAutentico, filo, giacenza, identitaMaster,
   identitaMasterTutte, identitaPerNumero, invia, messaggiNonLetti,
   movimenti, normalizzaNumero, numeriCoperti, numeroDi, schedario,
@@ -603,6 +603,9 @@ Hooks.once("ready", () => {
   for (const attore of game.actors) for (const v of guaiHustool(attore)) GUAI_VISTI.add(v.id);
 });
 
+/** Le chiavi che la console non mostra: cambiarle non la ridisegna. */
+const SOLO_TELEFONO = new Set(["bannerVisto", "chiamateViste", "zpostLette", "letti", "sfondo"]);
+
 Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
   if (!nostri) {
@@ -617,8 +620,10 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   }
 
   Agent.istanze.get(attore.id)?.aggiorna();
-  // Il saldo di un giocatore cambia sotto gli occhi del master.
-  AgentMaster.istanza?.aggiorna();
+  // Il saldo di un giocatore cambia sotto gli occhi del master. I segni di
+  // «gia' visto» e lo sfondo invece stanno solo dentro il telefono, e la
+  // console non ne mostra nessuno: ridisegnarla per quelli era lavoro a vuoto.
+  if (Object.keys(nostri).some(chiave => !SOLO_TELEFONO.has(chiave))) AgentMaster.istanza?.aggiorna();
 
   // Una proposta per il QG la vede tutto il tavolo, non solo chi l'ha fatta;
   // e al master arriva un avviso, perche' tocca a lui approvarla.
@@ -748,6 +753,15 @@ Hooks.on("createChatMessage", async (messaggio) => {
   else for (const id of [f.daAttore, f.aAttore]) {
     if (id) Agent.istanze.get(id)?.aggiorna();
   }
+});
+
+/**
+ * Una busta cancellata prima della consegna — «Svuota chat», un modulo che
+ * pota la chat — la consegna lo stesso il postino. Vedi
+ * `salvaBustaCancellata()`.
+ */
+Hooks.on("deleteChatMessage", (messaggio) => {
+  if (messaggio.flags?.[MODULO]?.tipo) salvaBustaCancellata(messaggio);
 });
 
 /**

@@ -2454,6 +2454,27 @@ for (const [nome, dati] of Object.entries(viste)) {
   }
 }
 
+// Le classi del foglio di stile che nessuno usa piu'. Nella 0.19.1 erano
+// trentotto, rimaste da schermate rifatte: si portavano dietro regole che
+// nessuno leggeva e che confondevano chi cercava quella giusta. Conta solo
+// le classi `agent-`, che non si costruiscono mai a pezzi: `app-`, `tema-`,
+// `genere-` e le altre nascono da un nome (`app-{{chiave}}`) e non si
+// possono cercare cosi'.
+{
+  const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const sorgenti = [
+    ...fs.readdirSync(path.join(RADICE, "templates")).map(f => path.join(RADICE, "templates", f)),
+    ...fs.readdirSync(path.join(RADICE, "scripts")).map(f => path.join(RADICE, "scripts", f))
+  ].map(f => fs.readFileSync(f, "utf8")).join("\n");
+  const classi = new Set([...foglio.matchAll(/\.(agent-[\w-]+)/g)].map(m => m[1]));
+  for (const classe of [...classi].sort()) {
+    if (sorgenti.includes(classe)) continue;
+    errori += 1;
+    console.log(`ROTTA classe mai usata: .${classe}`);
+  }
+}
+
 if (mancanti.size) {
   console.log("\nchiavi di lingua mancanti:");
   for (const chiave of [...mancanti].sort()) console.log("  " + chiave);

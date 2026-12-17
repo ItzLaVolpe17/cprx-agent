@@ -708,6 +708,32 @@ export function sonoIlPostino() {
   return master[0]?.id === game.user.id;
 }
 
+/** Le buste che ha cancellato il postino, dopo averle consegnate. */
+const CONSEGNATE = new Set();
+
+/**
+ * Una busta cancellata da qualcun altro prima che il postino la consegnasse.
+ *
+ * Succede con «Svuota chat» del master, con un modulo che pota la chat,
+ * con una macro: tutte cose che non sanno niente delle buste. Prima quella
+ * posta spariva — un messaggio, un bonifico gia' addebitato a chi lo
+ * mandava. L'hook `deleteChatMessage` porta ancora il documento con i suoi
+ * flag, quindi il postino la consegna lo stesso. Accredito ed effetto
+ * guardano se sono gia' fatti, e `archivia()` non scrive due volte la
+ * stessa voce: se la busta era gia' passata non cambia niente.
+ */
+export async function salvaBustaCancellata(messaggio) {
+  const f = messaggio.flags?.[MODULO];
+  if (!f?.tipo || !sonoIlPostino()) return false;
+  if (CONSEGNATE.delete(messaggio.id)) return false;
+  await inCoda("postino", async () => {
+    if (f.accredito?.su) await applicaAccredito(f);
+    if (f.applica?.su) await applicaRemoto(f);
+    await consegna(messaggio);
+  });
+  return true;
+}
+
 export async function consegna(messaggio) {
   const f = messaggio.flags?.[MODULO];
   if (!f?.tipo) return;
@@ -786,9 +812,14 @@ export async function consegna(messaggio) {
     }
   }
 
+  // Una busta salvata dopo che qualcuno l'aveva gia' cancellata (vedi
+  // `salvaBustaCancellata()`) non c'e' piu' da cancellare.
+  if (!game.messages.has(messaggio.id)) return;
+  CONSEGNATE.add(messaggio.id);
   try {
     await messaggio.delete();
   } catch (errore) {
+    CONSEGNATE.delete(messaggio.id);
     console.warn("cprx-agent | busta non cancellabile:", errore);
   }
 }

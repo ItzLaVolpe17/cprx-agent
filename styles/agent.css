@@ -435,19 +435,6 @@
   background: var(--agent-accento);
 }
 
-.cprx-agent .agent-ingranaggio {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  font-size: 0.625rem;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--agent-tenue);
-  flex: 0 0 auto;
-}
-
-.cprx-agent .agent-ingranaggio:hover { color: var(--agent-accento); border-color: var(--agent-linea); }
-
 /* --- impostazioni interne ------------------------------------------- */
 
 .cprx-agent .agent-temi {
@@ -639,56 +626,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--agent-tenue);
-}
-
-.cprx-agent .agent-blocco-azioni {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  opacity: 0.4;
-  transition: opacity 120ms ease;
-}
-
-.cprx-agent .agent-blocco:hover .agent-blocco-azioni,
-.cprx-agent .agent-blocco:focus-within .agent-blocco-azioni { opacity: 1; }
-
-.cprx-agent .agent-blocco-azioni button { width: 24px; height: 24px; font-size: 0.65rem; }
-
-/* --- riepilogo ------------------------------------------------------ */
-
-.cprx-agent .agent-riepilogo {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--agent-linea);
-  border: 1px solid var(--agent-linea);
-}
-
-.cprx-agent .agent-dato {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.5rem 0.2rem;
-  background: color-mix(in srgb, var(--agent-pannello) 88%, transparent);
-}
-
-.cprx-agent .agent-dato-valore {
-  font-family: var(--agent-mono);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--agent-accento);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.cprx-agent .agent-dato-nome {
-  font-family: var(--agent-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--agent-tenue);
-  text-align: center;
 }
 
 /* --- sfondo ---------------------------------------------------------- */
@@ -906,50 +843,6 @@
   font-family: var(--agent-mono);
   font-size: 0.625rem;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--agent-tenue);
-}
-
-.cprx-agent .agent-recenti ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.cprx-agent .agent-recenti button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.4rem 0.5rem;
-  background: color-mix(in srgb, var(--agent-pannello) 88%, transparent);
-  border: none;
-  border-left: 2px solid transparent;
-  text-align: left;
-}
-
-.cprx-agent .agent-recenti button:hover {
-  border-left-color: var(--agent-accento);
-  background: var(--agent-rilievo);
-}
-
-.cprx-agent .agent-recenti i { color: var(--agent-accento); font-size: 0.7rem; }
-
-.cprx-agent .agent-recente-titolo {
-  flex: 1;
-  font-size: 0.8rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cprx-agent .agent-recente-app {
-  font-family: var(--agent-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--agent-tenue);
 }
@@ -1591,35 +1484,7 @@
   letter-spacing: 0.1em;
 }
 
-.cprx-agent .agent-selettore {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-color: var(--agent-accento) !important;
-}
-
 .cprx-agent .agent-sotto { padding-left: 0.4rem; border-left: 2px solid var(--agent-linea); }
-
-.cprx-agent .agent-filtri {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.cprx-agent .agent-filtri input { flex: 1; }
-.cprx-agent .agent-filtri button {
-  flex: 0 0 auto;
-  padding: 0.3rem 0.6rem;
-  white-space: nowrap;
-  font-size: 0.68rem;
-}
-
-/* Solo i bottoni che contengono unicamente un'icona sono quadrati. */
-.cprx-agent .agent-filtri button:has(> i:only-child) { width: 30px; padding: 0; }
 
 /* La vetrina e' un `.agent-elenco` come gli altri: la scheda tonda la mette
    quello, qui restano solo il riquadro dell'immagine e la colonna del
@@ -1680,35 +1545,7 @@
   color: var(--agent-tenue);
 }
 
-
-
 /* --- App Store ------------------------------------------------------ */
-
-.cprx-agent .agent-appstore {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.cprx-agent .agent-scheda-app {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.55rem;
-  border: 1px solid var(--agent-linea);
-  border-left: 3px solid var(--agent-linea);
-}
-
-.cprx-agent .agent-scheda-app.posseduta { border-left-color: var(--agent-accento); }
-
-.cprx-agent .agent-scheda-alto {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
 
 .cprx-agent .agent-scheda-icona {
   display: flex;
@@ -1728,34 +1565,6 @@
   font-size: 1.9rem;
 }
 
-.cprx-agent .agent-scheda-testo {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.cprx-agent .agent-scheda-nome { font-weight: 600; font-size: 0.88rem; }
-
-.cprx-agent .agent-scheda-riga {
-  font-family: var(--agent-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--agent-tenue);
-}
-
-.cprx-agent .agent-scheda-descrizione {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--agent-testo);
-  opacity: 0.9;
-}
-
-.cprx-agent .agent-scheda-azioni { display: flex; gap: 0.3rem; }
-.cprx-agent .agent-scheda-azioni button { flex: 1; padding: 0.32rem; font-size: 0.68rem; }
-
 /* --- App installata ------------------------------------------------- */
 
 .cprx-agent .agent-installata {
@@ -1765,8 +1574,6 @@
   gap: 0.7rem;
   padding-top: 0.4rem;
 }
-
-
 
 .cprx-agent .agent-installata-testo {
   margin: 0;
@@ -2010,14 +1817,6 @@
   width: 100%;
   margin-top: 0.6rem;
   text-align: left;
-}
-
-.cprx-agent .agent-scocca button.agent-tondo-scuro {
-  background: var(--agent-pannello);
-  color: var(--agent-testo);
-  width: 2.6rem;
-  height: 2.6rem;
-  font-size: 0.85rem;
 }
 
 /* La striscia della chiamata in secondo piano: sta sopra tutto, sotto la
@@ -3348,7 +3147,6 @@
   font-size: 0.7rem;
 }
 
-
 .cprx-agent .agent-avviso-testo {
   min-width: 0;
   flex: 1;
@@ -3550,7 +3348,6 @@
   width: 22px;
   background: var(--agent-accento);
 }
-
 
 /* =====================================================================
    Prima accensione
@@ -4163,11 +3960,6 @@
 
 /* Garden: i post non sono un elenco, sono schede staccate — una bacheca
    con sei righe attaccate non si legge. */
-.cprx-agent .agent-patch {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
 
 .cprx-agent .agent-post {
   padding: 0.75rem 0.8rem;
@@ -4181,106 +3973,11 @@
   gap: 0.6rem;
 }
 
-.cprx-agent .agent-post-chi {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.cprx-agent .agent-post-testo {
-  margin: 0.6rem 0 0;
-  font-size: 0.88rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
 .cprx-agent .agent-post > footer {
   display: flex;
   gap: 0.5rem;
   margin-top: 0.6rem;
 }
-
-.cprx-agent .agent-scocca button.agent-post-cuore {
-  flex: 0 0 auto;
-  width: auto;
-  padding: 0.25rem 0.7rem;
-  border: 0;
-  border-radius: var(--agent-pillola);
-  background: var(--agent-rilievo);
-  color: var(--agent-tenue);
-  font-family: var(--agent-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
-}
-
-.cprx-agent .agent-scocca button.agent-post-cuore.acceso,
-.cprx-agent .agent-scocca button.agent-post-cuore:hover {
-  background: color-mix(in srgb, var(--agent-allarme) 14%, transparent);
-  color: var(--agent-allarme);
-}
-
-/* Il cestino del proprio post, e la x del proprio commento: piccoli e
-   spenti, perche' sono la cosa che si fa di rado. */
-.cprx-agent .agent-post > header .agent-post-chi { flex: 1 1 auto; }
-.cprx-agent .agent-scocca button.agent-post-togli {
-  flex: 0 0 auto;
-  width: 1.6rem;
-  height: 1.6rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--agent-tenue);
-  font-size: 0.7rem;
-}
-.cprx-agent .agent-scocca button.agent-post-togli:hover { color: var(--agent-critico, #ff4d6d); }
-
-.cprx-agent .agent-post-conta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.4rem;
-  font-family: var(--agent-mono);
-  font-size: 0.625rem;
-  color: var(--agent-tenue);
-}
-
-/* I commenti: un filo sotto il post, rientrato, senza riquadri. */
-.cprx-agent .agent-post-commenti {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0 0 0 0.7rem;
-  border-left: 2px solid var(--agent-separatore);
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-.cprx-agent .agent-post-commenti > li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-.cprx-agent .agent-post-commento-testa {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-}
-.cprx-agent .agent-post-commento-testa > .agent-etichetta { flex: 1 1 auto; }
-.cprx-agent .agent-post-commento-testa .agent-post-togli { width: 1.3rem; height: 1.3rem; }
-.cprx-agent .agent-post-commento-testo {
-  font-size: 0.84rem;
-  line-height: 1.4;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.cprx-agent .agent-post-rispondi {
-  display: flex;
-  gap: 0.4rem;
-  margin-top: 0.6rem;
-}
-.cprx-agent .agent-post-rispondi > input { flex: 1 1 auto; min-width: 0; }
-.cprx-agent .agent-scocca .agent-post-rispondi > button { flex: 0 0 auto; width: 2.2rem; }
 
 /* --- banca: la carta, il flusso, le giornate -------------------------- */
 
@@ -4868,36 +4565,6 @@
   margin-top: 0.8rem;
 }
 
-/* Sette colonne dentro la scheda d'apertura: quanto hai pubblicato nella
-   settimana. La colonna piu' alta fa da scala, quindi la percentuale la
-   calcola il contesto — qui c'e' solo la forma. */
-.cprx-agent .agent-istogramma {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3rem;
-  width: 100%;
-  height: 3.4rem;
-  margin-top: 0.7rem;
-}
-
-.cprx-agent .agent-istogramma-colonna {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  height: 100%;
-  text-align: center;
-}
-
-.cprx-agent .agent-istogramma-colonna > i {
-  display: block;
-  min-height: 2px;
-  border-radius: 3px 3px 0 0;
-  background: var(--app-tinta, var(--agent-accento));
-  opacity: 0.8;
-}
-
 /* La scheda d'apertura centrata: BangMe!, Roach Race, Big IAAA aprono su
    una cifra sola, e una cifra sola sta in mezzo. */
 .cprx-agent .agent-eroe-centro {
@@ -4907,18 +4574,10 @@
 
 .cprx-agent .agent-eroe-centro .agent-conto-cifra { font-size: 2.2rem; }
 
-/* Tre colonne invece di due: le sei STAT dell'elfo. */
-.cprx-agent .agent-quadretti-tre { grid-template-columns: repeat(3, 1fr); }
-
 /* La riga scelta di un elenco — un destinatario, il proprio nome in
    classifica: si tinge, non si riempie, come una pillola accesa. */
 .cprx-agent .agent-voce.scelto {
   background: color-mix(in srgb, var(--app-tinta, var(--agent-accento)) 10%, transparent);
-}
-
-.cprx-agent .agent-scelto-spia {
-  flex: 0 0 auto;
-  color: var(--app-tinta, var(--agent-accento));
 }
 
 /* --- le App del DLC «Tutto sugli Agent» ------------------------------- */
@@ -5257,8 +4916,7 @@
 
 /* --- Negozio e App Store: vetrine ------------------------------------ */
 
-.cprx-agent .agent-scocca.app-negozio .agent-articolo,
-.cprx-agent .agent-scocca.app-appstore .agent-scheda-app {
+.cprx-agent .agent-scocca.app-negozio .agent-articolo {
   border-radius: 0;
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--app-tinta) 8%, transparent), transparent 60%),
@@ -5268,10 +4926,6 @@
 .cprx-agent .agent-scocca.app-appstore .agent-scheda-icona {
   border: 1px solid color-mix(in srgb, var(--app-tinta) 45%, transparent);
   background: color-mix(in srgb, var(--app-tinta) 10%, transparent);
-}
-
-.cprx-agent .agent-scocca.app-appstore .agent-scheda-app.posseduta {
-  box-shadow: inset 3px 0 0 var(--app-tinta);
 }
 
 /* --- MedScan: un listino di prestazioni ------------------------------ */
@@ -5336,15 +4990,12 @@
   background: var(--agent-pannello);
 }
 
-.cprx-agent .agent-listino-testa,
-.cprx-agent .agent-listino-piede {
+.cprx-agent .agent-listino-testa {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
-
-.cprx-agent .agent-listino-piede { margin-top: 0.5rem; }
 .cprx-agent .agent-listino-nome { font-size: 0.95rem; font-weight: 600; }
 
 .cprx-agent .agent-listino-prezzo {
@@ -6453,12 +6104,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cprx-agent .agent-icona-piastra,
-  .cprx-agent .agent-voce,
-  .cprx-agent .agent-voce-azioni,
-  .cprx-agent .agent-blocco-azioni,
-  .cprx-agent .agent-pista,
-  .cprx-agent .agent-pallino-pagina span,
-  #cprx-agent-tasto.cprx-tasto { transition: none; }
+.cprx-agent .agent-voce,
+.cprx-agent .agent-voce-azioni,
+.cprx-agent .agent-pista,
+.cprx-agent .agent-pallino-pagina span,
+#cprx-agent-tasto.cprx-tasto { transition: none; }
 
   .cprx-agent .agent-icona:hover .agent-icona-piastra { transform: none; }
   .cprx-agent.in-avvio .agent-avvio { display: none; }
@@ -6719,13 +6369,6 @@
   padding: 0.3rem 0.65rem;
   font-size: 0.78rem;
 }
-.cprx-agent .agent-azioni-seconda { margin-top: 0.1rem; }
-.cprx-agent .agent-azioni-nome {
-  flex: 1 1 auto;
-  font-family: var(--agent-mono);
-  font-size: 0.72rem;
-  color: var(--agent-tenue);
-}
 
 /* Le parti che si configurano una volta stanno piegate. */
 .cprx-agent .agent-console-piega {
@@ -6785,8 +6428,6 @@
   background-image: none;
 }
 
-
-
 /* Banca della console: un personaggio per riga, chiusa. Il triangolo di
    serie del <summary> sparisce e al suo posto c'e' una freccia a destra
    che gira quando la riga si apre. */
@@ -6826,12 +6467,6 @@
 }
 .cprx-agent .agent-conto-dentro > .agent-campo-nome { margin-top: 0.35rem; }
 .cprx-agent .agent-conto-dentro select { flex: 1 1 0; min-width: 0; }
-
-/* La conversazione aperta nell'elenco della posta. */
-.cprx-agent .agent-voce.agent-voce-aperta {
-  box-shadow: inset 3px 0 0 var(--app-tinta, var(--agent-accento));
-  background: rgba(255, 255, 255, 0.03);
-}
 
 /* Nella console anche le cifre secondarie restano nel bianco del banco:
    il ciano del quadro dell'Agent qui sarebbe un secondo colore. */
@@ -7026,7 +6661,6 @@
 .cprx-agent .agent-console .agent-etichetta,
 .cprx-agent .agent-console .agent-campo-nome,
 .cprx-agent .agent-console .agent-console-piega > summary,
-.cprx-agent .agent-console .agent-azioni-nome,
 .cprx-agent .agent-scocca.agent-console button {
   text-transform: none;
   letter-spacing: normal;

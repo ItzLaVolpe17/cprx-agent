@@ -7,7 +7,7 @@
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
   PAGINE_HOME, SFONDI, TEMI, TIPO, accredita, davanti, esc, formattaNota, paga,
-  percorsoSfondo, sfondoDi, spuntaNota, spunteNota, testoNota, trovaEddies, adesso, proteggiAzioni
+  percorsoSfondo, sfondoDi, spuntaNota, spunteNota, testoNota, trovaEddies, adesso, proteggiAzioni, ridisegnoRaccolto
 } from "./comune.js";
 import {
   ESITO_CHIAMATA, annuncia, applicaTemaA, assegnaNumero, attorePerNumero,
@@ -4035,9 +4035,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * conservarlo rimetterebbe sotto le dita il messaggio appena mandato.
    */
   aggiorna() {
-    if (!this.rendered) return;
-    this._conservaCampi = true;
-    return this.render();
+    return ridisegnoRaccolto(this);
   }
 
   async _preRender(context, options) {

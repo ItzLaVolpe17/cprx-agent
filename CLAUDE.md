@@ -50,7 +50,7 @@ verifica-note.cjs      prova la formattazione delle note
 verifica-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
 verifica-sessione.cjs  prova il riepilogo della sessione
 verifica-dlc.cjs       prova HusTool, Alex, Big IAAA e le coperture di 4Tify
-verifica-code.cjs      prova le code, la guardia sul doppio clic e l'ora del server
+verifica-code.cjs      prova le code, la guardia sul doppio clic, l'ora del server e i ridisegni raccolti
 verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
 verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
@@ -365,7 +365,20 @@ volo, mai nel template). Nessuno dei due passa dal server: non è un
 piedi.
 
 Il file è testo, e chiunque lo può scrivere a mano: per questo **chi importa
-non decide tutto**. Le chiavi stanno in tre elenchi in `personaggio.js`:
+non decide tutto**. Le chiavi stanno in tre elenchi in `personaggio.js`.
+
+**È una guardia contro gli errori, non contro chi bara.** Un giocatore
+possiede la propria scheda, e con una riga di macro
+(`actor.setFlag("cprx-agent", "appPossedute", …)`) si scrive da solo le
+chiavi che qui gli sono negate — App comprate, badge, oro di Elflines —
+senza passare dall'import. Lo stesso vale per soldi e reputazione, che
+stanno sulla scheda. Quello che gli elenchi impediscono è che un file
+vecchio o di un altro mondo, importato in buona fede, riscriva le
+decisioni del master. Chiuderlo davvero vorrebbe dire spostare tutte
+quelle chiavi in impostazioni di mondo, che scrive solo il GM: un lavoro
+grosso per un problema che a un tavolo di fiducia non c'è.
+
+
 
 | elenco | chi lo importa | cosa c'è |
 |---|---|---|
@@ -1730,6 +1743,16 @@ Nel frattempo `traffico()` legge il `filo` e la giacenza insieme, senza
 doppioni (`idVoce`), quindi il giro funziona lo stesso — cambia solo che la
 posta non è ancora stata archiviata.
 
+**Una busta cancellata da qualcun altro si consegna lo stesso.** «Svuota
+chat» del master, un modulo che pota la chat, una macro: non sanno niente
+delle buste e se le portavano via prima della consegna — un messaggio
+spariva, un bonifico già addebitato a chi lo mandava non arrivava mai.
+L'hook `deleteChatMessage` porta ancora il documento coi suoi flag, e
+`salvaBustaCancellata()` lo consegna. Le buste che cancella il postino
+stesso stanno in `CONSEGNATE` e non si salvano due volte; e se una busta
+era già passata non cambia niente, perché accredito, effetto, archivio,
+Garden e Roach Race guardano tutti se la cosa è già fatta.
+
 **Il postino consegna una busta per volta** (`inCoda("postino", …)`
 nell'hook, e `consegnaArretrati()` passa dalla stessa coda). Dentro la
 consegna ci sono archivi che si leggono, si cambiano e si riscrivono — le
@@ -2273,6 +2296,11 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     lì cambiare schermata **deve** svuotare il modulo. Chi aggiunge un hook
     che ridisegna usi `aggiorna()`. Vale **anche per la console**, che ha il
     suo `aggiorna()`: lì la fotografia tiene pure le spunte dei destinatari.
+    E `aggiorna()` **non ridisegna subito**: aspetta `RITARDO_AGGIORNA`
+    (60 millisecondi) e raccoglie le richieste arrivate nel frattempo in
+    un ridisegno solo (`ridisegnoRaccolto()`, `comune.js`). Una busta
+    faceva scattare quattro hook in fila e la console rifaceva tutto il
+    template quattro volte per un messaggio.
 42. **`quando` non si mostra.** È l'ora del computer di chi ha scritto, e
     l'Agent mostra quella di gioco: si legge `mondo`, passando da
     `momento()`. Chi aggiunge una voce le metta tutti e due — vedi «Le date
@@ -2898,8 +2926,29 @@ ogni pistola due o tre volte in vetrina. La regola sta in
 `rifattoDaiCompendiExtra()`, e l'impostazione `compendiNegozio`, se scritta,
 vince sempre.
 
+**I ridisegni da fuori si raccolgono** (trappola 41): quattro hook per una
+busta fanno un ridisegno solo, sia dell'Agent sia della console. E la
+console non si ridisegna quando su una scheda cambiano solo cose che lei
+non mostra — i segni di «già visto», lo sfondo (`SOLO_TELEFONO` in
+`agent.js`). Chi aggiunge alla console una cosa che legge una di quelle
+chiavi la toglie da lì.
+
+**L'archivio della posta viaggia intero.** Il `filo` è un elenco dentro un
+flag, e Foundry un elenco cambiato lo rimanda tutto: con 300 voci sono
+circa 90 KB per scheda, due schede per messaggio, a ogni client collegato.
+Con sette persone al tavolo fa un megabyte e mezzo di traffico dal server
+per ogni messaggio, a archivi pieni. In rete locale non si sente; su un
+server lontano o lento può. Il rimedio vero è tenere il filo come oggetto
+con una chiave per voce, così che un messaggio nuovo viaggi da solo — ma
+cambia la forma di un dato che leggono il postino, il backup, il
+ripristino, la cancellazione delle chat e ZPost, ed è un lavoro a parte.
+Nel frattempo `limiteFilo` più basso è la leva che c'è.
+
 ## Limiti noti
 
+- **Le protezioni del backup non fermano chi bara.** Un giocatore si scrive
+  i flag della propria scheda con una macro, import o non import: vedi
+  «Esportare e importare».
 - **L'acquisto non è atomico.** Scalare i soldi e creare l'oggetto sono due
   operazioni: se la seconda fallisce i soldi tornano indietro, ma un crollo nel
   mezzo esatto li perde. Foundry non ha transazioni.
@@ -3015,7 +3064,7 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 | `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è |
 | `verifica-sessione.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
 | `verifica-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco, anche oltre il sessantesimo lavoretto), lo storico che si ferma a sessanta tenendo i guai aperti, la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
-| `verifica-code.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) e `adesso()` con e senza l'ora del server |
+| `verifica-code.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) `adesso()` con e senza l'ora del server, e i ridisegni raccolti (`ridisegnoRaccolto()`: quattro richieste fanno un ridisegno, una finestra chiusa nel frattempo non si ridisegna) |
 
 `verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
 vero** con dei globali finti che rispondono a tutto. Prende quello che le
@@ -3048,7 +3097,11 @@ su Windows; altrove (una sessione cloud, la CI) si installa
 `FOUNDRY_HANDLEBARS`.
 
 In fondo controlla anche il foglio di stile: **nessun testo sotto
-0.625rem** (vedi la trappola 56).
+0.625rem** (vedi la trappola 56), e **nessuna classe `agent-` che non
+compaia in un template o in uno script**. Nella 0.19.1 ne sono state tolte
+trentotto, con le loro cinquantanove regole, rimaste da schermate rifatte.
+Le classi che nascono da un nome (`app-{{chiave}}`, `tema-`, `genere-`) non
+si possono cercare così e restano fuori dal controllo.
 
 Sono duecentoquattro casi: ogni vista, più le varianti che accendono blocchi
 diversi. **Aggiungendo una vista, aggiungi la sua voce lì dentro.** Per area:

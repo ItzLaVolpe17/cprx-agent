@@ -6,7 +6,7 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  TIPO, accredita, davanti, trovaEddies, adesso, proteggiAzioni
+  TIPO, accredita, davanti, trovaEddies, adesso, proteggiAzioni, ridisegnoRaccolto
 } from "./comune.js";
 import {
   aggiungiIdentitaMaster, applicaTemaA, attivaIdentitaMaster,
@@ -311,9 +311,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * di continuo.
    */
   aggiorna() {
-    if (!this.rendered) return;
-    this._conservaCampi = true;
-    return this.render();
+    return ridisegnoRaccolto(this);
   }
 
   async _preRender(context, options) {

@@ -26,11 +26,11 @@ function costante(nome) {
   return m[0];
 }
 
-const NOMI = ["adesso", "inCoda", "proteggiAzioni", "unaAllaVolta"];
-const contesto = { Date, Promise, game: undefined };
+const NOMI = ["adesso", "inCoda", "proteggiAzioni", "unaAllaVolta", "ridisegnoRaccolto"];
+const contesto = { Date, Promise, setTimeout, game: undefined };
 vm.createContext(contesto);
 const f = vm.runInContext(
-  [costante("CODE_LAVORI"), ...NOMI.map(estrai)].join("\n") + `\n({ ${NOMI.join(", ")} });`,
+  [costante("CODE_LAVORI"), costante("RITARDO_AGGIORNA"), ...NOMI.map(estrai)].join("\n") + `\n({ ${NOMI.join(", ")} });`,
   contesto);
 
 let falliti = 0;
@@ -180,6 +180,38 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
     const finestra = {};
     azioni.tocca.call(finestra, "evento", "bersaglio");
     vero(visto[0] === finestra && visto[1] === "evento" && visto[2] === "bersaglio", "argomenti persi");
+  });
+
+  /* --- i ridisegni raccolti ------------------------------------------- */
+
+  function finestraFinta() {
+    return { rendered: true, disegni: 0, render() { this.disegni += 1; return this.disegni; } };
+  }
+
+  await prova("quattro richieste di ridisegno fanno un ridisegno solo", async () => {
+    const finestra = finestraFinta();
+    const promesse = [1, 2, 3, 4].map(() => f.ridisegnoRaccolto(finestra));
+    vero(promesse.every(p => p === promesse[0]), "promesse diverse");
+    vero(finestra.disegni === 0, "ha ridisegnato subito");
+    await promesse[0];
+    vero(finestra.disegni === 1, `disegni ${finestra.disegni}`);
+    vero(finestra._conservaCampi === true, "il ridisegno non conserva i campi");
+  });
+
+  await prova("una richiesta dopo il ridisegno ne fa un altro", async () => {
+    const finestra = finestraFinta();
+    await f.ridisegnoRaccolto(finestra);
+    await f.ridisegnoRaccolto(finestra);
+    vero(finestra.disegni === 2, `disegni ${finestra.disegni}`);
+  });
+
+  await prova("una finestra chiusa nel frattempo non si ridisegna", async () => {
+    const finestra = finestraFinta();
+    const attesa = f.ridisegnoRaccolto(finestra);
+    finestra.rendered = false;
+    await attesa;
+    vero(finestra.disegni === 0, "ha ridisegnato una finestra chiusa");
+    vero(f.ridisegnoRaccolto(finestra) === undefined, "chiusa, chiede lo stesso");
   });
 
   console.log(falliti ? `\n${falliti} su ${fatti} non passano` : `\nverifica-code: tutto a posto (${fatti})`);

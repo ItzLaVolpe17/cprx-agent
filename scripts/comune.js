@@ -476,6 +476,37 @@ export function inCoda(chiave, lavoro) {
 }
 
 /**
+ * Quanto aspetta un ridisegno chiesto da fuori prima di partire.
+ *
+ * Una busta che arriva fa scattare quattro hook in fila — la busta stessa,
+ * la copia sulla scheda di chi scrive, quella di chi riceve, l'archivio
+ * del PNG — e ognuno chiedeva il suo ridisegno: la console rifaceva tutto
+ * il template quattro volte per un messaggio. Le richieste che cadono in
+ * questa finestra diventano un ridisegno solo.
+ */
+export const RITARDO_AGGIORNA = 60;
+
+/**
+ * Il ridisegno da fuori di una finestra, raccolto (vedi `RITARDO_AGGIORNA`).
+ * Le richieste che arrivano mentre uno e' gia' in attesa ricevono la stessa
+ * promessa. Il ridisegno conserva i campi di testo (trappola 41): e' il
+ * motivo per cui `aggiorna()` esiste.
+ */
+export function ridisegnoRaccolto(finestra) {
+  if (!finestra.rendered) return undefined;
+  if (finestra._ridisegnoInAttesa) return finestra._ridisegnoInAttesa;
+  finestra._ridisegnoInAttesa = new Promise((risolvi) => {
+    globalThis.setTimeout(() => {
+      finestra._ridisegnoInAttesa = null;
+      if (!finestra.rendered) return risolvi(undefined);
+      finestra._conservaCampi = true;
+      risolvi(finestra.render());
+    }, RITARDO_AGGIORNA);
+  });
+  return finestra._ridisegnoInAttesa;
+}
+
+/**
  * Un tasto, un'azione alla volta. ApplicationV2 non spegne un bottone
  * mentre la sua azione aspetta il server, e un doppio clic su «Invia 200
  * eb» la faceva partire due volte: tutti e due i giri leggevano lo stesso
