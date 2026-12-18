@@ -328,7 +328,7 @@ export function avvisaCorsaRoach(f) {
     && appInstallate(a).includes("roachrace"));
   if (!miei.length) return;
   suona(SUONO_MESSAGGIO);
-  ui.notifications.info(game.i18n.format("CPRX.RoachAvviso", {
+  ui.notifications.info(game.i18n.format("CPRX.RoachNotice", {
     nome: f.corsa?.apertoDa?.nome || "—",
     secondi: Math.round(ROACH_ATTESA / 1000)
   }));

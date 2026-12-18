@@ -10,7 +10,7 @@
 
     {{#if abbonato}}
     <p class="agent-nota agent-abbonato">
-      <i class="fa-solid fa-star"></i> {{localize "CPRX.MedscanAbbonato"}}
+      <i class="fa-solid fa-star"></i> {{localize "CPRX.MedscanSubscriber"}}
     </p>
     {{/if}}
 
@@ -19,20 +19,20 @@
     {{#if consulto}}
     <div class="agent-consulto">
       <div class="agent-consulto-alto">
-        <span class="agent-etichetta">{{localize "CPRX.MedscanInCorso"}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.MedscanInProgress"}}</span>
         <span class="agent-consulto-tempo">{{consulto.restano}} min</span>
       </div>
       <span class="agent-consulto-nome">{{consulto.etichetta}}</span>
       <span class="agent-consulto-bonus">+{{consulto.bonus}}</span>
       <p class="agent-consulto-usi">{{consulto.usi}}</p>
       {{#if consulto.per}}
-      <span class="agent-etichetta">{{localize "CPRX.MedscanPagatoDa"}} {{consulto.per}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.MedscanPaidFrom"}} {{consulto.per}}</span>
       {{/if}}
     </div>
     {{/if}}
 
     {{#if puoScrivere}}
-    <p class="agent-passo {{#if medScelta}}fatto{{/if}}"><span>1</span> {{localize "CPRX.PassoCosaServe"}}</p>
+    <p class="agent-passo {{#if medScelta}}fatto{{/if}}"><span>1</span> {{localize "CPRX.StepWhatNeeds"}}</p>
     <div class="agent-listino">
       {{#each livelli}}
       <button type="button" class="agent-listino-voce {{#if this.scelto}}scelto{{/if}}"
@@ -40,29 +40,29 @@
         <span class="agent-listino-testa">
           <span class="agent-listino-nome">{{this.etichetta}}</span>
           <span class="agent-listino-prezzo">
-            {{#if this.prezzo}}{{this.prezzo}} eb{{else}}{{localize "CPRX.MedscanGratis"}}{{/if}}
+            {{#if this.prezzo}}{{this.prezzo}} eb{{else}}{{localize "CPRX.MedscanFree"}}{{/if}}
           </span>
         </span>
         <span class="agent-listino-usi">{{this.usi}}</span>
-        <span class="agent-etichetta">+{{this.bonus}} · {{this.ore}} h{{#if this.troppoCaro}} · {{localize "CPRX.SoldiInsufficienti"}}{{/if}}</span>
+        <span class="agent-etichetta">+{{this.bonus}} · {{this.ore}} h{{#if this.troppoCaro}} · {{localize "CPRX.MoneyInsufficient"}}{{/if}}</span>
       </button>
       {{/each}}
     </div>
 
     {{#if medScelta}}
-    <p class="agent-passo {{#if medPronto}}fatto{{/if}}"><span>2</span> {{localize "CPRX.PassoPerChi"}}</p>
+    <p class="agent-passo {{#if medPronto}}fatto{{/if}}"><span>2</span> {{localize "CPRX.StepForWho"}}</p>
     <div class="agent-pillole">
       <button type="button" class="agent-pillola {{#unless medPerAltro}}attiva{{/unless}}"
-              data-action="medscanPer" data-per="io">{{localize "CPRX.MedscanPerMe"}}</button>
+              data-action="medscanPer" data-per="io">{{localize "CPRX.MedscanForMe"}}</button>
       <button type="button" class="agent-pillola {{#if medPerAltro}}attiva{{/if}}"
-              data-action="medscanPer" data-per="altro">{{localize "CPRX.MedscanPerAltro"}}</button>
+              data-action="medscanPer" data-per="altro">{{localize "CPRX.MedscanForOther"}}</button>
     </div>
     {{#if medPerAltro}}
     {{#if trasf.scelto}}
     <div class="agent-passo-scelta">
       <span class="agent-tondo-iniziali">{{trasf.scelto.iniziale}}</span>
       <span class="agent-passo-nome">{{trasf.scelto.nome}}</span>
-      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">{{localize "CPRX.PassoCambia"}}</button>
+      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
     </div>
     {{else}}
     {{#unless trasf.vuoto}}
@@ -82,8 +82,8 @@
     </ul>
     {{/unless}}
     <div class="agent-riga agent-passo-numero">
-      <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Numero'}}{{else}}{{localize 'CPRX.PassoAltroNumero'}}{{/if}}" />
-      <button type="button" class="agent-tasto-testo" data-action="trasfNumero">{{localize "CPRX.PassoUsa"}}</button>
+      <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
+      <button type="button" class="agent-tasto-testo" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
     </div>
     {{/if}}
     {{/if}}
@@ -93,7 +93,7 @@
       <i class="fa-solid fa-kit-medical"></i> {{medEtichetta}}
     </button>
     {{else}}
-    <p class="agent-passo spento"><span>2</span> {{localize "CPRX.PassoPerChi"}}</p>
+    <p class="agent-passo spento"><span>2</span> {{localize "CPRX.StepForWho"}}</p>
     {{/if}}
     {{/if}}
   </div>

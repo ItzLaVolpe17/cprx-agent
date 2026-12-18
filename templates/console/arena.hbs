@@ -1,14 +1,14 @@
   {{#if vistaMasterArena}}
   <div class="agent-schermo">
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.ArenaTitolo"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.ArenaTitle"}}</span>
       <span class="agent-filetto"></span>
       <span class="agent-etichetta">{{danno}}</span>
     </div>
-    <p class="agent-nota">{{localize "CPRX.ArenaConsoleNota"}}</p>
+    <p class="agent-nota">{{localize "CPRX.ArenaConsoleNote"}}</p>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.TavoloVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.TableEmpty"}}</p>
     {{else}}
     <ul class="agent-elenco">
       {{#each righe}}
@@ -16,19 +16,19 @@
         <div class="agent-voce-testo">
           <span class="agent-voce-titolo">{{this.nome}}</span>
           <span class="agent-voce-sotto">
-            {{#if this.haGladiatore}}{{this.gladiatore}}{{else}}{{localize "CPRX.ArenaNessuno"}}{{/if}}
+            {{#if this.haGladiatore}}{{this.gladiatore}}{{else}}{{localize "CPRX.ArenaNobody"}}{{/if}}
             · {{this.vinti}}/{{this.duelli}}
           </span>
         </div>
         <div class="agent-voce-azioni">
           {{#if this.distrutto}}
           <button type="button" class="agent-primario" data-action="riparaDaConsole" data-id="{{this.id}}">
-            <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.ConsoleRipara"}}
+            <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.ConsoleRepair"}}
           </button>
           {{/if}}
           <button type="button" data-action="impersona" data-id="{{this.id}}"
-                  title="{{localize 'CPRX.Impersona'}}">
-            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleApriAgent"}}
+                  title="{{localize 'CPRX.Impersonate'}}">
+            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleOpenAgent"}}
           </button>
         </div>
       </li>

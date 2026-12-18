@@ -41,7 +41,7 @@ export const metodi = {
       .map(v => ({
         id: v.id,
         nome: v.nome || "—",
-        categoria: game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? "CPRX.ZigCatServizi"),
+        categoria: game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? "CPRX.ZigCatServices"),
         zona: v.zona ?? "",
         testo: v.testo ?? "",
         aperta: v.id === this.stato.scheda
@@ -115,7 +115,7 @@ export const azioni = {
     const tiro = await tiroCpr(base + livello + ZIGGURAT_BONUS);
 
     await annuncia(this.attore, "fa-solid fa-city", APP_ACQUISTABILI.ziggurat.nome,
-      game.i18n.format("CPRX.ZigguratTiro", {
+      game.i18n.format("CPRX.ZigguratRoll", {
         citta: stato.citta,
         totale: tiro.totale,
         dado: tiro.dado,

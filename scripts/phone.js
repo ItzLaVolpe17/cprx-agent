@@ -141,7 +141,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     window: {
       frame: false,
       positioned: true,
-      title: "CPRX.TitoloAgent",
+      title: "CPRX.TitleAgent",
       icon: "fa-solid fa-mobile-screen-button"
     },
     position: { width: 400, height: 720 },
@@ -348,14 +348,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static apri(attore) {
     if (!attore) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NessunAttore"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NoActor"));
       return null;
     }
 
     // Ultima guardia: i tasti spariscono da soli, ma da macro o dal menu
     // contestuale si arriva comunque qui.
     if (!puoAvereAgent(attore)) {
-      ui.notifications.warn(game.i18n.format("CPRX.SenzaAgent", { nome: attore.name }));
+      ui.notifications.warn(game.i18n.format("CPRX.WithoutAgent", { nome: attore.name }));
       return null;
     }
     let finestra = Agent.istanze.get(attore.id);
@@ -376,7 +376,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   get title() {
-    return `${game.i18n.localize("CPRX.TitoloAgent")} — ${this.attore?.name ?? ""}`;
+    return `${game.i18n.localize("CPRX.TitleAgent")} — ${this.attore?.name ?? ""}`;
   }
 
   get puoScrivere() {
@@ -407,7 +407,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Marca la scocca con l'App aperta: e' l'aggancio da cui ognuna
       // prende la propria tinta.
       appCorrente: this.stato.app ?? "home",
-      bentornato: game.i18n.format("CPRX.Bentornato", { nome: this.appellativo }),
+      bentornato: game.i18n.format("CPRX.WelcomeBack", { nome: this.appellativo }),
       // Sulla targhetta, dove la cornice di Foundry avrebbe messo il titolo.
       nomeAttore: this.attore?.name ?? "",
       // Lo sfondo si vede sulla home **e** sul vetro di blocco, che sono due

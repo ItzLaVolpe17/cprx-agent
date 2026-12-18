@@ -9,7 +9,7 @@
 
     {{#if eddiesNoti}}
     <div class="agent-eroe agent-eroe-centro">
-      <span class="agent-etichetta">{{localize "CPRX.BancaSaldo"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.BankBalance"}}</span>
       <span class="agent-conto-cifra">{{eddies}}</span>
     </div>
     {{/if}}
@@ -17,12 +17,12 @@
     {{#if puoScrivere}}
     {{!-- I tre passi dei soldi: a chi, quanto, conferma. Lo stesso blocco
           sta in BangMe e nella Banca; il contesto e' #contestoTrasferimento(). --}}
-    <p class="agent-passo {{#if trasf.scelto}}fatto{{/if}}"><span>1</span> {{localize "CPRX.PassoAChi"}}</p>
+    <p class="agent-passo {{#if trasf.scelto}}fatto{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
     {{#if trasf.scelto}}
     <div class="agent-passo-scelta">
       <span class="agent-tondo-iniziali">{{trasf.scelto.iniziale}}</span>
       <span class="agent-passo-nome">{{trasf.scelto.nome}}</span>
-      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">{{localize "CPRX.PassoCambia"}}</button>
+      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
     </div>
     {{else}}
     {{#unless trasf.vuoto}}
@@ -42,13 +42,13 @@
     </ul>
     {{/unless}}
     <div class="agent-riga agent-passo-numero">
-      <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Numero'}}{{else}}{{localize 'CPRX.PassoAltroNumero'}}{{/if}}" />
-      <button type="button" class="agent-tasto-testo" data-action="trasfNumero">{{localize "CPRX.PassoUsa"}}</button>
+      <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
+      <button type="button" class="agent-tasto-testo" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
     </div>
     {{/if}}
 
     {{#if trasf.scelto}}
-    <p class="agent-passo {{#if trasf.importo}}fatto{{/if}}"><span>2</span> {{localize "CPRX.PassoQuanto"}}</p>
+    <p class="agent-passo {{#if trasf.importo}}fatto{{/if}}"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
     <div class="agent-pillole">
       {{#each trasf.importi}}
       <button type="button" class="agent-pillola {{#if this.scelto}}attiva{{/if}}"
@@ -56,18 +56,18 @@
       {{/each}}
     </div>
     <input type="number" name="importo" min="1" step="1" value="{{trasf.importo}}"
-           placeholder="{{localize 'CPRX.PassoAltroImporto'}}" data-trasf-importo />
+           placeholder="{{localize 'CPRX.StepOtherAmount'}}" data-trasf-importo />
     {{#unless trasf.chiedi}}
     {{#if eddiesNoti}}
-    <p class="agent-nota {{#if trasf.sotto}}critico{{/if}}" data-trasf-restano data-saldo="{{trasf.saldo}}">{{localize "CPRX.TrasfRestano" quanto=trasf.restano}}</p>
+    <p class="agent-nota {{#if trasf.sotto}}critico{{/if}}" data-trasf-restano data-saldo="{{trasf.saldo}}">{{localize "CPRX.TransferLeft" quanto=trasf.restano}}</p>
     {{/if}}
     {{/unless}}
     
     <button type="button" class="agent-cta {{#unless trasf.pronto}}scarica{{/unless}}" data-action="bangInvia"
             data-trasf-cta data-formato="{{trasf.formato}}" data-chi="{{trasf.chi}}">{{trasf.etichetta}}</button>
-    {{#if trasf.chiedi}}<p class="agent-nota">{{localize "CPRX.BancaRichiestaNota"}}</p>{{/if}}
+    {{#if trasf.chiedi}}<p class="agent-nota">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}
-    <p class="agent-passo spento"><span>2</span> {{localize "CPRX.PassoQuanto"}}</p>
+    <p class="agent-passo spento"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
     {{/if}}
     {{/if}}
   </div>

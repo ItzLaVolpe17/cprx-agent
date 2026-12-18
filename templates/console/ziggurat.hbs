@@ -1,18 +1,18 @@
   {{#if vistaMasterZiggurat}}
   <div class="agent-schermo">
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.ZigguratVoce"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.ZigguratEntry"}}</span>
       <span class="agent-filetto"></span>
     </div>
 
     {{#if scheda}}
     <div class="agent-modulo">
       <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.CampoNome"}} *</span>
+        <span class="agent-campo-nome">{{localize "CPRX.FieldName"}} *</span>
         <input type="text" name="zigNome" value="{{scheda.nome}}" />
       </label>
       <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.ZigCampoCategoria"}}</span>
+        <span class="agent-campo-nome">{{localize "CPRX.ZigFieldCategory"}}</span>
         <select name="zigCategoria">
           {{#each scheda.categorie}}
           <option value="{{this.chiave}}" {{#if this.scelta}}selected{{/if}}>{{this.etichetta}}</option>
@@ -20,40 +20,40 @@
         </select>
       </label>
       <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.ZigCampoCitta"}}</span>
+        <span class="agent-campo-nome">{{localize "CPRX.ZigFieldCity"}}</span>
         <input type="text" name="zigCitta" value="{{scheda.citta}}" placeholder="Night City" />
       </label>
       <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.ZigCampoZona"}}</span>
+        <span class="agent-campo-nome">{{localize "CPRX.ZigFieldZone"}}</span>
         <input type="text" name="zigZona" value="{{scheda.zona}}" placeholder="Watson" />
       </label>
       <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.ZigCampoTesto"}}</span>
+        <span class="agent-campo-nome">{{localize "CPRX.ZigFieldText"}}</span>
         <textarea name="zigTesto" rows="4">{{scheda.testo}}</textarea>
       </label>
 
       <div class="agent-modulo-azioni">
         <button type="button" class="agent-primario" data-action="zigSalva">
-          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
         </button>
-        <button type="button" data-action="fascicoloAnnulla">{{localize "CPRX.Annulla"}}</button>
+        <button type="button" data-action="fascicoloAnnulla">{{localize "CPRX.Cancel"}}</button>
       </div>
 
       {{#unless scheda.nuova}}
       <button type="button" class="agent-rosso agent-conferma" data-action="zigElimina"
               data-id="{{scheda.id}}">
-        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Elimina"}}
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
       {{/unless}}
     </div>
     {{else}}
 
     <button type="button" class="agent-conferma" data-action="fascicoloNuovo">
-      <i class="fa-solid fa-plus"></i> {{localize "CPRX.ZigNuovaVoce"}}
+      <i class="fa-solid fa-plus"></i> {{localize "CPRX.ZigNewEntry"}}
     </button>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.ZigguratDbVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.ZigguratDbEmpty"}}</p>
     {{else}}
     <ul class="agent-elenco">
       {{#each voci}}
@@ -64,7 +64,7 @@
         </button>
         <div class="agent-voce-azioni">
           <button type="button" class="agent-solo-icona" data-action="zigElimina" data-id="{{this.id}}"
-                  title="{{localize 'CPRX.Elimina'}}"><i class="fa-solid fa-trash"></i></button>
+                  title="{{localize 'CPRX.Remove'}}"><i class="fa-solid fa-trash"></i></button>
         </div>
       </li>
       {{/each}}

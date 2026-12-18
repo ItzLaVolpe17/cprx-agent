@@ -15,13 +15,13 @@
       <div class="agent-corp-testa">
         <span class="agent-corp-glifo grande">?</span>
         <span class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{localize "CPRX.CorpSenzaBadge"}}</span>
-          <span class="agent-voce-sotto">{{localize "CPRX.CorpSenzaBadgeNota"}}</span>
+          <span class="agent-voce-titolo">{{localize "CPRX.CorpWithoutBadge"}}</span>
+          <span class="agent-voce-sotto">{{localize "CPRX.CorpWithoutBadgeNote"}}</span>
         </span>
       </div>
     </div>
     {{#if eGm}}
-    <p class="agent-nota">{{localize "CPRX.CorpAssegnaDaConsole"}}</p>
+    <p class="agent-nota">{{localize "CPRX.CorpAssignFromConsole"}}</p>
     {{/if}}
     {{else}}
 
@@ -38,7 +38,7 @@
       <div class="agent-celle">
         <div class="agent-cella">
           <span class="agent-cella-valore">{{corp.livello}}</span>
-          <span class="agent-cella-nome">{{localize "CPRX.CorpLivello"}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.CorpLevel"}}</span>
         </div>
         <div class="agent-cella">
           <span class="agent-cella-valore">{{corp.badge}}</span>
@@ -46,7 +46,7 @@
         </div>
         <div class="agent-cella">
           <span class="agent-cella-valore {{#unless corp.attivo}}agent-corp-sospeso{{/unless}}">{{corpStato}}</span>
-          <span class="agent-cella-nome">{{localize "CPRX.CorpAccesso"}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.CorpAccess"}}</span>
         </div>
       </div>
     </div>
@@ -73,7 +73,7 @@
       {{/each}}
     </div>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.CorpBachecaVuota"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.CorpBoardEmpty"}}</p>
     {{/if}}
     {{/if}}
 
@@ -86,8 +86,8 @@
           <span class="agent-voce-sotto">{{this.nota}}</span>
         </span>
         <span class="agent-marchietto">
-          {{localize "CPRX.CorpLivello"}} {{this.livello}} ·
-          {{#if this.aperto}}{{localize "CPRX.CorpAperto"}}{{else}}{{localize "CPRX.CorpChiuso"}}{{/if}}
+          {{localize "CPRX.CorpLevel"}} {{this.livello}} ·
+          {{#if this.aperto}}{{localize "CPRX.CorpOpen"}}{{else}}{{localize "CPRX.CorpClosed"}}{{/if}}
         </span>
       </div>
       {{/each}}
@@ -112,7 +112,7 @@
       {{/each}}
     </div>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.CorpIncarichiVuoti"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.CorpGigsEmpty"}}</p>
     {{/if}}
     {{/if}}
 
@@ -125,7 +125,7 @@
           <span class="agent-voce-sotto">{{this.nota}}</span>
         </span>
         <span class="agent-marchietto">
-          {{#if this.attivo}}{{localize "CPRX.CorpIncluso"}}{{else}}{{localize "CPRX.CorpNonIncluso"}}{{/if}}
+          {{#if this.attivo}}{{localize "CPRX.CorpIncluded"}}{{else}}{{localize "CPRX.CorpNotIncluded"}}{{/if}}
         </span>
       </div>
       {{/each}}
@@ -134,31 +134,31 @@
 
     {{#if corpHaScheda}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.CorpScheda"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.CorpSheet"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-elenco">
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.CorpQg"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.CorpHq"}}</span>
         <span class="agent-riga-valore">{{corp.qg}}</span>
       </div>
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.CorpDirigente"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.CorpExecutive"}}</span>
         <span class="agent-riga-valore">{{corp.dirigente}}</span>
       </div>
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.CorpImpiegati"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.CorpEmployees"}}</span>
         <span class="agent-riga-valore">{{corp.impiegati}}</span>
       </div>
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.CorpUffici"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.CorpOffices"}}</span>
         <span class="agent-riga-valore">{{corp.uffici}}</span>
       </div>
     </div>
     <p class="agent-nota">{{corp.note}}</p>
     {{/if}}
 
-    <p class="agent-nota">{{localize "CPRX.CorpTracciato"}}</p>
+    <p class="agent-nota">{{localize "CPRX.CorpTracked"}}</p>
     {{/if}}
   </div>
   {{/if}}

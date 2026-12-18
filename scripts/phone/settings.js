@@ -64,28 +64,28 @@ export const metodi = {
 
     const voce = (chiave, icona, valore) => ({
       chiave, icona, valore,
-      nome: game.i18n.localize(`CPRX.ImpSez_${chiave}`)
+      nome: game.i18n.localize(`CPRX.SetSection_${chiave}`)
     });
 
     return {
       vistaImpostazioni: true,
       impSezione: sezione,
-      impTitolo: sezione ? game.i18n.localize(`CPRX.ImpSez_${sezione}`) : game.i18n.localize("CPRX.Impostazioni"),
+      impTitolo: sezione ? game.i18n.localize(`CPRX.SetSection_${sezione}`) : game.i18n.localize("CPRX.Settings"),
       impElenco: !sezione,
       [`imp_${sezione ?? "elenco"}`]: true,
 
       // L'elenco: tre gruppi, come le impostazioni di un telefono.
       impGruppi: [
-        { nome: game.i18n.localize("CPRX.ImpGruppoTuo"), voci: [
+        { nome: game.i18n.localize("CPRX.SetGroupYour"), voci: [
           voce("aspetto", "fa-solid fa-palette", nomeTema),
-          voce("suoni", "fa-solid fa-bell", leva("suoni") ? game.i18n.localize("CPRX.Acceso") : game.i18n.localize("CPRX.Spento"))
+          voce("suoni", "fa-solid fa-bell", leva("suoni") ? game.i18n.localize("CPRX.On") : game.i18n.localize("CPRX.Off"))
         ] },
-        { nome: game.i18n.localize("CPRX.ImpGruppoRete"), voci: [
+        { nome: game.i18n.localize("CPRX.SetGroupNetwork"), voci: [
           voce("privacy", "fa-solid fa-user-secret",
-            coperti ? game.i18n.format("CPRX.ImpCoperti", { n: coperti }) : numeroDi(this.attore)),
+            coperti ? game.i18n.format("CPRX.SetHidden", { n: coperti }) : numeroDi(this.attore)),
           voce("app", "fa-solid fa-table-cells", String(comprate.length))
         ] },
-        { nome: game.i18n.localize("CPRX.ImpGruppoDispositivo"), voci: [
+        { nome: game.i18n.localize("CPRX.SetGroupDevice"), voci: [
           voce("dispositivo", "fa-solid fa-microchip", this._modelloAgent()),
           ...(this.puoScrivere ? [voce("backup", "fa-solid fa-box-archive", "")] : [])
         ] }
@@ -117,8 +117,8 @@ export const metodi = {
       scanlines: leva("scanlines"),
       impLeve: ["suoni", "apriSuChiamata", "avvisaModifiche"].map(chiave => ({
         chiave, acceso: leva(chiave),
-        nome: game.i18n.localize(`CPRX.ImpLeva_${chiave}`),
-        nota: game.i18n.localize(`CPRX.ImpLevaNota_${chiave}`)
+        nome: game.i18n.localize(`CPRX.SetToggle_${chiave}`),
+        nota: game.i18n.localize(`CPRX.SetToggleNotes_${chiave}`)
       })),
 
       // Privacy: verso chi il numero esce coperto. Il segno sta sulla voce
@@ -141,12 +141,12 @@ export const metodi = {
 
       // Info dispositivo: solo cose che l'Agent sa di se'.
       impInfo: [
-        { nome: game.i18n.localize("CPRX.Dispositivo"), valore: this._modelloAgent() },
-        { nome: game.i18n.localize("CPRX.NumeroSerie"), valore: serialeDi(this.attore) },
-        { nome: game.i18n.localize("CPRX.NumeroAgent"), valore: numeroDi(this.attore) || "—" },
-        { nome: game.i18n.localize("CPRX.ImpArchivio"), valore: `${archivio} / ${limite}` },
-        { nome: game.i18n.localize("CPRX.ImpAppInstallate"), valore: String(appInstallate(this.attore).length) },
-        { nome: game.i18n.localize("CPRX.ImpSistema"), valore: `CPRX OS ${game.modules.get(MODULO)?.version ?? ""}`.trim() }
+        { nome: game.i18n.localize("CPRX.Device"), valore: this._modelloAgent() },
+        { nome: game.i18n.localize("CPRX.NumberDefault"), valore: serialeDi(this.attore) },
+        { nome: game.i18n.localize("CPRX.NumberAgent"), valore: numeroDi(this.attore) || "—" },
+        { nome: game.i18n.localize("CPRX.SetArchive"), valore: `${archivio} / ${limite}` },
+        { nome: game.i18n.localize("CPRX.SetAppInstalled"), valore: String(appInstallate(this.attore).length) },
+        { nome: game.i18n.localize("CPRX.SetSystem"), valore: `CPRX OS ${game.modules.get(MODULO)?.version ?? ""}`.trim() }
       ],
       impArchivioPercento: Math.min(100, Math.round((archivio / limite) * 100)),
 
@@ -154,11 +154,11 @@ export const metodi = {
       // tornare al fondo del tema sarebbe non averne mai scelto uno.
       sfondoScelto: sfondoDi(this.attore),
       sfondoNome: SFONDI.find(s => s.chiave === sfondoDi(this.attore))?.etichetta
-        ?? game.i18n.localize("CPRX.SfondoNessuno"),
+        ?? game.i18n.localize("CPRX.WallpaperNobody"),
       sfondi: [
         {
           chiave: "",
-          etichetta: game.i18n.localize("CPRX.SfondoNessuno"),
+          etichetta: game.i18n.localize("CPRX.WallpaperNobody"),
           url: "",
           scelto: sfondoDi(this.attore) === ""
         },
@@ -190,8 +190,8 @@ export const azioni = {
     if (!this.puoScrivere) return;
 
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.RigeneraNumero"),
-      game.i18n.localize("CPRX.RigeneraNumeroTesto")
+      game.i18n.localize("CPRX.RegenerateNumber"),
+      game.i18n.localize("CPRX.RegenerateNumberText")
     );
     if (!conferma) return;
 
@@ -220,8 +220,8 @@ export const azioni = {
     if (!this.puoScrivere) return;
 
     const ok = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.Ripristina"),
-      game.i18n.localize("CPRX.RipristinaConferma"));
+      game.i18n.localize("CPRX.Reset"),
+      game.i18n.localize("CPRX.ResetConfirm"));
     if (!ok) return;
 
     await ripristinaAgent(this.attore);
@@ -230,7 +230,7 @@ export const azioni = {
     this._sbloccato = false;
     this._pagina = 0;
     this.render();
-    ui.notifications.info(game.i18n.localize("CPRX.RipristinoFatto"));
+    ui.notifications.info(game.i18n.localize("CPRX.ResetDone"));
   },
 
   /**
@@ -256,7 +256,7 @@ export const azioni = {
     collegamento.click();
     collegamento.remove();
     window.setTimeout(() => URL.revokeObjectURL(indirizzo), 1000);
-    ui.notifications.info(game.i18n.format("CPRX.BackupEsportato", { file: nomeFile }));
+    ui.notifications.info(game.i18n.format("CPRX.BackupExported", { file: nomeFile }));
   },
 
   /**
@@ -281,7 +281,7 @@ export const azioni = {
     try {
       letto = JSON.parse(await file.text());
     } catch {
-      ui.notifications.error(game.i18n.localize("CPRX.BackupNonValido"));
+      ui.notifications.error(game.i18n.localize("CPRX.BackupNotValid"));
       return;
     }
 
@@ -297,23 +297,23 @@ export const azioni = {
 
     // Il nome nel file l'ha scritto chiunque: si sfugge prima di metterlo
     // nella finestra di conferma, che e' HTML.
-    const righe = [game.i18n.format("CPRX.BackupConferma", {
+    const righe = [game.i18n.format("CPRX.BackupConfirm", {
       nome: esc(piano.nome || "—"),
       data: piano.esportato ? esc(new Date(piano.esportato).toLocaleString(game.i18n.lang)) : "—",
       attore: esc(this.attore.name)
     })];
-    if (!master) righe.push(game.i18n.localize("CPRX.BackupSoloPersonali"));
+    if (!master) righe.push(game.i18n.localize("CPRX.BackupOnlyPersonal"));
     if (piano.saltate.length) {
-      righe.push(game.i18n.format("CPRX.BackupSaltate", { chiavi: esc(piano.saltate.join(", ")) }));
+      righe.push(game.i18n.format("CPRX.BackupSkipped", { chiavi: esc(piano.saltate.join(", ")) }));
     }
-    const ok = await Agent._chiediConferma(game.i18n.localize("CPRX.BackupImporta"), righe.join("</p><p>"));
+    const ok = await Agent._chiediConferma(game.i18n.localize("CPRX.BackupImport"), righe.join("</p><p>"));
     if (!ok) return;
 
     await importaAgent(this.attore, piano);
     this.stato = { app: null, modifica: null };
     this._pagina = 0;
     this.render();
-    ui.notifications.info(game.i18n.localize("CPRX.BackupImportato"));
+    ui.notifications.info(game.i18n.localize("CPRX.BackupImported"));
   },
 
   /**
@@ -331,7 +331,7 @@ export const azioni = {
     if (campo("handle")) await this.attore.setFlag(MODULO, "handle", (campo("handle").value ?? "").trim());
     if (campo("nomeVero")) await this.attore.setFlag(MODULO, "nomeVero", (campo("nomeVero").value ?? "").trim());
     if (campo("saluto")) await this.attore.setFlag(MODULO, "saluto", campo("saluto").checked ? "nome" : "handle");
-    ui.notifications.info(game.i18n.localize("CPRX.ImpSalvato"));
+    ui.notifications.info(game.i18n.localize("CPRX.SetSaved"));
     this.render();
   },
 

@@ -80,13 +80,13 @@ export const metodi = {
       dock: [
         {
           app: "telefono", icona: APP.telefono.icona,
-          etichetta: game.i18n.localize("CPRX.AppTelefono"),
+          etichetta: game.i18n.localize("CPRX.AppPhone"),
           attiva: app === "telefono" && scheda !== "contatti",
           conteggio: chiamatePerse(this.attore)
         },
         {
           app: "messaggi", icona: APP.messaggi.icona,
-          etichetta: game.i18n.localize("CPRX.AppMessaggi"),
+          etichetta: game.i18n.localize("CPRX.AppMessages"),
           attiva: app === "messaggi",
           conteggio: messaggiNonLetti(this.attore)
         },
@@ -94,13 +94,13 @@ export const metodi = {
           // La rubrica nel dock non ci sta: sta dentro Phone, a un tocco di
           // distanza. Qui ci va la Banca, che invece si apre di continuo.
           app: "banca", icona: APP.banca.icona,
-          etichetta: game.i18n.localize("CPRX.AppBanca"),
+          etichetta: game.i18n.localize("CPRX.AppBank"),
           attiva: app === "banca",
           conteggio: richiesteAperte(this.attore).length
         },
         {
           app: "lavori", icona: APP.lavori.icona,
-          etichetta: game.i18n.localize("CPRX.AppLavori"),
+          etichetta: game.i18n.localize("CPRX.AppJobs"),
           attiva: app === "lavori"
         }
       ]
@@ -200,11 +200,11 @@ export const metodi = {
       conteggi: [
         {
           valore: leggiVoci(this.attore, "contatti").length,
-          etichetta: game.i18n.localize("CPRX.AppContatti")
+          etichetta: game.i18n.localize("CPRX.AppContacts")
         },
         {
           valore: quantiLavori,
-          etichetta: game.i18n.localize("CPRX.RiepilogoAttivi")
+          etichetta: game.i18n.localize("CPRX.SummaryActive")
         },
         {
           valore: rep.valore === null ? "—" : rep.valore,
@@ -262,7 +262,7 @@ export const metodi = {
           genere: risposta ? "chiamata" : "persa",
           icona: risposta ? "fa-solid fa-phone" : "fa-solid fa-phone-slash",
           titolo: chi,
-          testo: game.i18n.localize(risposta ? "CPRX.AvvisoChiamataFatta" : "CPRX.AvvisoChiamataPersa"),
+          testo: game.i18n.localize(risposta ? "CPRX.NoticeCallDone" : "CPRX.NoticeCallMissed"),
           quando: v.quando, mondo: v.mondo,
           // Una chiamata si apre nel telefono, sotto «recenti»: nei messaggi
           // non c'e' piu' niente da vedere.
@@ -275,14 +275,14 @@ export const metodi = {
         avvisi.push({
           genere: "posta", icona: APP_ACQUISTABILI.zpost.icona,
           titolo: this._mittenteMail(v),
-          testo: v.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
+          testo: v.oggetto || game.i18n.localize("CPRX.ZpostWithoutSubject"),
           mondo: v.mondo, quando: v.quando, app: "zpost", email: v.idVoce,
           nuovo: !lette.has(v.idVoce)
         });
       } else if (v.tipo === TIPO.SFIDA && v.stato === "invito") {
         avvisi.push({
           genere: "sfida", icona: APP_ACQUISTABILI.gladiator.icona,
-          titolo: chi, testo: game.i18n.localize("CPRX.AvvisoSfidaBreve"),
+          titolo: chi, testo: game.i18n.localize("CPRX.NoticeChallengeShort"),
           mondo: v.mondo, quando: v.quando, app: "gladiator"
         });
       }
@@ -292,9 +292,9 @@ export const metodi = {
       avvisi.push({
         genere: m.importo > 0 ? "entrata" : "uscita",
         icona: APP.banca.icona,
-        titolo: game.i18n.format(m.importo > 0 ? "CPRX.AvvisoAccredito" : "CPRX.AvvisoAddebito",
+        titolo: game.i18n.format(m.importo > 0 ? "CPRX.NoticeCredit" : "CPRX.NoticeDebit",
           { quanto: Math.abs(m.importo) }),
-        testo: m.causale || m.controparte || game.i18n.localize("CPRX.BancaSenzaCausale"),
+        testo: m.causale || m.controparte || game.i18n.localize("CPRX.BankWithoutReason"),
         mondo: m.mondo, quando: m.quando, app: "banca"
       });
     }
@@ -373,8 +373,8 @@ export const metodi = {
          che non cambiano mai, e questa e' la pagina dove si vanno a
          cercare. */
       dispositivo: [
-        { etichetta: game.i18n.localize("CPRX.Dispositivo"), valore: this._modelloAgent() },
-        { etichetta: game.i18n.localize("CPRX.NumeroSerie"), valore: serialeDi(this.attore) }
+        { etichetta: game.i18n.localize("CPRX.Device"), valore: this._modelloAgent() },
+        { etichetta: game.i18n.localize("CPRX.NumberDefault"), valore: serialeDi(this.attore) }
       ]
     };
   },
@@ -382,15 +382,15 @@ export const metodi = {
   /** Una riga di registro: cosa e' successo, non con chi. */
   _rigaRegistro(voce) {
     const chiave = {
-      [TIPO.SMS]: "CPRX.RegistroSms",
-      [TIPO.CHIAMATA]: "CPRX.RegistroChiamata",
-      [TIPO.SFIDA]: "CPRX.RegistroSfida",
-      [TIPO.EMAIL]: "CPRX.RegistroMail"
-    }[voce.tipo] ?? "CPRX.RegistroTraffico";
+      [TIPO.SMS]: "CPRX.LogSms",
+      [TIPO.CHIAMATA]: "CPRX.LogCall",
+      [TIPO.SFIDA]: "CPRX.LogChallenge",
+      [TIPO.EMAIL]: "CPRX.LogMail"
+    }[voce.tipo] ?? "CPRX.LogTraffic";
 
     const uscente = voce.daAttore === this.attore.id;
     return game.i18n.format(chiave, {
-      verso: game.i18n.localize(uscente ? "CPRX.RegistroUscita" : "CPRX.RegistroEntrata")
+      verso: game.i18n.localize(uscente ? "CPRX.LogOutgoing" : "CPRX.LogIncome")
     });
   },
 

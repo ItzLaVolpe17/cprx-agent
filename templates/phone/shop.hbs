@@ -13,8 +13,8 @@
           cosa. --}}
     <div class="agent-cerca">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" name="ricerca" value="{{ricerca}}" placeholder="{{localize 'CPRX.Cerca'}}" />
-      <button type="button" class="agent-solo-icona" data-action="cerca" title="{{localize 'CPRX.Cerca'}}">
+      <input type="text" name="ricerca" value="{{ricerca}}" placeholder="{{localize 'CPRX.Search'}}" />
+      <button type="button" class="agent-solo-icona" data-action="cerca" title="{{localize 'CPRX.Search'}}">
         <i class="fa-solid fa-arrow-right"></i>
       </button>
     </div>
@@ -25,11 +25,11 @@
           un timer sul DOM, non un ridisegno. --}}
     <div class="agent-vetrina-attesa">
       <i class="fa-solid fa-circle-notch fa-spin"></i>
-      <p>{{localize "CPRX.IndicizzoCataloghi"}}</p>
+      <p>{{localize "CPRX.IndexingCatalogs"}}</p>
       <div class="agent-vetrina-barra" data-catalogo-barra style="--pieno: 0%"><span></span></div>
       <span class="agent-etichetta">
         <span data-catalogo-fatti>{{caricamento.fatti}}</span> / <span data-catalogo-totali>{{caricamento.totali}}</span>
-        {{localize "CPRX.VetrinaCompendi"}}
+        {{localize "CPRX.ShopCompendiums"}}
       </span>
     </div>
     {{else}}
@@ -37,9 +37,9 @@
     {{#if eddiesNoti}}
     <div class="agent-pillole">
       <button type="button" class="agent-pillola {{#unless soloAbbordabili}}attiva{{/unless}}"
-              data-action="abbordabili" data-tutti="1">{{localize "CPRX.FiltroTutte"}}</button>
+              data-action="abbordabili" data-tutti="1">{{localize "CPRX.FilterAll"}}</button>
       <button type="button" class="agent-pillola {{#if soloAbbordabili}}attiva{{/if}}"
-              data-action="abbordabili">{{localize "CPRX.SoloAbbordabili"}}</button>
+              data-action="abbordabili">{{localize "CPRX.OnlyAffordable"}}</button>
     </div>
     {{/if}}
 
@@ -59,7 +59,7 @@
     <div class="agent-briciola">
       <button type="button" class="agent-briciola-su" data-action="scegliCategoria" data-tipo="">
         <i class="fa-solid fa-chevron-left"></i>
-        <span>{{localize "CPRX.TutteLeCategorie"}}</span>
+        <span>{{localize "CPRX.AllTheCategories"}}</span>
       </button>
       {{#if categoriaAperta}}
       <span class="agent-briciola-qui">{{categoriaAperta}}</span>
@@ -81,7 +81,7 @@
     {{/if}}
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.NienteInVetrina"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.NothingInShop"}}</p>
     {{else}}
     <div class="agent-sezione-riga">
       <span class="agent-etichetta">{{quantiMostrati}} / {{totale}}</span>
@@ -111,7 +111,7 @@
         </span>
         {{#if ../puoScrivere}}
         <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="compra" data-uuid="{{this.uuid}}"
-                title="{{localize 'CPRX.Compra'}}"
+                title="{{localize 'CPRX.Buy'}}"
                 {{#unless this.acquistabile}}disabled{{/unless}}{{#if this.troppoCaro}} disabled{{/if}}>
           <i class="fa-solid fa-cart-plus"></i>
         </button>
@@ -121,7 +121,7 @@
     </ul>
 
     {{#if troncato}}
-    <p class="agent-vuoto">{{localize "CPRX.TroppiRisultati"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.TooManyResults"}}</p>
     {{/if}}
     {{/if}}
     {{/if}}{{!-- caricamento --}}

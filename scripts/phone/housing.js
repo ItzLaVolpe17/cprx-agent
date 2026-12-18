@@ -57,9 +57,9 @@ export const metodi = {
       const aperta = costruita && livello >= massimo ? null : proposta(chiave, tipo);
       return {
         chiave,
-        nome: game.i18n.localize(`CPRX.Qg_${chiave}`),
-        nota: game.i18n.localize(`CPRX.Qg_${chiave}_Nota`),
-        pot: game.i18n.localize(`CPRX.Qg_${chiave}_Pot`),
+        nome: game.i18n.localize(`CPRX.Hq_${chiave}`),
+        nota: game.i18n.localize(`CPRX.Hq_${chiave}_Note`),
+        pot: game.i18n.localize(`CPRX.Hq_${chiave}_Upgrade`),
         costruita,
         livello,
         massimo,
@@ -72,7 +72,7 @@ export const metodi = {
         propostaMia: aperta?.attoreId === this.attore.id ? aperta.id : "",
         abbordabile: qg.pmqg >= QG_COSTO,
         sostegno: chiave === "sostegno" && costruita
-          ? bonusSostegno(livello).map(n => ({ n, testo: game.i18n.localize(`CPRX.QgSostegno_${n}`) }))
+          ? bonusSostegno(livello).map(n => ({ n, testo: game.i18n.localize(`CPRX.HqMorale_${n}`) }))
           : []
       };
     });
@@ -84,11 +84,11 @@ export const metodi = {
 
     return {
       vistaQg: true,
-      etichettaApp: game.i18n.localize("CPRX.AppQg"),
+      etichettaApp: game.i18n.localize("CPRX.AppHq"),
       iconaApp: APP.qg.icona,
       qgAttivo: qg.attivo,
       qgAccesso: qg.accesso,
-      qgNome: qg.nome || game.i18n.localize("CPRX.QgSenzaNome"),
+      qgNome: qg.nome || game.i18n.localize("CPRX.HqWithoutName"),
       qgLuogo: qg.luogo,
       qgDescrizione: qg.descrizione,
       qgNote: qg.note,
@@ -102,8 +102,8 @@ export const metodi = {
       haRiduzione: "riduzione" in qg.migliorie,
       proposte: proposte.map(p => ({
         id: p.id, chi: p.chi, mia: p.attoreId === this.attore.id,
-        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.QgPropostaPotenzia" : "CPRX.QgPropostaCompra",
-          { nome: game.i18n.localize(`CPRX.Qg_${p.chiave}`) })
+        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
+          { nome: game.i18n.localize(`CPRX.Hq_${p.chiave}`) })
       })),
       haProposte: proposte.length > 0,
       troppeProposte: mie.length >= QG_PROPOSTE_MASSIME,
@@ -120,7 +120,7 @@ export const metodi = {
     // portano la causale del canone. Tenerne una copia qui darebbe due
     // verita' destinate a divergere — la stessa ragione per cui la Banca non
     // tiene un saldo suo.
-    const causale = game.i18n.localize("CPRX.CasaCausale");
+    const causale = game.i18n.localize("CPRX.HomeReason");
     const storico = movimenti(this.attore)
       .filter(m => m.causale === causale)
       .slice()
@@ -134,7 +134,7 @@ export const metodi = {
 
     return {
       vistaCasa: true,
-      etichettaApp: game.i18n.localize("CPRX.AppCasa"),
+      etichettaApp: game.i18n.localize("CPRX.AppHome"),
       iconaApp: APP.casa.icona,
       ...stato,
 
@@ -173,7 +173,7 @@ export const metodi = {
       ultimoTesto: stato.ultimoPagamento
         ? giornoDi(momento({ mondo: stato.ultimoPagamentoMondo }),
             { day: "2-digit", month: "2-digit", year: "numeric" })
-        : game.i18n.localize("CPRX.CasaMaiPagato")
+        : game.i18n.localize("CPRX.HomeNeverPaid")
     };
   },
 };
@@ -222,20 +222,20 @@ export const azioni = {
     // non parte, e il giocatore sa subito perche'.
     const prova = opQg(qg, { azione: tipo, chiave });
     if (prova.errore) {
-      ui.notifications.warn(game.i18n.localize(`CPRX.QgErrore_${prova.errore}`));
+      ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${prova.errore}`));
       return;
     }
     if (proposteQg().some(p => p.chiave === chiave && p.tipo === tipo)) return;
 
     const attuali = this.attore.getFlag(MODULO, "qgProposte") ?? [];
     if (attuali.length >= QG_PROPOSTE_MASSIME) {
-      ui.notifications.warn(game.i18n.localize("CPRX.QgTroppeProposte"));
+      ui.notifications.warn(game.i18n.localize("CPRX.HqTooManyProposals"));
       return;
     }
     await this.attore.setFlag(MODULO, "qgProposte", [...attuali, {
       id: foundry.utils.randomID(), chiave, tipo, quando: adesso(), mondo: oraMondo()
     }]);
-    ui.notifications.info(game.i18n.localize("CPRX.QgPropostaInviata"));
+    ui.notifications.info(game.i18n.localize("CPRX.HqProposalSent"));
     this.render();
   },
 
@@ -262,18 +262,18 @@ export const azioni = {
 
     const eddies = trovaEddies(this.attore);
     if ((eddies.valore ?? 0) < stato.totale) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return;
     }
 
-    if (!await accredita(this.attore, -stato.totale, game.i18n.localize("CPRX.CasaCausale"))) return;
+    if (!await accredita(this.attore, -stato.totale, game.i18n.localize("CPRX.HomeReason"))) return;
 
     await segnaMovimento(this.attore, {
       id: foundry.utils.randomID(),
       quando: adesso(), mondo: oraMondo(),
       importo: -stato.totale,
-      causale: game.i18n.localize("CPRX.CasaCausale"),
-      controparte: game.i18n.localize("CPRX.CasaPadrone")
+      causale: game.i18n.localize("CPRX.HomeReason"),
+      controparte: game.i18n.localize("CPRX.HomeLandlord")
     });
 
     const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
@@ -284,7 +284,7 @@ export const azioni = {
       ultimoPagamentoMondo: oraMondo()
     });
 
-    ui.notifications.info(game.i18n.localize("CPRX.CasaPagato"));
+    ui.notifications.info(game.i18n.localize("CPRX.HomePaid"));
     this.render();
   },
 };

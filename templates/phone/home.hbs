@@ -17,7 +17,7 @@
             <div class="agent-blocco-testo">
               <span class="agent-blocco-nome">{{handle}}</span>
               <span class="agent-blocco-vero">{{nomeSotto}}</span>
-              <span class="agent-blocco-riga">{{localize "CPRX.DispositivoRegistrato"}}</span>
+              <span class="agent-blocco-riga">{{localize "CPRX.DeviceRecorded"}}</span>
             </div>
           </header>
 
@@ -33,7 +33,7 @@
           </div>
 
           <div class="agent-sezione-riga">
-            <span class="agent-etichetta">{{localize "CPRX.Notifiche"}}</span>
+            <span class="agent-etichetta">{{localize "CPRX.Notifications"}}</span>
             <span class="agent-filetto"></span>
             {{#if nonLetti}}<span class="agent-etichetta acceso">{{nonLetti}}</span>{{/if}}
           </div>
@@ -60,14 +60,14 @@
             {{/each}}
           </ul>
           {{else}}
-          <p class="agent-vuoto">{{localize "CPRX.NessunaNotifica"}}</p>
+          <p class="agent-vuoto">{{localize "CPRX.NoNotification"}}</p>
           {{/if}}
         </div>
 
         {{!-- ------------------- pagina 1: applicazioni ------------------- --}}
         <div class="agent-pagina {{#if paginaApp}}attiva{{/if}}" data-pagina-indice="1">
           <div class="agent-sezione-riga">
-            <span class="agent-etichetta">{{localize "CPRX.Applicazioni"}}</span>
+            <span class="agent-etichetta">{{localize "CPRX.Apps"}}</span>
             <span class="agent-filetto"></span>
             <span class="agent-etichetta">{{quanteApp}}</span>
           </div>
@@ -99,20 +99,20 @@
         {{!-- ---------------- pagina 2: rete e sistema -------------------- --}}
         <div class="agent-pagina {{#if paginaSistema}}attiva{{/if}}" data-pagina-indice="2">
           <div class="agent-sezione-riga">
-            <span class="agent-etichetta">{{localize "CPRX.ReteSistema"}}</span>
+            <span class="agent-etichetta">{{localize "CPRX.NetworkSystem"}}</span>
             <span class="agent-filetto"></span>
           </div>
 
           <div class="agent-quadretti">
             <div class="agent-quadretto">
-              <span class="agent-etichetta">{{localize "CPRX.NumeroAgent"}}</span>
+              <span class="agent-etichetta">{{localize "CPRX.NumberAgent"}}</span>
               <span class="agent-quadretto-valore">{{numeroSistema}}</span>
             </div>
             <div class="agent-quadretto">
-              <span class="agent-etichetta">{{localize "CPRX.Archivio"}}</span>
+              <span class="agent-etichetta">{{localize "CPRX.Archive"}}</span>
               <span class="agent-quadretto-valore secondo">{{archivio}}</span>
               <span class="agent-barra"><i style="width: {{archivioPercento}}%"></i></span>
-              <span class="agent-quadretto-nota">{{localize "CPRX.ArchivioSu"}} {{archivioLimite}}</span>
+              <span class="agent-quadretto-nota">{{localize "CPRX.ArchiveOn"}} {{archivioLimite}}</span>
             </div>
           </div>
 
@@ -120,16 +120,16 @@
           <div class="agent-righe">
             <button type="button" class="agent-riga-stato" data-action="commuta" data-flag="agentInterno"
                     {{#unless puoScrivere}}disabled{{/unless}}>
-              <span class="agent-riga-nome">{{localize "CPRX.AgentInterno"}}</span>
+              <span class="agent-riga-nome">{{localize "CPRX.AgentInternal"}}</span>
               <span class="agent-leva {{#if agentInterno}}acceso{{/if}}"></span>
             </button>
             <button type="button" class="agent-riga-stato" data-action="commuta" data-flag="gps"
                     {{#unless puoScrivere}}disabled{{/unless}}>
-              <span class="agent-riga-nome">{{localize "CPRX.TracciamentoGps"}}</span>
+              <span class="agent-riga-nome">{{localize "CPRX.TrackingGps"}}</span>
               <span class="agent-leva {{#if gps}}acceso{{/if}}"></span>
             </button>
             <div class="agent-riga-stato">
-              <span class="agent-riga-nome">{{localize "CPRX.MessaggiNonLetti"}}</span>
+              <span class="agent-riga-nome">{{localize "CPRX.MessagesNotRead"}}</span>
               <span class="agent-riga-valore">{{nonLetti}}</span>
             </div>
           </div>
@@ -139,17 +139,17 @@
           <div class="agent-righe">
             <button type="button" class="agent-riga-stato agent-riga-vai"
                     data-action="apriApp" data-app="impostazioni">
-              <span class="agent-riga-nome">{{localize "CPRX.Impostazioni"}}</span>
+              <span class="agent-riga-nome">{{localize "CPRX.Settings"}}</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
             <button type="button" class="agent-riga-stato agent-riga-vai" data-action="blocca">
-              <span class="agent-riga-nome">{{localize "CPRX.BloccaDispositivo"}}</span>
+              <span class="agent-riga-nome">{{localize "CPRX.LockDevice"}}</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
           </div>
 
           <div class="agent-sezione-riga">
-            <span class="agent-etichetta">{{localize "CPRX.Dispositivo"}}</span>
+            <span class="agent-etichetta">{{localize "CPRX.Device"}}</span>
             <span class="agent-filetto"></span>
           </div>
 
@@ -163,7 +163,7 @@
           </div>
 
           <div class="agent-sezione-riga">
-            <span class="agent-etichetta">{{localize "CPRX.LogDispositivo"}}</span>
+            <span class="agent-etichetta">{{localize "CPRX.LogDevice"}}</span>
             <span class="agent-filetto"></span>
           </div>
 
@@ -174,7 +174,7 @@
             {{/each}}
           </div>
           {{else}}
-          <p class="agent-vuoto">{{localize "CPRX.LogVuoto"}}</p>
+          <p class="agent-vuoto">{{localize "CPRX.LogEmpty"}}</p>
           {{/if}}
         </div>
 

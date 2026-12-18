@@ -57,7 +57,7 @@ export const metodi = {
         posta: "fa-solid fa-envelope", garden: APP_ACQUISTABILI.garden.icona,
         gps: "fa-solid fa-location-dot", gpsSpento: "fa-solid fa-location-dot"
       }[r.tipo],
-      testo: game.i18n.format(`CPRX.IaaaTele_${r.tipo}`, { testo: r.testo ?? "", n: r.n ?? 0 }),
+      testo: game.i18n.format(`CPRX.IaaaTelemetry_${r.tipo}`, { testo: r.testo ?? "", n: r.n ?? 0 }),
       quando: r.mondo !== undefined && r.mondo !== null ? momentoTesto(momento({ mondo: r.mondo })) : "",
       spento: r.tipo === "gpsSpento"
     }));

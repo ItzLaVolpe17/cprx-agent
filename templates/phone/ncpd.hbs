@@ -18,32 +18,32 @@
 
         {{#if scheda.taglia}}
         <div class="agent-fascicolo-riga">
-          <span class="agent-campo-nome">{{localize "CPRX.NcpdTaglia"}}</span>
+          <span class="agent-campo-nome">{{localize "CPRX.NcpdCut"}}</span>
           <span class="agent-fascicolo-taglia">{{scheda.taglia}} eb</span>
         </div>
         {{/if}}
         {{#if scheda.mandati}}
         <div class="agent-fascicolo-riga">
-          <span class="agent-campo-nome">{{localize "CPRX.NcpdMandati"}}</span>
+          <span class="agent-campo-nome">{{localize "CPRX.NcpdSent"}}</span>
           <span>{{scheda.mandati}}</span>
         </div>
         {{/if}}
         {{#if scheda.precedenti}}
         <div class="agent-fascicolo-riga">
-          <span class="agent-campo-nome">{{localize "CPRX.NcpdPrecedenti"}}</span>
+          <span class="agent-campo-nome">{{localize "CPRX.NcpdPrevious"}}</span>
           <span>{{scheda.precedenti}}</span>
         </div>
         {{/if}}
       </div>
 
       <button type="button" data-action="schedaAnnulla">
-        <i class="fa-solid fa-chevron-left"></i> {{localize "CPRX.Annulla"}}
+        <i class="fa-solid fa-chevron-left"></i> {{localize "CPRX.Cancel"}}
       </button>
     </div>
     {{else}}
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.NcpdSchedarioVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.NcpdRecordsEmpty"}}</p>
     {{else}}
     <ul class="agent-elenco">
       {{#each voci}}

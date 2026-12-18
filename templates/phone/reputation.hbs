@@ -10,7 +10,7 @@
     {{#if repNota}}
     <div class="agent-conto">
       <div class="agent-conto-alto">
-        <span class="agent-etichetta">{{localize "CPRX.RepTuoNome"}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.RepYourName"}}</span>
         <span class="agent-conto-numero-riga">{{repLivello}}</span>
       </div>
       <div class="agent-conto-cifra">{{repValore}}</div>
@@ -30,10 +30,10 @@
     </div>
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.RepRegistro"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.RepLog"}}</span>
       <span class="agent-filetto"></span>
     </div>
-    <p class="agent-nota">{{localize "CPRX.RepRegistroNota"}}</p>
+    <p class="agent-nota">{{localize "CPRX.RepLogNote"}}</p>
 
     {{#if repHaRegistro}}
     <ul class="agent-elenco">
@@ -47,11 +47,11 @@
       {{/each}}
     </ul>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.RepRegistroVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.RepLogEmpty"}}</p>
     {{/if}}
 
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.RepNonLetta"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.RepNotRead"}}</p>
     {{/if}}
   </div>
   {{/if}}

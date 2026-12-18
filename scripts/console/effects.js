@@ -51,13 +51,13 @@ export const metodi = {
         stati.push({
           flag: "medscan",
           nome: APP_ACQUISTABILI.medscan.nome,
-          testo: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanPronto"),
+          testo: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanReady"),
           // Un consulto gia' scaduto resta scritto sulla scheda finche'
           // qualcuno non lo toglie: qui si vede, e si toglie.
           scaduto: medscan.scaduto,
           nota: medscan.scaduto
-            ? game.i18n.localize("CPRX.StatiScaduto")
-            : game.i18n.format("CPRX.StatiRestano", {
+            ? game.i18n.localize("CPRX.StatesExpired")
+            : game.i18n.format("CPRX.StatesLeft", {
                 minuti: Math.max(0, Math.round((medscan.fino - (game.time?.worldTime ?? 0)) / 60))
               })
         });
@@ -68,7 +68,7 @@ export const metodi = {
           flag: "fortify",
           nome: APP_ACQUISTABILI.fortify.nome,
           testo: fortify.bersaglio,
-          nota: game.i18n.localize("CPRX.StatiDadoInPiu")
+          nota: game.i18n.localize("CPRX.StatesDieInMore")
         });
       }
 
@@ -77,7 +77,7 @@ export const metodi = {
           flag: "ziggurat",
           nome: APP_ACQUISTABILI.ziggurat.nome,
           testo: ziggurat.citta,
-          nota: game.i18n.localize("CPRX.StatiNonScade"),
+          nota: game.i18n.localize("CPRX.StatesNotExpires"),
           // Si vede, ma non si spegne: e' l'App comprata, non un buff.
           fisso: true
         });
@@ -90,7 +90,7 @@ export const metodi = {
           flag: "watchbox",
           nome: APP_ACQUISTABILI.watchbox.nome,
           testo: statoWatchbox(attore).stanza,
-          nota: game.i18n.format("CPRX.StatiWatch", { vd: WATCHBOX_VD_FURTIVITA }),
+          nota: game.i18n.format("CPRX.StatesWatch", { vd: WATCHBOX_VD_FURTIVITA }),
           // Il master sa se qualcuno e' entrato nella stanza: da qui suona.
           scatta: true
         });
@@ -104,9 +104,9 @@ export const metodi = {
           voce: voce.id,
           nome: APP_ACQUISTABILI.hustool.nome,
           testo: voce.lavoro
-            ? game.i18n.localize(`CPRX.HusLav_${voce.lavoro}`)
-            : game.i18n.localize("CPRX.HusConGuai"),
-          nota: game.i18n.localize("CPRX.StatiHusGuai"),
+            ? game.i18n.localize(`CPRX.HusJob_${voce.lavoro}`)
+            : game.i18n.localize("CPRX.HusWithTrouble"),
+          nota: game.i18n.localize("CPRX.StatesHusTrouble"),
           gestisci: true,
           scaduto: true
         });
@@ -117,9 +117,9 @@ export const metodi = {
         stati.push({
           flag: "brainwasher",
           nome: APP_ACQUISTABILI.brainwasher.nome,
-          testo: game.i18n.format("CPRX.BwSessione",
+          testo: game.i18n.format("CPRX.BwSession",
             { fatte: bw.sessioni, totale: BRAINWASHER_GIORNI }),
-          nota: game.i18n.localize("CPRX.StatiNonScade")
+          nota: game.i18n.localize("CPRX.StatesNotExpires")
         });
       }
 
@@ -128,7 +128,7 @@ export const metodi = {
           flag: "bigiaaa",
           nome: APP_ACQUISTABILI.bigiaaa.nome,
           testo: `+${IAAA_BONUS_GRANDE}`,
-          nota: game.i18n.localize("CPRX.StatiNonScade"),
+          nota: game.i18n.localize("CPRX.StatesNotExpires"),
           fisso: true
         });
       }
@@ -166,7 +166,7 @@ export const azioni = {
       return;
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.StatiRevocato", { nome: attore.name }));
+    ui.notifications.info(game.i18n.format("CPRX.StatesRevoked", { nome: attore.name }));
     Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   },
@@ -181,7 +181,7 @@ export const azioni = {
     if (!attore) return;
     const nota = this.element.querySelector(`[name="watchNota-${attore.id}"]`)?.value ?? "";
     if (!(await scattaWatchbox(attore, nota))) return;
-    ui.notifications.info(game.i18n.format("CPRX.WatchScattato", { nome: identita(attore).handle }));
+    ui.notifications.info(game.i18n.format("CPRX.WatchTriggered", { nome: identita(attore).handle }));
     this.render();
   },
 

@@ -56,13 +56,13 @@ export async function riscuotiMese({ causale = null } = {}) {
     const puoPagare = eddies.valore !== null && eddies.valore >= stato.totale;
     const attuale = attore.getFlag(MODULO, "casa") ?? {};
 
-    if (puoPagare && await accredita(attore, -stato.totale, causale ?? game.i18n.localize("CPRX.CasaCausale"))) {
+    if (puoPagare && await accredita(attore, -stato.totale, causale ?? game.i18n.localize("CPRX.HomeReason"))) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
         quando: adesso(), mondo: oraMondo(),
         importo: -stato.totale,
-        causale: causale ?? game.i18n.localize("CPRX.CasaCausale"),
-        controparte: game.i18n.localize("CPRX.CasaPadrone")
+        causale: causale ?? game.i18n.localize("CPRX.HomeReason"),
+        controparte: game.i18n.localize("CPRX.HomeLandlord")
       });
       await attore.setFlag(MODULO, "casa", { ...attuale, ultimoPagamento: adesso(), ultimoPagamentoMondo: oraMondo() });
       pagati += 1;
@@ -93,7 +93,7 @@ async function rinnovaAbbonamenti(attore) {
     const def = APP_ACQUISTABILI[chiave];
     if (!def?.mensile || !(def.prezzo > 0)) continue;
 
-    const causale = game.i18n.format("CPRX.AbbonamentoCausale", { app: def.nome });
+    const causale = game.i18n.format("CPRX.SubscriptionReason", { app: def.nome });
     if (await accredita(attore, -def.prezzo, causale)) {
       await segnaMovimento(attore, {
         id: foundry.utils.randomID(),
@@ -109,8 +109,8 @@ async function rinnovaAbbonamenti(attore) {
       appInstallate(attore).filter(c => c !== chiave));
     await segnaAvviso(attore, {
       genere: "mese",
-      titolo: game.i18n.format("CPRX.AbbonamentoScaduto", { app: def.nome }),
-      testo: game.i18n.format("CPRX.AbbonamentoScadutoTesto", { app: def.nome, prezzo: def.prezzo })
+      titolo: game.i18n.format("CPRX.SubscriptionExpired", { app: def.nome }),
+      testo: game.i18n.format("CPRX.SubscriptionExpiredText", { app: def.nome, prezzo: def.prezzo })
     });
   }
 
@@ -119,7 +119,7 @@ async function rinnovaAbbonamenti(attore) {
   // se il vitto non lo comprende gia'.
   const elo = statoElflines(attore);
   if (!elo || elo.vecchio || !elo.abbonamento || eloAbbonamentoIncluso(attore)) return;
-  const causale = game.i18n.localize("CPRX.EloAbbonamentoCausale");
+  const causale = game.i18n.localize("CPRX.EloSubscriptionReason");
   if (await accredita(attore, -ELO_ABBONAMENTO, causale)) {
     await segnaMovimento(attore, {
       id: foundry.utils.randomID(),
@@ -136,7 +136,7 @@ async function rinnovaAbbonamenti(attore) {
     genere: "mese",
     app: "elflines",
     icona: "fa-solid fa-dungeon",
-    titolo: game.i18n.localize("CPRX.EloAbbonamentoScaduto"),
-    testo: game.i18n.format("CPRX.EloAbbonamentoScadutoTesto", { prezzo: ELO_ABBONAMENTO })
+    titolo: game.i18n.localize("CPRX.EloSubscriptionExpired"),
+    testo: game.i18n.format("CPRX.EloSubscriptionExpiredText", { prezzo: ELO_ABBONAMENTO })
   });
 }

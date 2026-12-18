@@ -50,7 +50,7 @@ export const metodi = {
       } : null,
       coperture: COPERTURE.map(c => ({
         chiave: c.chiave,
-        nome: game.i18n.localize(`CPRX.Cop_${c.chiave}`),
+        nome: game.i18n.localize(`CPRX.Cover_${c.chiave}`),
         pf: c.pf,
         scelta: c.chiave === scelta
       })),
@@ -59,10 +59,10 @@ export const metodi = {
         pf: v.pf ?? null,
         quando: momentoTesto(momento(v)),
         esito: v.id && v.id === stato?.id
-          ? game.i18n.localize("CPRX.FortifyInCorso")
+          ? game.i18n.localize("CPRX.FortifyInProgress")
           : (v.esito === "usato"
-            ? game.i18n.format("CPRX.FortifyUsato", { valore: v.dado ?? "—" })
-            : game.i18n.localize("CPRX.FortifySpenta"))
+            ? game.i18n.format("CPRX.FortifyUsed", { valore: v.dado ?? "—" })
+            : game.i18n.localize("CPRX.FortifyOff"))
       }))
     };
   },
@@ -87,14 +87,14 @@ export const azioni = {
 
     const bersaglio = (this.element.querySelector('[name="bersaglio"]')?.value ?? "").trim();
     if (!bersaglio) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
     // I PF si scrivono solo se la copertura e' quella toccata nell'elenco:
     // un nome scritto a mano non ha un numero da manuale dietro.
     const cop = COPERTURE.find(c => c.chiave === this.stato.fortifyCop);
-    const pf = cop && game.i18n.localize(`CPRX.Cop_${cop.chiave}`) === bersaglio ? cop.pf : null;
+    const pf = cop && game.i18n.localize(`CPRX.Cover_${cop.chiave}`) === bersaglio ? cop.pf : null;
     const id = foundry.utils.randomID();
     const voce = { id, bersaglio, pf, quando: adesso(), mondo: oraMondo() };
 
@@ -104,7 +104,7 @@ export const azioni = {
     const avanzato = await avanzaTempo(FORTIFY_SCANSIONE);
 
     await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
-      game.i18n.format(avanzato ? "CPRX.FortifyScansioneTempo" : "CPRX.FortifyScansione",
+      game.i18n.format(avanzato ? "CPRX.FortifyScanTime" : "CPRX.FortifyScanning",
         { bersaglio, minuti: FORTIFY_SCANSIONE / 60 }));
 
     this.stato.bersaglio = "";
@@ -117,7 +117,7 @@ export const azioni = {
     const cop = COPERTURE.find(c => c.chiave === target.dataset.copertura);
     if (!cop) return;
     this.stato.fortifyCop = cop.chiave;
-    this.stato.bersaglio = game.i18n.localize(`CPRX.Cop_${cop.chiave}`);
+    this.stato.bersaglio = game.i18n.localize(`CPRX.Cover_${cop.chiave}`);
     this.render();
   },
 
@@ -130,7 +130,7 @@ export const azioni = {
     await this._chiudiMarcatura(stato.id, "usato", tiro.total);
 
     await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
-      game.i18n.format("CPRX.FortifyDado", { bersaglio: stato.bersaglio, valore: tiro.total }),
+      game.i18n.format("CPRX.FortifyDie", { bersaglio: stato.bersaglio, valore: tiro.total }),
       [tiro]);
 
     this.render();

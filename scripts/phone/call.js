@@ -40,10 +40,10 @@ export const metodi = {
 
     // Le tre etichette si decidono qui: nel template diventerebbero tre
     // {{#if}} annidati per una parola.
-    const etichettaStato = inCorso ? "CPRX.ChiamataConnessa"
-      : (daRispondere ? "CPRX.ChiamataInArrivo" : "CPRX.ChiamataInUscita");
-    const etichettaChiudi = inCorso ? "CPRX.Riaggancia"
-      : (daRispondere ? "CPRX.Rifiuta" : "CPRX.Annulla");
+    const etichettaStato = inCorso ? "CPRX.CallConnected"
+      : (daRispondere ? "CPRX.CallInIncoming" : "CPRX.CallInOutgoing");
+    const etichettaChiudi = inCorso ? "CPRX.HangUp"
+      : (daRispondere ? "CPRX.Decline" : "CPRX.Cancel");
 
     return {
       vistaChiamata: true,
@@ -52,7 +52,7 @@ export const metodi = {
       dock: null,
       // Una chiamata e' il telefono, da qualunque App ti abbia sorpreso.
       appCorrente: "telefono",
-      etichettaApp: game.i18n.localize("CPRX.AppTelefono"),
+      etichettaApp: game.i18n.localize("CPRX.AppPhone"),
       iconaApp: APP.telefono.icona,
       chiamata: {
         ...chiamata,
@@ -194,7 +194,7 @@ export const azioni = {
       nomeGruppo: conversazione.nomeGruppo
     });
     if (!fatto) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GruppoPochiMembri"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 
@@ -287,14 +287,14 @@ export const azioni = {
       .filter(n => n && !chiamata.membri.includes(n));
 
     if (!nuovi.length) {
-      ui.notifications.warn(game.i18n.localize("CPRX.ChiamataNessunInvitato"));
+      ui.notifications.warn(game.i18n.localize("CPRX.CallNoInvited"));
       return;
     }
 
     // Chi nasconde il numero verso qualcuno non se lo puo' portare in
     // chiamata di gruppo: li' dentro il numero si vede, come nei gruppi.
     if (nuovi.some(n => nascondoCon(this.attore, n))) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GruppoNienteCoperti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
     }
 

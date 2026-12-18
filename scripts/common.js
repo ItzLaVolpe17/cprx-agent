@@ -31,22 +31,22 @@ export const { ApplicationV2, HandlebarsApplicationMixin } = foundry.application
 
 export const APP = {
   contatti: {
-    etichetta: "CPRX.AppContatti",
+    etichetta: "CPRX.AppContacts",
     icona: "fa-solid fa-address-book",
     // La rubrica non ha un'icona sua: sta dentro Phone, come su un telefono
     // vero. `dentro` la toglie dalla griglia della home e dice dove tornare
     // dopo aver salvato una voce.
     dentro: "telefono",
-    nuovo: "CPRX.NuovoContatto",
+    nuovo: "CPRX.NewContact",
     campi: [
-      { chiave: "nome", etichetta: "CPRX.CampoNome", tipo: "text", richiesto: true },
-      { chiave: "numero", etichetta: "CPRX.CampoNumero", tipo: "text", numero: true },
-      { chiave: "ruolo", etichetta: "CPRX.CampoRuolo", tipo: "text" },
-      { chiave: "handle", etichetta: "CPRX.CampoHandle", tipo: "text" },
-      { chiave: "preferito", etichetta: "CPRX.CampoPreferito", tipo: "check" },
+      { chiave: "nome", etichetta: "CPRX.FieldName", tipo: "text", richiesto: true },
+      { chiave: "numero", etichetta: "CPRX.FieldNumber", tipo: "text", numero: true },
+      { chiave: "ruolo", etichetta: "CPRX.FieldRole", tipo: "text" },
+      { chiave: "handle", etichetta: "CPRX.FieldHandle", tipo: "text" },
+      { chiave: "preferito", etichetta: "CPRX.FieldFavorite", tipo: "check" },
       // Il numero si nasconde per contatto: verso questa persona, e basta.
-      { chiave: "nascosto", etichetta: "CPRX.CampoNascondiNumero", tipo: "check" },
-      { chiave: "note", etichetta: "CPRX.CampoNote", tipo: "textarea" }
+      { chiave: "nascosto", etichetta: "CPRX.FieldHideNumber", tipo: "check" },
+      { chiave: "note", etichetta: "CPRX.FieldNotes", tipo: "textarea" }
     ],
     titolo: (v) => v.nome || "—",
     sottotitolo: (v) => [v.numero, v.ruolo, v.handle].filter(Boolean).join(" · "),
@@ -55,25 +55,25 @@ export const APP = {
   },
 
   lavori: {
-    etichetta: "CPRX.AppLavori",
+    etichetta: "CPRX.AppJobs",
     icona: "fa-solid fa-briefcase",
     campi: [
-      { chiave: "titolo", etichetta: "CPRX.CampoTitolo", tipo: "text", richiesto: true },
-      { chiave: "committente", etichetta: "CPRX.CampoCommittente", tipo: "text" },
-      { chiave: "ricompensa", etichetta: "CPRX.CampoRicompensa", tipo: "number" },
+      { chiave: "titolo", etichetta: "CPRX.FieldTitle", tipo: "text", richiesto: true },
+      { chiave: "committente", etichetta: "CPRX.FieldClient", tipo: "text" },
+      { chiave: "ricompensa", etichetta: "CPRX.FieldReward", tipo: "number" },
       {
         chiave: "stato",
-        etichetta: "CPRX.CampoStato",
+        etichetta: "CPRX.FieldStatus",
         tipo: "select",
         opzioni: [
-          { valore: "proposto", etichetta: "CPRX.StatoProposto" },
-          { valore: "corso", etichetta: "CPRX.StatoCorso" },
-          { valore: "concluso", etichetta: "CPRX.StatoConcluso" },
-          { valore: "fallito", etichetta: "CPRX.StatoFallito" }
+          { valore: "proposto", etichetta: "CPRX.StatusProposto" },
+          { valore: "corso", etichetta: "CPRX.StatusCorso" },
+          { valore: "concluso", etichetta: "CPRX.StatusConcluso" },
+          { valore: "fallito", etichetta: "CPRX.StatusFallito" }
         ],
         predefinito: "proposto"
       },
-      { chiave: "dettagli", etichetta: "CPRX.CampoDettagli", tipo: "textarea" }
+      { chiave: "dettagli", etichetta: "CPRX.FieldDetails", tipo: "textarea" }
     ],
     titolo: (v) => v.titolo || "—",
     sottotitolo: (v) => {
@@ -85,34 +85,34 @@ export const APP = {
   },
 
   note: {
-    etichetta: "CPRX.AppNote",
+    etichetta: "CPRX.AppNotes",
     icona: "fa-solid fa-note-sticky",
-    nuovo: "CPRX.NuovaNota",
+    nuovo: "CPRX.NewNote",
     // Il testo si scrive coi segni di `formattaNota()` e si legge
     // formattato: toccare una nota la apre, la matita la modifica.
     formatta: true,
     campi: [
-      { chiave: "titolo", etichetta: "CPRX.CampoTitolo", tipo: "text", richiesto: true },
-      { chiave: "testo", etichetta: "CPRX.CampoTesto", tipo: "textarea", righe: 10, aiuto: "CPRX.NotaAiuto" }
+      { chiave: "titolo", etichetta: "CPRX.FieldTitle", tipo: "text", richiesto: true },
+      { chiave: "testo", etichetta: "CPRX.FieldText", tipo: "textarea", righe: 10, aiuto: "CPRX.NoteHelp" }
     ],
     titolo: (v) => v.titolo || "—",
     sottotitolo: (v) => (v.testo ?? "").slice(0, 60)
   },
 
-  messaggi: { etichetta: "CPRX.AppMessaggi", icona: "fa-solid fa-comment-sms", speciale: "messaggi" },
-  calendario: { etichetta: "CPRX.AppCalendario", icona: "fa-solid fa-calendar-days", speciale: "calendario" },
-  telefono: { etichetta: "CPRX.AppTelefono", icona: "fa-solid fa-phone", speciale: "telefono" },
-  banca: { etichetta: "CPRX.AppBanca", icona: "fa-solid fa-building-columns", speciale: "banca" },
-  casa: { etichetta: "CPRX.AppCasa", icona: "fa-solid fa-house-chimney", speciale: "casa" },
+  messaggi: { etichetta: "CPRX.AppMessages", icona: "fa-solid fa-comment-sms", speciale: "messaggi" },
+  calendario: { etichetta: "CPRX.AppCalendar", icona: "fa-solid fa-calendar-days", speciale: "calendario" },
+  telefono: { etichetta: "CPRX.AppPhone", icona: "fa-solid fa-phone", speciale: "telefono" },
+  banca: { etichetta: "CPRX.AppBank", icona: "fa-solid fa-building-columns", speciale: "banca" },
+  casa: { etichetta: "CPRX.AppHome", icona: "fa-solid fa-house-chimney", speciale: "casa" },
   // Il Quartier Generale ha un'App sua e non sta dentro House: un tavolo
   // che non lo usa lo spegne dalla console, e l'icona sparisce.
-  qg: { etichetta: "CPRX.AppQg", icona: "fa-solid fa-warehouse", speciale: "qg" },
-  negozio: { etichetta: "CPRX.AppNegozio", icona: "fa-solid fa-cart-shopping", speciale: "negozio" },
+  qg: { etichetta: "CPRX.AppHq", icona: "fa-solid fa-warehouse", speciale: "qg" },
+  negozio: { etichetta: "CPRX.AppShop", icona: "fa-solid fa-cart-shopping", speciale: "negozio" },
   appstore: { etichetta: "CPRX.AppStore", icona: "fa-solid fa-cloud-arrow-down", speciale: "appstore" },
   // Le impostazioni sono un'App come le altre: l'ingranaggio nella barra di
   // stato era un comando nascosto in un angolo, e non e' cosi' che si fa
   // su un telefono.
-  impostazioni: { etichetta: "CPRX.Impostazioni", icona: "fa-solid fa-gear", speciale: "impostazioni" }
+  impostazioni: { etichetta: "CPRX.Settings", icona: "fa-solid fa-gear", speciale: "impostazioni" }
 };
 
 /* ------------------------------------------------------------------ */
@@ -131,7 +131,7 @@ export const APP_ACQUISTABILI = {
     nome: "Digital Gladiator",
     produttore: "Segotari",
     prezzo: 20,
-    disponibilita: "CPRX.DispComune",
+    disponibilita: "CPRX.AvailCommon",
     icona: "fa-solid fa-gamepad",
     descrizione: "CPRX.DescGladiator",
     vista: "gladiator",
@@ -141,7 +141,7 @@ export const APP_ACQUISTABILI = {
     nome: "4Tify",
     produttore: "SecSystems",
     prezzo: 100,
-    disponibilita: "CPRX.DispPremium",
+    disponibilita: "CPRX.AvailPremium",
     icona: "fa-solid fa-shield-halved",
     descrizione: "CPRX.DescFortify",
     vista: "fortify"
@@ -150,7 +150,7 @@ export const APP_ACQUISTABILI = {
     nome: "NCPD Database Criminale",
     produttore: "NCPD",
     prezzo: 500,
-    disponibilita: "CPRX.DispOnerosa",
+    disponibilita: "CPRX.AvailCostly",
     icona: "fa-solid fa-fingerprint",
     descrizione: "CPRX.DescNcpd",
     vista: "ncpd",
@@ -160,7 +160,7 @@ export const APP_ACQUISTABILI = {
     nome: "Trauma Team MedScan",
     produttore: "Trauma Team",
     prezzo: 20,
-    disponibilita: "CPRX.DispComune",
+    disponibilita: "CPRX.AvailCommon",
     icona: "fa-solid fa-kit-medical",
     descrizione: "CPRX.DescMedscan",
     vista: "medscan",
@@ -170,7 +170,7 @@ export const APP_ACQUISTABILI = {
     nome: "Ziggurat Database Urbano",
     produttore: "Ziggurat",
     prezzo: 100,
-    disponibilita: "CPRX.DispPremium",
+    disponibilita: "CPRX.AvailPremium",
     icona: "fa-solid fa-city",
     descrizione: "CPRX.DescZiggurat",
     vista: "ziggurat"
@@ -179,7 +179,7 @@ export const APP_ACQUISTABILI = {
     nome: "StreetWire",
     produttore: "Night City Wire",
     prezzo: 50,
-    disponibilita: "CPRX.DispComune",
+    disponibilita: "CPRX.AvailCommon",
     icona: "fa-solid fa-tower-broadcast",
     descrizione: "CPRX.DescReputazione",
     vista: "reputazione"
@@ -193,7 +193,7 @@ export const APP_ACQUISTABILI = {
     nome: "Ask Alex Anything",
     produttore: "Ziggurat",
     prezzo: 0,
-    disponibilita: "CPRX.DispGratuita",
+    disponibilita: "CPRX.AvailFree",
     icona: "fa-solid fa-magnifying-glass-chart",
     descrizione: "CPRX.DescAlex",
     vista: "alex",
@@ -203,7 +203,7 @@ export const APP_ACQUISTABILI = {
     nome: "ZPost",
     produttore: "Ziggurat",
     prezzo: 0,
-    disponibilita: "CPRX.DispGratuita",
+    disponibilita: "CPRX.AvailFree",
     icona: "fa-solid fa-envelope",
     descrizione: "CPRX.DescZpost",
     vista: "zpost",
@@ -214,7 +214,7 @@ export const APP_ACQUISTABILI = {
     nome: "Garden",
     produttore: "Ziggurat",
     prezzo: 0,
-    disponibilita: "CPRX.DispGratuita",
+    disponibilita: "CPRX.AvailFree",
     icona: "fa-solid fa-seedling",
     descrizione: "CPRX.DescGarden",
     vista: "garden",
@@ -225,7 +225,7 @@ export const APP_ACQUISTABILI = {
     nome: "BangMe!",
     produttore: "Eurobank",
     prezzo: 10,
-    disponibilita: "CPRX.DispEconomica",
+    disponibilita: "CPRX.AvailCheap",
     icona: "fa-solid fa-money-bill-transfer",
     descrizione: "CPRX.DescBangme",
     vista: "bangme",
@@ -235,7 +235,7 @@ export const APP_ACQUISTABILI = {
     nome: "HusTool",
     produttore: "No/Brainer",
     prezzo: 20,
-    disponibilita: "CPRX.DispComune",
+    disponibilita: "CPRX.AvailCommon",
     icona: "fa-solid fa-hand-holding-dollar",
     descrizione: "CPRX.DescHustool",
     vista: "hustool"
@@ -244,7 +244,7 @@ export const APP_ACQUISTABILI = {
     nome: "Roach Race",
     produttore: "CD Projekt",
     prezzo: 20,
-    disponibilita: "CPRX.DispComune",
+    disponibilita: "CPRX.AvailCommon",
     icona: "fa-solid fa-horse",
     descrizione: "CPRX.DescRoach",
     vista: "roachrace"
@@ -253,7 +253,7 @@ export const APP_ACQUISTABILI = {
     nome: "WatchBox",
     produttore: "No/Brainer",
     prezzo: 50,
-    disponibilita: "CPRX.DispCostosa",
+    disponibilita: "CPRX.AvailExpensive",
     icona: "fa-solid fa-video",
     descrizione: "CPRX.DescWatchbox",
     vista: "watchbox"
@@ -262,7 +262,7 @@ export const APP_ACQUISTABILI = {
     nome: "Brainwasher",
     produttore: "No/Brainer",
     prezzo: 50,
-    disponibilita: "CPRX.DispCostosa",
+    disponibilita: "CPRX.AvailExpensive",
     icona: "fa-solid fa-head-side-virus",
     descrizione: "CPRX.DescBrainwasher",
     // 50 E$ al mese, non una volta sola: si rinnova col canone di casa.
@@ -273,7 +273,7 @@ export const APP_ACQUISTABILI = {
     nome: "Elflines Online Elftracker",
     produttore: "Segotari",
     prezzo: 50,
-    disponibilita: "CPRX.DispCostosa",
+    disponibilita: "CPRX.AvailExpensive",
     icona: "fa-solid fa-dungeon",
     descrizione: "CPRX.DescElflines",
     vista: "elflines"
@@ -282,7 +282,7 @@ export const APP_ACQUISTABILI = {
     nome: "Big IAAA",
     produttore: "Ziggurat",
     prezzo: 100,
-    disponibilita: "CPRX.DispPremium",
+    disponibilita: "CPRX.AvailPremium",
     icona: "fa-solid fa-brain",
     descrizione: "CPRX.DescBigIaaa",
     vista: "bigiaaa"
@@ -300,7 +300,7 @@ export const APP_ACQUISTABILI = {
     nome: "Netwatch Sentinel",
     produttore: "Netwatch",
     prezzo: 500,
-    disponibilita: "CPRX.DispOnerosa",
+    disponibilita: "CPRX.AvailCostly",
     icona: "fa-solid fa-shield-virus",
     descrizione: "CPRX.DescSentinel",
     vista: "sentinel"
@@ -309,7 +309,7 @@ export const APP_ACQUISTABILI = {
     nome: "Ziggurat Patch Pro",
     produttore: "Ziggurat",
     prezzo: 100,
-    disponibilita: "CPRX.DispPremium",
+    disponibilita: "CPRX.AvailPremium",
     icona: "fa-solid fa-clapperboard",
     descrizione: "CPRX.DescPatchpro",
     vista: "patchpro"
@@ -318,7 +318,7 @@ export const APP_ACQUISTABILI = {
     nome: "Braindance Player",
     produttore: "Zetatech",
     prezzo: 100,
-    disponibilita: "CPRX.DispPremium",
+    disponibilita: "CPRX.AvailPremium",
     icona: "fa-solid fa-vr-cardboard",
     descrizione: "CPRX.DescBraindance",
     vista: "braindance"
@@ -332,7 +332,7 @@ export const APP_ACQUISTABILI = {
     nome: "Corp Link",
     produttore: "Corporate",
     prezzo: 0,
-    disponibilita: "CPRX.DispAziendale",
+    disponibilita: "CPRX.AvailCompany",
     icona: "fa-solid fa-id-badge",
     descrizione: "CPRX.DescCorp",
     vista: "corp",
@@ -387,12 +387,12 @@ export function sfondoDi(attore) {
 
 /** Temi. La chiave diventa una classe CSS: tema-notte, tema-sangue, ... */
 export const TEMI = {
-  notte: "CPRX.TemaNotte",
-  sangue: "CPRX.TemaSangue",
-  militech: "CPRX.TemaMilitech",
-  netrunner: "CPRX.TemaNetrunner",
-  chiaro: "CPRX.TemaChiaro",
-  acido: "CPRX.TemaAcido"
+  notte: "CPRX.ThemeNight",
+  sangue: "CPRX.ThemeBlood",
+  militech: "CPRX.ThemeMilitech",
+  netrunner: "CPRX.ThemeNetrunner",
+  chiaro: "CPRX.ThemeLight",
+  acido: "CPRX.ThemeAcid"
 };
 
 /** Le tre pagine della schermata principale, nell'ordine in cui scorrono. */
@@ -571,7 +571,7 @@ export async function accredita(attore, importo, motivo = "") {
   if (eddies.origine === "system.wealth.value" && typeof attore.deltaLedgerProperty === "function") {
     try {
       await attore.deltaLedgerProperty("wealth", delta,
-        motivo || game.i18n.localize("CPRX.BancaSenzaCausale"));
+        motivo || game.i18n.localize("CPRX.BankWithoutReason"));
       return true;
     } catch (errore) {
       console.warn("cprx-agent | storico eurodollari non scrivibile, scrivo solo il valore:", errore);

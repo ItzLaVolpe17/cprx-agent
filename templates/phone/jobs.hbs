@@ -7,7 +7,7 @@
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
       {{#if puoScrivere}}
       <button type="button" class="agent-aggiungi agent-solo-icona" data-action="nuovo"
-              title="{{localize 'CPRX.Nuovo'}}"><i class="fa-solid fa-plus"></i></button>
+              title="{{localize 'CPRX.New'}}"><i class="fa-solid fa-plus"></i></button>
       {{/if}}
     </header>
 
@@ -19,7 +19,7 @@
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.ElencoVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.ListEmpty"}}</p>
     {{else}}
     {{!-- Una scheda per lavoro, staccate: qui ogni voce ha quattro righe, e
           attaccarle vorrebbe dire un muro. --}}
@@ -31,7 +31,7 @@
           <span class="agent-gig-chi">
             <span class="agent-gig-titolo">
               {{this.titolo}}
-              {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.DaMaster'}}"></i>{{/if}}
+              {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
             </span>
             {{#if this.committente}}<span class="agent-etichetta">{{this.committente}}</span>{{/if}}
           </span>
@@ -56,11 +56,11 @@
         {{#if ../puoScrivere}}{{#unless this.delMaster}}
         <div class="agent-gig-azioni">
           <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="modifica"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Apri'}}">
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
             <i class="fa-solid fa-pen"></i>
           </button>
           <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="elimina"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Elimina'}}">
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>

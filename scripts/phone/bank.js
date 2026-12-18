@@ -100,7 +100,7 @@ export const metodi = {
         entrata: v.importo > 0,
         importo: `${v.importo > 0 ? "+" : "−"}${Math.abs(v.importo)}`,
         segno: v.importo > 0 ? "fa-solid fa-arrow-down" : "fa-solid fa-arrow-up",
-        causale: v.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
+        causale: v.causale || game.i18n.localize("CPRX.BankWithoutReason"),
         controparte: v.controparte || "",
         ora: oraDi(momento(v))
       });
@@ -112,11 +112,11 @@ export const metodi = {
 
     return {
       vistaBanca: true,
-      etichettaApp: game.i18n.localize("CPRX.AppBanca"),
+      etichettaApp: game.i18n.localize("CPRX.AppBank"),
       iconaApp: APP.banca.icona,
       eddies: eddies.valore === null ? "—" : eddies.valore,
       eddiesNoti: eddies.valore !== null,
-      eddiesOrigine: eddies.origine ?? game.i18n.localize("CPRX.EddiesNonTrovati"),
+      eddiesOrigine: eddies.origine ?? game.i18n.localize("CPRX.EddiesNotFound"),
       intestatario: identita(this.attore).handle,
       numeroMio: numeroDi(this.attore),
       // Il numero della carta non e' un dato: e' cifratura di facciata,
@@ -151,9 +151,9 @@ export const metodi = {
       usciteMese,
 
       filtriBanca: [
-        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.FiltroTutti"), attiva: filtro === "tutti" },
-        { chiave: "entrate", etichetta: game.i18n.localize("CPRX.FiltroEntrate"), attiva: filtro === "entrate" },
-        { chiave: "uscite", etichetta: game.i18n.localize("CPRX.FiltroUscite"), attiva: filtro === "uscite" }
+        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.FilterEveryone"), attiva: filtro === "tutti" },
+        { chiave: "entrate", etichetta: game.i18n.localize("CPRX.FilterIncome"), attiva: filtro === "entrate" },
+        { chiave: "uscite", etichetta: game.i18n.localize("CPRX.FilterOutgoing"), attiva: filtro === "uscite" }
       ],
       vuoto: gruppi.length === 0,
       giorni: gruppi
@@ -177,7 +177,7 @@ export const metodi = {
           nome,
           iniziale: iniziali(nome),
           importo: Math.floor(Number(v.richiesta.importo)),
-          causale: v.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
+          causale: v.richiesta.causale || game.i18n.localize("CPRX.BankWithoutReason"),
           quando: etichettaQuando(v)
         };
       })
@@ -198,9 +198,9 @@ export const metodi = {
     const righe = sc.voci.map(v => {
       if (v.chiave === "casa") {
         return {
-          nome: game.i18n.localize("CPRX.ScadCasa"),
+          nome: game.i18n.localize("CPRX.DueHome"),
           sotto: v.gratis
-            ? game.i18n.localize("CPRX.ScadPagaAzienda")
+            ? game.i18n.localize("CPRX.DuePayCompany")
             : `${etichettaCasa(alloggi()[casa.alloggio])} · ${etichettaCasa(vitti()[casa.vitto])}`,
           importo: v.importo,
           gratis: v.importo === 0,
@@ -209,8 +209,8 @@ export const metodi = {
       }
       if (v.chiave === "elflines") {
         return {
-          nome: game.i18n.localize("CPRX.ScadElflines"),
-          sotto: v.incluso ? game.i18n.localize("CPRX.ScadIncluso") : game.i18n.localize("CPRX.ScadAbbonamento"),
+          nome: game.i18n.localize("CPRX.DueElflines"),
+          sotto: v.incluso ? game.i18n.localize("CPRX.DueIncluded") : game.i18n.localize("CPRX.DueSubscription"),
           importo: v.importo,
           gratis: v.importo === 0,
           app: "elflines"
@@ -218,7 +218,7 @@ export const metodi = {
       }
       return {
         nome: v.nome,
-        sotto: game.i18n.localize("CPRX.ScadAbbonamento"),
+        sotto: game.i18n.localize("CPRX.DueSubscription"),
         importo: v.importo,
         gratis: false,
         app: v.chiave.slice(4)
@@ -316,7 +316,7 @@ export const azioni = {
     const causale = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
 
     if (!Number.isFinite(quanto) || quanto <= 0) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
@@ -330,15 +330,15 @@ export const azioni = {
       daAttore: this.attore,
       aAttore: rotta.attoreAltro,
       aMaster: !!rotta.aMaster,
-      testo: game.i18n.format("CPRX.BancaRichiestaTesto", {
+      testo: game.i18n.format("CPRX.BankRequestText", {
         quanto,
-        causale: causale || game.i18n.localize("CPRX.BancaSenzaCausale")
+        causale: causale || game.i18n.localize("CPRX.BankWithoutReason")
       }),
       richiesta: { importo: quanto, causale }
     });
 
     this.stato = { ...this.stato, bancaModulo: "", bersaglio: "", importo: 0 };
-    ui.notifications.info(game.i18n.format("CPRX.BancaRichiestaMandata", { quanto }));
+    ui.notifications.info(game.i18n.format("CPRX.BankRequestSent", { quanto }));
     this.render();
   },
 

@@ -292,9 +292,9 @@ export function durataDa(da) {
 
 /** Come si chiama, a schermo, l'esito di una telefonata. */
 export const ESITO_CHIAMATA = {
-  fatta: "CPRX.ChiamataFatta",
-  ricevuta: "CPRX.ChiamataRicevuta",
-  persa: "CPRX.ChiamataPersa"
+  fatta: "CPRX.CallDone",
+  ricevuta: "CPRX.CallReceived",
+  persa: "CPRX.CallMissed"
 };
 
 /**

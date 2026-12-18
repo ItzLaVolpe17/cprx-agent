@@ -64,7 +64,7 @@ export const metodi = {
             ? (identitaMaster(v._identita).nome || identitaMaster(v._identita).numero)
             : "",
           importo: Math.floor(Number(v.richiesta.importo)),
-          causale: v.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale"),
+          causale: v.richiesta.causale || game.i18n.localize("CPRX.BankWithoutReason"),
           quando: etichettaQuando(v),
           pagabile: !!chi
         };
@@ -80,8 +80,8 @@ export const metodi = {
           mensile: spese[i].totale,
           // Dove vive e quanto costa, in una riga che si legge a riga chiusa.
           casaRiga: spese[i].corporativo
-            ? `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${game.i18n.localize("CPRX.ConsoleCasaPagata")}`
-            : `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${spese[i].totale} eb/${game.i18n.localize("CPRX.ConsoleMese")}`,
+            ? `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${game.i18n.localize("CPRX.ConsoleHomePaid")}`
+            : `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${spese[i].totale} eb/${game.i18n.localize("CPRX.ConsoleMonth")}`,
           corporativo: spese[i].corporativo,
           alloggi: Object.entries(tabAlloggi).map(([chiave, def]) => ({
             chiave, nome: etichettaCasa(def), costo: def.canone,
@@ -131,14 +131,14 @@ export const metodi = {
       casaGruppi: [
         {
           chiave: "alloggi",
-          titolo: game.i18n.localize("CPRX.CasaAlloggio"),
-          segnaposto: game.i18n.localize("CPRX.CasaNuovoAlloggio"),
+          titolo: game.i18n.localize("CPRX.HomeLodging"),
+          segnaposto: game.i18n.localize("CPRX.HomeNewLodging"),
           voci: Object.entries(alloggi()).map(([c, d]) => riga(c, d, d.canone))
         },
         {
           chiave: "vitti",
-          titolo: game.i18n.localize("CPRX.CasaVitto"),
-          segnaposto: game.i18n.localize("CPRX.CasaNuovoVitto"),
+          titolo: game.i18n.localize("CPRX.HomeFood"),
+          segnaposto: game.i18n.localize("CPRX.HomeNewFood"),
           voci: Object.entries(vitti()).map(([c, d]) => riga(c, d, d.costo))
         }
       ]
@@ -156,13 +156,13 @@ export const azioni = {
    */
   async _onRiscuotiMese() {
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.CasaRiscuoti"),
-      game.i18n.localize("CPRX.CasaRiscuotiTesto")
+      game.i18n.localize("CPRX.HomeCollect"),
+      game.i18n.localize("CPRX.HomeCollectText")
     );
     if (!conferma) return;
 
     const esito = await riscuotiMese();
-    ui.notifications.info(game.i18n.format("CPRX.CasaRiscosso", esito));
+    ui.notifications.info(game.i18n.format("CPRX.HomeCollected", esito));
     this.render();
   },
 
@@ -193,7 +193,7 @@ export const azioni = {
 
     const costo = Math.max(0, Math.floor(Number(riga.querySelector('[name="costo"]')?.value)));
     if (!Number.isFinite(costo)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
@@ -236,7 +236,7 @@ export const azioni = {
     const costo = Math.max(0, Math.floor(Number(riga?.querySelector('[name="costoNuovo"]')?.value) || 0));
 
     if (!nome) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CasaSenzaNome"));
+      ui.notifications.warn(game.i18n.localize("CPRX.HomeWithoutName"));
       return;
     }
 
@@ -266,12 +266,12 @@ export const azioni = {
     const segno = target.dataset.segno === "meno" ? -1 : 1;
 
     if (!Number.isFinite(importo) || importo <= 0) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
     if (!(await accredita(attore, segno * importo, causale))) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaNonApplicabile"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BankNotApplicable"));
       return;
     }
 
@@ -280,10 +280,10 @@ export const azioni = {
       quando: adesso(), mondo: oraMondo(),
       importo: segno * importo,
       causale,
-      controparte: game.i18n.localize("CPRX.BancaFixer")
+      controparte: game.i18n.localize("CPRX.BankFixer")
     });
 
-    ui.notifications.info(game.i18n.format("CPRX.BancaFatto", {
+    ui.notifications.info(game.i18n.format("CPRX.BankDone", {
       quanto: segno * importo, nome: attore.name
     }));
 
@@ -306,9 +306,9 @@ export const azioni = {
 
     // Paga e risponde il PNG a cui l'hanno chiesta, non quello attivo.
     const master = identitaMaster(voce._identita);
-    const causale = voce.richiesta.causale || game.i18n.localize("CPRX.BancaSenzaCausale");
+    const causale = voce.richiesta.causale || game.i18n.localize("CPRX.BankWithoutReason");
     if (!(await accredita(attore, quanto, causale))) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaNonApplicabile"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BankNotApplicable"));
       return;
     }
     await segnaMovimento(attore, {
@@ -316,14 +316,14 @@ export const azioni = {
       quando: adesso(), mondo: oraMondo(),
       importo: quanto,
       causale,
-      controparte: master.nome || game.i18n.localize("CPRX.BancaFixer")
+      controparte: master.nome || game.i18n.localize("CPRX.BankFixer")
     });
     await chiudiRichiestaMaster(voce.idVoce, master.id);
 
     if (master.numero) {
       await invia({
         tipo: TIPO.SMS,
-        testo: game.i18n.format("CPRX.RichiestaPagataTesto", { quanto, causale }),
+        testo: game.i18n.format("CPRX.RequestPaidText", { quanto, causale }),
         da: master.numero,
         a: normalizzaNumero(voce.da),
         daNome: master.nome,
@@ -334,7 +334,7 @@ export const azioni = {
       });
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.BancaFatto", { quanto, nome: attore.name }));
+    ui.notifications.info(game.i18n.format("CPRX.BankDone", { quanto, nome: attore.name }));
     Agent.istanze.get(attore.id)?.aggiorna();
     this.render();
   },

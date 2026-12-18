@@ -142,11 +142,11 @@ export const metodi = {
     const scaduti = statiAperti.filter(s => s.scaduto && s.flag !== "hustool").length;
     const guai = statiAperti.filter(s => s.flag === "hustool").length;
     const daFare = [
-      { scheda: "banca", icona: APP.banca.icona, conto: richiesteAlMaster().length, chiave: "CPRX.SessioneRichieste" },
-      { scheda: "qg", icona: APP.qg.icona, conto: proposteQg().length, chiave: "CPRX.SessioneProposte" },
-      { scheda: "tempo", icona: APP.calendario.icona, conto: dichiarazioni, chiave: "CPRX.SessioneDowntime" },
-      { scheda: "stati", icona: "fa-solid fa-wand-magic-sparkles", conto: scaduti, chiave: "CPRX.SessioneScaduti" },
-      { scheda: "stati", icona: APP_ACQUISTABILI.hustool.icona, conto: guai, chiave: "CPRX.SessioneGuai" }
+      { scheda: "banca", icona: APP.banca.icona, conto: richiesteAlMaster().length, chiave: "CPRX.SessionRequests" },
+      { scheda: "qg", icona: APP.qg.icona, conto: proposteQg().length, chiave: "CPRX.SessionProposals" },
+      { scheda: "tempo", icona: APP.calendario.icona, conto: dichiarazioni, chiave: "CPRX.SessionDowntime" },
+      { scheda: "stati", icona: "fa-solid fa-wand-magic-sparkles", conto: scaduti, chiave: "CPRX.SessionExpired" },
+      { scheda: "stati", icona: APP_ACQUISTABILI.hustool.icona, conto: guai, chiave: "CPRX.SessionTrouble" }
     ].filter(v => v.conto > 0)
       .map(v => ({ ...v, testo: game.i18n.format(v.chiave, { n: v.conto }) }));
 
@@ -163,8 +163,8 @@ export const metodi = {
       giocoDa: formattaData(istante(Number(sessione.mondo) || 0), { day: "numeric", month: "short", year: "numeric" }),
       giocoA: formattaData(istante(), { day: "numeric", month: "short", year: "numeric" }),
       tempoPassato: giorni > 0
-        ? game.i18n.format("CPRX.SessioneGiorni", { n: giorni })
-        : game.i18n.format("CPRX.SessioneOre", { n: Math.floor(secondi / ORA) }),
+        ? game.i18n.format("CPRX.SessionDays", { n: giorni })
+        : game.i18n.format("CPRX.SessionHours", { n: Math.floor(secondi / ORA) }),
       persone: persone.map(({ _riassunto, ...resto }) => resto),
       attivi: persone.filter(p => p.attivo).length,
       png, haPng: png.length > 0,
@@ -181,7 +181,7 @@ export const azioni = {
   /** Comincia una sessione nuova adesso, dopo una conferma. */
   async _onSessioneNuova() {
     const ok = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.SessioneNuova"), game.i18n.localize("CPRX.SessioneNuovaConferma"));
+      game.i18n.localize("CPRX.SessionNew"), game.i18n.localize("CPRX.SessionNewConfirm"));
     if (!ok) return;
     await nuovaSessione();
     this.render();
@@ -194,10 +194,10 @@ export const azioni = {
     try {
       if (game.clipboard?.copyPlainText) await game.clipboard.copyPlainText(testo);
       else await navigator.clipboard.writeText(testo);
-      ui.notifications.info(game.i18n.localize("CPRX.SessioneCopiato"));
+      ui.notifications.info(game.i18n.localize("CPRX.SessionCopied"));
     } catch (errore) {
       console.warn("cprx-agent | appunti non raggiungibili:", errore);
-      ui.notifications.warn(game.i18n.localize("CPRX.SessioneNonCopiato"));
+      ui.notifications.warn(game.i18n.localize("CPRX.SessionNotCopied"));
     }
   },
 };

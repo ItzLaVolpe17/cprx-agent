@@ -23,9 +23,9 @@ import {
  * `durata` sono minuti, `vd` la soglia della prova (0 = nessuna prova).
  */
 export const BD_GENERI = {
-  legale: { etichetta: "CPRX.BdLegale", avviso: "CPRX.BdAvvisoLegale", vd: 0 },
-  grezza: { etichetta: "CPRX.BdGrezza", avviso: "CPRX.BdAvvisoGrezza", vd: 13 },
-  illegale: { etichetta: "CPRX.BdIllegale", avviso: "CPRX.BdAvvisoIllegale", vd: 15 }
+  legale: { etichetta: "CPRX.BdLegal", avviso: "CPRX.BdNoticeLegal", vd: 0 },
+  grezza: { etichetta: "CPRX.BdRaw", avviso: "CPRX.BdNoticeRaw", vd: 13 },
+  illegale: { etichetta: "CPRX.BdIllegal", avviso: "CPRX.BdNoticeIllegal", vd: 15 }
 };
 
 /**

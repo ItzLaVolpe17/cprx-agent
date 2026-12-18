@@ -13,7 +13,7 @@
     <div class="agent-studio-chi">
       <span class="agent-x-avatar" style="--avatar: {{patchIo.tinta}}">{{patchIo.iniziale}}</span>
       <span class="agent-x-chi colonna"><b>{{patchIo.nome}}</b> <span>{{patchIo.handle}}</span></span>
-      <span class="agent-etichetta">{{localize "CPRX.PatchLaTua"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.PatchTheYour"}}</span>
     </div>
 
     <div class="agent-studio-numeri">
@@ -28,9 +28,9 @@
 
     <div class="agent-studio-grafico">
       <div class="agent-studio-legenda">
-        <span class="agent-etichetta">{{localize "CPRX.PatchSettimana"}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.PatchWeek"}}</span>
         <span class="agent-studio-chiave post">{{localize "CPRX.PatchKpiPost"}}</span>
-        <span class="agent-studio-chiave risposte">{{localize "CPRX.PatchKpiRisposte"}}</span>
+        <span class="agent-studio-chiave risposte">{{localize "CPRX.PatchKpiReplies"}}</span>
       </div>
       <div class="agent-studio-colonne">
         {{#each patchSettimana}}
@@ -59,16 +59,16 @@
     {{#if patchInBozze}}
     {{#if patchPuoScrivere}}
     <div class="agent-studio-editor {{#if patchInModifica}}in-modifica{{/if}}">
-      {{#if patchInModifica}}<span class="agent-etichetta acceso">{{localize "CPRX.PatchStaiModificando"}}</span>{{/if}}
+      {{#if patchInModifica}}<span class="agent-etichetta acceso">{{localize "CPRX.PatchYouEditing"}}</span>{{/if}}
       <textarea name="patchTesto" rows="4" maxlength="{{patchCaratteri}}" data-conta-caratteri="patch"
-                placeholder="{{localize 'CPRX.PatchScrivi'}}">{{patchTestoEditor}}</textarea>
+                placeholder="{{localize 'CPRX.PatchWrite'}}">{{patchTestoEditor}}</textarea>
       <div class="agent-x-scrivi-piede">
         <span class="agent-x-contatore" data-contatore="patch">{{patchCaratteri}}</span>
         <button type="button" class="agent-tasto-lungo" data-action="patchBozza" data-serve-testo="patch">
-          <i class="fa-regular fa-floppy-disk"></i> {{#if patchInModifica}}{{localize "CPRX.PatchAggiornaBozza"}}{{else}}{{localize "CPRX.PatchSalvaBozza"}}{{/if}}
+          <i class="fa-regular fa-floppy-disk"></i> {{#if patchInModifica}}{{localize "CPRX.PatchRefreshDraft"}}{{else}}{{localize "CPRX.PatchSaveDraft"}}{{/if}}
         </button>
         <button type="button" class="agent-x-pubblica" data-action="patchPubblica" data-serve-testo="patch">
-          {{localize "CPRX.GardenPubblica"}}
+          {{localize "CPRX.GardenPublish"}}
         </button>
       </div>
     </div>
@@ -86,11 +86,11 @@
           {{#if ../patchPuoScrivere}}
           <span class="agent-studio-tasti">
             <button type="button" class="agent-x-azione" data-action="patchModifica" data-id="{{this.id}}"
-                    title="{{localize 'CPRX.Modifica'}}"><i class="fa-solid fa-pen"></i></button>
+                    title="{{localize 'CPRX.Edit'}}"><i class="fa-solid fa-pen"></i></button>
             <button type="button" class="agent-x-azione togli" data-action="patchElimina" data-id="{{this.id}}"
-                    title="{{localize 'CPRX.Elimina'}}"><i class="fa-regular fa-trash-can"></i></button>
+                    title="{{localize 'CPRX.Remove'}}"><i class="fa-regular fa-trash-can"></i></button>
             <button type="button" class="agent-x-pubblica piccolo" data-action="patchPubblica" data-id="{{this.id}}">
-              {{localize "CPRX.GardenPubblica"}}
+              {{localize "CPRX.GardenPublish"}}
             </button>
           </span>
           {{/if}}
@@ -160,7 +160,7 @@
         <span class="agent-x-avatar piccolo" style="--avatar: {{this.tinta}}">{{this.iniziale}}</span>
         <div class="agent-x-corpo">
           <span class="agent-x-chi"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
-          <span class="agent-x-inrisposta">{{localize "CPRX.PatchSulTuo"}} «{{this.suPost}}»</span>
+          <span class="agent-x-inrisposta">{{localize "CPRX.PatchOnYour"}} «{{this.suPost}}»</span>
           <button type="button" class="agent-x-apri" data-action="patchApriGarden" data-id="{{this.id}}">
             <p class="agent-x-testo">{{this.testo}}</p>
           </button>

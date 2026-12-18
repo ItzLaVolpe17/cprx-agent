@@ -81,7 +81,7 @@ export function iniziali(nome) {
 
 /** Al posto del nome, e al posto di qualunque altra informazione. */
 export function etichettaCoperta() {
-  return game.i18n.localize("CPRX.Sconosciuto");
+  return game.i18n.localize("CPRX.Unknown");
 }
 
 /** I numeri che questo Agent non deve vedere: rubrica compresa. */

@@ -10,11 +10,11 @@
     <div class="agent-cerca">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
-             placeholder="{{localize 'CPRX.Cerca'}}" />
+             placeholder="{{localize 'CPRX.Search'}}" />
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.ElencoVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.ListEmpty"}}</p>
     {{else}}
     {{!-- Schede staccate, non righe: una nota si legge dall'elenco, e tre
           righe di testo dicono molto piu' di un titolo. --}}
@@ -25,7 +25,7 @@
         <header>
           <span class="agent-nota-titolo">
             {{this.titolo}}
-            {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.DaMaster'}}"></i>{{/if}}
+            {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
           </span>
           {{#if this.quando}}<span class="agent-etichetta">{{this.quando}}</span>{{/if}}
         </header>
@@ -37,13 +37,13 @@
         <div class="agent-gig-azioni">
           {{#unless this.coperto}}
           <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="modifica"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Apri'}}">
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
             <i class="fa-solid fa-pen"></i>
           </button>
           {{/unless}}
           {{#if ../puoScrivere}}
           <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="elimina"
-                  data-id="{{this.id}}" title="{{localize 'CPRX.Elimina'}}">
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
             <i class="fa-solid fa-trash"></i>
           </button>
           {{/if}}

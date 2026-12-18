@@ -11,7 +11,7 @@
     <i class="fa-solid fa-mobile-screen-button"></i>
     <span class="agent-targhetta-nome">{{nomeAttore}}</span>
     <button type="button" class="agent-targhetta-chiudi" data-action="close"
-            title="{{localize 'CPRX.Chiudi'}}" aria-label="{{localize 'CPRX.Chiudi'}}">
+            title="{{localize 'CPRX.Close'}}" aria-label="{{localize 'CPRX.Close'}}">
       <i class="fa-solid fa-xmark"></i>
     </button>
   </div>
@@ -57,7 +57,7 @@
     <span class="agent-rete">CITINET</span>
     <span class="agent-spia" aria-hidden="true"></span>
     <span class="agent-os"></span>
-    {{#if gps}}<span class="agent-gps" title="{{localize 'CPRX.TracciamentoGps'}}"><i class="fa-solid fa-location-crosshairs"></i></span>{{/if}}
+    {{#if gps}}<span class="agent-gps" title="{{localize 'CPRX.TrackingGps'}}"><i class="fa-solid fa-location-crosshairs"></i></span>{{/if}}
     <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
     <span class="agent-banda" aria-hidden="true">5G</span>
     <i class="agent-sbarra" aria-hidden="true"></i>
@@ -92,7 +92,7 @@
       <span class="agent-banner-corpo">{{banner.testo}}</span>
     </span>
     <span class="agent-banner-chiudi" data-action="bannerChiudi" data-quando="{{banner.quando}}"
-          title="{{localize 'CPRX.Chiudi'}}"><i class="fa-solid fa-xmark"></i></span>
+          title="{{localize 'CPRX.Close'}}"><i class="fa-solid fa-xmark"></i></span>
   </button>
   {{/if}}
 

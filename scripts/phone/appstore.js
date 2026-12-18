@@ -68,9 +68,9 @@ export const metodi = {
       eddiesNoti: eddies.valore !== null,
       ricerca: this.stato.ricerca ?? "",
       fasce: [
-        { chiave: "tutte", etichetta: game.i18n.localize("CPRX.FiltroTutte"), attiva: fascia === "tutte" },
-        { chiave: "gratis", etichetta: game.i18n.localize("CPRX.StoreGratuite"), attiva: fascia === "gratis" },
-        { chiave: "pagamento", etichetta: game.i18n.localize("CPRX.StoreAPagamento"), attiva: fascia === "pagamento" }
+        { chiave: "tutte", etichetta: game.i18n.localize("CPRX.FilterAll"), attiva: fascia === "tutte" },
+        { chiave: "gratis", etichetta: game.i18n.localize("CPRX.StoreFree"), attiva: fascia === "gratis" },
+        { chiave: "pagamento", etichetta: game.i18n.localize("CPRX.StorePaid"), attiva: fascia === "pagamento" }
       ],
       vuoto: catalogo.length === 0,
       catalogo
@@ -115,36 +115,36 @@ export const azioni = {
     // tavolo il datore di lavoro e' il master. Il tasto non c'e' nemmeno,
     // ma da macro ci si arriva.
     if (def.soloMaster && !game.user.isGM) {
-      ui.notifications.warn(game.i18n.localize("CPRX.StoreSoloMaster"));
+      ui.notifications.warn(game.i18n.localize("CPRX.StoreOnlyMaster"));
       return;
     }
 
     const possedute = appPossedute(this.attore);
     if (possedute.includes(chiave)) {
-      ui.notifications.info(game.i18n.localize("CPRX.AppGiaPosseduta"));
+      ui.notifications.info(game.i18n.localize("CPRX.AppAlreadyOwned"));
       return;
     }
 
     const eddies = trovaEddies(this.attore);
     if (eddies.valore === null) {
-      ui.notifications.error(game.i18n.localize("CPRX.EddiesNonTrovati"));
+      ui.notifications.error(game.i18n.localize("CPRX.EddiesNotFound"));
       return;
     }
     if (def.prezzo > eddies.valore) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return;
     }
 
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
-      game.i18n.format("CPRX.ConfermaAcquistoTesto", {
+      game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
+      game.i18n.format("CPRX.ConfirmPurchaseText", {
         oggetto: def.nome, prezzo: def.prezzo, residuo: eddies.valore - def.prezzo
       })
     );
     if (!conferma) return;
 
     if (!(await paga(this.attore, def.prezzo, def.nome))) {
-      ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+      ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
       return;
     }
 
@@ -163,7 +163,7 @@ export const azioni = {
     await this.attore.setFlag(MODULO, "appInstallate",
       [...new Set([...appInstallate(this.attore), chiave])]);
 
-    ui.notifications.info(game.i18n.format("CPRX.Acquistato", { oggetto: def.nome }));
+    ui.notifications.info(game.i18n.format("CPRX.Purchased", { oggetto: def.nome }));
     this.render();
   },
 
@@ -178,20 +178,20 @@ export const azioni = {
     if (def?.mensile && def.prezzo > 0 && !game.user.isGM) {
       const eddies = trovaEddies(this.attore);
       if (eddies.valore === null || eddies.valore < def.prezzo) {
-        ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+        ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
         return;
       }
       const conferma = await Agent._chiediConferma(
-        game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
-        game.i18n.format("CPRX.ConfermaAcquistoTesto", {
+        game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
+        game.i18n.format("CPRX.ConfirmPurchaseText", {
           oggetto: def.nome, prezzo: def.prezzo, residuo: eddies.valore - def.prezzo
         })
       );
       if (!conferma) return;
 
-      const causale = game.i18n.format("CPRX.AbbonamentoCausale", { app: def.nome });
+      const causale = game.i18n.format("CPRX.SubscriptionReason", { app: def.nome });
       if (!(await paga(this.attore, def.prezzo, causale))) {
-        ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+        ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
         return;
       }
       await segnaMovimento(this.attore, {

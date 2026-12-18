@@ -96,7 +96,7 @@ export async function risolviDuello(sfidante, sfidato, { danno = "2d6" } = {}) {
 
   const vite = new Map([[uno.attore.id, uno.ferite], [due.attore.id, due.ferite]]);
   const righe = [];
-  righe.push(game.i18n.format("CPRX.ArenaIniziativa", {
+  righe.push(game.i18n.format("CPRX.ArenaInitiative", {
     primo: iniziativa[0].g.nome, secondo: iniziativa[1].g.nome
   }));
 
@@ -113,7 +113,7 @@ export async function risolviDuello(sfidante, sfidato, { danno = "2d6" } = {}) {
       const scarto = await tiroCpr(bersaglio.ref);
 
       if (colpo.totale <= scarto.totale) {
-        righe.push(game.i18n.format("CPRX.ArenaMancato", {
+        righe.push(game.i18n.format("CPRX.ArenaMiss", {
           round, chi: g.nome, altro: bersaglio.nome,
           colpo: colpo.totale, schivata: scarto.totale
         }));
@@ -125,7 +125,7 @@ export async function risolviDuello(sfidante, sfidato, { danno = "2d6" } = {}) {
       const restano = Math.max(0, vite.get(bersaglio.attore.id) - passa);
       vite.set(bersaglio.attore.id, restano);
 
-      righe.push(game.i18n.format("CPRX.ArenaColpo", {
+      righe.push(game.i18n.format("CPRX.ArenaHit", {
         round, chi: g.nome, altro: bersaglio.nome,
         danno: passa, restano
       }));
@@ -140,7 +140,7 @@ export async function risolviDuello(sfidante, sfidato, { danno = "2d6" } = {}) {
     const a = vite.get(uno.attore.id);
     const b = vite.get(due.attore.id);
     caduto = a === b ? (Math.random() < 0.5 ? uno : due) : (a < b ? uno : due);
-    righe.push(game.i18n.format("CPRX.ArenaTempoScaduto", { round }));
+    righe.push(game.i18n.format("CPRX.ArenaTimeExpired", { round }));
   }
 
   const perdente = caduto.attore;
@@ -151,7 +151,7 @@ export async function risolviDuello(sfidante, sfidato, { danno = "2d6" } = {}) {
     perdente,
     round,
     resoconto: righe,
-    riassunto: game.i18n.format("CPRX.EsitoDuelloArena", {
+    riassunto: game.i18n.format("CPRX.OutcomeDuelArena", {
       vincitore: vincitore.name, perdente: perdente.name, round
     })
   };

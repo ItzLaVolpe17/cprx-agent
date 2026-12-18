@@ -113,11 +113,11 @@ export const metodi = {
       vistaGarden: true,
       gardenFeed: true,
       gardenSchede: [
-        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.GardenPerTe"), attiva: !miei },
-        { chiave: "miei", etichetta: game.i18n.localize("CPRX.GardenITuoi"), attiva: miei }
+        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.GardenForYou"), attiva: !miei },
+        { chiave: "miei", etichetta: game.i18n.localize("CPRX.GardenYours"), attiva: miei }
       ],
       gardenVuoto: voci.length === 0,
-      gardenVuotoTesto: game.i18n.localize(miei ? "CPRX.GardenVuotoMiei" : "CPRX.GardenVuoto"),
+      gardenVuotoTesto: game.i18n.localize(miei ? "CPRX.GardenEmptyMine" : "CPRX.GardenEmpty"),
       gardenVoci: voci,
       gardenPuoScrivere: puo
     };
@@ -160,7 +160,7 @@ export const azioni = {
     // Pubblicato, si torna al feed: il post compare appena il postino lo
     // deposita.
     this.stato = { ...this.stato, gardenScrivi: false, gardenPost: null, gardenFeed: "tutti" };
-    ui.notifications.info(game.i18n.localize("CPRX.GardenPubblicato"));
+    ui.notifications.info(game.i18n.localize("CPRX.GardenPublished"));
     this.render();
   },
 
@@ -228,8 +228,8 @@ export const azioni = {
   async _onGardenCancella(event, target) {
     if (!this.puoScrivere) return;
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.GardenCancella"),
-      game.i18n.localize("CPRX.GardenCancellaTesto"));
+      game.i18n.localize("CPRX.GardenDelete"),
+      game.i18n.localize("CPRX.GardenDeleteText"));
     if (!conferma) return;
 
     await mandaGarden(this.attore, { azione: "cancella", id: target.dataset.id });

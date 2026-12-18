@@ -58,7 +58,7 @@ export const metodi = {
       .filter(v => v.tipo === TIPO.EMAIL)
       .map(v => ({ ...v, uscente: v.daAttore === this.attore.id }));
     const lette = postaLette(this.attore);
-    const senzaOggetto = game.i18n.localize("CPRX.ZpostSenzaOggetto");
+    const senzaOggetto = game.i18n.localize("CPRX.ZpostWithoutSubject");
     const quando = (voce) => momentoTesto(momento(voce));
     const destinatarioDi = (v) => this._nomeDaNumero(v.a, v.aNome);
 
@@ -98,9 +98,9 @@ export const metodi = {
           oggetto: aperta.oggetto || senzaOggetto,
           testo: aperta.testo ?? "",
           mittente: aperta.uscente
-            ? game.i18n.localize("CPRX.ZpostIo")
+            ? game.i18n.localize("CPRX.ZpostMe")
             : this._mittenteMail(aperta),
-          destinatario: aperta.uscente ? destinatarioDi(aperta) : game.i18n.localize("CPRX.ZpostIo"),
+          destinatario: aperta.uscente ? destinatarioDi(aperta) : game.i18n.localize("CPRX.ZpostMe"),
           coperto,
           uscente: !!aperta.uscente,
           quando: quando(aperta)
@@ -132,8 +132,8 @@ export const metodi = {
       zpostScritte: scritte,
       zpostLinguette: [
         { chiave: "ricevute", attiva: !scritte,
-          etichetta: game.i18n.localize("CPRX.ZpostRicevute") + (nuove ? ` · ${nuove}` : "") },
-        { chiave: "inviate", etichetta: game.i18n.localize("CPRX.ZpostInviate"), attiva: scritte }
+          etichetta: game.i18n.localize("CPRX.ZpostReceived") + (nuove ? ` · ${nuove}` : "") },
+        { chiave: "inviate", etichetta: game.i18n.localize("CPRX.ZpostSent"), attiva: scritte }
       ],
       zpostVuoto: elenco.length === 0,
       zpostElenco: elenco
@@ -205,9 +205,9 @@ export const azioni = {
     const mail = this._mailAperta();
     if (!mail) return;
     const uscente = mail.daAttore === this.attore.id;
-    const da = uscente ? game.i18n.localize("CPRX.ZpostIo") : this._mittenteMail(mail);
+    const da = uscente ? game.i18n.localize("CPRX.ZpostMe") : this._mittenteMail(mail);
     const oggetto = String(mail.oggetto ?? "").replace(/^\s*(fwd?|i)\s*:\s*/i, "").trim();
-    const intestazione = game.i18n.format("CPRX.ZpostInoltroTesta",
+    const intestazione = game.i18n.format("CPRX.ZpostForwardHead",
       { da, quando: momentoTesto(momento(mail)) });
     this.stato = {
       ...this.stato, email: null, zpostScrivi: true,
@@ -223,8 +223,8 @@ export const azioni = {
     const id = this.stato.email;
     if (!id || !this.puoScrivere) return;
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.ZpostCancella"),
-      game.i18n.localize("CPRX.ZpostCancellaTesto"));
+      game.i18n.localize("CPRX.ZpostDelete"),
+      game.i18n.localize("CPRX.ZpostDeleteText"));
     if (!conferma) return;
     await cancellaMail(this.attore, id);
     this.stato = { ...this.stato, email: null };
@@ -242,7 +242,7 @@ export const azioni = {
     const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim();
 
     if (!testo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
@@ -260,7 +260,7 @@ export const azioni = {
       testo
     });
 
-    ui.notifications.info(game.i18n.localize("CPRX.ZpostInviata"));
+    ui.notifications.info(game.i18n.localize("CPRX.ZpostSentOne"));
     // Dopo l'invio si torna alle inviate: e' li' che la mail compare.
     this.stato = { ...this.stato, email: null, zpostScrivi: false, zpostScritte: true,
       zpostA: null, zpostOggetto: "", zpostTesto: "" };

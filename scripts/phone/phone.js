@@ -55,7 +55,7 @@ export const metodi = {
 
     const base = {
       vistaTelefono: true,
-      etichettaApp: game.i18n.localize("CPRX.AppTelefono"),
+      etichettaApp: game.i18n.localize("CPRX.AppPhone"),
       iconaApp: APP.telefono.icona,
       telefonoScheda: scheda,
       schedaContatto: apertoContatto,
@@ -64,10 +64,10 @@ export const metodi = {
       schedaContatti: !apertoContatto && scheda === "contatti",
       schedaPreferiti: !apertoContatto && scheda === "preferiti",
       telefonoSchede: [
-        { chiave: "preferiti", icona: "fa-solid fa-star", etichetta: game.i18n.localize("CPRX.TelefonoPreferiti"), attiva: !apertoContatto && scheda === "preferiti" },
-        { chiave: "recenti", icona: "fa-solid fa-clock-rotate-left", etichetta: game.i18n.localize("CPRX.Recenti"), attiva: !apertoContatto && scheda === "recenti", conteggio: chiamatePerse(this.attore) },
-        { chiave: "contatti", icona: APP.contatti.icona, etichetta: game.i18n.localize("CPRX.AppContatti"), attiva: !apertoContatto && scheda === "contatti" },
-        { chiave: "tastierino", icona: "fa-solid fa-grip", etichetta: game.i18n.localize("CPRX.TelefonoTastierino"), attiva: !apertoContatto && scheda === "tastierino" }
+        { chiave: "preferiti", icona: "fa-solid fa-star", etichetta: game.i18n.localize("CPRX.PhoneFavorites"), attiva: !apertoContatto && scheda === "preferiti" },
+        { chiave: "recenti", icona: "fa-solid fa-clock-rotate-left", etichetta: game.i18n.localize("CPRX.Recent"), attiva: !apertoContatto && scheda === "recenti", conteggio: chiamatePerse(this.attore) },
+        { chiave: "contatti", icona: APP.contatti.icona, etichetta: game.i18n.localize("CPRX.AppContacts"), attiva: !apertoContatto && scheda === "contatti" },
+        { chiave: "tastierino", icona: "fa-solid fa-grip", etichetta: game.i18n.localize("CPRX.PhoneKeypad"), attiva: !apertoContatto && scheda === "tastierino" }
       ]
     };
 
@@ -86,9 +86,9 @@ export const metodi = {
       // il telefono sa di un numero mentre lo stai ancora scrivendo.
       numeroInfo: game.i18n.localize(composto
         ? (attorePerNumero(normalizzaNumero(composto))
-            ? "CPRX.NumeroRaggiungibile"
-            : "CPRX.NumeroInComposizione")
-        : "CPRX.ComponiNumero"),
+            ? "CPRX.NumberReachable"
+            : "CPRX.NumberInDialing")
+        : "CPRX.DialNumber"),
       // Le lettere sotto le cifre: su un tastierino ci sono, e senza si vede
       // subito che non e' un telefono.
       tasti: [
@@ -170,7 +170,7 @@ export const metodi = {
       // Due elenchi vuoti diversi: «non hai contatti» e «non ne hai messo
       // nessuno fra i preferiti» non sono lo stesso problema.
       vuotoRubrica: game.i18n.localize(
-        soloPreferiti ? "CPRX.NessunPreferito" : "CPRX.NessunContatto")
+        soloPreferiti ? "CPRX.NoFavorite" : "CPRX.NoContact")
     };
   },
 
@@ -208,9 +208,9 @@ export const metodi = {
       }));
 
     const righe = [];
-    if (!coperto) righe.push({ etichetta: game.i18n.localize("CPRX.CampoNumero"), valore: numero });
-    if (voce?.ruolo) righe.push({ etichetta: game.i18n.localize("CPRX.CampoRuolo"), valore: voce.ruolo });
-    if (voce?.handle) righe.push({ etichetta: game.i18n.localize("CPRX.CampoHandle"), valore: voce.handle });
+    if (!coperto) righe.push({ etichetta: game.i18n.localize("CPRX.FieldNumber"), valore: numero });
+    if (voce?.ruolo) righe.push({ etichetta: game.i18n.localize("CPRX.FieldRole"), valore: voce.ruolo });
+    if (voce?.handle) righe.push({ etichetta: game.i18n.localize("CPRX.FieldHandle"), valore: voce.handle });
 
     return {
       contatto: {

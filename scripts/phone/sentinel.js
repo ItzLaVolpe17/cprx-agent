@@ -57,30 +57,30 @@ export const metodi = {
       nome,
       meta,
       sicuro,
-      stato: game.i18n.localize(sicuro ? "CPRX.NodoSicuro" : "CPRX.NodoEsposto")
+      stato: game.i18n.localize(sicuro ? "CPRX.NodeSafe" : "CPRX.NodeExposed")
     });
 
     const nodi = [
       // Un Agent Interno non si hackera col Breacher: lo dice il manuale.
       interno
-        ? nodo(game.i18n.localize("CPRX.NodoAgent"), game.i18n.localize("CPRX.NodoInterno"), true)
-        : nodo(game.i18n.localize("CPRX.NodoAgent"),
-            game.i18n.format("CPRX.NodoVd", { vd: def.vdRemoto }), false)
+        ? nodo(game.i18n.localize("CPRX.NodeAgent"), game.i18n.localize("CPRX.NodeInternal"), true)
+        : nodo(game.i18n.localize("CPRX.NodeAgent"),
+            game.i18n.format("CPRX.NodeDv", { vd: def.vdRemoto }), false)
     ];
 
     if (this.attore.getFlag(MODULO, "gps")) {
-      nodi.push(nodo(game.i18n.localize("CPRX.TracciamentoGps"),
-        game.i18n.localize("CPRX.NodoGps"), false));
+      nodi.push(nodo(game.i18n.localize("CPRX.TrackingGps"),
+        game.i18n.localize("CPRX.NodeGps"), false));
     }
     // Big IAAA trasmette in continuazione, e non si puo' spegnere: e' un
     // nodo esposto per definizione, non per una scelta di questo modulo.
     if (statoBigIaaa(this.attore)) {
       nodi.push(nodo(APP_ACQUISTABILI.bigiaaa.nome,
-        game.i18n.localize("CPRX.NodoTelemetria"), false));
+        game.i18n.localize("CPRX.NodeTelemetry"), false));
     }
     if (installate.includes("watchbox") && statoWatchbox(this.attore)) {
       nodi.push(nodo(APP_ACQUISTABILI.watchbox.nome,
-        game.i18n.localize("CPRX.NodoWatchbox"), false));
+        game.i18n.localize("CPRX.NodeWatchbox"), false));
     }
 
     const quando = (voce) => momentoTesto(momento(voce));
@@ -105,7 +105,7 @@ export const metodi = {
       sentMinuti: SENTINEL_RIAVVIO / 60,
       sentRegistro: [...stato.registro].reverse().slice(0, 8).map(v => ({
         quando: quando(v),
-        testo: game.i18n.format("CPRX.SentTiroRiga", { totale: v.totale }),
+        testo: game.i18n.format("CPRX.SentRollRow", { totale: v.totale }),
         buono: v.totale >= def.vdRemoto
       })),
       sentHaRegistro: stato.registro.length > 0
@@ -151,7 +151,7 @@ export const azioni = {
     });
 
     await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
-      game.i18n.format("CPRX.SentTiro", {
+      game.i18n.format("CPRX.SentRoll", {
         totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore
       }));
 
@@ -171,8 +171,8 @@ export const azioni = {
     const avanzato = await avanzaTempo(SENTINEL_RIAVVIO);
 
     await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
-      game.i18n.format("CPRX.SentRiavviato", { minuti: SENTINEL_RIAVVIO / 60 })
-      + (avanzato ? ` ${game.i18n.localize("CPRX.TempoAvanzato")}` : ""));
+      game.i18n.format("CPRX.SentRebooted", { minuti: SENTINEL_RIAVVIO / 60 })
+      + (avanzato ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""));
 
     this.render();
   },

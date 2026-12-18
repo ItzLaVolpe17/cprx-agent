@@ -27,18 +27,18 @@
       <div class="agent-bd-comandi">
         <button type="button" class="agent-solo-icona agent-tondo-piccolo"
                 data-action="bdSalta" data-verso="indietro"
-                title="{{localize 'CPRX.BdPrecedente'}}"
+                title="{{localize 'CPRX.BdPrevious'}}"
                 {{#unless bdPuoScrivere}}disabled{{/unless}}>
           <i class="fa-solid fa-backward-step"></i>
         </button>
         <button type="button" class="agent-solo-icona agent-bd-play"
-                data-action="bdRiproduci" title="{{localize 'CPRX.BdRiproduci'}}"
+                data-action="bdRiproduci" title="{{localize 'CPRX.BdPlay'}}"
                 {{#unless bdPuoScrivere}}disabled{{/unless}}>
           <i class="fa-solid fa-play"></i>
         </button>
         <button type="button" class="agent-solo-icona agent-tondo-piccolo"
                 data-action="bdSalta" data-verso="avanti"
-                title="{{localize 'CPRX.BdSuccessivo'}}"
+                title="{{localize 'CPRX.BdNext'}}"
                 {{#unless bdPuoScrivere}}disabled{{/unless}}>
           <i class="fa-solid fa-forward-step"></i>
         </button>
@@ -46,7 +46,7 @@
     </div>
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BdFiltri"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.BdFilters"}}</span>
       <span class="agent-filetto"></span>
     </div>
 
@@ -66,7 +66,7 @@
     {{#if bdVd}}
     <div class="agent-righe">
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.BdProvaRichiesta"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.BdTestRequest"}}</span>
         <span class="agent-riga-valore">VD {{bdVd}}</span>
       </div>
     </div>
@@ -74,13 +74,13 @@
     {{/if}}
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BdLibreria"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.BdLibrary"}}</span>
       <span class="agent-filetto"></span>
     </div>
 
     {{#if bdVuota}}
-    <p class="agent-vuoto">{{localize "CPRX.BdLibreriaVuota"}}</p>
-    <p class="agent-nota">{{localize "CPRX.BdSoloMaster"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.BdLibraryEmpty"}}</p>
+    <p class="agent-nota">{{localize "CPRX.BdOnlyMaster"}}</p>
     {{else}}
     <ul class="agent-elenco">
       {{#each bdLibreria}}

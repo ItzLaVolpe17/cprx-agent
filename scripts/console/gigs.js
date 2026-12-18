@@ -37,8 +37,8 @@ export const metodi = {
   _contestoIncarichi() {
     const chiusi = this.stato.gigFiltro === "chiusi";
     const nomePer = (per) => per === "*"
-      ? game.i18n.localize("CPRX.GigPerTutti")
-      : (game.actors.get(per)?.name ?? game.i18n.localize("CPRX.GigPerNessuno"));
+      ? game.i18n.localize("CPRX.GigForAll")
+      : (game.actors.get(per)?.name ?? game.i18n.localize("CPRX.GigForNobody"));
     const opzioniStato = (stato) => INCARICO_STATI.map(s => ({
       valore: s, etichetta: etichettaStatoIncarico(s), scelto: s === (stato ?? "proposto")
     }));
@@ -90,8 +90,8 @@ export const metodi = {
       vistaMasterIncarichi: true,
       scheda,
       gigFiltri: [
-        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigAttivi"), attiva: !chiusi },
-        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompletati"), attiva: chiusi }
+        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigActive"), attiva: !chiusi },
+        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompleted"), attiva: chiusi }
       ],
       incarichi: righe,
       haIncarichi: righe.length > 0,
@@ -125,7 +125,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("gigTitolo");
     if (!titolo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
     const per = leggi("gigPer") || "*";
@@ -142,7 +142,7 @@ export const azioni = {
       const voce = { id: foundry.utils.randomID(), creato: adesso(), mondo: oraMondo(), ...dati };
       voci.push(voce);
       await scriviIncarichi(voci);
-      await AgentMaster._avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true });
+      await AgentMaster._avvisaIncarico(voce, "CPRX.GigNoticeNew", { squilla: true });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
       if (indice < 0) return;
@@ -156,11 +156,11 @@ export const azioni = {
       const primaIds = new Set(destinatariIncarico(prima).map(a => a.id));
       const nuovi = destinatariIncarico(voce).filter(a => !primaIds.has(a.id));
       if (nuovi.length) {
-        await AgentMaster._avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true, persone: nuovi });
+        await AgentMaster._avvisaIncarico(voce, "CPRX.GigNoticeNew", { squilla: true, persone: nuovi });
       }
       if ((prima.stato ?? "proposto") !== stato) {
         const vecchi = destinatariIncarico(voce).filter(a => primaIds.has(a.id));
-        await AgentMaster._avvisaIncarico(voce, "CPRX.GigAvvisoStato", { persone: vecchi });
+        await AgentMaster._avvisaIncarico(voce, "CPRX.GigNoticeStatus", { persone: vecchi });
       }
     }
     this.stato.fascicolo = null;
@@ -176,14 +176,14 @@ export const azioni = {
     if (indice < 0 || (voci[indice].stato ?? "proposto") === stato) return;
     voci[indice] = { ...voci[indice], stato };
     await scriviIncarichi(voci);
-    await AgentMaster._avvisaIncarico(voci[indice], "CPRX.GigAvvisoStato");
+    await AgentMaster._avvisaIncarico(voci[indice], "CPRX.GigNoticeStatus");
     this.render();
   },
 
   async _onGigElimina(event, target) {
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.Elimina"),
-      game.i18n.localize("CPRX.ConfermaEliminaTesto")
+      game.i18n.localize("CPRX.Remove"),
+      game.i18n.localize("CPRX.ConfirmRemoveText")
     );
     if (!conferma) return;
     await scriviIncarichi(incarichiVoci().filter(v => v.id !== target.dataset.id));

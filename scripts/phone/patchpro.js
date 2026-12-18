@@ -141,9 +141,9 @@ export const metodi = {
       patchIo: { nome: io, handle: handleSocial(io), iniziale: iniziali(io), tinta: tintaAvatar(io) },
       patchNumeri: [
         { valore: miei.length, etichetta: game.i18n.localize("CPRX.PatchKpiPost"), icona: "fa-solid fa-feather-pointed" },
-        { valore: cuoriTotali, etichetta: game.i18n.localize("CPRX.PatchKpiCuori"), icona: "fa-solid fa-heart" },
-        { valore: risposteTotali, etichetta: game.i18n.localize("CPRX.PatchKpiRisposte"), icona: "fa-solid fa-comment" },
-        { valore: media.toFixed(1), etichetta: game.i18n.localize("CPRX.PatchKpiMedia"), icona: "fa-solid fa-chart-line" }
+        { valore: cuoriTotali, etichetta: game.i18n.localize("CPRX.PatchKpiHearts"), icona: "fa-solid fa-heart" },
+        { valore: risposteTotali, etichetta: game.i18n.localize("CPRX.PatchKpiReplies"), icona: "fa-solid fa-comment" },
+        { valore: media.toFixed(1), etichetta: game.i18n.localize("CPRX.PatchKpiAverage"), icona: "fa-solid fa-chart-line" }
       ],
       patchSettimana: settimana.map(g => ({
         ...g,
@@ -157,7 +157,7 @@ export const metodi = {
       patchInModifica: !!inModifica,
       patchElenco: elenchi[scheda],
       patchVuoto: elenchi[scheda].length === 0,
-      patchVuotoTesto: game.i18n.localize(`CPRX.PatchVuoto${scheda.charAt(0).toUpperCase()}${scheda.slice(1)}`),
+      patchVuotoTesto: game.i18n.localize(`CPRX.PatchEmpty${scheda.charAt(0).toUpperCase()}${scheda.slice(1)}`),
       patchInBozze: scheda === "bozze",
       patchInPubblicate: scheda === "pubblicate",
       patchInTop: scheda === "top",
@@ -249,7 +249,7 @@ export const azioni = {
       await this.attore.setFlag(MODULO, "patchpro", { bozze: bozze.filter(v => v.id !== via) });
     }
 
-    ui.notifications.info(game.i18n.localize("CPRX.GardenPubblicato"));
+    ui.notifications.info(game.i18n.localize("CPRX.GardenPublished"));
     this.stato = { ...this.stato, patchScheda: "pubblicate", patchBozza: null };
     this.render();
   },

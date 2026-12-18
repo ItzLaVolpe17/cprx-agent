@@ -1,39 +1,39 @@
   {{#if vistaMasterSessione}}
   <div class="agent-schermo">
     {{#if senzaSessione}}
-    <p class="agent-vuoto">{{localize "CPRX.SessioneMai"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.SessionNever"}}</p>
     <button type="button" class="agent-primario" data-action="sessioneNuova">
-      <i class="fa-solid fa-play"></i> {{localize "CPRX.SessioneComincia"}}
+      <i class="fa-solid fa-play"></i> {{localize "CPRX.SessionStart"}}
     </button>
     {{else}}
     <ul class="agent-elenco agent-sessione-testa">
       <li class="agent-voce">
         <div class="agent-voce-testo">
-          <span class="agent-voce-sotto">{{localize "CPRX.SessioneDa"}}</span>
+          <span class="agent-voce-sotto">{{localize "CPRX.SessionFrom"}}</span>
           <span class="agent-voce-titolo">{{inizio}} · {{durata}}</span>
         </div>
       </li>
       <li class="agent-voce">
         <div class="agent-voce-testo">
-          <span class="agent-voce-sotto">{{localize "CPRX.SessioneInGioco"}}</span>
+          <span class="agent-voce-sotto">{{localize "CPRX.SessionInGame"}}</span>
           <span class="agent-voce-titolo">{{giocoDa}} → {{giocoA}} · {{tempoPassato}}</span>
         </div>
       </li>
       {{#if nuoviIncarichi}}
       <li class="agent-voce"><div class="agent-voce-testo">
-        <span class="agent-voce-titolo">{{localize "CPRX.SessioneIncarichi"}}: {{nuoviIncarichi}}</span>
+        <span class="agent-voce-titolo">{{localize "CPRX.SessionGigs"}}: {{nuoviIncarichi}}</span>
       </div></li>
       {{/if}}
       {{#if post}}
       <li class="agent-voce"><div class="agent-voce-testo">
-        <span class="agent-voce-titolo">{{localize "CPRX.SessionePost"}}: {{post}}</span>
+        <span class="agent-voce-titolo">{{localize "CPRX.SessionPost"}}: {{post}}</span>
       </div></li>
       {{/if}}
     </ul>
 
     {{#if haDaFare}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SessioneDaFare"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SessionFromDo"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <ul class="agent-elenco">
@@ -44,7 +44,7 @@
         </div>
         <div class="agent-voce-azioni">
           <button type="button" data-action="scheda" data-scheda="{{this.scheda}}">
-            <i class="fa-solid fa-arrow-right"></i> {{localize "CPRX.SessioneVai"}}
+            <i class="fa-solid fa-arrow-right"></i> {{localize "CPRX.SessionGo"}}
           </button>
         </div>
       </li>
@@ -53,7 +53,7 @@
     {{/if}}
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.Tavolo"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.Table"}}</span>
       <span class="agent-filetto"></span>
       <span class="agent-etichetta">{{attivi}}/{{persone.length}}</span>
     </div>
@@ -71,21 +71,21 @@
             · <i class="fa-solid fa-envelope"></i> {{this.mail.inviate}}↑ {{this.mail.ricevute}}↓
             · <i class="fa-solid fa-phone"></i> {{this.chiamate}}
             {{else}}
-            {{localize "CPRX.SessioneNiente"}}
+            {{localize "CPRX.SessionNothing"}}
             {{/if}}
           </span>
         </summary>
         <div class="agent-conto-dentro">
           {{#if this.movimenti.length}}
-          <span class="agent-campo-nome">{{localize "CPRX.SessioneMovimenti"}} · +{{this.entrate}} / −{{this.uscite}} eb</span>
+          <span class="agent-campo-nome">{{localize "CPRX.SessionMovements"}} · +{{this.entrate}} / −{{this.uscite}} eb</span>
           <ul class="agent-sessione-movimenti">
             {{#each this.movimenti}}
             <li><b class="{{#if this.entrata}}agent-sessione-su{{else}}agent-sessione-giu{{/if}}">{{this.importo}} eb</b> {{this.causale}}</li>
             {{/each}}
           </ul>
-          {{#if this.altriMovimenti}}<p class="agent-nota">{{localize "CPRX.SessioneAltri"}} {{this.altriMovimenti}}</p>{{/if}}
+          {{#if this.altriMovimenti}}<p class="agent-nota">{{localize "CPRX.SessionOthers"}} {{this.altriMovimenti}}</p>{{/if}}
           {{else}}
-          <p class="agent-nota">{{localize "CPRX.SessioneNessunMovimento"}}</p>
+          <p class="agent-nota">{{localize "CPRX.SessionNoMovement"}}</p>
           {{/if}}
         </div>
         </details>
@@ -95,7 +95,7 @@
 
     {{#if haPng}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SessionePng"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SessionNpc"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <ul class="agent-elenco">
@@ -116,10 +116,10 @@
 
     <div class="agent-azioni-riga">
       <button type="button" class="agent-primario" data-action="sessioneCopia">
-        <i class="fa-solid fa-copy"></i> {{localize "CPRX.SessioneCopia"}}
+        <i class="fa-solid fa-copy"></i> {{localize "CPRX.SessionCopy"}}
       </button>
       <button type="button" data-action="sessioneNuova">
-        <i class="fa-solid fa-rotate"></i> {{localize "CPRX.SessioneNuova"}}
+        <i class="fa-solid fa-rotate"></i> {{localize "CPRX.SessionNew"}}
       </button>
     </div>
     {{/if}}

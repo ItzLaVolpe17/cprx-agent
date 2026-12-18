@@ -90,7 +90,7 @@ export const metodi = {
     if (casa.totale > 0) {
       scadenze.push({
         chiave: "casa",
-        titolo: game.i18n.localize("CPRX.CasaCausale"),
+        titolo: game.i18n.localize("CPRX.HomeReason"),
         nota: etichettaCasa(alloggi()[casa.alloggio]),
         quando: formattaData(primoProssimo, { day: "numeric", month: "short" }),
         importo: -casa.totale
@@ -101,7 +101,7 @@ export const metodi = {
       scadenze.push({
         chiave: "brainwasher",
         titolo: APP_ACQUISTABILI.brainwasher.nome,
-        nota: game.i18n.localize("CPRX.CalMensile"),
+        nota: game.i18n.localize("CPRX.CalMonthly"),
         quando: formattaData(primoProssimo, { day: "numeric", month: "short" }),
         importo: -APP_ACQUISTABILI.brainwasher.prezzo
       });
@@ -109,7 +109,7 @@ export const metodi = {
 
     return {
       vistaCalendario: true,
-      etichettaApp: game.i18n.localize("CPRX.AppCalendario"),
+      etichettaApp: game.i18n.localize("CPRX.AppCalendar"),
       iconaApp: APP.calendario.icona,
       scadenze,
       haScadenze: scadenze.length > 0,
@@ -166,7 +166,7 @@ export const metodi = {
       dtModulo: this.stato.dichiara === true && !chiuso,
       dtAttivita: attivita,
       dtVoce: questa ? {
-        etichetta: game.i18n.localize(ATTIVITA[questa.attivita]?.etichetta ?? "CPRX.DtAffari"),
+        etichetta: game.i18n.localize(ATTIVITA[questa.attivita]?.etichetta ?? "CPRX.DtBusiness"),
         icona: ATTIVITA[questa.attivita]?.icona ?? ATTIVITA.affari.icona,
         nota: questa.nota ?? "",
         chiuso,
@@ -180,7 +180,7 @@ export const metodi = {
         .slice(0, 6)
         .map(v => ({
           settimana: etichettaSettimana(v.settimana),
-          etichetta: game.i18n.localize(ATTIVITA[v.attivita]?.etichetta ?? "CPRX.DtAffari"),
+          etichetta: game.i18n.localize(ATTIVITA[v.attivita]?.etichetta ?? "CPRX.DtBusiness"),
           icona: ATTIVITA[v.attivita]?.icona ?? ATTIVITA.affari.icona,
           esito: v.esito ?? "",
           chiuso: v.stato === "chiuso"

@@ -82,7 +82,7 @@ export const metodi = {
           // di anni diversi hanno lo stesso numero mostrato.
           chiave: v.settimana,
           settimana: etichettaSettimana(v.settimana),
-          etichetta: game.i18n.localize(ATTIVITA[v.attivita]?.etichetta ?? "CPRX.DtAffari"),
+          etichetta: game.i18n.localize(ATTIVITA[v.attivita]?.etichetta ?? "CPRX.DtBusiness"),
           icona: ATTIVITA[v.attivita]?.icona ?? ATTIVITA.affari.icona,
           nota: v.nota ?? ""
         });
@@ -108,9 +108,9 @@ export const metodi = {
         String(ora.getUTCMinutes()).padStart(2, "0")}`,
 
       salti: [
-        { chiave: "ora", secondi: ORA, etichetta: game.i18n.localize("CPRX.TempoUnOra") },
-        { chiave: "giorno", secondi: GIORNO, etichetta: game.i18n.localize("CPRX.TempoUnGiorno") },
-        { chiave: "settimana", secondi: SETTIMANA, etichetta: game.i18n.localize("CPRX.TempoUnaSettimana") }
+        { chiave: "ora", secondi: ORA, etichetta: game.i18n.localize("CPRX.TimeATime") },
+        { chiave: "giorno", secondi: GIORNO, etichetta: game.i18n.localize("CPRX.TimeADay") },
+        { chiave: "settimana", secondi: SETTIMANA, etichetta: game.i18n.localize("CPRX.TimeAWeek") }
       ],
 
       intestazioneMese: formattaData(primo, { month: "long", year: "numeric" }).toUpperCase(),
@@ -193,7 +193,7 @@ export const azioni = {
     const quando = tempoDaData(leggi("tempoGiorno"), leggi("tempoOrario") || "00:00");
 
     if (quando === null) {
-      ui.notifications.warn(game.i18n.localize("CPRX.TempoDataStorta"));
+      ui.notifications.warn(game.i18n.localize("CPRX.TimeDateWrong"));
       return;
     }
 
@@ -204,8 +204,8 @@ export const azioni = {
     // resta successo, e riavanzando il mese riscatta.
     if (delta < 0) {
       const conferma = await AgentMaster._chiediConferma(
-        game.i18n.localize("CPRX.TempoImposta"),
-        game.i18n.localize("CPRX.TempoIndietroTesto")
+        game.i18n.localize("CPRX.TimeSet"),
+        game.i18n.localize("CPRX.TimeBackText")
       );
       if (!conferma) return;
     }
@@ -217,7 +217,7 @@ export const azioni = {
       return;
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.TempoImpostata", {
+    ui.notifications.info(game.i18n.format("CPRX.TimeIsSet", {
       data: formattaData(istante())
     }));
     this.render();
@@ -249,7 +249,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("calTitolo");
     if (!titolo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
@@ -257,7 +257,7 @@ export const azioni = {
     // e' la stessa chiave con cui gli eventi si agganciano ai giorni.
     const giorno = leggi("calGiorno");
     if (!daChiaveGiorno(giorno)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.TempoDataStorta"));
+      ui.notifications.warn(game.i18n.localize("CPRX.TimeDateWrong"));
       return;
     }
 
@@ -290,7 +290,7 @@ export const azioni = {
       for (const attore of elencoGiocatori()) {
         await segnaAvviso(attore, {
           app: "calendario", icona: APP.calendario.icona, squilla: true,
-          titolo: game.i18n.format("CPRX.CalAvvisoNuovo", { titolo }),
+          titolo: game.i18n.format("CPRX.CalNoticeNew", { titolo }),
           testo: quando
         });
       }
@@ -308,8 +308,8 @@ export const azioni = {
 
   async _onCalElimina(event, target) {
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.Elimina"),
-      game.i18n.localize("CPRX.ConfermaEliminaTesto")
+      game.i18n.localize("CPRX.Remove"),
+      game.i18n.localize("CPRX.ConfirmRemoveText")
     );
     if (!conferma) return;
 
@@ -337,8 +337,8 @@ export const azioni = {
     await scriviDowntime(attore, voci);
     await segnaAvviso(attore, {
       genere: "downtime",
-      titolo: game.i18n.localize("CPRX.AvvisoDowntime"),
-      testo: esito || game.i18n.localize("CPRX.DtChiusaSenzaEsito")
+      titolo: game.i18n.localize("CPRX.NoticeDowntime"),
+      testo: esito || game.i18n.localize("CPRX.DtClosedWithoutOutcome")
     });
 
     Agent.istanze.get(attore.id)?.aggiorna();

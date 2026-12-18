@@ -70,14 +70,14 @@ export const metodi = {
       // Pronto: un livello, e — se e' per un altro — a chi.
       medPronto: !!scelta && (!perAltro || !!trasf?.scelto),
       medEtichetta: !scelta ? "" : game.i18n.format(
-        perAltro ? "CPRX.MedscanCollegaPer" : "CPRX.MedscanCollegaMe", {
+        perAltro ? "CPRX.MedscanLinkFor" : "CPRX.MedscanLinkMe", {
           cosa: game.i18n.localize(defScelta.etichetta),
           chi: perChi || "…",
-          prezzo: prezzoScelta ? `${prezzoScelta} eb` : game.i18n.localize("CPRX.MedscanGratis")
+          prezzo: prezzoScelta ? `${prezzoScelta} eb` : game.i18n.localize("CPRX.MedscanFree")
         }),
       consulto: stato && !stato.scaduto ? {
-        etichetta: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanPronto"),
-        usi: game.i18n.localize(def?.usi ?? "CPRX.MedscanUsiPronto"),
+        etichetta: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanReady"),
+        usi: game.i18n.localize(def?.usi ?? "CPRX.MedscanUsesReady"),
         bonus: def?.bonus ?? 1,
         per: stato.per ?? "",
         restano: Math.max(0, Math.round((stato.fino - (game.time?.worldTime ?? 0)) / 60))
@@ -103,14 +103,14 @@ export const azioni = {
     // Il consulto si puo' pagare per se' o per un altro Agent.
     const grezzo = this.stato.medPer === "altro" ? (this.stato.bersaglio ?? "").trim() : "";
     if (this.stato.medPer === "altro" && !grezzo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.MedscanScegliChi"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MedscanChooseWho"));
       return;
     }
     let beneficiario = this.attore;
     if (grezzo) {
       beneficiario = attorePerNumero(grezzo);
       if (!beneficiario) {
-        ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente",
+        ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent",
           { numero: normalizzaNumero(grezzo) }));
         return;
       }
@@ -123,13 +123,13 @@ export const azioni = {
 
     if (!abbonato) {
       if (eddies.valore === null || eddies.valore < def.prezzo) {
-        ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+        ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
         return;
       }
 
       const conferma = await Agent._chiediConferma(
-        game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
-        game.i18n.format("CPRX.ConfermaAcquistoTesto", {
+        game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
+        game.i18n.format("CPRX.ConfirmPurchaseText", {
           oggetto: game.i18n.localize(def.etichetta),
           prezzo: def.prezzo,
           residuo: eddies.valore - def.prezzo
@@ -138,7 +138,7 @@ export const azioni = {
       if (!conferma) return;
 
       if (!(await paga(this.attore, def.prezzo, game.i18n.localize(def.etichetta)))) {
-        ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+        ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
         return;
       }
 
@@ -166,7 +166,7 @@ export const azioni = {
       a: numeroDi(beneficiario) || null,
       daAttore: this.attore,
       aAttore: beneficiario === this.attore ? null : beneficiario,
-      testo: game.i18n.format("CPRX.MedscanAttivo", {
+      testo: game.i18n.format("CPRX.MedscanActive", {
         livello: game.i18n.localize(def.etichetta),
         ore: def.ore,
         nome: beneficiario.name

@@ -82,7 +82,7 @@ export async function spedisciAlGruppo({
   const destinatari = numeri.filter(n => n !== mio);
 
   if (!destinatari.length) {
-    ui.notifications.warn(game.i18n.localize("CPRX.GruppoPochiMembri"));
+    ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
     return false;
   }
 
@@ -99,7 +99,7 @@ export async function spedisciAlGruppo({
   }
 
   if (!attori.length && !aMaster) {
-    ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente",
+    ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent",
       { numero: spenti.join(", ") || "—" }));
     return false;
   }
@@ -107,7 +107,7 @@ export async function spedisciAlGruppo({
   // Un numero spento non ferma il gruppo: gli altri il messaggio lo devono
   // ricevere lo stesso, e chi scrive deve sapere chi e' rimasto fuori.
   if (spenti.length) {
-    ui.notifications.warn(game.i18n.format("CPRX.GruppoNumeriSpenti",
+    ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff",
       { numeri: spenti.join(", ") }));
   }
 

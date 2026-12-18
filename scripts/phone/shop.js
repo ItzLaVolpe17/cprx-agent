@@ -48,7 +48,7 @@ export const metodi = {
       const { fatti, totali } = avanzamentoCatalogo();
       return {
         vistaNegozio: true,
-        etichettaApp: game.i18n.localize("CPRX.AppNegozio"),
+        etichettaApp: game.i18n.localize("CPRX.AppShop"),
         iconaApp: APP.negozio.icona,
         eddies: eddies.valore,
         eddiesNoti: eddies.valore !== null,
@@ -115,7 +115,7 @@ export const metodi = {
 
     return {
       vistaNegozio: true,
-      etichettaApp: game.i18n.localize("CPRX.AppNegozio"),
+      etichettaApp: game.i18n.localize("CPRX.AppShop"),
       iconaApp: APP.negozio.icona,
       categorie,
       sottocategorie,
@@ -213,7 +213,7 @@ export const azioni = {
 
     const documento = await fromUuid(target.dataset.uuid);
     if (!documento) {
-      ui.notifications.error(game.i18n.localize("CPRX.OggettoIntrovabile"));
+      ui.notifications.error(game.i18n.localize("CPRX.SubjectNotFound"));
       return;
     }
 
@@ -221,24 +221,24 @@ export const azioni = {
     const eddies = trovaEddies(this.attore);
 
     if (eddies.valore === null) {
-      ui.notifications.error(game.i18n.localize("CPRX.EddiesNonTrovati"));
+      ui.notifications.error(game.i18n.localize("CPRX.EddiesNotFound"));
       return;
     }
     if (prezzo > eddies.valore) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return;
     }
 
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
-      game.i18n.format("CPRX.ConfermaAcquistoTesto", {
+      game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
+      game.i18n.format("CPRX.ConfirmPurchaseText", {
         oggetto: documento.name, prezzo, residuo: eddies.valore - prezzo
       })
     );
     if (!conferma) return;
 
     if (!(await paga(this.attore, prezzo, documento.name))) {
-      ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+      ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
       return;
     }
 
@@ -247,9 +247,9 @@ export const azioni = {
     } catch (errore) {
       // `accredita` col segno piu': `paga()` il segno lo mette lei, e con
       // `paga(-prezzo)` il "rimborso" addebitava il prezzo una seconda volta.
-      await accredita(this.attore, prezzo, game.i18n.format("CPRX.Rimborso", { oggetto: documento.name }));
+      await accredita(this.attore, prezzo, game.i18n.format("CPRX.Refund", { oggetto: documento.name }));
       console.error("cprx-agent | acquisto fallito, soldi restituiti:", errore);
-      ui.notifications.error(game.i18n.localize("CPRX.AcquistoFallito"));
+      ui.notifications.error(game.i18n.localize("CPRX.PurchaseFailed"));
       return;
     }
 
@@ -259,11 +259,11 @@ export const azioni = {
         quando: adesso(), mondo: oraMondo(),
         importo: -prezzo,
         causale: documento.name,
-        controparte: game.i18n.localize("CPRX.AppNegozio")
+        controparte: game.i18n.localize("CPRX.AppShop")
       });
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.Acquistato", { oggetto: documento.name }));
+    ui.notifications.info(game.i18n.format("CPRX.Purchased", { oggetto: documento.name }));
     this.render();
   },
 };

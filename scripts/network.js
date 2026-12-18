@@ -82,7 +82,7 @@ export async function assegnaNumero(attore, { forza = false } = {}) {
     return candidato;
   }
 
-  ui.notifications.error(game.i18n.localize("CPRX.NumeriEsauriti"));
+  ui.notifications.error(game.i18n.localize("CPRX.NumbersExhausted"));
   return "";
 }
 

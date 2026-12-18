@@ -80,28 +80,28 @@ export function durataSessione(ms) {
 export function testoSessione(contesto, persone) {
   const t = (chiave, dati) => (dati ? game.i18n.format(chiave, dati) : game.i18n.localize(chiave));
   const righe = [
-    `${t("CPRX.SessioneTitolo")} — ${contesto.inizio} (${contesto.durata})`,
-    `${t("CPRX.SessioneInGioco")}: ${contesto.giocoDa} → ${contesto.giocoA} (${contesto.tempoPassato})`,
+    `${t("CPRX.SessionTitle")} — ${contesto.inizio} (${contesto.durata})`,
+    `${t("CPRX.SessionInGame")}: ${contesto.giocoDa} → ${contesto.giocoA} (${contesto.tempoPassato})`,
     ""
   ];
   for (const p of persone) {
     righe.push(`# ${p.nome}`);
-    if (!p.attivo) { righe.push(`  ${t("CPRX.SessioneNiente")}`); continue; }
-    if (p.deltaEddies !== null) righe.push(`  ${t("CPRX.SessioneSoldi")}: ${p.deltaEddies} eb`);
+    if (!p.attivo) { righe.push(`  ${t("CPRX.SessionNothing")}`); continue; }
+    if (p.deltaEddies !== null) righe.push(`  ${t("CPRX.SessionMoney")}: ${p.deltaEddies} eb`);
     if (p.deltaRep) righe.push(`  REP: ${p.deltaRep}`);
     for (const m of p._riassunto.movimenti) righe.push(`  ${m.importo > 0 ? "+" : ""}${m.importo} eb · ${m.causale || m.controparte || "—"}`);
-    righe.push(`  ${t("CPRX.SessioneCorrispondenza", {
+    righe.push(`  ${t("CPRX.SessionCorrespondence", {
       sms: p.sms.inviati + p.sms.ricevuti, mail: p.mail.inviate + p.mail.ricevute, chiamate: p.chiamate
     })}`);
   }
   if (contesto.png.length) {
-    righe.push("", `# ${t("CPRX.SessionePng")}`);
+    righe.push("", `# ${t("CPRX.SessionNpc")}`);
     for (const p of contesto.png) {
-      righe.push(`  ${p.nome}: ${t("CPRX.SessioneCorrispondenza", { sms: p.messaggi, mail: p.mail, chiamate: p.chiamate })}`);
+      righe.push(`  ${p.nome}: ${t("CPRX.SessionCorrespondence", { sms: p.messaggi, mail: p.mail, chiamate: p.chiamate })}`);
     }
   }
   if (contesto.daFare.length) {
-    righe.push("", `# ${t("CPRX.SessioneDaFare")}`);
+    righe.push("", `# ${t("CPRX.SessionFromDo")}`);
     for (const v of contesto.daFare) righe.push(`  - ${v.testo}`);
   }
   return righe.join("\n");
@@ -252,7 +252,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static apri() {
     if (!game.user.isGM) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoloMaster"));
+      ui.notifications.warn(game.i18n.localize("CPRX.OnlyMaster"));
       return null;
     }
     AgentMaster.istanza ??= new AgentMaster();
@@ -458,19 +458,19 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       chiave, etichetta, icona, conta, attiva: scheda === chiave
     });
     const gruppi = [
-      { titolo: game.i18n.localize("CPRX.ConsoleGruppoSessione"), schede: [
-        voce("tavolo", game.i18n.localize("CPRX.Tavolo"), "fa-solid fa-users"),
-        voce("posta", game.i18n.localize("CPRX.AppMessaggi"), APP.messaggi.icona,
+      { titolo: game.i18n.localize("CPRX.ConsoleGroupSession"), schede: [
+        voce("tavolo", game.i18n.localize("CPRX.Table"), "fa-solid fa-users"),
+        voce("posta", game.i18n.localize("CPRX.AppMessages"), APP.messaggi.icona,
           identitaMasterTutte().reduce((somma, i) => somma + nuoviMaster(i.id).totale, 0)),
-        voce("incarichi", game.i18n.localize("CPRX.AppLavori"), APP.lavori.icona),
-        voce("banca", game.i18n.localize("CPRX.AppBanca"), APP.banca.icona, richiesteAlMaster().length),
-        voce("qg", game.i18n.localize("CPRX.AppQg"), APP.qg.icona, proposteQg().length),
-        voce("tempo", game.i18n.localize("CPRX.TempoTitolo"), APP.calendario.icona),
-        voce("stati", game.i18n.localize("CPRX.StatiTitolo"), "fa-solid fa-wand-magic-sparkles"),
-        voce("arena", game.i18n.localize("CPRX.ArenaTitolo"), APP_ACQUISTABILI.gladiator.icona),
-        voce("sessione", game.i18n.localize("CPRX.SessioneTitolo"), "fa-solid fa-clipboard-list")
+        voce("incarichi", game.i18n.localize("CPRX.AppJobs"), APP.lavori.icona),
+        voce("banca", game.i18n.localize("CPRX.AppBank"), APP.banca.icona, richiesteAlMaster().length),
+        voce("qg", game.i18n.localize("CPRX.AppHq"), APP.qg.icona, proposteQg().length),
+        voce("tempo", game.i18n.localize("CPRX.TimeTitle"), APP.calendario.icona),
+        voce("stati", game.i18n.localize("CPRX.StatesTitle"), "fa-solid fa-wand-magic-sparkles"),
+        voce("arena", game.i18n.localize("CPRX.ArenaTitle"), APP_ACQUISTABILI.gladiator.icona),
+        voce("sessione", game.i18n.localize("CPRX.SessionTitle"), "fa-solid fa-clipboard-list")
       ] },
-      { titolo: game.i18n.localize("CPRX.ConsoleGruppoArchivi"), schede: [
+      { titolo: game.i18n.localize("CPRX.ConsoleGroupArchives"), schede: [
         voce("ncpd", "NCPD", APP_ACQUISTABILI.ncpd.icona),
         voce("ziggurat", game.i18n.localize("CPRX.ConsoleZiggurat"), APP_ACQUISTABILI.ziggurat.icona),
         voce("corp", APP_ACQUISTABILI.corp.nome, APP_ACQUISTABILI.corp.icona),
@@ -486,7 +486,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       titoloScheda: aperta?.etichetta ?? "",
       // Una riga sotto le linguette che dice a cosa serve quella aperta:
       // dieci linguette con un'icona e una parola non bastano a capirlo.
-      guidaScheda: game.i18n.localize(`CPRX.Guida.${scheda}`),
+      guidaScheda: game.i18n.localize(`CPRX.Guide.${scheda}`),
       avvisoTavolo: tavoloVuoto && AgentMaster.SERVE_TAVOLO.has(scheda)
     };
 

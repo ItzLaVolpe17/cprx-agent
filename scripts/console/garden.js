@@ -62,7 +62,7 @@ export const metodi = {
   _firmaGarden() {
     return this.stato.gardenFirma
       || identitaMaster().nome
-      || game.i18n.localize("CPRX.GardenRedazione");
+      || game.i18n.localize("CPRX.GardenEditorial");
   },
 
   /* --- Garden ------------------------------------------------------- */
@@ -123,8 +123,8 @@ export const azioni = {
 
   async _onGardenMCancella(event, target) {
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.GardenCancella"),
-      game.i18n.localize("CPRX.GardenCancellaTesto"));
+      game.i18n.localize("CPRX.GardenDelete"),
+      game.i18n.localize("CPRX.GardenDeleteText"));
     if (!conferma) return;
     await eseguiGarden({ azione: "cancella", id: target.dataset.id, master: true });
     this.render();

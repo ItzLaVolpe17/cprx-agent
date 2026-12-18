@@ -68,7 +68,7 @@ export const azioni = {
       `[name="repMotivo-${target.dataset.id}"]`)?.value ?? "").trim();
 
     if (!(await muoviReputazione(attore, quanto, motivo))) {
-      ui.notifications.warn(game.i18n.localize("CPRX.RepNonScrivibile"));
+      ui.notifications.warn(game.i18n.localize("CPRX.RepNotWritable"));
       return;
     }
 

@@ -81,7 +81,7 @@ export const metodi = {
       });
 
     const chi = scelto ? nomeDi(scelto) : "";
-    const formato = modo === "chiedi" ? "CPRX.TrasfChiedi" : "CPRX.TrasfInvia";
+    const formato = modo === "chiedi" ? "CPRX.TransferAsk" : "CPRX.TransferSend";
     const restano = eddies.valore === null ? null : eddies.valore - importo;
 
     return {
@@ -102,7 +102,7 @@ export const metodi = {
       formato,
       etichetta: importo > 0
         ? game.i18n.format(formato, { quanto: importo, chi })
-        : game.i18n.localize("CPRX.TrasfMettiImporto"),
+        : game.i18n.localize("CPRX.TransferPutAmount"),
       // Quanto ti resta dopo: chi chiede non spende niente.
       restano: modo === "chiedi" || restano === null ? null : restano,
       saldo: eddies.valore,
@@ -123,7 +123,7 @@ export const metodi = {
 
     const quanto = this._importoScritto();
     if (!Number.isFinite(quanto) || quanto <= 0) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
@@ -132,23 +132,23 @@ export const metodi = {
     // Il numero libero del master non ha una scheda: non c'e' dove
     // accreditare. Prima la Banca ci provava e si rompeva a meta'.
     if (!rotta.attoreAltro) {
-      ui.notifications.warn(game.i18n.localize("CPRX.TrasfNessunConto"));
+      ui.notifications.warn(game.i18n.localize("CPRX.TransferNoAccount"));
       return;
     }
 
     const eddies = trovaEddies(this.attore);
     if (eddies.valore === null || eddies.valore < quanto) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return;
     }
 
     const scritta = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
     const causale = scritta || (app === "bangme"
-      ? game.i18n.localize("CPRX.BangCausale")
-      : game.i18n.localize("CPRX.BancaSenzaCausale"));
+      ? game.i18n.localize("CPRX.BangReason")
+      : game.i18n.localize("CPRX.BankWithoutReason"));
 
     if (!(await accredita(this.attore, -quanto, causale))) {
-      ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+      ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
       return;
     }
 
@@ -165,12 +165,12 @@ export const metodi = {
       app,
       titolo: app === "bangme"
         ? APP_ACQUISTABILI.bangme.nome
-        : game.i18n.localize("CPRX.AppBanca"),
+        : game.i18n.localize("CPRX.AppBank"),
       da: rotta.mio,
       a: rotta.altro,
       daAttore: this.attore,
       aAttore: rotta.attoreAltro,
-      testo: game.i18n.format("CPRX.BancaRicevuto", { quanto, da: identita(this.attore).handle }),
+      testo: game.i18n.format("CPRX.BankReceived", { quanto, da: identita(this.attore).handle }),
       accredito: {
         su: rotta.attoreAltro.id,
         importo: quanto,
@@ -190,7 +190,7 @@ export const metodi = {
       ...this.stato, importo: 0, bersaglio: "", bancaModulo: "",
       causale: "", richiestaId: null, richiestaDa: null
     };
-    ui.notifications.info(game.i18n.format("CPRX.BancaInviato", { quanto }));
+    ui.notifications.info(game.i18n.format("CPRX.BankSent", { quanto }));
     this.render();
   },
 
@@ -205,13 +205,13 @@ export const metodi = {
     if (cta) {
       cta.textContent = quanto > 0
         ? game.i18n.format(cta.dataset.formato, { quanto, chi: cta.dataset.chi })
-        : game.i18n.localize("CPRX.TrasfMettiImporto");
+        : game.i18n.localize("CPRX.TransferPutAmount");
       cta.classList.toggle("scarica", quanto <= 0);
     }
     const resto = this.element.querySelector("[data-trasf-restano]");
     if (resto) {
       const dopo = Number(resto.dataset.saldo) - quanto;
-      resto.textContent = game.i18n.format("CPRX.TrasfRestano", { quanto: dopo });
+      resto.textContent = game.i18n.format("CPRX.TransferLeft", { quanto: dopo });
       resto.classList.toggle("critico", dopo < 0);
     }
   },
@@ -237,7 +237,7 @@ export const azioni = {
   _onTrasfNumero() {
     const numero = normalizzaNumero(this.element.querySelector('[name="trasfNumero"]')?.value ?? "");
     if (!numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
     this.stato = { ...this.stato, bersaglio: numero };

@@ -14,7 +14,7 @@
           lo compongono e' un totale che nessuno crede. --}}
     <div class="agent-conto">
       <div class="agent-conto-alto">
-        <span class="agent-etichetta">{{localize "CPRX.CasaCanoneMensile"}}</span>
+        <span class="agent-etichetta">{{localize "CPRX.HomeFeeMonthly"}}</span>
         <span class="agent-conto-numero-riga">{{etichettaAlloggio}}</span>
       </div>
       <div class="agent-conto-cifra">{{totale}}</div>
@@ -22,46 +22,46 @@
       <div class="agent-celle">
         <div class="agent-cella">
           <span class="agent-cella-valore">{{canone}}</span>
-          <span class="agent-cella-nome">{{localize "CPRX.CasaAffitto"}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.HomeRent"}}</span>
         </div>
         <div class="agent-cella">
           <span class="agent-cella-valore">{{cibo}}</span>
-          <span class="agent-cella-nome">{{localize "CPRX.CasaVitto"}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.HomeFood"}}</span>
         </div>
         <div class="agent-cella">
           <span class="agent-cella-valore">{{arretrati}}</span>
-          <span class="agent-cella-nome">{{localize "CPRX.CasaArretrati"}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.HomeArrears"}}</span>
         </div>
       </div>
 
       {{#if haSconto}}
       <p class="agent-nota agent-abbonato">
         <i class="fa-solid fa-screwdriver-wrench"></i>
-        {{localize "CPRX.CasaScontoQg"}} · −{{sconto}} eb
+        {{localize "CPRX.HomeDiscountHq"}} · −{{sconto}} eb
       </p>
       {{/if}}
     </div>
 
     {{#if corporativo}}
     <p class="agent-nota agent-abbonato">
-      <i class="fa-solid fa-building"></i> {{localize "CPRX.CasaCorporativo"}}
+      <i class="fa-solid fa-building"></i> {{localize "CPRX.HomeCorporate"}}
     </p>
     {{/if}}
 
     {{#if haArretrati}}
-    <p class="agent-nota agent-arena-avviso">{{localize "CPRX.CasaInMora"}}</p>
+    <p class="agent-nota agent-arena-avviso">{{localize "CPRX.HomeInLate"}}</p>
     {{/if}}
 
     {{!-- Il canone puo' non scattare col calendario: se il tavolo ha spento
           l'automatismo va detto, altrimenti uno aspetta un addebito che non
           arrivera' mai. --}}
     {{#unless mesiAuto}}
-    <p class="agent-nota">{{localize "CPRX.CasaCanoneAMano"}}</p>
+    <p class="agent-nota">{{localize "CPRX.HomeFeeByHand"}}</p>
     {{/unless}}
 
     <div class="agent-righe">
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.CasaUltimoPagamento"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.HomeLastPayment"}}</span>
         <span class="agent-riga-valore">{{ultimoTesto}}</span>
       </div>
     </div>
@@ -72,7 +72,7 @@
     {{#unless corporativo}}
     {{#if puoScrivere}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.CasaAlloggio"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.HomeLodging"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-pillole">
@@ -85,7 +85,7 @@
     </div>
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.CasaVitto"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.HomeFood"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-pillole">
@@ -100,14 +100,14 @@
 
     {{#if puoPagare}}
     <button type="button" class="agent-cta" data-action="casaPaga">
-      {{localize "CPRX.CasaPaga"}} {{totale}} eb
+      {{localize "CPRX.HomePay"}} {{totale}} eb
     </button>
     {{/if}}
     {{/unless}}
 
     {{#if haStorico}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.CasaStorico"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.HomeHistory"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-elenco">
@@ -121,7 +121,7 @@
     {{/if}}
 
     {{#if puoScrivere}}
-    <p class="agent-nota">{{localize "CPRX.CasaNota"}}</p>
+    <p class="agent-nota">{{localize "CPRX.HomeNote"}}</p>
     {{/if}}
   </div>
   {{/if}}

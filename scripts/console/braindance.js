@@ -45,7 +45,7 @@ export const metodi = {
     // I numeri del tavolo, piu' «a chiunque» in cima: uno shard che gira per
     // la citta' e' il caso normale, non l'eccezione.
     const destinatari = [
-      { chiave: "*", nome: game.i18n.localize("CPRX.BdChiunque"), scelta: (aperta?.a ?? "*") === "*" }
+      { chiave: "*", nome: game.i18n.localize("CPRX.BdAnyone"), scelta: (aperta?.a ?? "*") === "*" }
     ];
     for (const attore of elencoGiocatori()) {
       const numero = numeroDi(attore);
@@ -59,7 +59,7 @@ export const metodi = {
 
     const nomeA = (a) => a && a !== "*"
       ? (identita(attorePerNumero(a)).handle || a)
-      : game.i18n.localize("CPRX.BdChiunque");
+      : game.i18n.localize("CPRX.BdAnyone");
 
     return {
       vistaMasterBd: true,
@@ -102,7 +102,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("bdTitolo");
     if (!titolo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 

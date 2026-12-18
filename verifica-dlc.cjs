@@ -174,12 +174,12 @@ prova("i sette VD del manuale",
 
 for (const file of ["lang/it.json", "lang/en.json"]) {
   const lingua = JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"));
-  for (const c of COPERTURE) prova(`${file}: CPRX.Cop_${c.chiave}`, !!lingua[`CPRX.Cop_${c.chiave}`]);
-  for (const k of HUSTOOL_LAVORETTI) prova(`${file}: CPRX.HusLav_${k}`, !!lingua[`CPRX.HusLav_${k}`]);
+  for (const c of COPERTURE) prova(`${file}: CPRX.Cover_${c.chiave}`, !!lingua[`CPRX.Cover_${c.chiave}`]);
+  for (const k of HUSTOOL_LAVORETTI) prova(`${file}: CPRX.HusJob_${k}`, !!lingua[`CPRX.HusJob_${k}`]);
   for (const l of VD_LIVELLI) prova(`${file}: ${l.chiave}`, !!lingua[l.chiave]);
-  for (const e of ["bene", "male", "guai"]) prova(`${file}: CPRX.HusFrase_${e}`, !!lingua[`CPRX.HusFrase_${e}`]);
+  for (const e of ["bene", "male", "guai"]) prova(`${file}: CPRX.HusPhrase_${e}`, !!lingua[`CPRX.HusPhrase_${e}`]);
   for (const t of ["ricerca", "rubrica", "posta", "garden", "gps", "gpsSpento"]) {
-    prova(`${file}: CPRX.IaaaTele_${t}`, !!lingua[`CPRX.IaaaTele_${t}`]);
+    prova(`${file}: CPRX.IaaaTelemetry_${t}`, !!lingua[`CPRX.IaaaTelemetry_${t}`]);
   }
 }
 

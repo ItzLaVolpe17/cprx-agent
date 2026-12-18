@@ -1,13 +1,13 @@
   {{#if vistaMasterStati}}
   <div class="agent-schermo">
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.StatiTitolo"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.StatesTitle"}}</span>
       <span class="agent-filetto"></span>
     </div>
-    <p class="agent-nota">{{localize "CPRX.StatiNota"}}</p>
+    <p class="agent-nota">{{localize "CPRX.StatesNote"}}</p>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.StatiVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.StatesEmpty"}}</p>
     {{else}}
     {{#each righe}}
     <div class="agent-sezione-riga">
@@ -24,24 +24,24 @@
         <div class="agent-voce-azioni">
           {{#if this.scatta}}
           <input type="text" name="watchNota-{{../id}}" class="agent-watch-nota"
-                 placeholder="{{localize 'CPRX.WatchNotaSegnaposto'}}" />
+                 placeholder="{{localize 'CPRX.WatchNotePlaceholder'}}" />
           <button type="button" data-action="watchScatta" data-id="{{../id}}">
-            <i class="fa-solid fa-bell"></i> {{localize "CPRX.WatchScatta"}}
+            <i class="fa-solid fa-bell"></i> {{localize "CPRX.WatchTrigger"}}
           </button>
           {{/if}}
           {{#if this.fisso}}
-          <span class="agent-etichetta" title="{{localize 'CPRX.StatiFissoNota'}}">
-            {{localize "CPRX.StatiFisso"}}
+          <span class="agent-etichetta" title="{{localize 'CPRX.StatesFixedNote'}}">
+            {{localize "CPRX.StatesFixed"}}
           </span>
           {{else if this.gestisci}}
           <button type="button" data-action="husGestito" data-id="{{../id}}" data-voce="{{this.voce}}">
-            <i class="fa-solid fa-check"></i> {{localize "CPRX.StatiFatto"}}
+            <i class="fa-solid fa-check"></i> {{localize "CPRX.StatesDone"}}
           </button>
           {{else}}
           <button type="button" class="agent-rosso" data-action="revocaStato"
                   data-id="{{../id}}" data-flag="{{this.flag}}"
-                  title="{{localize 'CPRX.StatiRevoca'}}">
-            <i class="fa-solid fa-power-off"></i> {{localize "CPRX.ConsoleSpegni"}}
+                  title="{{localize 'CPRX.StatesRevoke'}}">
+            <i class="fa-solid fa-power-off"></i> {{localize "CPRX.ConsoleTurnOff"}}
           </button>
           {{/if}}
         </div>

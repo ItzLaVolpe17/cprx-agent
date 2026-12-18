@@ -9,17 +9,17 @@
 
     <div class="agent-eroe">
       <span class="agent-etichetta acceso">
-        {{#if sentPulito}}{{localize "CPRX.SentPulito"}}{{else}}{{localize "CPRX.SentEsposto"}}{{/if}}
+        {{#if sentPulito}}{{localize "CPRX.SentClean"}}{{else}}{{localize "CPRX.SentExposed"}}{{/if}}
       </span>
       <span class="agent-eroe-titolo">
-        {{#if sentPulito}}{{localize "CPRX.SentPerimetro"}}{{else}}{{sentEsposti}} · {{localize "CPRX.SentDaGuardare"}}{{/if}}
+        {{#if sentPulito}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentEsposti}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
       </span>
-      <span class="agent-etichetta">{{localize "CPRX.SentRete"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SentNetwork"}}</span>
     </div>
 
     {{#if puoScrivere}}
     <button type="button" class="agent-cta" data-action="sentScansiona">
-      {{localize "CPRX.SentScansiona"}}
+      {{localize "CPRX.SentScan"}}
     </button>
     {{/if}}
 
@@ -27,7 +27,7 @@
           chi ti hackera da lontano col Breacher, uno per chi l'Agent ce
           l'ha in mano. --}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentQualita"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SentQuality"}}</span>
       <span class="agent-filetto"></span>
     </div>
 
@@ -41,17 +41,17 @@
 
     <div class="agent-righe">
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.SentVdRemoto"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.SentDvRemote"}}</span>
         <span class="agent-riga-valore">VD {{sentVdRemoto}}</span>
       </div>
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.SentVdDiretto"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.SentDvDirect"}}</span>
         <span class="agent-riga-valore">VD {{sentVdDiretto}}</span>
       </div>
     </div>
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentNodi"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SentNodes"}}</span>
       <span class="agent-filetto"></span>
     </div>
 
@@ -70,7 +70,7 @@
 
     {{#if sentHaRegistro}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentRegistro"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SentLog"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-registro">
@@ -82,13 +82,13 @@
 
     {{#if puoScrivere}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentRiavvio"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.SentReboot"}}</span>
       <span class="agent-filetto"></span>
       {{#if sentRiavvio}}<span class="agent-etichetta">{{sentRiavvio}}</span>{{/if}}
     </div>
-    <p class="agent-nota">{{localize "CPRX.SentRiavvioNota"}}</p>
+    <p class="agent-nota">{{localize "CPRX.SentRebootNote"}}</p>
     <button type="button" class="agent-cta scarica" data-action="sentRiavvia">
-      {{localize "CPRX.SentRiavvia"}} · {{sentMinuti}}′
+      {{localize "CPRX.SentRebootNow"}} · {{sentMinuti}}′
     </button>
     {{/if}}
   </div>

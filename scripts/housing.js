@@ -19,18 +19,18 @@ import {
  * perde pure il tetto, ma quello e' un fatto da giocare, non da automatizzare.
  */
 const ALLOGGI = {
-  cubicolo: { etichetta: "CPRX.CasaCubicolo", canone: 200 },
-  conapt: { etichetta: "CPRX.CasaConapt", canone: 1000 },
-  conaptCorp: { etichetta: "CPRX.CasaConaptCorp", canone: 2000, corporativo: true },
-  villa: { etichetta: "CPRX.CasaVilla", canone: 5000, corporativo: true },
-  strada: { etichetta: "CPRX.CasaStrada", canone: 0 }
+  cubicolo: { etichetta: "CPRX.HomeCubicle", canone: 200 },
+  conapt: { etichetta: "CPRX.HomeConapt", canone: 1000 },
+  conaptCorp: { etichetta: "CPRX.HomeConaptCorp", canone: 2000, corporativo: true },
+  villa: { etichetta: "CPRX.HomeVilla", canone: 5000, corporativo: true },
+  strada: { etichetta: "CPRX.HomeStreet", canone: 0 }
 };
 
 /** I livelli di vitto: quanto spendi al mese per mangiare. */
 export const VITTO = {
-  kibble: { etichetta: "CPRX.VittoKibble", costo: 100 },
-  generico: { etichetta: "CPRX.VittoGenerico", costo: 500 },
-  buono: { etichetta: "CPRX.VittoBuono", costo: 1000 }
+  kibble: { etichetta: "CPRX.FoodKibble", costo: 100 },
+  generico: { etichetta: "CPRX.FoodGeneric", costo: 500 },
+  buono: { etichetta: "CPRX.FoodGood", costo: 1000 }
 };
 
 /**

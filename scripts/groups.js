@@ -48,5 +48,5 @@ export function membriDi(voce) {
  * meglio "Gruppo · 4" che una riga vuota nell'elenco.
  */
 export function nomeGruppoPredefinito(membri) {
-  return game.i18n.format("CPRX.GruppoSenzaNome", { quanti: membri.length });
+  return game.i18n.format("CPRX.GroupWithoutName", { quanti: membri.length });
 }

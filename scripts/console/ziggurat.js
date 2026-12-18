@@ -28,7 +28,7 @@ export const metodi = {
       voci: voci.map(v => ({
         id: v.id,
         nome: v.nome || "—",
-        riga: [game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? "CPRX.ZigCatServizi"),
+        riga: [game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? "CPRX.ZigCatServices"),
                v.citta, v.zona].filter(Boolean).join(" · ")
       })),
       scheda: aperta ? {
@@ -56,7 +56,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const nome = leggi("zigNome");
     if (!nome) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
@@ -83,8 +83,8 @@ export const azioni = {
 
   async _onZigElimina(event, target) {
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.ConfermaEliminaTitolo"),
-      game.i18n.localize("CPRX.ConfermaEliminaTesto")
+      game.i18n.localize("CPRX.ConfirmRemoveTitle"),
+      game.i18n.localize("CPRX.ConfirmRemoveText")
     );
     if (!conferma) return;
 

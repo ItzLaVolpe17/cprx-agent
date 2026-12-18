@@ -45,5 +45,5 @@ export function destinatariIncarico(voce) {
 
 export function etichettaStatoIncarico(stato) {
   const s = INCARICO_STATI.includes(stato) ? stato : "proposto";
-  return game.i18n.localize(`CPRX.Stato${s.charAt(0).toUpperCase()}${s.slice(1)}`);
+  return game.i18n.localize(`CPRX.Status${s.charAt(0).toUpperCase()}${s.slice(1)}`);
 }

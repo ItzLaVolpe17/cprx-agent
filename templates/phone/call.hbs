@@ -38,9 +38,9 @@
       </ul>
       {{/if}}
       <div class="agent-riga">
-        <input type="text" name="invitaNumeri" placeholder="{{localize 'CPRX.GruppoAltriNumeri'}}" />
+        <input type="text" name="invitaNumeri" placeholder="{{localize 'CPRX.GroupOthersNumbers'}}" />
         <button type="button" class="agent-primario agent-solo-icona" data-action="chiamataInvita"
-                title="{{localize 'CPRX.ChiamataInvita'}}"><i class="fa-solid fa-user-plus"></i></button>
+                title="{{localize 'CPRX.CallInvite'}}"><i class="fa-solid fa-user-plus"></i></button>
       </div>
     </div>
     {{/if}}
@@ -53,11 +53,11 @@
     <div class="agent-chiamata-comandi">
       <button type="button" class="agent-chiamata-comando" data-action="chiamataAggiungi">
         <i class="fa-solid fa-user-plus"></i>
-        <span>{{localize "CPRX.ChiamataAggiungi"}}</span>
+        <span>{{localize "CPRX.CallAdd"}}</span>
       </button>
       <button type="button" class="agent-chiamata-comando" data-action="chiamataSfondo">
         <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
-        <span>{{localize "CPRX.ChiamataSfondo"}}</span>
+        <span>{{localize "CPRX.CallWallpaper"}}</span>
       </button>
     </div>
     {{/if}}
@@ -65,7 +65,7 @@
     <div class="agent-chiamata-tasti">
       {{#if chiamata.daRispondere}}
       <button type="button" class="agent-tondo agent-tondo-verde" data-action="rispondiChiamata"
-              title="{{localize 'CPRX.Rispondi'}}" aria-label="{{localize 'CPRX.Rispondi'}}">
+              title="{{localize 'CPRX.Answer'}}" aria-label="{{localize 'CPRX.Answer'}}">
         <i class="fa-solid fa-phone"></i>
       </button>
       {{/if}}

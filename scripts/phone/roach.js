@@ -221,7 +221,7 @@ export const azioni = {
     const ora = adesso();
     const corsa = corsaRoachAttiva(corseRoach(), ora);
     if (!corsa || faseCorsaRoach(corsa, ora) !== "attesa") {
-      ui.notifications.warn(game.i18n.localize("CPRX.RoachChiusa"));
+      ui.notifications.warn(game.i18n.localize("CPRX.RoachClosed"));
       return this.aggiorna();
     }
 

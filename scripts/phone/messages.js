@@ -58,7 +58,7 @@ export const metodi = {
 
     return {
       vistaMessaggi: true,
-      etichettaApp: game.i18n.localize("CPRX.AppMessaggi"),
+      etichettaApp: game.i18n.localize("CPRX.AppMessages"),
       iconaApp: APP.messaggi.icona,
       vuoto: elenco.length === 0,
       // Il campo per il numero nuovo si apre col tasto in fondo, e sta
@@ -67,8 +67,8 @@ export const metodi = {
       compositore: !!this._compositore,
       ricerca: this.stato.ricerca ?? "",
       filtriMsg: [
-        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.FiltroTutte"), attiva: !soloNuovi },
-        { chiave: "nuovi", etichetta: game.i18n.localize("CPRX.FiltroNonLette"), attiva: soloNuovi }
+        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.FilterAll"), attiva: !soloNuovi },
+        { chiave: "nuovi", etichetta: game.i18n.localize("CPRX.FilterNotRead"), attiva: soloNuovi }
       ],
       conversazioni: elenco.map(c => {
         const ultima = c.voci[c.voci.length - 1];
@@ -154,7 +154,7 @@ export const metodi = {
     return {
       vistaConversazione: true,
       gruppo: true,
-      etichettaApp: conversazione?.nome ?? game.i18n.localize("CPRX.GruppoTitolo"),
+      etichettaApp: conversazione?.nome ?? game.i18n.localize("CPRX.GroupTitle"),
       iconaApp: "fa-solid fa-users",
       chiaveFilo: chiave,
       coperto: false,
@@ -163,10 +163,10 @@ export const metodi = {
       membri: membri.map(n => ({
         numero: n,
         io: n === mio,
-        nome: n === mio ? game.i18n.localize("CPRX.GruppoIo") : this._nomeDaNumero(n)
+        nome: n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nomeDaNumero(n)
       })),
       membriTesto: membri
-        .map(n => (n === mio ? game.i18n.localize("CPRX.GruppoIo") : this._nomeDaNumero(n)))
+        .map(n => (n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nomeDaNumero(n)))
         .join(", "),
       quantiMembri: membri.length,
       voci: (conversazione?.voci ?? []).map(v => ({
@@ -202,7 +202,7 @@ export const metodi = {
 
     return {
       vistaNuovoGruppo: true,
-      etichettaApp: game.i18n.localize("CPRX.GruppoNuovo"),
+      etichettaApp: game.i18n.localize("CPRX.GroupNew"),
       iconaApp: "fa-solid fa-users",
       candidati: candidati.filter(v => !v.nascosto),
       haCandidati: candidati.some(v => !v.nascosto),
@@ -220,11 +220,11 @@ export const metodi = {
    */
   _testoChiamata(voce, numero, coperto) {
     const chiavi = {
-      squilla: "CPRX.CartaChiamataSquilla",
-      risposta: "CPRX.CartaChiamataRisposta",
-      rifiuto: "CPRX.CartaChiamataRifiuto",
-      chiusa: "CPRX.CartaChiamataChiusa",
-      persa: "CPRX.CartaChiamataPersa"
+      squilla: "CPRX.CardCallRing",
+      risposta: "CPRX.CardCallAnswer",
+      rifiuto: "CPRX.CardCallDeclined",
+      chiusa: "CPRX.CardCallClosed",
+      persa: "CPRX.CardCallMissed"
     };
 
     const io = this.attore.name || numeroDi(this.attore);
@@ -255,11 +255,11 @@ export const metodi = {
 
     const altro = normalizzaNumero(numeroAltro);
     if (!altro) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return null;
     }
     if (altro === mio) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NumeroTuo"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NumberYour"));
       return null;
     }
 
@@ -271,7 +271,7 @@ export const metodi = {
 
     const attoreAltro = attorePerNumero(altro);
     if (!attoreAltro) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero: altro }));
+      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero: altro }));
       return null;
     }
 
@@ -338,7 +338,7 @@ export const azioni = {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
     const numero = normalizzaNumero(grezzo || digitato || "");
     if (!numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
 
@@ -400,7 +400,7 @@ export const azioni = {
     const nome = (this.element.querySelector('[name="gruppoNome"]')?.value ?? "").trim();
     const testo = (this.element.querySelector('[name="gruppoTesto"]')?.value ?? "").trim();
     if (!testo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GruppoSenzaTesto"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GroupWithoutText"));
       return;
     }
 
@@ -418,14 +418,14 @@ export const azioni = {
 
     const altri = [...new Set([...scelti, ...sciolti])].filter(n => n && n !== mio);
     if (altri.length < 2) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GruppoPochiMembri"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 
     // Verso qualcuno di questi nascondo il numero: nel gruppo si vedrebbe.
     const nascosti = altri.filter(n => nascondoCon(this.attore, n));
     if (nascosti.length) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GruppoNienteCoperti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
     }
 
@@ -459,8 +459,8 @@ export const azioni = {
     if (!conversazione?.gruppo) return;
 
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.GruppoEsci"),
-      game.i18n.localize("CPRX.GruppoEsciTesto")
+      game.i18n.localize("CPRX.GroupLeave"),
+      game.i18n.localize("CPRX.GroupLeaveText")
     );
     if (!conferma) return;
 
@@ -471,7 +471,7 @@ export const azioni = {
       idGruppo: conversazione.idGruppo,
       nomeGruppo: conversazione.nomeGruppo,
       membri: restano,
-      testo: game.i18n.format("CPRX.GruppoUscito", { nome: identita(this.attore).handle }),
+      testo: game.i18n.format("CPRX.GroupLeft", { nome: identita(this.attore).handle }),
       da: mio,
       daAttore: this.attore
     });
@@ -489,7 +489,7 @@ export const azioni = {
     // finirebbe scritto per esteso, ed e' esattamente quello che la
     // copertura deve impedire.
     if (this._coperto(numero)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.ContattoCoperto"));
+      ui.notifications.warn(game.i18n.localize("CPRX.ContactHidden"));
       return;
     }
 
@@ -517,8 +517,8 @@ export const azioni = {
     if (!chiave) return;
 
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.CancellaChat"),
-      game.i18n.localize("CPRX.CancellaChatTesto")
+      game.i18n.localize("CPRX.DeleteChat"),
+      game.i18n.localize("CPRX.DeleteChatText")
     );
     if (!conferma) return;
 

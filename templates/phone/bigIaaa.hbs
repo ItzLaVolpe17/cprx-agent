@@ -11,22 +11,22 @@
       <span class="agent-etichetta acceso">{{localize "CPRX.IaaaBonus"}}</span>
       <span class="agent-conto-cifra">+{{iaaaBonus}}</span>
       <span class="agent-etichetta">
-        {{localize "CPRX.IaaaArchivistica"}}
+        {{localize "CPRX.IaaaLibrarySearch"}}
       </span>
     </div>
 
     <div class="agent-righe">
       <button type="button" class="agent-riga-stato" data-action="iaaaCommuta"
               {{#unless puoScrivere}}disabled{{/unless}}>
-        <span class="agent-riga-nome">{{localize "CPRX.IaaaPotenzia"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.IaaaUpgrade"}}</span>
         <span class="agent-leva {{#if iaaaAcceso}}acceso{{/if}}"></span>
       </button>
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.IaaaSenza"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.IaaaWithout"}}</span>
         <span class="agent-riga-valore">+{{iaaaBase}}</span>
       </div>
       <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.IaaaCon"}}</span>
+        <span class="agent-riga-nome">{{localize "CPRX.IaaaWith"}}</span>
         <span class="agent-riga-valore">+{{iaaaGrande}}</span>
       </div>
     </div>
@@ -34,13 +34,13 @@
     {{!-- Non e' una battuta: sta nel manuale, e non si puo' spegnere. --}}
     <p class="agent-allarme-riga">
       <i class="fa-solid fa-triangle-exclamation"></i>
-      {{localize "CPRX.IaaaTelemetria"}}
+      {{localize "CPRX.IaaaTelemetry"}}
     </p>
 
     {{!-- Il registro di quello che parte. Ogni riga e' un dato vero del
           telefono: le ricerche di Alex, la rubrica, la posta, Garden. --}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.IaaaRegistro"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.IaaaLog"}}</span>
       <span class="agent-filetto"></span>
       <span class="agent-etichetta acceso">ZIGGURAT</span>
     </div>

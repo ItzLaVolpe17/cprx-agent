@@ -49,9 +49,9 @@ export const metodi = {
     }
 
     const schede = [
-      { chiave: "bacheca", etichetta: game.i18n.localize("CPRX.CorpBacheca") },
-      { chiave: "accessi", etichetta: game.i18n.localize("CPRX.CorpAccessi") },
-      { chiave: "incarichi", etichetta: game.i18n.localize("CPRX.CorpIncarichi") },
+      { chiave: "bacheca", etichetta: game.i18n.localize("CPRX.CorpBoard") },
+      { chiave: "accessi", etichetta: game.i18n.localize("CPRX.CorpAccesses") },
+      { chiave: "incarichi", etichetta: game.i18n.localize("CPRX.CorpGigs") },
       { chiave: "benefit", etichetta: game.i18n.localize("CPRX.CorpBenefit") }
     ].map(s => ({ ...s, attiva: s.chiave === scheda }));
 
@@ -78,7 +78,7 @@ export const metodi = {
     })) : AREE_CORP.map(a => ({
       chiave: a.chiave,
       nome: game.i18n.localize(`CPRX.CorpArea_${a.chiave}`),
-      nota: game.i18n.localize(`CPRX.CorpArea_${a.chiave}_Nota`),
+      nota: game.i18n.localize(`CPRX.CorpArea_${a.chiave}_Note`),
       livello: a.livello
     }));
 
@@ -105,26 +105,26 @@ export const metodi = {
     const benefit = [
       {
         chiave: "alloggio",
-        nome: game.i18n.localize("CPRX.CorpBenefitAlloggio"),
+        nome: game.i18n.localize("CPRX.CorpBenefitLodging"),
         nota: etichettaCasa(alloggi()[casa.alloggio]),
         attivo: casa.corporativo
       },
       {
         chiave: "medica",
-        nome: game.i18n.localize("CPRX.CorpBenefitMedica"),
-        nota: game.i18n.localize("CPRX.CorpBenefitMedicaNota"),
+        nome: game.i18n.localize("CPRX.CorpBenefitMedical"),
+        nota: game.i18n.localize("CPRX.CorpBenefitMedicalNote"),
         attivo: abbonatoTrauma(this.attore)
       },
       {
         chiave: "mensa",
-        nome: game.i18n.localize("CPRX.CorpBenefitMensa"),
-        nota: game.i18n.localize("CPRX.CorpBenefitMensaNota"),
+        nome: game.i18n.localize("CPRX.CorpBenefitCanteen"),
+        nota: game.i18n.localize("CPRX.CorpBenefitCanteenNote"),
         attivo: corp.attivo && corp.livello >= 2
       },
       {
         chiave: "buonuscita",
-        nome: game.i18n.localize("CPRX.CorpBenefitBuonuscita"),
-        nota: game.i18n.localize("CPRX.CorpBenefitBuonuscitaNota"),
+        nome: game.i18n.localize("CPRX.CorpBenefitSeverance"),
+        nota: game.i18n.localize("CPRX.CorpBenefitSeveranceNote"),
         attivo: corp.attivo && corp.livello >= 4
       }
     ];
@@ -149,7 +149,7 @@ export const metodi = {
       incarichi,
       haIncarichi: incarichi.length > 0,
       benefit,
-      corpStato: game.i18n.localize(corp.attivo ? "CPRX.CorpValido" : "CPRX.CorpSospeso"),
+      corpStato: game.i18n.localize(corp.attivo ? "CPRX.CorpValid" : "CPRX.CorpSuspended"),
       corpHaScheda: !!corp.qg
     };
   },

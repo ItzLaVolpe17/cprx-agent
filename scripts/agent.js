@@ -94,39 +94,39 @@ Hooks.once("init", () => {
   // I parziali delle viste: si caricano subito, le finestre li aspettano.
   caricaParziali();
   game.settings.register(MODULO, "tema", {
-    name: "CPRX.ImpostazioneTema", hint: "CPRX.ImpostazioneTemaNota",
+    name: "CPRX.SettingTheme", hint: "CPRX.SettingThemeNote",
     scope: "client", config: true, type: String, choices: TEMI,
     default: "notte", onChange: () => ridisegnaTutte()
   });
 
   game.settings.register(MODULO, "accento", {
-    name: "CPRX.ImpostazioneAccento", hint: "CPRX.ImpostazioneAccentoNota",
+    name: "CPRX.SettingAccent", hint: "CPRX.SettingAccentNote",
     scope: "client", config: true, type: String, default: "",
     onChange: () => ridisegnaTutte()
   });
 
   game.settings.register(MODULO, "percorsoEddies", {
-    name: "CPRX.ImpostazionePercorsoEddies", hint: "CPRX.ImpostazionePercorsoEddiesNota",
+    name: "CPRX.SettingPathEddies", hint: "CPRX.SettingPathEddiesNote",
     scope: "world", config: true, type: String, default: "",
     onChange: () => ridisegnaTutte()
   });
 
   game.settings.register(MODULO, "compendiNegozio", {
-    name: "CPRX.ImpostazioneCompendi", hint: "CPRX.ImpostazioneCompendiNota",
+    name: "CPRX.SettingCompendiums", hint: "CPRX.SettingCompendiumsNote",
     scope: "world", config: true, type: String, default: "",
     onChange: () => { svuotaCatalogo(); ridisegnaTutte(); }
   });
 
   game.settings.register(MODULO, "posizioneTasto", {
-    name: "CPRX.ImpostazionePosizione", hint: "CPRX.ImpostazionePosizioneNota",
+    name: "CPRX.SettingPosition", hint: "CPRX.SettingPositionNote",
     scope: "client", config: true, type: String,
     // Di serie il tasto e' una bolla che si trascina dove da' meno
     // fastidio: una barra di scene piena o uno schermo piccolo non sono
     // posti dove decidere noi dove metterlo.
     choices: {
-      flottante: "CPRX.PosizioneFlottante",
-      navigazione: "CPRX.PosizioneNavigazione",
-      nessuno: "CPRX.PosizioneNessuno"
+      flottante: "CPRX.PositionFloating",
+      navigazione: "CPRX.PositionNavigation",
+      nessuno: "CPRX.PositionNobody"
     },
     default: "flottante", onChange: () => inserisciTasto()
   });
@@ -139,7 +139,7 @@ Hooks.once("init", () => {
   });
 
   game.settings.register(MODULO, "tastoBarra", {
-    name: "CPRX.ImpostazioneTastoBarra", hint: "CPRX.ImpostazioneTastoBarraNota",
+    name: "CPRX.SettingButtonBar", hint: "CPRX.SettingButtonBarNote",
     scope: "client", config: true, type: Boolean, default: false
   });
 
@@ -147,7 +147,7 @@ Hooks.once("init", () => {
   // precarica lo fa in sottofondo poco dopo l'avvio. Chi ha una macchina
   // lenta, o la Vetrina non la usa mai, la spegne.
   game.settings.register(MODULO, "precaricaVetrina", {
-    name: "CPRX.ImpostazionePrecarica", hint: "CPRX.ImpostazionePrecaricaNota",
+    name: "CPRX.SettingPreload", hint: "CPRX.SettingPreloadNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
@@ -155,7 +155,7 @@ Hooks.once("init", () => {
   // fastidiose le spegne; con `prefers-reduced-motion` la spazzata si ferma
   // da sola, senza toccare niente.
   game.settings.register(MODULO, "scanlines", {
-    name: "CPRX.ImpostazioneScanlines", hint: "CPRX.ImpostazioneScanlinesNota",
+    name: "CPRX.SettingScanlines", hint: "CPRX.SettingScanlinesNote",
     scope: "client", config: true, type: Boolean, default: true,
     onChange: () => ridisegnaTutte()
   });
@@ -163,53 +163,53 @@ Hooks.once("init", () => {
   // L'Agent e' un oggetto: di serie serve averlo in inventario per aprirlo.
   // Chi lo da' per scontato a tutti spegne questa e il vincolo sparisce.
   game.settings.register(MODULO, "richiediOggetto", {
-    name: "CPRX.ImpostazioneRichiediOggetto", hint: "CPRX.ImpostazioneRichiediOggettoNota",
+    name: "CPRX.SettingRequestSubject", hint: "CPRX.SettingRequestSubjectNote",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => { inserisciTasto(); ridisegnaTutte(); }
   });
 
   game.settings.register(MODULO, "avvisaModifiche", {
-    name: "CPRX.ImpostazioneAvvisa", hint: "CPRX.ImpostazioneAvvisaNota",
+    name: "CPRX.SettingNotify", hint: "CPRX.SettingNotifyNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
   /* --- rete --- */
 
   game.settings.register(MODULO, "prefissoNumeri", {
-    name: "CPRX.ImpostazionePrefisso", hint: "CPRX.ImpostazionePrefissoNota",
+    name: "CPRX.SettingPrefix", hint: "CPRX.SettingPrefixNote",
     scope: "world", config: true, type: String, default: "555"
   });
 
   game.settings.register(MODULO, "prezzoAgent", {
-    name: "CPRX.ImpostazionePrezzoAgent", hint: "CPRX.ImpostazionePrezzoAgentNota",
+    name: "CPRX.SettingPriceAgent", hint: "CPRX.SettingPriceAgentNote",
     scope: "world", config: true, type: Number, default: 100
   });
 
   game.settings.register(MODULO, "avanzaTempo", {
-    name: "CPRX.ImpostazioneAvanzaTempo", hint: "CPRX.ImpostazioneAvanzaTempoNota",
+    name: "CPRX.SettingAdvanceTime", hint: "CPRX.SettingAdvanceTimeNote",
     scope: "world", config: true, type: Boolean, default: true
   });
 
   game.settings.register(MODULO, "suoni", {
-    name: "CPRX.ImpostazioneSuoni", hint: "CPRX.ImpostazioneSuoniNota",
+    name: "CPRX.SettingSounds", hint: "CPRX.SettingSoundsNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
   game.settings.register(MODULO, "apriSuChiamata", {
-    name: "CPRX.ImpostazioneApriSuChiamata", hint: "CPRX.ImpostazioneApriSuChiamataNota",
+    name: "CPRX.SettingOpenOnCall", hint: "CPRX.SettingOpenOnCallNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
   // Di serie spenta: coperto vuol dire coperto per tutti, GM compreso. Chi
   // vuole tenere il tavolo sotto controllo la accende e vede i numeri veri.
   game.settings.register(MODULO, "gmVedeCoperti", {
-    name: "CPRX.ImpostazioneGmCoperti", hint: "CPRX.ImpostazioneGmCopertiNota",
+    name: "CPRX.SettingGmHidden", hint: "CPRX.SettingGmHiddenNote",
     scope: "world", config: true, type: Boolean, default: false,
     onChange: () => ridisegnaTutte()
   });
 
   game.settings.register(MODULO, "limiteFilo", {
-    name: "CPRX.ImpostazioneLimiteFilo", hint: "CPRX.ImpostazioneLimiteFiloNota",
+    name: "CPRX.SettingLimitThread", hint: "CPRX.SettingLimitThreadNote",
     scope: "world", config: true, type: Number, default: 300
   });
 
@@ -223,7 +223,7 @@ Hooks.once("init", () => {
   // per sapere chi sei. La tabella dei livelli sta in codice — e' il
   // manuale — ma dove cade il confine della fama lo decide il tavolo.
   game.settings.register(MODULO, "repPubblica", {
-    name: "CPRX.ImpostazioneRepPubblica", hint: "CPRX.ImpostazioneRepPubblicaNota",
+    name: "CPRX.SettingRepPublish", hint: "CPRX.SettingRepPublishNote",
     scope: "world", config: true, type: Number, default: 5,
     onChange: () => ridisegnaTutte()
   });
@@ -231,7 +231,7 @@ Hooks.once("init", () => {
   // Il giorno su cui cade `worldTime` zero: da qui il modulo ricava la data
   // vera. Di serie il 2045, l'anno in cui comincia Cyberpunk RED.
   game.settings.register(MODULO, "dataZero", {
-    name: "CPRX.ImpostazioneDataZero", hint: "CPRX.ImpostazioneDataZeroNota",
+    name: "CPRX.SettingDateZero", hint: "CPRX.SettingDateZeroNote",
     scope: "world", config: true, type: String, default: "2045-01-01",
     onChange: () => ridisegnaTutte()
   });
@@ -280,7 +280,7 @@ Hooks.once("init", () => {
   // il tempo lo fa avanzare la console, quindi l'automatismo ha senso — ma
   // il tasto resta, e questo interruttore lo spegne.
   game.settings.register(MODULO, "mesiAuto", {
-    name: "CPRX.ImpostazioneMesiAuto", hint: "CPRX.ImpostazioneMesiAutoNota",
+    name: "CPRX.SettingMonthsAuto", hint: "CPRX.SettingMonthsAutoNote",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => ridisegnaTutte()
   });
@@ -296,7 +296,7 @@ Hooks.once("init", () => {
   // ruolo sulla scheda. Chi non vuole l'automatismo la spegne e assegna la
   // casa a mano dalla spunta sull'Agent.
   game.settings.register(MODULO, "corpGratis", {
-    name: "CPRX.ImpostazioneCorpGratis", hint: "CPRX.ImpostazioneCorpGratisNota",
+    name: "CPRX.SettingCorpFree", hint: "CPRX.SettingCorpFreeNote",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => ridisegnaTutte()
   });
@@ -304,7 +304,7 @@ Hooks.once("init", () => {
   // Il danno di un colpo in arena. Non e' l'arma vera del gladiatore: e'
   // la taratura dello scontro, e si cambia se i duelli durano troppo.
   game.settings.register(MODULO, "dannoArena", {
-    name: "CPRX.ImpostazioneDannoArena", hint: "CPRX.ImpostazioneDannoArenaNota",
+    name: "CPRX.SettingDamageArena", hint: "CPRX.SettingDamageArenaNote",
     scope: "world", config: true, type: String, default: "2d6"
   });
 
@@ -381,7 +381,7 @@ async function assegnaNumeri({ soloPersonaggi = false } = {}) {
     if (numero) assegnati.push(`${attore.name}: ${numero}`);
   }
   console.log("cprx-agent | numeri assegnati:", assegnati);
-  ui.notifications.info(game.i18n.format("CPRX.NumeriAssegnati", { quanti: assegnati.length }));
+  ui.notifications.info(game.i18n.format("CPRX.NumbersAssigned", { quanti: assegnati.length }));
   return assegnati;
 }
 
@@ -446,7 +446,7 @@ function inserisciTasto() {
   tasto.className = `cprx-tasto cprx-tasto--${modo}`;
 
   if (modo === "navigazione") {
-    tasto.title = game.i18n.localize("CPRX.ApriAgent");
+    tasto.title = game.i18n.localize("CPRX.OpenAgent");
     tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i><span>AGENT</span>`;
     tasto.addEventListener("click", () => apriAgentGiusto());
     const alto = document.getElementById("ui-top");
@@ -456,8 +456,8 @@ function inserisciTasto() {
 
   // La bolla. Il titolo dice anche che si sposta: un tasto che si trascina
   // e non lo dice, non lo trascina nessuno.
-  tasto.title = `${game.i18n.localize("CPRX.ApriAgent")} — ${game.i18n.localize("CPRX.TastoSposta")}`;
-  tasto.setAttribute("aria-label", game.i18n.localize("CPRX.ApriAgent"));
+  tasto.title = `${game.i18n.localize("CPRX.OpenAgent")} — ${game.i18n.localize("CPRX.ButtonMove")}`;
+  tasto.setAttribute("aria-label", game.i18n.localize("CPRX.OpenAgent"));
   tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i>`;
   document.body.appendChild(tasto);
   piazzaTasto(tasto);
@@ -589,7 +589,7 @@ Hooks.on("renderSceneNavigation", () => inserisciTasto());
 tastoBarra(() => {
   if (!game.settings.get(MODULO, "tastoBarra")) return null;
   return {
-    name: "cprx-agent", title: "CPRX.ApriAgent",
+    name: "cprx-agent", title: "CPRX.OpenAgent",
     icon: "fa-solid fa-mobile-screen-button", button: true,
     onClick: () => apriAgentGiusto()
   };
@@ -684,7 +684,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
     const prima = PROPOSTE_VISTE.get(attore.id) ?? 0;
     PROPOSTE_VISTE.set(attore.id, nuove);
     if (game.user.isGM && idUtente !== game.user.id && nuove > prima && sonoIlPostino()) {
-      ui.notifications.info(game.i18n.format("CPRX.QgAvvisoMaster", { chi: identita(attore).handle }));
+      ui.notifications.info(game.i18n.format("CPRX.HqNoticeMaster", { chi: identita(attore).handle }));
     }
   }
 
@@ -694,7 +694,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
     for (const v of guaiHustool(attore)) {
       if (GUAI_VISTI.has(v.id)) continue;
       GUAI_VISTI.add(v.id);
-      ui.notifications.warn(game.i18n.format("CPRX.HusGuaiMaster", { chi: identita(attore).handle }));
+      ui.notifications.warn(game.i18n.format("CPRX.HusTroubleMaster", { chi: identita(attore).handle }));
     }
   }
 
@@ -721,7 +721,7 @@ Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
   const chiavi = Object.keys(nostri);
   if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
 
-  ui.notifications.info(game.i18n.format("CPRX.AvvisoAggiornamento", { nome: attore.name }));
+  ui.notifications.info(game.i18n.format("CPRX.NoticeUpdate", { nome: attore.name }));
 });
 
 /**
@@ -833,17 +833,17 @@ function avvisaMaster(f) {
   switch (f.tipo) {
     case TIPO.SMS:
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMessaggio", { nome, png }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMessage", { nome, png }));
       break;
     case TIPO.EMAIL:
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMail",
-        { nome, png, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMail",
+        { nome, png, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostWithoutSubject") }));
       break;
     case TIPO.CHIAMATA:
       if (f.stato !== "squilla") break;
       suona(SUONO_CHIAMATA);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoChiamata", { nome, png }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeCall", { nome, png }));
       AgentMaster.apri();
       break;
   }
@@ -856,39 +856,39 @@ function avvisaDestinatario(f) {
   if (agentDistrutto(destinatario)) return;
 
   const nome = (f.anonimo && !vedoInChiaro())
-    ? game.i18n.localize("CPRX.Sconosciuto")
+    ? game.i18n.localize("CPRX.Unknown")
     : (f.daNome || f.da);
 
   switch (f.tipo) {
     case TIPO.SMS:
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoMessaggio", { nome }));
+      ui.notifications.info(game.i18n.format("CPRX.NoticeMessage", { nome }));
       break;
 
     // Una mail arriva come un messaggio: stesso suono, e l'avviso dice
     // l'oggetto, che e' la cosa che fa decidere se aprirla adesso.
     case TIPO.EMAIL:
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoMail",
-        { nome, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
+      ui.notifications.info(game.i18n.format("CPRX.NoticeMail",
+        { nome, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostWithoutSubject") }));
       break;
 
     case TIPO.CHIAMATA:
       if (f.stato !== "squilla") break;
       suona(SUONO_CHIAMATA);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoChiamata", { nome }));
+      ui.notifications.info(game.i18n.format("CPRX.NoticeCall", { nome }));
       if (game.settings.get(MODULO, "apriSuChiamata")) Agent.apri(destinatario);
       break;
 
     case TIPO.SFIDA:
       if (f.stato !== "invito") break;
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoSfida", { nome }));
+      ui.notifications.info(game.i18n.format("CPRX.NoticeChallenge", { nome }));
       break;
 
     case TIPO.SERVIZIO:
       suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoRisposta", { titolo: f.titolo ?? "" }));
+      ui.notifications.info(game.i18n.format("CPRX.NoticeAnswer", { titolo: f.titolo ?? "" }));
       break;
   }
 }
@@ -906,7 +906,7 @@ messaggioReso((messaggio, elemento) => {
 });
 
 voceRubricaAttori({
-  nome: () => game.i18n.localize("CPRX.ApriAgent"),
+  nome: () => game.i18n.localize("CPRX.OpenAgent"),
   icona: '<i class="fa-solid fa-mobile-screen-button"></i>',
   condizione: (attore) => !!attore?.isOwner && puoAvereAgent(attore),
   azione: (attore) => Agent.apri(attore)

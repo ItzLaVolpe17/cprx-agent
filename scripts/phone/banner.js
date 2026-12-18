@@ -85,7 +85,7 @@ export const metodi = {
       return {
         banner: {
           titolo: this._mittenteMail(ultima),
-          testo: ultima.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
+          testo: ultima.oggetto || game.i18n.localize("CPRX.ZpostWithoutSubject"),
           app: APP_ACQUISTABILI.zpost.nome,
           icona: APP_ACQUISTABILI.zpost.icona,
           genere: "sms",
@@ -108,9 +108,9 @@ export const metodi = {
       banner: {
         titolo: gruppo ? (ultima.nomeGruppo || nomeGruppoPredefinito(membriDi(ultima))) : chi,
         testo: chiamata
-          ? game.i18n.localize("CPRX.AvvisoChiamataPersa")
+          ? game.i18n.localize("CPRX.NoticeCallMissed")
           : (gruppo ? `${chi}: ` : "") + (ultima.testo ?? "").slice(0, 70),
-        app: game.i18n.localize(chiamata ? "CPRX.AppTelefono" : "CPRX.AppMessaggi"),
+        app: game.i18n.localize(chiamata ? "CPRX.AppPhone" : "CPRX.AppMessages"),
         icona: chiamata ? "fa-solid fa-phone-slash"
           : (gruppo ? "fa-solid fa-users" : "fa-solid fa-comment-sms"),
         genere: chiamata ? "persa" : "sms",

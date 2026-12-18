@@ -86,7 +86,7 @@ export const metodi = {
       salutoHandle: salutoCon(this.attore) === "handle",
       // L'anteprima del saluto: e' la frase che vedra' all'accensione, e
       // vederla mentre scegli e' l'unico modo per capire cosa stai scegliendo.
-      salutoAnteprima: game.i18n.format("CPRX.Bentornato", { nome: this.appellativo }),
+      salutoAnteprima: game.i18n.format("CPRX.WelcomeBack", { nome: this.appellativo }),
 
       /* --- aspetto --- */
       temi: Object.entries(TEMI).map(([chiave, etichetta]) => ({
@@ -97,7 +97,7 @@ export const metodi = {
       sfondi: [
         {
           chiave: "",
-          etichetta: game.i18n.localize("CPRX.SfondoNessuno"),
+          etichetta: game.i18n.localize("CPRX.WallpaperNobody"),
           url: "",
           scelto: sfondoDi(this.attore) === ""
         },

@@ -220,7 +220,7 @@ const viste = {
     trasf: { chiedi: false, destinatari: [], vuoto: false,
       scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
       importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
-      pronto: true, chi: "Rogue", formato: "CPRX.TrasfInvia", etichetta: "Invia 200 eb a Rogue",
+      pronto: true, chi: "Rogue", formato: "CPRX.TransferSend", etichetta: "Invia 200 eb a Rogue",
       restano: 3800, saldo: 4000, sotto: false },
     settimana: [], nettoSettimana: 0, entrateMese: 0, usciteMese: 0,
     filtriBanca: [], vuoto: true, giorni: []
@@ -231,7 +231,7 @@ const viste = {
     _senza: ["Sul conto ti restano", "agent-conto-tasti"],
     eddies: 4000, eddiesNoti: true, bancaModulo: "richiedi", bancaRichiesta: true, bancaPassi: true,
     trasf: { chiedi: true, destinatari: [], vuoto: false, scelto: { nome: "Rogue", iniziale: "R" },
-      importo: "", importi: [], pronto: false, chi: "Rogue", formato: "CPRX.TrasfChiedi",
+      importo: "", importi: [], pronto: false, chi: "Rogue", formato: "CPRX.TransferAsk",
       etichetta: "Chiedi a Rogue", restano: null, saldo: 4000, sotto: false },
     settimana: [], filtriBanca: [], vuoto: true, giorni: []
   },
@@ -1064,7 +1064,7 @@ const viste = {
     trasf: { chiedi: false, destinatari: [], vuoto: false,
       scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
       importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
-      pronto: true, chi: "Rogue", formato: "CPRX.TrasfInvia", etichetta: "Invia 200 eb a Rogue",
+      pronto: true, chi: "Rogue", formato: "CPRX.TransferSend", etichetta: "Invia 200 eb a Rogue",
       restano: 3800, saldo: 4000, sotto: false }
   },
   // Primo passo: la rubrica da toccare, «quanto» spento, nessun tasto
@@ -1078,7 +1078,7 @@ const viste = {
         { numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" },
         { numero: "555-0666", nome: "???", iniziale: "?", sotto: "" }
       ], vuoto: false, scelto: null, importo: "", importi: [], pronto: false,
-      chi: "", formato: "CPRX.TrasfInvia", etichetta: "Scegli quanto", restano: null, saldo: 4000, sotto: false }
+      chi: "", formato: "CPRX.TransferSend", etichetta: "Scegli quanto", restano: null, saldo: 4000, sotto: false }
   },
 
   vistaHustool: {

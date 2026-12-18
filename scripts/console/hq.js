@@ -50,11 +50,11 @@ export const metodi = {
       const prova = opQg(qg, { azione: p.tipo, chiave: p.chiave });
       return {
         id: p.id, attore: p.attoreId, chi: p.chi,
-        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.QgPropostaPotenzia" : "CPRX.QgPropostaCompra",
-          { nome: game.i18n.localize(`CPRX.Qg_${p.chiave}`) }),
+        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
+          { nome: game.i18n.localize(`CPRX.Hq_${p.chiave}`) }),
         // Una proposta che adesso non passa resta in elenco, col perche':
         // i punti possono arrivare dopo.
-        blocco: prova.errore ? game.i18n.localize(`CPRX.QgErrore_${prova.errore}`) : ""
+        blocco: prova.errore ? game.i18n.localize(`CPRX.HqError_${prova.errore}`) : ""
       };
     });
 
@@ -64,8 +64,8 @@ export const metodi = {
       const massimo = potenziamentiMassimi(qg, chiave);
       return {
         chiave,
-        nome: game.i18n.localize(`CPRX.Qg_${chiave}`),
-        nota: game.i18n.localize(`CPRX.Qg_${chiave}_Nota`),
+        nome: game.i18n.localize(`CPRX.Hq_${chiave}`),
+        nota: game.i18n.localize(`CPRX.Hq_${chiave}_Note`),
         costruita, livello, massimo,
         potenziabile: costruita && livello < massimo,
         haPotenziamenti: livello > 0,
@@ -105,21 +105,21 @@ export const metodi = {
   async _eseguiQg(ordine, { chi = "" } = {}) {
     const esito = opQg(statoQg(), { ...ordine, chi, ora: { quando: adesso(), mondo: oraMondo() } });
     if (esito.errore) {
-      if (esito.errore !== "niente") ui.notifications.warn(game.i18n.localize(`CPRX.QgErrore_${esito.errore}`));
+      if (esito.errore !== "niente") ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${esito.errore}`));
       return esito;
     }
     await scriviQg(esito.qg);
-    if (esito.avviso === "postazione") ui.notifications.warn(game.i18n.localize("CPRX.QgRegPostazioneVia"));
+    if (esito.avviso === "postazione") ui.notifications.warn(game.i18n.localize("CPRX.HqLogWorkstationAway"));
 
     let titolo = null;
     if (ordine.azione === "punti" && ordine.delta > 0) {
-      titolo = game.i18n.format("CPRX.QgAvvisoPunti", { n: ordine.delta });
+      titolo = game.i18n.format("CPRX.HqNoticePoints", { n: ordine.delta });
     } else if (ordine.azione === "compra" || ordine.azione === "potenzia") {
-      const nome = game.i18n.localize(`CPRX.Qg_${ordine.chiave}`);
-      titolo = game.i18n.format(ordine.azione === "compra" ? "CPRX.QgAvvisoCompra" : "CPRX.QgAvvisoPotenzia", { nome });
+      const nome = game.i18n.localize(`CPRX.Hq_${ordine.chiave}`);
+      titolo = game.i18n.format(ordine.azione === "compra" ? "CPRX.HqNoticeBuy" : "CPRX.HqNoticeUpgrade", { nome });
     }
     if (titolo) {
-      const testo = game.i18n.format("CPRX.QgAvvisoTesto", { n: esito.qg.pmqg });
+      const testo = game.i18n.format("CPRX.HqNoticeText", { n: esito.qg.pmqg });
       for (const attore of elencoGiocatori()) {
         await segnaAvviso(attore, { app: "qg", icona: APP.qg.icona, squilla: true, titolo, testo });
       }
@@ -145,7 +145,7 @@ export const azioni = {
     const campo = this.element.querySelector('[name="qgImporto"]');
     const importo = Math.abs(Math.floor(Number(target.dataset.importo ?? campo?.value) || 0));
     if (!importo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.QgImportoMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.HqAmountMissing"));
       return;
     }
     const motivo = this.element.querySelector('[name="qgMotivo"]')?.value?.trim() ?? "";
@@ -177,7 +177,7 @@ export const azioni = {
     await attore.setFlag(MODULO, "qgProposte", elenco.filter(p => p.id !== proposta.id));
     await segnaAvviso(attore, {
       app: "qg", icona: APP.qg.icona,
-      titolo: game.i18n.format("CPRX.QgAvvisoRifiutata", { nome: game.i18n.localize(`CPRX.Qg_${proposta.chiave}`) }),
+      titolo: game.i18n.format("CPRX.HqNoticeDeclined", { nome: game.i18n.localize(`CPRX.Hq_${proposta.chiave}`) }),
       testo: ""
     });
     this.render();
@@ -195,9 +195,9 @@ export const azioni = {
    * punti non tornano, ed e' il manuale — per questo chiede conferma.
    */
   async _onQgTogli(event, target) {
-    const nome = game.i18n.localize(`CPRX.Qg_${target.dataset.chiave}`);
+    const nome = game.i18n.localize(`CPRX.Hq_${target.dataset.chiave}`);
     const si = await AgentMaster._chiediConferma(
-      game.i18n.format("CPRX.QgTogliTitolo", { nome }), game.i18n.localize("CPRX.QgTogliTesto"));
+      game.i18n.format("CPRX.HqRemoveTitle", { nome }), game.i18n.localize("CPRX.HqRemoveText"));
     if (!si) return;
     await this._eseguiQg({ azione: "togli", chiave: target.dataset.chiave });
     this.render();

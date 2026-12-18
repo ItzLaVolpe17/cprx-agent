@@ -43,11 +43,11 @@ export const metodi = {
     const quando = (voce) => momentoTesto(momento(voce));
 
     const esitoTesto = (v) => game.i18n.localize(v.esito === "male"
-      ? "CPRX.HusAndataMale"
-      : (v.esito === "guai" ? "CPRX.HusConGuai" : "CPRX.HusAndataBene"));
+      ? "CPRX.HusWentBad"
+      : (v.esito === "guai" ? "CPRX.HusWithTrouble" : "CPRX.HusWentGood"));
     const nomeLavoro = (chiave) => chiave
-      ? game.i18n.localize(`CPRX.HusLav_${chiave}`)
-      : game.i18n.localize("CPRX.HusLavoretto");
+      ? game.i18n.localize(`CPRX.HusJob_${chiave}`)
+      : game.i18n.localize("CPRX.HusJob");
     const ultimo = voci.at(-1);
 
     return {
@@ -63,7 +63,7 @@ export const metodi = {
       husUltimo: ultimo ? {
         nome: nomeLavoro(ultimo.lavoro),
         esito: esitoTesto(ultimo),
-        frase: game.i18n.localize(`CPRX.HusFrase_${ultimo.esito}`),
+        frase: game.i18n.localize(`CPRX.HusPhrase_${ultimo.esito}`),
         pagaTesto: ultimo.paga > 0 ? `+${ultimo.paga} eb` : "0 eb",
         male: ultimo.esito === "male",
         guai: ultimo.esito === "guai",
@@ -109,15 +109,15 @@ export const azioni = {
     const paga = esito === "male" ? 0 : HUSTOOL_PAGA;
 
     if (paga > 0) {
-      if (!(await accredita(this.attore, paga, game.i18n.localize("CPRX.HusCausale")))) {
-        ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+      if (!(await accredita(this.attore, paga, game.i18n.localize("CPRX.HusReason")))) {
+        ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
         return;
       }
       await segnaMovimento(this.attore, {
         id: foundry.utils.randomID(),
         quando: adesso(), mondo: oraMondo(),
         importo: paga,
-        causale: game.i18n.localize("CPRX.HusCausale"),
+        causale: game.i18n.localize("CPRX.HusReason"),
         controparte: APP_ACQUISTABILI.hustool.produttore
       });
     }
@@ -130,10 +130,10 @@ export const azioni = {
 
     await annuncia(this.attore, "fa-solid fa-hand-holding-dollar",
       APP_ACQUISTABILI.hustool.nome,
-      (lavoro ? `${game.i18n.localize(`CPRX.HusLav_${lavoro}`)} — ` : "")
-      + game.i18n.format(`CPRX.HusEsito${esito.charAt(0).toUpperCase()}${esito.slice(1)}`, {
+      (lavoro ? `${game.i18n.localize(`CPRX.HusJob_${lavoro}`)} — ` : "")
+      + game.i18n.format(`CPRX.HusOutcome${esito.charAt(0).toUpperCase()}${esito.slice(1)}`, {
         paga, minuti: HUSTOOL_DURATA / 60
-      }) + (avanzato ? ` ${game.i18n.localize("CPRX.TempoAvanzato")}` : ""),
+      }) + (avanzato ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""),
       [dado]);
 
     this.render();

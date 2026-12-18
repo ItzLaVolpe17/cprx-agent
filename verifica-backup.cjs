@@ -109,11 +109,11 @@ prova("le ricerche di Alex si importano", !!conListe.scrivi.alex);
 prova("un HusTool scritto storto si salta",
   preparaBackup({ ...letto, dati: { ...letto.dati, hustool: { a: 1 } } }, { master: false }).saltate.includes("hustool"));
 
-prova("un file che non e' un Agent", preparaBackup({ a: 1 }).errore === "CPRX.BackupNonValido");
-prova("niente file", preparaBackup(null).errore === "CPRX.BackupNonValido");
+prova("un file che non e' un Agent", preparaBackup({ a: 1 }).errore === "CPRX.BackupNotValid");
+prova("niente file", preparaBackup(null).errore === "CPRX.BackupNotValid");
 prova("un file di una versione futura",
-  preparaBackup({ ...letto, versione: VERSIONE_BACKUP + 1 }).errore === "CPRX.BackupTroppoNuovo");
-prova("dati che non sono un oggetto", preparaBackup({ ...letto, dati: [1] }).errore === "CPRX.BackupNonValido");
+  preparaBackup({ ...letto, versione: VERSIONE_BACKUP + 1 }).errore === "CPRX.BackupTooMuchNew");
+prova("dati che non sono un oggetto", preparaBackup({ ...letto, dati: [1] }).errore === "CPRX.BackupNotValid");
 
 const storto = preparaBackup({ ...letto, dati: {
   contatti: "non una lista", handle: 42, gps: "si", casa: [1], chiamateViste: "ieri", note: []

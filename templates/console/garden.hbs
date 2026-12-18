@@ -4,31 +4,31 @@
           pubblica parla un PNG, non «il master». --}}
     <div class="agent-modulo">
       <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.GardenFirma"}}</span>
+        <span class="agent-campo-nome">{{localize "CPRX.GardenSignature"}}</span>
         <input type="text" name="gardenFirma" value="{{gardenFirma}}" />
       </label>
-      <textarea name="gardenTesto" rows="3" placeholder="{{localize 'CPRX.GardenScrivi'}}"></textarea>
+      <textarea name="gardenTesto" rows="3" placeholder="{{localize 'CPRX.GardenWrite'}}"></textarea>
       <div class="agent-azioni-riga">
         <button type="button" class="agent-primario" data-action="gardenMPubblica">
-          <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GardenPubblica"}}
+          <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GardenPublish"}}
         </button>
       </div>
     </div>
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.GardenBacheca"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.GardenBoard"}}</span>
       <span class="agent-filetto"></span>
     </div>
 
     {{#if gardenVuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.GardenVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.GardenEmpty"}}</p>
     {{else}}
     <ul class="agent-elenco agent-console-bacheca">
       {{#each gardenVoci}}
       <li class="agent-console-post">
         <div class="agent-console-post-testa">
           <b>{{this.autore}}</b>
-          {{#if this.master}}<span class="agent-console-tuo">{{localize "CPRX.GardenTuo"}}</span>{{/if}}
+          {{#if this.master}}<span class="agent-console-tuo">{{localize "CPRX.GardenYour"}}</span>{{/if}}
           <span class="agent-voce-sotto">{{this.quando}} · <i class="fa-solid fa-heart"></i> {{this.cuori}}</span>
         </div>
         <p class="agent-console-post-testo">{{this.testo}}</p>
@@ -37,10 +37,10 @@
         <ul class="agent-console-commenti">
           {{#each this.commenti}}
           <li>
-            <span><b>{{this.autore}}</b>{{#if this.master}} <span class="agent-console-tuo">{{localize "CPRX.GardenTuo"}}</span>{{/if}} · {{this.testo}}</span>
+            <span><b>{{this.autore}}</b>{{#if this.master}} <span class="agent-console-tuo">{{localize "CPRX.GardenYour"}}</span>{{/if}} · {{this.testo}}</span>
             <button type="button" class="agent-tasto-testo" data-action="gardenMCancellaCommento"
                     data-id="{{../id}}" data-commento="{{this.id}}">
-              {{localize "CPRX.PostaCancellaBreve"}}
+              {{localize "CPRX.MailDeleteShort"}}
             </button>
           </li>
           {{/each}}
@@ -49,23 +49,23 @@
 
         {{#if this.commentaAperto}}
         <div class="agent-riga">
-          <input type="text" name="gardenCommento" placeholder="{{localize 'CPRX.GardenCommentaScrivi'}}" />
+          <input type="text" name="gardenCommento" placeholder="{{localize 'CPRX.GardenCommentWrite'}}" />
         </div>
         <div class="agent-azioni-riga">
           <button type="button" class="agent-primario" data-action="gardenMCommenta" data-id="{{this.id}}">
-            {{localize "CPRX.GardenCommenta"}}
+            {{localize "CPRX.GardenComment"}}
           </button>
           <button type="button" data-action="gardenMCommentaApri" data-id="{{this.id}}">
-            {{localize "CPRX.Annulla"}}
+            {{localize "CPRX.Cancel"}}
           </button>
         </div>
         {{else}}
         <div class="agent-azioni-riga">
           <button type="button" data-action="gardenMCommentaApri" data-id="{{this.id}}">
-            <i class="fa-solid fa-comment"></i> {{localize "CPRX.GardenCommenta"}}
+            <i class="fa-solid fa-comment"></i> {{localize "CPRX.GardenComment"}}
           </button>
           <button type="button" data-action="gardenMCancella" data-id="{{this.id}}">
-            <i class="fa-solid fa-trash"></i> {{localize "CPRX.GardenCancella"}}
+            <i class="fa-solid fa-trash"></i> {{localize "CPRX.GardenDelete"}}
           </button>
         </div>
         {{/if}}

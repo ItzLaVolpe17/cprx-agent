@@ -47,12 +47,12 @@ export function trovaReputazione(attore) {
  * quanto pesa la fama, e cambia da campagna a campagna.
  */
 export const LIVELLI_REP = [
-  { da: 9, etichetta: "CPRX.RepLeggenda" },
-  { da: 7, etichetta: "CPRX.RepRegione" },
-  { da: 5, etichetta: "CPRX.RepCitta" },
-  { da: 3, etichetta: "CPRX.RepQuartiere" },
-  { da: 1, etichetta: "CPRX.RepGiro" },
-  { da: -99, etichetta: "CPRX.RepNessuno" }
+  { da: 9, etichetta: "CPRX.RepLegend" },
+  { da: 7, etichetta: "CPRX.RepRegion" },
+  { da: 5, etichetta: "CPRX.RepCity" },
+  { da: 3, etichetta: "CPRX.RepDistrict" },
+  { da: 1, etichetta: "CPRX.RepRound" },
+  { da: -99, etichetta: "CPRX.RepNobody" }
 ];
 
 export function livelloRep(valore) {
@@ -85,7 +85,7 @@ export async function muoviReputazione(attore, quanto, motivo) {
 
   try {
     await attore.deltaLedgerProperty("reputation", delta,
-      motivo || game.i18n.localize("CPRX.RepSenzaMotivo"));
+      motivo || game.i18n.localize("CPRX.RepWithoutReason"));
     return true;
   } catch (errore) {
     console.warn("cprx-agent | reputazione non scrivibile:", errore);

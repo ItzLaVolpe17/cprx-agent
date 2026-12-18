@@ -248,19 +248,19 @@ export function proposteQg() {
 
 /** Una riga del registro del QG, scritta per chi la legge. */
 export function testoRegistroQg(r) {
-  const nome = r.chiave ? game.i18n.localize(`CPRX.Qg_${r.chiave}`) : "";
+  const nome = r.chiave ? game.i18n.localize(`CPRX.Hq_${r.chiave}`) : "";
   const chi = r.chi ? ` · ${r.chi}` : "";
   switch (r.tipo) {
     case "punti":
-      return game.i18n.format(r.delta > 0 ? "CPRX.QgRegPiu" : "CPRX.QgRegMeno",
+      return game.i18n.format(r.delta > 0 ? "CPRX.HqLogMore" : "CPRX.HqLogLess",
         { n: Math.abs(r.delta), motivo: r.motivo ? ` · ${r.motivo}` : "" });
-    case "compra": return game.i18n.format("CPRX.QgRegCompra", { nome }) + chi;
-    case "potenzia": return game.i18n.format("CPRX.QgRegPotenzia", { nome, n: r.livello }) + chi;
-    case "togli": return game.i18n.format("CPRX.QgRegTogli", { nome });
-    case "depotenzia": return game.i18n.format("CPRX.QgRegDepotenzia", { nome });
-    case "postazioneVia": return game.i18n.localize("CPRX.QgRegPostazioneVia");
-    case "accessoPerso": return game.i18n.localize("CPRX.QgRegAccessoPerso");
-    case "accessoTorna": return game.i18n.localize("CPRX.QgRegAccessoTorna");
+    case "compra": return game.i18n.format("CPRX.HqLogBuy", { nome }) + chi;
+    case "potenzia": return game.i18n.format("CPRX.HqLogUpgrade", { nome, n: r.livello }) + chi;
+    case "togli": return game.i18n.format("CPRX.HqLogRemove", { nome });
+    case "depotenzia": return game.i18n.format("CPRX.HqLogDowngrade", { nome });
+    case "postazioneVia": return game.i18n.localize("CPRX.HqLogWorkstationAway");
+    case "accessoPerso": return game.i18n.localize("CPRX.HqLogAccessLost");
+    case "accessoTorna": return game.i18n.localize("CPRX.HqLogAccessBack");
   }
   return "—";
 }

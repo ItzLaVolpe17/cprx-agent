@@ -10,36 +10,36 @@
 
     {{#if marcatura}}
     <div class="agent-sfida agent-fortify-marcata">
-      <span class="agent-chiamata-stato">{{localize "CPRX.FortifyPronta"}}</span>
+      <span class="agent-chiamata-stato">{{localize "CPRX.FortifyReady"}}</span>
       <span class="agent-chiamata-nome">{{marcatura.bersaglio}}</span>
       {{#if marcatura.pf}}
-      <span class="agent-fortify-pf">{{localize "CPRX.FortifyPf"}} · {{marcatura.pf}}</span>
+      <span class="agent-fortify-pf">{{localize "CPRX.FortifyHp"}} · {{marcatura.pf}}</span>
       {{/if}}
       <span class="agent-chiamata-numero">{{marcatura.quando}}</span>
       {{#if puoScrivere}}
       <div class="agent-modulo-azioni">
         <button type="button" class="agent-primario" data-action="fortifyUsa">
-          <i class="fa-solid fa-dice-d6"></i> {{localize "CPRX.FortifyUsa"}}
+          <i class="fa-solid fa-dice-d6"></i> {{localize "CPRX.FortifyUse"}}
         </button>
-        <button type="button" data-action="fortifyScarta">{{localize "CPRX.Scarta"}}</button>
+        <button type="button" data-action="fortifyScarta">{{localize "CPRX.Discard"}}</button>
       </div>
       {{/if}}
     </div>
     {{else}}
     {{#if puoScrivere}}
     <label class="agent-campo">
-      <span class="agent-campo-nome">{{localize "CPRX.FortifyBersaglio"}}</span>
+      <span class="agent-campo-nome">{{localize "CPRX.FortifyTarget"}}</span>
       <input type="text" name="bersaglio" value="{{bersaglio}}"
-             placeholder="{{localize 'CPRX.FortifyEsempio'}}" />
+             placeholder="{{localize 'CPRX.FortifyExample'}}" />
     </label>
     <button type="button" class="agent-cta" data-action="fortifyScandisci">
-      <i class="fa-solid fa-magnifying-glass-chart"></i> {{localize "CPRX.FortifyScandisci"}}
+      <i class="fa-solid fa-magnifying-glass-chart"></i> {{localize "CPRX.FortifyScan"}}
     </button>
 
     {{!-- Gli esempi del Manuale Base coi loro PF. Toccarne uno scrive il
           nome nel campo; la scansione resta quella del manuale. --}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.FortifyCoperture"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.FortifyCovers"}}</span>
       <span class="agent-filetto"></span>
       <span class="agent-etichetta">PF</span>
     </div>
@@ -57,7 +57,7 @@
 
     {{#if fortifyStorico.length}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.FortifyStorico"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.FortifyHistory"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <ul class="agent-elenco">

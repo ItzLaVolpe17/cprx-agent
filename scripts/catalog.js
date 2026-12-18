@@ -224,7 +224,7 @@ export function svuotaCatalogo() {
 }
 
 export function etichettaTipo(tipo) {
-  const chiave = `CPRX.Tipo.${tipo}`;
+  const chiave = `CPRX.Type.${tipo}`;
   const tradotta = game.i18n.localize(chiave);
   return tradotta === chiave ? tipo : tradotta;
 }

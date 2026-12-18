@@ -69,7 +69,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const nome = leggi("schedaNome");
     if (!nome) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
@@ -96,8 +96,8 @@ export const azioni = {
 
   async _onFascicoloElimina(event, target) {
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.ConfermaEliminaTitolo"),
-      game.i18n.localize("CPRX.ConfermaEliminaTesto")
+      game.i18n.localize("CPRX.ConfirmRemoveTitle"),
+      game.i18n.localize("CPRX.ConfirmRemoveText")
     );
     if (!conferma) return;
 

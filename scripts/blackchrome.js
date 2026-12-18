@@ -32,8 +32,8 @@ export function statoFortify(attore) {
 export const MEDSCAN_LIVELLI = {
   pronto: {
     prezzo: 100, ore: 1, bonus: 1,
-    etichetta: "CPRX.MedscanPronto",
-    usi: "CPRX.MedscanUsiPronto",
+    etichetta: "CPRX.MedscanReady",
+    usi: "CPRX.MedscanUsesReady",
     // Le chiavi vengono dal sistema, non da un'ipotesi: vedi EFFETTI.
     modifiche: [
       { key: "bonuses.firstAid", mode: 2, value: "1", priority: null },
@@ -42,8 +42,8 @@ export const MEDSCAN_LIVELLI = {
   },
   chirurgia: {
     prezzo: 500, ore: 4, bonus: 1,
-    etichetta: "CPRX.MedscanChirurgia",
-    usi: "CPRX.MedscanUsiChirurgia",
+    etichetta: "CPRX.MedscanSurgery",
+    usi: "CPRX.MedscanUsesSurgery",
     modifiche: [
       { key: "bonuses.surgery", mode: 2, value: "1", priority: null },
       { key: "bonuses.medicalTechSkill", mode: 2, value: "1", priority: null }
@@ -90,11 +90,11 @@ export function statoZiggurat(attore) {
  * non appartiene a nessun personaggio, e vale per tutto il tavolo.
  */
 export const ZIGGURAT_CATEGORIE = {
-  locali: "CPRX.ZigCatLocali",
-  eventi: "CPRX.ZigCatEventi",
-  servizi: "CPRX.ZigCatServizi",
-  persone: "CPRX.ZigCatPersone",
-  zone: "CPRX.ZigCatZone"
+  locali: "CPRX.ZigCatVenues",
+  eventi: "CPRX.ZigCatEvents",
+  servizi: "CPRX.ZigCatServices",
+  persone: "CPRX.ZigCatPeople",
+  zone: "CPRX.ZigCatZones"
 };
 
 export function zigguratDb() {

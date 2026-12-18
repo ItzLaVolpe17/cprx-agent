@@ -74,7 +74,7 @@ export const metodi = {
       bdVisto: !!corrente && stato.visti.includes(corrente.id),
       bdFiltri: BD_FILTRI.map(chiave => ({
         chiave,
-        etichetta: game.i18n.localize(`CPRX.BdFiltro${chiave.charAt(0).toUpperCase()}${chiave.slice(1)}`),
+        etichetta: game.i18n.localize(`CPRX.BdFilter${chiave.charAt(0).toUpperCase()}${chiave.slice(1)}`),
         acceso: stato.filtri[chiave]
       })),
       bdLibreria: libreria.map(v => ({
@@ -161,12 +161,12 @@ export const azioni = {
     const avanzato = await avanzaTempo(minuti * 60);
 
     const accesi = BD_FILTRI.filter(c => stato.filtri[c])
-      .map(c => game.i18n.localize(`CPRX.BdFiltro${c.charAt(0).toUpperCase()}${c.slice(1)}`));
+      .map(c => game.i18n.localize(`CPRX.BdFilter${c.charAt(0).toUpperCase()}${c.slice(1)}`));
 
     const righe = [
-      shard.testo || game.i18n.localize("CPRX.BdSenzaTesto"),
-      game.i18n.format("CPRX.BdSensi", {
-        sensi: accesi.length ? accesi.join(", ") : game.i18n.localize("CPRX.BdNessunSenso")
+      shard.testo || game.i18n.localize("CPRX.BdWithoutText"),
+      game.i18n.format("CPRX.BdSenses", {
+        sensi: accesi.length ? accesi.join(", ") : game.i18n.localize("CPRX.BdNoSense")
       })
     ];
 
@@ -178,13 +178,13 @@ export const azioni = {
       const base = statistica(this.attore, abilita?.system?.stat ?? "will");
 
       const tiro = await tiroCpr(base + livello);
-      righe.push(game.i18n.format("CPRX.BdProva", {
+      righe.push(game.i18n.format("CPRX.BdTest", {
         totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore, vd
       }));
-      righe.push(game.i18n.localize(tiro.totale >= vd ? "CPRX.BdRetto" : "CPRX.BdCeduto"));
+      righe.push(game.i18n.localize(tiro.totale >= vd ? "CPRX.BdHeldOut" : "CPRX.BdGaveIn"));
     }
 
-    if (avanzato) righe.push(game.i18n.localize("CPRX.TempoAvanzato"));
+    if (avanzato) righe.push(game.i18n.localize("CPRX.TimeAdvanced"));
 
     await this.attore.setFlag(MODULO, "braindance", {
       ...stato,

@@ -69,14 +69,14 @@ function flagCambiamentiCpr(cambiamenti, categoria = "skill") {
 const EFFETTI = {
   medscan: {
     icona: "icons/svg/regen.svg",
-    etichetta: "CPRX.EffettoMedscan",
+    etichetta: "CPRX.EffectMedscan",
     revocabile: true,
     // I changes veri li mette il livello del consulto, non l'App.
     modifiche: () => []
   },
   ziggurat: {
     icona: "icons/svg/city.svg",
-    etichetta: "CPRX.EffettoZiggurat",
+    etichetta: "CPRX.EffectZiggurat",
     // La guida della citta' ce l'hai o non ce l'hai: non e' un buff a
     // tempo che qualcuno ti toglie, e' l'App che hai comprato.
     revocabile: false,
@@ -86,7 +86,7 @@ const EFFETTI = {
   },
   bigiaaa: {
     icona: "icons/svg/book.svg",
-    etichetta: "CPRX.EffettoBigIaaa",
+    etichetta: "CPRX.EffectBigIaaa",
     // Come Ziggurat: e' l'App che hai comprato, non un buff a tempo.
     revocabile: false,
     // Scrive la **differenza**, non il totale: il +2 di serie ce l'ha gia'
@@ -173,7 +173,7 @@ export async function bruciaAgent(attore) {
   try {
     await attore.setFlag(MODULO, "agentDistrutto", true);
     await attore.setFlag(MODULO, "appInstallate", []);
-    conseguenze.push(game.i18n.format("CPRX.EsitoAgentDistrutto", { nome: attore.name }));
+    conseguenze.push(game.i18n.format("CPRX.OutcomeAgentDestroyed", { nome: attore.name }));
   } catch (errore) {
     console.error("cprx-agent | Agent non marcabile come distrutto:", errore);
     return conseguenze;
@@ -183,7 +183,7 @@ export async function bruciaAgent(attore) {
 
   const ferita = await applicaCommozione(attore);
   conseguenze.push(ferita
-    ? game.i18n.format("CPRX.EsitoCommozione", { nome: attore.name, ferita })
-    : game.i18n.format("CPRX.EsitoCommozioneAMano", { nome: attore.name }));
+    ? game.i18n.format("CPRX.OutcomeConcussion", { nome: attore.name, ferita })
+    : game.i18n.format("CPRX.OutcomeConcussionByHand", { nome: attore.name }));
   return conseguenze;
 }

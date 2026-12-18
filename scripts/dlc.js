@@ -55,7 +55,7 @@ export const HUSTOOL_PAGA = 10;
  * mezz'ora, paga dieci e si decide col d10 del manuale, qualunque cosa ci
  * sia scritto sopra. Il manuale dice «trova qualcosa» e non dice cosa —
  * l'elenco serve a far leggere un lavoretto invece di un tasto, non a
- * cambiarne il conto. Chiavi di lingua `CPRX.HusLav_<chiave>`.
+ * cambiarne il conto. Chiavi di lingua `CPRX.HusJob_<chiave>`.
  */
 export const HUSTOOL_LAVORETTI = [
   "fila", "trasloco", "pacco", "cane", "volantini", "vetrina",
@@ -116,7 +116,7 @@ export function guaiHustool(attore) {
 /**
  * Le coperture del Manuale Base, con i loro Punti Ferita: la tabella degli
  * esempi del capitolo sul combattimento. Sono **solo i numeri** — i nomi
- * stanno nelle chiavi `CPRX.Cop_<chiave>` — e mancano le due voci a zero
+ * stanno nelle chiavi `CPRX.Cover_<chiave>` — e mancano le due voci a zero
  * (il cubicolo e il parabrezza), che il manuale dice non essere coperture:
  * 4Tify su una cosa che non ferma un proiettile non ha niente da scandire.
  * Il finestrino blindato vale 15 o 30 secondo lo spessore, e lo dice.
@@ -167,7 +167,7 @@ export async function scattaWatchbox(attore, nota = "") {
   await attore.setFlag(MODULO, "watchbox", { ...stato, allarmi });
   await segnaAvviso(attore, {
     app: "watchbox", icona: APP_ACQUISTABILI.watchbox.icona, squilla: true,
-    titolo: game.i18n.format("CPRX.WatchAllarme", { stanza: stato.stanza }),
+    titolo: game.i18n.format("CPRX.WatchAlarm", { stanza: stato.stanza }),
     testo: String(nota ?? "").trim()
   });
   return true;
@@ -215,13 +215,13 @@ export function aggiungiRecente(recenti, testo, mondo) {
  * master, l'App mostra solo dove arriva il numero.
  */
 export const VD_LIVELLI = [
-  { vd: 9, chiave: "CPRX.Vd_semplice" },
-  { vd: 13, chiave: "CPRX.Vd_quotidiano" },
-  { vd: 15, chiave: "CPRX.Vd_difficile" },
-  { vd: 17, chiave: "CPRX.Vd_professionale" },
-  { vd: 21, chiave: "CPRX.Vd_eroico" },
-  { vd: 24, chiave: "CPRX.Vd_incredibile" },
-  { vd: 29, chiave: "CPRX.Vd_leggendario" }
+  { vd: 9, chiave: "CPRX.Dv_semplice" },
+  { vd: 13, chiave: "CPRX.Dv_quotidiano" },
+  { vd: 15, chiave: "CPRX.Dv_difficile" },
+  { vd: 17, chiave: "CPRX.Dv_professionale" },
+  { vd: 21, chiave: "CPRX.Dv_eroico" },
+  { vd: 24, chiave: "CPRX.Dv_incredibile" },
+  { vd: 29, chiave: "CPRX.Dv_leggendario" }
 ];
 
 /**

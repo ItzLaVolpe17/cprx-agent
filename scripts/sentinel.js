@@ -15,9 +15,9 @@ import {
  * venti metri: l'accesso diretto non ha bisogno del Breacher.
  */
 export const QUALITA_AGENT = {
-  bassa: { etichetta: "CPRX.QualitaBassa", vdRemoto: 17, vdDiretto: 15 },
-  standard: { etichetta: "CPRX.QualitaStandard", vdRemoto: 21, vdDiretto: 17 },
-  alta: { etichetta: "CPRX.QualitaAlta", vdRemoto: 24, vdDiretto: 21 }
+  bassa: { etichetta: "CPRX.QualityLow", vdRemoto: 17, vdDiretto: 15 },
+  standard: { etichetta: "CPRX.QualityStandard", vdRemoto: 21, vdDiretto: 17 },
+  alta: { etichetta: "CPRX.QualityHigh", vdRemoto: 24, vdDiretto: 21 }
 };
 
 /** Il riavvio del manuale: cinque minuti, e ogni comando installato salta. */

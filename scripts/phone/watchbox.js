@@ -60,7 +60,7 @@ export const metodi = {
       // se qualcuno e' entrato. Qui c'e' il registro, dal piu' recente.
       watchAllarmi: [...allarmi].reverse().map(a => ({
         quando: momentoTesto(momento(a)),
-        nota: a.nota || game.i18n.localize("CPRX.WatchMovimento")
+        nota: a.nota || game.i18n.localize("CPRX.WatchMovement")
       })),
       // La piantina e' disegno: trentasei celle, e l'ultimo allarme ne
       // accende una scelta dal suo id, cosi' resta la stessa a ogni
@@ -83,13 +83,13 @@ export const azioni = {
     if (!this.puoScrivere) return;
 
     if (haAgentInterno(this.attore)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.WatchInterno"));
+      ui.notifications.warn(game.i18n.localize("CPRX.WatchInternal"));
       return;
     }
 
     const stanza = (this.element.querySelector('[name="bersaglio"]')?.value ?? "").trim();
     if (!stanza) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
@@ -97,9 +97,9 @@ export const azioni = {
     const avanzato = await avanzaTempo(WATCHBOX_MAPPATURA);
 
     await annuncia(this.attore, "fa-solid fa-video", APP_ACQUISTABILI.watchbox.nome,
-      game.i18n.format("CPRX.WatchAvviata", {
+      game.i18n.format("CPRX.WatchStarted", {
         stanza, lato: WATCHBOX_LATO, vd: WATCHBOX_VD_FURTIVITA
-      }) + (avanzato ? ` ${game.i18n.localize("CPRX.TempoAvanzato")}` : ""));
+      }) + (avanzato ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""));
 
     this.render();
   },

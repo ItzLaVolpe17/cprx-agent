@@ -33,30 +33,30 @@
   <div class="agent-console-chiamata {{#if chiamata.inArrivo}}squilla{{/if}}">
     <i class="fa-solid {{#if chiamata.inArrivo}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
     <span class="agent-console-chiamata-testo">
-      {{#if chiamata.inArrivo}}{{localize "CPRX.MasterChiamaIn"}} <b>{{chiamata.nome}}</b>{{/if}}
-      {{#if chiamata.png}}<span class="agent-console-chiamata-png">· {{localize "CPRX.PngPer" png=chiamata.png}}</span>{{/if}}
-      {{#if chiamata.chiamo}}{{localize "CPRX.MasterStaChiamando"}} <b>{{chiamata.nome}}</b>…{{/if}}
-      {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLinea"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
+      {{#if chiamata.inArrivo}}{{localize "CPRX.MasterCallIn"}} <b>{{chiamata.nome}}</b>{{/if}}
+      {{#if chiamata.png}}<span class="agent-console-chiamata-png">· {{localize "CPRX.NpcFor" png=chiamata.png}}</span>{{/if}}
+      {{#if chiamata.chiamo}}{{localize "CPRX.MasterIsCalling"}} <b>{{chiamata.nome}}</b>…{{/if}}
+      {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLine"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
     </span>
     {{#if chiamata.inArrivo}}
     <button type="button" class="agent-primario" data-action="masterRispondi">
-      <i class="fa-solid fa-phone"></i> {{localize "CPRX.Rispondi"}}
+      <i class="fa-solid fa-phone"></i> {{localize "CPRX.Answer"}}
     </button>
     <button type="button" data-action="masterRiaggancia">
-      <i class="fa-solid fa-phone-slash"></i> {{localize "CPRX.Rifiuta"}}
+      <i class="fa-solid fa-phone-slash"></i> {{localize "CPRX.Decline"}}
     </button>
     {{else}}
     <button type="button" data-action="masterRiaggancia">
-      <i class="fa-solid fa-phone-slash"></i> {{#if chiamata.inLinea}}{{localize "CPRX.Riaggancia"}}{{else}}{{localize "CPRX.Annulla"}}{{/if}}
+      <i class="fa-solid fa-phone-slash"></i> {{#if chiamata.inLinea}}{{localize "CPRX.HangUp"}}{{else}}{{localize "CPRX.Cancel"}}{{/if}}
     </button>
     {{/if}}
   </div>
   {{/if}}
   {{#if avvisoTavolo}}
   <div class="agent-console-avviso">
-    <span>{{localize "CPRX.ConsoleTavoloVuoto"}}</span>
+    <span>{{localize "CPRX.ConsoleTableEmpty"}}</span>
     <button type="button" data-action="scheda" data-scheda="tavolo">
-      <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleVaiTavolo"}}
+      <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleGoTable"}}
     </button>
   </div>
   {{/if}}

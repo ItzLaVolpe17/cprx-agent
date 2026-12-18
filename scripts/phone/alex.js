@@ -57,9 +57,9 @@ export const metodi = {
     const trovate = cercaCitinet({ testo, categoria, db, garden, calendario });
 
     const NOMI_FONTE = {
-      db: game.i18n.localize("CPRX.AlexFonteDb"),
-      garden: game.i18n.localize("CPRX.AlexFonteGarden"),
-      calendario: game.i18n.localize("CPRX.AlexFonteCalendario")
+      db: game.i18n.localize("CPRX.AlexSourceDb"),
+      garden: game.i18n.localize("CPRX.AlexSourceGarden"),
+      calendario: game.i18n.localize("CPRX.AlexSourceCalendar")
     };
     // Le fonti che hanno prodotto qualcosa: e' tutto quello che si puo'
     // dire onestamente sulla «confidenza» di una ricerca.
@@ -198,8 +198,8 @@ export const azioni = {
 
     await annuncia(this.attore, "fa-solid fa-magnifying-glass-chart",
       APP_ACQUISTABILI.alex.nome,
-      game.i18n.format("CPRX.AlexTiro", {
-        cerca: (this.stato.ricerca ?? "").trim() || game.i18n.localize("CPRX.AlexSenzaChiave"),
+      game.i18n.format("CPRX.AlexRollResult", {
+        cerca: (this.stato.ricerca ?? "").trim() || game.i18n.localize("CPRX.AlexWithoutKey"),
         totale: tiro.totale,
         dado: tiro.dado,
         modificatore: tiro.modificatore,

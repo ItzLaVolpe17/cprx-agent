@@ -11,16 +11,16 @@
     <div class="agent-cerca">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
-             placeholder="{{localize 'CPRX.AlexCerca'}}" />
+             placeholder="{{localize 'CPRX.AlexSearch'}}" />
       <button type="button" class="agent-solo-icona" data-action="alexCerca"
-              title="{{localize 'CPRX.Cerca'}}"><i class="fa-solid fa-arrow-right"></i></button>
+              title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-arrow-right"></i></button>
     </div>
 
     {{#if alexCercato}}
     <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.AlexRiassunto"}}</span>
+      <span class="agent-etichetta acceso">{{localize "CPRX.AlexSummary"}}</span>
       <span class="agent-eroe-titolo">
-        {{#if alexCategoriaNome}}{{alexCategoriaNome}}{{else}}{{localize "CPRX.AlexTrovate"}}{{/if}} · {{alexQuante}}
+        {{#if alexCategoriaNome}}{{alexCategoriaNome}}{{else}}{{localize "CPRX.AlexFound"}}{{/if}} · {{alexQuante}}
       </span>
       {{#if alexFonti}}<span class="agent-etichetta">{{alexFonti}}</span>{{/if}}
     </div>
@@ -39,16 +39,16 @@
       {{/each}}
     </ul>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.AlexNiente"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.AlexNothing"}}</p>
     {{/if}}
-    {{#if alexTroppi}}<p class="agent-nota">{{localize "CPRX.TroppiRisultati"}}</p>{{/if}}
+    {{#if alexTroppi}}<p class="agent-nota">{{localize "CPRX.TooManyResults"}}</p>{{/if}}
 
     {{else}}
     {{!-- Prima di cercare: cosa c'e' dentro, e cosa hai cercato l'ultima
           volta. Un campo vuoto e basta non lo dice. --}}
     {{#if alexCategorie.length}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.AlexCategorie"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.AlexCategories"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <div class="agent-pillole">
@@ -61,7 +61,7 @@
     {{/if}}
     {{#if alexRecenti.length}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.AlexRecenti"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.AlexRecent"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <ul class="agent-elenco">
@@ -75,13 +75,13 @@
     </ul>
     {{/if}}
     {{#unless alexHaDb}}
-    <p class="agent-vuoto">{{localize "CPRX.AlexDbVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.AlexDbEmpty"}}</p>
     {{/unless}}
     {{/if}}
 
     {{#if alexUltimo}}
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.AlexUltimoTiro"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.AlexLastRoll"}}</span>
       <span class="agent-filetto"></span>
       <span class="agent-etichetta acceso">{{alexUltimo.totale}}</span>
     </div>
@@ -97,7 +97,7 @@
 
     {{#if puoScrivere}}
     <button type="button" class="agent-cta" data-action="alexTira">
-      {{localize "CPRX.AlexTira"}} · +{{alexBonus}}
+      {{localize "CPRX.AlexRoll"}} · +{{alexBonus}}
     </button>
     {{/if}}
   </div>

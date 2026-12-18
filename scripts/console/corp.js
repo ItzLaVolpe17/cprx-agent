@@ -54,7 +54,7 @@ export const metodi = {
       : null;
 
     const nomeCorp = (chiave) =>
-      chiave === "*" ? game.i18n.localize("CPRX.CorpTutte")
+      chiave === "*" ? game.i18n.localize("CPRX.CorpAll")
         : (CORPORAZIONI[chiave]?.nome ?? chiave);
 
     // L'elenco delle Corporazioni serve due volte — nel modulo dell'archivio
@@ -81,7 +81,7 @@ export const metodi = {
         haApp: appInstallate(attore).includes("corp"),
         corporazioni: elencoCorp(corp.chiave, {
           chiave: "",
-          nome: game.i18n.localize("CPRX.CorpNessuna"),
+          nome: game.i18n.localize("CPRX.CorpNo"),
           scelta: !corp.scelta || corp.homebrew
         }),
         nomeLibero: corp.homebrew ? corp.nome : "",
@@ -98,7 +98,7 @@ export const metodi = {
       voci: voci.map(v => ({
         id: v.id,
         titolo: v.titolo || "—",
-        riga: [game.i18n.localize(CORP_TIPI[v.tipo ?? "avviso"]?.etichetta ?? "CPRX.CorpBacheca"),
+        riga: [game.i18n.localize(CORP_TIPI[v.tipo ?? "avviso"]?.etichetta ?? "CPRX.CorpBoard"),
                nomeCorp(v.corp), v.tag, etichettaQuando(v)].filter(Boolean).join(" · ")
       })),
       badge,
@@ -120,7 +120,7 @@ export const metodi = {
         // il caso piu' frequente, non un'eccezione.
         corporazioni: elencoCorp(aperta.corp, {
           chiave: "*",
-          nome: game.i18n.localize("CPRX.CorpTutte"),
+          nome: game.i18n.localize("CPRX.CorpAll"),
           scelta: (aperta.corp ?? "*") === "*"
         })
       } : null
@@ -136,7 +136,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("corpTitolo");
     if (!titolo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 

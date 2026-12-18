@@ -13,14 +13,14 @@
     {{#if nonLetti}}
     <div class="agent-blocco-avviso">
       <i class="fa-solid fa-comment-sms"></i>
-      {{localize "CPRX.MessaggiNonLetti"}} · {{nonLetti}}
+      {{localize "CPRX.MessagesNotRead"}} · {{nonLetti}}
     </div>
     {{/if}}
 
     <button type="button" class="agent-impronta" data-action="sblocca"
-            title="{{localize 'CPRX.Sblocca'}}" aria-label="{{localize 'CPRX.Sblocca'}}">
+            title="{{localize 'CPRX.Unlock'}}" aria-label="{{localize 'CPRX.Unlock'}}">
       <i class="fa-solid fa-fingerprint"></i>
     </button>
-    <span class="agent-blocco-invito">{{localize "CPRX.Sblocca"}}</span>
+    <span class="agent-blocco-invito">{{localize "CPRX.Unlock"}}</span>
   </div>
   {{/if}}

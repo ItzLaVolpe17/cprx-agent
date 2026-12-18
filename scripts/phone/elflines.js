@@ -46,7 +46,7 @@ export const metodi = {
     const stato = statoElflines(this.attore);
     const t = (chiave) => game.i18n.localize(chiave);
     const sigla = (k) => t(`CPRX.EloStat_${k}`);
-    const nomeAbilita = (k) => t(`CPRX.EloAbil_${k}`);
+    const nomeAbilita = (k) => t(`CPRX.EloSkill_${k}`);
     const nomeTitolo = (k) => (k ? ELO_TITOLI[k] : "");
     const valido = stato && !stato.vecchio;
 
@@ -54,7 +54,7 @@ export const metodi = {
       vistaElflines: true,
       eloCollegato: !!valido,
       eloVecchio: !!stato?.vecchio,
-      eloRequisiti: t("CPRX.EloRequisiti")
+      eloRequisiti: t("CPRX.EloRequirements")
     };
 
     // ---- creazione -------------------------------------------------------
@@ -71,9 +71,9 @@ export const metodi = {
         eloCrea: true,
         eloNome: stato?.nome ?? "",
         eloElfline: stato?.elfline ?? "",
-        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNessunTitolo"), scelto: true },
+        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNoTitle"), scelto: true },
           ...Object.keys(ELO_TITOLI).map(k => ({ valore: k, etichetta: ELO_TITOLI[k], scelto: false }))],
-        eloRegole: game.i18n.format("CPRX.EloRegoleCreazione", {
+        eloRegole: game.i18n.format("CPRX.EloRulesCreation", {
           stat: ELO_CREAZIONE.puntiStat, min: ELO_CREAZIONE.statMin, max: ELO_CREAZIONE.statMax,
           abilita: ELO_CREAZIONE.puntiAbilita, tetto: ELO_CREAZIONE.abilitaMax
         }),
@@ -104,7 +104,7 @@ export const metodi = {
         eloNome: stato.nome,
         eloElfline: stato.elfline,
         eloCampi: ELO_LUOGHI.map(v => ({ valore: v, etichetta: v, scelto: v === stato.campo })),
-        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNessunTitolo"), scelto: !stato.aspira },
+        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNoTitle"), scelto: !stato.aspira },
           ...Object.keys(ELO_TITOLI).map(k => ({ valore: k, etichetta: ELO_TITOLI[k], scelto: k === stato.aspira }))],
         eloHaTitolo: !!eloTitolo(stato)
       };
@@ -123,7 +123,7 @@ export const metodi = {
     const contesto = {
       ...base,
       eloSchede: ["elfo", "abilita", "zaino", "magia"].map(k => ({
-        chiave: k, etichetta: t(`CPRX.EloScheda_${k}`), attiva: k === scheda
+        chiave: k, etichetta: t(`CPRX.EloSheet_${k}`), attiva: k === scheda
       })),
       eloInElfo: scheda === "elfo",
       eloInAbilita: scheda === "abilita",
@@ -163,8 +163,8 @@ export const metodi = {
       const incluso = eloAbbonamentoIncluso(this.attore);
       contesto.eloAbbonamento = {
         incluso, attivo: stato.abbonamento, prezzo: ELO_ABBONAMENTO,
-        testo: incluso ? t("CPRX.EloAbbonamentoIncluso")
-          : game.i18n.format(stato.abbonamento ? "CPRX.EloAbbonamentoAttivo" : "CPRX.EloAbbonamentoSospeso",
+        testo: incluso ? t("CPRX.EloSubscriptionIncluded")
+          : game.i18n.format(stato.abbonamento ? "CPRX.EloSubscriptionActive" : "CPRX.EloSubscriptionSuspended",
             { prezzo: ELO_ABBONAMENTO })
       };
       contesto.eloTassa = numero(ELO_TASSA_MORTE);
@@ -176,7 +176,7 @@ export const metodi = {
         contesto.eloSali = {
           prossimo: scelte.prossimo,
           stat: scelte.tipo === "stat",
-          nota: game.i18n.format(scelte.tipo === "stat" ? "CPRX.EloSaliStatNota" : "CPRX.EloSaliAbilitaNota",
+          nota: game.i18n.format(scelte.tipo === "stat" ? "CPRX.EloRankUpStatNote" : "CPRX.EloRankUpSkillNote",
             { rango: scelte.prossimo }),
           titoloInArrivo: scelte.prossimo === ELO_RANGHI_STAT,
           voci: scelte.tipo === "stat"
@@ -208,8 +208,8 @@ export const metodi = {
         const lotto = v.lotto ?? 1;
         return {
           chiave: v.chiave,
-          nome: t(`CPRX.EloArm_${v.chiave}`),
-          cpr: t(`CPRX.EloArmCpr_${v.chiave}`),
+          nome: t(`CPRX.EloArmory_${v.chiave}`),
+          cpr: t(`CPRX.EloArmoryCpr_${v.chiave}`),
           prezzo: numero(v.prezzo * lotto),
           lotto: lotto > 1 ? lotto : 0,
           quanti: stato.zaino[v.chiave],
@@ -236,7 +236,7 @@ export const metodi = {
           const potenziato = sintonia.potenziato === k;
           return {
             chiave: k,
-            nome: t(`CPRX.EloInc_${k}`),
+            nome: t(`CPRX.EloSpell_${k}`),
             sillaba: potenziato ? voce[3] : voce[2],
             potenziato
           };
@@ -269,7 +269,7 @@ export const metodi = {
    */
   async _spendiEb(importo, causale) {
     if (!(await paga(this.attore, importo, causale))) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return false;
     }
     await segnaMovimento(this.attore, {
@@ -316,7 +316,7 @@ export const azioni = {
     const leggi = (nome) => (radice.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const nome = leggi("eloNome");
     if (!nome) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
     const stat = Object.fromEntries(ELO_STAT.map(k => [k, Number.parseInt(leggi(`eloStat-${k}`), 10)]));
@@ -326,13 +326,13 @@ export const azioni = {
 
     const esito = eloValidaCreazione({ stat, abilita, pietra });
     if (!esito.ok) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloCreaNonValida", {
+      ui.notifications.warn(game.i18n.format("CPRX.EloCreateNotValid", {
         stat: esito.puntiStat, maxStat: ELO_CREAZIONE.puntiStat,
         abilita: esito.puntiAbilita, maxAbilita: ELO_CREAZIONE.puntiAbilita
       }));
       return;
     }
-    if (pietra && !(await this._spendiEb(ELO_PIETRA_PREZZO, game.i18n.localize("CPRX.EloCausalePietre")))) return;
+    if (pietra && !(await this._spendiEb(ELO_PIETRA_PREZZO, game.i18n.localize("CPRX.EloReasonStones")))) return;
 
     const aspira = leggi("eloAspira");
     await this._scriviElflines({
@@ -362,7 +362,7 @@ export const azioni = {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const nome = leggi("eloNome");
     if (!nome) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
     const aspira = leggi("eloAspira");
@@ -381,8 +381,8 @@ export const azioni = {
   async _onEloElimina() {
     if (!this.puoScrivere) return;
     const ok = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.EloElimina"),
-      game.i18n.localize("CPRX.EloEliminaConferma"));
+      game.i18n.localize("CPRX.EloRemove"),
+      game.i18n.localize("CPRX.EloRemoveConfirm"));
     if (!ok) return;
     await this.attore.unsetFlag(MODULO, "elflines");
     this.stato = { ...this.stato, modifica: null, eloCrea: false, eloScheda: "elfo" };
@@ -413,7 +413,7 @@ export const azioni = {
     }
     const progressi = eloSali(stato, scelta);
     if (!progressi) {
-      ui.notifications.warn(game.i18n.localize("CPRX.EloSaliNonValida"));
+      ui.notifications.warn(game.i18n.localize("CPRX.EloRankUpNotValid"));
       return;
     }
     await this.attore.setFlag(MODULO, "elflines", { progressi });
@@ -427,8 +427,8 @@ export const azioni = {
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio || !stato.progressi.length) return;
     const ok = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.EloScendi"),
-      game.i18n.format("CPRX.EloScendiConferma", { rango: stato.progressi.length }));
+      game.i18n.localize("CPRX.EloRankDown"),
+      game.i18n.format("CPRX.EloRankDownConfirm", { rango: stato.progressi.length }));
     if (!ok) return;
     await this.attore.setFlag(MODULO, "elflines", { progressi: stato.progressi.slice(0, -1) });
     this.render();
@@ -461,8 +461,8 @@ export const azioni = {
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
     const ok = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.EloMorte"),
-      game.i18n.format("CPRX.EloMorteConferma", { tassa: ELO_TASSA_MORTE, campo: stato.campo }));
+      game.i18n.localize("CPRX.EloDeath"),
+      game.i18n.format("CPRX.EloDeathConfirm", { tassa: ELO_TASSA_MORTE, campo: stato.campo }));
     if (!ok) return;
     const paga = stato.oro >= ELO_TASSA_MORTE;
     await this.attore.setFlag(MODULO, "elflines", {
@@ -470,7 +470,7 @@ export const azioni = {
       oro: paga ? stato.oro - ELO_TASSA_MORTE : stato.oro,
       malattia: paga ? stato.malattia : true
     });
-    ui.notifications.info(game.i18n.format(paga ? "CPRX.EloMortePagata" : "CPRX.EloMorteMalattia",
+    ui.notifications.info(game.i18n.format(paga ? "CPRX.EloDeathPaid" : "CPRX.EloDeathSickness",
       { tassa: ELO_TASSA_MORTE }));
     this.render();
   },
@@ -480,7 +480,7 @@ export const azioni = {
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio || !stato.malattia) return;
     if (stato.oro < ELO_TASSA_MORTE) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloOroNonBasta", { gp: ELO_TASSA_MORTE }));
+      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: ELO_TASSA_MORTE }));
       return;
     }
     await this.attore.setFlag(MODULO, "elflines", { oro: stato.oro - ELO_TASSA_MORTE, malattia: false });
@@ -497,7 +497,7 @@ export const azioni = {
     if (!importo) return;
     const segno = target.dataset.segno === "-" ? -1 : 1;
     if (segno < 0 && importo > stato.oro) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloOroNonBasta", { gp: importo }));
+      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: importo }));
       return;
     }
     await this.attore.setFlag(MODULO, "elflines", { oro: stato.oro + segno * importo });
@@ -510,7 +510,7 @@ export const azioni = {
     const stato = statoElflines(this.attore);
     const eb = Number.parseInt(target.dataset.eb, 10);
     if (!stato || stato.vecchio || !ELO_PACCHI_GP.includes(eb)) return;
-    const causale = game.i18n.format("CPRX.EloCausaleGp", { gp: eb * ELO_GP_PER_EB });
+    const causale = game.i18n.format("CPRX.EloReasonGp", { gp: eb * ELO_GP_PER_EB });
     if (!(await this._spendiEb(eb, causale))) return;
     const dopo = statoElflines(this.attore);
     await this.attore.setFlag(MODULO, "elflines", { oro: dopo.oro + eb * ELO_GP_PER_EB });
@@ -526,7 +526,7 @@ export const azioni = {
     const lotto = voce.lotto ?? 1;
     const costo = voce.prezzo * lotto;
     if (stato.oro < costo) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloOroNonBasta", { gp: costo }));
+      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: costo }));
       return;
     }
     await this.attore.setFlag(MODULO, "elflines", {
@@ -557,7 +557,7 @@ export const azioni = {
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
     if (!stato.abbonamento && !eloAbbonamentoIncluso(this.attore)) {
-      if (!(await this._spendiEb(ELO_ABBONAMENTO, game.i18n.localize("CPRX.EloAbbonamentoCausale")))) return;
+      if (!(await this._spendiEb(ELO_ABBONAMENTO, game.i18n.localize("CPRX.EloSubscriptionReason")))) return;
     }
     await this.attore.setFlag(MODULO, "elflines", { abbonamento: !stato.abbonamento });
     this.render();
@@ -571,7 +571,7 @@ export const azioni = {
     const pacco = target.dataset.pacco === "10";
     const quante = pacco ? ELO_PIETRE_PACCO.quante : 1;
     const prezzo = pacco ? ELO_PIETRE_PACCO.prezzo : ELO_PIETRA_PREZZO;
-    if (!(await this._spendiEb(prezzo, game.i18n.localize("CPRX.EloCausalePietre")))) return;
+    if (!(await this._spendiEb(prezzo, game.i18n.localize("CPRX.EloReasonStones")))) return;
     const dopo = statoElflines(this.attore);
     await this.attore.setFlag(MODULO, "elflines", { magia: { ...dopo.magia, pietre: dopo.magia.pietre + quante } });
     this.render();

@@ -11,7 +11,7 @@
     <div class="agent-cerca">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
-             placeholder="{{localize 'CPRX.Cerca'}}" />
+             placeholder="{{localize 'CPRX.Search'}}" />
     </div>
 
     <div class="agent-pillole">
@@ -22,7 +22,7 @@
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.NessunaConversazione"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.NoConversation"}}</p>
     {{else}}
     {{!-- Il non letto e' un punto, non un contatore: quante righe non hai
           letto non cambia niente, che ce ne siano lo cambia. --}}
@@ -48,7 +48,7 @@
         {{#if ../puoScrivere}}
         <div class="agent-voce-azioni">
           <button type="button" class="agent-solo-icona" data-action="cancellaChat"
-                  data-numero="{{this.numero}}" title="{{localize 'CPRX.CancellaChat'}}">
+                  data-numero="{{this.numero}}" title="{{localize 'CPRX.DeleteChat'}}">
             <i class="fa-solid fa-trash"></i>
           </button>
         </div>
@@ -66,16 +66,16 @@
     {{#if puoScrivere}}
     {{#if compositore}}
     <div class="agent-riga">
-      <input type="text" name="composto" value="" placeholder="{{localize 'CPRX.NuovoNumero'}}" />
+      <input type="text" name="composto" value="" placeholder="{{localize 'CPRX.NewNumber'}}" />
       <button type="button" class="agent-solo-icona" data-action="apriConversazione"
-              title="{{localize 'CPRX.Scrivi'}}"><i class="fa-solid fa-pen-to-square"></i></button>
+              title="{{localize 'CPRX.Write'}}"><i class="fa-solid fa-pen-to-square"></i></button>
       <button type="button" class="agent-solo-icona" data-action="gruppoNuovo"
-              title="{{localize 'CPRX.GruppoNuovo'}}"><i class="fa-solid fa-users"></i></button>
+              title="{{localize 'CPRX.GroupNew'}}"><i class="fa-solid fa-users"></i></button>
     </div>
     {{/if}}
     <button type="button" class="agent-tasto-lungo {{#if compositore}}attivo{{/if}}"
             data-action="compositore">
-      {{#if compositore}}{{localize "CPRX.Annulla"}}{{else}}{{localize "CPRX.NuovoMessaggio"}}{{/if}}
+      {{#if compositore}}{{localize "CPRX.Cancel"}}{{else}}{{localize "CPRX.NewMessage"}}{{/if}}
     </button>
     {{/if}}
   </div>

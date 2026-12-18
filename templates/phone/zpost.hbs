@@ -12,35 +12,35 @@
     {{!-- Scrivere ha una schermata sua. In risposta il destinatario e' un
           nome e basta: il numero non sta in nessun campo, perche' poteva
           essere coperto. --}}
-    <p class="agent-passo-titolo">{{#if zpostRisposta}}{{localize "CPRX.ZpostRispondi"}}{{else}}{{localize "CPRX.ZpostScrivi"}}{{/if}}</p>
+    <p class="agent-passo-titolo">{{#if zpostRisposta}}{{localize "CPRX.ZpostAnswer"}}{{else}}{{localize "CPRX.ZpostWrite"}}{{/if}}</p>
     <div class="agent-modulo agent-zpost-modulo">
-      <p class="agent-passo {{#if zpostRisposta}}fatto{{/if}}"><span>1</span> {{localize "CPRX.PassoAChi"}}</p>
+      <p class="agent-passo {{#if zpostRisposta}}fatto{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
       {{#if zpostRisposta}}
       <p class="agent-zpost-a">{{zpostRisposta.nome}}</p>
       {{else}}
       {{#if haRubrica}}
       <select name="zpostRubrica">
-        <option value="">{{localize "CPRX.ZpostDallaRubrica"}}</option>
+        <option value="">{{localize "CPRX.ZpostFromContacts"}}</option>
         {{#each zpostRubrica}}
         <option value="{{this.numero}}">{{this.nome}}</option>
         {{/each}}
       </select>
       {{/if}}
-      <input type="text" name="composto" value="" placeholder="{{#if haRubrica}}{{localize 'CPRX.PassoAltroNumero'}}{{else}}{{localize 'CPRX.Numero'}}{{/if}}" />
+      <input type="text" name="composto" value="" placeholder="{{#if haRubrica}}{{localize 'CPRX.StepOtherNumber'}}{{else}}{{localize 'CPRX.Number'}}{{/if}}" />
       {{/if}}
-      <p class="agent-passo"><span>2</span> {{localize "CPRX.PassoCosaScrivi"}}</p>
-      <input type="text" name="oggetto" value="{{zpostOggetto}}" placeholder="{{localize 'CPRX.ZpostOggetto'}}" />
-      <textarea name="testo" rows="9" placeholder="{{localize 'CPRX.ZpostTesto'}}">{{zpostTesto}}</textarea>
+      <p class="agent-passo"><span>2</span> {{localize "CPRX.StepWhatWrite"}}</p>
+      <input type="text" name="oggetto" value="{{zpostOggetto}}" placeholder="{{localize 'CPRX.ZpostSubject'}}" />
+      <textarea name="testo" rows="9" placeholder="{{localize 'CPRX.ZpostText'}}">{{zpostTesto}}</textarea>
       <button type="button" class="agent-cta" data-action="zpostInvia">
-        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Invia"}}
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Send"}}
       </button>
     </div>
     {{else}}
     {{#if zpostAperta}}
     <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.ZpostDa"}} {{zpostAperta.mittente}}</span>
+      <span class="agent-etichetta acceso">{{localize "CPRX.ZpostFrom"}} {{zpostAperta.mittente}}</span>
       <span class="agent-eroe-titolo">{{zpostAperta.oggetto}}</span>
-      <span class="agent-etichetta">{{localize "CPRX.ZpostA"}} {{zpostAperta.destinatario}} · {{zpostAperta.quando}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.ZpostTo"}} {{zpostAperta.destinatario}} · {{zpostAperta.quando}}</span>
     </div>
 
     <p class="agent-lettera">{{zpostAperta.testo}}</p>
@@ -49,14 +49,14 @@
     <div class="agent-pillole agent-zpost-azioni">
       {{#unless zpostAperta.uscente}}
       <button type="button" class="agent-pillola" data-action="zpostRispondi">
-        <i class="fa-solid fa-reply"></i> {{localize "CPRX.ZpostRispondi"}}
+        <i class="fa-solid fa-reply"></i> {{localize "CPRX.ZpostAnswer"}}
       </button>
       {{/unless}}
       <button type="button" class="agent-pillola" data-action="zpostInoltra">
-        <i class="fa-solid fa-share"></i> {{localize "CPRX.ZpostInoltra"}}
+        <i class="fa-solid fa-share"></i> {{localize "CPRX.ZpostForward"}}
       </button>
       <button type="button" class="agent-pillola" data-action="zpostCancella">
-        <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostCancellaBreve"}}
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostDeleteShort"}}
       </button>
     </div>
     {{/if}}
@@ -70,7 +70,7 @@
     </div>
 
     {{#if zpostVuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.ZpostVuoto"}}</p>
+    <p class="agent-vuoto">{{localize "CPRX.ZpostEmpty"}}</p>
     {{else}}
     <ul class="agent-elenco">
       {{#each zpostElenco}}
@@ -94,7 +94,7 @@
 
     {{#if puoScrivere}}
     <button type="button" class="agent-tasto-lungo" data-action="zpostNuova">
-      {{localize "CPRX.ZpostNuova"}}
+      {{localize "CPRX.ZpostNew"}}
     </button>
     {{/if}}
     {{/if}}

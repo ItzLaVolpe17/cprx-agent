@@ -103,14 +103,14 @@ export function datiBackup(flag, { nome = "", versioneModulo = "", quando = 0 } 
  */
 export function preparaBackup(file, { master = false, limiteFilo = 0, gladiatoreValido = () => true } = {}) {
   if (!file || typeof file !== "object" || file.formato !== FORMATO_BACKUP) {
-    return { errore: "CPRX.BackupNonValido" };
+    return { errore: "CPRX.BackupNotValid" };
   }
   if (!Number.isInteger(file.versione) || file.versione > VERSIONE_BACKUP) {
-    return { errore: "CPRX.BackupTroppoNuovo" };
+    return { errore: "CPRX.BackupTooMuchNew" };
   }
   const dati = file.dati;
   if (!dati || typeof dati !== "object" || Array.isArray(dati)) {
-    return { errore: "CPRX.BackupNonValido" };
+    return { errore: "CPRX.BackupNotValid" };
   }
 
   const permesse = master

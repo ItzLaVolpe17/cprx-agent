@@ -8,33 +8,33 @@
     </header>
 
     <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.BwCiclo"}}</span>
+      <span class="agent-etichetta acceso">{{localize "CPRX.BwCycle"}}</span>
       <span class="agent-eroe-titolo">{{bwFatte}} / {{bwGiorni}}</span>
-      <span class="agent-etichetta">{{localize "CPRX.BwUnOraAlGiorno"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.BwATimeToDay"}}</span>
       <span class="agent-progresso"><i style="width: {{bwPercento}}%"></i></span>
     </div>
 
     {{#if puoScrivere}}
     {{#if bwCompleto}}
     <button type="button" class="agent-cta" data-action="bwChiudi">
-      {{localize "CPRX.BwChiudi"}}
+      {{localize "CPRX.BwClose"}}
     </button>
     {{else}}
     <button type="button" class="agent-cta {{#if bwOggiFatta}}scarica{{/if}}"
             data-action="bwSessione">
-      {{#if bwOggiFatta}}{{localize "CPRX.BwGiaOggi"}}{{else}}{{localize "CPRX.BwSessioneOggi"}}{{/if}}
+      {{#if bwOggiFatta}}{{localize "CPRX.BwAlreadyToday"}}{{else}}{{localize "CPRX.BwSessionToday"}}{{/if}}
     </button>
     {{/if}}
     {{/if}}
 
     {{#if bwEsito}}
     <p class="agent-nota">
-      {{#if bwPrima}}{{localize "CPRX.BwNotaPrima"}}{{else}}{{localize "CPRX.BwNotaDopo"}}{{/if}}
+      {{#if bwPrima}}{{localize "CPRX.BwNoteFirst"}}{{else}}{{localize "CPRX.BwNoteAfter"}}{{/if}}
     </p>
     {{/if}}
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BwSessioni"}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.BwSessions"}}</span>
       <span class="agent-filetto"></span>
     </div>
     <ul class="agent-elenco">
@@ -42,11 +42,11 @@
       <li class="agent-voce">
         <i class="fa-solid {{#if this.fatta}}fa-circle-check{{else}}fa-circle{{/if}} agent-recente-icona"></i>
         <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{localize "CPRX.BwGiorno"}} {{this.numero}}</span>
+          <span class="agent-voce-titolo">{{localize "CPRX.BwDay"}} {{this.numero}}</span>
         </div>
         <span class="agent-etichetta">
-          {{#if this.fatta}}{{localize "CPRX.BwFatta"}}
-          {{else}}{{#if this.oggi}}{{localize "CPRX.BwTocca"}}{{else}}{{localize "CPRX.BwDaFare"}}{{/if}}{{/if}}
+          {{#if this.fatta}}{{localize "CPRX.BwDone"}}
+          {{else}}{{#if this.oggi}}{{localize "CPRX.BwTouch"}}{{else}}{{localize "CPRX.BwFromDo"}}{{/if}}{{/if}}
         </span>
       </li>
       {{/each}}

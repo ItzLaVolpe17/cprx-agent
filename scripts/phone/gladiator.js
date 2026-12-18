@@ -93,7 +93,7 @@ export const metodi = {
       storico: [...arenaStorico(this.attore)].reverse().slice(0, 6).map(v => ({
         ...v,
         etichettaModo: game.i18n.localize(
-          v.modo === "amichevole" ? "CPRX.ArenaAmichevole" : "CPRX.ArenaClassificata"),
+          v.modo === "amichevole" ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked"),
         quando: giornoDi(momento(v))
       })),
 
@@ -102,7 +102,7 @@ export const metodi = {
         nome: this._nomeAltro(sfida, sfida.inArrivo),
         amichevole: sfida.modo === "amichevole",
         etichettaModo: game.i18n.localize(
-          sfida.modo === "amichevole" ? "CPRX.ArenaAmichevole" : "CPRX.ArenaClassificata")
+          sfida.modo === "amichevole" ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")
       } : null
     };
   },
@@ -150,19 +150,19 @@ export const azioni = {
 
       const eddies = trovaEddies(this.attore);
       if (eddies.valore === null || eddies.valore < prezzo) {
-        ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
+        ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
         return;
       }
 
       const conferma = await Agent._chiediConferma(
-        game.i18n.localize("CPRX.SostituisciAgent"),
-        game.i18n.format("CPRX.SostituisciAgentTesto", { prezzo, residuo: eddies.valore - prezzo })
+        game.i18n.localize("CPRX.ReplaceAgent"),
+        game.i18n.format("CPRX.ReplaceAgentText", { prezzo, residuo: eddies.valore - prezzo })
       );
       if (!conferma) return;
 
-      const causale = game.i18n.localize("CPRX.SostituisciAgent");
+      const causale = game.i18n.localize("CPRX.ReplaceAgent");
       if (!(await paga(this.attore, prezzo, causale))) {
-        ui.notifications.error(game.i18n.localize("CPRX.EddiesNonScrivibili"));
+        ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
         return;
       }
       if (prezzo > 0) {
@@ -171,7 +171,7 @@ export const azioni = {
           quando: adesso(), mondo: oraMondo(),
           importo: -prezzo,
           causale,
-          controparte: game.i18n.localize("CPRX.AppNegozio")
+          controparte: game.i18n.localize("CPRX.AppShop")
         });
       }
     }
@@ -190,14 +190,14 @@ export const azioni = {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
     const numero = target.dataset.numero || this.stato.bersaglio || digitato || this.stato.composto || "";
     if (!numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.ArenaScegliChi"));
+      ui.notifications.warn(game.i18n.localize("CPRX.ArenaChooseWho"));
       return;
     }
     const rotta = await this._rotta(numero);
     if (!rotta) return;
 
     if (!appInstallate(rotta.attoreAltro).includes("gladiator")) {
-      ui.notifications.warn(game.i18n.format("CPRX.AppMancanteAltrove", {
+      ui.notifications.warn(game.i18n.format("CPRX.AppMissingElsewhere", {
         nome: rotta.attoreAltro.name, app: APP_ACQUISTABILI.gladiator.nome
       }));
       return;
@@ -206,7 +206,7 @@ export const azioni = {
     // Senza gladiatore non si scende in arena: il duello e' fra due Solitari
     // di Grado 4, non fra due Agent.
     if (!gladiatoreDi(this.attore)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GladiatoreMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GladiatorMissing"));
       return;
     }
 
@@ -242,13 +242,13 @@ export const azioni = {
 
     const sfidante = game.actors.get(sfida.daAttore);
     if (!sfidante) {
-      ui.notifications.warn(game.i18n.localize("CPRX.SfidanteSparito"));
+      ui.notifications.warn(game.i18n.localize("CPRX.ChallengerGone"));
       return;
     }
 
     const mio = gladiatoreDi(this.attore);
     if (!mio) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GladiatoreMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GladiatorMissing"));
       return;
     }
 
@@ -269,7 +269,7 @@ export const azioni = {
     // corrispondenza privata: il risultato va in chiaro, in chat.
     await annuncia(this.attore, APP_ACQUISTABILI.gladiator.icona,
       `${APP_ACQUISTABILI.gladiator.nome} — ${game.i18n.localize(
-        amichevole ? "CPRX.ArenaAmichevole" : "CPRX.ArenaClassificata")}`,
+        amichevole ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")}`,
       [esito.riassunto, ...esito.resoconto].join("\n"));
 
     await this._segnaArena(esito, amichevole);
@@ -279,8 +279,8 @@ export const azioni = {
       // due: la applica il master, l'App non muove soldi ne' oggetti.
       if (sfida.posta) {
         await annuncia(this.attore, APP_ACQUISTABILI.gladiator.icona,
-          game.i18n.localize("CPRX.ArenaPosta"),
-          game.i18n.format("CPRX.ArenaPostaTesto", {
+          game.i18n.localize("CPRX.ArenaMail"),
+          game.i18n.format("CPRX.ArenaMailText", {
             vincitore: (vinceSfidante ? sfidante : this.attore).name,
             posta: sfida.posta
           }));

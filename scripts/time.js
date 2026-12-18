@@ -132,15 +132,15 @@ export function formattaData(data, opzioni = { weekday: "long", day: "numeric", 
  * silenzio, perche' non c'e' niente di automatico.
  */
 export const ATTIVITA = {
-  riposo: { etichetta: "CPRX.DtRiposo", icona: "fa-solid fa-bed" },
-  cura: { etichetta: "CPRX.DtCura", icona: "fa-solid fa-kit-medical" },
-  allenamento: { etichetta: "CPRX.DtAllenamento", icona: "fa-solid fa-dumbbell" },
-  lavoro: { etichetta: "CPRX.DtLavoro", icona: "fa-solid fa-hammer" },
-  contatti: { etichetta: "CPRX.DtContatti", icona: "fa-solid fa-handshake" },
-  officina: { etichetta: "CPRX.DtOfficina", icona: "fa-solid fa-screwdriver-wrench" },
-  rete: { etichetta: "CPRX.DtRete", icona: "fa-solid fa-network-wired" },
-  strada: { etichetta: "CPRX.DtStrada", icona: "fa-solid fa-masks-theater" },
-  affari: { etichetta: "CPRX.DtAffari", icona: "fa-solid fa-ellipsis" }
+  riposo: { etichetta: "CPRX.DtRest", icona: "fa-solid fa-bed" },
+  cura: { etichetta: "CPRX.DtHeal", icona: "fa-solid fa-kit-medical" },
+  allenamento: { etichetta: "CPRX.DtTraining", icona: "fa-solid fa-dumbbell" },
+  lavoro: { etichetta: "CPRX.DtWork", icona: "fa-solid fa-hammer" },
+  contatti: { etichetta: "CPRX.DtContacts", icona: "fa-solid fa-handshake" },
+  officina: { etichetta: "CPRX.DtWorkshop", icona: "fa-solid fa-screwdriver-wrench" },
+  rete: { etichetta: "CPRX.DtNetwork", icona: "fa-solid fa-network-wired" },
+  strada: { etichetta: "CPRX.DtStreet", icona: "fa-solid fa-masks-theater" },
+  affari: { etichetta: "CPRX.DtBusiness", icona: "fa-solid fa-ellipsis" }
 };
 
 /**
@@ -233,8 +233,8 @@ export function secondiAlMeseProssimo(riferimento = null) {
  * — in italiano M vale per martedi' e mercoledi', e vanno distinte.
  */
 export const GIORNI_INIZIALI = [
-  "CPRX.GiornoLun", "CPRX.GiornoMar", "CPRX.GiornoMer",
-  "CPRX.GiornoGio", "CPRX.GiornoVen", "CPRX.GiornoSab", "CPRX.GiornoDom"
+  "CPRX.DayMon", "CPRX.DayTue", "CPRX.DayWed",
+  "CPRX.DayThu", "CPRX.DayFri", "CPRX.DaySat", "CPRX.DaySun"
 ];
 
 /** Il calendario condiviso: lo compila il master, lo legge il tavolo. */
@@ -348,8 +348,8 @@ export async function tempoAvanzato(nuovo, delta, opzioni = {}) {
   const automatico = game.settings.get(MODULO, "mesiAuto") !== false;
 
   for (let i = 0; i < mesi && automatico; i += 1) {
-    const esito = await riscuotiMese({ causale: game.i18n.localize("CPRX.CasaCausale") });
-    ui.notifications.info(game.i18n.format("CPRX.CasaRiscosso", esito));
+    const esito = await riscuotiMese({ causale: game.i18n.localize("CPRX.HomeReason") });
+    ui.notifications.info(game.i18n.format("CPRX.HomeCollected", esito));
   }
 
   if (settimane <= 0 && !(mesi > 0 && automatico)) return;
@@ -359,14 +359,14 @@ export async function tempoAvanzato(nuovo, delta, opzioni = {}) {
     if (mesi > 0 && automatico) {
       await segnaAvviso(attore, {
         genere: "mese",
-        titolo: game.i18n.localize("CPRX.AvvisoMese"),
-        testo: game.i18n.format("CPRX.AvvisoMeseTesto", { data })
+        titolo: game.i18n.localize("CPRX.NoticeMonth"),
+        testo: game.i18n.format("CPRX.NoticeMonthText", { data })
       });
     } else if (settimane > 0) {
       await segnaAvviso(attore, {
         genere: "settimana",
-        titolo: game.i18n.localize("CPRX.AvvisoSettimana"),
-        testo: game.i18n.format("CPRX.AvvisoSettimanaTesto", {
+        titolo: game.i18n.localize("CPRX.NoticeWeek"),
+        testo: game.i18n.format("CPRX.NoticeWeekText", {
           numero: settimanaDellAnno(istante(nuovo)), data
         })
       });

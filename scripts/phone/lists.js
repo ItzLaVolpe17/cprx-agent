@@ -71,7 +71,7 @@ export const metodi = {
       iconaApp: def.icona,
       // Il tasto in fondo dice cosa aggiunge, non «nuova voce»: in Note e'
       // una nota, in rubrica un contatto.
-      etichettaNuovo: game.i18n.localize(def.nuovo ?? "CPRX.NuovaVoce"),
+      etichettaNuovo: game.i18n.localize(def.nuovo ?? "CPRX.NewEntry"),
       ricerca: this.stato.ricerca ?? "",
       vuoto: righe.length === 0,
       voci: righe
@@ -116,7 +116,7 @@ export const metodi = {
         daMaster: !!v.daMaster || !!v._master,
         delMaster: !!v._master,
         etichettaPer: v._master
-          ? game.i18n.localize(v.per === "*" ? "CPRX.GigPerSquadra" : "CPRX.GigPerTe")
+          ? game.i18n.localize(v.per === "*" ? "CPRX.GigForTeam" : "CPRX.GigForYou")
           : "",
         perSquadra: v._master && v.per === "*"
       }));
@@ -128,8 +128,8 @@ export const metodi = {
       vuoto: righe.length === 0,
       lavori: righe,
       filtriGig: [
-        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigAttivi"), attiva: !chiusi },
-        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompletati"), attiva: chiusi }
+        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigActive"), attiva: !chiusi },
+        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompleted"), attiva: chiusi }
       ]
     };
   },
@@ -227,7 +227,7 @@ export const azioni = {
     const app = target.dataset.app || this.stato.app;
     const voce = leggiVoci(this.attore, app).find(v => v.id === target.dataset.id);
     if (app === "contatti" && this._coperto(voce?.numero)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.ContattoCoperto"));
+      ui.notifications.warn(game.i18n.localize("CPRX.ContactHidden"));
       return;
     }
 
@@ -282,8 +282,8 @@ export const azioni = {
     const id = target.dataset.id;
 
     const conferma = await Agent._chiediConferma(
-      game.i18n.localize("CPRX.ConfermaEliminaTitolo"),
-      game.i18n.localize("CPRX.ConfermaEliminaTesto")
+      game.i18n.localize("CPRX.ConfirmRemoveTitle"),
+      game.i18n.localize("CPRX.ConfirmRemoveText")
     );
     if (!conferma) return;
 
@@ -313,7 +313,7 @@ export const azioni = {
 
     const obbligatorio = def.campi.find(c => c.richiesto);
     if (obbligatorio && !dati[obbligatorio.chiave]) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 

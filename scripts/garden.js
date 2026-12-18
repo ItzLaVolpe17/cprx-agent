@@ -191,7 +191,7 @@ async function avvisaAutoreGarden(voci, op) {
   if (!autore) return;
   await segnaAvviso(autore, {
     app: "garden", icona: APP_ACQUISTABILI.garden.icona, squilla: true,
-    titolo: game.i18n.format("CPRX.GardenAvvisoCommento", { chi: op.autore || "—" }),
+    titolo: game.i18n.format("CPRX.GardenNoticeComment", { chi: op.autore || "—" }),
     testo: String(op.testo ?? "").slice(0, 70)
   });
 }
@@ -214,7 +214,7 @@ export async function mandaGarden(attore, op) {
     da: mio,
     daAttore: attore,
     anonimo: false,
-    testo: game.i18n.localize("CPRX.AppGardenTitolo"),
+    testo: game.i18n.localize("CPRX.AppGardenTitle"),
     garden: ordine
   });
   return true;

@@ -92,9 +92,9 @@ export const AREE_CORP = [
  * in tre impostazioni diverse voleva dire tre volte lo stesso codice.
  */
 export const CORP_TIPI = {
-  avviso: { etichetta: "CPRX.CorpBacheca" },
-  accesso: { etichetta: "CPRX.CorpAccessi" },
-  incarico: { etichetta: "CPRX.CorpIncarichi" }
+  avviso: { etichetta: "CPRX.CorpBoard" },
+  accesso: { etichetta: "CPRX.CorpAccesses" },
+  incarico: { etichetta: "CPRX.CorpGigs" }
 };
 
 export const LIVELLO_CORP_MASSIMO = 5;
@@ -130,11 +130,11 @@ export function statoCorp(attore) {
     nome: def ? def.nome : (dati.nome ?? "").trim(),
     glifo: def ? def.glifo : ((dati.nome ?? "").trim().charAt(0).toUpperCase() || "?"),
     colore: def ? def.colore : (dati.colore || COLORI_CORP[0]),
-    settore: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Settore`)
-      : game.i18n.localize("CPRX.CorpIndipendente"),
-    qg: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Qg`) : "",
-    uffici: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Uffici`) : "",
-    note: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Note`) : "",
+    settore: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Sector`)
+      : game.i18n.localize("CPRX.CorpIndependent"),
+    qg: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Hq`) : "",
+    uffici: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Offices`) : "",
+    note: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Notes`) : "",
     dirigente: def ? def.dirigente : "",
     impiegati: def ? def.impiegati : "",
     livello,

@@ -15,12 +15,12 @@
       <header>
         <h4 class="agent-nota-titolo">
           {{nota.titolo}}
-          {{#if nota.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.DaMaster'}}"></i>{{/if}}
+          {{#if nota.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
         </h4>
         <span class="agent-etichetta">{{nota.quando}}{{#if nota.spunte}} · <i class="fa-solid fa-list-check"></i> {{nota.spunte.fatte}}/{{nota.spunte.totali}}{{/if}}</span>
       </header>
       {{#if nota.vuota}}
-      <p class="agent-vuoto">{{localize "CPRX.NotaVuota"}}</p>
+      <p class="agent-vuoto">{{localize "CPRX.NoteEmpty"}}</p>
       {{else}}
       <div class="agent-nota-corpo">{{{nota.html}}}</div>
       {{/if}}
@@ -29,10 +29,10 @@
     {{#if puoScrivere}}
     <div class="agent-nota-comandi">
       <button type="button" class="agent-cta" data-action="modifica" data-id="{{nota.id}}">
-        <i class="fa-solid fa-pen"></i> {{localize "CPRX.Modifica"}}
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.Edit"}}
       </button>
       <button type="button" class="agent-tasto-lungo" data-action="elimina" data-id="{{nota.id}}">
-        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Elimina"}}
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
     </div>
     {{/if}}

@@ -104,9 +104,9 @@ export const metodi = {
 
     const testoVoce = (v) => {
       if (v.tipo === TIPO.CHIAMATA) {
-        return game.i18n.localize(v.uscente ? "CPRX.MasterChiamataFatta" : "CPRX.MasterChiamataRicevuta");
+        return game.i18n.localize(v.uscente ? "CPRX.MasterCallDone" : "CPRX.MasterCallReceived");
       }
-      return v.testo || (v.immagine ? game.i18n.localize("CPRX.ImmagineAnteprima") : "");
+      return v.testo || (v.immagine ? game.i18n.localize("CPRX.ImagePreview") : "");
     };
 
     const elenco = [...fili.values()]
@@ -120,7 +120,7 @@ export const metodi = {
           gruppo: f.gruppo,
           nome,
           iniziale: iniziali(nome),
-          anteprima: (ultima.uscente ? `${game.i18n.localize("CPRX.MasterTu")}: ` : "")
+          anteprima: (ultima.uscente ? `${game.i18n.localize("CPRX.MasterYou")}: ` : "")
             + testoVoce(ultima).slice(0, 70),
           quando: etichettaQuando(ultima),
           nuovo: f.nonLetti > 0
@@ -171,7 +171,7 @@ export const metodi = {
         membriTesto: aperto?.gruppo
           ? aperto.membri
               .map(n => (n === mioNumero
-                ? master.nome || game.i18n.localize("CPRX.GruppoIo")
+                ? master.nome || game.i18n.localize("CPRX.GroupMe")
                 : (attorePerNumero(n)?.name || n)))
               .join(", ")
           : "",
@@ -239,7 +239,7 @@ export const metodi = {
     const lette = new Set(master.mailLette);
     const nomeDi = (numero, ripiego = "") =>
       attorePerNumero(numero)?.name || ripiego || numero || "—";
-    const senzaOggetto = game.i18n.localize("CPRX.ZpostSenzaOggetto");
+    const senzaOggetto = game.i18n.localize("CPRX.ZpostWithoutSubject");
 
     const mail = trafficoMaster()
       .filter(v => v.tipo === TIPO.EMAIL)
@@ -336,11 +336,11 @@ export const azioni = {
     const attiva = identitaMaster();
 
     if (!numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
     if (!numeroMasterLibero(numero, nuova ? null : attiva.id)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.NumeroGiaPreso"));
+      ui.notifications.warn(game.i18n.localize("CPRX.NumberAlreadyTaken"));
       return;
     }
 
@@ -361,7 +361,7 @@ export const azioni = {
   _onRigeneraIdentita() {
     const candidato = numeroMasterProposto();
     if (!candidato) {
-      ui.notifications.error(game.i18n.localize("CPRX.NumeriEsauriti"));
+      ui.notifications.error(game.i18n.localize("CPRX.NumbersExhausted"));
       return;
     }
     const campo = this.element.querySelector('[name="numeroLibero"]');
@@ -395,8 +395,8 @@ export const azioni = {
     const master = identitaMaster();
     if (!master.id) return;
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.PngElimina"),
-      game.i18n.format("CPRX.PngEliminaTesto", { nome: master.nome || master.numero }));
+      game.i18n.localize("CPRX.NpcRemove"),
+      game.i18n.format("CPRX.NpcRemoveText", { nome: master.nome || master.numero }));
     if (!conferma) return;
     await eliminaIdentitaMaster(master.id);
     this.stato.identitaModulo = null;
@@ -435,18 +435,18 @@ export const azioni = {
   async _onPostaNuovoInvia() {
     const numeri = this._destinatariSpuntati();
     if (!numeri.length) {
-      ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MailNoChecked"));
       return;
     }
     const testo = (this.element.querySelector('[name="testoLibero"]')?.value ?? "").trim();
     if (!testo && !this.stato.immagine) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
     if (numeri.length === 1) {
       if (!attorePerNumero(numeri[0])) {
-        ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero: numeri[0] }));
+        ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero: numeri[0] }));
         return;
       }
       this.stato.conversazione = numeri[0];
@@ -522,11 +522,11 @@ export const azioni = {
     const numero = normalizzaNumero(target.dataset.numero ?? "");
     if (!master.numero || !numero) return;
     if (chiamataMaster()) {
-      ui.notifications.warn(game.i18n.localize("CPRX.MasterGiaInLinea"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MasterAlreadyInLine"));
       return;
     }
     if (!attorePerNumero(numero)) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero }));
+      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero }));
       return;
     }
     await spedisciChiamata({
@@ -590,7 +590,7 @@ export const azioni = {
   async _onMailInvia() {
     const master = identitaMaster();
     if (!master.numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
@@ -599,7 +599,7 @@ export const azioni = {
     const oggetto = leggi("mailOggetto");
     const firma = leggi("mailFirma") || master.nome;
     if (!testo) {
-      ui.notifications.warn(game.i18n.localize("CPRX.CampoObbligatorio"));
+      ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
     this.stato.mailFirma = firma;
@@ -608,7 +608,7 @@ export const azioni = {
       ? [normalizzaNumero(this.stato.mailA.numero)]
       : this._destinatariSpuntati();
     if (!numeri.length) {
-      ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MailNoChecked"));
       return;
     }
 
@@ -633,10 +633,10 @@ export const azioni = {
     }
 
     if (spenti.length) {
-      ui.notifications.warn(game.i18n.format("CPRX.GruppoNumeriSpenti", { numeri: spenti.join(", ") }));
+      ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff", { numeri: spenti.join(", ") }));
     }
     if (!mandate) return;
-    ui.notifications.info(game.i18n.format("CPRX.MailMandate", { quante: mandate }));
+    ui.notifications.info(game.i18n.format("CPRX.MailSent", { quante: mandate }));
     Object.assign(this.stato, { mailScrivi: false, mailA: null, mailOggetto: "" });
     this.render();
   },
@@ -646,8 +646,8 @@ export const azioni = {
     const id = target.dataset.id;
     if (!id) return;
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.ZpostCancella"),
-      game.i18n.localize("CPRX.ZpostCancellaTesto"));
+      game.i18n.localize("CPRX.ZpostDelete"),
+      game.i18n.localize("CPRX.ZpostDeleteText"));
     if (!conferma) return;
     const master = identitaMaster();
     await scriviIdentitaMaster({
@@ -669,8 +669,8 @@ export const azioni = {
     if (!chiave) return;
 
     const conferma = await AgentMaster._chiediConferma(
-      game.i18n.localize("CPRX.PostaCancella"),
-      game.i18n.localize("CPRX.PostaCancellaTesto")
+      game.i18n.localize("CPRX.MailDelete"),
+      game.i18n.localize("CPRX.MailDeleteText")
     );
     if (!conferma) return;
 
@@ -723,7 +723,7 @@ export const azioni = {
    */
   async _onMandaImmagine() {
     if (typeof FilePicker === "undefined") {
-      ui.notifications.warn(game.i18n.localize("CPRX.ImmagineNonDisponibile"));
+      ui.notifications.warn(game.i18n.localize("CPRX.ImageNotAvailable"));
       return;
     }
 
@@ -754,7 +754,7 @@ export const azioni = {
   async _onScriviLibero() {
     const master = identitaMaster();
     if (!master.numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
@@ -781,7 +781,7 @@ export const azioni = {
       || "");
     const destinatario = attorePerNumero(numero);
     if (!destinatario) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumeroInesistente", { numero: numero || "—" }));
+      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero: numero || "—" }));
       return;
     }
 
@@ -812,7 +812,7 @@ export const azioni = {
   async _onScriviTutti() {
     const master = identitaMaster();
     if (!master.numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
@@ -822,7 +822,7 @@ export const azioni = {
 
     const numeri = this._destinatariSpuntati();
     if (!numeri.length) {
-      ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
+      ui.notifications.warn(game.i18n.localize("CPRX.MailNoChecked"));
       return;
     }
 
@@ -849,11 +849,11 @@ export const azioni = {
     }
 
     if (spenti.length) {
-      ui.notifications.warn(game.i18n.format("CPRX.GruppoNumeriSpenti",
+      ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff",
         { numeri: spenti.join(", ") }));
     }
     if (mandati) {
-      ui.notifications.info(game.i18n.format("CPRX.PostaMandatiSeparati", { quanti: mandati }));
+      ui.notifications.info(game.i18n.format("CPRX.MailSentSeparate", { quanti: mandati }));
     }
 
     this.stato.immagine = "";
@@ -868,7 +868,7 @@ export const azioni = {
   async _onScriviGruppo() {
     const master = identitaMaster();
     if (!master.numero) {
-      ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
+      ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
@@ -878,7 +878,7 @@ export const azioni = {
 
     const numeri = this._destinatariSpuntati();
     if (numeri.length < 2) {
-      ui.notifications.warn(game.i18n.localize("CPRX.GruppoPochiMembri"));
+      ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 

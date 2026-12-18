@@ -63,7 +63,7 @@ export const azioni = {
     if (!this.puoScrivere) return;
 
     if (brainwasherOggiFatta(this.attore)) {
-      ui.notifications.warn(game.i18n.localize("CPRX.BwGiaOggi"));
+      ui.notifications.warn(game.i18n.localize("CPRX.BwAlreadyToday"));
       return;
     }
 
@@ -75,7 +75,7 @@ export const azioni = {
 
     await annuncia(this.attore, "fa-solid fa-head-side-virus",
       APP_ACQUISTABILI.brainwasher.nome,
-      game.i18n.format("CPRX.BwSessione", { fatte: sessioni, totale: BRAINWASHER_GIORNI }));
+      game.i18n.format("CPRX.BwSession", { fatte: sessioni, totale: BRAINWASHER_GIORNI }));
 
     this.render();
   },
@@ -101,7 +101,7 @@ export const azioni = {
 
     await annuncia(this.attore, "fa-solid fa-head-side-virus",
       APP_ACQUISTABILI.brainwasher.nome,
-      game.i18n.format(pari ? "CPRX.BwEsitoPrima" : "CPRX.BwEsitoDopo", { dado: dado.total }),
+      game.i18n.format(pari ? "CPRX.BwOutcomeFirst" : "CPRX.BwOutcomeAfter", { dado: dado.total }),
       [dado]);
 
     this.render();

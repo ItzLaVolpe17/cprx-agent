@@ -37,7 +37,7 @@ export const metodi = {
       // Quanto lontano arriva il nome: sopra la soglia gira da solo.
       repPubblica: repPubblica(valore),
       repPortata: game.i18n.localize(
-        repPubblica(valore) ? "CPRX.RepPortataAperta" : "CPRX.RepPortataChiusa"),
+        repPubblica(valore) ? "CPRX.RepRangeOpen" : "CPRX.RepRangeClosed"),
 
       // La scala intera, per far vedere dove sei e quanto manca al gradino
       // dopo. Si legge dal basso, come una tacca di segnale.
