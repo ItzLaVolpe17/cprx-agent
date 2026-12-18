@@ -56,6 +56,7 @@ verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
 package.json           solo strumenti di prova: Foundry non lo legge
 test/tutto.mjs         tutte le verifiche in fila: `npm test`
+test/banco/giro.mjs    il contesto di ogni vista, reso e confrontato
 test/istantanee/       le fotografie dell'HTML di verifica.cjs
 test/banco/            il banco visivo: Foundry finto, scene, giro
 test/visivo/           riferimenti del banco: HTML e screenshot
@@ -3156,6 +3157,16 @@ Il banco mette `dataZero` al 1970 e `worldTime` sull'ora del banco, così i
 due tempi coincidono e `conOraDelMondo()` in `scene.mjs` ricava `mondo` da
 `quando`. Chi aggiunge una sorgente con un altro nome per il tempo la
 aggiunge lì.
+
+**Il giro di tutte le viste** (`test/banco/giro.mjs`) usa lo stesso Foundry
+finto ma non fa screenshot: chiede il contesto di **ogni** schermata — ogni
+App, i moduli delle App con elenco, le linguette di Phone, guasto, setup e
+blocco, e ognuna delle quattordici linguette della console — e confronta
+l'HTML con `test/visivo/giro/`. Il banco ne fotografa quattordici; il giro
+è quello che prende un metodo spostato male in una vista che il banco non
+guarda. Una vista che si rompe finisce nel riferimento come `ERRORE ...`:
+non si nasconde, e uno spostamento deve romperla allo stesso modo. Chi
+aggiunge un'App o una linguetta la aggiunge all'elenco lì dentro.
 
 Il Foundry finto risponde solo alle domande che `agent.js` fa. Se una
 funzione nuova tocca un pezzo di `game` che lì non c'è, il banco si ferma

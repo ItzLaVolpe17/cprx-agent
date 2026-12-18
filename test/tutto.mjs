@@ -38,8 +38,9 @@ const file = [
 ].map(f => ({ nome: f, argomenti: [f] }));
 
 const banco = { nome: "banco (html)", argomenti: ["test/banco/banco.mjs", "--solo-html"] };
+const giro = { nome: "giro di tutte le viste", argomenti: ["test/banco/giro.mjs"] };
 
-for (const passo of [...pezzi, lingue, ...file, banco]) {
+for (const passo of [...pezzi, lingue, ...file, banco, giro]) {
   const esito = spawnSync(process.execPath, passo.argomenti, {
     cwd: RADICE,
     input: passo.stdin,

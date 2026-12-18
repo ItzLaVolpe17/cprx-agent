@@ -1,0 +1,236 @@
+<div class="agent-scocca agent-console app-console">
+
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">At the table</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i><span>Table</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="posta">
+      <i class="fa-solid fa-comment-sms"></i><span>Messages</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="incarichi">
+      <i class="fa-solid fa-briefcase"></i><span>Gigs</span>
+    </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="banca">
+      <i class="fa-solid fa-building-columns"></i><span>Bank</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="qg">
+      <i class="fa-solid fa-warehouse"></i><span>HQ</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="fa-solid fa-calendar-days"></i><span>Time</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="fa-solid fa-wand-magic-sparkles"></i><span>Active effects</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="fa-solid fa-gamepad"></i><span>Arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="fa-solid fa-clipboard-list"></i><span>Session</span>
+    </button>
+    <span class="agent-console-gruppo">Archives</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="fa-solid fa-fingerprint"></i><span>NCPD</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="fa-solid fa-city"></i><span>City Database</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="fa-solid fa-id-badge"></i><span>Corp Link</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="fa-solid fa-vr-cardboard"></i><span>Braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="garden">
+      <i class="fa-solid fa-seedling"></i><span>Garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>Bank</h2>
+    <p class="agent-console-guida">Tap a character to give or take money, or to change their housing and food when they move. “Collect the month” makes everyone pay rent. Money requests sent to the free number appear at the top: «Pay» credits whoever asked.</p>
+  </header>
+  <div class="agent-console-avviso">
+    <span>The table is empty: add the player characters, or there&#x27;s nobody here.</span>
+    <button type="button" data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i> Go to Table
+    </button>
+  </div>
+
+  <div class="agent-schermo">
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Payments</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <p class="agent-vuoto">No characters on the roster.</p>
+
+    <details class="agent-console-piega">
+    <summary>Housing and food</summary>
+    <p class="agent-nota">Core-book rows can be repriced, and your own go below. They apply to the whole table.</p>
+
+    <h4 class="agent-sezione">Housing</h4>
+    <ul class="agent-elenco">
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Cube</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="200" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="cubicolo" data-elenco="alloggi"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Conapt</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="1000" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="conapt" data-elenco="alloggi"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Corporate conapt</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="2000" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="conaptCorp" data-elenco="alloggi"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Corporate villa</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="5000" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="villa" data-elenco="alloggi"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">On the street</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="0" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="strada" data-elenco="alloggi"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-riga">
+          <input type="text" name="nomeNuovo" placeholder="New housing" />
+          <input type="number" name="costoNuovo" min="0" step="1" placeholder="0" />
+          <button type="button" class="agent-solo-icona" data-action="casaAggiungi"
+                  data-elenco="alloggi" title="Add">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+    <h4 class="agent-sezione">Food</h4>
+    <ul class="agent-elenco">
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Kibble</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="100" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="kibble" data-elenco="vitti"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Generic food</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="500" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="generico" data-elenco="vitti"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Good food</span>
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="1000" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="buono" data-elenco="vitti"
+                  title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce" data-riga>
+        <div class="agent-riga">
+          <input type="text" name="nomeNuovo" placeholder="New food level" />
+          <input type="number" name="costoNuovo" min="0" step="1" placeholder="0" />
+          <button type="button" class="agent-solo-icona" data-action="casaAggiungi"
+                  data-elenco="vitti" title="Add">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+    </details>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

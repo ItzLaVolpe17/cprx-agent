@@ -1,0 +1,115 @@
+<div class="agent-scocca agent-console app-console">
+
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">At the table</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i><span>Table</span>
+    </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="posta">
+      <i class="fa-solid fa-comment-sms"></i><span>Messages</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="incarichi">
+      <i class="fa-solid fa-briefcase"></i><span>Gigs</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="banca">
+      <i class="fa-solid fa-building-columns"></i><span>Bank</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="qg">
+      <i class="fa-solid fa-warehouse"></i><span>HQ</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="fa-solid fa-calendar-days"></i><span>Time</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="fa-solid fa-wand-magic-sparkles"></i><span>Active effects</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="fa-solid fa-gamepad"></i><span>Arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="fa-solid fa-clipboard-list"></i><span>Session</span>
+    </button>
+    <span class="agent-console-gruppo">Archives</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="fa-solid fa-fingerprint"></i><span>NCPD</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="fa-solid fa-city"></i><span>City Database</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="fa-solid fa-id-badge"></i><span>Corp Link</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="fa-solid fa-vr-cardboard"></i><span>Braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="garden">
+      <i class="fa-solid fa-seedling"></i><span>Garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>Messages</h2>
+    <p class="agent-console-guida">Here you speak as your NPCs: each one has a name, a number and its own mail, and you pick it at the top. What you write lands on the players&#x27; phones — messages in the Messages app, mail in ZPost — and their replies and calls come back to the NPC they were sent to.</p>
+  </header>
+  <div class="agent-console-avviso">
+    <span>The table is empty: add the player characters, or there&#x27;s nobody here.</span>
+    <button type="button" data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i> Go to Table
+    </button>
+  </div>
+
+
+
+  <div class="agent-schermo agent-posta">
+
+    <div class="agent-posta-identita aperta">
+      <p class="agent-posta-titolo">
+        New NPC
+      </p>
+      <p class="agent-nota">The name and number players see when you write as this NPC. No sheet needed: fixers, switchboard operators, fences, strangers.</p>
+      <div class="agent-riga">
+        <input type="text" name="nomeLibero" value=""
+               placeholder="Name shown" />
+        <input type="text" name="numeroLibero" value=""
+               placeholder="Number" />
+      </div>
+      <div class="agent-azioni-riga">
+        <button type="button" class="agent-primario" data-action="salvaIdentita">
+          <i class="fa-solid fa-floppy-disk"></i> Save
+        </button>
+        <button type="button" data-action="rigeneraIdentita">
+          <i class="fa-solid fa-dice"></i> Random number
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

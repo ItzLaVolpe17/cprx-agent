@@ -1,0 +1,317 @@
+<div class="agent-scocca agent-console app-console">
+
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">At the table</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i><span>Table</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="posta">
+      <i class="fa-solid fa-comment-sms"></i><span>Messages</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="incarichi">
+      <i class="fa-solid fa-briefcase"></i><span>Gigs</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="banca">
+      <i class="fa-solid fa-building-columns"></i><span>Bank</span>
+    </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="qg">
+      <i class="fa-solid fa-warehouse"></i><span>HQ</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="fa-solid fa-calendar-days"></i><span>Time</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="fa-solid fa-wand-magic-sparkles"></i><span>Active effects</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="fa-solid fa-gamepad"></i><span>Arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="fa-solid fa-clipboard-list"></i><span>Session</span>
+    </button>
+    <span class="agent-console-gruppo">Archives</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="fa-solid fa-fingerprint"></i><span>NCPD</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="fa-solid fa-city"></i><span>City Database</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="fa-solid fa-id-badge"></i><span>Corp Link</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="fa-solid fa-vr-cardboard"></i><span>Braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="garden">
+      <i class="fa-solid fa-seedling"></i><span>Garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>HQ</h2>
+    <p class="agent-console-guida">The crew&#x27;s Headquarters. Award HQIP together with the Crew column IP, approve what players propose from the HQ App and mark who lives there. Spent points don&#x27;t come back.</p>
+  </header>
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-riga">
+      <button type="button" class="agent-largo " data-action="qgAttiva">
+        <i class="fa-solid fa-power-off"></i>
+        HQ on · turn off
+      </button>
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Crew HQIP · 0</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-riga">
+      <input type="number" name="qgImporto" min="1" step="1" placeholder="How many HQIP" />
+      <input type="text" name="qgMotivo" placeholder="Reason (the mission)" />
+    </div>
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="qgPunti" data-segno="piu">
+        <i class="fa-solid fa-plus"></i> Give to the crew
+      </button>
+      <button type="button" data-action="qgPunti" data-segno="meno">
+        <i class="fa-solid fa-minus"></i> Remove
+      </button>
+      <button type="button" data-action="qgPunti" data-segno="piu" data-importo="10">+10</button>
+      <button type="button" data-action="qgPunti" data-segno="piu" data-importo="40">+40</button>
+    </div>
+    <p class="agent-nota">The rules: at the end of a mission the crew gets as many HQIP as the Crew column IP. Players get a notification.</p>
+
+
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">At the HQ</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">No improvements yet.</p>
+
+    <details class="agent-console-piega">
+    <summary>To build · 12</summary>
+    <ul class="agent-elenco agent-qg-console">
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Garage</span>
+          <span class="agent-voce-sotto">A crew-owned compact car: it can be upgraded, not sold. If it&#x27;s destroyed the improvement is lost, points included.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="autorimessa"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Training Ground</span>
+          <span class="agent-voce-sotto">A week between missions practising a combat skill or Athletics/Evasion: +1 to those checks until the crew&#x27;s next IP award.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="addestramento"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Infirmary</span>
+          <span class="agent-voce-sotto">Healing as if BODY were 2 higher; a Medtech gets +2 to Surgery, Paramedic and First Aid.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="infermeria"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Laboratory</span>
+          <span class="agent-voce-sotto">A Tech who fabricates, invents or upgrades runs a second project at the same time.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="laboratorio"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Evidence Board</span>
+          <span class="agent-voce-sotto">During an investigation Medias and Lawmen get +2 to research and deduction checks (Library Search, Criminology, Deduction and the like).</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="lavagna"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Workstation</span>
+          <span class="agent-voce-sotto">One of an Exec&#x27;s team members becomes a full edgerunner: IP and pay like the others, handled by the GM. If the Workstation is lost it must be rebuilt before spending on anything else, or they leave.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="postazione"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Prison</span>
+          <span class="agent-voce-sotto">A soundproofed room for one prisoner, who escapes only with BODY 13+ by breaking a wall. Someone might come looking for them.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="prigione"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Rent Reduction</span>
+          <span class="agent-voce-sotto">Whoever lives at the HQ pays rent one category lower (Corp-provided housing doesn&#x27;t count); the cheapest drops to 100 eb.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="riduzione"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Server Room</span>
+          <span class="agent-voce-sotto">The HQ gets a NET Architecture: 20,000 eb of Home Security 2045 defences, which can&#x27;t be resold.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="server"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Lounge</span>
+          <span class="agent-voce-sotto">In face-to-face meetings there, a Fixer gets +2 to social and business checks.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="salotto"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Morale Boost</span>
+          <span class="agent-voce-sotto">Everything added to the HQ for comfort: each member&#x27;s Lifestyle costs 50 eb less a month.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="sostegno"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Studio</span>
+          <span class="agent-voce-sotto">A Rockerboy gets +2 to artistic checks inside.</span>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="studio"
+                  disabled>
+            <i class="fa-solid fa-hammer"></i> Build · 40
+          </button>
+        </div>
+      </li>
+    </ul>
+    </details>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Who lives there</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">No characters on the roster.</p>
+
+    <div class="agent-riga">
+      <button type="button" data-action="qgAccesso">
+        <i class="fa-solid fa-door-closed"></i>
+        The crew loses access
+      </button>
+    </div>
+
+    <details class="agent-console-piega">
+    <summary>HQ sheet</summary>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Name</span>
+      <input type="text" name="qgNome" value="" />
+    </label>
+    <div class="agent-riga">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Location</span>
+        <input type="text" name="qgLuogo" value="" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Beds</span>
+        <input type="number" name="qgLetti" min="1" step="1" value="1" />
+      </label>
+    </div>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Description</span>
+      <textarea name="qgDescrizione" rows="3"></textarea>
+    </label>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Notes</span>
+      <textarea name="qgNote" rows="3"></textarea>
+    </label>
+    <div class="agent-riga">
+      <button type="button" class="agent-primario" data-action="qgSalvaDati">
+        <i class="fa-solid fa-floppy-disk"></i> Save
+      </button>
+    </div>
+    </details>
+
+
+  </div>
+
+
+
+
+
+
+
+  </section>
+</div>
