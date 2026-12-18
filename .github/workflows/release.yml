@@ -1,5 +1,5 @@
 # Pubblica una release installabile da Foundry.
-# Parte quando cambia module.json (o a mano). Se la release v<version>
+# Parte quando cambia module.json su main (o a mano). Se la release v<version>
 # esiste già non fa niente: per pubblicarne una nuova basta alzare
 # "version" in module.json. Il giro crea il tag, mette insieme module.zip
 # con i soli file che servono al modulo, riscrive il "download" del
@@ -9,8 +9,11 @@
 name: Release
 
 on:
+  # Solo da main. Fino alla 0.19.3 partiva anche dai rami claude/**, e
+  # trentuno versioni sono uscite da un ramo che main non ha mai ricevuto:
+  # una release deve essere un commit che sta nella storia del progetto.
   push:
-    branches: ["main", "claude/**"]
+    branches: ["main"]
     paths: ["module.json"]
   workflow_dispatch:
 

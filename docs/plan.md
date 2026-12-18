@@ -1,8 +1,15 @@
 # cprx-agent — plan
 
-Status: agreed, not started. Written 2026-12-18 at the end of a design interview
+Status: Phase 0 done. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
-No code has been changed yet.
+
+**Correction, same day.** The interview and the first Phase 0 were done on
+`main` at `0.9.3`, which turned out to be four months behind: every release
+from `0.9.3` to `0.19.3` had shipped from the branch
+`claude/wizardly-galileo-6ujan8`, never merged back. That branch is now merged
+into `main`, Phase 0 has been redone on top of it, and section 1 describes
+`0.19.3`. The decisions in the log still stand; where a fact behind one
+changed, the section says so.
 
 This plan is in English because the project is moving to English (see Phase 1b).
 `CLAUDE.md` is still in Italian until Phase 1b translates it.
@@ -11,23 +18,25 @@ This plan is in English because the project is moving to English (see Phase 1b).
 
 ## 1. Where we start from
 
-Facts checked on the repository at version `0.9.3`, not estimates:
+Facts checked on the repository at version `0.19.3`, not estimates:
 
 | | |
 |---|---|
-| `scripts/agent.js` | **11,769 lines**, the whole module in one file |
-| class `Agent` | lines 3527–9379, about **5,850 lines** |
-| class `AgentMaster` | lines 9379–11190, about **1,800 lines** |
-| `templates/agent.hbs` | 3,582 lines, one `{{#if}}` block per view |
-| `templates/master.hbs` | 1,034 lines |
-| `styles/agent.css` | 5,933 lines |
-| `render()` calls | **178**, and the window has **one PART**: every click redraws the whole phone |
-| `verifica.cjs` | 127 cases, but it loads Handlebars from `D:/Foundry/...` and only runs on one Windows machine. With Handlebars 4.7.8 from npm all 127 pass |
-| `verifica-tempo.cjs` | 59 cases, runs anywhere, passes |
+| `scripts/` | already split by domain at `0.17.0`: `agent.js` (entry, 890 lines), `comune.js` (835), `personaggio.js` (1,746), `rete.js` (1,857), `meccaniche.js` (2,040), `master.js` (3,359), `finestra.js` (**8,087**) |
+| class `Agent` | the whole of `finestra.js` |
+| class `AgentMaster` | the whole of `master.js` |
+| `templates/agent.hbs` | 4,953 lines, one `{{#if}}` block per view |
+| `templates/master.hbs` | 1,916 lines |
+| `styles/agent.css` | 7,950 lines |
+| `render()` calls | **252** (168 in the Agent, 83 in the console, 1 in `comune.js`). Both windows still have **one PART**; `ridisegnoRaccolto()` already folds bursts of redraws into one |
+| `verifica.cjs` | **204** cases, each compared with its HTML snapshot |
+| pure-logic tests | twelve `verifica-*.cjs` files that extract the real functions with `vm`, plus `verifica-moduli.mjs` (loads the module) and `verifica-import.cjs` (ESLint `no-undef`) |
+| release | `.github/workflows/release.yml`: raising `version` in `module.json` publishes, after `npm test` passes |
 | Foundry API | already `ApplicationV2`, `DialogV2`, `foundry.utils.*`: the expensive part of a v13 migration is done |
 
-The note in the original request said "`finestra.js` has more than 8000 lines".
-There is no `finestra.js`: the file is `scripts/agent.js`, and it is bigger.
+The note in the original request said "`finestra.js` has more than 8000
+lines". On `0.19.3` that is exactly right. The first version of this plan said
+the file did not exist, because it was read on the stale `main`.
 
 The Claude Design prototype "Agent Phone Cyberpunk"
 (https://claude.ai/artifact/NN27MSikMVKQKa9DMvWcip#artboard-5136188d4f45) is
@@ -105,9 +114,18 @@ These hold in every phase unless the phase says otherwise.
 
 The order is fixed. A phase starts only when the previous one is merged.
 
-### Phase 0 — Safety net
+### Phase 0 — Safety net *(done)*
 
 Nothing in the module changes. Everything here is test tooling.
+
+What was built, and where it differs from the list below: snapshots are in
+`test/istantanee/` (204 cases), the bench is `test/banco/` with references in
+`test/visivo/` (14 scenes, every scene in `notte`, three scenes in all six
+themes), and `npm test` (`test/tutto.mjs`) runs every check in a row. The
+release workflow runs the same `npm test` on the same Node (`22.23.5`), so a
+version that breaks a snapshot cannot ship. The bench imports the real
+`agent.js`: a JavaScript change that `verifica.cjs` cannot see makes it fail,
+and so does one line of CSS.
 
 1. **Handlebars without Foundry.** A `package.json` with `handlebars@4.7.8` as a
    devDependency (the version that renders all 127 cases today).
@@ -141,8 +159,11 @@ and exports.
 
 **JavaScript**
 - `module.json` keeps one entry, `scripts/agent.js`, which imports the rest
-  as native ES modules.
-- Split by **domain**, plus **one file per App**. Starting point:
+  as native ES modules. **Already true on `0.19.3`**, and so is the split by
+  domain: what is left are the two window classes, `finestra.js` (8,087 lines)
+  and `master.js` (3,359), and the pieces that are still over ~1,000 lines.
+- Split by **domain**, plus **one file per App**. Target (the domain files
+  exist under other names; renaming them is Phase 1b, not 1a):
 
   ```
   scripts/
@@ -241,7 +262,8 @@ Behaviour-neutral, separate from moving and translating so that a changed
 snapshot always has one cause.
 
 - Dead code, duplicated logic, leftover helpers.
-- A light ESLint config (`no-unused-vars`, `no-undef` and few others).
+- ESLint beyond what `verifica-import.cjs` already does (`no-undef`):
+  `no-unused-vars` and few others.
 - **Tests for the riskiest pure logic**, in the style of `verifica-tempo.cjs` —
   the real functions imported, never a copy, with a minimal fake `game`:
   - conversations and number hiding (trappola 15 is where it broke before);
@@ -251,7 +273,7 @@ snapshot always has one cause.
   - months crossed by a time jump.
 
 **Done when:** ESLint is clean, the new tests pass, snapshots are unchanged,
-and the manual round passes. Release `0.10.0` — no visible change.
+and the manual round passes. Release `0.21.0` — no visible change.
 
 ### Phase 2 — Rendering and motion
 
@@ -266,7 +288,7 @@ and the manual round passes. Release `0.10.0` — no visible change.
 
 - Navigating redraws only `screen`. The clock, call timer and strip are no
   longer recreated on every click (trappola 16 becomes less fragile).
-- The 178 `render()` calls are sorted into two kinds: **changes view**
+- The 252 `render()` calls are sorted into two kinds: **changes view**
   (animates) and **updates in place** (does not animate). The window knows the
   previous view and the next one, and picks the transition from the pair.
 - No DOM-diffing library (morphdom or similar): it would be the module's first
@@ -301,7 +323,7 @@ below.
 
 **Done when:** every catalogue entry works in Foundry, reduced and off modes
 remove them, nothing animates on an in-place update, and the manual round
-passes. Release `0.11.0`.
+passes. Release `0.22.0`.
 
 ### Phase 3 — Nicer to use
 
@@ -457,24 +479,17 @@ Cancel), which looks like a form and has its hierarchy upside down.
 
 | release | after | visible change |
 |---|---|---|
-| `0.10.0` | Phase 1 (a, b, c) | none, apart from the English rename and the reset |
-| `0.11.0` | Phase 2 | motion, animation setting |
+| `0.20.0` | Phase 0 | none: `main` catches up with `0.19.3`, plus the test tooling |
+| `0.21.0` | Phase 1 (a, b, c) | none, apart from the English rename and the reset |
+| `0.22.0` | Phase 2 | motion, animation setting |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per
   cleanup (1c), per screen (3). Every commit passes the checks.
 - One pull request per phase.
-- Checks before every commit:
-
-  ```bash
-  node --check scripts/agent.js
-  python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
-  node verifica.cjs
-  node verifica-tempo.cjs
-  ```
-
-  plus the snapshot compare (Phases 1–2) and the visual bench (from Phase 0),
-  under whatever names Phase 1b gives these scripts.
+- Checks before every commit: `npm test`, plus `npm run banco` for the
+  screenshots. Releases ship from `main` after the phase's pull request is
+  merged, not from a working branch.
 
 ---
 
@@ -488,7 +503,7 @@ purpose.
 
 | bug | where | confidence |
 |---|---|---|
-| Time shows as "–" | some notifications, call recents, device log; other rows show the time correctly. Probably entries whose `quando` `etichettaQuando()` cannot read | seen; cause likely |
+| Time shows as "–" | some notifications, call recents, device log. Cause found on `0.19.3`: the phone shows game time (`mondo`), and entries written before `mondo` existed show a dash on purpose. Old data, not a bug in the code; it goes away with the Phase 1b reset | certain |
 | Italian brand marks in the English UI | "CANALE CIFRATO", "LINEA VOCALE": they live in `--app-marchio` in CSS, out of reach of the language files | certain |
 | Italian App names in the English UI | "NCPD Database Criminale", "Ziggurat Database Urbano" | certain |
 | Currency written three ways | "€$" on the bank card, "eb" in notifications, "EB" in the Store | certain |
@@ -570,7 +585,7 @@ per user.
 | Q15 | `CLAUDE.md` becomes the index (~400 lines); domain *whys* go to `docs/architecture/`; all trappole stay |
 | Q16 | GM console split like the Agent, no beauty work |
 | Q17, Q19, Q27 | Manual tests by hand or with Claude in Chrome on the host machine; a public tunnel only with a test user |
-| Q18 | Small commits, one PR per phase, `0.10.0` / `0.11.0` / `1.0.0` |
+| Q18 | Small commits, one PR per phase, `0.10.0` / `0.11.0` / `1.0.0` — renumbered `0.21.0` / `0.22.0` / `1.0.0`, because `0.10.0`–`0.19.3` were already released from the other branch |
 | Q20 | Visual bench with realistic fixtures at 400×720, six themes |
 | Q21 | "Nicer" = coherence, hierarchy, states, motion, against the current canon |
 | Q22 | Real screenshots provided; the four missing screens marked *(verify)* |

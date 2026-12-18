@@ -3079,6 +3079,11 @@ prima che fallisce, tranne gli screenshot del banco (`--solo-html`), che
 dipendono da Playwright e dalla macchina. È in Node e non in bash perché
 deve girare anche su Windows.
 
+Il workflow parte **solo da `main`**, quando cambia `version` in
+`module.json`. Fino alla 0.19.3 partiva anche dai rami `claude/**`, e
+trentuno versioni sono uscite da un ramo che `main` non ha mai ricevuto: chi
+lavorava su `main` lavorava su codice di quattro mesi prima senza saperlo.
+
 Lo stesso `npm test` lo fa il workflow di release prima di pubblicare, con
 `npm ci` e **la stessa Node del banco** (`22.23.5`, fissata nel workflow):
 le ore passano da `toLocale*`, e una Node con altri dati ICU cambierebbe le
