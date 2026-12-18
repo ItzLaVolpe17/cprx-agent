@@ -34,7 +34,8 @@ scripts/meccaniche.js  effetti, arena, le App e il catalogo della Vetrina
 scripts/finestra.js    la classe Agent: ciclo di vita, smistamento delle viste
 scripts/finestra/      i metodi dell'Agent, un file per vista, montati
                        sulla classe con mescola()
-scripts/master.js      la classe AgentMaster
+scripts/master.js      la classe AgentMaster: ciclo di vita, linguette
+scripts/master/        i metodi della console, un file per linguetta
 templates/agent.hbs    template unico, un blocco {{#if}} per ogni vista
 templates/master.hbs   la console del master, quattordici schede
 styles/agent.css       temi e presentazione
