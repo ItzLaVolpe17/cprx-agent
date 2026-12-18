@@ -7,13 +7,32 @@
  *
  *   node verifica.cjs
  *
- * Handlebars non serve installarlo: sta gia' dentro Foundry. Se l'eseguibile
- * e' altrove, e' l'unico percorso da cambiare.
+ * Handlebars arriva da `npm install` (la 4.7.8, quella di Foundry v12), cosi'
+ * la prova gira su qualunque macchina. HANDLEBARS=<percorso> punta a un'altra
+ * copia — quella dentro Foundry, per dire — e il percorso di Windows resta
+ * come ultimo ripiego per chi non ha mai lanciato npm.
  */
 const fs = require("fs");
 const path = require("path");
 
-const Handlebars = require("D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars");
+function caricaHandlebars() {
+  // Un percorso chiesto a mano non ripiega: se e' sbagliato, lo si deve sapere.
+  if (process.env.HANDLEBARS) return require(process.env.HANDLEBARS);
+  const candidati = [
+    "handlebars",
+    "D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars"
+  ];
+  for (const candidato of candidati) {
+    try {
+      return require(candidato);
+    } catch (errore) {
+      if (errore.code !== "MODULE_NOT_FOUND") throw errore;
+    }
+  }
+  throw new Error("Handlebars non trovato: lancia `npm install`, oppure HANDLEBARS=<percorso>.");
+}
+
+const Handlebars = caricaHandlebars();
 
 const RADICE = __dirname;
 const sorgente = fs.readFileSync(path.join(RADICE, "templates/agent.hbs"), "utf8");

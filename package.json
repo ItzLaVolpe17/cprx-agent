@@ -1,0 +1,13 @@
+{
+  "name": "cprx-agent",
+  "private": true,
+  "description": "Strumenti di prova del modulo: non vengono caricati da Foundry.",
+  "scripts": {
+    "verifica": "node verifica.cjs",
+    "verifica-tempo": "node verifica-tempo.cjs",
+    "test": "node --check scripts/agent.js && node verifica.cjs && node verifica-tempo.cjs"
+  },
+  "devDependencies": {
+    "handlebars": "4.7.8"
+  }
+}
