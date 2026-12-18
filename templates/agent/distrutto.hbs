@@ -1,0 +1,19 @@
+  {{#if vistaDistrutto}}
+  <div class="agent-schermo agent-guasto">
+    <i class="fa-solid fa-triangle-exclamation agent-guasto-icona"></i>
+    <span class="agent-guasto-titolo">{{localize "CPRX.AgentDistrutto"}}</span>
+    <p class="agent-installata-testo">{{localize "CPRX.AgentDistruttoTesto"}}</p>
+
+    {{#if eGm}}
+    <button type="button" class="agent-primario" data-action="riparaAgent">
+      <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.RiparaAgent"}}
+    </button>
+    {{else}}
+      {{#if puoScrivere}}
+      <button type="button" class="agent-primario" data-action="riparaAgent">
+        <i class="fa-solid fa-cart-plus"></i> {{localize "CPRX.SostituisciAgent"}} — {{prezzoAgent}} eb
+      </button>
+      {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

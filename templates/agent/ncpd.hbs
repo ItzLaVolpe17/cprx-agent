@@ -1,0 +1,61 @@
+  {{#if vistaNcpd}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    {{!-- Terminale di consultazione, e basta. Il casellario si compila
+          dalla console del master: dall'Agent di un personaggio non si
+          scheda nessuno, nemmeno se a tenerlo in mano e' il master. --}}
+    {{#if scheda}}
+    <div class="agent-modulo">
+      <div class="agent-fascicolo">
+        <span class="agent-fascicolo-nome">{{scheda.nome}}</span>
+        {{#if scheda.alias}}<span class="agent-fascicolo-alias">«{{scheda.alias}}»</span>{{/if}}
+
+        {{#if scheda.taglia}}
+        <div class="agent-fascicolo-riga">
+          <span class="agent-campo-nome">{{localize "CPRX.NcpdTaglia"}}</span>
+          <span class="agent-fascicolo-taglia">{{scheda.taglia}} eb</span>
+        </div>
+        {{/if}}
+        {{#if scheda.mandati}}
+        <div class="agent-fascicolo-riga">
+          <span class="agent-campo-nome">{{localize "CPRX.NcpdMandati"}}</span>
+          <span>{{scheda.mandati}}</span>
+        </div>
+        {{/if}}
+        {{#if scheda.precedenti}}
+        <div class="agent-fascicolo-riga">
+          <span class="agent-campo-nome">{{localize "CPRX.NcpdPrecedenti"}}</span>
+          <span>{{scheda.precedenti}}</span>
+        </div>
+        {{/if}}
+      </div>
+
+      <button type="button" data-action="schedaAnnulla">
+        <i class="fa-solid fa-chevron-left"></i> {{localize "CPRX.Annulla"}}
+      </button>
+    </div>
+    {{else}}
+
+    {{#if vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.NcpdSchedarioVuoto"}}</p>
+    {{else}}
+    <ul class="agent-elenco">
+      {{#each voci}}
+      <li class="agent-voce">
+        <button type="button" class="agent-voce-apri" data-action="schedaApri" data-id="{{this.id}}">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          {{#if this.riga}}<span class="agent-voce-sotto">{{this.riga}}</span>{{/if}}
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

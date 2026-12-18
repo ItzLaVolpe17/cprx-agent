@@ -1,0 +1,55 @@
+  {{#if vistaForm}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="annulla">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3>{{etichettaApp}}</h3>
+    </header>
+
+    <div class="agent-modulo">
+      {{#each campi}}
+      {{#if this.eCheck}}
+      <label class="agent-riga agent-interruttore">
+        <input type="checkbox" name="{{this.chiave}}" {{#if this.acceso}}checked{{/if}}
+               {{#unless ../puoScrivere}}disabled{{/unless}} />
+        <span>{{this.etichetta}}</span>
+      </label>
+      {{else}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{this.etichetta}}{{#if this.richiesto}} *{{/if}}</span>
+
+        {{#if this.eTesto}}
+        <input type="text" name="{{this.chiave}}" value="{{this.valore}}" {{#unless ../puoScrivere}}disabled{{/unless}} />
+        {{/if}}
+        {{#if this.eNumero}}
+        <input type="number" name="{{this.chiave}}" value="{{this.valore}}" {{#unless ../puoScrivere}}disabled{{/unless}} />
+        {{/if}}
+        {{#if this.eArea}}
+        <textarea name="{{this.chiave}}" rows="{{this.righe}}" {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.valore}}</textarea>
+        {{#if this.aiuto}}<small class="agent-campo-aiuto">{{this.aiuto}}</small>{{/if}}
+        {{/if}}
+        {{#if this.eSelect}}
+        <select name="{{this.chiave}}" {{#unless ../puoScrivere}}disabled{{/unless}}>
+          {{#each this.opzioni}}
+          <option value="{{this.valore}}" {{#if this.selezionato}}selected{{/if}}>{{this.etichetta}}</option>
+          {{/each}}
+        </select>
+        {{/if}}
+      </label>
+      {{/if}}
+      {{/each}}
+
+      {{#if puoScrivere}}
+      <div class="agent-modulo-azioni">
+        <button type="button" class="agent-primario" data-action="salva">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
+        </button>
+        <button type="button" data-action="annulla">{{localize "CPRX.Annulla"}}</button>
+      </div>
+      {{else}}
+      <p class="agent-vuoto">{{localize "CPRX.SolaLettura"}}</p>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}

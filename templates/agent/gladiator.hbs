@@ -1,0 +1,173 @@
+  {{#if vistaGladiator}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <span class="agent-saldo">{{statistica}} {{miaStatistica}}</span>
+    </header>
+
+    <p class="agent-installata-testo">{{descrizione}}</p>
+
+    {{#if agentInterno}}
+    <p class="agent-allarme-riga">
+      <i class="fa-solid fa-triangle-exclamation"></i> {{localize "CPRX.AvvisoAgentInterno"}}
+    </p>
+    {{/if}}
+
+    {{#if sfida}}
+      {{#if sfida.inArrivo}}
+      <div class="agent-sfida {{#unless sfida.amichevole}}mortale{{/unless}}">
+        <span class="agent-chiamata-stato">{{localize "CPRX.SfidaRicevuta"}} · {{sfida.etichettaModo}}</span>
+        <span class="agent-chiamata-nome">{{sfida.nome}}</span>
+        {{#if sfida.posta}}<span class="agent-arena-posta">{{sfida.posta}}</span>{{/if}}
+        {{#unless sfida.amichevole}}
+        <span class="agent-arena-avviso">{{localize "CPRX.ArenaAvviso"}}</span>
+        {{/unless}}
+        {{#if puoScrivere}}
+        <div class="agent-modulo-azioni">
+          <button type="button" class="agent-primario" data-action="accettaSfida">
+            <i class="fa-solid fa-gamepad"></i> {{localize "CPRX.Accetta"}}
+          </button>
+          <button type="button" data-action="rifiutaSfida">{{localize "CPRX.Rifiuta"}}</button>
+        </div>
+        {{/if}}
+      </div>
+      {{else}}
+      <div class="agent-sfida">
+        <span class="agent-chiamata-stato">{{localize "CPRX.SfidaInviata"}} · {{sfida.etichettaModo}}</span>
+        <span class="agent-chiamata-nome">{{sfida.nome}}</span>
+        {{#if sfida.posta}}<span class="agent-arena-posta">{{sfida.posta}}</span>{{/if}}
+        {{#if puoScrivere}}
+        <button type="button" data-action="rifiutaSfida">{{localize "CPRX.Annulla"}}</button>
+        {{/if}}
+      </div>
+      {{/if}}
+    {{else}}
+
+      {{!-- La scheda del gladiatore: un Solitario di Grado 4 a parte, non
+            il personaggio che lo pilota. --}}
+      {{#if gladiatore}}
+      <div class="agent-gladiatore">
+        <img class="agent-gladiatore-ritratto" src="{{gladiatore.immagine}}" alt="" />
+        <div class="agent-gladiatore-testo">
+          <span class="agent-gladiatore-nome">{{gladiatore.nome}}</span>
+          <div class="agent-gladiatore-stat">
+            <span><b>{{gladiatore.ferite}}</b> {{localize "CPRX.ArenaFerite"}}</span>
+            <span><b>{{gladiatore.armatura}}</b> {{localize "CPRX.ArenaArmatura"}}</span>
+            <span><b>{{gladiatore.ref}}</b> REF</span>
+          </div>
+        </div>
+        <button type="button" class="agent-solo-icona" data-action="gladiatoreApri"
+                title="{{localize 'CPRX.ArenaApriScheda'}}">
+          <i class="fa-solid fa-up-right-from-square"></i>
+        </button>
+      </div>
+
+      <div class="agent-arena-bilancio">
+        <div class="agent-cella"><span class="agent-cella-valore">{{bilancio.duelli}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.ArenaDuelli"}}</span></div>
+        <div class="agent-cella"><span class="agent-cella-valore">{{bilancio.vinti}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.ArenaVinti"}}</span></div>
+        <div class="agent-cella"><span class="agent-cella-valore">{{bilancio.persi}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.ArenaPersi"}}</span></div>
+      </div>
+      {{else}}
+      <p class="agent-vuoto">{{localize "CPRX.GladiatoreMancante"}}</p>
+      {{/if}}
+
+      {{#if puoScrivere}}
+      <p class="agent-passo {{#unless glScegli}}fatto{{/unless}}"><span>1</span> {{localize "CPRX.PassoGladiatore"}}</p>
+      {{#if glScegli}}
+      <div class="agent-riga">
+        <select name="gladiatore">
+          <option value="">{{localize "CPRX.ArenaNessuno"}}</option>
+          {{#each candidati}}
+          <option value="{{this.id}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}}</option>
+          {{/each}}
+        </select>
+        <button type="button" class="agent-tasto-testo" data-action="gladiatoreScegli">
+          <i class="fa-solid fa-link"></i> {{localize "CPRX.ArenaCollega"}}</button>
+      </div>
+      {{else}}
+      <div class="agent-passo-scelta">
+        <span class="agent-passo-nome">{{gladiatore.nome}}</span>
+        <button type="button" class="agent-tasto-lungo" data-action="gladiatoreCambia">{{localize "CPRX.PassoCambia"}}</button>
+      </div>
+      {{/if}}
+
+      {{#if gladiatore}}
+      <p class="agent-passo {{#if trasf.scelto}}fatto{{/if}}"><span>2</span> {{localize "CPRX.PassoChiSfidi"}}</p>
+      {{#if trasf.scelto}}
+      <div class="agent-passo-scelta">
+        <span class="agent-tondo-iniziali">{{trasf.scelto.iniziale}}</span>
+        <span class="agent-passo-nome">{{trasf.scelto.nome}}</span>
+        <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">{{localize "CPRX.PassoCambia"}}</button>
+      </div>
+      {{else}}
+      {{#unless trasf.vuoto}}
+      <ul class="agent-elenco">
+        {{#each trasf.destinatari}}
+        <li class="agent-voce">
+          <button type="button" class="agent-voce-apri agent-passo-riga" data-action="trasfA" data-numero="{{this.numero}}">
+            <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
+            <span class="agent-voce-testo">
+              <span class="agent-voce-titolo">{{this.nome}}</span>
+              {{#if this.sotto}}<span class="agent-voce-sotto">{{this.sotto}}</span>{{/if}}
+            </span>
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </li>
+        {{/each}}
+      </ul>
+      {{/unless}}
+      <div class="agent-riga agent-passo-numero">
+        <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Numero'}}{{else}}{{localize 'CPRX.PassoAltroNumero'}}{{/if}}" />
+        <button type="button" class="agent-tasto-testo" data-action="trasfNumero">{{localize "CPRX.PassoUsa"}}</button>
+      </div>
+      {{/if}}
+
+      {{#if trasf.scelto}}
+      {{!-- Due modi: l'amichevole non brucia niente, la classificata si'.
+            La posta vale solo per l'amichevole, e sta li' accanto. --}}
+      <p class="agent-passo"><span>3</span> {{localize "CPRX.PassoComeSfidi"}}</p>
+      <input type="text" name="posta" value="{{posta}}"
+             placeholder="{{localize 'CPRX.ArenaPostaNota'}}" />
+      <div class="agent-modulo-azioni">
+        <button type="button" data-action="sfida" data-modo="amichevole">
+          <i class="fa-solid fa-hand-fist"></i> {{localize "CPRX.ArenaAmichevole"}}
+        </button>
+        <button type="button" class="agent-rosso" data-action="sfida" data-modo="classificata">
+          <i class="fa-solid fa-skull"></i> {{localize "CPRX.ArenaClassificata"}}
+        </button>
+      </div>
+      <p class="agent-nota">{{localize "CPRX.ArenaAvviso"}}</p>
+      {{else}}
+      <p class="agent-passo spento"><span>3</span> {{localize "CPRX.PassoComeSfidi"}}</p>
+      {{/if}}
+      {{/if}}
+      {{/if}}
+
+      {{#if haStorico}}
+      <div class="agent-sezione-riga">
+        <span class="agent-etichetta">{{localize "CPRX.ArenaStorico"}}</span>
+        <span class="agent-filetto"></span>
+      </div>
+      <ul class="agent-elenco">
+        {{#each storico}}
+        <li class="agent-arena-riga {{#if this.vinto}}vinta{{/if}}">
+          <div class="agent-voce-testo">
+            <span class="agent-voce-titolo">{{this.avversario}}</span>
+            <span class="agent-voce-sotto">{{this.etichettaModo}} · {{this.quando}} · {{this.round}} round</span>
+          </div>
+          <span class="agent-arena-esito">
+            {{#if this.vinto}}{{localize "CPRX.ArenaVinta"}}{{else}}{{localize "CPRX.ArenaPersa"}}{{/if}}
+          </span>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

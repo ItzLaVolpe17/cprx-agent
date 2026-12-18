@@ -56,6 +56,7 @@ Handlebars.registerHelper("localize", (chiave, opzioni) => {
   return Object.keys(dati).length ? game.i18n.format(chiave, dati) : game.i18n.localize(chiave);
 });
 const leggi = (nome) => fs.readFileSync(path.join(RADICE, "templates", nome), "utf8");
+require("../parziali.cjs").registraParziali(Handlebars, RADICE);
 const modelloAgent = Handlebars.compile(leggi("agent.hbs"));
 const modelloMaster = Handlebars.compile(leggi("master.hbs"));
 

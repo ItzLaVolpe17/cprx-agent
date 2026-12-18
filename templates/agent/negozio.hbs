@@ -1,0 +1,129 @@
+  {{#if vistaNegozio}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      {{#if eddiesNoti}}<span class="agent-saldo">{{eddies}} eb</span>{{/if}}
+    </header>
+
+    {{!-- La ricerca sta sempre in cima e funziona anche senza aver scelto
+          una categoria: prima bisognava aprire un menu per fare qualunque
+          cosa. --}}
+    <div class="agent-cerca">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="ricerca" value="{{ricerca}}" placeholder="{{localize 'CPRX.Cerca'}}" />
+      <button type="button" class="agent-solo-icona" data-action="cerca" title="{{localize 'CPRX.Cerca'}}">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    {{#if caricamento}}
+    {{!-- Il catalogo si sta ancora costruendo: la Vetrina dice a che punto
+          e' e si ridisegna da sola quando ha finito. I numeri li aggiorna
+          un timer sul DOM, non un ridisegno. --}}
+    <div class="agent-vetrina-attesa">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <p>{{localize "CPRX.IndicizzoCataloghi"}}</p>
+      <div class="agent-vetrina-barra" data-catalogo-barra style="--pieno: 0%"><span></span></div>
+      <span class="agent-etichetta">
+        <span data-catalogo-fatti>{{caricamento.fatti}}</span> / <span data-catalogo-totali>{{caricamento.totali}}</span>
+        {{localize "CPRX.VetrinaCompendi"}}
+      </span>
+    </div>
+    {{else}}
+
+    {{#if eddiesNoti}}
+    <div class="agent-pillole">
+      <button type="button" class="agent-pillola {{#unless soloAbbordabili}}attiva{{/unless}}"
+              data-action="abbordabili" data-tutti="1">{{localize "CPRX.FiltroTutte"}}</button>
+      <button type="button" class="agent-pillola {{#if soloAbbordabili}}attiva{{/if}}"
+              data-action="abbordabili">{{localize "CPRX.SoloAbbordabili"}}</button>
+    </div>
+    {{/if}}
+
+    {{#if alBanco}}
+    {{!-- Banco: le categorie come mattonelle, non come trenta linguette. --}}
+    <div class="agent-banco">
+      {{#each categorie}}
+      <button type="button" class="agent-reparto" data-action="scegliCategoria" data-tipo="{{this.tipo}}">
+        <span class="agent-reparto-nome">{{this.etichetta}}</span>
+        <span class="agent-reparto-conta">{{this.conteggio}}</span>
+      </button>
+      {{/each}}
+    </div>
+    {{else}}
+
+    {{!-- Briciola: dove sei e come torni indietro. --}}
+    <div class="agent-briciola">
+      <button type="button" class="agent-briciola-su" data-action="scegliCategoria" data-tipo="">
+        <i class="fa-solid fa-chevron-left"></i>
+        <span>{{localize "CPRX.TutteLeCategorie"}}</span>
+      </button>
+      {{#if categoriaAperta}}
+      <span class="agent-briciola-qui">{{categoriaAperta}}</span>
+      {{/if}}
+      {{#if sottoAperta}}
+      <button type="button" class="agent-briciola-filtro" data-action="scegliSotto" data-sotto="">
+        {{sottoAperta}} <i class="fa-solid fa-xmark"></i>
+      </button>
+      {{/if}}
+    </div>
+
+    {{#if haSotto}}
+    <div class="agent-pacchetti agent-sotto">
+      {{#each sottocategorie}}
+      <button type="button" class="agent-linguetta {{#if this.attiva}}attiva{{/if}}"
+              data-action="scegliSotto" data-sotto="{{this.valore}}">{{this.etichetta}} <b>{{this.conteggio}}</b></button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.NienteInVetrina"}}</p>
+    {{else}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{quantiMostrati}} / {{totale}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    {{/if}}
+
+    {{!-- Una riga per articolo dentro una scheda sola: il riquadro
+          dell'immagine a sinistra, prezzo e disponibilita' incolonnati a
+          destra. La disponibilita' sta sotto il prezzo perche' sono la
+          stessa domanda: quanto costa e se lo trovi. --}}
+    <ul class="agent-elenco agent-vetrina">
+      {{#each articoli}}
+      <li class="agent-voce agent-articolo {{#if this.troppoCaro}}caro{{/if}}">
+        <span class="agent-articolo-foto">
+          {{#if this.immagine}}<img src="{{this.immagine}}" alt="" />{{else}}IMG{{/if}}
+        </span>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{this.etichettaTipo}} · {{this.fonte}}</span>
+        </div>
+        <span class="agent-articolo-conto">
+          <span class="agent-articolo-prezzo">{{this.prezzoTesto}}</span>
+          {{#if this.disponibilita}}
+          <span class="agent-articolo-scorta">{{this.disponibilita}}</span>
+          {{/if}}
+        </span>
+        {{#if ../puoScrivere}}
+        <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="compra" data-uuid="{{this.uuid}}"
+                title="{{localize 'CPRX.Compra'}}"
+                {{#unless this.acquistabile}}disabled{{/unless}}{{#if this.troppoCaro}} disabled{{/if}}>
+          <i class="fa-solid fa-cart-plus"></i>
+        </button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if troncato}}
+    <p class="agent-vuoto">{{localize "CPRX.TroppiRisultati"}}</p>
+    {{/if}}
+    {{/if}}
+    {{/if}}{{!-- caricamento --}}
+  </div>
+  {{/if}}

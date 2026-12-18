@@ -1,0 +1,55 @@
+  {{#if vistaBrainwasher}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    <div class="agent-eroe">
+      <span class="agent-etichetta acceso">{{localize "CPRX.BwCiclo"}}</span>
+      <span class="agent-eroe-titolo">{{bwFatte}} / {{bwGiorni}}</span>
+      <span class="agent-etichetta">{{localize "CPRX.BwUnOraAlGiorno"}}</span>
+      <span class="agent-progresso"><i style="width: {{bwPercento}}%"></i></span>
+    </div>
+
+    {{#if puoScrivere}}
+    {{#if bwCompleto}}
+    <button type="button" class="agent-cta" data-action="bwChiudi">
+      {{localize "CPRX.BwChiudi"}}
+    </button>
+    {{else}}
+    <button type="button" class="agent-cta {{#if bwOggiFatta}}scarica{{/if}}"
+            data-action="bwSessione">
+      {{#if bwOggiFatta}}{{localize "CPRX.BwGiaOggi"}}{{else}}{{localize "CPRX.BwSessioneOggi"}}{{/if}}
+    </button>
+    {{/if}}
+    {{/if}}
+
+    {{#if bwEsito}}
+    <p class="agent-nota">
+      {{#if bwPrima}}{{localize "CPRX.BwNotaPrima"}}{{else}}{{localize "CPRX.BwNotaDopo"}}{{/if}}
+    </p>
+    {{/if}}
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.BwSessioni"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each bwSessioni}}
+      <li class="agent-voce">
+        <i class="fa-solid {{#if this.fatta}}fa-circle-check{{else}}fa-circle{{/if}} agent-recente-icona"></i>
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{localize "CPRX.BwGiorno"}} {{this.numero}}</span>
+        </div>
+        <span class="agent-etichetta">
+          {{#if this.fatta}}{{localize "CPRX.BwFatta"}}
+          {{else}}{{#if this.oggi}}{{localize "CPRX.BwTocca"}}{{else}}{{localize "CPRX.BwDaFare"}}{{/if}}{{/if}}
+        </span>
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  {{/if}}

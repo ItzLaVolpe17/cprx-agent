@@ -1,0 +1,78 @@
+  {{#if vistaChiamata}}
+  <div class="agent-schermo agent-chiamata">
+    <span class="agent-chiamata-stato">{{chiamata.etichettaStato}}</span>
+
+    <div class="agent-chiamata-tondo" aria-hidden="true">
+      {{#if chiamata.gruppo}}<i class="fa-solid fa-users"></i>
+      {{else}}<span>{{chiamata.iniziali}}</span>{{/if}}
+    </div>
+
+    <span class="agent-chiamata-nome">{{chiamata.nome}}</span>
+    <span class="agent-chiamata-numero">{{chiamata.etichettaNumero}}</span>
+    <span class="agent-chiamata-durata" data-durata>{{chiamata.durataTesto}}</span>
+
+    {{!-- In un gruppo si vede chi c'e' dentro e chi sta ancora squillando. --}}
+    {{#if chiamata.gruppo}}
+    <ul class="agent-chiamata-gente">
+      {{#each chiamata.partecipanti}}
+      <li class="{{#if this.inLinea}}in-linea{{/if}}">
+        <i class="fa-solid {{#if this.inLinea}}fa-phone{{else}}fa-signal{{/if}}"></i>
+        <span>{{this.nome}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if invito}}
+    <div class="agent-chiamata-invito">
+      {{#if haInvitabili}}
+      <ul class="agent-elenco agent-scelte">
+        {{#each invitabili}}
+        <li class="agent-voce">
+          <label class="agent-scelta">
+            <input type="checkbox" name="invita-{{this.numero}}" />
+            <span class="agent-voce-titolo">{{this.nome}}</span>
+          </label>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+      <div class="agent-riga">
+        <input type="text" name="invitaNumeri" placeholder="{{localize 'CPRX.GruppoAltriNumeri'}}" />
+        <button type="button" class="agent-primario agent-solo-icona" data-action="chiamataInvita"
+                title="{{localize 'CPRX.ChiamataInvita'}}"><i class="fa-solid fa-user-plus"></i></button>
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- I comandi secondari stanno in una griglia sopra il tasto rosso,
+          come nel progetto di design. Sono **solo quelli veri**: muto,
+          vivavoce e registrazione qui non esisterebbero, e un tasto che non
+          fa niente e' peggio di un tasto che manca. --}}
+    {{#if puoAggiungere}}
+    <div class="agent-chiamata-comandi">
+      <button type="button" class="agent-chiamata-comando" data-action="chiamataAggiungi">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>{{localize "CPRX.ChiamataAggiungi"}}</span>
+      </button>
+      <button type="button" class="agent-chiamata-comando" data-action="chiamataSfondo">
+        <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
+        <span>{{localize "CPRX.ChiamataSfondo"}}</span>
+      </button>
+    </div>
+    {{/if}}
+
+    <div class="agent-chiamata-tasti">
+      {{#if chiamata.daRispondere}}
+      <button type="button" class="agent-tondo agent-tondo-verde" data-action="rispondiChiamata"
+              title="{{localize 'CPRX.Rispondi'}}" aria-label="{{localize 'CPRX.Rispondi'}}">
+        <i class="fa-solid fa-phone"></i>
+      </button>
+      {{/if}}
+      <button type="button" class="agent-tondo agent-tondo-rosso" data-action="chiudiChiamata"
+              title="{{chiamata.etichettaChiudi}}" aria-label="{{chiamata.etichettaChiudi}}">
+        <i class="fa-solid fa-phone-slash"></i>
+      </button>
+    </div>
+  </div>
+  {{/if}}

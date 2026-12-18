@@ -1,0 +1,127 @@
+  {{#if vistaCasa}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      {{#if eddiesNoti}}<span class="agent-saldo">{{eddies}} eb</span>{{/if}}
+    </header>
+
+    {{!-- La scheda d'apertura: dove vivi e quanto costa il mese. Le tre
+          celle sotto scompongono la cifra grande, e quando una miglioria
+          sconta qualcosa lo dice: un totale che non torna con le righe che
+          lo compongono e' un totale che nessuno crede. --}}
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">{{localize "CPRX.CasaCanoneMensile"}}</span>
+        <span class="agent-conto-numero-riga">{{etichettaAlloggio}}</span>
+      </div>
+      <div class="agent-conto-cifra">{{totale}}</div>
+
+      <div class="agent-celle">
+        <div class="agent-cella">
+          <span class="agent-cella-valore">{{canone}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.CasaAffitto"}}</span>
+        </div>
+        <div class="agent-cella">
+          <span class="agent-cella-valore">{{cibo}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.CasaVitto"}}</span>
+        </div>
+        <div class="agent-cella">
+          <span class="agent-cella-valore">{{arretrati}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.CasaArretrati"}}</span>
+        </div>
+      </div>
+
+      {{#if haSconto}}
+      <p class="agent-nota agent-abbonato">
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+        {{localize "CPRX.CasaScontoQg"}} · −{{sconto}} eb
+      </p>
+      {{/if}}
+    </div>
+
+    {{#if corporativo}}
+    <p class="agent-nota agent-abbonato">
+      <i class="fa-solid fa-building"></i> {{localize "CPRX.CasaCorporativo"}}
+    </p>
+    {{/if}}
+
+    {{#if haArretrati}}
+    <p class="agent-nota agent-arena-avviso">{{localize "CPRX.CasaInMora"}}</p>
+    {{/if}}
+
+    {{!-- Il canone puo' non scattare col calendario: se il tavolo ha spento
+          l'automatismo va detto, altrimenti uno aspetta un addebito che non
+          arrivera' mai. --}}
+    {{#unless mesiAuto}}
+    <p class="agent-nota">{{localize "CPRX.CasaCanoneAMano"}}</p>
+    {{/unless}}
+
+    <div class="agent-righe">
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">{{localize "CPRX.CasaUltimoPagamento"}}</span>
+        <span class="agent-riga-valore">{{ultimoTesto}}</span>
+      </div>
+    </div>
+
+    {{!-- Alloggio e vitto sono pillole e non due menu a tendina: sono
+          quattro voci per uno, e una tendina per quattro voci nasconde la
+          scelta dietro un clic in piu'. Si salvano premendole. --}}
+    {{#unless corporativo}}
+    {{#if puoScrivere}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.CasaAlloggio"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-pillole">
+      {{#each alloggi}}
+      <button type="button" class="agent-pillola {{#if this.scelto}}attiva{{/if}}"
+              data-action="casaScegli" data-campo="alloggio" data-valore="{{this.chiave}}">
+        {{this.etichetta}} · {{this.canone}}
+      </button>
+      {{/each}}
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.CasaVitto"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-pillole">
+      {{#each vitti}}
+      <button type="button" class="agent-pillola {{#if this.scelto}}attiva{{/if}}"
+              data-action="casaScegli" data-campo="vitto" data-valore="{{this.chiave}}">
+        {{this.etichetta}} · {{this.costo}}
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if puoPagare}}
+    <button type="button" class="agent-cta" data-action="casaPaga">
+      {{localize "CPRX.CasaPaga"}} {{totale}} eb
+    </button>
+    {{/if}}
+    {{/unless}}
+
+    {{#if haStorico}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.CasaStorico"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-elenco">
+      {{#each storico}}
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">{{this.quando}} · {{this.controparte}}</span>
+        <span class="agent-riga-valore">{{this.importo}} eb</span>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if puoScrivere}}
+    <p class="agent-nota">{{localize "CPRX.CasaNota"}}</p>
+    {{/if}}
+  </div>
+  {{/if}}

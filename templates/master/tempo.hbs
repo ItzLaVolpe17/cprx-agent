@@ -1,0 +1,214 @@
+  {{#if vistaMasterTempo}}
+  <div class="agent-schermo">
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">{{localize "CPRX.TempoAdesso"}}</span>
+        <span class="agent-conto-numero-riga">
+          {{localize "CPRX.CalSettimana"}} {{settimanaNumero}}
+        </span>
+      </div>
+      <div class="agent-conto-cifra agent-cal-cifra">{{dataLunga}}</div>
+      <p class="agent-nota">{{oraDelMondo}}</p>
+    </div>
+
+    {{#if rubricaVuota}}
+    <p class="agent-nota agent-arena-avviso">{{localize "CPRX.TempoRubricaVuota"}}</p>
+    {{/if}}
+
+    {{!-- ------------------------ il calendario ------------------------ --}}
+    {{!-- Lo stesso calendario dell'App dei giocatori: si tocca un giorno e
+          gli eventi si scrivono li', invece di battere una data a mano. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.TempoEventi"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-cal-barra">
+      <button type="button" class="agent-solo-icona" data-action="calMese"
+              data-mese="{{precedente}}" title="{{localize 'CPRX.CalPrecedente'}}">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <span class="agent-cal-mese">{{intestazioneMese}}</span>
+      <button type="button" class="agent-solo-icona" data-action="calMese"
+              data-mese="{{seguente}}" title="{{localize 'CPRX.CalSeguente'}}">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="agent-cal-griglia">
+      {{#each iniziali}}
+      <span class="agent-cal-iniziale" aria-hidden="true">{{this}}</span>
+      {{/each}}
+      {{#each celle}}
+      {{#if this.fuori}}
+      <span class="agent-cal-cella fuori">{{this.numero}}</span>
+      {{else}}
+      <button type="button" data-action="calGiorno" data-giorno="{{this.chiave}}"
+              class="agent-cal-cella{{#if this.oggi}} oggi{{/if}}{{#if this.scelto}} scelto{{/if}}">
+        {{this.numero}}
+        {{#if this.punto}}<span class="agent-cal-punto"></span>{{/if}}
+      </button>
+      {{/if}}
+      {{/each}}
+    </div>
+
+    {{#if tornaOggi}}
+    <button type="button" class="agent-conferma" data-action="calMese" data-mese="0">
+      <i class="fa-solid fa-rotate-left"></i> {{localize "CPRX.CalTornaOggi"}}
+    </button>
+    {{/if}}
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{giornoLungo}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    {{#if scheda}}
+    <div class="agent-modulo">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.CampoTitolo"}} *</span>
+        <input type="text" name="calTitolo" value="{{scheda.titolo}}" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.CampoTesto"}}</span>
+        <textarea name="calTesto" rows="3">{{scheda.testo}}</textarea>
+      </label>
+      {{!-- Il giorno e' quello toccato nella griglia. Si puo' spostare da
+            qui, per chi rinvia un evento senza riscriverlo. --}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.TempoCampoGiorno"}}</span>
+        <input type="date" name="calGiorno" value="{{scheda.giorno}}" />
+      </label>
+      {{!-- Chi lo vede. Le due voci dicono per esteso cosa succede: un
+            appunto del master non deve finire sul telefono di nessuno. --}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.CalChiLoVede"}}</span>
+        <select name="calVisibilita">
+          <option value="privato" {{#if scheda.privato}}selected{{/if}}>{{localize "CPRX.CalPrivato"}}</option>
+          <option value="tavolo" {{#unless scheda.privato}}selected{{/unless}}>{{localize "CPRX.CalPubblico"}}</option>
+        </select>
+      </label>
+
+      <div class="agent-azioni-riga">
+        <button type="button" class="agent-primario" data-action="calSalva">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}
+        </button>
+        <button type="button" data-action="fascicoloAnnulla">{{localize "CPRX.Annulla"}}</button>
+        {{#unless scheda.nuova}}
+        <button type="button" data-action="calElimina" data-id="{{scheda.id}}">
+          <i class="fa-solid fa-trash"></i> {{localize "CPRX.Elimina"}}
+        </button>
+        {{/unless}}
+      </div>
+    </div>
+    {{else}}
+
+    {{#if haEventiGiorno}}
+    <ul class="agent-elenco">
+      {{#each eventiGiorno}}
+      <li class="agent-voce">
+        <button type="button" class="agent-voce-apri" data-action="fascicoloApri" data-id="{{this.id}}">
+          <span class="agent-voce-titolo">
+            {{#if this.privato}}<i class="fa-solid fa-lock" title="{{localize 'CPRX.CalPrivatoBreve'}}"></i>{{else}}<i class="fa-solid fa-users" title="{{localize 'CPRX.CalPubblicoBreve'}}"></i>{{/if}}
+            {{this.titolo}}
+          </span>
+          <span class="agent-voce-sotto">{{#if this.privato}}{{localize "CPRX.CalPrivatoBreve"}}{{else}}{{localize "CPRX.CalPubblicoBreve"}}{{/if}}{{#if this.testo}} · {{this.testo}}{{/if}}</span>
+        </button>
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="calElimina" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Elimina'}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.CalNienteQuelGiorno"}}</p>
+    {{/if}}
+
+    <button type="button" class="agent-tasto-lungo" data-action="fascicoloNuovo">
+      <i class="fa-solid fa-plus"></i> {{localize "CPRX.TempoNuovoEvento"}}
+    </button>
+    {{/if}}
+
+    {{!-- ---------------------- far passare il tempo ---------------------- --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.TempoAvanza"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-azioni-riga">
+      {{#each salti}}
+      <button type="button" data-action="tempoAvanza" data-secondi="{{this.secondi}}">
+        + {{this.etichetta}}
+      </button>
+      {{/each}}
+      <button type="button" data-action="tempoMese">+ {{localize "CPRX.TempoUnMese"}}</button>
+    </div>
+
+    <div class="agent-riga-stato">
+      <span class="agent-riga-nome">{{localize "CPRX.TempoCanoneAuto"}}</span>
+      <button type="button" class="agent-leva{{#if mesiAuto}} acceso{{/if}}"
+              data-action="tempoAuto" aria-pressed="{{mesiAuto}}"></button>
+    </div>
+    {{!-- La levetta da sola non dice in che stato sei: la riga sotto sì. --}}
+    <p class="agent-nota">
+      {{#if mesiAuto}}{{localize "CPRX.TempoCanoneAutoAcceso"}}
+      {{else}}{{localize "CPRX.TempoCanoneAutoSpento"}}{{/if}}
+    </p>
+
+    {{!-- La data a mano. Non fa scattare niente: spostare l'ambientazione
+          di trent'anni non e' trent'anni di affitto non pagato. Si fa una
+          volta a inizio campagna, quindi sta piegata. --}}
+    <details class="agent-console-piega">
+    <summary>{{localize "CPRX.TempoImposta"}}</summary>
+    <p class="agent-nota">{{localize "CPRX.TempoImpostaNota"}}</p>
+    <div class="agent-tempo-riga">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.TempoCampoGiorno"}}</span>
+        <input type="date" name="tempoGiorno" value="{{giornoOra}}" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.TempoCampoOrario"}}</span>
+        <input type="time" name="tempoOrario" value="{{orarioOra}}" />
+      </label>
+    </div>
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="tempoImposta">
+        <i class="fa-solid fa-calendar-day"></i> {{localize "CPRX.TempoVai"}}
+      </button>
+    </div>
+    </details>
+
+    {{!-- -------------------- la coda del downtime -------------------- --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.DtCoda"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    {{#if codaVuota}}
+    <p class="agent-vuoto">{{localize "CPRX.DtCodaVuota"}}</p>
+    {{else}}
+    {{#each coda}}
+    <div class="agent-dt-riga">
+      <div class="agent-dt-capo">
+        <i class="{{this.icona}}"></i>
+        <span class="agent-dt-nome">{{this.nome}}</span>
+        <span class="agent-dt-stato">
+          {{localize "CPRX.CalSettimana"}} {{this.settimana}} · {{this.etichetta}}
+        </span>
+      </div>
+      {{#if this.nota}}<p class="agent-dt-nota">{{this.nota}}</p>{{/if}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.DtEsito"}}</span>
+        <textarea name="dtEsito-{{this.id}}" rows="2"
+                  placeholder="{{localize 'CPRX.DtEsitoEsempio'}}"></textarea>
+      </label>
+      <button type="button" class="agent-primario agent-conferma" data-action="dtChiudi"
+              data-attore="{{this.attore}}" data-id="{{this.id}}">
+        <i class="fa-solid fa-check"></i> {{localize "CPRX.DtChiudi"}}
+      </button>
+    </div>
+    {{/each}}
+    {{/if}}
+  </div>
+  {{/if}}

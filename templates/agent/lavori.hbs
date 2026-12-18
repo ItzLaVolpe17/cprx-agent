@@ -1,0 +1,73 @@
+  {{#if vistaLavori}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      {{#if puoScrivere}}
+      <button type="button" class="agent-aggiungi agent-solo-icona" data-action="nuovo"
+              title="{{localize 'CPRX.Nuovo'}}"><i class="fa-solid fa-plus"></i></button>
+      {{/if}}
+    </header>
+
+    <div class="agent-pillole">
+      {{#each filtriGig}}
+      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+              data-action="filtroGig" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+      {{/each}}
+    </div>
+
+    {{#if vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.ElencoVuoto"}}</p>
+    {{else}}
+    {{!-- Una scheda per lavoro, staccate: qui ogni voce ha quattro righe, e
+          attaccarle vorrebbe dire un muro. --}}
+    <div class="agent-gig">
+      {{#each lavori}}
+      <article class="agent-gig-scheda stato-{{this.stato}}">
+        <header>
+          <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
+          <span class="agent-gig-chi">
+            <span class="agent-gig-titolo">
+              {{this.titolo}}
+              {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.DaMaster'}}"></i>{{/if}}
+            </span>
+            {{#if this.committente}}<span class="agent-etichetta">{{this.committente}}</span>{{/if}}
+          </span>
+          <span class="agent-gig-stato">{{this.etichettaStato}}</span>
+        </header>
+
+        {{!-- Un incarico del master dice a chi e' dato: a tutta la squadra o
+              solo a te. Chi gioca deve sapere se e' una cosa del gruppo. --}}
+        {{#if this.delMaster}}
+        <span class="agent-gig-per {{#if this.perSquadra}}squadra{{/if}}">
+          <i class="fa-solid {{#if this.perSquadra}}fa-users{{else}}fa-user{{/if}}"></i> {{this.etichettaPer}}
+        </span>
+        {{/if}}
+
+        {{#if this.dettagli}}<p class="agent-gig-testo">{{this.dettagli}}</p>{{/if}}
+
+        <footer>
+          <span class="agent-progresso"><i style="width: {{this.avanzamento}}%"></i></span>
+          {{#if this.ricompensa}}<span class="agent-gig-paga">{{this.ricompensa}}</span>{{/if}}
+        </footer>
+
+        {{#if ../puoScrivere}}{{#unless this.delMaster}}
+        <div class="agent-gig-azioni">
+          <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="modifica"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Apri'}}">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="elimina"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Elimina'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        {{/unless}}{{/if}}
+      </article>
+      {{/each}}
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -6,7 +6,7 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  adesso, davanti, mescola, proteggiAzioni, ridisegnoRaccolto
+  adesso, davanti, mescola, proteggiAzioni, ridisegnoRaccolto, caricaParziali
 } from "./comune.js";
 import {
   applicaTemaA, chiamataMaster, durataDa, elencoGiocatori,
@@ -316,6 +316,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _preRender(context, options) {
     await super._preRender?.(context, options);
+    await caricaParziali();
     this._campiSalvati = null;
     if (!this._conservaCampi) return;
     this._conservaCampi = false;

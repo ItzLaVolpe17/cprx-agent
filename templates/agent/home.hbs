@@ -1,0 +1,195 @@
+  {{#if vistaHome}}
+  <div class="agent-home">
+
+    <div class="agent-vetrino">
+      <div class="agent-pista" data-pista style="transform: {{pista}}">
+
+        {{!-- ---------------------- pagina 0: quadro ---------------------- --}}
+        <div class="agent-pagina quadro {{#if paginaQuadro}}attiva{{/if}}">
+
+          <div class="agent-data">{{dataLunga}}</div>
+          <div class="agent-orologione" data-orologio>--:--</div>
+
+          <header class="agent-blocco">
+            <span class="agent-ritratto-cornice">
+              <img class="agent-ritratto" src="{{immagine}}" alt="" />
+            </span>
+            <div class="agent-blocco-testo">
+              <span class="agent-blocco-nome">{{handle}}</span>
+              <span class="agent-blocco-vero">{{nomeSotto}}</span>
+              <span class="agent-blocco-riga">{{localize "CPRX.DispositivoRegistrato"}}</span>
+            </div>
+          </header>
+
+          {{!-- Tre cifre e basta: rubrica, lavori aperti, il tuo nome sulla
+                strada. Il dispositivo sta nella pagina di sistema. --}}
+          <div class="agent-cifre">
+            {{#each conteggi}}
+            <div class="agent-cifra">
+              <span class="agent-cifra-valore">{{this.valore}}</span>
+              <span class="agent-etichetta">{{this.etichetta}}</span>
+            </div>
+            {{/each}}
+          </div>
+
+          <div class="agent-sezione-riga">
+            <span class="agent-etichetta">{{localize "CPRX.Notifiche"}}</span>
+            <span class="agent-filetto"></span>
+            {{#if nonLetti}}<span class="agent-etichetta acceso">{{nonLetti}}</span>{{/if}}
+          </div>
+
+          {{#if haNotifiche}}
+          <ul class="agent-avvisi">
+            {{#each notifiche}}
+            <li>
+              <button type="button" class="agent-avviso genere-{{this.genere}} {{#if this.nuovo}}nuovo{{/if}}"
+                      data-action="{{this.azione}}" data-app="{{this.app}}"
+                      {{#if this.scheda}}data-scheda="{{this.scheda}}"{{/if}}
+                      {{#if this.numero}}data-numero="{{this.numero}}"{{/if}}
+                      {{#if this.email}}data-email="{{this.email}}"{{/if}}>
+                <span class="agent-avviso-icona"><i class="{{this.icona}}"></i></span>
+                <span class="agent-avviso-testo">
+                  <span class="agent-avviso-alto">
+                    <span class="agent-avviso-titolo">{{this.titolo}}</span>
+                    <span class="agent-avviso-ora">{{this.ora}}</span>
+                  </span>
+                  <span class="agent-avviso-riga">{{this.testo}}</span>
+                </span>
+              </button>
+            </li>
+            {{/each}}
+          </ul>
+          {{else}}
+          <p class="agent-vuoto">{{localize "CPRX.NessunaNotifica"}}</p>
+          {{/if}}
+        </div>
+
+        {{!-- ------------------- pagina 1: applicazioni ------------------- --}}
+        <div class="agent-pagina {{#if paginaApp}}attiva{{/if}}" data-pagina-indice="1">
+          <div class="agent-sezione-riga">
+            <span class="agent-etichetta">{{localize "CPRX.Applicazioni"}}</span>
+            <span class="agent-filetto"></span>
+            <span class="agent-etichetta">{{quanteApp}}</span>
+          </div>
+
+          {{!-- La classe `app-<chiave>` non e' decorativa: da li' la
+                mattonella prende la tinta dell'App, dallo stesso blocco che
+                la da' alla scocca quando l'App si apre. --}}
+          <div class="agent-griglia">
+            {{#each app}}
+            <button type="button" class="agent-icona app-{{this.chiave}}"
+                    data-action="apriApp" data-app="{{this.chiave}}">
+              <span class="agent-icona-piastra"><i class="{{this.icona}}"></i></span>
+              <span class="agent-icona-nome">{{this.etichetta}}</span>
+              {{#if this.conteggio}}<span class="agent-pallino">{{this.conteggio}}</span>{{/if}}
+            </button>
+            {{/each}}
+
+            {{#each installate}}
+            <button type="button" class="agent-icona app-{{this.chiave}}"
+                    data-action="apriApp" data-app="{{this.chiave}}">
+              <span class="agent-icona-piastra"><i class="{{this.icona}}"></i></span>
+              <span class="agent-icona-nome">{{this.etichetta}}</span>
+              {{#if this.conteggio}}<span class="agent-pallino">{{this.conteggio}}</span>{{/if}}
+            </button>
+            {{/each}}
+          </div>
+        </div>
+
+        {{!-- ---------------- pagina 2: rete e sistema -------------------- --}}
+        <div class="agent-pagina {{#if paginaSistema}}attiva{{/if}}" data-pagina-indice="2">
+          <div class="agent-sezione-riga">
+            <span class="agent-etichetta">{{localize "CPRX.ReteSistema"}}</span>
+            <span class="agent-filetto"></span>
+          </div>
+
+          <div class="agent-quadretti">
+            <div class="agent-quadretto">
+              <span class="agent-etichetta">{{localize "CPRX.NumeroAgent"}}</span>
+              <span class="agent-quadretto-valore">{{numeroSistema}}</span>
+            </div>
+            <div class="agent-quadretto">
+              <span class="agent-etichetta">{{localize "CPRX.Archivio"}}</span>
+              <span class="agent-quadretto-valore secondo">{{archivio}}</span>
+              <span class="agent-barra"><i style="width: {{archivioPercento}}%"></i></span>
+              <span class="agent-quadretto-nota">{{localize "CPRX.ArchivioSu"}} {{archivioLimite}}</span>
+            </div>
+          </div>
+
+          {{!-- Interruttori veri: si premono e cambiano il flag subito. --}}
+          <div class="agent-righe">
+            <button type="button" class="agent-riga-stato" data-action="commuta" data-flag="agentInterno"
+                    {{#unless puoScrivere}}disabled{{/unless}}>
+              <span class="agent-riga-nome">{{localize "CPRX.AgentInterno"}}</span>
+              <span class="agent-leva {{#if agentInterno}}acceso{{/if}}"></span>
+            </button>
+            <button type="button" class="agent-riga-stato" data-action="commuta" data-flag="gps"
+                    {{#unless puoScrivere}}disabled{{/unless}}>
+              <span class="agent-riga-nome">{{localize "CPRX.TracciamentoGps"}}</span>
+              <span class="agent-leva {{#if gps}}acceso{{/if}}"></span>
+            </button>
+            <div class="agent-riga-stato">
+              <span class="agent-riga-nome">{{localize "CPRX.MessaggiNonLetti"}}</span>
+              <span class="agent-riga-valore">{{nonLetti}}</span>
+            </div>
+          </div>
+
+          {{!-- Due scorciatoie che su un telefono ci sono sempre: le
+                impostazioni per intero, e il blocco. --}}
+          <div class="agent-righe">
+            <button type="button" class="agent-riga-stato agent-riga-vai"
+                    data-action="apriApp" data-app="impostazioni">
+              <span class="agent-riga-nome">{{localize "CPRX.Impostazioni"}}</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" class="agent-riga-stato agent-riga-vai" data-action="blocca">
+              <span class="agent-riga-nome">{{localize "CPRX.BloccaDispositivo"}}</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="agent-sezione-riga">
+            <span class="agent-etichetta">{{localize "CPRX.Dispositivo"}}</span>
+            <span class="agent-filetto"></span>
+          </div>
+
+          <div class="agent-righe">
+            {{#each dispositivo}}
+            <div class="agent-riga-stato">
+              <span class="agent-riga-nome">{{this.etichetta}}</span>
+              <span class="agent-riga-valore">{{this.valore}}</span>
+            </div>
+            {{/each}}
+          </div>
+
+          <div class="agent-sezione-riga">
+            <span class="agent-etichetta">{{localize "CPRX.LogDispositivo"}}</span>
+            <span class="agent-filetto"></span>
+          </div>
+
+          {{#if haRegistro}}
+          <div class="agent-registro">
+            {{#each registro}}
+            <div><span class="{{#if this.allarme}}allarme{{/if}}">{{this.ora}}</span> {{this.testo}}</div>
+            {{/each}}
+          </div>
+          {{else}}
+          <p class="agent-vuoto">{{localize "CPRX.LogVuoto"}}</p>
+          {{/if}}
+        </div>
+
+      </div>
+    </div>
+
+    <div class="agent-pallini">
+      {{#each pagine}}
+      <button type="button" class="agent-pallino-pagina {{#if this.attiva}}attivo{{/if}}"
+              data-action="pagina" data-pagina="{{this.indice}}"
+              title="{{this.indice}}"><span></span></button>
+      {{/each}}
+    </div>
+
+    {{!-- La barra che stava qui adesso e' il dock, in fondo alla scocca:
+          c'e' in ogni schermata, non solo sulla home. --}}
+  </div>
+  {{/if}}

@@ -1,0 +1,75 @@
+  {{#if vistaFortify}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+    <p class="agent-installata-testo">{{descrizione}}</p>
+
+    {{#if marcatura}}
+    <div class="agent-sfida agent-fortify-marcata">
+      <span class="agent-chiamata-stato">{{localize "CPRX.FortifyPronta"}}</span>
+      <span class="agent-chiamata-nome">{{marcatura.bersaglio}}</span>
+      {{#if marcatura.pf}}
+      <span class="agent-fortify-pf">{{localize "CPRX.FortifyPf"}} · {{marcatura.pf}}</span>
+      {{/if}}
+      <span class="agent-chiamata-numero">{{marcatura.quando}}</span>
+      {{#if puoScrivere}}
+      <div class="agent-modulo-azioni">
+        <button type="button" class="agent-primario" data-action="fortifyUsa">
+          <i class="fa-solid fa-dice-d6"></i> {{localize "CPRX.FortifyUsa"}}
+        </button>
+        <button type="button" data-action="fortifyScarta">{{localize "CPRX.Scarta"}}</button>
+      </div>
+      {{/if}}
+    </div>
+    {{else}}
+    {{#if puoScrivere}}
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.FortifyBersaglio"}}</span>
+      <input type="text" name="bersaglio" value="{{bersaglio}}"
+             placeholder="{{localize 'CPRX.FortifyEsempio'}}" />
+    </label>
+    <button type="button" class="agent-cta" data-action="fortifyScandisci">
+      <i class="fa-solid fa-magnifying-glass-chart"></i> {{localize "CPRX.FortifyScandisci"}}
+    </button>
+
+    {{!-- Gli esempi del Manuale Base coi loro PF. Toccarne uno scrive il
+          nome nel campo; la scansione resta quella del manuale. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.FortifyCoperture"}}</span>
+      <span class="agent-filetto"></span>
+      <span class="agent-etichetta">PF</span>
+    </div>
+    <div class="agent-fortify-coperture">
+      {{#each coperture}}
+      <button type="button" class="agent-fortify-cop {{#if this.scelta}}scelta{{/if}}"
+              data-action="fortifyCopertura" data-copertura="{{this.chiave}}">
+        <span class="agent-fortify-cop-nome">{{this.nome}}</span>
+        <span class="agent-fortify-cop-pf">{{this.pf}}</span>
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{#if fortifyStorico.length}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.FortifyStorico"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each fortifyStorico}}
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.bersaglio}}{{#if this.pf}} · {{this.pf}} PF{{/if}}</span>
+          <span class="agent-voce-sotto">{{this.esito}} · {{this.quando}}</span>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

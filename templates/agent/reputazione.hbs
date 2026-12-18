@@ -1,0 +1,57 @@
+  {{#if vistaReputazione}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    {{#if repNota}}
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">{{localize "CPRX.RepTuoNome"}}</span>
+        <span class="agent-conto-numero-riga">{{repLivello}}</span>
+      </div>
+      <div class="agent-conto-cifra">{{repValore}}</div>
+      <p class="agent-nota{{#if repPubblica}} agent-abbonato{{/if}}">
+        <i class="fa-solid fa-tower-broadcast"></i> {{repPortata}}
+      </p>
+    </div>
+
+    {{!-- La scala: dove sei e quanto manca al gradino dopo. --}}
+    <div class="agent-rep-scala">
+      {{#each repScala}}
+      <div class="agent-rep-gradino{{#if this.qui}} qui{{/if}}">
+        <span class="agent-rep-soglia">{{this.da}}+</span>
+        <span class="agent-rep-nome">{{this.etichetta}}</span>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.RepRegistro"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">{{localize "CPRX.RepRegistroNota"}}</p>
+
+    {{#if repHaRegistro}}
+    <ul class="agent-elenco">
+      {{#each repRegistro}}
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.testo}}</span>
+          {{#if this.motivo}}<span class="agent-voce-sotto">{{this.motivo}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.RepRegistroVuoto"}}</p>
+    {{/if}}
+
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.RepNonLetta"}}</p>
+    {{/if}}
+  </div>
+  {{/if}}

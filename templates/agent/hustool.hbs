@@ -1,0 +1,66 @@
+  {{#if vistaHustool}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    {{!-- L'ultimo lavoretto, letto qui: prima l'esito stava solo nella
+          carta in chat. --}}
+    {{#if husUltimo}}
+    <div class="agent-eroe agent-hus-esito {{#if husUltimo.male}}male{{/if}} {{#if husUltimo.guai}}guai{{/if}}">
+      <span class="agent-etichetta acceso">{{localize "CPRX.HusUltimo"}} · {{husUltimo.quando}}</span>
+      <span class="agent-eroe-titolo">{{husUltimo.nome}}</span>
+      <span class="agent-hus-frase">{{husUltimo.frase}}</span>
+      <span class="agent-etichetta">{{husUltimo.esito}} · {{husUltimo.pagaTesto}}</span>
+    </div>
+    {{/if}}
+
+    {{!-- Tre offerte da un elenco chiuso. Sono titoli: ognuna dura
+          mezz'ora, paga dieci e si decide col d10 del manuale. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.HusTitolo"}}</span>
+      <span class="agent-filetto"></span>
+      <span class="agent-etichetta">{{husMinuti}}′ · {{husPaga}} eb</span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each husOfferte}}
+      <li class="agent-voce agent-hus-offerta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{../husMinuti}}′ · {{../husPaga}} eb</span>
+        </div>
+        {{#if ../puoScrivere}}
+        <button type="button" class="agent-hus-prendi" data-action="husLavoretto" data-lavoro="{{this.chiave}}">
+          {{localize "CPRX.HusPrendi"}}
+        </button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    <p class="agent-nota">{{localize "CPRX.HusRegola"}}</p>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.HusStorico"}}</span>
+      <span class="agent-filetto"></span>
+      {{#if husTotale}}<span class="agent-etichetta acceso">{{husTotale}} eb</span>{{/if}}
+    </div>
+    {{#if husVuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.HusVuoto"}}</p>
+    {{else}}
+    <ul class="agent-elenco">
+      {{#each husStorico}}
+      <li class="agent-voce {{#if this.male}}persa{{/if}}">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.titolo}}</span>
+          <span class="agent-voce-sotto">{{#if this.sotto}}{{this.sotto}} · {{/if}}{{this.quando}}</span>
+        </div>
+        <span class="agent-movimento-cifra">{{this.pagaTesto}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,40 @@
+  {{#if vistaNota}}
+  {{!-- Una nota aperta: il testo formattato per intero. L'HTML viene da
+        `formattaNota()`, che sfugge tutto quello che il giocatore ha scritto
+        prima di aggiungere i suoi tag: per questo e' l'unico posto dove la
+        triplice graffa e' ammessa su un testo di un giocatore. --}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="notaChiudi">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    <article class="agent-nota-aperta">
+      <header>
+        <h4 class="agent-nota-titolo">
+          {{nota.titolo}}
+          {{#if nota.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.DaMaster'}}"></i>{{/if}}
+        </h4>
+        <span class="agent-etichetta">{{nota.quando}}{{#if nota.spunte}} · <i class="fa-solid fa-list-check"></i> {{nota.spunte.fatte}}/{{nota.spunte.totali}}{{/if}}</span>
+      </header>
+      {{#if nota.vuota}}
+      <p class="agent-vuoto">{{localize "CPRX.NotaVuota"}}</p>
+      {{else}}
+      <div class="agent-nota-corpo">{{{nota.html}}}</div>
+      {{/if}}
+    </article>
+
+    {{#if puoScrivere}}
+    <div class="agent-nota-comandi">
+      <button type="button" class="agent-cta" data-action="modifica" data-id="{{nota.id}}">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.Modifica"}}
+      </button>
+      <button type="button" class="agent-tasto-lungo" data-action="elimina" data-id="{{nota.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Elimina"}}
+      </button>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}

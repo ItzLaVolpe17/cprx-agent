@@ -9,7 +9,7 @@
 
 import {
   APP, APP_ACQUISTABILI, MODULO, SUONO_CHIAMATA, SUONO_MESSAGGIO, TEMI,
-  TIPO, accredita, suona, trovaEddies, adesso, inCoda
+  TIPO, accredita, suona, trovaEddies, adesso, inCoda, caricaParziali
 } from "./comune.js";
 import {
   aggiungiIdentitaMaster, annuncia, applicaAccredito, applicaRemoto,
@@ -46,6 +46,8 @@ export function ridisegnaTutte() {
 }
 
 Hooks.once("init", () => {
+  // I parziali delle viste: si caricano subito, le finestre li aspettano.
+  caricaParziali();
   game.settings.register(MODULO, "tema", {
     name: "CPRX.ImpostazioneTema", hint: "CPRX.ImpostazioneTemaNota",
     scope: "client", config: true, type: String, choices: TEMI,

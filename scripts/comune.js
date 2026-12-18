@@ -849,3 +849,46 @@ export function mescola(destinazione, sorgente = {}) {
     Object.defineProperty(destinazione, nome, { ...descrittore, enumerable: false });
   }
 }
+
+/**
+ * I parziali dei due template: una vista per file, in templates/agent/ e
+ * templates/master/. agent.hbs e master.hbs li chiamano con `{{> "..."}}`,
+ * e Foundry li deve avere registrati prima del primo ridisegno. Foundry non
+ * puo' leggere una cartella (un giocatore non ha il FilePicker), quindi
+ * l'elenco e' scritto qui; verifica.cjs controlla che sia uguale ai file.
+ */
+export const PARZIALI = [
+  "agent/alex.hbs", "agent/appStore.hbs", "agent/banca.hbs",,
+  "agent/bangme.hbs", "agent/bigIaaa.hbs", "agent/blocco.hbs",,
+  "agent/braindance.hbs", "agent/brainwasher.hbs", "agent/calendario.hbs",,
+  "agent/casa.hbs", "agent/chiamata.hbs", "agent/conversazione.hbs",,
+  "agent/corp.hbs", "agent/distrutto.hbs", "agent/elflines.hbs",,
+  "agent/form.hbs", "agent/fortify.hbs", "agent/garden.hbs",,
+  "agent/gladiator.hbs", "agent/home.hbs", "agent/hustool.hbs",,
+  "agent/impostazioni.hbs", "agent/installata.hbs", "agent/lavori.hbs",,
+  "agent/lista.hbs", "agent/medscan.hbs", "agent/messaggi.hbs",,
+  "agent/ncpd.hbs", "agent/negozio.hbs", "agent/nota.hbs",,
+  "agent/nuovoGruppo.hbs", "agent/patchpro.hbs", "agent/qg.hbs",,
+  "agent/reputazione.hbs", "agent/roach.hbs", "agent/sentinel.hbs",,
+  "agent/setup.hbs", "agent/telefono.hbs", "agent/watchbox.hbs",,
+  "agent/ziggurat.hbs", "agent/zpost.hbs",
+  "master/arena.hbs", "master/banca.hbs", "master/braindance.hbs",,
+  "master/corp.hbs", "master/garden.hbs", "master/incarichi.hbs",,
+  "master/ncpd.hbs", "master/posta.hbs", "master/qg.hbs",,
+  "master/sessione.hbs", "master/stati.hbs", "master/tavolo.hbs",,
+  "master/tempo.hbs", "master/ziggurat.hbs"
+].map(p => `modules/${MODULO}/templates/${p}`);
+
+let parzialiCaricati = null;
+
+/**
+ * Carica i parziali una volta sola. La chiama `init`, e le due finestre la
+ * aspettano in `_preRender`: chi apre l'Agent prima che i file siano
+ * arrivati aspetta invece di trovarsi un parziale che non c'e'.
+ * `loadTemplates` in v13 sta in `foundry.applications.handlebars`.
+ */
+export function caricaParziali() {
+  const carica = foundry.applications.handlebars?.loadTemplates ?? globalThis.loadTemplates;
+  parzialiCaricati ??= carica(PARZIALI);
+  return parzialiCaricati;
+}

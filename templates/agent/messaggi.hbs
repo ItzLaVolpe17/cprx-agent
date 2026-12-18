@@ -1,0 +1,82 @@
+  {{#if vistaMessaggi}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <span class="agent-saldo">{{numeroMio}}</span>
+    </header>
+
+    <div class="agent-cerca">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="ricerca" value="{{ricerca}}"
+             placeholder="{{localize 'CPRX.Cerca'}}" />
+    </div>
+
+    <div class="agent-pillole">
+      {{#each filtriMsg}}
+      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+              data-action="filtroMsg" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+      {{/each}}
+    </div>
+
+    {{#if vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.NessunaConversazione"}}</p>
+    {{else}}
+    {{!-- Il non letto e' un punto, non un contatore: quante righe non hai
+          letto non cambia niente, che ce ne siano lo cambia. --}}
+    <ul class="agent-elenco">
+      {{#each conversazioni}}
+      <li class="agent-voce agent-filo-riga {{#if this.nonLetti}}nuovo{{/if}} {{#if this.gruppo}}di-gruppo{{/if}}">
+        <span class="agent-tondo-iniziali">
+          {{#if this.gruppo}}<i class="fa-solid fa-users"></i>
+          {{else if this.senzaNome}}<i class="fa-solid fa-user"></i>
+          {{else}}{{this.iniziale}}{{/if}}
+        </span>
+        <button type="button" class="agent-voce-apri" data-action="apriConversazione"
+                data-numero="{{this.numero}}">
+          <span class="agent-filo-testata">
+            <span class="agent-voce-titolo">{{this.nome}}</span>
+            <span class="agent-filo-quando">{{this.quando}}</span>
+          </span>
+          <span class="agent-filo-coda">
+            <span class="agent-voce-sotto">{{this.anteprima}}</span>
+            {{#if this.nonLetti}}<i class="agent-punto"></i>{{/if}}
+          </span>
+        </button>
+        {{#if ../puoScrivere}}
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="cancellaChat"
+                  data-numero="{{this.numero}}" title="{{localize 'CPRX.CancellaChat'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{!-- Aprire un filo nuovo sta in fondo, non in cima: la cosa che si fa
+          entrando nei messaggi e' leggere quelli che ci sono. Il numero si
+          scrive quando serve — di solito si scrive a chi ti ha gia' scritto,
+          e il campo sempre aperto era una riga di modulo in mezzo a un
+          elenco. --}}
+    {{#if puoScrivere}}
+    {{#if compositore}}
+    <div class="agent-riga">
+      <input type="text" name="composto" value="" placeholder="{{localize 'CPRX.NuovoNumero'}}" />
+      <button type="button" class="agent-solo-icona" data-action="apriConversazione"
+              title="{{localize 'CPRX.Scrivi'}}"><i class="fa-solid fa-pen-to-square"></i></button>
+      <button type="button" class="agent-solo-icona" data-action="gruppoNuovo"
+              title="{{localize 'CPRX.GruppoNuovo'}}"><i class="fa-solid fa-users"></i></button>
+    </div>
+    {{/if}}
+    <button type="button" class="agent-tasto-lungo {{#if compositore}}attivo{{/if}}"
+            data-action="compositore">
+      {{#if compositore}}{{localize "CPRX.Annulla"}}{{else}}{{localize "CPRX.NuovoMessaggio"}}{{/if}}
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}

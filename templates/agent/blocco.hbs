@@ -1,0 +1,26 @@
+  {{#if vistaBlocco}}
+  <div class="agent-schermo agent-blocco-vetro">
+    <div class="agent-blocco-ora">
+      <span class="agent-orologione" data-orologio>--:--</span>
+      <span class="agent-blocco-data">{{dataLunga}}</span>
+    </div>
+
+    <div class="agent-blocco-chi">
+      <span class="agent-blocco-nome">{{nomeBlocco}}</span>
+      <span class="agent-blocco-riga">{{numeroMio}}</span>
+    </div>
+
+    {{#if nonLetti}}
+    <div class="agent-blocco-avviso">
+      <i class="fa-solid fa-comment-sms"></i>
+      {{localize "CPRX.MessaggiNonLetti"}} · {{nonLetti}}
+    </div>
+    {{/if}}
+
+    <button type="button" class="agent-impronta" data-action="sblocca"
+            title="{{localize 'CPRX.Sblocca'}}" aria-label="{{localize 'CPRX.Sblocca'}}">
+      <i class="fa-solid fa-fingerprint"></i>
+    </button>
+    <span class="agent-blocco-invito">{{localize "CPRX.Sblocca"}}</span>
+  </div>
+  {{/if}}

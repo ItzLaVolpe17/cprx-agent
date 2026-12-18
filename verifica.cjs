@@ -48,6 +48,24 @@ Handlebars.registerHelper("localize", (chiave) => {
   return it[chiave] ?? chiave;
 });
 
+// Le viste stanno in parziali (templates/agent/, templates/master/): si
+// registrano col nome che hanno in Foundry, e devono essere quelli che il
+// modulo carica (PARZIALI in comune.js).
+let parzialiSbagliati = false;
+const parzialiSuDisco = require("./test/parziali.cjs").registraParziali(Handlebars, RADICE);
+{
+  const testo = fs.readFileSync(path.join(RADICE, "scripts/comune.js"), "utf8");
+  const elenco = /export const PARZIALI = \[([\s\S]*?)\]\.map/.exec(testo);
+  const dichiarati = elenco ? [...elenco[1].matchAll(/"([^"]+)"/g)].map(m => m[1]) : [];
+  const percorsi = dichiarati.map(p => p.startsWith("modules/") ? p : `modules/cprx-agent/templates/${p}`);
+  const mancano = parzialiSuDisco.filter(p => !percorsi.includes(p));
+  const inPiu = percorsi.filter(p => !parzialiSuDisco.includes(p));
+  if (mancano.length || inPiu.length) {
+    console.log(`ROTTA PARZIALI in comune.js non corrisponde a templates/: mancano ${mancano.join(", ") || "-"}; in piu' ${inPiu.join(", ") || "-"}`);
+    parzialiSbagliati = true;
+  }
+}
+
 const modello = Handlebars.compile(sorgente);
 
 const base = {
@@ -2527,4 +2545,4 @@ if (mancanti.size) {
   errori += mancanti.size;
 }
 
-process.exit(errori ? 1 : 0);
+process.exit(errori || parzialiSbagliati ? 1 : 0);

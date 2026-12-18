@@ -1,0 +1,71 @@
+  {{#if vistaZiggurat}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    {{!-- Lo sportello unico: si sfoglia per categoria e si cerca. Lo
+          compila il master dalla sua console. --}}
+    <div class="agent-riga">
+      <input type="text" name="ricerca" value="{{ricerca}}"
+             placeholder="{{localize 'CPRX.ZigguratCerca'}}" />
+      <button type="button" class="agent-solo-icona" data-action="zigguratCerca"
+              title="{{localize 'CPRX.Cerca'}}"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <div class="agent-pacchetti">
+      <button type="button" class="agent-linguetta {{#unless filtroAttivo}}attiva{{/unless}}"
+              data-action="zigguratCategoria" data-categoria="">
+        {{localize "CPRX.TutteLeCategorie"}}
+      </button>
+      {{#each categorie}}
+      <button type="button" class="agent-linguetta {{#if this.attiva}}attiva{{/if}}"
+              data-action="zigguratCategoria" data-categoria="{{this.chiave}}">
+        {{this.etichetta}} {{#if this.conteggio}}<b>{{this.conteggio}}</b>{{/if}}
+      </button>
+      {{/each}}
+    </div>
+
+    {{#if dbVuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.ZigguratDbVuoto"}}</p>
+    {{else}}
+      {{#if vuoto}}
+      <p class="agent-vuoto">{{localize "CPRX.NienteInVetrina"}}</p>
+      {{else}}
+      <ul class="agent-elenco">
+        {{#each voci}}
+        <li class="agent-voce-zig">
+          <div class="agent-zig-alto">
+            <span class="agent-voce-titolo">{{this.nome}}</span>
+            <span class="agent-etichetta">{{this.categoria}}</span>
+          </div>
+          {{#if this.zona}}<span class="agent-voce-sotto">{{this.zona}}</span>{{/if}}
+          {{#if this.testo}}<p class="agent-zig-testo">{{this.testo}}</p>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    {{/if}}
+
+    {{#if puoScrivere}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.ZigguratCitta"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-riga">
+      <input type="text" name="citta" value="{{citta}}" placeholder="Night City" />
+      <button type="button" class="agent-tasto-testo" data-action="zigguratSalva">
+        <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Salva"}}</button>
+    </div>
+
+    {{#if attiva}}
+    <button type="button" class="agent-primario agent-conferma" data-action="zigguratConsulta">
+      <i class="fa-solid fa-city"></i> {{localize "CPRX.ZigguratConsulta"}} (+{{bonus}})
+    </button>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

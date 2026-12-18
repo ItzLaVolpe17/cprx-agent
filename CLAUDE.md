@@ -36,8 +36,10 @@ scripts/finestra/      i metodi dell'Agent, un file per vista, montati
                        sulla classe con mescola()
 scripts/master.js      la classe AgentMaster: ciclo di vita, linguette
 scripts/master/        i metodi della console, un file per linguetta
-templates/agent.hbs    template unico, un blocco {{#if}} per ogni vista
+templates/agent.hbs    la scocca del telefono; ogni vista e' un parziale
+templates/agent/       un parziale per vista, il suo blocco {{#if}} intero
 templates/master.hbs   la console del master, quattordici schede
+templates/master/      un parziale per linguetta della console
 styles/agent.css       temi e presentazione
 lang/it.json           testi italiani
 lang/en.json           testi inglesi
@@ -2461,6 +2463,16 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     ripiega su `Date.now()` solo prima che Foundry sia pronto. Le voci
     archiviate prima della 0.19.1 hanno l'ora del computer di chi le ha
     scritte: per ordinarle va bene lo stesso.
+
+60. **Una vista nuova è un parziale, e Foundry non lo trova da solo.** Le
+    viste stanno in `templates/agent/` e `templates/master/`, e la scocca le
+    chiama con `{{> "modules/cprx-agent/templates/..."}}` a **colonna zero**:
+    un parziale chiamato con degli spazi davanti viene rientrato riga per
+    riga, e la resa cambia. Foundry non può leggere una cartella, quindi il
+    file va anche in `PARZIALI` (`comune.js`): `verifica.cjs` controlla che
+    l'elenco e i file coincidano. Le finestre aspettano `caricaParziali()` in
+    `_preRender`, così chi apre l'Agent appena caricato il mondo non trova
+    un parziale che non è ancora arrivato.
 
 ## Cosa fanno le App
 

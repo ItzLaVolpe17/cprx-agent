@@ -1,0 +1,168 @@
+  {{#if vistaMasterBanca}}
+  <div class="agent-schermo">
+    {{#if richieste.length}}
+    {{!-- Le richieste di soldi arrivate al numero libero. Il numero libero
+          non ha un portafogli: «Paga» accredita chi ha chiesto. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.RichiesteAlMaster"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each richieste}}
+      <li class="agent-voce agent-richiesta-master">
+        <span class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}} · {{this.importo}} eb{{#if this.png}} <span class="agent-console-png">· {{localize "CPRX.PngPer" png=this.png}}</span>{{/if}}</span>
+          <span class="agent-voce-sotto">{{this.causale}} · {{this.quando}}</span>
+        </span>
+        {{#if this.pagabile}}
+        <button type="button" class="agent-primario" data-action="richiestaPaga" data-richiesta="{{this.id}}">
+          <i class="fa-solid fa-check"></i> {{localize "CPRX.BancaPaga"}}
+        </button>
+        {{/if}}
+        <button type="button" data-action="richiestaRifiuta" data-richiesta="{{this.id}}">
+          {{localize "CPRX.RichiestaRifiuta"}}
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.BancaPagamenti"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    {{#if vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.TavoloVuoto"}}</p>
+    {{else}}
+
+    {{!-- Il mese scatta quando lo dici tu, non quando avanza l'orologio. --}}
+    <div class="agent-riga">
+      <button type="button" class="agent-largo" data-action="riscuotiMese">
+        <i class="fa-solid fa-house-chimney"></i>
+        {{localize "CPRX.CasaRiscuoti"}} — {{canoneTavolo}} eb
+      </button>
+    </div>
+
+    <ul class="agent-elenco">
+      {{#each giocatori}}
+      {{!-- Una riga per personaggio, chiusa: nome, soldi e affitto si
+            leggono senza aprire niente. Dentro ci sono gli strumenti —
+            soldi, casa, punti del QG — che servono uno alla volta. --}}
+      <li class="agent-conto-riga" data-riga>
+        <details class="agent-conto-piega" data-riga-id="{{this.id}}" {{#if this.aperta}}open{{/if}}>
+        <summary class="agent-conto-chi">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">
+            {{#if this.eddiesNoti}}{{this.eddies}} eb{{else}}{{localize "CPRX.EddiesNonTrovati"}}{{/if}}
+            · {{this.casaRiga}}
+            {{#if this.arretrati}}
+            <b class="agent-moroso">{{localize "CPRX.CasaArretrati"}} {{this.arretrati}}</b>
+            {{/if}}
+          </span>
+        </summary>
+
+        <div class="agent-conto-dentro">
+        {{!-- Soldi: importo, motivo, e due tasti che dicono cosa fanno. --}}
+        <span class="agent-campo-nome">{{localize "CPRX.ConsoleSoldi"}}</span>
+        <div class="agent-riga">
+          <input type="number" name="importo" min="1" step="1" placeholder="eb" />
+          <input type="text" name="causale" placeholder="{{localize 'CPRX.BancaCausale'}}" />
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="paga"
+                  data-id="{{this.id}}" data-segno="piu">
+            <i class="fa-solid fa-plus"></i> {{localize "CPRX.BancaAccredita"}}
+          </button>
+          <button type="button" data-action="paga" data-id="{{this.id}}" data-segno="meno">
+            <i class="fa-solid fa-minus"></i> {{localize "CPRX.BancaAddebita"}}
+          </button>
+          {{#if this.arretrati}}
+          <button type="button" data-action="condona" data-id="{{this.id}}">
+            <i class="fa-solid fa-eraser"></i> {{localize "CPRX.CasaCondona"}}
+          </button>
+          {{/if}}
+        </div>
+
+        {{!-- Dove vive e cosa mangia. Cambia con la storia — un trasloco,
+              un lavoro che va bene — e il master lo scrive qui senza
+              chiedere al giocatore di aprire l'App. Si salva al cambio. --}}
+        <span class="agent-campo-nome">{{localize "CPRX.ConsoleCasa"}}</span>
+        {{#if this.corporativo}}
+        <p class="agent-nota">{{localize "CPRX.ConsoleCasaCorp"}}</p>
+        {{/if}}
+        <div class="agent-riga">
+          <select data-casa="alloggio" data-id="{{this.id}}" aria-label="{{localize 'CPRX.CasaAlloggio'}}">
+            {{#each this.alloggi}}
+            <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}} · {{this.costo}} eb</option>
+            {{/each}}
+          </select>
+          <select data-casa="vitto" data-id="{{this.id}}" aria-label="{{localize 'CPRX.CasaVitto'}}">
+            {{#each this.vitti}}
+            <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}} · {{this.costo}} eb</option>
+            {{/each}}
+          </select>
+        </div>
+        </div>
+        </details>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{/if}}
+
+    {{!-- Alloggi e vitto. Le righe del manuale hanno il canone modificabile e
+          il prezzo di serie scritto accanto: chi lo cambia deve vedere da
+          dove e' partito. Le homebrew si aggiungono in fondo. Sta chiuso:
+          e' una configurazione che si fa una volta, non a ogni sessione. --}}
+    <details class="agent-console-piega">
+    <summary>{{localize "CPRX.CasaTabelle"}}</summary>
+    <p class="agent-nota">{{localize "CPRX.CasaTabelleNota"}}</p>
+
+    {{#each casaGruppi}}
+    <h4 class="agent-sezione">{{this.titolo}}</h4>
+    <ul class="agent-elenco">
+      {{#each this.voci}}
+      <li class="agent-voce" data-riga>
+        <div class="agent-voce-testo">
+          {{#if this.homebrew}}
+          <input type="text" name="nome" value="{{this.nome}}" />
+          {{else}}
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          {{#if this.cambiato}}
+          <span class="agent-voce-sotto">{{localize "CPRX.CasaDiSerie"}} {{this.base}} eb</span>
+          {{/if}}
+          {{/if}}
+        </div>
+        <div class="agent-riga">
+          <input type="number" name="costo" min="0" step="1" value="{{this.costo}}" />
+          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+                  data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
+                  title="{{localize 'CPRX.Salva'}}">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+          {{#if this.rimovibile}}
+          <button type="button" class="agent-solo-icona" data-action="casaEliminaVoce"
+                  data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
+                  title="{{localize 'CPRX.CasaRimetti'}}">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          {{/if}}
+        </div>
+      </li>
+      {{/each}}
+      <li class="agent-voce" data-riga>
+        <div class="agent-riga">
+          <input type="text" name="nomeNuovo" placeholder="{{this.segnaposto}}" />
+          <input type="number" name="costoNuovo" min="0" step="1" placeholder="0" />
+          <button type="button" class="agent-solo-icona" data-action="casaAggiungi"
+                  data-elenco="{{this.chiave}}" title="{{localize 'CPRX.CasaAggiungi'}}">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+    {{/each}}
+    </details>
+  </div>
+  {{/if}}

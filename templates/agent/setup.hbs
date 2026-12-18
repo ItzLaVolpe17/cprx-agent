@@ -1,0 +1,151 @@
+  {{#if vistaSetup}}
+  <div class="agent-schermo agent-setup">
+
+    <div class="agent-setup-passi" aria-hidden="true">
+      {{#each setupPunti}}
+      <i class="agent-setup-punto {{#if this.fatto}}fatto{{/if}}"></i>
+      {{/each}}
+    </div>
+
+    {{#if setupAvvio}}
+    <div class="agent-setup-eroe">
+      <i class="fa-solid fa-mobile-screen-button"></i>
+      <span class="agent-setup-titolo">{{localize "CPRX.SetupTitolo"}}</span>
+      <span class="agent-setup-sotto">{{localize "CPRX.SetupSotto"}}</span>
+    </div>
+    <div class="agent-elenco">
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">{{localize "CPRX.Dispositivo"}}</span>
+        <span class="agent-riga-valore">{{modello}}</span>
+      </div>
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">{{localize "CPRX.NumeroSerie"}}</span>
+        <span class="agent-riga-valore">{{seriale}}</span>
+      </div>
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">{{localize "CPRX.NumeroAgent"}}</span>
+        <span class="agent-riga-valore">{{numero}}</span>
+      </div>
+    </div>
+    <p class="agent-nota">{{localize "CPRX.SetupNota"}}</p>
+    {{/if}}
+
+    {{#if setupIdentita}}
+    <h4 class="agent-sezione">{{localize "CPRX.SetupComeChiamarti"}}</h4>
+    <p class="agent-nota">{{localize "CPRX.SetupIdentitaNota"}}</p>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.CampoHandle"}}</span>
+      <input type="text" name="handle" value="{{handle}}" placeholder="{{nomeAttore}}" />
+    </label>
+
+    {{!-- Sei nomi di strada da cui pescare, sempre gli stessi per questo
+          personaggio. Riempiono il campo e basta: il nome vero lo si scrive
+          lo stesso, e il salvataggio resta quello del passo. --}}
+    <p class="agent-nota">{{localize "CPRX.SetupOppureScegli"}}</p>
+    <div class="agent-pillole">
+      {{#each handleScelte}}
+      <button type="button" class="agent-pillola" data-action="setupHandle"
+              data-handle="{{this}}">{{this}}</button>
+      {{/each}}
+    </div>
+
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.CampoNomeVero"}}</span>
+      <input type="text" name="nomeVero" value="{{nomeVero}}" placeholder="{{nomeAttore}}" />
+    </label>
+    <label class="agent-interruttore">
+      <input type="checkbox" name="saluto" {{#unless salutoHandle}}checked{{/unless}} />
+      <span class="agent-leva"></span>
+      <span class="agent-interruttore-nome">{{localize "CPRX.SalutoColNome"}}</span>
+    </label>
+    <p class="agent-setup-anteprima">{{salutoAnteprima}}</p>
+    {{/if}}
+
+    {{#if setupAspetto}}
+    <h4 class="agent-sezione">{{localize "CPRX.Tema"}}</h4>
+    <div class="agent-temi">
+      {{#each temi}}
+      <button type="button" class="agent-tema macchia-{{this.chiave}} {{#if this.attivo}}attivo{{/if}}"
+              data-action="scegliTema" data-tema="{{this.chiave}}">
+        <span class="agent-tema-macchia"></span>
+        <span class="agent-tema-nome">{{this.etichetta}}</span>
+      </button>
+      {{/each}}
+    </div>
+
+    <h4 class="agent-sezione">{{localize "CPRX.Sfondo"}}</h4>
+    <div class="agent-sfondi">
+      {{#each sfondi}}
+      <button type="button" class="agent-sfondo-scelta {{#if this.scelto}}scelto{{/if}} {{#unless this.url}}vuoto{{/unless}}"
+              data-action="sfondo" data-sfondo="{{this.chiave}}"
+              title="{{this.etichetta}}" aria-label="{{this.etichetta}}"
+              {{#if this.url}}style="background-image: url('{{this.url}}')"{{/if}}>
+        <span class="agent-sfondo-nome">{{this.etichetta}}</span>
+        {{#if this.scelto}}<i class="fa-solid fa-check agent-sfondo-spunta"></i>{{/if}}
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if setupCasa}}
+    <h4 class="agent-sezione">{{localize "CPRX.SetupDoveVivi"}}</h4>
+    {{#if corporativo}}
+    <p class="agent-nota agent-abbonato">
+      <i class="fa-solid fa-building"></i> {{localize "CPRX.CasaCorporativo"}}
+    </p>
+    {{else}}
+    <p class="agent-nota">{{localize "CPRX.SetupCasaNota"}}</p>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.CasaAlloggio"}}</span>
+      <select name="alloggio">
+        {{#each alloggi}}
+        <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>
+          {{this.etichetta}} — {{this.canone}} eb
+        </option>
+        {{/each}}
+      </select>
+    </label>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">{{localize "CPRX.CasaVitto"}}</span>
+      <select name="vitto">
+        {{#each vitti}}
+        <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>
+          {{this.etichetta}} — {{this.costo}} eb
+        </option>
+        {{/each}}
+      </select>
+    </label>
+    <div class="agent-riga-stato">
+      <span class="agent-riga-nome">{{localize "CPRX.CasaCanoneMensile"}}</span>
+      <span class="agent-riga-valore">{{totale}} eb</span>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{#if setupDispositivo}}
+    <h4 class="agent-sezione">{{localize "CPRX.SetupDispositivo"}}</h4>
+    <label class="agent-interruttore">
+      <input type="checkbox" name="agentInterno" {{#if agentInterno}}checked{{/if}} />
+      <span class="agent-leva"></span>
+      <span class="agent-interruttore-nome">{{localize "CPRX.AgentInterno"}}</span>
+    </label>
+    <label class="agent-interruttore">
+      <input type="checkbox" name="gps" {{#if gps}}checked{{/if}} />
+      <span class="agent-leva"></span>
+      <span class="agent-interruttore-nome">{{localize "CPRX.TracciamentoGps"}}</span>
+    </label>
+    <p class="agent-nota">{{localize "CPRX.SetupDispositivoNota"}}</p>
+    {{/if}}
+
+    <div class="agent-setup-fondo">
+      {{#unless setupPrimo}}
+      <button type="button" class="agent-tasto-lungo" data-action="setupIndietro">
+        {{localize "CPRX.Indietro"}}
+      </button>
+      {{/unless}}
+      <button type="button" class="agent-cta" data-action="setupAvanti">
+        {{#if setupUltimo}}{{localize "CPRX.SetupAttiva"}}{{else}}{{localize "CPRX.Avanti"}}{{/if}}
+      </button>
+    </div>
+  </div>
+  {{/if}}

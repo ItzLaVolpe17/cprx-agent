@@ -1,0 +1,45 @@
+  {{#if vistaNuovoGruppo}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="gruppoAnnulla">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    {{!-- Tre passi, come il resto dei moduli: chi, come si chiama, cosa
+          scrivi. Il nome e' facoltativo — senza, il gruppo si chiama coi
+          nomi di chi c'e' dentro. --}}
+    <p class="agent-passo"><span>1</span> {{localize "CPRX.PassoChiDentro"}}</p>
+    {{#if haCandidati}}
+    <ul class="agent-elenco agent-scelte">
+      {{#each candidati}}
+      <li class="agent-voce">
+        <label class="agent-scelta">
+          <input type="checkbox" name="gruppoM-{{this.numero}}" />
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.GruppoRubricaVuota"}}</p>
+    {{/if}}
+    <input type="text" name="gruppoNumeri" value=""
+           placeholder="{{#if haCandidati}}{{localize 'CPRX.PassoAltriNumeri'}}{{else}}555-0142, 555-9917{{/if}}" />
+    {{#if haEsclusi}}
+    <p class="agent-nota">{{localize "CPRX.GruppoNienteCoperti"}}</p>
+    {{/if}}
+
+    <p class="agent-passo"><span>2</span> {{localize "CPRX.PassoNomeGruppo"}}</p>
+    <input type="text" name="gruppoNome" value=""
+           placeholder="{{localize 'CPRX.GruppoNomeEsempio'}}" />
+
+    <p class="agent-passo"><span>3</span> {{localize "CPRX.PassoCosaScrivi"}}</p>
+    <textarea name="gruppoTesto" rows="3"
+              placeholder="{{localize 'CPRX.GruppoPrimoMessaggio'}}"></textarea>
+    <button type="button" class="agent-cta" data-action="gruppoCrea">
+      <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GruppoCrea"}}
+    </button>
+  </div>
+  {{/if}}

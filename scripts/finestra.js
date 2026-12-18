@@ -7,7 +7,7 @@
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
   PAGINE_HOME, davanti, mescola, percorsoSfondo, proteggiAzioni,
-  ridisegnoRaccolto, sfondoDi
+  ridisegnoRaccolto, sfondoDi, caricaParziali
 } from "./comune.js";
 import {
   applicaTemaA, assegnaNumero, chiamataCorrente, normalizzaNumero,
@@ -560,6 +560,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _preRender(context, options) {
     await super._preRender?.(context, options);
+    await caricaParziali();
     this._campiSalvati = null;
     if (!this._conservaCampi) return;
     this._conservaCampi = false;

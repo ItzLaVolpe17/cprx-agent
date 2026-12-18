@@ -1,0 +1,170 @@
+  {{#if vistaQg}}
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+    </header>
+
+    {{#if qgAttivo}}
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">{{localize "CPRX.QgPunti"}}</span>
+        <span class="agent-conto-numero-riga">{{qgNome}}</span>
+      </div>
+      <div class="agent-conto-cifra">{{pmqg}}</div>
+      <div class="agent-celle">
+        <div class="agent-cella">
+          <span class="agent-cella-valore">{{quanteCostruite}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.QgCostruite"}}</span>
+        </div>
+        <div class="agent-cella">
+          <span class="agent-cella-valore">{{costo}}</span>
+          <span class="agent-cella-nome">{{localize "CPRX.QgCostoUna"}}</span>
+        </div>
+      </div>
+      {{#if qgLuogo}}<p class="agent-nota">{{qgLuogo}}</p>{{/if}}
+    </div>
+
+    {{#unless qgAccesso}}
+    <p class="agent-nota agent-arena-avviso">{{localize "CPRX.QgSenzaAccesso"}}</p>
+    {{/unless}}
+    {{#if postazionePersa}}
+    <p class="agent-nota agent-arena-avviso">{{localize "CPRX.QgPostazionePersa"}}</p>
+    {{/if}}
+
+    <p class="agent-nota">{{localize "CPRX.QgComeFunziona"}}</p>
+
+    {{!-- Vivere nel QG: e' quello che fa valere la Riduzione dell'Affitto. --}}
+    <div class="agent-pillole">
+      <button type="button" class="agent-pillola {{#if nelQg}}attiva{{/if}}" data-action="qgNelQg"
+              {{#unless puoScrivere}}disabled{{/unless}}>
+        <i class="fa-solid fa-bed"></i> {{#if nelQg}}{{localize "CPRX.QgCiVivo"}}{{else}}{{localize "CPRX.QgNonCiVivo"}}{{/if}}
+      </button>
+    </div>
+
+    {{#if haProposte}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgProposte"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each proposte}}
+      <li class="agent-voce agent-qg-proposta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.cosa}}</span>
+          <span class="agent-voce-sotto">{{localize "CPRX.QgPropostaDa" chi=this.chi}}</span>
+        </div>
+        {{#if this.mia}}
+        <button type="button" class="agent-tasto-testo" data-action="qgRitira" data-id="{{this.id}}">
+          {{localize "CPRX.QgRitira"}}
+        </button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if costruite.length}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgNelQg"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each costruite}}
+      <li class="agent-voce agent-qg-voce costruita">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">{{this.nome}}
+              {{#if this.livello}}<span class="agent-marchietto">{{localize "CPRX.QgLivello" n=this.livello max=this.massimo}}</span>{{/if}}
+            </span>
+            <span class="agent-voce-sotto">{{this.nota}}</span>
+          </summary>
+          <p class="agent-nota"><b>{{localize "CPRX.QgPotenziamento"}}</b> · {{this.pot}}</p>
+          {{#if this.sostegno.length}}
+          <ul class="agent-qg-sostegno">
+            {{#each this.sostegno}}<li><b>{{this.n}}</b> {{this.testo}}</li>{{/each}}
+          </ul>
+          {{/if}}
+        </details>
+        {{#unless this.completa}}
+        <div class="agent-qg-azione">
+          {{#if this.propostaMia}}
+          <button type="button" class="agent-tasto-testo" data-action="qgRitira" data-id="{{this.propostaMia}}">{{localize "CPRX.QgRitira"}}</button>
+          {{else if this.propostaDi}}
+          <span class="agent-marchietto">{{localize "CPRX.QgPropostaDa" chi=this.propostaDi}}</span>
+          {{else}}
+          <button type="button" class="agent-tasto-testo" data-action="qgProponi" data-chiave="{{this.chiave}}" data-tipo="potenzia"
+                  {{#unless ../puoScrivere}}disabled{{/unless}} {{#unless this.abbordabile}}disabled{{/unless}}>
+            {{localize "CPRX.QgProponiPotenzia" costo=../costo}}
+          </button>
+          {{/if}}
+        </div>
+        {{/unless}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgDaCostruire"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      {{#each disponibili}}
+      <li class="agent-voce agent-qg-voce">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">{{this.nome}}</span>
+            <span class="agent-voce-sotto">{{this.nota}}</span>
+          </summary>
+          <p class="agent-nota"><b>{{localize "CPRX.QgPotenziamento"}}</b> · {{this.pot}}</p>
+        </details>
+        <div class="agent-qg-azione">
+          {{#if this.propostaMia}}
+          <button type="button" class="agent-tasto-testo" data-action="qgRitira" data-id="{{this.propostaMia}}">{{localize "CPRX.QgRitira"}}</button>
+          {{else if this.propostaDi}}
+          <span class="agent-marchietto">{{localize "CPRX.QgPropostaDa" chi=this.propostaDi}}</span>
+          {{else}}
+          <button type="button" class="agent-tasto-testo" data-action="qgProponi" data-chiave="{{this.chiave}}" data-tipo="compra"
+                  {{#unless ../puoScrivere}}disabled{{/unless}} {{#unless this.abbordabile}}disabled{{/unless}}>
+            {{localize "CPRX.QgProponi" costo=../costo}}
+          </button>
+          {{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if qgDescrizione}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgDescrizione"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota agent-qg-testo">{{qgDescrizione}}</p>
+    {{/if}}
+    {{#if qgNote}}
+    <p class="agent-nota agent-qg-testo">{{qgNote}}</p>
+    {{/if}}
+
+    {{#if haRegistro}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.QgRegistro"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-righe">
+      {{#each registro}}
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">{{this.testo}}</span>
+        <span class="agent-riga-valore">{{this.quando}}</span>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{else}}
+    <p class="agent-vuoto">{{localize "CPRX.QgSpento"}}</p>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,81 @@
+  {{#if vistaMasterTavolo}}
+  <div class="agent-schermo">
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.Tavolo"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">{{localize "CPRX.TavoloNota"}}</p>
+
+    <div class="agent-riga">
+      <select name="candidato">
+        {{#each candidati}}
+        <option value="{{this.id}}">{{this.nome}} — {{this.numero}}</option>
+        {{/each}}
+      </select>
+      <button type="button" class="agent-primario" data-action="aggiungiGiocatore">
+        <i class="fa-solid fa-plus"></i> {{localize "CPRX.ConsoleAggiungi"}}
+      </button>
+    </div>
+
+    {{#if vuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.TavoloVuoto"}}</p>
+    {{else}}
+    <ul class="agent-elenco">
+      {{#each giocatori}}
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-voce-sotto">{{this.numero}}</span>
+        </div>
+        <div class="agent-voce-azioni">
+          <button type="button" data-action="impersona" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Impersona'}}">
+            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleApriAgent"}}
+          </button>
+          <button type="button" class="agent-solo-icona" data-action="togliGiocatore"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.ConsoleTogliTavolo'}}">
+            <i class="fa-solid fa-user-minus"></i>
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{!-- La reputazione: una riga per persona. Il motivo si scrive, e
+          finisce nel registro del sistema insieme al numero. --}}
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.RepTitolo"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">{{localize "CPRX.RepConsoleNota"}}</p>
+
+    {{#each giocatori}}
+    <div class="agent-dt-riga">
+      <div class="agent-dt-capo">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span class="agent-dt-nome">{{this.nome}}</span>
+        <span class="agent-dt-stato">
+          {{#if this.repNota}}{{this.rep}} · {{this.repLivello}}{{else}}{{localize "CPRX.RepNonLetta"}}{{/if}}
+        </span>
+      </div>
+      {{#if this.repNota}}
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.RepMotivo"}}</span>
+        <input type="text" name="repMotivo-{{this.id}}"
+               placeholder="{{localize 'CPRX.RepMotivoEsempio'}}" />
+      </label>
+      <div class="agent-modulo-azioni">
+        <button type="button" data-action="repMuovi" data-id="{{this.id}}" data-quanto="-1">−1</button>
+        {{!-- Tre tasti uguali: togliere e dare REP sono la stessa decisione,
+              e un +1 pieno accanto a un −1 vuoto suggeriva quale premere. --}}
+        <button type="button" data-action="repMuovi"
+                data-id="{{this.id}}" data-quanto="1">+1</button>
+        <button type="button" data-action="repMuovi"
+                data-id="{{this.id}}" data-quanto="2">+2</button>
+      </div>
+      {{/if}}
+    </div>
+    {{/each}}
+    {{/if}}
+  </div>
+  {{/if}}

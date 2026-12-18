@@ -1,0 +1,77 @@
+  {{#if vistaMasterGarden}}
+  <div class="agent-schermo">
+    {{!-- Il master pubblica con la firma che sceglie: su una bacheca
+          pubblica parla un PNG, non «il master». --}}
+    <div class="agent-modulo">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">{{localize "CPRX.GardenFirma"}}</span>
+        <input type="text" name="gardenFirma" value="{{gardenFirma}}" />
+      </label>
+      <textarea name="gardenTesto" rows="3" placeholder="{{localize 'CPRX.GardenScrivi'}}"></textarea>
+      <div class="agent-azioni-riga">
+        <button type="button" class="agent-primario" data-action="gardenMPubblica">
+          <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GardenPubblica"}}
+        </button>
+      </div>
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">{{localize "CPRX.GardenBacheca"}}</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    {{#if gardenVuoto}}
+    <p class="agent-vuoto">{{localize "CPRX.GardenVuoto"}}</p>
+    {{else}}
+    <ul class="agent-elenco agent-console-bacheca">
+      {{#each gardenVoci}}
+      <li class="agent-console-post">
+        <div class="agent-console-post-testa">
+          <b>{{this.autore}}</b>
+          {{#if this.master}}<span class="agent-console-tuo">{{localize "CPRX.GardenTuo"}}</span>{{/if}}
+          <span class="agent-voce-sotto">{{this.quando}} · <i class="fa-solid fa-heart"></i> {{this.cuori}}</span>
+        </div>
+        <p class="agent-console-post-testo">{{this.testo}}</p>
+
+        {{#if this.haCommenti}}
+        <ul class="agent-console-commenti">
+          {{#each this.commenti}}
+          <li>
+            <span><b>{{this.autore}}</b>{{#if this.master}} <span class="agent-console-tuo">{{localize "CPRX.GardenTuo"}}</span>{{/if}} · {{this.testo}}</span>
+            <button type="button" class="agent-tasto-testo" data-action="gardenMCancellaCommento"
+                    data-id="{{../id}}" data-commento="{{this.id}}">
+              {{localize "CPRX.PostaCancellaBreve"}}
+            </button>
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+
+        {{#if this.commentaAperto}}
+        <div class="agent-riga">
+          <input type="text" name="gardenCommento" placeholder="{{localize 'CPRX.GardenCommentaScrivi'}}" />
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="gardenMCommenta" data-id="{{this.id}}">
+            {{localize "CPRX.GardenCommenta"}}
+          </button>
+          <button type="button" data-action="gardenMCommentaApri" data-id="{{this.id}}">
+            {{localize "CPRX.Annulla"}}
+          </button>
+        </div>
+        {{else}}
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="gardenMCommentaApri" data-id="{{this.id}}">
+            <i class="fa-solid fa-comment"></i> {{localize "CPRX.GardenCommenta"}}
+          </button>
+          <button type="button" data-action="gardenMCancella" data-id="{{this.id}}">
+            <i class="fa-solid fa-trash"></i> {{localize "CPRX.GardenCancella"}}
+          </button>
+        </div>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

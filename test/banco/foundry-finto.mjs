@@ -169,6 +169,8 @@ export function installaFoundry({ radice, lingua = "en" }) {
   globalThis.CONFIG = {};
   // Il browser, quanto ne tocca `agent.js` mentre si carica: un ascoltatore
   // sul ridimensionamento della finestra, che qui non scatta mai.
+  // I parziali li registra il banco da se' (test/parziali.cjs).
+  globalThis.loadTemplates = async () => {};
   globalThis.window = globalThis;
   globalThis.addEventListener = silenzio;
   globalThis.removeEventListener = silenzio;
