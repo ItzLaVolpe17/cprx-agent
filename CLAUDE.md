@@ -2107,7 +2107,15 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
 4. **I selettori di Foundry pesano quanto i tuoi.** A parità di specificità
    vince il suo foglio di stile. Le regole sui bottoni passano da
    `.cprx-agent .agent-scocca button` per guadagnare peso; quelle sul tasto
-   esterno usano l'identificativo `#cprx-agent-tasto`.
+   esterno usano l'identificativo `#cprx-agent-tasto`. Le regole il cui
+   selettore pesa **solo** per battere Foundry portano sopra il segno
+   `/* v12-peso */`: in v13 il CSS di Foundry passa in un `@layer`, il CSS
+   del modulo fuori dai layer vince a qualunque peso, e quei selettori si
+   possono alleggerire — si trovano con un `grep`. Il segno non va sulle
+   regole che pesano anche per battere un'altra regola del modulo
+   (trappole 32, 36, 54), né sulle dichiarazioni che rimettono un valore
+   di Foundry (`width: auto`): quelle servono anche in v13. E il CSS del
+   modulo **non** va messo in un layer adesso: in v12 perderebbe.
 5. **Le classi dei temi valgono sull'elemento radice.** Applicarle a un figlio
    non fa niente: le macchie colorate nelle impostazioni hanno regole proprie
    (`.macchia-notte` e simili). Ci passano tutte e due le finestre, da

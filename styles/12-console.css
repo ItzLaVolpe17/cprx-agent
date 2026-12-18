@@ -180,11 +180,13 @@
    dell'icona era al centro, il disegno no: per questo una misura sui
    riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
    glifo si centra dentro con una griglia, senza spaziatura. */
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--flottante {
   letter-spacing: 0;
   gap: 0;
   font-weight: normal;
 }
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--flottante > i {
   position: absolute;
   inset: 0;

@@ -873,6 +873,7 @@
 /* I cliccabili sono trasparenti con un contorno. Il riempimento grigio
    arrivava dal foglio di stile di Foundry, che vince a parita' di peso:
    serve una specificita' maggiore, quindi si passa dalla scocca. */
+/* v12-peso */
 .cprx-agent .agent-scocca button,
 .cprx-agent .window-content button {
   background: transparent;

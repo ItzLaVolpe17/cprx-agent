@@ -8,6 +8,7 @@
 .cprx-agent .agent-voce-azioni,
 .cprx-agent .agent-pista,
 .cprx-agent .agent-pallino-pagina span,
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto { transition: none; }
 
   .cprx-agent .agent-icona:hover .agent-icona-piastra { transform: none; }

@@ -94,6 +94,7 @@
 
 /* L'id serve a battere le regole di Foundry su #ui-top, che altrimenti
    allargano il bottone a tutta la barra. */
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto {
   display: inline-flex;
   align-items: center;
@@ -120,8 +121,10 @@
   transition: background 120ms ease, color 120ms ease;
 }
 
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto:hover { background: #f5d90a; color: #101014; }
 
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--navigazione {
   align-self: flex-start;
   margin: 0.25rem auto 0 0.5rem;
@@ -131,6 +134,7 @@
    fastidio. La posizione la scrive il codice in `left`/`top`; qui c'e'
    solo la forma. `touch-action: none` serve al trascinamento su tablet:
    senza, il browser si prende il gesto per scorrere la pagina. */
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--flottante {
   position: fixed;
   z-index: 70;
@@ -149,13 +153,16 @@
   user-select: none;
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--flottante:hover { transform: scale(1.06); }
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--flottante.in-trascinamento {
   cursor: grabbing;
   transform: scale(1.1);
   transition: none;
   opacity: 0.85;
 }
+/* v12-peso */
 #cprx-agent-tasto.cprx-tasto--flottante:focus-visible {
   outline: 2px solid #f5d90a;
   outline-offset: 2px;
