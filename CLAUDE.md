@@ -214,7 +214,7 @@ Le righe della **Banca** sono una per personaggio, chiuse (`<details>`
 dentro `.agent-conto-riga`): nome, soldi, dove vive e quanto paga si leggono
 senza aprire niente. Aperta, la riga ha soldi e **casa e vitto**. Il QG
 non sta qui: ha una scheda sua (vedi «Il Quartier Generale»). Casa e vitto sono due tendine che si scrivono al cambio
-(`select[data-casa]`, ascoltate in `_onRender`, `#casaCambia`): il master
+(`select[data-casa]`, ascoltate in `_onRender`, `_casaCambia`): il master
 trasloca un personaggio quando la storia lo trasloca, senza chiedere al
 giocatore di aprire House. Le righe aperte restano aperte dopo un
 ridisegno (`stato.contiAperti`), altrimenti ogni pagamento le richiuderebbe.
@@ -251,7 +251,7 @@ la città di Ziggurat non scade affatto. Da lì il master li vede tutti, sa
 quali sono già scaduti ma ancora scritti sulla scheda, e li spegne con un
 tasto: possiede ogni scheda, quindi scrive diretto senza buste né client
 eletti. Chi aggiunge un'App con uno stato persistente la aggiunga a
-`#contestoStati()` e all'elenco bianco di `#onRevocaStato()`.
+`_contestoStati()` e all'elenco bianco di `_onRevocaStato()`.
 
 La stessa scheda ha due tasti che non spengono niente. **WatchBox si fa
 scattare da qui** («Fai scattare», con una nota facoltativa — «passi nel
@@ -271,7 +271,7 @@ il suo numero — nessuna macchina nuova sotto) oppure uno dei suoi **PNG**,
 che non hanno una scheda dietro. Il destinatario si sceglie dall'elenco del
 tavolo — il master non deve ricordarsi i numeri dei suoi giocatori — e il
 campo libero resta per chi nel tavolo non c'è. I PNG vivono nell'impostazione
-di mondo `identitaMaster`, ognuno col suo archivio: `#rotta()` li riconosce e
+di mondo `identitaMaster`, ognuno col suo archivio: `_rotta()` li riconosce e
 restituisce `attoreAltro: null, aMaster: true`, e il postino scrive una copia
 nell'archivio del PNG toccato oltre che sulla scheda di chi riceve. Sono gli
 unici capi di corrispondenza senza attore, e gli unici che scrivano in
@@ -557,11 +557,11 @@ lascia: un render per movimento del dito rileggerebbe tutto il filo e
 perderebbe il gesto a meta'.
 
 La pagina sta in `this._pagina`, sull'istanza e non in `this.stato`: entrare in
-un'App e tornare indietro deve riportarti dov'eri, e `#vai()` azzera `stato`.
+un'App e tornare indietro deve riportarti dov'eri, e `_vai()` azzera `stato`.
 
 ### Le notifiche
 
-`#contestoNotifiche()` mette insieme quattro sorgenti e ordina per data: il
+`_contestoNotifiche()` mette insieme quattro sorgenti e ordina per data: il
 filo (messaggi, squilli, sfide, mail — **solo in arrivo**), il registro della
 banca, gli avvisi del flag `calendario` (vedi «Le notifiche del tempo») e le
 voci `daMaster` di contatti, lavori e note. Ne restano otto.
@@ -576,14 +576,14 @@ Toccare una notifica porta **dove è successa la cosa**: con un numero apre
 quel filo (`apriConversazione`), senza apre l'App (`apriApp`). L'azione sta
 nel contesto, non nel template.
 
-**La copertura vale anche qui:** il mittente passa da `#coperto()` come in
+**La copertura vale anche qui:** il mittente passa da `_coperto()` come in
 ogni altra vista, e un numero coperto resta `???` anche in notifica.
 
 ### La striscia
 
 Le notifiche del quadro lasciavano un buco: dentro un'App non c'era **niente**
 che dicesse che ti hanno scritto, e il quadro lo vedevi solo tornando
-indietro. La striscia (`.agent-banner`, `#contestoBanner()`) lo chiude —
+indietro. La striscia (`.agent-banner`, `_contestoBanner()`) lo chiude —
 scende dall'alto, sta sopra allo schermo, e si vede in qualunque App.
 
 Mostra **una riga sola**, la più recente non letta. Non è un secondo elenco:
@@ -596,7 +596,7 @@ blocco — sono già uscite. Il dock invece in `base` ci sta davvero, e per
 spegnerlo su quelle viste deve passare `dock: null`.
 
 Due regole ereditate: **il numero coperto resta `???`** (passa da
-`#coperto()` come ogni altra vista), e sul filo che stai già leggendo la
+`_coperto()` come ogni altra vista), e sul filo che stai già leggendo la
 striscia non compare — ti annuncerebbe una cosa che hai sotto gli occhi.
 
 **La striscia si vede una volta sola.** Prima la chiusura stava solo
@@ -604,10 +604,10 @@ sull'istanza e tornava a zero chiudendo la finestra: a ogni riapertura
 dell'Agent la stessa striscia riscendeva, e sembrava che i messaggi
 arrivassero due o tre volte. Adesso quello che è stato visto sta nel flag
 `bannerVisto` — l'ora della riga più recente già annunciata — e
-`#contestoBanner()` prende il massimo fra quel flag e `this._bannerChiuso`.
+`_contestoBanner()` prende il massimo fra quel flag e `this._bannerChiuso`.
 
 La striscia si chiude da sola dopo `STRISCIA_DURATA` (sei secondi), con la
-×, o toccandola; in tutti e tre i casi passa da `#segnaStrisciaVista()`. Il
+×, o toccandola; in tutti e tre i casi passa da `_segnaStrisciaVista()`. Il
 flag lo scrive solo chi possiede la scheda, e **mai il GM che guarda dentro
 l'Agent di un giocatore**: lo segnerebbe visto al posto suo. In quel caso
 resta il valore sull'istanza. La regola sta in `segnoPerConto()` e vale per
@@ -731,18 +731,18 @@ Dove ci sono: BangMe e i due pannelli della Banca (mandare e chiedere, che
 adesso coprono carta e movimenti finché non hai finito), MedScan, il
 Gladiator, il gruppo nuovo dei Messaggi e la mail di ZPost.
 
-**Scegliere a chi è un pezzo solo.** `#contestoTrasferimento()` dà la
+**Scegliere a chi è un pezzo solo.** `_contestoTrasferimento()` dà la
 rubrica, chi è scelto, gli importi e la frase del tasto; le azioni sono
 `trasfA` (tocchi una riga, o «Cambia» col numero vuoto), `trasfNumero` (il
 numero scritto a mano) e `trasfImporto`. Lo usano anche MedScan e il
 Gladiator, che di soldi non ne mandano ma un destinatario lo scelgono:
-il numero sta in `stato.bersaglio`, e `#vai()` lo azzera cambiando App. Un
+il numero sta in `stato.bersaglio`, e `_vai()` lo azzera cambiando App. Un
 numero coperto resta `???` e il numero va solo in `data-numero`.
 
-Mandare soldi è una funzione sola, `#eseguiTrasferimento(app)`, per BangMe
+Mandare soldi è una funzione sola, `_eseguiTrasferimento(app)`, per BangMe
 e per la Banca — prima erano due copie dello stesso giro. Il campo
 dell'importo aggiorna la frase del tasto e il saldo che resta scrivendo sul
-DOM (`#scriviImporto()`), non ridisegnando: un `render()` a ogni cifra
+DOM (`_scriviImporto()`), non ridisegnando: un `render()` a ogni cifra
 toglierebbe il fuoco dal campo. A un PNG del master non si mandano soldi:
 non ha una scheda dove accreditarli (una richiesta di un giocatore a un PNG la
 paga il master dalla console, vedi «La banca»), e prima la Banca ci provava e si
@@ -784,7 +784,7 @@ altezza perché lì finirebbe sotto i tasti che diverse testate hanno a destra.
 Si vede in due posti — la home e il **vetro di blocco** — e in nessun altro:
 dentro un'App c'è un'applicazione a schermo pieno, e una foto sotto un
 estratto conto è rumore. Il controllo sta nel contesto (`sfondoVisibile`,
-messo da `#contestoHome()` e `#contestoBlocco()`) e **non** nel CSS: diverse
+messo da `_contestoHome()` e `_contestoBlocco()`) e **non** nel CSS: diverse
 App si ridisegnano il fondo dello schermo per conto loro, e ognuna
 vincerebbe su una regola generica.
 
@@ -835,7 +835,7 @@ poi diverge. La regola vive in un punto solo, `appPossedute()` e
 `appInstallate()`, che le riportano sempre — quindi la griglia, il dock e lo
 Store le vedono senza sapere niente di tutto questo. In catalogo compaiono
 con la scritta «di serie» e nessun tasto: non c'è niente da comprare e niente
-da togliere, e `#onDisinstallaApp()` rifiuta comunque, perché da macro ci si
+da togliere, e `_onDisinstallaApp()` rifiuta comunque, perché da macro ci si
 arriva.
 
 Casa, QG e Calendario non sono in quell'elenco e restano lo stesso sulla
@@ -871,7 +871,7 @@ una data completa su una riga di stamattina ruba lo spazio al nome.
 **Il campo del numero nuovo non è sempre aperto.** Lo apre la pillola in
 fondo (`data-action="compositore"`), e lo stato sta in `this._compositore`
 sull'istanza come `_pagina`: entrare in un filo e tornare indietro non deve
-lasciarlo aperto, e `#vai()` lo azzera. Prima era una riga di modulo — campo,
+lasciarlo aperto, e `_vai()` lo azzera. Prima era una riga di modulo — campo,
 due bottoni — in mezzo a un elenco di conversazioni, e la cosa che si fa
 entrando nei messaggi è leggere quelli che ci sono, non scriverne uno nuovo.
 
@@ -883,7 +883,7 @@ bolle tonde.
 
 **Una sola App.** Contatti non ha più un'icona sua: `APP.contatti` porta
 `dentro: "telefono"`, che la toglie dalla griglia della home e dice dove
-tornare dopo aver salvato una voce (`#tornaDentro()`). Su un telefono la
+tornare dopo aver salvato una voce (`_tornaDentro()`). Su un telefono la
 rubrica non è un'applicazione a parte, ed era l'unica ragione per cui qui ce
 n'erano due.
 
@@ -898,7 +898,7 @@ Dentro, quattro linguette in basso — `stato.telefonoScheda`, di serie
 | tastierino | display, dodici tasti tondi con le lettere sotto le cifre, tasto verde |
 
 I preferiti **non sono una seconda lista**: sono il campo `preferito` su una
-voce di rubrica, e `#contestoRubrica(soloPreferiti)` è la stessa funzione.
+voce di rubrica, e `_contestoRubrica(soloPreferiti)` è la stessa funzione.
 Una lista di numeri a parte sarebbe stata una seconda verità da tenere
 allineata alla prima.
 
@@ -964,12 +964,12 @@ partecipanti, e il nome «Gruppo · N» conta chi c'è adesso.
 ### La chiamata in secondo piano
 
 `this._chiamataSfondo` sta sull'istanza e non in `stato`, come `_pagina`:
-`#vai()` azzera `stato`, e girare fra le App non deve far ripartire la
+`_vai()` azzera `stato`, e girare fra le App non deve far ripartire la
 schermata a schermo intero. Ci va **solo una chiamata già risposta** — uno
 squillo in arrivo prende sempre lo schermo.
 
 Ne resta la striscia in cima, che sta in `base` perché si rende fuori dalle
-viste. `#avviaCronometro()` scrive con `querySelectorAll("[data-durata]")`:
+viste. `_avviaCronometro()` scrive con `querySelectorAll("[data-durata]")`:
 è la stessa trappola degli orologi.
 
 ## La scocca e il dock
@@ -982,7 +982,7 @@ stato portato dal mockup.
 Il prezzo è che trascinamento e chiusura non li dà più Foundry:
 
 - il **manico** è la targhetta sopra il telefono (`data-manico`,
-  `#agganciaTrascinamento()`), che scrive con `setPosition()` — funziona anche
+  `_agganciaTrascinamento()`), che scrive con `setPosition()` — funziona anche
   senza cornice;
 - la **chiusura** è il suo tasto, con l'azione `close` di ApplicationV2, che
   vale anche a finestra senza cornice;
@@ -1024,9 +1024,9 @@ sono una fila di pillole, e con sessanta compendi indicizzati quella fila
 sarebbe stata sei righe di pillole prima di vedere il primo oggetto.
 
 «Solo abbordabili» è diventato due pillole invece di un interruttore a icona:
-`#onAbbordabili()` legge `data-tutti` per sapere quale delle due ha premuto.
+`_onAbbordabili()` legge `data-tutti` per sapere quale delle due ha premuto.
 
-**Il catalogo non si aspetta dentro il ridisegno.** Prima `#contestoNegozio()`
+**Il catalogo non si aspetta dentro il ridisegno.** Prima `_contestoNegozio()`
 faceva `await catalogo()`, e la finestra restava ferma per i secondi
 dell'indicizzazione senza dire niente. Adesso legge `catalogoPronto()`: se il
 catalogo non c'è ancora, la Vetrina mostra una barra coi compendi letti
@@ -1161,7 +1161,7 @@ corti aggiunge alloggi homebrew, e `canoneRidotto()` li usa.
 
 Ogni cambiamento è un ordine e passa da una funzione pura sola,
 `opQg(qg, ordine)`, che torna `{ qg }` o `{ errore }` — come `opGarden()`.
-La usano la console (`#eseguiQg()`, che scrive e avvisa il tavolo) e
+La usano la console (`_eseguiQg()`, che scrive e avvisa il tavolo) e
 l'App, a secco, per non far partire una proposta che non passerebbe.
 `verifica-qg.cjs` la prova.
 
@@ -1326,7 +1326,7 @@ la stessa ora. È giusto — in gioco è passato zero — ma al tavolo va detto.
 Gli avvisi «nuova settimana» e «nuovo mese» non passano dal filo — non sono
 corrispondenza, non hanno un mittente e non si risponde — quindi stanno nel
 flag `calendario` dell'attore, che è la **quarta sorgente** di
-`#contestoNotifiche()`. Il genere è sempre `master`: l'addebito del canone la
+`_contestoNotifiche()`. Il genere è sempre `master`: l'addebito del canone la
 sua riga ce l'ha già dal registro della banca, e ripeterla la raddoppierebbe.
 
 `calendario` e `casa` sono nell'elenco delle chiavi zitte di `updateActor`:
@@ -1590,12 +1590,24 @@ La finestra è una `ApplicationV2` con `HandlebarsApplicationMixin`, una sola
 PART. La navigazione è tenuta in `this.stato`, che di base è
 `{ app, modifica }`: ogni App ci aggiunge le chiavi sue (`telefonoScheda`,
 `conversazione`, `zpostScrivi`, `gardenFeed`, `bancaModulo`, `bersaglio`…), e
-`#vai()` le azzera tutte cambiando App. Quello che deve sopravvivere al cambio
+`_vai()` le azzera tutte cambiando App. Quello che deve sopravvivere al cambio
 di App sta sull'istanza con il trattino basso (`_pagina`, `_sbloccato`,
 `_setupPasso`, `_chiamataSfondo`, `_compositore`).
 
 `_prepareContext` smista su `this.stato.app` e ogni vista ha il suo metodo
-privato `#contestoQualcosa()`. Il template accende un solo blocco per volta.
+`_contestoQualcosa()`. Il template accende un solo blocco per volta.
+
+**Una vista, tre file.** I metodi di una vista stanno in
+`scripts/finestra/<vista>.js` (della console, `scripts/master/<scheda>.js`),
+che esporta due oggetti: `metodi` (dell'istanza: i `_contesto…()` e i loro
+aiutanti) e `azioni` (statici: i gestori di `data-action`). La classe li
+monta con `mescola()` in un blocco `static` che sta **prima** di
+`DEFAULT_OPTIONS`, così `actions: { x: Agent._onX }` li trova già montati;
+`mescola()` si rifiuta se un nome c'è già. Il blocco `{{#if vistaX}}` sta in
+`templates/agent/<vista>.hbs` (trappola 60). Fino alla 0.20 erano membri
+privati (`#nome`) di due classi da ottomila e tremila righe: il trattino
+basso al posto del cancelletto è il prezzo della divisione, e la privacy
+proteggeva un file che nessuno riusciva a leggere.
 
 Quattro viste scavalcano tutto, in quest'ordine, prima ancora di guardare
 `this.stato.app`:
@@ -1711,7 +1723,7 @@ fondo. Prima era una colonna sola con tutto dentro, e sembrava un modulo.
 sistema. Un dato inventato accanto a quelli veri fa dubitare anche di
 quelli, la stessa ragione per cui la barra di stato non ha la percentuale.
 
-`#onSalvaPreferenze()` **scrive solo i campi che ci sono**. Con le
+`_onSalvaPreferenze()` **scrive solo i campi che ci sono**. Con le
 sezioni un campo assente valeva «vuoto» o «spento»: salvare l'accento
 spegneva l'Agent interno.
 
@@ -1818,7 +1830,7 @@ anche lì dentro, quindi un gruppo funziona anche mentre nessun GM è collegato.
 
 L'elenco dei membri è quello dell'**ultima voce**. Da lì viene tutto il resto:
 uscire da un gruppo è mandare una riga con l'elenco accorciato
-(`#onGruppoEsci`), e da quel momento le voci nuove non ti nominano più e non ti
+(`_onGruppoEsci`), e da quel momento le voci nuove non ti nominano più e non ti
 arrivano. Quelle vecchie restano sulla tua scheda, come in un telefono vero.
 
 **In un gruppo il numero non si copre**, ed è una regola, non una svista:
@@ -1826,7 +1838,7 @@ arrivano. Quelle vecchie restano sulla tua scheda, come in un telefono vero.
 sei persone non sarebbe copertura, sarebbe un buco nell'elenco dei membri. Da
 qui discende l'altra metà: chi nasconde il proprio numero verso qualcuno **non
 lo può mettere nel gruppo** — i candidati coperti non compaiono nell'elenco, e
-`#onGruppoCrea()` rifiuta anche se il numero lo si scrive a mano.
+`_onGruppoCrea()` rifiuta anche se il numero lo si scrive a mano.
 
 Nel filo di un gruppo non c'è il tasto chiama e non c'è salva-contatto: si
 chiama una persona, non sei, e in rubrica ci va un numero, non un elenco. Ogni
@@ -1860,7 +1872,7 @@ scheda.
 
 I non letti del master stanno nei `letti` di ogni PNG, la stessa forma
 della mappa `letti` di un attore: aprire un filo lo segna letto
-(`#segnaFiloLetto()`). Il filo aperto scorre da solo in fondo
+(`_segnaFiloLetto()`). Il filo aperto scorre da solo in fondo
 (`data-filo-aperto`), una volta per filo.
 
 ### Le chiamate ai PNG
@@ -1886,7 +1898,7 @@ La chiamata porta `identita`, e Rispondi e Riaggancia parlano con la voce del
 PNG chiamato, non di quello scelto. Con più PNG la striscia dice per chi è
 («per Sgt. Ortega»), e la scheda del PNG chiamato porta la cornetta.
 
-Un intervallo da un secondo (`#avviaSquillo()`) aggiorna la durata scrivendo
+Un intervallo da un secondo (`_avviaSquillo()`) aggiorna la durata scrivendo
 sul DOM e ridisegna solo quando la faccia della chiamata cambia — squilla, in
 linea, finita — come gli orologi dell'Agent. Va fermato alla chiusura.
 
@@ -1902,10 +1914,10 @@ In cima alla scheda Posta ci sono due linguette, **Messaggi** e **Mail**
 finiscono in ZPost e non in Messaggi, e qui hanno la loro linguetta, con
 le nuove contate accanto al nome.
 
-Prima la console le **scartava**: `#contestoPosta()` leggeva solo SMS e
+Prima la console le **scartava**: `_contestoPosta()` leggeva solo SMS e
 chiamate, e una mail di un giocatore al numero libero veniva archiviata e
 non la vedeva nessuno. E cancellare una chat si portava via anche le mail
-con quel numero: `#onPostaCancella` adesso lascia stare tutto quello che
+con quel numero: `_onPostaCancella` adesso lascia stare tutto quello che
 non è SMS o chiamata.
 
 Una mail nuova va agli spuntati più i numeri scritti a mano, **una a
@@ -1913,7 +1925,7 @@ testa** (`mailInvia`): nessuno vede gli altri destinatari, come «Invia» dei
 messaggi. Ha una **firma** (`mailFirma`, di serie il nome del PNG
 scelto): è il mittente che il giocatore legge — «Arasaka · Risorse Umane»,
 «Night City Trust» — e vince anche sul nome che il giocatore ha dato in
-rubrica a quel PNG (`#mittenteMail()`), perché su una mail il mittente
+rubrica a quel PNG (`_mittenteMail()`), perché su una mail il mittente
 è quello che c'è scritto. Le risposte tornano comunque al numero del PNG.
 
 Le mail aperte dalla console stanno nei `mailLette` del PNG, che
@@ -1945,7 +1957,7 @@ Due modi di chiedere, e la differenza conta:
 | chi | cosa usa | perché |
 |---|---|---|
 | la console che scrive, segna letto, cancella | `identitaMaster()` — il PNG **scelto** | è quello con cui il master sta parlando |
-| chi instrada: postino, `#rotta()`, `invia()`, gli avvisi, il nome sul display di un Agent | `identitaPerNumero()`, `numeriMaster()`, `voceDiIdentita()` — **tutti** | un giocatore scrive al fixer anche mentre il master parla come la poliziotta |
+| chi instrada: postino, `_rotta()`, `invia()`, gli avvisi, il nome sul display di un Agent | `identitaPerNumero()`, `numeriMaster()`, `voceDiIdentita()` — **tutti** | un giocatore scrive al fixer anche mentre il master parla come la poliziotta |
 
 Il postino scrive la copia nell'archivio di **ogni** PNG che la voce tocca
 (da lui, a lui, o lui fra i membri di un gruppo) e solo in quello.
@@ -1970,7 +1982,7 @@ scelgono *cosa guardi*; i PNG scelgono *chi sei*, e con la stessa faccia
 sembravano due file dello stesso filtro. Il pallino dice che a quel PNG è
 arrivato qualcosa (`nuoviMaster(id)`), e la somma su tutti sta accanto alla
 voce Messaggi della console. Cambiare PNG richiude il filo e la mail aperti
-(`#azzeraPosta()`): erano la posta di un altro.
+(`_azzeraPosta()`): erano la posta di un altro.
 
 Eliminare un PNG si porta via il suo archivio; le conversazioni sui
 telefoni dei giocatori restano, ma da quel momento il numero non risponde
@@ -1978,7 +1990,7 @@ più («numero inesistente»).
 
 Gli avvisi dicono a quale PNG è arrivato («Sgt. Ortega · messaggio da
 Kiwi»), e un PNG che scrive a un altro PNG non è posta in arrivo:
-`#destinatariSpuntati()` li toglie dai destinatari, e `avvisaMaster()` non
+`_destinatariSpuntati()` li toglie dai destinatari, e `avvisaMaster()` non
 suona.
 
 ## Numero coperto
@@ -1994,7 +2006,7 @@ filo, né nella schermata di chiamata, né richiamando indietro. Il collegamento
 però resta, e passa dal numero: rispondere e richiamare funzionano lo stesso.
 
 **In rubrica non ci va.** Un numero coperto non si salva fra i contatti: il
-tasto non compare e `#onSalvaContatto` rifiuta comunque, perché una voce di
+tasto non compare e `_onSalvaContatto` rifiuta comunque, perché una voce di
 rubrica porta il numero scritto per esteso ed è esattamente quello che la
 copertura deve impedire. Chi ha ancora contatti salvati da prima li vede
 `???` e non li può aprire in modifica.
@@ -2012,7 +2024,7 @@ numero sul display.
 Il GM è coperto come tutti gli altri: la posta la smista lo stesso — è codice,
 non interfaccia. L'impostazione di mondo `gmVedeCoperti`, **di serie spenta**,
 la riapre per chi vuole tenere il tavolo sotto controllo. Il controllo sta in
-un posto solo, `vedoInChiaro()`, e lato finestra passa tutto da `#coperto()`.
+un posto solo, `vedoInChiaro()`, e lato finestra passa tutto da `_coperto()`.
 
 **È una convenzione da tavolo, non un lucchetto.** Il numero vero resta nella
 voce, e la voce sta sulla scheda di chi la riceve: chi apre la console lo
@@ -2182,9 +2194,9 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     chiusura). Quindi `daNome`, `da` e `anonimo` di quella riga sono i miei,
     non di chi ha chiamato. Leggerli lì scopriva il filo a ogni telefonata:
     la copertura si conta sulle voci grezze, e il testo della bolla ricava i
-    capi dal numero del filo (`#testoChiamata()`), non dalla voce.
+    capi dal numero del filo (`_testoChiamata()`), non dalla voce.
 16. **Gli orologi sono due.** Quello della barra di stato e quello grande del
-    quadro portano tutti e due `data-orologio`: `#avviaOrologio()` scrive con
+    quadro portano tutti e due `data-orologio`: `_avviaOrologio()` scrive con
     `querySelectorAll`, perche' con `querySelector` il secondo restava fermo
     su `--:--` per sempre. Vale per qualunque cosa si aggiorni nel DOM senza
     ridisegnare.
@@ -2266,7 +2278,7 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
 29. **Senza cornice non c'è più niente di gratis.** Con `window.frame: false`
     Foundry non dà trascinamento, chiusura, `bringToFront()` sul clic né
     `position: absolute`: vanno rifatti tutti e quattro a mano
-    (`#agganciaTrascinamento()`, l'azione `close`, la regola
+    (`_agganciaTrascinamento()`, l'azione `close`, la regola
     `.cprx-agent.cprx-agent-telefono`). Il `setPosition()` invece funziona
     lo stesso — non dipende dalla cornice.
 30. **La regola generica nasconde ogni checkbox.** `.cprx-agent
@@ -2330,7 +2342,7 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     nascono da un gesto di chi ha la finestra davanti — hook, impostazioni,
     timer — passano da **`aggiorna()`**, che prima di ridisegnare fotografa
     i campi di testo, il fuoco e il cursore (`_preRender`) e li rimette
-    (`#rimettiCampi()`) se la schermata è rimasta la stessa
+    (`_rimettiCampi()`) se la schermata è rimasta la stessa
     (`_chiaveVista`). I gesti dentro la finestra usano ancora `render()`:
     lì cambiare schermata **deve** svuotare il modulo. Chi aggiunge un hook
     che ridisegna usi `aggiorna()`. Vale **anche per la console**, che ha il
@@ -2475,7 +2487,7 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     finestra del sistema che può chiudersi senza dirlo — il selettore di
     file del browser, il FilePicker — perché lì la finestra resterebbe
     occupata per sempre. Chi chiama un gestore da fuori (l'Invio nel filo)
-    passa da `this.options.actions.<nome>`, non da `Agent.#onQualcosa`,
+    passa da `this.options.actions.<nome>`, non da `Agent._onQualcosa`,
     così vale la stessa guardia.
 59. **L'ora di un client non è l'ora di un altro.** Uno squillo scade dopo
     45 secondi misurati da chi riceve sull'ora scritta da chi chiama: con
@@ -2563,7 +2575,7 @@ Tre cose da sapere prima di toccarle:
   sull'effetto vorrebbe dire +5 al tavolo. La chiave è `bonuses.librarySearch`,
   verificata contro i sorgenti del sistema come le altre.
 - **`traffico()` torna le voci grezze**, senza `uscente`: lo calcola chi le
-  usa. `conversazioni()` lo fa per gli SMS, `#contestoZpost()` per la posta —
+  usa. `conversazioni()` lo fa per gli SMS, `_contestoZpost()` per la posta —
   chi se lo dimentica trova la casella «inviate» sempre vuota.
 - **Un post di Garden si firma con l'handle**, non col nome della scheda:
   su una bacheca pubblica ci va il nome di strada. E si firma, punto — chi
@@ -2646,7 +2658,7 @@ apriva ZPost di sua iniziativa non la vedeva mai. Adesso arriva come un
 messaggio — `avvisaDestinatario()` ha il suo `case`, il quadro e la
 striscia la mostrano con l'oggetto, l'icona porta il numero delle nuove — e
 toccarla apre **quella mail**, non la casella (`data-email`, letto da
-`#onApriApp()` e `#onBannerApri()`).
+`_onApriApp()` e `_onBannerApri()`).
 
 **Il non letto è per mail, non per filo.** La posta non ha fili, e aprire
 la casella non vuol dire aver letto tutto: il segno sta in `zpostLette`, un
@@ -2781,7 +2793,7 @@ una corsa nello stesso istante, si mostra la **prima** aperta: le puntate
 non si dividono su due piste.
 
 Il conto alla rovescia e le corsie si muovono scrivendo sul DOM
-(`#avviaRoach()`, cinque volte al secondo), non ridisegnando; il ridisegno
+(`_avviaRoach()`, cinque volte al secondo), non ridisegnando; il ridisegno
 c'è solo quando cambia la fase — al via e all'arrivo. È lo stesso schema
 degli orologi, e l'intervallo va fermato alla chiusura.
 
@@ -2791,7 +2803,7 @@ scarafaggio dall'apertura, la rete che cresce durante l'attesa e si ferma al
 via, le puntate tardive scartate.
 
 WatchBox e Brainwasher lasciano uno stato sulla scheda e quindi stanno in
-`#contestoStati()` della console, con il tasto per spegnerli. Big IAAA c'è
+`_contestoStati()` della console, con il tasto per spegnerli. Big IAAA c'è
 anche lui ma **senza tasto**: è l'App comprata, come Ziggurat.
 
 ### Le App che il manuale non ha
@@ -2895,7 +2907,7 @@ nella lista della polizia. Tre cose che il giocatore non fa:
 
 | cosa | chi |
 |---|---|
-| scaricare l'App | il master (`soloMaster`: niente tasto nello Store, e `#onCompraApp` rifiuta comunque) |
+| scaricare l'App | il master (`soloMaster`: niente tasto nello Store, e `_onCompraApp` rifiuta comunque) |
 | scegliere la Corporazione e il livello | il master, dalla scheda badge della console |
 | scrivere avvisi, accessi, incarichi | il master, nell'archivio aziendale |
 
@@ -3081,10 +3093,13 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   Senza quel blocco l'App segue il tema, che per un'App di sistema è giusto.
 - **Nuova app acquistabile:** una voce in `APP_ACQUISTABILI` (`comune.js`) con nome,
   produttore, prezzo, disponibilità, icona e chiave di descrizione. Se le dai
-  anche `vista: "nome"`, servono tre cose in più: un `#contestoNome()` in
-  `finestra.js`, la riga corrispondente nello `switch` di `_prepareContext`, e
-  un blocco `{{#if vistaNome}}` nel template. Senza `vista` l'App mostra solo
-  la sua scheda.
+  anche `vista: "nome"`, servono quattro cose in più: un file
+  `scripts/finestra/nome.js` con `_contestoNome()` in `metodi` e i gestori in
+  `azioni`, la sua riga in `VISTE` (`finestra.js`), la riga corrispondente
+  nello `switch` di `_prepareContext`, e un parziale
+  `templates/agent/nome.hbs` col blocco `{{#if vistaNome}}`, chiamato dalla
+  scocca e messo in `PARZIALI`. E una voce nel giro (`test/banco/giro.mjs`).
+  Senza `vista` l'App mostra solo la sua scheda.
 - **Nuovo tipo di traffico:** una voce in `TIPO` (`comune.js`), e la decisione se sta in
   `TIPI_DA_ARCHIVIARE` (resta nel filo) o se è un ordine di servizio che si
   consuma. Poi un `case` in `cartaChat()` (`carte.js`) e la lettura in chi lo consuma. Se
@@ -3159,7 +3174,7 @@ una modifica voluta al template si accompagna a `node verifica.cjs
 
 `verifica.cjs` prova i template con contesti scritti a mano: **non vede il
 JavaScript** che i contesti li costruisce. Provato: spostare di un minuto
-l'ora delle notifiche dentro `#contestoHome()` lo lascia passare.
+l'ora delle notifiche dentro `_contestoHome()` lo lascia passare.
 
 `test/banco/banco.mjs` chiude quel buco. Fa girare il **vero** `agent.js`
 dentro un Foundry finto (`test/banco/foundry-finto.mjs`), con un tavolo di
@@ -3269,7 +3284,7 @@ nuovo lo aggiunge a `GLOBALI` lì dentro.
 
 È lì che va messa qualunque cosa si possa provare senza Foundry. Le funzioni
 pure stanno fuori dalle finestre apposta: `grigliaMese()` è nata dentro
-`#contestoCalendario()` e ne è stata tirata fuori proprio per poterla provare.
+`_contestoCalendario()` e ne è stata tirata fuori proprio per poterla provare.
 
 ### Le schermate: `verifica.cjs`
 

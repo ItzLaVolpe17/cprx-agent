@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phase 0 done. Written 2026-12-18 at the end of a design interview
+Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a). Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -221,6 +221,25 @@ the trappole are specificity fights.
 **Done when:** `agent.js` is an entry point, every view has its own JS,
 template and CSS file, snapshots are identical to Phase 0, and the manual
 round passes.
+
+**Where 1a ended up** (branch `claude/nice-babbage-t1j88q`):
+- every view has its own JS file (`scripts/finestra/`, `scripts/master/`) and
+  its own template partial (`templates/agent/`, `templates/master/`); the
+  three domain pieces became 36 flat files, one per domain, with Italian
+  names (1b renames them, and may group them into folders);
+- the private `#name` members became `_name` (needed to mount them from other
+  files with `mescola()`);
+- **CSS is split in 18 contiguous files in cascade order, not one per view.**
+  A view's rules are spread over several sections, and gathering them would
+  reorder the cascade — a behaviour change the bench can't fully prove, since
+  it screenshots 14 scenes, not every view. Left for a phase that is allowed
+  to change rendering, with screenshots of every view first;
+- `compat.js` holds the four v13-sensitive hooks; `/* v12-peso */` marks the
+  11 rules whose selector weighs only to beat Foundry;
+- snapshots (204), bench HTML (14 scenes), screenshots (29) and the new giro
+  of every view (64) are identical; the manual round in Foundry is still to
+  do, and it is the only check of partials loading through Foundry's
+  `loadTemplates`.
 
 ### Phase 1b — Translate to English
 
