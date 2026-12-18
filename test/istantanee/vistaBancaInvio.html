@@ -58,103 +58,39 @@
       <h3><i class="fa-solid fa-x"></i> App</h3>
     </header>
 
-    <div class="agent-conto" title="">
-      <div class="agent-carta-alto">
-        <span class="agent-carta-marca">
-          <span class="agent-etichetta acceso">Night City Bank</span>
-          <span class="agent-etichetta">Conto corrente</span>
-        </span>
-        <span class="agent-carta-chip" aria-hidden="true"></span>
-      </div>
-
-      <span class="agent-etichetta">Saldo disponibile</span>
-      <div class="agent-conto-riga-cifra">
-        <span class="agent-conto-cifra">100</span>
-        <span class="agent-conto-valuta">€$</span>
-      </div>
-
-      <div class="agent-carta-basso">
-        <span class="agent-carta-numero">0000 ·· ·· 0000</span>
-        <span class="agent-carta-scadenza">
-          <span class="agent-etichetta">Scad.</span>
-          <span class="agent-carta-data">01/79</span>
-        </span>
-      </div>
-    </div>
-
-    <div class="agent-conto-tasti">
-      <button type="button" class="agent-conto-tasto attivo"
-              data-action="bancaPannello" data-pannello="invia"
-              >
-        <i class="fa-solid fa-arrow-up"></i>
-        <span>Invia</span>
+    <div class="agent-passo-testa">
+      <button type="button" class="agent-tasto-lungo" data-action="bancaPannello" data-pannello="invia">
+        <i class="fa-solid fa-arrow-left"></i> Conto
       </button>
-      <button type="button" class="agent-conto-tasto "
-              data-action="bancaPannello" data-pannello="richiedi"
-              >
-        <i class="fa-solid fa-arrow-down"></i>
-        <span>Richiedi</span>
-      </button>
-      <button type="button" class="agent-conto-tasto "
-              data-action="bancaPannello" data-pannello="carta">
-        <i class="fa-solid fa-credit-card"></i>
-        <span>Carta</span>
-      </button>
-      <button type="button" class="agent-conto-tasto" data-action="apriApp"
-              data-app="telefono" data-scheda="tastierino">
-        <i class="fa-solid fa-qrcode"></i>
-        <span>Componi</span>
-      </button>
+      <span class="agent-passo-titolo">Invia</span>
+    </div>
+    <p class="agent-passo fatto"><span>1</span> A chi</p>
+    <div class="agent-passo-scelta">
+      <span class="agent-tondo-iniziali">R</span>
+      <span class="agent-passo-nome">Rogue</span>
+      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">Cambia</button>
     </div>
 
-    <div class="agent-modulo">
-      <div class="agent-riga">
-        <input type="text" name="bersaglio" value=""
-               placeholder="Numero" />
-        <input type="number" name="importo" min="1" step="1" placeholder="0" />
-      </div>
-      <input type="text" name="causale" placeholder="Causale" />
-      <button type="button" class="agent-cta" data-action="bancaInvia">
-        Manda eddies
-      </button>
-    </div>
-
-
-
-    <div class="agent-flusso">
-      <div class="agent-flusso-alto">
-        <span class="agent-etichetta">Flusso 7 giorni</span>
-        <span class="agent-flusso-netto">0</span>
-      </div>
-      <div class="agent-flusso-colonne">
-      </div>
-      <div class="agent-flusso-legenda">
-        <span><i class="dentro"></i>Entrate</span>
-        <span><i class="fuori"></i>Uscite</span>
-      </div>
-    </div>
-
-    <div class="agent-quadretti">
-      <div class="agent-quadretto">
-        <span class="agent-etichetta">Entrate 30g</span>
-        <span class="agent-quadretto-valore secondo">+0</span>
-      </div>
-      <div class="agent-quadretto">
-        <span class="agent-etichetta">Uscite 30g</span>
-        <span class="agent-quadretto-valore critico">−0</span>
-      </div>
-    </div>
-
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Movimenti</span>
-      <span class="agent-filetto"></span>
-    </div>
-
+    <p class="agent-passo fatto"><span>2</span> Quanto</p>
     <div class="agent-pillole">
+      <button type="button" class="agent-pillola "
+              data-action="trasfImporto" data-importo="50">50</button>
+      <button type="button" class="agent-pillola attiva"
+              data-action="trasfImporto" data-importo="200">200</button>
     </div>
+    <input type="number" name="importo" min="1" step="1" value="200"
+           placeholder="Un altro importo" data-trasf-importo />
+    <p class="agent-nota " data-trasf-restano data-saldo="4000">Sul conto ti restano {quanto} eb</p>
+    
+    <p class="agent-passo"><span>3</span> Perché (facoltativo)</p>
+    <input type="text" name="causale" value="" placeholder="Affitto, un debito, la tua parte…" />
 
-    <p class="agent-vuoto">Nessun movimento registrato.</p>
+    <button type="button" class="agent-cta " data-action="bancaInvia"
+            data-trasf-cta data-formato="CPRX.TrasfInvia" data-chi="Rogue">Invia 200 eb a Rogue</button>
+    
   </div>
+
+
 
 
 

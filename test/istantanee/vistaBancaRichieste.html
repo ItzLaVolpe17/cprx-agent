@@ -1,0 +1,261 @@
+<div class="agent-telefono">
+
+  <div class="agent-targhetta" data-manico>
+    <i class="fa-solid fa-mobile-screen-button"></i>
+    <span class="agent-targhetta-nome">Zero</span>
+    <button type="button" class="agent-targhetta-chiudi" data-action="close"
+            title="Chiudi" aria-label="Chiudi">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="agent-corpo">
+    <i class="agent-tasto-lato sinistra alto" aria-hidden="true"></i>
+    <i class="agent-tasto-lato sinistra basso" aria-hidden="true"></i>
+    <i class="agent-tasto-lato destra" aria-hidden="true"></i>
+
+<div class="agent-scocca app-banca">
+
+  <div class="agent-tacca" aria-hidden="true">
+    <i class="agent-tacca-capsula"></i>
+    <i class="agent-tacca-occhio"></i>
+  </div>
+
+  <div class="agent-sfondo" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/sfondi/nightcity.jpg')"></div>
+  <div class="agent-sfondo-velo" aria-hidden="true"></div>
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-rete">CITINET</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-os"></span>
+    
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-banda" aria-hidden="true">5G</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+
+
+  <div class="agent-avvio" aria-hidden="true">
+    <span class="agent-avvio-testo">Bentornato, Zero</span>
+    <span class="agent-avvio-barra"></span>
+  </div>
+
+
+
+
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="fa-solid fa-x"></i> App</h3>
+    </header>
+
+    <div class="agent-conto" title="">
+      <div class="agent-carta-alto">
+        <span class="agent-carta-marca">
+          <span class="agent-etichetta acceso">Night City Bank</span>
+          <span class="agent-etichetta">Conto corrente</span>
+        </span>
+        <span class="agent-carta-chip" aria-hidden="true"></span>
+      </div>
+
+      <span class="agent-etichetta">Saldo disponibile</span>
+      <div class="agent-conto-riga-cifra">
+        <span class="agent-conto-cifra">4000</span>
+        <span class="agent-conto-valuta">€$</span>
+      </div>
+
+      <div class="agent-carta-basso">
+        <span class="agent-carta-titolare">
+          <span class="agent-carta-numero"></span>
+          <span class="agent-carta-nome">Zero</span>
+        </span>
+        <span class="agent-carta-scadenza">
+          <span class="agent-etichetta">Scad.</span>
+          <span class="agent-carta-data"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="agent-conto-tasti">
+      <button type="button" class="agent-conto-tasto "
+              data-action="bancaPannello" data-pannello="invia"
+              >
+        <i class="fa-solid fa-arrow-up"></i>
+        <span>Invia</span>
+      </button>
+      <button type="button" class="agent-conto-tasto "
+              data-action="bancaPannello" data-pannello="richiedi"
+              >
+        <i class="fa-solid fa-arrow-down"></i>
+        <span>Richiedi</span>
+      </button>
+      <button type="button" class="agent-conto-tasto attivo"
+              data-action="bancaPannello" data-pannello="richieste">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+        <span>Richieste</span>
+        <b class="agent-conto-tasto-conta">2</b>
+      </button>
+      <button type="button" class="agent-conto-tasto "
+              data-action="bancaPannello" data-pannello="scadenze">
+        <i class="fa-solid fa-calendar-day"></i>
+        <span>Scadenze</span>
+      </button>
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Richieste</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      <li class="agent-voce agent-richiesta">
+        <span class="agent-tondo-iniziali">R</span>
+        <span class="agent-voce-testo">
+          <span class="agent-voce-titolo">Rogue</span>
+          <span class="agent-voce-sotto">Affitto del garage · 21:04</span>
+        </span>
+        <span class="agent-richiesta-cifra">300 eb</span>
+        <span class="agent-richiesta-tasti">
+          <button type="button" class="agent-pillola attiva" data-action="bancaPagaRichiesta"
+                  data-richiesta="r1">Paga</button>
+          <button type="button" class="agent-pillola" data-action="bancaIgnoraRichiesta"
+                  data-richiesta="r1">Ignora</button>
+        </span>
+      </li>
+      <li class="agent-voce agent-richiesta">
+        <span class="agent-tondo-iniziali">?</span>
+        <span class="agent-voce-testo">
+          <span class="agent-voce-titolo">???</span>
+          <span class="agent-voce-sotto">Senza causale · 12 ago</span>
+        </span>
+        <span class="agent-richiesta-cifra">50 eb</span>
+        <span class="agent-richiesta-tasti">
+          <button type="button" class="agent-pillola attiva" data-action="bancaPagaRichiesta"
+                  data-richiesta="r2">Paga</button>
+          <button type="button" class="agent-pillola" data-action="bancaIgnoraRichiesta"
+                  data-richiesta="r2">Ignora</button>
+        </span>
+      </li>
+    </ul>
+
+
+    <div class="agent-flusso">
+      <div class="agent-flusso-alto">
+        <span class="agent-etichetta">Flusso 7 giorni</span>
+        <span class="agent-flusso-netto"></span>
+      </div>
+      <div class="agent-flusso-colonne">
+      </div>
+      <div class="agent-flusso-legenda">
+        <span><i class="dentro"></i>Entrate</span>
+        <span><i class="fuori"></i>Uscite</span>
+      </div>
+    </div>
+
+    <div class="agent-quadretti">
+      <div class="agent-quadretto">
+        <span class="agent-etichetta">Entrate 30g</span>
+        <span class="agent-quadretto-valore secondo">+</span>
+      </div>
+      <div class="agent-quadretto">
+        <span class="agent-etichetta">Uscite 30g</span>
+        <span class="agent-quadretto-valore critico">−</span>
+      </div>
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Movimenti</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-pillole">
+    </div>
+
+    <p class="agent-vuoto">Nessun movimento registrato.</p>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <nav class="agent-dock">
+    <button type="button" class="agent-dock-tessera attiva"
+            data-action="apriApp" data-app="telefono"
+            
+            title="Phone">
+      <i class="i"></i>
+      <span>Phone</span>
+      <b class="agent-conta">1</b>
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="messaggi"
+            
+            title="Messaggi">
+      <i class="i"></i>
+      <span>Messaggi</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="telefono"
+            data-scheda="contatti"
+            title="Contatti">
+      <i class="i"></i>
+      <span>Contatti</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="lavori"
+            
+            title="Incarichi">
+      <i class="i"></i>
+      <span>Incarichi</span>
+      
+    </button>
+  </nav>
+
+  <span class="agent-barretta" aria-hidden="true"></span>
+</div>
+
+  </div>
+</div>

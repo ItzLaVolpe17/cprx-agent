@@ -1,0 +1,129 @@
+<div class="agent-scocca agent-console app-console">
+
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">Al tavolo</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="incarichi">
+      <i class="i"></i><span>incarichi</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="qg">
+      <i class="i"></i><span>qg</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="i"></i><span>sessione</span>
+    </button>
+    <span class="agent-console-gruppo">Archivi</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guida">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-posta-barra">
+      <button type="button" class="agent-tasto-testo" data-action="fascicoloAnnulla">
+        <i class="fa-solid fa-arrow-left"></i> Annulla
+      </button>
+      <span class="agent-posta-titolo">Nuovo incarico</span>
+    </div>
+
+    <p class="agent-posta-passo"><span>1</span> Per chi è</p>
+    <select name="gigPer">
+      <option value="*" selected>Tutto il tavolo — lo vedono tutti</option>
+      <option value="a1" >Solo per Kiwi</option>
+    </select>
+    <p class="agent-nota">Un incarico personale compare solo sul telefono di quel personaggio: gli altri non sanno nemmeno che esiste.</p>
+
+    <p class="agent-posta-passo"><span>2</span> Cosa c&#x27;è da fare</p>
+    <input type="text" name="gigTitolo" value=""
+           placeholder="Titolo — es. Recupera lo shard da Lizzie&#x27;s" />
+    <input type="text" name="gigCommittente" value=""
+           placeholder="Chi lo commissiona (facoltativo)" />
+    <textarea name="gigDettagli" rows="4"
+              placeholder="Dettagli, indizi, scadenze…"></textarea>
+
+    <p class="agent-posta-passo"><span>3</span> Paga e stato</p>
+    <div class="agent-gig-paga-riga">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Ricompensa (eb)</span>
+        <input type="number" name="gigRicompensa" min="0" step="50" value="" placeholder="0" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Stato</span>
+        <select name="gigStato">
+          <option value="proposto" selected>Proposto</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="agent-azioni-riga">
+      <button type="button" class="agent-primario" data-action="gigSalva">
+        <i class="fa-solid fa-paper-plane"></i>
+        Assegna l&#x27;incarico
+      </button>
+    </div>
+  </div>
+
+
+
+
+
+
+  </section>
+</div>

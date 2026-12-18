@@ -14,7 +14,7 @@
     <i class="agent-tasto-lato sinistra basso" aria-hidden="true"></i>
     <i class="agent-tasto-lato destra" aria-hidden="true"></i>
 
-<div class="agent-scocca app-roachrace">
+<div class="agent-scocca app-qg">
 
   <div class="agent-tacca" aria-hidden="true">
     <i class="agent-tacca-capsula"></i>
@@ -52,73 +52,97 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="fa-solid fa-x"></i> App</h3>
+      <h3><i class="i"></i> QG</h3>
     </header>
 
-    <div class="agent-eroe agent-eroe-centro">
-      <span class="agent-etichetta acceso">Miglior punteggio</span>
-      <span class="agent-conto-cifra">1840</span>
-      <span class="agent-etichetta">Partite · 6</span>
-    </div>
-
-    <button type="button" class="agent-cta" data-action="roachGioca">
-      Gioca
-    </button>
-
-    <div class="agent-righe">
-      <div class="agent-riga-stato">
-        <span class="agent-riga-nome">Ultima partita</span>
-        <span class="agent-riga-valore">1200</span>
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">PMQG della squadra</span>
+        <span class="agent-conto-numero-riga">QG</span>
       </div>
+      <div class="agent-conto-cifra">0</div>
+      <div class="agent-celle">
+        <div class="agent-cella">
+          <span class="agent-cella-valore">0</span>
+          <span class="agent-cella-nome">Migliorie</span>
+        </div>
+        <div class="agent-cella">
+          <span class="agent-cella-valore">40</span>
+          <span class="agent-cella-nome">PMQG l&#x27;una</span>
+        </div>
+      </div>
+      
     </div>
+
+    <p class="agent-nota agent-arena-avviso">La squadra non ha accesso al QG: finché non lo riprende, i benefici non valgono.</p>
+    <p class="agent-nota agent-arena-avviso">La Postazione di Lavoro è andata persa. Se la squadra spende PMQG in altro prima di ricostruirla, il membro della squadra si sente tradito e se ne va.</p>
+
+    <p class="agent-nota">I punti sono della squadra e li assegna il master. Qui proponi cosa costruire: la spesa la decidete insieme, e la conferma il master.</p>
+
+    <div class="agent-pillole">
+      <button type="button" class="agent-pillola " data-action="qgNelQg"
+              >
+        <i class="fa-solid fa-bed"></i> Non vivo nel QG
+      </button>
+    </div>
+
+
 
     <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Classifica del tavolo</span>
+      <span class="agent-etichetta">Da costruire</span>
       <span class="agent-filetto"></span>
     </div>
     <ul class="agent-elenco">
-      <li class="agent-voce scelto">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">Zero</span>
-        </div>
-        <span class="agent-movimento-cifra">1840</span>
-      </li>
-      <li class="agent-voce ">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">Riffstorm</span>
-        </div>
-        <span class="agent-movimento-cifra">900</span>
+      <li class="agent-voce agent-qg-voce">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">Studio</span>
+            <span class="agent-voce-sotto">n</span>
+          </summary>
+          <p class="agent-nota"><b>Potenziamento</b> · p</p>
+        </details>
+        <div class="agent-qg-azione">
+          <button type="button" class="agent-tasto-testo" data-action="qgProponi" data-chiave="studio" data-tipo="compra"
+                   disabled>
+            Proponi · {costo}
+          </button>
+                  </div>
       </li>
     </ul>
+
+
+
   </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

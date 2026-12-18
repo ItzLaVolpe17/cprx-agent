@@ -17,7 +17,10 @@ const path = require("path");
 
 function caricaHandlebars() {
   // Un percorso chiesto a mano non ripiega: se e' sbagliato, lo si deve sapere.
-  if (process.env.HANDLEBARS) return require(process.env.HANDLEBARS);
+  // FOUNDRY_HANDLEBARS e' il nome che usava la prova prima di npm.
+  const chiesto = process.env.HANDLEBARS || process.env.FOUNDRY_HANDLEBARS;
+  if (chiesto) return require(chiesto);
+  // "handlebars" lo trova anche da NODE_PATH, come fa il workflow di release.
   const candidati = [
     "handlebars",
     "D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars"
@@ -62,6 +65,32 @@ const base = {
   etichettaApp: "App", iconaApp: "fa-solid fa-x", descrizione: "descrizione",
   produttore: "Segotari", chiaveApp: "gladiator", appCorrente: "home"
 };
+
+/* Quello che ogni sezione delle Impostazioni si porta dietro. */
+const impBase = () => ({
+  vistaImpostazioni: true,
+  temi: [{ chiave: "notte", etichetta: "Notte", attivo: true }],
+  accento: "#fff", handle: "Zero", nomeVero: "Anastasia Laskowska", salutoHandle: true,
+  iniziale: "ZE", identitaNome: "Zero", identitaRiga: "AGENT · POCKET · 555-0142",
+  numero: "555-0142", agentInterno: true, gps: false, scanlines: true,
+  impLeve: [
+    { chiave: "suoni", acceso: true, nome: "Suoni", nota: "Messaggi, chiamate e avvisi" },
+    { chiave: "apriSuChiamata", acceso: false, nome: "Apri", nota: "Una chiamata" }
+  ],
+  impContatti: [{ id: "c1", nome: "Rogue", nascosto: true }, { id: "c2", nome: "Kiwi", nascosto: false }],
+  impCoperti: 1,
+  impApp: [
+    { chiave: "medscan", nome: "MedScan", produttore: "Trauma Team", icona: "i", mensile: false, fissa: false },
+    { chiave: "corp", nome: "Arasaka", produttore: "Corporate", icona: "i", mensile: false, fissa: true }
+  ],
+  impInfo: [{ nome: "Numero di serie", valore: "CR-0A1-B2C" }],
+  impArchivioPercento: 12,
+  sfondoScelto: "arasaka", sfondoNome: "ARASAKA",
+  sfondi: [
+    { chiave: "", etichetta: "Nessuno", url: "", scelto: false },
+    { chiave: "arasaka", etichetta: "ARASAKA", url: "a.jpg", scelto: true }
+  ]
+});
 
 const viste = {
   // La prima accensione: cinque passi, e ognuno accende un blocco diverso.
@@ -135,11 +164,16 @@ const viste = {
   vistaBanca: {
     appCorrente: "banca",
     _con: ["app-banca", "agent-carta-chip", "agent-flusso", 'data-action="filtroBanca"',
-           'data-action="bancaPannello"'],
+           'data-action="bancaPannello"', 'data-pannello="richieste"', 'data-pannello="scadenze"',
+           "agent-carta-nome", "agent-conto-tasto-conta"],
+    // «Carta» e «Componi» non ci sono piu': il primo mostrava dati gia'
+    // scritti altrove, il secondo apriva il tastierino del telefono.
+    _senza: ['data-pannello="carta"', "fa-qrcode"],
+    richieste: { conta: 2, vuoto: false, righe: [] },
     eddies: 999280, eddiesNoti: true, eddiesOrigine: "system.wealth.value",
     intestatario: "Zero", numeroMio: "555-0142", bersaglio: "",
     numeroCarta: "4471 \u00b7\u00b7 \u00b7\u00b7 8820", scadenzaCarta: "08/79", seriale: "CR-I77-ZRV",
-    bancaModulo: "", bancaInvio: false, bancaRichiesta: false, bancaCarta: false,
+    bancaModulo: "", bancaInvio: false, bancaRichiesta: false, bancaRichieste: false,
     settimana: [{ etichetta: "GIO", dentro: 40, fuori: 10 }, { etichetta: "VEN", dentro: 0, fuori: 100 }],
     nettoSettimana: 1900, entrateMese: 48200, usciteMese: 12750,
     filtriBanca: [
@@ -158,19 +192,95 @@ const viste = {
   /* Il pannello del bonifico si apre da un tasto: chiuso non c'e'. */
   vistaBancaInvio: {
     vistaBanca: true, appCorrente: "banca",
-    _con: ['data-action="bancaInvia"'],
-    eddies: 100, eddiesNoti: true, intestatario: "Zero", numeroMio: "555-0142",
+    // Mandare ha una schermata sua: la carta e i movimenti non ci sono.
+    _con: ['data-action="bancaInvia"', 'name="causale"', "agent-passo-testa"],
+    _senza: ["agent-conto-tasti", "agent-flusso"],
+    eddies: 4000, intestatario: "Zero", numeroMio: "555-0142",
     bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000", scadenzaCarta: "01/79",
     seriale: "CR-000-000", bancaModulo: "invia", bancaInvio: true,
-    bancaRichiesta: false, bancaCarta: false,
+    bancaRichiesta: false, bancaRichieste: false, bancaPassi: true, eddiesNoti: true,
+    trasf: { chiedi: false, destinatari: [], vuoto: false,
+      scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
+      importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
+      pronto: true, chi: "Rogue", formato: "CPRX.TrasfInvia", etichetta: "Invia 200 eb a Rogue",
+      restano: 3800, saldo: 4000, sotto: false },
     settimana: [], nettoSettimana: 0, entrateMese: 0, usciteMese: 0,
     filtriBanca: [], vuoto: true, giorni: []
   },
+  vistaBancaRichiesta: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ['data-action="bancaRichiedi"', "Chiedi a Rogue"],
+    _senza: ["Sul conto ti restano", "agent-conto-tasti"],
+    eddies: 4000, eddiesNoti: true, bancaModulo: "richiedi", bancaRichiesta: true, bancaPassi: true,
+    trasf: { chiedi: true, destinatari: [], vuoto: false, scelto: { nome: "Rogue", iniziale: "R" },
+      importo: "", importi: [], pronto: false, chi: "Rogue", formato: "CPRX.TrasfChiedi",
+      etichetta: "Chiedi a Rogue", restano: null, saldo: 4000, sotto: false },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+
+  /* Le richieste ricevute: chi, quanto, perche', e i due tasti. Una
+     richiesta coperta resta ??? e il numero non compare. */
+  vistaBancaRichieste: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ['data-action="bancaPagaRichiesta"', 'data-action="bancaIgnoraRichiesta"',
+           "Affitto del garage", "300 eb", "???"],
+    _vietato: ["555-0099"],
+    eddies: 4000, eddiesNoti: true, intestatario: "Zero", bancaModulo: "richieste", bancaRichieste: true,
+    richieste: { conta: 2, vuoto: false, righe: [
+      { id: "r1", nome: "Rogue", iniziale: "R", importo: 300, causale: "Affitto del garage", quando: "21:04" },
+      { id: "r2", nome: "???", iniziale: "?", importo: 50, causale: "Senza causale", quando: "12 ago" }
+    ] },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+  vistaBancaRichiesteVuote: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ["Nessuno ti ha chiesto soldi"],
+    _senza: ['data-action="bancaPagaRichiesta"', "agent-conto-tasto-conta"],
+    eddies: 4000, eddiesNoti: true, bancaModulo: "richieste", bancaRichieste: true,
+    richieste: { conta: 0, vuoto: true, righe: [] },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+  /* Le scadenze: casa, un abbonamento, Elflines compreso nel vitto, i soldi
+     che non bastano e un arretrato, col tasto che porta a House. */
+  vistaBancaScadenze: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ["Casa e vitto", "Brainwasher", "Compreso nel vitto", "Mancano {quanto} eb",
+           'data-app="casa"', 'data-app="brainwasher"', "Sei indietro di"],
+    _senza: ["Non sei nel tavolo", "riscuote il mese a mano"],
+    eddies: 1000, eddiesNoti: true, bancaModulo: "scadenze", bancaScadenze: true,
+    richieste: { conta: 0, vuoto: true, righe: [] },
+    scadenze: {
+      data: "1 settembre 2075", giorni: 24,
+      righe: [
+        { nome: "Casa e vitto", sotto: "Conapt · Generico", importo: 1100, gratis: false, app: "casa" },
+        { nome: "Brainwasher", sotto: "Abbonamento mensile", importo: 50, gratis: false, app: "brainwasher" },
+        { nome: "Elflines Online", sotto: "Compreso nel vitto", importo: 0, gratis: true, app: "elflines" }
+      ],
+      totale: 1150, dopo: -150, manca: 150, arretrati: 2, arretratoImporto: 2200,
+      auto: true, nelTavolo: true
+    },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+  vistaBancaScadenzeFuori: {
+    vistaBanca: true, appCorrente: "banca",
+    _con: ["Non sei nel tavolo", "Li paga l", "primo del mese è domani"],
+    _senza: ["Mancano", "Salda da House", "−0"],
+    eddies: 1000, eddiesNoti: true, bancaModulo: "scadenze", bancaScadenze: true,
+    richieste: { conta: 0, vuoto: true, righe: [] },
+    scadenze: {
+      data: "1 settembre 2075", giorni: 1, domani: true,
+      righe: [{ nome: "Casa e vitto", sotto: "Li paga l'azienda", importo: 0, gratis: true, app: "casa" }],
+      totale: 0, dopo: 1000, manca: 0, arretrati: 0, arretratoImporto: 0,
+      auto: false, nelTavolo: false
+    },
+    settimana: [], filtriBanca: [], vuoto: true, giorni: []
+  },
+
   vistaBancaVuota: {
     vistaBanca: true, eddies: "\u2014", eddiesNoti: false, intestatario: "Zero",
     numeroMio: "555-0142", bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000",
     scadenzaCarta: "01/79", seriale: "CR-000-000", bancaModulo: "", bancaInvio: false,
-    bancaRichiesta: false, bancaCarta: false,
+    bancaRichiesta: false, bancaRichieste: false,
     settimana: [], nettoSettimana: 0, entrateMese: 0, usciteMese: 0,
     filtriBanca: [], vuoto: true, giorni: []
   },
@@ -264,21 +374,16 @@ const viste = {
   },
   vistaCasa: {
     appCorrente: "casa",
-    _con: ["app-casa", 'data-action="casaScegli"', 'data-action="casaPaga"',
-           'data-action="casaMiglioria"', "agent-qg-riga"],
+    // Il QG non sta piu' qui: ha un'App sua.
+    _con: ["app-casa", 'data-action="casaScegli"', 'data-action="casaPaga"'],
+    _senza: ["casaMiglioria", "PMQG", "agent-qg"],
     alloggio: "conapt", vitto: "generico", corporativo: false,
     canone: 1000, cibo: 500, totale: 1500, arretrati: 0, sconto: 0, haSconto: false,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
     alloggi: [{ chiave: "conapt", etichetta: "Conapt", canone: 1000, scelto: true }],
     vitti: [{ chiave: "generico", etichetta: "Cibo generico", costo: 500, scelto: true }],
     eddies: 9000, eddiesNoti: true, scoperto: false, haArretrati: false,
-    puoPagare: true, pmqg: 80,
-    migliorieVoci: [
-      { chiave: "riduzione", nome: "Riduzione dell'affitto", nota: "Un terzo in meno.",
-        costo: 40, attiva: false, alPrezzo: false },
-      { chiave: "orto", nome: "Orto idroponico", nota: "Verdure fresche.",
-        costo: 40, attiva: true, alPrezzo: false }
-    ],
+    puoPagare: true,
     storico: [], haStorico: false,
     ultimoTesto: "08/08/2077"
   },
@@ -290,9 +395,7 @@ const viste = {
     canone: 670, cibo: 400, totale: 1070, arretrati: 0, sconto: 430, haSconto: true,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
     alloggi: [], vitti: [], eddies: 9000, eddiesNoti: true, scoperto: false,
-    haArretrati: false, puoPagare: true, pmqg: 0,
-    migliorieVoci: [{ chiave: "riduzione", nome: "Riduzione dell'affitto",
-                      nota: "Un terzo in meno.", costo: 40, attiva: true, alPrezzo: false }],
+    haArretrati: false, puoPagare: true,
     storico: [{ quando: "01/08", importo: -1070, controparte: "Padrone di casa" }],
     haStorico: true, ultimoTesto: "01/08/2077"
   },
@@ -304,12 +407,9 @@ const viste = {
     vitti: [{ chiave: "buono", etichetta: "Cibo buono", costo: 1000, scelto: true }],
     eddies: 500, eddiesNoti: true, scoperto: false, haArretrati: false,
     // Un Corporativo non sceglie dove vive e non paga: casa e vitto glieli
-    // da' l'azienda. Il Quartier Generale invece resta — quello e' della
-    // squadra, non del datore di lavoro.
+    // da' l'azienda.
     _senza: ['data-action="casaScegli"', 'data-action="casaPaga"'],
-    _con: ['data-action="casaMiglioria"'],
-    puoPagare: false, pmqg: 0, migliorieVoci: [{ chiave: "salotto", nome: "Salotto",
-      nota: "Spazio comune.", costo: 40, attiva: false, alPrezzo: true }],
+    puoPagare: false,
     storico: [], haStorico: false,
     ultimoTesto: "mai"
   },
@@ -335,6 +435,56 @@ const viste = {
   /* Il calendario. La griglia si prova piena: un mese che comincia di
      giovedi' ha caselle fuori mese in testa e in coda, ed e' li' che una
      griglia storta si vede. */
+  /* Il Quartier Generale: il conto della squadra, una proposta di un altro
+     e una mia, una miglioria costruita col Sostegno Morale a tre (il
+     terzo livello acceso), e le altre da proporre. Nessun tasto che compra:
+     da un telefono si propone, compra il master. */
+  vistaQg: {
+    appCorrente: "qg", puoScrivere: true,
+    _con: ["app-qg", 'data-action="qgProponi"', 'data-tipo="compra"', 'data-tipo="potenzia"',
+           'data-action="qgRitira"', 'data-action="qgNelQg"', "Vivo nel QG", "proposta da {chi}",
+           "agent-qg-sostegno", "FORTUNA +1", "Mighty Manor", "120"],
+    _senza: ['data-action="qgCompra"', 'data-action="qgTogli"', 'data-action="qgPunti"',
+             "agent-arena-avviso"],
+    etichettaApp: "QG", iconaApp: "i", qgAttivo: true, qgAccesso: true,
+    qgNome: "Mighty Manor", qgLuogo: "Santo Domingo", qgDescrizione: "Garage", qgNote: "",
+    pmqg: 120, quanteCostruite: 1, costo: 40, postazionePersa: false, nelQg: true,
+    haRiduzione: false, troppeProposte: false,
+    costruite: [{ chiave: "sostegno", nome: "Sostegno Morale", nota: "50 eb in meno", pot: "Fino a dieci",
+      costruita: true, livello: 3, massimo: 10, multiplo: true, completa: false, tipo: "potenzia",
+      propostaDi: "", propostaMia: "", abbordabile: true,
+      sostegno: [{ n: 2, testo: "Si guarisce" }, { n: 3, testo: "FORTUNA +1 a tutti" }] }],
+    disponibili: [
+      { chiave: "studio", nome: "Studio", nota: "Rocker +2", pot: "Progetto", costruita: false,
+        livello: 0, massimo: 1, tipo: "compra", propostaDi: "Kiwi", propostaMia: "", abbordabile: true, sostegno: [] },
+      { chiave: "laboratorio", nome: "Laboratorio", nota: "Due progetti", pot: "Tre", costruita: false,
+        livello: 0, massimo: 1, tipo: "compra", propostaDi: "Zero", propostaMia: "pm1", abbordabile: true, sostegno: [] },
+      { chiave: "prigione", nome: "Prigione", nota: "Un prigioniero", pot: "Tre celle", costruita: false,
+        livello: 0, massimo: 1, tipo: "compra", propostaDi: "", propostaMia: "", abbordabile: true, sostegno: [] }
+    ],
+    proposte: [{ id: "pk", chi: "Kiwi", mia: false, cosa: "Costruire: Studio" },
+               { id: "pm1", chi: "Zero", mia: true, cosa: "Costruire: Laboratorio" }],
+    haProposte: true,
+    registro: [{ testo: "+40 PMQG", quando: "01/08" }], haRegistro: true
+  },
+  /* Senza accesso e con la Postazione persa: i due avvisi. Senza punti i
+     tasti per proporre sono spenti. */
+  vistaQgSenzaAccesso: {
+    vistaQg: true, appCorrente: "qg", puoScrivere: true,
+    _con: ["agent-arena-avviso", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
+           "Non vivo nel QG"],
+    etichettaApp: "QG", iconaApp: "i", qgAttivo: true, qgAccesso: false, qgNome: "QG",
+    pmqg: 0, quanteCostruite: 0, costo: 40, postazionePersa: true, nelQg: false,
+    costruite: [], disponibili: [{ chiave: "studio", nome: "Studio", nota: "n", pot: "p",
+      tipo: "compra", propostaDi: "", propostaMia: "", abbordabile: false, sostegno: [] }],
+    proposte: [], haProposte: false, registro: [], haRegistro: false
+  },
+  /* Il tavolo non usa il QG: se ci si arriva lo stesso, lo dice e basta. */
+  vistaQgSpento: {
+    vistaQg: true, appCorrente: "qg", qgAttivo: false, etichettaApp: "QG", iconaApp: "i",
+    _con: ["non usa il Quartier Generale"],
+    _senza: ['data-action="qgProponi"', "agent-conto-cifra"]
+  },
   vistaCalendario: {
     etichettaApp: "Calendario", iconaApp: "i", puoScrivere: true,
     oggiLungo: "lunedi' 3 gennaio 2045", oggiOra: "08:00", settimanaNumero: 1,
@@ -528,6 +678,19 @@ const viste = {
     raggiungibile: true, inRubrica: false, vuoto: false, coperto: false,
     voci: [{ uscente: true, chiamata: false, testo: "ciao", ora: "21:04" }]
   },
+  /* Una richiesta di soldi nel filo: aperta porta «Paga», chiusa lo dice. */
+  vistaConversazioneRichiesta: {
+    _con: ['data-action="bancaPagaRichiesta"', "Paga {quanto} eb", "Richiesta chiusa"],
+    vistaConversazione: true,
+    numeroAltro: "555-0001", chiaveFilo: "555-0001",
+    raggiungibile: true, inRubrica: true, vuoto: false, coperto: false,
+    voci: [
+      { uscente: false, chiamata: false, testo: "Ti chiedo 50 eb — birra", ora: "20:00",
+        richiesta: { id: "r0", importo: 50, aperta: false } },
+      { uscente: false, chiamata: false, testo: "Ti chiedo 300 eb — garage", ora: "21:04",
+        richiesta: { id: "r1", importo: 300, aperta: true } }
+    ]
+  },
   vistaConversazioneCoperta: {
     _vietato: ["555-0001"],
     _senza: ['data-action="salvaContatto"'],
@@ -676,36 +839,83 @@ const viste = {
   },
   vistaGladiatorSenzaSfida: {
     vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
+    _con: ['data-action="gladiatoreCambia"', 'data-action="sfida"', 'name="posta"', "agent-passo fatto"],
+    _senza: ['name="gladiatore"'],
     gladiatore: { id: "g", nome: "Ronin", immagine: "r.png",
                   ferite: 40, armatura: 11, ref: 8, corpo: 8 },
-    candidati: [{ id: "g", nome: "Ronin", scelto: true }], haCandidati: true,
+    candidati: [{ id: "g", nome: "Ronin", scelto: true }], haCandidati: true, glScegli: false,
+    trasf: { destinatari: [], vuoto: false, scelto: { nome: "Kiwi", iniziale: "K" } },
     bilancio: { duelli: 4, vinti: 3, persi: 1 }, haStorico: true,
     storico: [{ id: "1", avversario: "Kiwi", vinto: true, round: 5,
                 etichettaModo: "Classificata", quando: "08/08" }]
   },
+  // Gladiatore collegato, nessuno scelto da sfidare: niente tasti di sfida.
+  vistaGladiatorChi: {
+    vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
+    _con: ['data-action="trasfA"', "agent-passo spento"],
+    _senza: ['data-action="sfida"'],
+    gladiatore: { id: "g", nome: "Ronin", immagine: "r.png", ferite: 40, armatura: 11, ref: 8 },
+    candidati: [], glScegli: false,
+    trasf: { destinatari: [{ numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" }],
+             vuoto: false, scelto: null },
+    bilancio: { duelli: 0, vinti: 0, persi: 0 }, haStorico: false, storico: []
+  },
+
   vistaGladiatorSenzaScheda: {
     vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
-    gladiatore: null, candidati: [{ id: "g", nome: "Ronin", scelto: false }],
+    gladiatore: null, candidati: [{ id: "g", nome: "Ronin", scelto: false }], glScegli: true,
     haCandidati: true, bilancio: { duelli: 0, vinti: 0, persi: 0 },
     haStorico: false, storico: [],
     _senza: ['data-action="sfida"']
   },
   vistaFortify: {
-    appCorrente: "fortify", _con: ["app-fortify"],
-    bersaglio: "", marcatura: { bersaglio: "muretto", quando: "21:04" }
+    appCorrente: "fortify", _con: ["app-fortify", "agent-fortify-pf", 'data-action="fortifyUsa"'],
+    _senza: ['data-action="fortifyCopertura"'],
+    bersaglio: "", marcatura: { bersaglio: "Portiera d'auto", pf: "25", quando: "21:04" },
+    coperture: [], fortifyStorico: [
+      { bersaglio: "Portiera d'auto", pf: "25", quando: "08/08 21:04", esito: "marcata, dado pronto" },
+      { bersaglio: "muretto", pf: null, quando: "07/08 20:00", esito: "dado speso: 4" }
+    ]
+  },
+  /* Senza marcatura: le coperture del manuale coi loro PF, da toccare. */
+  vistaFortifyCoperture: {
+    appCorrente: "fortify", vistaFortify: true,
+    _con: ['data-action="fortifyCopertura"', 'data-copertura="motore"', "agent-fortify-cop scelta",
+           'data-action="fortifyScandisci"'],
+    bersaglio: "Blocco motore", marcatura: null, fortifyStorico: [],
+    coperture: [
+      { chiave: "motore", nome: "Blocco motore", pf: "50", scelta: true },
+      { chiave: "finestrino", nome: "Finestrino blindato", pf: "15/30", scelta: false }
+    ]
   },
 
   /* --- le App del DLC «Tutto sugli Agent» -------------------------- */
 
   vistaAlex: {
-    appCorrente: "alex", _con: ["app-alex", "agent-cerca", 'data-action="alexTira"'],
+    appCorrente: "alex", _con: ["app-alex", "agent-cerca", 'data-action="alexTira"', "agent-alex-fonte",
+      'data-action="alexAzzera"'],
     vistaAlex: true, ricerca: "watson", alexBonus: 3, alexGrande: true,
-    alexHaDb: true, alexCercato: true, alexQuante: 2, alexFonti: "Locali · Zone",
+    alexHaDb: true, alexCercato: true, alexQuante: 3, alexFonti: "Database Urbano · Garden",
     alexRisultati: [
-      { nome: "Afterlife", riga: "Locali · Watson", testo: "Il bar dei solitari." },
-      { nome: "Watson", riga: "Zone", testo: "Distretto nord." }
+      { fonte: "Database Urbano", icona: "i", nome: "Afterlife", riga: "Locali · Watson", testo: "Il bar dei solitari." },
+      { fonte: "Database Urbano", icona: "i", nome: "Watson", riga: "Zone", testo: "Distretto nord." },
+      { fonte: "Garden", icona: "i", nome: "@zero", riga: "08/08 21:04", testo: "Watson stanotte e' blindata." }
     ],
-    alexTroppi: false
+    alexTroppi: false, alexCategorie: [], alexRecenti: [], alexUltimo: null
+  },
+  /* Prima di cercare: le categorie che hanno voci, le ricerche recenti e
+     l'ultimo tiro con la scala dei VD. */
+  vistaAlexApertura: {
+    appCorrente: "alex", vistaAlex: true, ricerca: "",
+    _con: ['data-action="alexScorciatoia"', 'data-categoria="locali"', 'data-testo="afterlife"',
+           "agent-alex-soglia superata", 'data-action="home"'],
+    _senza: ['data-action="alexAzzera"'],
+    alexBonus: 2, alexHaDb: true, alexCercato: false, alexQuante: 0, alexFonti: "",
+    alexRisultati: [], alexTroppi: false,
+    alexCategorie: [{ chiave: "locali", nome: "Locali", conto: 4, attiva: false }],
+    alexRecenti: [{ testo: "afterlife" }],
+    alexUltimo: { totale: 16, dettaglio: "7 + 9", cerca: "afterlife", quando: "08/08 21:04",
+      soglie: [{ vd: 13, nome: "Quotidiano", superata: true }, { vd: 17, nome: "Professionale", superata: false }] }
   },
   vistaAlexSenzaDb: {
     appCorrente: "alex", vistaAlex: true, ricerca: "",
@@ -713,7 +923,10 @@ const viste = {
     alexQuante: 0, alexFonti: "", alexRisultati: [], alexTroppi: false
   },
   vistaZpost: {
-    appCorrente: "zpost", _con: ["app-zpost", 'data-action="zpostApri"', 'data-action="zpostInvia"'],
+    // L'elenco non porta piu' il modulo: scrivere ha una schermata sua.
+    appCorrente: "zpost", _con: ["app-zpost", 'data-action="zpostApri"', 'data-action="zpostNuova"',
+      "agent-punto"],
+    _senza: ['data-action="zpostInvia"', 'name="oggetto"'],
     vistaZpost: true, zpostScritte: false, composto: "",
     zpostLinguette: [
       { chiave: "ricevute", etichetta: "In arrivo", attiva: true },
@@ -722,17 +935,40 @@ const viste = {
     zpostVuoto: false,
     zpostElenco: [
       { idVoce: "a", chi: "Wakako", iniziale: "W", oggetto: "Contratto",
-        anteprima: "Allegato il percorso.", quando: "08/08 01:12" }
+        anteprima: "Allegato il percorso.", quando: "08/08 01:12", nuovo: true }
     ]
+  },
+  // Scrivere: la rubrica fra cui scegliere, il numero, oggetto e testo.
+  vistaZpostScrivi: {
+    appCorrente: "zpost", vistaZpost: true, zpostScrivi: true,
+    _con: ['data-action="zpostInvia"', 'name="zpostRubrica"', 'name="composto"', "Wakako",
+      'value="Fwd: Contratto"', "testo inoltrato"],
+    _senza: ['data-action="zpostApri"', "agent-zpost-a"],
+    zpostRisposta: null, haRubrica: true,
+    zpostRubrica: [{ numero: "555-0001", nome: "Wakako" }],
+    zpostOggetto: "Fwd: Contratto", zpostTesto: "testo inoltrato"
+  },
+  // Rispondere a un mittente coperto: il destinatario e' `???`, e il
+  // numero non compare da nessuna parte — prima finiva nel campo.
+  vistaZpostRispostaCoperta: {
+    appCorrente: "zpost", vistaZpost: true, zpostScrivi: true,
+    _con: ['data-action="zpostInvia"', "agent-zpost-a", "???", 'value="Re: Lavoro"'],
+    _senza: ['name="composto"', 'name="zpostRubrica"'],
+    _vietato: ["555-0666"],
+    zpostRisposta: { nome: "???" }, haRubrica: true,
+    zpostRubrica: [{ numero: "555-0001", nome: "Wakako" }],
+    zpostOggetto: "Re: Lavoro", zpostTesto: ""
   },
   /* Una email aperta: si legge, si risponde, e il numero non ci va scritto. */
   vistaZpostAperta: {
-    appCorrente: "zpost", _con: ['data-action="zpostRispondi"'],
+    appCorrente: "zpost",
+    _con: ['data-action="zpostRispondi"', 'data-action="zpostInoltra"', 'data-action="zpostCancella"'],
     _senza: ['data-action="zpostApri"'],
+    _vietato: ["555-0001"],
     vistaZpost: true,
     zpostAperta: {
       idVoce: "a", oggetto: "Contratto", testo: "Ci vediamo alle due.",
-      mittente: "Wakako", numero: "555-0001", coperto: false,
+      mittente: "Wakako", destinatario: "Io", coperto: false,
       uscente: false, quando: "08/08 01:12"
     }
   },
@@ -740,56 +976,175 @@ const viste = {
     appCorrente: "zpost", vistaZpost: true, zpostScritte: true, composto: "",
     zpostLinguette: [], zpostVuoto: true, zpostElenco: []
   },
+  // Il proprio post ha il cestino, quello di un altro no; il proprio
+  // commento ha la x. Il campo del commento compare solo sul post aperto.
+  /* Garden ha la forma di un social: feed con le linguette «Per te» e «I
+     tuoi post», il testo che apre il post, il tasto per scrivere che
+     galleggia. Il numero non compare mai: l'autore e' un @handle. */
   vistaGarden: {
-    appCorrente: "garden", _con: ["app-garden", 'data-action="gardenCuore"', 'data-action="gardenPubblica"'],
-    vistaGarden: true, gardenPuoScrivere: true, gardenVuoto: false,
+    appCorrente: "garden",
+    _con: ["app-garden", 'data-action="gardenCuore"', 'data-action="gardenFeed"',
+           'data-action="gardenApri"', 'data-action="gardenScrivi"', 'data-action="gardenCancella"',
+           "agent-x-post", "@ez_8", "Stasera all", "fa-solid fa-heart"],
+    _senza: ['name="testo"', 'name="gardenCommento"'],
+    _vietato: ["555-0142"],
+    vistaGarden: true, gardenFeed: true, gardenPuoScrivere: true, gardenVuoto: false,
+    gardenSchede: [{ chiave: "tutti", etichetta: "Per te", attiva: true },
+                   { chiave: "miei", etichetta: "I tuoi post", attiva: false }],
     gardenVoci: [
-      { id: "1", autore: "EZ-8", iniziale: "E", testo: "Stasera all'Atlantis.",
-        quando: "08/08 01:12", cuori: 3, mio: true }
+      { id: "1", autore: "EZ-8", handle: "@ez_8", iniziale: "E", tinta: "hsl(10 65% 62%)",
+        testo: "Stasera all'Atlantis.", quando: "01:12", cuori: 3, acceso: true, mio: true, risposte: 1 }
     ]
+  },
+  // Il post di un altro: niente cestino, cuore spento.
+  vistaGardenAltrui: {
+    appCorrente: "garden", vistaGarden: true, gardenFeed: true, gardenPuoScrivere: true, gardenVuoto: false,
+    _con: ['data-action="gardenApri"', "fa-regular fa-heart"],
+    _senza: ['data-action="gardenCancella"'],
+    gardenSchede: [],
+    gardenVoci: [
+      { id: "2", autore: "Rogue", handle: "@rogue", iniziale: "R", testo: "Lavoro pulito.", quando: "—",
+        cuori: 0, acceso: false, mio: false, risposte: 0 }
+    ]
+  },
+  // Il post aperto: le risposte sotto, la x solo sulla propria, e il campo
+  // per rispondere in fondo.
+  vistaGardenAperto: {
+    appCorrente: "garden", vistaGarden: true, gardenAperto: true, gardenPuoScrivere: true,
+    _con: ['data-action="gardenCommenta"', 'name="gardenCommento"', 'data-commento="c1"',
+           "In risposta a", "Ci vediamo dentro.", 'data-action="gardenApri" data-id=""'],
+    _senza: ['data-commento="c2"', 'data-action="gardenScrivi"'],
+    gardenCaratteri: 280,
+    gardenPost: { id: "1", autore: "EZ-8", handle: "@ez_8", iniziale: "E", testo: "Stasera all'Atlantis.",
+                  cuori: 3, acceso: false, mio: false, risposte: 2, data: "08/08 01:12" },
+    gardenHaRisposte: true,
+    gardenRisposte: [
+      { id: "c1", autore: "Zero", handle: "@zero", iniziale: "Z", testo: "Ci vediamo dentro.", quando: "01:20", mio: true },
+      { id: "c2", autore: "Nix", handle: "@nix", iniziale: "N", testo: "Quanto paga?", quando: "01:22", mio: false }
+    ]
+  },
+  // Scrivere: una schermata sua col contatore, e il tasto parte spento.
+  vistaGardenScrivi: {
+    appCorrente: "garden", vistaGarden: true, gardenScrivi: true, gardenPuoScrivere: true,
+    _con: ['name="testo"', 'maxlength="280"', 'data-contatore="garden"', 'data-serve-testo="garden" disabled',
+           'data-action="gardenPubblica"', "@zero"],
+    _senza: ['data-action="gardenFeed"'],
+    gardenCaratteri: 280,
+    gardenIo: { iniziale: "Z", tinta: "red", handle: "@zero", nome: "Zero" }
   },
   vistaGardenVuoto: {
-    appCorrente: "garden", vistaGarden: true, gardenPuoScrivere: false,
-    gardenVuoto: true, gardenVoci: []
+    appCorrente: "garden", vistaGarden: true, gardenFeed: true, gardenPuoScrivere: false,
+    _senza: ['data-action="gardenScrivi"'],
+    gardenVuoto: true, gardenVuotoTesto: "La Patch è vuota.", gardenVoci: [], gardenSchede: []
   },
   vistaBangme: {
-    appCorrente: "bangme", _con: ["app-bangme", 'data-action="bangImporto"', 'data-action="bangInvia"'],
-    vistaBangme: true, eddies: 4000, eddiesNoti: true, bangImporto: 200,
-    bangImporti: [
-      { valore: 50, etichetta: "50", scelto: false },
-      { valore: 200, etichetta: "200", scelto: true }
-    ],
-    bangDestinatari: [
-      { numero: "555-0001", coperto: false, nome: "Rogue", iniziale: "R",
-        sotto: "555-0001", scelto: true }
-    ],
-    bangVuoto: false, bersaglio: "555-0001", bangPronto: true,
-    bangEtichetta: "Invia 200 eb"
+    appCorrente: "bangme",
+    _con: ["app-bangme", 'data-action="trasfImporto"', 'data-action="bangInvia"', "Invia 200 eb a Rogue",
+           "data-trasf-importo", "agent-passo fatto", "Sul conto ti restano", 'data-saldo="4000"'],
+    _senza: ['data-action="trasfNumero"'],
+    vistaBangme: true, eddies: 4000, eddiesNoti: true,
+    trasf: { chiedi: false, destinatari: [], vuoto: false,
+      scelto: { nome: "Rogue", iniziale: "R" }, importo: 200,
+      importi: [{ valore: 50, etichetta: "50", scelto: false }, { valore: 200, etichetta: "200", scelto: true }],
+      pronto: true, chi: "Rogue", formato: "CPRX.TrasfInvia", etichetta: "Invia 200 eb a Rogue",
+      restano: 3800, saldo: 4000, sotto: false }
   },
+  // Primo passo: la rubrica da toccare, «quanto» spento, nessun tasto
+  // d'invio. Il numero coperto resta solo in data-numero.
+  vistaBangmeAChi: {
+    vistaBangme: true, appCorrente: "bangme", eddies: 4000, eddiesNoti: true,
+    _con: ['data-action="trasfA"', 'data-action="trasfNumero"', "agent-passo spento"],
+    _senza: ['data-action="bangInvia"', 'data-action="trasfImporto"'],
+    _vietato: ["555-0666"],
+    trasf: { chiedi: false, destinatari: [
+        { numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" },
+        { numero: "555-0666", nome: "???", iniziale: "?", sotto: "" }
+      ], vuoto: false, scelto: null, importo: "", importi: [], pronto: false,
+      chi: "", formato: "CPRX.TrasfInvia", etichetta: "Scegli quanto", restano: null, saldo: 4000, sotto: false }
+  },
+
   vistaHustool: {
-    appCorrente: "hustool", _con: ["app-hustool", 'data-action="husLavoretto"'],
+    appCorrente: "hustool", _con: ["app-hustool", 'data-action="husLavoretto"', 'data-lavoro="fila"',
+      "agent-hus-esito", "agent-hus-frase"],
     vistaHustool: true, husPaga: 10, husMinuti: 30, husVuoto: false, husTotale: 20,
+    husOfferte: [
+      { chiave: "fila", nome: "Fare la fila all'ufficio permessi" },
+      { chiave: "cane", nome: "Portare fuori un cane cyber" },
+      { chiave: "spesa", nome: "Fare la spesa per un anziano" }
+    ],
+    husUltimo: { nome: "Portare fuori un cane cyber", esito: "Lavoretto concluso",
+      frase: "Fatto e pagato.", pagaTesto: "+10 eb", male: false, guai: false, quando: "08/08 11:04" },
     husStorico: [
-      { titolo: "Lavoretto concluso", quando: "08/08 11:04", pagaTesto: "+10", male: false, guai: false },
-      { titolo: "Lavoretto andato male", quando: "07/08 09:00", pagaTesto: "0", male: true, guai: false }
+      { titolo: "Portare fuori un cane cyber", sotto: "Lavoretto concluso", quando: "08/08 11:04", pagaTesto: "+10", male: false, guai: false },
+      { titolo: "Lavoretto andato male", sotto: "", quando: "07/08 09:00", pagaTesto: "0", male: true, guai: false }
     ]
+  },
+  /* I guai: l'esito tinge il riquadro, e il master lo vede in console. */
+  vistaHustoolGuai: {
+    appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
+    _con: ["agent-hus-esito  guai"],
+    husVuoto: false, husTotale: 10, husOfferte: [],
+    husUltimo: { nome: "Consegnare un pacco", esito: "Concluso, con dei guai", frase: "Pagato, ma...",
+      pagaTesto: "+10 eb", male: false, guai: true, quando: "08/08 11:04" },
+    husStorico: []
   },
   vistaHustoolVuoto: {
     appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
-    husVuoto: true, husTotale: 0, husStorico: []
+    _con: ['data-action="husLavoretto"'], _senza: ["agent-hus-esito"],
+    husVuoto: true, husTotale: 0, husStorico: [], husUltimo: null,
+    husOfferte: [{ chiave: "fila", nome: "Fila" }]
   },
-  vistaRoach: {
-    appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachGioca"'],
-    vistaRoach: true, roachRecord: 1840, roachPartite: 6, roachUltima: 1200,
-    roachGiocato: true, roachHaClassifica: true,
-    roachClassifica: [
-      { nome: "Zero", record: 1840, io: true },
-      { nome: "Riffstorm", record: 900, io: false }
-    ]
+  vistaRoachAttesa: {
+    appCorrente: "roachrace", _con: ["app-roachrace", 'data-action="roachPunta"', "data-roach-conto", 'data-roach-quanti="0"', "data-roach-tot"],
+    _senza: ['data-action="roachApri"', "disabled"],
+    vistaRoach: true, roachAttesa: true, roachPuoPuntare: true, roachSecondi: 42,
+    roachApertoDa: "Zero", roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
+    ],
+    roachTot: 4, roachGiocatori: 1, roachHoPuntato: true, roachMia: "Blattarella",
+    roachCorse: 3, roachVinte: 1, roachHaClassifica: true,
+    roachClassifica: [{ nome: "Zero", corse: 3, vinte: 1, io: true }]
+  },
+  vistaRoachChiusa: {
+    appCorrente: "roachrace", _con: ["disabled"],
+    vistaRoach: true, roachAttesa: true, roachPuoPuntare: false, roachSecondi: 3,
+    roachApertoDa: "Zero", roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
+    ],
+    roachTot: 4, roachGiocatori: 1, roachHoPuntato: false,
+    roachCorse: 0, roachVinte: 0, roachHaClassifica: false, roachClassifica: []
+  },
+  vistaRoachGara: {
+    appCorrente: "roachrace", _con: ['data-corsia="0"', "--roach-pos: 0.420"],
+    _senza: ['data-action="roachApri"', 'data-action="roachPunta"'],
+    vistaRoach: true, roachGara: true, roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
+    ],
+    roachHoPuntato: true, roachMia: "Blattarella",
+    roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
+  },
+  vistaRoachFinita: {
+    appCorrente: "roachrace", _con: ['data-action="roachApri"', "agent-roach-arrivo"],
+    vistaRoach: true, roachFinita: true, roachRighe: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
+    ],
+    roachArrivi: [
+      { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
+      { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
+    ], roachPodio: [], roachPrimo: "Glitch",
+    roachTot: 4, roachGiocatori: 1, roachHoPuntato: true, roachHoVinto: false,
+    roachMia: "Blattarella", roachMioPosto: 2,
+    roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
   },
   vistaRoachVergine: {
-    appCorrente: "roachrace", vistaRoach: true, roachRecord: 0, roachPartite: 0,
-    roachUltima: 0, roachGiocato: false, roachHaClassifica: false, roachClassifica: []
+    appCorrente: "roachrace", _con: ['data-action="roachApri"'],
+    _senza: ["data-roach-conto", "data-corsia"],
+    vistaRoach: true, roachNessuna: true, roachCorse: 0, roachVinte: 0,
+    roachHaClassifica: false, roachClassifica: []
   },
   vistaWatchbox: {
     appCorrente: "watchbox", _con: ["app-watchbox", 'data-action="watchAvvia"'],
@@ -797,11 +1152,22 @@ const viste = {
     watchMinuti: 5, watchStanza: "", watchAttivo: false, watch: null
   },
   vistaWatchboxAttiva: {
-    appCorrente: "watchbox", _con: ['data-action="watchSpegni"'],
+    appCorrente: "watchbox", _con: ['data-action="watchSpegni"', "agent-watch-mappa", "agent-watch-cella accesa",
+      "agent-watch-allarme", "Passi nel corridoio"],
     _senza: ['data-action="watchAvvia"'],
     vistaWatchbox: true, watchInterno: false, watchLato: 20, watchVd: 13,
     watchMinuti: 5, watchStanza: "", watchAttivo: true,
-    watch: { stanza: "Retro del bar", quando: "08/08 01:12" }
+    watch: { stanza: "Retro del bar", quando: "08/08 01:12" },
+    watchAllarmi: [{ quando: "08/08 03:40", nota: "Passi nel corridoio" }],
+    watchCelle: Array.from({ length: 36 }, (_, i) => ({ accesa: i === 14 }))
+  },
+  /* Accesa e senza allarmi: la stanza e' tranquilla, e lo dice. */
+  vistaWatchboxQuieta: {
+    appCorrente: "watchbox", _senza: ["agent-watch-allarme", "agent-watch-cella accesa"],
+    vistaWatchbox: true, watchInterno: false, watchLato: 20, watchVd: 13,
+    watchMinuti: 5, watchStanza: "", watchAttivo: true,
+    watch: { stanza: "Retro del bar", quando: "08/08 01:12" },
+    watchAllarmi: [], watchCelle: [{ accesa: false }, { accesa: false }]
   },
   /* Con un Agent interno WatchBox non parte: il tasto non c'e' proprio. */
   vistaWatchboxInterno: {
@@ -826,34 +1192,147 @@ const viste = {
     bwCompleto: true, bwOggiFatta: true, bwEsito: "prima", bwPrima: true,
     bwSessioni: [{ numero: 1, fatta: true, oggi: false }]
   },
-  vistaElflines: {
-    appCorrente: "elflines", _con: ["app-elflines", 'data-action="elfModifica"'],
-    vistaElflines: true, elfCollegato: true, elfModulo: false,
-    elf: {
-      nome: "Zeroblade", livello: "34", gilda: "Valle di Smeraldo", server: "NC-3",
-      stat: [
-        { chiave: "forza", etichetta: "Forza", valore: "14", campo: "14" },
-        { chiave: "magia", etichetta: "Magia", valore: "22", campo: "22" }
-      ]
-    }
+  /* Elflines con le regole del manuale. La creazione: nove STAT a tendina
+     da 3 a 8 (niente FORTUNA), le abilita' da 0 a 6 con la Magia spenta
+     finche' non si compra la pietra, i due contatori dal vivo. La scheda:
+     quattro linguette, e nessuna traccia della versione inventata. */
+  vistaElflinesCrea: {
+    appCorrente: "elflines",
+    _con: ["data-elo-crea", 'data-action="eloCrea"', 'name="eloNome"', 'name="eloStat-int"',
+           'name="eloStat-emp"', '<option value="3" >3</option>', '<option value="8" >8</option>',
+           'data-elo-conta="stat"', 'data-elo-conta="abilita"', 'name="eloPietra"',
+           'name="eloAbil-elfico"', 'name="eloAbil-magia" disabled', "data-elo-pf", 'data-action="eloAnnulla"'],
+    _senza: ['name="eloStat-luck"', 'name="elfClasse"', 'name="elfLivello"', 'type="text" name="eloStat'],
+    vistaElflines: true, eloCrea: true, eloNome: "", eloElfline: "",
+    eloRegole: "regole", eloPuntiStat: 50, eloPuntiAbilita: 60, eloPietraPrezzo: 10,
+    eloTitoli: [{ valore: "", etichetta: "Nessuno", scelto: true }, { valore: "ref", etichetta: "Bowmaster", scelto: false }],
+    eloStatModulo: [
+      { chiave: "int", sigla: "INT", opzioni: [{ valore: 3, scelto: false }, { valore: 6, scelto: true }, { valore: 8, scelto: false }] },
+      { chiave: "emp", sigla: "EMP", opzioni: [{ valore: 5, scelto: true }] }
+    ],
+    eloAbilitaModulo: [
+      { chiave: "elfico", nome: "Lingua (Elfico)", stat: "INT", lingua: true, opzioni: [{ valore: 4, scelto: true }, { valore: 6, scelto: false }] },
+      { chiave: "arco", nome: "Tiro con l'Arco", stat: "RIF", x2: true, opzioni: [{ valore: 0, scelto: true }] },
+      { chiave: "magia", nome: "Magia", stat: "INT", magia: true, opzioni: [{ valore: 0, scelto: true }] }
+    ]
   },
-  vistaElflinesModulo: {
-    appCorrente: "elflines", _con: ['data-action="elfSalva"'],
-    _senza: ['data-action="elfModifica"'],
-    vistaElflines: true, elfCollegato: true, elfModulo: true,
-    elf: {
-      nome: "Zeroblade", livello: "34", gilda: "", server: "",
-      stat: [{ chiave: "forza", etichetta: "Forza", valore: "14", campo: "14" }]
-    }
+  /* Un account della versione inventata: niente scheda, l'avviso e il tasto
+     per ricrearlo. */
+  vistaElflinesVecchio: {
+    appCorrente: "elflines", _con: ['data-action="eloNuovo"', "Account da rifare"],
+    _senza: ["agent-elo-stat", 'data-action="eloScheda"'],
+    vistaElflines: true, eloCollegato: false, eloVecchio: true, eloRequisiti: "visore"
   },
   vistaElflinesVuoto: {
-    appCorrente: "elflines", vistaElflines: true, elfCollegato: false,
-    elfModulo: false,
-    elf: { nome: "", livello: "", gilda: "", server: "", stat: [] }
+    appCorrente: "elflines", _con: ['data-action="eloNuovo"', "visore"],
+    vistaElflines: true, eloCollegato: false, eloVecchio: false, eloRequisiti: "visore"
+  },
+  vistaElflines: {
+    appCorrente: "elflines",
+    _con: ["app-elflines", 'data-action="eloScheda"', 'data-scheda="magia"', "agent-elo-stat-voce",
+           'data-action="eloSaliApri"', 'data-action="eloMorte"', 'data-action="eloPf"',
+           "Daeric", "Bowmaster", "&#123;Nature", "Night City Airgap", "Razorfire Caverns",
+           'data-action="eloScendi"', 'data-action="eloAbbonamento"'],
+    _senza: ['data-action="elfConta"', "agent-elf-attr", 'name="eloNome"', "Revive"],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    eloSchede: [{ chiave: "elfo", etichetta: "Elfo", attiva: true }, { chiave: "magia", etichetta: "Magia", attiva: false }],
+    elo: { nome: "Daeric Sylar", iniziale: "DS", elfline: "Nature_Thorns", server: "Night City Airgap",
+           campo: "Razorfire Caverns", rango: 4, rangoMax: 10, rangoPct: 40, titolo: "Bowmaster", oro: "1.250" },
+    eloPf: { attuali: 32, max: 40, grave: 20, morte: 5, pct: 80 },
+    eloStat: [{ chiave: "int", sigla: "INT", valore: 5 }, { chiave: "ref", sigla: "RIF", valore: 10, cresciuta: true }],
+    eloAbbonamento: { incluso: false, attivo: true, testo: "Attivo · 20 eb al mese" },
+    eloPuoSalire: true, eloPuoScendere: true
+  },
+  /* Salire dal Rango 3 in giu': una STAT, le altre spente se gia' a 10. */
+  vistaElflinesSaliStat: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloSali" data-stat="ref"', "disabled", "Al Rango 3"],
+    _senza: ['data-action="eloSaliApri">\n        <i class="fa-solid fa-arrow-up">', "data-elo-due"],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    elo: { nome: "Nyx", rango: 2, rangoMax: 10, titolo: "", aspira: "Bladedancer" },
+    eloPf: { attuali: 40, max: 40 }, eloStat: [], eloAbbonamento: { incluso: true, testo: "Compreso" },
+    eloSali: { prossimo: 3, stat: true, nota: "nota", titoloInArrivo: true,
+               voci: [{ chiave: "ref", sigla: "RIF", valore: 8, possibile: true },
+                      { chiave: "dex", sigla: "DES", valore: 10, possibile: false }] }
+  },
+  /* Dal Rango 4: un'abilita' x2, o due normali spuntate. */
+  vistaElflinesSaliAbilita: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloSali" data-abilita="arco"', "data-elo-due", 'name="eloDue" value="percezione"', "6→8"],
+    _senza: ["data-stat="],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    elo: { nome: "Nyx", rango: 4, rangoMax: 10, titolo: "Bladedancer" },
+    eloPf: { attuali: 40, max: 40 }, eloStat: [], eloAbbonamento: { incluso: true, testo: "Compreso" },
+    eloSali: { prossimo: 5, stat: false, nota: "nota",
+               doppie: [{ chiave: "arco", nome: "Tiro con l'Arco", livello: 6, dopo: 8 }],
+               singole: [{ chiave: "percezione", nome: "Percezione", livello: 2, dopo: 4 }] }
+  },
+  vistaElflinesMalato: {
+    appCorrente: "elflines", _con: ['data-action="eloGuarisci"', "malata", "Revive"],
+    vistaElflines: true, eloCollegato: true, eloInElfo: true, puoScrivere: true,
+    elo: { nome: "Bur", rango: 2, rangoMax: 10, malattia: true },
+    eloTassa: "2.000",
+    eloPf: { attuali: 25, max: 25 },
+    eloStat: [{ chiave: "move", sigla: "MOV", valore: 1, malata: true }],
+    eloAbbonamento: { incluso: true, testo: "Compreso" }
+  },
+  vistaElflinesAbilita: {
+    appCorrente: "elflines", _con: ["agent-elo-abil-base", "Tiro con l", "×2", "agent-elo-piega"],
+    vistaElflines: true, eloCollegato: true, eloInAbilita: true, puoScrivere: true,
+    elo: { nome: "Daeric", rango: 4, rangoMax: 10 },
+    eloAbilitaUsate: [{ chiave: "arco", nome: "Tiro con l'Arco", stat: "RIF", livello: 8, base: 18, x2: true, cresciuta: true }],
+    eloAbilitaVuote: [{ chiave: "navigare", nome: "Pilotare", stat: "RIF", livello: 0, base: 10 }]
+  },
+  vistaElflinesZaino: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloCompra" data-chiave="arco"', 'data-action="eloTogli" data-chiave="freccia"',
+           'data-action="eloCompraGp" data-eb="20"', 'name="eloOroImporto"', "/10", "Speedheal"],
+    vistaElflines: true, eloCollegato: true, eloInZaino: true, puoScrivere: true,
+    elo: { nome: "Daeric", rango: 4, rangoMax: 10, oro: "180" },
+    eloPacchi: [{ eb: 20, gp: "2.000" }],
+    eloArmeria: [
+      { chiave: "arco", nome: "Arco", cpr: "Arco", prezzo: "100", quanti: 0, puoComprare: true },
+      { chiave: "freccia", nome: "Frecce", cpr: "Freccia base", prezzo: "10", lotto: 10, quanti: 20, puoComprare: true },
+      { chiave: "erbe", nome: "Erbe Sacre", cpr: "Speedheal", prezzo: "50", quanti: 0, puoComprare: false }
+    ]
+  },
+  /* La magia sintonizzata, in modo «evolvi»: un «tieni» per incantesimo. */
+  vistaElflinesMagia: {
+    appCorrente: "elflines",
+    _con: ["Zazzowavinfizz", 'data-action="eloEvolvi" data-chiave="miasmaWave"', "potenziato",
+           'data-action="eloPietre" data-pacco="10"', 'data-action="eloBreccia"', 'data-action="eloCorrotta"'],
+    _senza: ['data-action="eloSintonizza"', 'data-action="eloPotenzia"'],
+    vistaElflines: true, eloCollegato: true, eloInMagia: true, puoScrivere: true,
+    elo: { nome: "ElfYou", rango: 1, rangoMax: 10 },
+    eloMagia: { pietre: 2, sintonia: true, nomePietra: "Zazzowavinfizz", livello: 2, base: 10,
+                puoCambiare: true, prezzo: 10, pacco: { quante: 10, prezzo: 80 },
+                incantesimi: [{ chiave: "miasmaWave", nome: "Onda di Miasma", sillaba: "wavin", potenziato: true }] },
+    eloMagiaEvolvi: true
+  },
+  vistaElflinesMagiaSenza: {
+    appCorrente: "elflines", _con: ['data-action="eloSintonizza"', "Nessuna Pietra"],
+    _senza: ['data-action="eloEvolvi"', 'data-action="eloCorrotta"'],
+    vistaElflines: true, eloCollegato: true, eloInMagia: true, puoScrivere: true,
+    elo: { nome: "ElfYou", rango: 0, rangoMax: 10 },
+    eloMagia: { pietre: 1, sintonia: false, puoSintonizzare: true, prezzo: 10, pacco: { quante: 10, prezzo: 80 } }
+  },
+  vistaElflinesModulo: {
+    appCorrente: "elflines",
+    _con: ['data-action="eloSalva"', 'name="eloCampo"', 'value="Autumn Palace" selected', 'data-action="eloElimina"'],
+    _senza: ['name="eloStat-', 'name="eloAspira"'],
+    vistaElflines: true, eloCollegato: true, eloModulo: true, eloHaTitolo: true,
+    eloNome: "Daeric", eloElfline: "",
+    eloCampi: [{ valore: "Elfhold", etichetta: "Elfhold" }, { valore: "Autumn Palace", etichetta: "Autumn Palace", scelto: true }]
   },
   vistaBigIaaa: {
     appCorrente: "bigiaaa", _con: ["app-bigiaaa", 'data-action="iaaaCommuta"'],
-    vistaBigIaaa: true, iaaaAcceso: true, iaaaBonus: 3, iaaaBase: 2, iaaaGrande: 3
+    vistaBigIaaa: true, iaaaAcceso: true, iaaaBonus: 3, iaaaBase: 2, iaaaGrande: 3,
+    _con: ["agent-iaaa-registro", "Ricerca «afterlife»", "agent-voce spento"],
+    iaaaTelemetria: [
+      { icona: "i", testo: "Ricerca «afterlife»", quando: "08/08 21:04", spento: false },
+      { icona: "i", testo: "Rubrica sincronizzata · 4 contatti", quando: "", spento: false },
+      { icona: "i", testo: "Posizione GPS · spenta", quando: "", spento: true }
+    ]
   },
   /* Sentinel: i due VD del manuale, i nodi, il riavvio. */
   vistaSentinel: {
@@ -885,26 +1364,63 @@ const viste = {
     sentRegistro: [], sentHaRegistro: false
   },
   /* Patch Pro: le bozze hanno i tasti pubblica ed elimina, le altre no. */
+  /* Patch Pro: lo studio. Cruscotto con i quattro numeri, il grafico a
+     due serie, l'editor col contatore e le bozze con modifica, cestino e
+     pubblica. */
   vistaPatchpro: {
     appCorrente: "patchpro",
     _con: ["app-patchpro", 'data-action="patchScheda"', 'data-action="patchBozza"',
-           'data-action="patchPubblica"', "agent-istogramma"],
+           'data-action="patchPubblica"', 'data-action="patchModifica"', 'data-action="patchElimina"',
+           'name="patchTesto"', 'data-contatore="patch"', "agent-studio-numero", "agent-studio-pila",
+           "Convoglio a Watson", "@zero"],
     vistaPatchpro: true, patchScheda: "bozze", patchInBozze: true, patchPuoScrivere: true,
+    patchIo: { nome: "Zero", handle: "@zero", iniziale: "Z", tinta: "red" },
     patchSchede: [
-      { chiave: "bozze", etichetta: "Bozze", attiva: true },
-      { chiave: "pubblicate", etichetta: "Pubblicate", attiva: false }
+      { chiave: "bozze", etichetta: "Bozze", conta: 1, attiva: true },
+      { chiave: "pubblicate", etichetta: "Pubblicati", conta: 3, attiva: false }
     ],
-    patchPost: 3, patchCuori: 7, patchBozze: 1,
-    patchSettimana: [{ etichetta: "LUN", quanti: 2, altezza: 100 }, { etichetta: "MAR", quanti: 0, altezza: 0 }],
-    patchElenco: [{ id: "1", titolo: "Convoglio a Watson", testo: "Sei ore.", meta: "08/08 01:12", bozza: true }],
+    patchNumeri: [{ valore: 3, etichetta: "Post", icona: "i" }, { valore: 7, etichetta: "Cuori", icona: "i" }],
+    patchSettimana: [{ etichetta: "L", post: 2, risposte: 1, totale: 3, altezzaPost: 66, altezzaRisposte: 33 },
+                     { etichetta: "M", post: 0, risposte: 0, totale: 0, altezzaPost: 0, altezzaRisposte: 0, oggi: true }],
+    patchCaratteri: 280, patchTestoEditor: "", patchInModifica: false,
+    patchElenco: [{ id: "1", testo: "Convoglio a Watson. Sei ore.", quando: "01:12", caratteri: 28 }],
     patchVuoto: false
   },
+  // Riprendere una bozza: l'editor la porta dentro e il tasto dice «Aggiorna».
+  vistaPatchproModifica: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInBozze: true, patchPuoScrivere: true,
+    _con: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-bozza aperta"],
+    patchSchede: [], patchNumeri: [], patchSettimana: [], patchCaratteri: 280,
+    patchTestoEditor: "Convoglio a Watson.", patchInModifica: true,
+    patchElenco: [{ id: "1", testo: "Convoglio a Watson.", quando: "01:12", caratteri: 19, aperta: true }]
+  },
+  // Pubblicati, migliori e risposte aprono il post in Garden.
+  vistaPatchproPubblicate: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInPubblicate: true, patchPuoScrivere: true,
+    _con: ['data-action="patchApriGarden" data-id="p1"', "agent-studio-stat"],
+    _senza: ['name="patchTesto"'],
+    patchSchede: [], patchNumeri: [], patchSettimana: [],
+    patchElenco: [{ id: "p1", testo: "Stasera.", quando: "01:12", cuori: 4, risposte: 2 }]
+  },
+  vistaPatchproTop: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInTop: true, patchPuoScrivere: true,
+    _con: ["agent-studio-posto", 'data-id="p1"', "width: 100%"],
+    patchSchede: [], patchNumeri: [], patchSettimana: [],
+    patchElenco: [{ id: "p1", posto: 1, testo: "Stasera.", cuori: 4, risposte: 2, punti: 6, pct: 100 }]
+  },
+  vistaPatchproRisposte: {
+    appCorrente: "patchpro", vistaPatchpro: true, patchInRisposte: true, patchPuoScrivere: true,
+    _con: ["Sul tuo post", "@rogue", 'data-action="patchApriGarden"'],
+    patchSchede: [], patchNumeri: [], patchSettimana: [],
+    patchElenco: [{ id: "p1", autore: "Rogue", handle: "@rogue", iniziale: "R", tinta: "red",
+                    testo: "Ci sto.", quando: "01:30", suPost: "Stasera." }]
+  },
   vistaPatchproVuoto: {
-    appCorrente: "patchpro", vistaPatchpro: true, patchScheda: "analisi",
-    patchInBozze: false, patchPuoScrivere: true,
+    appCorrente: "patchpro", vistaPatchpro: true, patchInRisposte: true, patchPuoScrivere: true,
+    _con: ["Nessuno ti ha ancora risposto."],
     _senza: ['data-action="patchBozza"', 'data-action="patchPubblica"'],
-    patchSchede: [], patchPost: 0, patchCuori: 0, patchBozze: 0,
-    patchSettimana: [], patchElenco: [], patchVuoto: true
+    patchSchede: [], patchNumeri: [], patchSettimana: [], patchElenco: [], patchVuoto: true,
+    patchVuotoTesto: "Nessuno ti ha ancora risposto."
   },
   /* Braindance: la libreria e' l'archivio condiviso, e nell'App non c'e' un
      solo tasto di scrittura — come nell'NCPD. Il VD compare solo quando lo
@@ -990,7 +1506,8 @@ const viste = {
   },
   vistaNcpdVuoto: { vistaNcpd: true, vuoto: true, voci: [], scheda: null },
   vistaMedscan: {
-    appCorrente: "medscan", _con: ["app-medscan"],
+    appCorrente: "medscan", _con: ["app-medscan", 'data-action="medscanLivello"', "agent-passo spento"],
+    _senza: ['data-action="medscanRichiedi"'],
     composto: "", eddies: 900, eddiesNoti: true, abbonato: false,
     livelli: [
       { chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1 a Pronto Soccorso.",
@@ -1001,6 +1518,21 @@ const viste = {
     consulto: { etichetta: "Pronto soccorso", usi: "+1 a Pronto Soccorso.",
                 bonus: 1, per: "Zero", restano: 45 }
   },
+  // Livello scelto, per un altro Agent non ancora scelto: la rubrica compare
+  // sotto le due pillole, il tasto c'e' ma e' scarico.
+  vistaMedscanPerAltro: {
+    vistaMedscan: true, appCorrente: "medscan", eddies: 900, eddiesNoti: true, abbonato: false,
+    _con: ['data-action="medscanPer"', 'data-action="trasfA"', 'data-action="medscanRichiedi"',
+           "agent-listino-voce scelto", "agent-cta scarica"],
+    livelli: [{ chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1.", prezzo: 100,
+                bonus: 1, ore: 1, scelto: true, troppoCaro: false }],
+    medScelta: "pronto", medPerAltro: true, medPronto: false,
+    medEtichetta: "Collega per … · Pronto soccorso · 100 eb",
+    trasf: { destinatari: [{ numero: "555-0001", nome: "Rogue", iniziale: "R", sotto: "555-0001" }],
+             vuoto: false, scelto: null },
+    consulto: null
+  },
+
   vistaMedscanAbbonato: {
     vistaMedscan: true, composto: "", eddies: 0, eddiesNoti: true, abbonato: true,
     livelli: [{ chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1.",
@@ -1040,6 +1572,13 @@ const viste = {
     repNota: false, repValore: null, repLivello: "", repPubblica: false,
     repPortata: "", repScala: [], repRegistro: [], repHaRegistro: false,
     _senza: ['agent-rep-scala', 'agent-conto-cifra']
+  },
+  // Il catalogo non e' ancora pronto: niente banco, niente merce, la barra.
+  vistaNegozioAttesa: {
+    vistaNegozio: true, appCorrente: "negozio", eddiesNoti: true, eddies: 900,
+    caricamento: { fatti: 12, totali: 60 },
+    _con: ["data-catalogo-barra", "data-catalogo-fatti", "agent-vetrina-attesa"],
+    _senza: ['data-action="abbordabili"']
   },
   vistaNegozioBanco: {
     vistaNegozio: true, appCorrente: "negozio",
@@ -1085,21 +1624,65 @@ const viste = {
                  soloMaster: true, gratuita: true, troppoCara: false }]
   },
   vistaInstallata: {},
+  /* Le impostazioni sono un elenco di sezioni: la scheda del profilo in
+     cima, tre gruppi, il blocco in fondo. Nessun campo e nessun selettore
+     di file: quelli stanno dentro le sezioni. */
+  vistaImpostazioni: {
+    _con: ['data-action="impSezione"', 'data-sezione="profilo"', 'data-sezione="aspetto"',
+           'data-sezione="backup"', 'data-action="blocca"', "agent-imp-tessera", "agent-identita-scheda"],
+    _senza: ['name="sfondoPercorso"', "FilePicker", 'type="file"', 'data-action="sfondo"', 'name="handle"'],
+    ...impBase(),
+    impElenco: true, impSezione: null, imp_elenco: true, impTitolo: "Impostazioni",
+    impGruppi: [
+      { nome: "Personalizza", voci: [
+        { chiave: "aspetto", icona: "i", nome: "Aspetto", valore: "Notte" },
+        { chiave: "suoni", icona: "i", nome: "Suoni e notifiche", valore: "Accesi" }] },
+      { nome: "Dispositivo", voci: [
+        { chiave: "backup", icona: "i", nome: "Backup e ripristino", valore: "" }] }
+    ]
+  },
+  vistaImpProfilo: {
+    _con: ['name="handle"', 'name="nomeVero"', 'name="saluto"', 'data-action="salvaPreferenze"',
+           'data-sezione=""'],
+    _senza: ['data-action="home"'],
+    ...impBase(), impSezione: "profilo", imp_profilo: true, impTitolo: "Profilo"
+  },
   /* Lo sfondo si sceglie da una lista chiusa: nessun campo dove scrivere
      un percorso, nessun selettore di file. */
-  vistaImpostazioni: {
-    _con: ['data-action="sfondo"', 'data-sfondo="arasaka"', 'data-action="blocca"', 'agent-identita-scheda',
-           'data-action="ripristina"'],
-    _senza: ['name="sfondoPercorso"', "FilePicker"],
-    temi: [{ chiave: "notte", etichetta: "Notte", attivo: true }],
-    accento: "#fff", handle: "Zero", nomeVero: "Anastasia Laskowska", salutoHandle: true,
-    iniziale: "ZE", identitaNome: "Zero", identitaRiga: "AGENT · POCKET · Il tuo numero 555-0142",
-    numero: "555-0142", agentInterno: true, gps: false,
-    sfondoScelto: "arasaka", sfondoNome: "ARASAKA",
-    sfondi: [
-      { chiave: "", etichetta: "Nessuno", url: "", scelto: false },
-      { chiave: "arasaka", etichetta: "ARASAKA", url: "a.jpg", scelto: true }
-    ]
+  vistaImpAspetto: {
+    _con: ['data-action="sfondo"', 'data-sfondo="arasaka"', 'data-action="scegliTema"',
+           'data-chiave="scanlines"', 'name="accento"'],
+    _senza: ['name="sfondoPercorso"', "FilePicker", 'type="file"'],
+    ...impBase(), impSezione: "aspetto", imp_aspetto: true, impTitolo: "Aspetto"
+  },
+  vistaImpSuoni: {
+    _con: ['data-action="impLeva"', 'data-chiave="suoni"', 'data-chiave="apriSuChiamata"', "agent-imp-leva-nota"],
+    ...impBase(), impSezione: "suoni", imp_suoni: true, impTitolo: "Suoni e notifiche"
+  },
+  /* Privacy: verso chi il numero esce coperto, tutto insieme. */
+  vistaImpPrivacy: {
+    _con: ['data-action="impNascondi"', 'data-id="c1"', 'data-flag="gps"', 'data-action="rigeneraNumero"'],
+    ...impBase(), impSezione: "privacy", imp_privacy: true, impTitolo: "Numero e privacy"
+  },
+  vistaImpPrivacyVuota: {
+    _senza: ['data-action="impNascondi"'],
+    ...impBase(), impContatti: [], impCoperti: 0,
+    impSezione: "privacy", imp_privacy: true, impTitolo: "Numero e privacy"
+  },
+  vistaImpApp: {
+    _con: ['data-action="disinstallaApp"', 'data-chiave="medscan"', 'data-app="appstore"'],
+    // Corp Link la mette il datore di lavoro: il dipendente non la toglie.
+    _senza: ['data-chiave="corp"'],
+    ...impBase(), impSezione: "app", imp_app: true, impTitolo: "App installate"
+  },
+  vistaImpDispositivo: {
+    _con: ["CR-0A1-B2C", 'data-flag="agentInterno"', "agent-imp-barra"],
+    ...impBase(), impSezione: "dispositivo", imp_dispositivo: true, impTitolo: "Info dispositivo"
+  },
+  vistaImpBackup: {
+    _con: ['data-action="ripristina"', 'data-action="agentEsporta"', 'data-action="agentImporta"'],
+    _senza: ['type="file"'],
+    ...impBase(), impSezione: "backup", imp_backup: true, impTitolo: "Backup e ripristino"
   },
   /* Senza sfondo scelto il velo non si rende: e' quello che tiene in piedi
      la home dei tavoli che lo sfondo non lo vogliono. */
@@ -1128,6 +1711,21 @@ const viste = {
       avanzamento: 55, daMaster: true
     }]
   },
+  /* Un incarico dato dal master: dice a chi e' dato e non ha i tasti per
+     modificarlo — lo stato lo cambia lui dalla console. */
+  vistaLavoriDelMaster: {
+    _con: ["agent-gig-per squadra", "Per tutta la squadra", "agent-gig-per ", "Solo per te",
+           'data-id="mio"'],
+    _senza: ['data-id="tav1"', 'data-id="tav2"'],
+    vistaLavori: true, etichettaApp: "Lavori", iconaApp: "i", vuoto: false, filtriGig: [],
+    lavori: [
+      { id: "tav1", titolo: "La retata", stato: "corso", etichettaStato: "In corso", avanzamento: 55,
+        daMaster: true, delMaster: true, perSquadra: true, etichettaPer: "Per tutta la squadra" },
+      { id: "tav2", titolo: "Il debito", stato: "proposto", etichettaStato: "Proposto", avanzamento: 5,
+        daMaster: true, delMaster: true, perSquadra: false, etichettaPer: "Solo per te" },
+      { id: "mio", titolo: "Appunto mio", stato: "proposto", etichettaStato: "Proposto", avanzamento: 5 }
+    ]
+  },
   vistaLavoriVuoto: {
     vistaLavori: true, etichettaApp: "Lavori", iconaApp: "i", vuoto: true,
     filtriGig: [], lavori: []
@@ -1142,6 +1740,37 @@ const viste = {
       { id: "1", titolo: "T", sottotitolo: "s", corpo: "corpo lungo", quando: "08 AGO",
         stato: "corso", daMaster: true, numero: "555-0001", coperto: false },
       { id: "2", titolo: "???", sottotitolo: "", numero: "555-0002", coperto: true }
+    ]
+  },
+  // Le note: l'elenco si apre toccando la scheda e porta il conto delle
+  // caselle; aperta, la nota e' formattata e le caselle si spuntano.
+  vistaListaNote: {
+    vistaLista: true, formattato: true, etichettaNuovo: "+ Nuova nota", vuoto: false,
+    _con: ['data-action="notaApri" data-id="n1"', "agent-nota-conto", "1/3", "apribile"],
+    voci: [{ id: "n1", titolo: "Spesa", corpo: "☐ kibble\n☑ munizioni", quando: "08 AGO",
+      spunte: { fatte: 1, totali: 3 } }]
+  },
+  vistaNota: {
+    _con: ['data-action="notaChiudi"', 'data-action="notaSpunta"', "<strong>due</strong>",
+      'data-action="modifica" data-id="n1"', 'data-action="elimina" data-id="n1"'],
+    nota: { id: "n1", titolo: "Il colpo", quando: "12/08 21:04", spunte: { fatte: 0, totali: 1 },
+      html: '<p>Prendi <strong>due</strong> pistole</p><ul class="agent-nota-spunte"><li class=""><button type="button" class="agent-nota-spunta" data-action="notaSpunta" data-id="n1" data-riga="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul>' }
+  },
+  vistaNotaSolaLettura: {
+    vistaNota: true, puoScrivere: false,
+    _senza: ['data-action="modifica"', 'data-action="elimina"'],
+    nota: { id: "n1", titolo: "Del master", quando: "—", daMaster: true, html: "<p>x</p>" }
+  },
+  vistaNotaVuota: {
+    vistaNota: true, _con: ["agent-vuoto"],
+    nota: { id: "n2", titolo: "Vuota", quando: "—", vuota: true, html: "" }
+  },
+  vistaFormNota: {
+    vistaForm: true, nuovo: false,
+    _con: ['rows="10"', "agent-campo-aiuto"],
+    campi: [
+      { chiave: "titolo", etichetta: "Titolo", richiesto: true, valore: "x", eTesto: true, opzioni: [] },
+      { chiave: "testo", etichetta: "Testo", eArea: true, righe: 10, aiuto: "**grassetto**", valore: "", opzioni: [] }
     ]
   },
   vistaForm: {
@@ -1168,32 +1797,176 @@ function senzaInstradamento(html) {
 const modelloMaster = Handlebars.compile(
   fs.readFileSync(path.join(RADICE, "templates/master.hbs"), "utf8"));
 
-const schede = (a) => ["banca", "ncpd", "posta", "ziggurat", "arena", "tempo", "stati", "tavolo"]
-  .map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
+const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "qg", "tempo", "stati", "arena", "sessione"];
+const ARCHIVI = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
+const voci = (elenco, a) => elenco.map(c => ({ chiave: c, etichetta: c, icona: "i", attiva: c === a }));
+const schede = (a) => [
+  { titolo: "Al tavolo", schede: voci(SESSIONE, a) },
+  { titolo: "Archivi", schede: voci(ARCHIVI, a) }
+];
 
 /* Quello che sta fuori dalle viste — scocca, barra di stato, testata — legge
    solo da qui, come sull'Agent. Se manca, la console si rende senza marca. */
 const baseMaster = {
-  appCorrente: "console", etichettaScheda: "Banca", iconaScheda: "i",
-  nomeMaster: "Fixer", numeroMaster: "555-9000", haIdentita: true, scanlines: true
+  appCorrente: "console",
+  titoloScheda: "Titolo della scheda",
+  guidaScheda: "A cosa serve questa linguetta."
 };
 
+// I PNG del master: uno attivo, e un altro a cui e' arrivato qualcosa
+// mentre si parlava come il primo.
+const PNG = [
+  { id: "p1", nome: "Fixer", iniziale: "FI", numero: "555-9000", attiva: true, nuovi: 0, squilla: false },
+  { id: "p2", nome: "Sgt. Ortega", iniziale: "SO", numero: "555-9001", attiva: false, nuovi: 2, squilla: false }
+];
+
 const visteMaster = {
-  vistaMasterBanca: {
-    _con: ['data-orologio', 'agent-console-testata', '>GM<'],
-    appCorrente: "banca", etichettaScheda: "Banca",
-    schede: schede("banca"), vuoto: false,
-    giocatori: [{ id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true }]
+  // Il riepilogo della sessione: uno che ha fatto qualcosa e uno no, la
+  // posta arrivata ai PNG, e le cose da sistemare col tasto per andarci.
+  vistaMasterSessione: {
+    gruppi: schede("sessione"),
+    _con: ['data-action="sessioneCopia"', 'data-action="sessioneNuova"', 'data-riga-id="s-1"',
+           'data-scheda="banca"', "+400 eb", "agent-sessione-giu", "REP +1", "Fixer"],
+    inizio: "mar 15 dic, 20:31", durata: "2 h 05 min", giocoDa: "3 mar 2045", giocoA: "5 mar 2045",
+    tempoPassato: "2 giorni passati", nuoviIncarichi: 1, post: 3, attivi: 1,
+    persone: [
+      { id: "1", nome: "Zero", attivo: true, aperta: true, deltaEddies: "+400", eddiesSu: true, deltaRep: "+1",
+        entrate: 600, uscite: 200, sms: { inviati: 3, ricevuti: 4 }, mail: { inviate: 0, ricevute: 1 }, chiamate: 2,
+        movimenti: [{ importo: "+600", entrata: true, causale: "Paga del lavoro" },
+                    { importo: "-200", entrata: false, causale: "Medkit" }], altriMovimenti: 0 },
+      { id: "2", nome: "Kiwi", attivo: false, deltaEddies: null, sms: { inviati: 0, ricevuti: 0 },
+        mail: { inviate: 0, ricevute: 0 }, chiamate: 0, movimenti: [] }
+    ],
+    png: [{ nome: "Fixer", messaggi: 2, mail: 0, chiamate: 1 }], haPng: true,
+    daFare: [{ scheda: "banca", icona: "i", testo: "1 richieste di soldi ai PNG" }], haDaFare: true
   },
-  // Console senza numero libero: al posto del numero, la barra lo dice.
-  vistaMasterBancaSenzaIdentita: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
-    nomeMaster: "", numeroMaster: "", haIdentita: false
+  vistaMasterSessioneVuota: {
+    vistaMasterSessione: true, senzaSessione: true, gruppi: schede("sessione"),
+    _con: ['data-action="sessioneNuova"'], _senza: ['data-action="sessioneCopia"']
+  },
+  vistaMasterBanca: {
+    // Un colore solo: la scocca della console resta `app-console` anche
+    // sulla banca, e la testata di marca non c'e' piu'.
+    // Non e' un telefono: niente barra di stato, niente orologio, niente GM.
+    _con: ['agent-console-guida', 'app-console', 'agent-console-lato',
+           'agent-console-voce attiva', 'data-scheda="garden"', 'Archivi',
+           '<h2>Titolo della scheda</h2>',
+           'data-segno="piu"', 'data-segno="meno"',
+           'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
+           'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
+    _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
+             'data-action="richiestaPaga"', 'agent-console-conta',
+             'data-orologio', 'agent-stato', '>GM<',
+             'agent-batteria', 'app-banca', 'qualunque cosa scegli qui',
+             'agent-schede', 'agent-scheda-tasto', 'casaPmqg', 'PMQG'],
+    gruppi: schede("banca"), vuoto: false,
+    giocatori: [{
+      id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true,
+      casaRiga: "Cubicolo · 500 eb/mese", corporativo: false, aperta: true,
+      alloggi: [{ chiave: "cubicolo", nome: "Cubicolo", costo: 500, scelto: true },
+                { chiave: "conapt", nome: "Conapt", costo: 1000, scelto: false }],
+      vitti: [{ chiave: "kibble", nome: "Kibble", costo: 100, scelto: true }]
+    }, {
+      id: "2", nome: "Kiwi", numero: "555-0200", eddies: 100, eddiesNoti: true,
+      casaRiga: "Conapt · 1500 eb/mese", corporativo: false, aperta: false,
+      alloggi: [], vitti: []
+    }]
+  },
+  /* Il QG dal banco: punti, una proposta che passa e una che non passa
+     (col perche'), una miglioria potenziabile e una al massimo, chi ci vive. */
+  vistaMasterQg: {
+    gruppi: schede("qg"),
+    _con: ['data-action="qgAttiva"', 'data-action="qgPunti"', 'name="qgImporto"', 'data-importo="40"',
+           'data-action="qgApprova"', 'data-action="qgRifiuta"', 'data-attore="a1"',
+           'data-action="qgCompra" data-tipo="potenzia" data-chiave="sostegno"',
+           'data-action="qgDepotenzia"', 'data-action="qgTogli"', 'data-tipo="compra" data-chiave="studio"',
+           'data-action="qgNelQgMaster"', 'data-action="qgAccesso"', 'data-action="qgSalvaDati"',
+           'name="qgLetti"', 'value="Mighty Manor"', "agent-moroso", "Alla squadra non bastano",
+           "Postazione di Lavoro è andata persa", 'data-action="qgLascia"'],
+    _senza: ['data-tipo="potenzia" data-chiave="autorimessa"'],
+    qgAttivo: true, qgAccesso: true, pmqg: 80, costo: 40,
+    qgNome: "Mighty Manor", qgLuogo: "Santo Domingo", qgDescrizione: "", qgNote: "", qgLetti: 2,
+    postazionePersa: true,
+    proposte: [
+      { id: "p1", attore: "a1", chi: "Kiwi", cosa: "Costruire: Studio", blocco: "" },
+      { id: "p2", attore: "a2", chi: "Zero", cosa: "Potenziare: Sostegno Morale", blocco: "Alla squadra non bastano i PMQG." }
+    ],
+    haProposte: true,
+    costruite: [
+      { chiave: "sostegno", nome: "Sostegno Morale", nota: "n", costruita: true, livello: 3, massimo: 10,
+        potenziabile: true, haPotenziamenti: true, abbordabile: true },
+      { chiave: "autorimessa", nome: "Autorimessa", nota: "n", costruita: true, livello: 1, massimo: 1,
+        potenziabile: false, haPotenziamenti: true, abbordabile: true }
+    ],
+    disponibili: [{ chiave: "studio", nome: "Studio", nota: "n", costruita: false, abbordabile: true }],
+    giocatori: [{ id: "a1", nome: "Kiwi", nelQg: true, sconto: 850 }, { id: "a2", nome: "Zero", nelQg: false, sconto: 0 }],
+    tavoloVuoto: false,
+    registro: [{ testo: "+40 PMQG · prima missione", quando: "01/08" }]
+  },
+  /* Spento: c'e' solo l'interruttore e la riga che dice cosa succede. */
+  vistaMasterQgSpento: {
+    vistaMasterQg: true, gruppi: schede("qg"), qgAttivo: false,
+    _con: ['data-action="qgAttiva"', "il QG compare come App"],
+    _senza: ['data-action="qgPunti"', 'data-action="qgCompra"']
+  },
+  // Garden dal banco: ogni post e ogni commento si cancella, e la firma
+  // e' quella scelta dal master.
+  vistaMasterGarden: {
+    gruppi: schede("garden"), gardenVuoto: false, gardenFirma: "Redazione Garden",
+    _con: ['data-action="gardenMPubblica"', 'name="gardenFirma"', 'value="Redazione Garden"',
+           'data-action="gardenMCancella"', 'data-action="gardenMCancellaCommento"',
+           'data-action="gardenMCommentaApri"', 'agent-console-tuo', 'name="gardenCommento"',
+           'data-action="gardenMCommenta"'],
+    gardenVoci: [
+      { id: "1", autore: "EZ-8", testo: "Stasera all'Atlantis.", quando: "—", master: false, cuori: 2,
+        commenti: [{ id: "c1", autore: "Fixer", testo: "Occhi aperti.", quando: "—", master: true }],
+        haCommenti: true, commentaAperto: true },
+      { id: "2", autore: "Fixer", testo: "Cerco un netrunner.", quando: "—", master: true, cuori: 0,
+        commenti: [], haCommenti: false, commentaAperto: false }
+    ]
+  },
+  vistaMasterGardenVuoto: {
+    vistaMasterGarden: true, gruppi: schede("garden"), gardenVuoto: true, gardenVoci: [],
+    gardenFirma: "Fixer",
+    _con: ['data-action="gardenMPubblica"'],
+    _senza: ['data-action="gardenMCancella"']
+  },
+  // Un Corporativo: la casa la sceglie il master, ma la paga l'azienda.
+  vistaMasterBancaCorp: {
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: false,
+    _con: ['qualunque cosa scegli qui', 'agent-conto-piega', 'value="conaptCorp" selected'],
+    giocatori: [{
+      id: "2", nome: "Suit", eddies: 10, eddiesNoti: true,
+      casaRiga: "Conapt corporativo · pagata dall'azienda", corporativo: true,
+      alloggi: [{ chiave: "conaptCorp", nome: "Conapt corporativo", costo: 0, scelto: true }],
+      vitti: []
+    }]
+  },
+  // Le richieste di soldi al numero libero: in cima alla Banca, col numero
+  // accanto alla voce. Chi non ha piu' una scheda si puo' solo rifiutare.
+  vistaMasterBancaRichieste: {
+    vistaMasterBanca: true, vuoto: true, giocatori: [],
+    gruppi: schede("banca").map(g => ({ ...g, schede: g.schede.map(v =>
+      v.chiave === "banca" ? { ...v, conta: 2 } : v) })),
+    richieste: [
+      { id: "r1", nome: "Zero", importo: 300, causale: "Munizioni", quando: "21:04", pagabile: true,
+        png: "Sgt. Ortega" },
+      { id: "r2", nome: "555-0777", importo: 50, causale: "Senza causale", quando: "12 ago", pagabile: false }
+    ],
+    _con: ['agent-console-conta', 'data-action="richiestaPaga" data-richiesta="r1"',
+           'data-action="richiestaRifiuta" data-richiesta="r2"', "Munizioni", "agent-console-png"],
+    _senza: ['data-action="richiestaPaga" data-richiesta="r2"']
+  },
+  // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
+  vistaMasterBancaTavoloVuoto: {
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: [],
+    avvisoTavolo: true,
+    _con: ['agent-console-avviso', 'data-scheda="tavolo"']
   },
   /* Alloggi e vitto: una riga del manuale riprezzata (col prezzo di serie
      accanto) e una homebrew, che si modifica nel nome e si toglie. */
   vistaMasterBancaCasa: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: [],
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: [],
     _con: ['data-action="casaSalvaVoce"', 'data-action="casaAggiungi"', 'name="nomeNuovo"'],
     casaGruppi: [
       {
@@ -1215,61 +1988,199 @@ const visteMaster = {
     ]
   },
   vistaMasterBancaVuota: {
-    vistaMasterBanca: true, schede: schede("banca"), vuoto: true, giocatori: []
+    vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: []
   },
   vistaMasterNcpd: {
-    schede: schede("ncpd"), vuoto: false, scheda: null,
+    gruppi: schede("ncpd"), vuoto: false, scheda: null,
     voci: [{ id: "1", nome: "Rogue", riga: "R · 5000 eb" }]
   },
   vistaMasterNcpdModifica: {
-    vistaMasterNcpd: true, schede: schede("ncpd"), vuoto: false, voci: [],
+    vistaMasterNcpd: true, gruppi: schede("ncpd"), vuoto: false, voci: [],
     scheda: { nuova: false, id: "1", nome: "Rogue", alias: "R",
               taglia: "5000", mandati: "M", precedenti: "P" }
   },
   vistaMasterNcpdNuova: {
-    vistaMasterNcpd: true, schede: schede("ncpd"), vuoto: true, voci: [],
+    vistaMasterNcpd: true, gruppi: schede("ncpd"), vuoto: true, voci: [],
     _senza: ['data-action="fascicoloElimina"'],
     scheda: { nuova: true, id: "", nome: "", alias: "", taglia: "", mandati: "", precedenti: "" }
   },
+  // La posta del master, schermata 1: l'elenco delle conversazioni col
+  // tasto per un messaggio nuovo in cima. Niente modulo, niente spunte.
   vistaMasterPosta: {
-    _con: ['data-action="scriviTutti"', 'data-action="scriviGruppo"',
-           'name="mdest-555-0142"', 'name="gruppoNomeMaster"'],
-    schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    bersaglio: "", haFili: true, immagine: "foto.png",
-    haDestinatari: true, gruppoNome: "",
-    destinatari: [{ numero: "555-0142", nome: "Zero", scelto: true }],
-    fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", anteprima: "ok", aperto: true }],
+    _con: ['data-action="postaNuovo"', 'data-action="apriFilo"', 'data-action="postaCancella"',
+           'data-action="identitaApri"', "Parli come", "Messaggi · 1", "agent-punto", "Tu: ok"],
+    _senza: ['data-action="postaInvia"', 'name="testoLibero"', 'name="mdest-555-0142"',
+             'name="nomeLibero"', 'data-action="mailInvia"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haPng: true, pngs: PNG, modoMail: false, mailNuove: 0, smsNuovi: 1,
+    postaElenco: true, postaNuovo: false, postaFilo: false,
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
+    haFili: true,
+    fili: [{ chiave: "555-0142", gruppo: false, nome: "Zero", iniziale: "Z",
+             anteprima: "Tu: ok", quando: "21:04", nuovo: true }],
+    conversazione: null
+  },
+  // Schermata 2: il messaggio nuovo, in tre passi scritti.
+  vistaMasterPostaNuovo: {
+    vistaMasterPosta: true,
+    _con: ['name="mdest-555-0142"', 'name="bersaglio"', 'name="postaComeInvio"',
+           'value="gruppo"', 'name="gruppoNomeMaster"', 'name="testoLibero"',
+           'data-action="postaNuovoInvia"', 'data-action="postaElenco"', "agent-posta-passo"],
+    _senza: ['data-action="apriFilo"', 'data-action="postaInvia"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: true, postaFilo: false,
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
+    immagine: "foto.png", fili: [], haFili: false, conversazione: null
+  },
+  // Schermata 3: una conversazione aperta — bolle, risposta, chiama.
+  vistaMasterPostaFilo: {
+    vistaMasterPosta: true,
+    _con: ['data-action="postaInvia"', 'data-action="postaElenco"', 'data-action="masterChiama"',
+           'data-filo-aperto="555-0142"', "ci sei?", "Chiamata ricevuta", "agent-bolla-chiamata",
+           'data-action="postaCancella"', "Rispondi a Zero"],
+    _senza: ['name="mdest-555-0142"', 'name="postaComeInvio"', 'data-action="apriFilo"',
+             'name="bersaglio"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
-      chiave: "555-0142", gruppo: false, nome: "Zero", membriTesto: "",
-      voci: [{ uscente: true, mittente: "", testo: "ci sei?", ora: "21:04" }]
+      chiave: "555-0142", gruppo: false, nome: "Zero", numero: "555-0142", chiamabile: true,
+      membriTesto: "", vuoto: false,
+      voci: [{ uscente: false, chiamata: true, mittente: "", testo: "Chiamata ricevuta", ora: "21:00" },
+             { uscente: true, chiamata: false, mittente: "", testo: "ci sei?", ora: "21:04" }]
     }
   },
-  // Il filo di gruppo del master: la riga dei membri e il nome di chi parla.
-  vistaMasterPostaGruppo: {
-    _con: ['agent-gruppo-membri', 'agent-bolla-mittente', 'data-chiave="g:abc123"'],
+  // Una richiesta di soldi nel filo del master: aperta Paga e Rifiuta,
+  // chiusa una riga che lo dice.
+  vistaMasterPostaRichiesta: {
     vistaMasterPosta: true,
-    schede: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
-    bersaglio: "", haFili: true, immagine: "", gruppoNome: "La banda",
-    haDestinatari: true,
-    destinatari: [{ numero: "555-0142", nome: "Zero", scelto: false }],
-    fili: [{ chiave: "g:abc123", gruppo: true, nome: "La banda", anteprima: "si parte", aperto: true }],
+    _con: ['data-action="richiestaPaga" data-richiesta="r1"', 'data-action="richiestaRifiuta"',
+           "Richiesta chiusa"],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
     conversazione: {
-      chiave: "g:abc123", gruppo: true, nome: "La banda",
-      membriTesto: "Fixer, Zero, Rogue",
+      chiave: "555-0142", gruppo: false, nome: "Zero", numero: "555-0142", chiamabile: true,
+      membriTesto: "", vuoto: false,
+      voci: [{ uscente: false, chiamata: false, mittente: "", testo: "Ti chiedo 50 eb — birra", ora: "20:00",
+               richiesta: { id: "r0", importo: 50, aperta: false } },
+             { uscente: false, chiamata: false, mittente: "", testo: "Ti chiedo 300 eb — munizioni", ora: "21:04",
+               richiesta: { id: "r1", importo: 300, aperta: true } }]
+    }
+  },
+  // Il filo di gruppo del master: la riga dei membri, chi parla, e niente
+  // tasto per chiamare — si chiama una persona, non sei.
+  vistaMasterPostaGruppo: {
+    _con: ['agent-gruppo-membri', 'agent-bolla-mittente', 'data-filo-aperto="g:abc123"'],
+    _senza: ['data-action="masterChiama"'],
+    vistaMasterPosta: true,
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: false, postaFilo: true,
+    haDestinatari: true, destinatari: [], immagine: "", fili: [], haFili: true,
+    conversazione: {
+      chiave: "g:abc123", gruppo: true, nome: "La banda", numero: "", chiamabile: false,
+      membriTesto: "Fixer, Zero, Rogue", vuoto: false,
       voci: [{ uscente: false, mittente: "Rogue", testo: "si parte", ora: "21:04" }]
     }
   },
+  // Senza numero libero: solo il modulo per sceglierlo, e nient'altro.
   vistaMasterPostaSpenta: {
-    vistaMasterPosta: true, schede: schede("posta"), nome: "", numero: "",
-    configurata: false, bersaglio: "", fili: [], haFili: false, conversazione: null,
-    destinatari: [], haDestinatari: false, gruppoNome: ""
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "", numero: "",
+    configurata: false, haPng: false, pngs: [], fili: [], haFili: false, conversazione: null,
+    identitaModulo: { nuova: true, nome: "", numero: "555-4321", annullabile: false },
+    destinatari: [], haDestinatari: false,
+    _con: ['name="nomeLibero"', 'data-action="salvaIdentita"', 'data-action="rigeneraIdentita"',
+           'value="555-4321"', "Nuovo PNG"],
+    _senza: ['data-action="postaModo"', 'data-action="postaNuovo"', 'data-action="identitaApri"',
+             'data-action="identitaElimina"', 'data-action="identitaScegli"', "Annulla"]
+  },
+  // Piu' PNG: una pillola per uno, l'attivo acceso, il pallino su quello a
+  // cui e' arrivato qualcosa, e la cornetta su quello che squilla.
+  vistaMasterPostaPng: {
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "Fixer", numero: "555-9000",
+    configurata: true, haPng: true, modoMail: false, smsNuovi: 0, mailNuove: 0,
+    pngs: [PNG[0], { ...PNG[1], squilla: true }],
+    postaElenco: true, fili: [], haFili: false, conversazione: null,
+    destinatari: [], haDestinatari: false,
+    _con: ['data-action="identitaScegli" data-id="p1"', 'data-action="identitaScegli" data-id="p2"',
+           "Sgt. Ortega", "agent-png-voce scelta", "agent-punto", "fa-phone-volume",
+           'data-action="identitaNuova"', 'data-action="identitaApri"', "Parli come"],
+    _senza: ['name="nomeLibero"']
+  },
+  // Il modulo di un PNG che c'e' gia': nome e numero suoi, e si elimina.
+  vistaMasterPostaPngModifica: {
+    vistaMasterPosta: true, gruppi: schede("posta"), nome: "Fixer", numero: "555-9000",
+    configurata: true, haPng: true, pngs: PNG, modoMail: false,
+    identitaModulo: { nuova: false, nome: "Fixer", numero: "555-9000", annullabile: true },
+    postaElenco: true, fili: [], haFili: false, conversazione: null,
+    destinatari: [], haDestinatari: false,
+    _con: ['name="nomeLibero" value="Fixer"', 'value="555-9000"', 'data-action="identitaElimina"',
+           "Nome e numero del PNG", 'data-action="identitaApri">Annulla'],
+    _senza: ["agent-png-modifica"]
+  },
+  // La linguetta Mail: la mail nuova ha una schermata sua.
+  vistaMasterMailScrivi: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 1,
+    _con: ['data-action="mailInvia"', 'name="mailFirma"', 'name="mailOggetto"', 'name="mailTesto"',
+           'name="mdest-555-0142"', "Mail · 1", 'data-action="mailChiudi"'],
+    _senza: ['data-action="postaInvia"', 'data-action="postaNuovoInvia"', 'name="testoLibero"',
+             'data-action="mailApri"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    haDestinatari: true, destinatari: [{ numero: "555-0142", nome: "Zero" }],
+    mailAperta: null, mailScrivi: true, mailRisposta: null,
+    mailOggetto: "", mailFirma: "Arasaka · Risorse Umane",
+    mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
+                   quando: "08/08 01:12", nuova: true, aperta: false }],
+    haMail: true
+  },
+  vistaMasterMailElenco: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 1,
+    _con: ['data-action="mailNuova"', 'data-action="mailApri"', "agent-punto", "Offerta"],
+    _senza: ['data-action="mailInvia"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    mailAperta: null, mailScrivi: false,
+    mailElenco: [{ idVoce: "m1", uscente: false, chi: "Zero", oggetto: "Offerta",
+                   quando: "08/08 01:12", nuova: true }],
+    haMail: true
+  },
+  // Una mail aperta nella console: chi, a chi, testo e i tasti.
+  vistaMasterMailAperta: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 0,
+    _con: ['data-action="mailRispondi"', 'data-action="mailCancella"', 'data-action="mailChiudi"',
+           "Ci sto."],
+    _senza: ['data-action="mailInvia"', 'data-action="mailApri"'],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    mailAperta: { idVoce: "m1", uscente: false, oggetto: "Offerta", da: "Zero", a: "Fixer",
+                  testo: "Ci sto.", quando: "08/08 01:12" },
+    mailScrivi: false, mailElenco: [], haMail: true
+  },
+  vistaMasterMailVuota: {
+    vistaMasterPosta: true, modoMail: true, mailNuove: 0,
+    _con: ['data-action="mailNuova"', "Nessuna mail."],
+    gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
+    mailAperta: null, mailScrivi: false, mailElenco: [], haMail: false
+  },
+  // La chiamata al numero libero: la striscia sta sopra qualunque scheda.
+  vistaMasterChiamataInArrivo: {
+    vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
+    chiamata: { inArrivo: true, inLinea: false, chiamo: false, nome: "Zero", durata: "00:00",
+                png: "Sgt. Ortega" },
+    _con: ['data-action="masterRispondi"', 'data-action="masterRiaggancia"', "Ti sta chiamando", "Zero",
+           "agent-console-chiamata-png"],
+    _senza: ["data-durata-master"]
+  },
+  vistaMasterChiamataInLinea: {
+    vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
+    chiamata: { inArrivo: false, inLinea: true, chiamo: false, nome: "Zero", durata: "01:12", png: "" },
+    _con: ['data-action="masterRiaggancia"', "data-durata-master", "01:12", "Riaggancia"],
+    _senza: ['data-action="masterRispondi"', "agent-console-chiamata-png"]
   },
   vistaMasterZiggurat: {
-    schede: schede("ziggurat"), vuoto: false, scheda: null,
+    gruppi: schede("ziggurat"), vuoto: false, scheda: null,
     voci: [{ id: "1", nome: "Afterlife", riga: "Locali · Night City · Watson" }]
   },
   vistaMasterZigguratModifica: {
-    vistaMasterZiggurat: true, schede: schede("ziggurat"), vuoto: false, voci: [],
+    vistaMasterZiggurat: true, gruppi: schede("ziggurat"), vuoto: false, voci: [],
     scheda: {
       nuova: false, id: "1", nome: "Afterlife", citta: "Night City",
       zona: "Watson", testo: "Il bar dei Solo.",
@@ -1281,7 +2192,7 @@ const visteMaster = {
   /* Il badge si assegna da qui, e da qui si installa l'App: nel telefono
      del giocatore non c'e' un tasto che faccia nessuna delle due cose. */
   vistaMasterCorp: {
-    schede: schede("corp"), vuoto: false, scheda: null,
+    gruppi: schede("corp"), vuoto: false, scheda: null,
     _con: ['data-action="corpSospendi"', 'data-action="corpAvvisoElimina"',
            'data-action="corpAssegna"', 'data-action="corpApp"', 'name="corpQuale"'],
     voci: [{ id: "1", titolo: "Protocollo di sicurezza", riga: "Bacheca · Arasaka · OBBLIGO · 12/08" }],
@@ -1297,7 +2208,7 @@ const visteMaster = {
   /* Chi non ha un badge sta in elenco lo stesso: e' li' che glielo si da'.
      Senza Corporazione non c'e' niente da sospendere. */
   vistaMasterCorpSenzaBadge: {
-    vistaMasterCorp: true, schede: schede("corp"), vuoto: true, voci: [], scheda: null,
+    vistaMasterCorp: true, gruppi: schede("corp"), vuoto: true, voci: [], scheda: null,
     _con: ['data-action="corpAssegna"', 'data-action="corpApp"'],
     _senza: ['data-action="corpSospendi"'],
     badge: [{
@@ -1309,7 +2220,7 @@ const visteMaster = {
     haBadge: true
   },
   vistaMasterCorpModifica: {
-    vistaMasterCorp: true, schede: schede("corp"), vuoto: false, voci: [],
+    vistaMasterCorp: true, gruppi: schede("corp"), vuoto: false, voci: [],
     badge: [], haBadge: false,
     _con: ['name="corpTitolo"', 'name="corpDestinataria"', 'name="corpTipo"',
            'name="corpLivelloArea"', 'name="corpImporto"'],
@@ -1325,14 +2236,14 @@ const visteMaster = {
   /* La libreria degli shard: si scrive solo da qui, come il casellario e il
      Database Urbano. */
   vistaMasterBd: {
-    schede: schede("braindance"), vuoto: false, scheda: null,
+    gruppi: schede("braindance"), vuoto: false, scheda: null,
     _con: ['data-action="fascicoloNuovo"', 'data-action="bdElimina"',
            'data-action="fascicoloApri"'],
     _senza: ['name="bdTitolo"'],
     voci: [{ id: "1", titolo: "Ultimo respiro", riga: "Illegale · 2′ · VD 15 · A chiunque · SCROLLER" }]
   },
   vistaMasterBdModifica: {
-    vistaMasterBd: true, schede: schede("braindance"), vuoto: false, voci: [],
+    vistaMasterBd: true, gruppi: schede("braindance"), vuoto: false, voci: [],
     _con: ['name="bdTitolo"', 'name="bdAutore"', 'name="bdGenere"',
            'name="bdDestinatario"', 'name="bdDurata"', 'name="bdVd"',
            'name="bdMeta"', 'name="bdTesto"', 'data-action="bdSalva"'],
@@ -1346,12 +2257,12 @@ const visteMaster = {
     }
   },
   vistaMasterBdVuota: {
-    vistaMasterBd: true, schede: schede("braindance"), vuoto: true, voci: [], scheda: null,
+    vistaMasterBd: true, gruppi: schede("braindance"), vuoto: true, voci: [], scheda: null,
     _con: ['data-action="fascicoloNuovo"'],
     _senza: ['data-action="bdElimina"']
   },
   vistaMasterArena: {
-    schede: schede("arena"), vuoto: false, danno: "2d6",
+    gruppi: schede("arena"), vuoto: false, danno: "2d6",
     righe: [
       { id: "1", nome: "Zero", gladiatore: "Ronin", haGladiatore: true,
         distrutto: true, duelli: 4, vinti: 3, persi: 1 },
@@ -1359,29 +2270,88 @@ const visteMaster = {
         distrutto: false, duelli: 0, vinti: 0, persi: 0 }
     ]
   },
+  // Il calendario: la griglia del mese, il giorno toccato e i suoi eventi.
   vistaMasterTempo: {
-    schede: schede("tempo"), dataLunga: "lunedi' 1 gennaio 2045", oraDelMondo: "00:00",
-    settimanaNumero: 1, mesiAuto: true, rubricaVuota: false, scheda: null, vuoto: false,
+    gruppi: schede("tempo"), dataLunga: "lunedi' 1 gennaio 2045", oraDelMondo: "00:00",
+    settimanaNumero: 1, mesiAuto: true, rubricaVuota: false, scheda: null,
     giornoOra: "2045-01-01", orarioOra: "00:00",
     salti: [{ chiave: "giorno", secondi: 86400, etichetta: "1 giorno" }],
-    voci: [{ id: "1", titolo: "Consegna a Watson", riga: "3 gennaio 2045" }],
+    intestazioneMese: "GENNAIO 2045", iniziali: ["L", "M", "M", "G", "V", "S", "D"],
+    celle: [{ chiave: "2044-12-31", numero: 31, fuori: true },
+            { chiave: "2045-01-01", numero: 1, oggi: true },
+            { chiave: "2045-01-03", numero: 3, scelto: true, punto: true }],
+    precedente: -1, seguente: 1, tornaOggi: false,
+    giornoLungo: "martedi' 3 gennaio", haEventiGiorno: true,
+    eventiGiorno: [{ id: "1", titolo: "Consegna a Watson", testo: "il furgone" },
+                   { id: "2", titolo: "Retata", testo: "", privato: true }],
     coda: [{ attore: "a1", id: "d1", nome: "Zero", settimana: 1,
              etichetta: "Officina", icona: "i", nota: "ripara la moto" }],
     codaVuota: false,
     _con: ['data-action="tempoAvanza"', 'data-action="tempoMese"',
            'data-action="tempoImposta"', 'name="tempoGiorno"', 'name="tempoOrario"',
-           'data-action="dtChiudi"', 'name="dtEsito-d1"']
+           'data-action="dtChiudi"', 'name="dtEsito-d1"',
+           'data-action="calGiorno" data-giorno="2045-01-03"', 'agent-cal-punto',
+           'data-action="calMese"', 'Consegna a Watson', 'data-action="fascicoloNuovo"',
+           'fa-lock', 'Solo tu', 'Visibile al tavolo'],
+    _senza: ['name="calTitolo"']
+  },
+  // Un giorno senza eventi: lo dice, e il tasto per aggiungerne resta.
+  vistaMasterTempoGiornoVuoto: {
+    vistaMasterTempo: true, gruppi: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
+    settimanaNumero: 1, mesiAuto: true, giornoOra: "2045-01-01", orarioOra: "00:00",
+    salti: [], coda: [], codaVuota: true, celle: [], iniziali: [], tornaOggi: true,
+    haEventiGiorno: false, eventiGiorno: [], giornoLungo: "g",
+    _con: ['data-action="fascicoloNuovo"', 'data-mese="0"']
   },
   vistaMasterTempoEvento: {
-    vistaMasterTempo: true, schede: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
-    settimanaNumero: 1, mesiAuto: false, rubricaVuota: true, vuoto: true, voci: [],
+    vistaMasterTempo: true, gruppi: schede("tempo"), dataLunga: "d", oraDelMondo: "00:00",
+    settimanaNumero: 1, mesiAuto: false, rubricaVuota: true,
     giornoOra: "2045-01-01", orarioOra: "00:00",
-    salti: [], coda: [], codaVuota: true,
-    scheda: { nuova: true, id: "", titolo: "", giorno: "2045-01-01", testo: "" },
-    _senza: ['data-action="calElimina"']
+    salti: [], coda: [], codaVuota: true, celle: [], iniziali: [],
+    scheda: { nuova: true, id: "", titolo: "", giorno: "2045-01-03", testo: "", privato: true },
+    // Un evento nuovo nasce privato: la tendina parte su «Solo io».
+    _con: ['name="calTitolo"', 'value="2045-01-03"', 'data-action="calSalva"',
+           'name="calVisibilita"', 'value="privato" selected'],
+    _senza: ['data-action="calElimina"', 'data-action="fascicoloNuovo"']
+  },
+  /* Gli incarichi del master: elenco con la tendina dello stato su ogni
+     riga, e il modulo in tre passi con «per chi» in testa. */
+  vistaMasterIncarichi: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"),
+    _con: ['data-action="fascicoloNuovo"', 'data-gig-stato="g1"', 'data-action="gigFiltro"',
+           "Tutto il tavolo", "Kiwi", "stato-corso"],
+    _senza: ['name="gigTitolo"'],
+    gigFiltri: [{ chiave: "aperti", etichetta: "Attivi", attiva: true }],
+    haIncarichi: true,
+    incarichi: [
+      { id: "g1", titolo: "La retata", stato: "corso", perTutti: true, perNome: "Tutto il tavolo",
+        committente: "Rogue", ricompensa: "500 eb",
+        stati: [{ valore: "proposto", etichetta: "Proposto" }, { valore: "corso", etichetta: "In corso", scelto: true }] },
+      { id: "g2", titolo: "Il debito", stato: "proposto", perTutti: false, perNome: "Kiwi", stati: [] }
+    ]
+  },
+  vistaMasterIncarichiVuoto: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"), tavoloVuoto: true,
+    _con: ['data-action="fascicoloNuovo"', "Il tavolo è vuoto"],
+    gigFiltri: [], incarichi: [], haIncarichi: false
+  },
+  vistaMasterIncarichiModulo: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"),
+    _con: ['name="gigPer"', '<option value="*" selected>', 'value="a1"', 'name="gigTitolo"',
+           'name="gigRicompensa"', 'name="gigStato"', 'data-action="gigSalva"', "Assegna"],
+    _senza: ['data-action="gigElimina"', 'data-gig-stato='],
+    scheda: { nuova: true, perTutti: true, titolo: "", committente: "", dettagli: "", ricompensa: "",
+              persone: [{ valore: "a1", nome: "Kiwi", scelto: false }],
+              stati: [{ valore: "proposto", etichetta: "Proposto", scelto: true }] }
+  },
+  vistaMasterIncarichiModifica: {
+    vistaMasterIncarichi: true, gruppi: schede("incarichi"),
+    _con: ['value="a1" selected', 'data-action="gigElimina"', 'value="Il debito"'],
+    scheda: { nuova: false, id: "g2", perTutti: false, titolo: "Il debito", committente: "", dettagli: "",
+              ricompensa: 200, persone: [{ valore: "a1", nome: "Kiwi", scelto: true }], stati: [] }
   },
   vistaMasterStati: {
-    schede: schede("stati"), vuoto: false,
+    gruppi: schede("stati"), vuoto: false,
     _con: ['data-action="revocaStato"', 'data-flag="medscan"', 'data-id="1"'],
     righe: [{
       id: "1", nome: "Zero",
@@ -1394,8 +2364,21 @@ const visteMaster = {
       ]
     }]
   },
+  /* WatchBox si fa scattare da qui, e i guai di HusTool si chiudono. */
+  vistaMasterStatiDlc: {
+    vistaMasterStati: true, gruppi: schede("stati"), vuoto: false,
+    _con: ['data-action="watchScatta"', 'name="watchNota-3"', 'data-action="husGestito"', 'data-voce="v1"'],
+    righe: [{
+      id: "3", nome: "Kiwi",
+      stati: [
+        { flag: "watchbox", nome: "WatchBox", testo: "Retro del bar", nota: "VD 13", scatta: true },
+        { flag: "hustool", voce: "v1", nome: "HusTool", testo: "Consegnare un pacco",
+          nota: "guai", gestisci: true, scaduto: true }
+      ]
+    }]
+  },
   vistaMasterStatiScaduto: {
-    vistaMasterStati: true, schede: schede("stati"), vuoto: false,
+    vistaMasterStati: true, gruppi: schede("stati"), vuoto: false,
     righe: [{
       id: "2", nome: "Rogue",
       stati: [{ flag: "medscan", nome: "MedScan", testo: "Chirurgia",
@@ -1403,10 +2386,10 @@ const visteMaster = {
     }]
   },
   vistaMasterStatiVuoto: {
-    vistaMasterStati: true, schede: schede("stati"), vuoto: true, righe: []
+    vistaMasterStati: true, gruppi: schede("stati"), vuoto: true, righe: []
   },
   vistaMasterTavolo: {
-    schede: schede("tavolo"), vuoto: false,
+    gruppi: schede("tavolo"), vuoto: false,
     giocatori: [
       { id: "1", nome: "Zero", numero: "555-0142",
         repNota: true, rep: 6, repLivello: "Ti conoscono in citta'" },
@@ -1496,6 +2479,44 @@ for (const [nome, dati] of Object.entries(viste)) {
   } catch (errore) {
     errori += 1;
     console.log(`ROTTA ${nome}: ${errore.message}`);
+  }
+}
+
+// Il testo piu' piccolo del foglio di stile. Sotto i 10 pixel (0.625rem)
+// non si legge su un monitor normale, e sullo schermo Retina di un Mac
+// sembra nitido lo stesso: per questo si controlla qui e non a occhio.
+// Le lettere sotto le cifre del tastierino sono decorazione e restano
+// piu' piccole di proposito.
+{
+  const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8");
+  const ECCEZIONI = [".agent-tasto-lettere"];
+  for (const m of foglio.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const dim = /font-size:\s*([0-9.]+)rem/.exec(m[2]);
+    if (!dim || Number(dim[1]) >= 0.625) continue;
+    if (ECCEZIONI.some(e => m[1].includes(e))) continue;
+    errori += 1;
+    console.log(`ROTTA testo minuscolo: ${dim[1]}rem in ${m[1].trim().split("\n").pop()}`);
+  }
+}
+
+// Le classi del foglio di stile che nessuno usa piu'. Nella 0.19.1 erano
+// trentotto, rimaste da schermate rifatte: si portavano dietro regole che
+// nessuno leggeva e che confondevano chi cercava quella giusta. Conta solo
+// le classi `agent-`, che non si costruiscono mai a pezzi: `app-`, `tema-`,
+// `genere-` e le altre nascono da un nome (`app-{{chiave}}`) e non si
+// possono cercare cosi'.
+{
+  const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const sorgenti = [
+    ...fs.readdirSync(path.join(RADICE, "templates")).map(f => path.join(RADICE, "templates", f)),
+    ...fs.readdirSync(path.join(RADICE, "scripts")).map(f => path.join(RADICE, "scripts", f))
+  ].map(f => fs.readFileSync(f, "utf8")).join("\n");
+  const classi = new Set([...foglio.matchAll(/\.(agent-[\w-]+)/g)].map(m => m[1]));
+  for (const classe of [...classi].sort()) {
+    if (sorgenti.includes(classe)) continue;
+    errori += 1;
+    console.log(`ROTTA classe mai usata: .${classe}`);
   }
 }
 

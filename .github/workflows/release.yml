@@ -1,0 +1,78 @@
+# Pubblica una release installabile da Foundry.
+# Parte quando cambia module.json su main (o a mano). Se la release v<version>
+# esiste già non fa niente: per pubblicarne una nuova basta alzare
+# "version" in module.json. Il giro crea il tag, mette insieme module.zip
+# con i soli file che servono al modulo, riscrive il "download" del
+# manifest sulla versione e allega tutti e due.
+# Il link da incollare in Foundry resta sempre lo stesso:
+#   https://github.com/ItzLaVolpe17/cprx-agent/releases/latest/download/module.json
+name: Release
+
+on:
+  # Solo da main. Fino alla 0.19.3 partiva anche dai rami claude/**, e
+  # trentuno versioni sono uscite da un ramo che main non ha mai ricevuto:
+  # una release deve essere un commit che sta nella storia del progetto.
+  push:
+    branches: ["main"]
+    paths: ["module.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versione
+        id: v
+        run: |
+          TAG="v$(jq -r .version module.json)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La release $TAG esiste già: niente da fare."
+            echo "esiste=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      # La stessa Node del banco: le ore e le date passano da toLocale*, che
+      # dipende dai dati ICU, e una Node diversa puo' cambiarne la spaziatura.
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.esiste != '1'
+        with:
+          node-version: "22.23.5"
+
+      - name: Verifiche
+        if: steps.v.outputs.esiste != '1'
+        run: |
+          # Handlebars 4.7.8 (quella di Foundry v12), ESLint e il resto stanno
+          # in package.json, alle versioni esatte del lockfile.
+          npm ci --ignore-scripts
+          # Tutto il giro di test/tutto.mjs: sintassi dei pezzi, prove sulle
+          # funzioni pure, fotografie dei template e banco senza screenshot.
+          npm test
+
+      - name: Manifest e pacchetto
+        if: steps.v.outputs.esiste != '1'
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}"
+          TAG="${{ steps.v.outputs.tag }}"
+          jq --arg url "$URL" --arg tag "$TAG" '
+            .url = $url |
+            .manifest = ($url + "/releases/latest/download/module.json") |
+            .download = ($url + "/releases/download/" + $tag + "/module.zip")
+          ' module.json > module.release.json
+          mv module.release.json module.json
+          zip -r module.zip module.json scripts templates styles lang assets README.md
+
+      - name: Release
+        if: steps.v.outputs.esiste != '1'
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" module.json module.zip \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.v.outputs.tag }}" \
+            --generate-notes \
+            --latest

@@ -74,7 +74,10 @@
       </div>
 
       <div class="agent-carta-basso">
-        <span class="agent-carta-numero">0000 ·· ·· 0000</span>
+        <span class="agent-carta-titolare">
+          <span class="agent-carta-numero">0000 ·· ·· 0000</span>
+          <span class="agent-carta-nome">Zero</span>
+        </span>
         <span class="agent-carta-scadenza">
           <span class="agent-etichetta">Scad.</span>
           <span class="agent-carta-data">01/79</span>
@@ -96,17 +99,17 @@
         <span>Richiedi</span>
       </button>
       <button type="button" class="agent-conto-tasto "
-              data-action="bancaPannello" data-pannello="carta">
-        <i class="fa-solid fa-credit-card"></i>
-        <span>Carta</span>
+              data-action="bancaPannello" data-pannello="richieste">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+        <span>Richieste</span>
+        
       </button>
-      <button type="button" class="agent-conto-tasto" data-action="apriApp"
-              data-app="telefono" data-scheda="tastierino">
-        <i class="fa-solid fa-qrcode"></i>
-        <span>Componi</span>
+      <button type="button" class="agent-conto-tasto "
+              data-action="bancaPannello" data-pannello="scadenze">
+        <i class="fa-solid fa-calendar-day"></i>
+        <span>Scadenze</span>
       </button>
     </div>
-
 
 
 
@@ -144,6 +147,8 @@
 
     <p class="agent-vuoto">Nessun movimento registrato.</p>
   </div>
+
+
 
 
 

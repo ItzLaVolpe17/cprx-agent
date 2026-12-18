@@ -1,60 +1,74 @@
-<div class="agent-scocca agent-console app-banca">
+<div class="agent-scocca agent-console app-console">
 
-  <div class="agent-vetro" aria-hidden="true"></div>
-  <div class="agent-spazzata" aria-hidden="true"></div>
-
-  <div class="agent-stato">
-    <span class="agent-ora" data-orologio>--:--</span>
-    <span class="agent-spia" aria-hidden="true"></span>
-    <span class="agent-rete">GM</span>
-    <span class="agent-os">
-      555-9000
-    </span>
-    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="agent-batteria" aria-hidden="true"><b></b></span>
-  </div>
-
-  <header class="agent-testata agent-console-testata">
-    <h3><i class="i"></i> Banca</h3>
-    <span class="agent-saldo">Fixer</span>
-  </header>
-
-  <nav class="agent-schede">
-    <button type="button" class="agent-scheda-tasto attiva"
-            data-action="scheda" data-scheda="banca">
-      <i class="i"></i><span>banca</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="ncpd">
-      <i class="i"></i><span>ncpd</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="posta">
-      <i class="i"></i><span>posta</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="ziggurat">
-      <i class="i"></i><span>ziggurat</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="arena">
-      <i class="i"></i><span>arena</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="tempo">
-      <i class="i"></i><span>tempo</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="stati">
-      <i class="i"></i><span>stati</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">Al tavolo</span>
+    <button type="button" class="agent-console-voce "
             data-action="scheda" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="incarichi">
+      <i class="i"></i><span>incarichi</span>
+    </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="qg">
+      <i class="i"></i><span>qg</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="i"></i><span>sessione</span>
+    </button>
+    <span class="agent-console-gruppo">Archivi</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
   </nav>
 
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guida">A cosa serve questa linguetta.</p>
+  </header>
+
   <div class="agent-schermo">
+
     <div class="agent-sezione-riga">
       <span class="agent-etichetta">Pagamenti</span>
       <span class="agent-filetto"></span>
@@ -70,43 +84,88 @@
 
     <ul class="agent-elenco">
       <li class="agent-conto-riga" data-riga>
-        <div class="agent-conto-chi">
+        <details class="agent-conto-piega" data-riga-id="1" open>
+        <summary class="agent-conto-chi">
           <span class="agent-voce-titolo">Zero</span>
-          <span class="agent-voce-sotto">555-0142 ·
+          <span class="agent-voce-sotto">
             999280 eb
-            ·  eb/mese
-            ·  PMQG
+            · Cubicolo · 500 eb/mese
           </span>
-        </div>
+        </summary>
+
+        <div class="agent-conto-dentro">
+        <span class="agent-campo-nome">Soldi</span>
         <div class="agent-riga">
-          <input type="number" name="importo" min="1" step="1" placeholder="0" />
+          <input type="number" name="importo" min="1" step="1" placeholder="eb" />
           <input type="text" name="causale" placeholder="Causale" />
-          <button type="button" class="agent-primario agent-solo-icona" data-action="paga"
-                  data-id="1" data-segno="piu" title="Accredita">
-            <i class="fa-solid fa-plus"></i>
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="paga"
+                  data-id="1" data-segno="piu">
+            <i class="fa-solid fa-plus"></i> Accredita
           </button>
-          <button type="button" class="agent-solo-icona" data-action="paga"
-                  data-id="1" data-segno="meno" title="Addebita">
-            <i class="fa-solid fa-minus"></i>
-          </button>
-          <button type="button" class="agent-solo-icona" data-action="casaPmqg"
-                  data-id="1" data-delta="10" title="Dieci Punti Miglioria in più">
-            <i class="fa-solid fa-screwdriver-wrench"></i>
-          </button>
-          <button type="button" class="agent-solo-icona" data-action="casaPmqg"
-                  data-id="1" data-delta="-10" title="Dieci Punti Miglioria in meno">
-            <i class="fa-solid fa-wrench"></i>
+          <button type="button" data-action="paga" data-id="1" data-segno="meno">
+            <i class="fa-solid fa-minus"></i> Addebita
           </button>
         </div>
+
+        <span class="agent-campo-nome">Casa e vitto</span>
+        <div class="agent-riga">
+          <select data-casa="alloggio" data-id="1" aria-label="Alloggio">
+            <option value="cubicolo" selected>Cubicolo · 500 eb</option>
+            <option value="conapt" >Conapt · 1000 eb</option>
+          </select>
+          <select data-casa="vitto" data-id="1" aria-label="Vitto">
+            <option value="kibble" selected>Kibble · 100 eb</option>
+          </select>
+        </div>
+        </div>
+        </details>
+      </li>
+      <li class="agent-conto-riga" data-riga>
+        <details class="agent-conto-piega" data-riga-id="2" >
+        <summary class="agent-conto-chi">
+          <span class="agent-voce-titolo">Kiwi</span>
+          <span class="agent-voce-sotto">
+            100 eb
+            · Conapt · 1500 eb/mese
+          </span>
+        </summary>
+
+        <div class="agent-conto-dentro">
+        <span class="agent-campo-nome">Soldi</span>
+        <div class="agent-riga">
+          <input type="number" name="importo" min="1" step="1" placeholder="eb" />
+          <input type="text" name="causale" placeholder="Causale" />
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="paga"
+                  data-id="2" data-segno="piu">
+            <i class="fa-solid fa-plus"></i> Accredita
+          </button>
+          <button type="button" data-action="paga" data-id="2" data-segno="meno">
+            <i class="fa-solid fa-minus"></i> Addebita
+          </button>
+        </div>
+
+        <span class="agent-campo-nome">Casa e vitto</span>
+        <div class="agent-riga">
+          <select data-casa="alloggio" data-id="2" aria-label="Alloggio">
+          </select>
+          <select data-casa="vitto" data-id="2" aria-label="Vitto">
+          </select>
+        </div>
+        </div>
+        </details>
       </li>
     </ul>
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Alloggi e vitto</span>
-      <span class="agent-filetto"></span>
-    </div>
+
+    <details class="agent-console-piega">
+    <summary>Alloggi e vitto</summary>
     <p class="agent-nota">Le righe del manuale si possono riprezzare, e sotto si aggiungono le proprie. Valgono per tutto il tavolo.</p>
 
+    </details>
   </div>
 
 
@@ -118,4 +177,9 @@
 
 
 
+
+
+
+
+  </section>
 </div>

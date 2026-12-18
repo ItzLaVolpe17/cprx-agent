@@ -73,6 +73,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
@@ -82,43 +83,33 @@
     </header>
 
     <div class="agent-eroe agent-eroe-centro">
-      <span class="agent-etichetta">Importo da inviare</span>
-      <span class="agent-conto-cifra">200</span>
-      <span class="agent-etichetta">Eurodollari · 4000</span>
+      <span class="agent-etichetta">Saldo disponibile</span>
+      <span class="agent-conto-cifra">4000</span>
     </div>
 
+    <p class="agent-passo fatto"><span>1</span> A chi</p>
+    <div class="agent-passo-scelta">
+      <span class="agent-tondo-iniziali">R</span>
+      <span class="agent-passo-nome">Rogue</span>
+      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">Cambia</button>
+    </div>
+
+    <p class="agent-passo fatto"><span>2</span> Quanto</p>
     <div class="agent-pillole">
       <button type="button" class="agent-pillola "
-              data-action="bangImporto" data-importo="50">50</button>
+              data-action="trasfImporto" data-importo="50">50</button>
       <button type="button" class="agent-pillola attiva"
-              data-action="bangImporto" data-importo="200">200</button>
+              data-action="trasfImporto" data-importo="200">200</button>
     </div>
-
-    <label class="agent-campo">
-      <span class="agent-campo-nome">Un altro importo</span>
-      <input type="number" name="importo" min="1" step="1" value="200" />
-    </label>
-
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Agent nel raggio AltLink</span>
-      <span class="agent-filetto"></span>
-    </div>
-
-    <ul class="agent-elenco">
-      <li class="agent-voce scelto">
-        <span class="agent-tondo-iniziali">R</span>
-        <button type="button" class="agent-voce-apri" data-action="bangDestinatario"
-                data-numero="555-0001">
-          <span class="agent-voce-titolo">Rogue</span>
-          <span class="agent-voce-sotto">555-0001</span>
-        </button>
-        <i class="fa-solid fa-circle-check agent-scelto-spia"></i>
-      </li>
-    </ul>
-
-    <button type="button" class="agent-cta "
-            data-action="bangInvia">Invia 200 eb</button>
+    <input type="number" name="importo" min="1" step="1" value="200"
+           placeholder="Un altro importo" data-trasf-importo />
+    <p class="agent-nota " data-trasf-restano data-saldo="4000">Sul conto ti restano {quanto} eb</p>
+    
+    <button type="button" class="agent-cta " data-action="bangInvia"
+            data-trasf-cta data-formato="CPRX.TrasfInvia" data-chi="Rogue">Invia 200 eb a Rogue</button>
+    
   </div>
+
 
 
 

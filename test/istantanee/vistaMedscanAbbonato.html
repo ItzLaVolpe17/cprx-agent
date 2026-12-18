@@ -66,6 +66,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
@@ -80,30 +81,24 @@
     </p>
 
 
-    <label class="agent-campo">
-      <span class="agent-campo-nome">Per quale Agent</span>
-      <input type="text" name="perNumero" value="" placeholder="Vuoto per te, oppure il numero di un altro" />
-    </label>
-
+    <p class="agent-passo "><span>1</span> Cosa ti serve</p>
     <div class="agent-listino">
-      <div class="agent-listino-voce">
-        <div class="agent-listino-testa">
+      <button type="button" class="agent-listino-voce "
+              data-action="medscanLivello" data-livello="pronto" >
+        <span class="agent-listino-testa">
           <span class="agent-listino-nome">Pronto soccorso</span>
           <span class="agent-listino-prezzo">
             Incluso
           </span>
-        </div>
-        <p class="agent-listino-usi">+1.</p>
-        <div class="agent-listino-piede">
-          <span class="agent-etichetta">+1 · 1 h</span>
-          <button type="button" class="agent-primario" data-action="medscanRichiedi"
-                  data-livello="pronto" >
-            <i class="fa-solid fa-kit-medical"></i> Collega
-          </button>
-        </div>
-      </div>
+        </span>
+        <span class="agent-listino-usi">+1.</span>
+        <span class="agent-etichetta">+1 · 1 h</span>
+      </button>
     </div>
+
+    <p class="agent-passo spento"><span>2</span> Per chi</p>
   </div>
+
 
 
 

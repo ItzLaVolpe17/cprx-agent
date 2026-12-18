@@ -148,7 +148,9 @@ export function installaFoundry({ radice, lingua = "en" }) {
     actors: new Raccolta(),
     messages: new Raccolta(),
     packs: new Raccolta(),
-    time: { worldTime: 0, advance: async () => {} },
+    // Il contatore del mondo vale l'ora del banco in secondi: con `dataZero`
+    // al 1970 (lo mette banco.mjs) la data di Night City e' quella di `ADESSO`.
+    time: { worldTime: Math.floor(ADESSO / 1000), advance: async () => {} },
     system: { id: "cyberpunk-red-core" },
     modules: new Map([["cprx-agent", { id: "cprx-agent", active: true }]])
   };
@@ -165,6 +167,11 @@ export function installaFoundry({ radice, lingua = "en" }) {
   };
   globalThis.ChatMessage = { create: async () => null, getSpeaker: () => ({}) };
   globalThis.CONFIG = {};
+  // Il browser, quanto ne tocca `agent.js` mentre si carica: un ascoltatore
+  // sul ridimensionamento della finestra, che qui non scatta mai.
+  globalThis.window = globalThis;
+  globalThis.addEventListener = silenzio;
+  globalThis.removeEventListener = silenzio;
 
   return { hookInit };
 }
