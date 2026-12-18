@@ -35,7 +35,8 @@ const file = [
   "verifica-moduli.mjs", "verifica-import.cjs", "verifica.cjs", "verifica-tempo.cjs",
   "verifica-soldi.cjs", "verifica-roach.cjs", "verifica-garden.cjs", "verifica-elflines.cjs",
   "verifica-png.cjs", "verifica-qg.cjs", "verifica-note.cjs", "verifica-backup.cjs",
-  "verifica-sessione.cjs", "verifica-dlc.cjs", "verifica-code.cjs"
+  "verifica-sessione.cjs", "verifica-dlc.cjs", "verifica-code.cjs",
+  "verifica-compat.mjs"
 ].map(f => ({ nome: f, argomenti: [f] }));
 
 const banco = { nome: "banco (html)", argomenti: ["test/banco/banco.mjs", "--solo-html"] };

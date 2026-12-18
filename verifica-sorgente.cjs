@@ -22,6 +22,7 @@ const PEZZI = [
   "meccaniche.js",
   "finestra.js",
   "master.js",
+  "compat.js",
   "agent.js"
 ];
 

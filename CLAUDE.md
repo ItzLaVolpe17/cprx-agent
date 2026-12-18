@@ -36,6 +36,7 @@ scripts/finestra/      i metodi dell'Agent, un file per vista, montati
                        sulla classe con mescola()
 scripts/master.js      la classe AgentMaster: ciclo di vita, linguette
 scripts/master/        i metodi della console, un file per linguetta
+scripts/compat.js      i quattro hook che cambiano in v13, dietro una funzione
 templates/agent.hbs    la scocca del telefono; ogni vista e' un parziale
 templates/agent/       un parziale per vista, il suo blocco {{#if}} intero
 templates/master.hbs   la console del master, quattordici schede
@@ -57,6 +58,7 @@ verifica-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
 verifica-sessione.cjs  prova il riepilogo della sessione
 verifica-dlc.cjs       prova HusTool, Alex, Big IAAA e le coperture di 4Tify
 verifica-code.cjs      prova le code, la guardia sul doppio clic, l'ora del server e i ridisegni raccolti
+verifica-compat.mjs    prova le quattro funzioni di compat.js con le forme di Foundry
 verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
 verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
@@ -2113,7 +2115,12 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
    serie e si vede subito che è un'altra cosa — è quello che faceva la
    console prima.
 6. **`getSceneControlButtons` riceve un array in v12** e un oggetto dalla v13.
-   È il primo punto che si romperà aggiornando.
+   È il primo punto che si romperà aggiornando. Lui e gli altri tre hook
+   che in v13 cambiano forma — `renderChatMessage`,
+   `getActorDirectoryEntryContext`, `getActorSheetHeaderButtons` — stanno
+   in `scripts/compat.js`, ognuno dietro una funzione che passa a chi la usa
+   un attore o un elemento nudo. Chi aggancia uno di questi hook passa da
+   lì, non da `Hooks.on`: la migrazione deve toccare un file solo.
 7. **`getIndex({fields})` accetta percorsi annidati.** Le sottocategorie sono
    ricavate indicizzando sette campi candidati e scegliendo, per ogni
    categoria aperta, quello che produce più gruppi distinti. Non c'è un campo
@@ -3100,6 +3107,7 @@ node verifica-backup.cjs
 node verifica-sessione.cjs
 node verifica-dlc.cjs
 node verifica-code.cjs
+node verifica-compat.mjs
 node test/banco/banco.mjs
 ```
 

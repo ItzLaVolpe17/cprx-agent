@@ -36,6 +36,9 @@ import {
 import {
   AgentMaster
 } from "./master.js";
+import {
+  messaggioReso, tastoBarra, tastoScheda, voceRubricaAttori
+} from "./compat.js";
 /* ------------------------------------------------------------------ */
 /* Impostazioni                                                         */
 /* ------------------------------------------------------------------ */
@@ -541,16 +544,13 @@ Hooks.on("userConnected", () => {
 });
 Hooks.on("renderSceneNavigation", () => inserisciTasto());
 
-Hooks.on("getSceneControlButtons", (controls) => {
-  if (!game.settings.get(MODULO, "tastoBarra")) return;
-  const gruppo = controls.find(c => c.name === "token");
-  if (!gruppo) return;
-
-  gruppo.tools.push({
+tastoBarra(() => {
+  if (!game.settings.get(MODULO, "tastoBarra")) return null;
+  return {
     name: "cprx-agent", title: "CPRX.ApriAgent",
     icon: "fa-solid fa-mobile-screen-button", button: true,
     onClick: () => apriAgentGiusto()
-  });
+  };
 });
 
 /**
@@ -569,16 +569,14 @@ for (const evento of ["createItem", "deleteItem"]) {
   });
 }
 
-Hooks.on("getActorSheetHeaderButtons", (scheda, bottoni) => {
-  const attore = scheda.document ?? scheda.actor;
-  if (!attore?.isOwner) return;
-  if (!puoAvereAgent(attore)) return;
-
-  bottoni.unshift({
+tastoScheda((attore) => {
+  if (!attore?.isOwner) return null;
+  if (!puoAvereAgent(attore)) return null;
+  return {
     label: "Agent", class: "cprx-agent-scheda",
     icon: "fa-solid fa-mobile-screen-button",
-    onclick: () => Agent.apri(attore)
-  });
+    azione: () => Agent.apri(attore)
+  };
 });
 
 /**
@@ -858,25 +856,18 @@ function avvisaDestinatario(f) {
  * GM: la corrispondenza sta nell'Agent. Quelle che restano in giacenza sono
  * comunque nascoste, quindi il log resta pulito anche senza un postino.
  */
-Hooks.on("renderChatMessage", (messaggio, html) => {
+messaggioReso((messaggio, elemento) => {
   if (!messaggio.flags?.[MODULO]?.tipo) return;
-
-  const elemento = html?.[0] ?? html;
   if (!elemento?.style) return;
 
   elemento.style.display = "none";
 });
 
-Hooks.on("getActorDirectoryEntryContext", (html, voci) => {
-  voci.push({
-    name: game.i18n.localize("CPRX.ApriAgent"),
-    icon: '<i class="fa-solid fa-mobile-screen-button"></i>',
-    condition: (li) => {
-      const attore = game.actors.get(li.data("documentId"));
-      return !!attore?.isOwner && puoAvereAgent(attore);
-    },
-    callback: (li) => Agent.apri(game.actors.get(li.data("documentId")))
-  });
+voceRubricaAttori({
+  nome: () => game.i18n.localize("CPRX.ApriAgent"),
+  icona: '<i class="fa-solid fa-mobile-screen-button"></i>',
+  condizione: (attore) => !!attore?.isOwner && puoAvereAgent(attore),
+  azione: (attore) => Agent.apri(attore)
 });
 
 /* ------------------------------------------------------------------ */

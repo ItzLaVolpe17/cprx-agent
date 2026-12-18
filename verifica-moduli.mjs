@@ -50,7 +50,8 @@ for (const g of ["game", "ui", "CONFIG", "document", "canvas", "ChatMessage", "A
 }
 
 const NECESSARI = ["init", "ready", "updateActor", "updateWorldTime", "createChatMessage",
-  "renderChatMessage", "getSceneControlButtons", "getActorDirectoryEntryContext"];
+  "renderChatMessage", "getSceneControlButtons", "getActorDirectoryEntryContext",
+  "getActorSheetHeaderButtons"];
 
 try {
   await import("./scripts/agent.js");
