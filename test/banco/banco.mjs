@@ -34,6 +34,8 @@ import { creaAltri, creaZero, SCENE, SCENE_IN_OGNI_TEMA } from "./scene.mjs";
 const require = createRequire(import.meta.url);
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const RADICE = path.resolve(QUI, "../..");
+// I fogli di stile nell'ordine del manifest: e' l'ordine della cascata.
+const FOGLI = JSON.parse(fs.readFileSync(path.join(RADICE, "module.json"), "utf8")).styles;
 const RIFERIMENTI = path.join(RADICE, "test/visivo");
 const RESA = path.join(QUI, "resa");
 
@@ -95,7 +97,7 @@ function pagina(html, tema) {
   return `<!doctype html>
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="${fa}">
-<link rel="stylesheet" href="${relativo(path.join(RADICE, "styles/agent.css"))}">
+${FOGLI.map(f => `<link rel="stylesheet" href="${relativo(path.join(RADICE, f))}">`).join("\n")}
 <style>
   body { margin: 0; padding: 24px; background: #2b2f36; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

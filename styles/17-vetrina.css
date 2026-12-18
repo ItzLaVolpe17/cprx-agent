@@ -1,0 +1,31 @@
+/* --- La Vetrina mentre legge i cataloghi ------------------------------- */
+
+.cprx-agent .agent-vetrina-attesa {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-vetrina-attesa > i { font-size: 1.6rem; color: var(--agent-accento); }
+.cprx-agent .agent-vetrina-attesa > p { margin: 0; }
+
+.cprx-agent .agent-vetrina-barra {
+  width: 100%;
+  height: 4px;
+  background: var(--agent-rilievo);
+  overflow: hidden;
+}
+
+.cprx-agent .agent-vetrina-barra > span {
+  display: block;
+  width: var(--pieno, 0%);
+  height: 100%;
+  background: var(--agent-accento);
+  transition: width 200ms linear;
+}
+

@@ -1,0 +1,24 @@
+/* --- Il riepilogo della sessione (console) ----------------------------- */
+
+.cprx-agent .agent-sessione-su { color: var(--agent-secondo, #35d0e0); }
+.cprx-agent .agent-sessione-giu { color: var(--agent-critico, #ff4d5e); }
+
+.cprx-agent .agent-sessione-movimenti {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.cprx-agent .agent-sessione-movimenti > li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px dashed var(--agent-separatore);
+}
+
+.cprx-agent .agent-sessione-movimenti > li > b {
+  flex: 0 0 6.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

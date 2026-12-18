@@ -1,0 +1,27 @@
+/* =====================================================================
+   Accessibilita'
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cprx-agent .agent-icona-piastra,
+.cprx-agent .agent-voce,
+.cprx-agent .agent-voce-azioni,
+.cprx-agent .agent-pista,
+.cprx-agent .agent-pallino-pagina span,
+#cprx-agent-tasto.cprx-tasto { transition: none; }
+
+  .cprx-agent .agent-icona:hover .agent-icona-piastra { transform: none; }
+  .cprx-agent.in-avvio .agent-avvio { display: none; }
+  .cprx-agent.in-avvio .agent-avvio-barra::after { animation: none; }
+
+  /* La spazzata e la spia sono le due cose che si muovono da sole. */
+  .cprx-agent .agent-spazzata { display: none; }
+  .cprx-agent .agent-spia { animation: none; }
+  .cprx-agent .agent-banner { animation: none; }
+  .cprx-agent .agent-watch-cella.accesa { animation: none; }
+}
+
+/* La striscia scende una volta sola: ai ridisegni successivi resta ferma,
+   altrimenti ogni riga archiviata dal postino la faceva ricadere. */
+.cprx-agent .agent-scocca button.agent-banner.ferma { animation: none; }
+

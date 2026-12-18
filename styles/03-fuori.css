@@ -1,0 +1,163 @@
+/* =====================================================================
+   Le carte in chat
+   Qui non passa corrispondenza: messaggi e chiamate restano nell'Agent,
+   e le buste che li trasportano sono nascoste sempre. Restano solo le
+   carte pubbliche delle App — un tiro, un duello, una scansione — che
+   vivono fuori dalla finestra dell'Agent e quindi non vedono le
+   variabili del tema: se le portano dietro.
+   ===================================================================== */
+
+/* La busta e' un mezzo di trasporto, non qualcosa da leggere. La nasconde
+   gia' l'hook su renderChatMessage; questa regola serve a non farla
+   lampeggiare nell'istante fra la resa e l'hook. */
+.chat-message:has(.cprx-busta) { display: none; }
+
+/* La carta si porta dietro fondo e testo, non li eredita: fuori di qui il
+   colore del testo lo decide il tema di Foundry, e in scuro finiva testo
+   scuro su fondo scuro. Un pannello che si dipinge da solo e' leggibile in
+   tutti e due i temi, e somiglia anche di piu' allo schermo dell'Agent. */
+.cprx-carta {
+  --carta-fondo: #14141b;
+  --carta-linea: #2e2e3c;
+  --carta-accento: #f5d90a;
+  --carta-testo: #e8e6f0;
+  --carta-tenue: #9a97ab;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.15rem 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--carta-fondo);
+  color: var(--carta-testo);
+  border: 1px solid var(--carta-linea);
+  border-left: 3px solid var(--carta-accento);
+  font-family: "Roboto Condensed", "Signika", "Arial Narrow", sans-serif;
+}
+
+/* Foundry colora i discendenti della chat: qui dentro vince la carta. */
+.cprx-carta,
+.cprx-carta p,
+.cprx-carta span { color: var(--carta-testo); }
+
+.cprx-carta--chiamata { border-left-color: #4fb477; }
+.cprx-carta--sfida,
+.cprx-carta--esito { border-left-color: #e5262c; }
+.cprx-carta--servizio { border-left-color: #b46cf0; }
+
+.cprx-carta-testata {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cprx-carta-testata i { color: var(--carta-accento); font-size: 0.75rem; }
+
+.cprx-carta-titolo {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-carta .cprx-carta-riga {
+  flex: 0 0 auto;
+  font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: var(--carta-tenue);
+}
+
+.cprx-carta .cprx-carta-testata i { color: var(--carta-accento); }
+
+.cprx-carta-testo {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cprx-carta .cprx-carta-nota {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--carta-tenue);
+}
+
+/* =====================================================================
+   Il tasto fuori dalla finestra
+   ===================================================================== */
+
+/* L'id serve a battere le regole di Foundry su #ui-top, che altrimenti
+   allargano il bottone a tutta la barra. */
+#cprx-agent-tasto.cprx-tasto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 140px;
+  height: 24px;
+  padding: 0 0.55rem;
+  flex: 0 0 auto;
+  background: #101014;
+  border: 1px solid #f5d90a;
+  border-radius: 0;
+  color: #f5d90a;
+  font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: none;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+#cprx-agent-tasto.cprx-tasto:hover { background: #f5d90a; color: #101014; }
+
+#cprx-agent-tasto.cprx-tasto--navigazione {
+  align-self: flex-start;
+  margin: 0.25rem auto 0 0.5rem;
+}
+
+/* La bolla: tonda, grande quanto un dito, e si trascina dove da' meno
+   fastidio. La posizione la scrive il codice in `left`/`top`; qui c'e'
+   solo la forma. `touch-action: none` serve al trascinamento su tablet:
+   senza, il browser si prende il gesto per scorrere la pagina. */
+#cprx-agent-tasto.cprx-tasto--flottante {
+  position: fixed;
+  z-index: 70;
+  width: 48px;
+  max-width: none;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 217, 10, 0.55);
+  background: rgba(16, 16, 20, 0.88);
+  color: #f5d90a;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+#cprx-agent-tasto.cprx-tasto--flottante:hover { transform: scale(1.06); }
+#cprx-agent-tasto.cprx-tasto--flottante.in-trascinamento {
+  cursor: grabbing;
+  transform: scale(1.1);
+  transition: none;
+  opacity: 0.85;
+}
+#cprx-agent-tasto.cprx-tasto--flottante:focus-visible {
+  outline: 2px solid #f5d90a;
+  outline-offset: 2px;
+}
+

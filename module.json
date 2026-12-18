@@ -26,7 +26,24 @@
     "scripts/agent.js"
   ],
   "styles": [
-    "styles/agent.css"
+    "styles/01-base.css",
+    "styles/02-rete.css",
+    "styles/03-fuori.css",
+    "styles/04-home.css",
+    "styles/05-dispositivo.css",
+    "styles/06-app.css",
+    "styles/07-calendario.css",
+    "styles/08-striscia.css",
+    "styles/09-dlc.css",
+    "styles/10-accessibilita.css",
+    "styles/11-roach.css",
+    "styles/12-console.css",
+    "styles/13-passi.css",
+    "styles/14-elflines.css",
+    "styles/15-garden.css",
+    "styles/16-patchpro.css",
+    "styles/17-vetrina.css",
+    "styles/18-sessione.css"
   ],
   "languages": [
     {

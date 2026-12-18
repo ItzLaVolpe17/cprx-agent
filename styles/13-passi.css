@@ -1,0 +1,168 @@
+/* ------------------------------------------------------------------ */
+/* I passi numerati dentro l'Agent                                     */
+/* ------------------------------------------------------------------ */
+/* Lo stesso schema della posta del master: un modulo si legge come una
+   frase in tre pezzi — a chi, quanto, conferma — e il pezzo dopo compare
+   solo quando hai fatto quello prima. Il tondo col numero prende la tinta
+   dell'App; pieno quando il passo e' fatto, spento quando non tocca ancora. */
+.cprx-agent .agent-passo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.65rem 0 0.1rem;
+  font-family: var(--agent-titoli, inherit);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--agent-testo);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-passo > span {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--agent-accento);
+  color: var(--agent-accento);
+  font-family: var(--agent-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+.cprx-agent .agent-passo.fatto > span {
+  background: var(--agent-accento);
+  color: var(--app-su-tinta, #0b0d12);
+}
+.cprx-agent .agent-passo.spento { opacity: 0.38; }
+.cprx-agent .agent-passo-titolo {
+  margin: 0;
+  font-family: var(--agent-titoli, inherit);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--agent-testo);
+  flex: 0 0 auto;
+}
+
+/* Il passo fatto si richiude in una riga: chi hai scelto, e «Cambia». */
+.cprx-agent .agent-passo-scelta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--agent-vetro, rgba(255, 255, 255, 0.03));
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-passo-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cprx-agent .agent-scocca .agent-passo-scelta button.agent-tasto-lungo,
+.cprx-agent .agent-scocca .agent-passo-testa button.agent-tasto-lungo {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+
+/* Una riga della rubrica da toccare: tondo, nome, freccia. */
+.cprx-agent .agent-scocca button.agent-voce-apri.agent-passo-riga,
+.cprx-agent .agent-scocca button.agent-voce-apri.agent-passo-riga:hover {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.1rem 0;
+}
+.cprx-agent .agent-passo-riga .agent-voce-testo {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--agent-titoli, inherit);
+}
+.cprx-agent .agent-passo-riga > i { color: var(--agent-accento); opacity: 0.7; }
+
+.cprx-agent .agent-passo-numero { flex: 0 0 auto; }
+.cprx-agent .agent-passo-numero input { flex: 1 1 auto; min-width: 0; }
+
+/* La testa di una schermata a passi dentro un'App: torna indietro, e dice
+   cosa stai facendo. */
+.cprx-agent .agent-passo-testa {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-nota.critico { color: var(--agent-critico, #ff4d5e); }
+
+/* MedScan: una voce del listino adesso e' un bottone da scegliere. Il
+   bottone della scocca la porterebbe al monospaziato e al centro. */
+.cprx-agent .agent-scocca button.agent-listino-voce {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.7rem;
+  text-align: left;
+  font-family: var(--agent-titoli, inherit);
+  background: var(--agent-pannello);
+}
+.cprx-agent .agent-scocca button.agent-listino-voce.scelto {
+  border-color: var(--agent-accento);
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+  background: color-mix(in srgb, var(--agent-accento) 10%, var(--agent-pannello));
+  color: var(--agent-testo);
+}
+
+/* --- Incarichi: quelli che da' il master ------------------------------ */
+/* Una targhetta sotto il titolo dice a chi e' dato. Quello della squadra
+   prende la tinta dell'App, quello personale resta tenue: il primo e' una
+   cosa di tutti, il secondo un segreto fra te e il master. */
+.cprx-agent .agent-gig-per {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--agent-tenue) 60%, transparent);
+  border-radius: 999px;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-gig-per.squadra {
+  border-color: color-mix(in srgb, var(--agent-accento) 55%, transparent);
+  color: var(--agent-accento);
+}
+
+/* La console: una riga per incarico, e a destra la tendina dello stato che
+   scrive appena cambia. Il filo a sinistra dice lo stato a colpo d'occhio. */
+.cprx-agent .agent-gig-console > .agent-voce {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cprx-agent .agent-gig-console > .agent-voce > .agent-voce-apri { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-scocca .agent-gig-console select.agent-gig-stato-scelta {
+  flex: 0 0 8.5rem;
+  width: 8.5rem;
+}
+.cprx-agent .agent-gig-console > .stato-proposto { box-shadow: inset 3px 0 0 var(--agent-tenue); }
+.cprx-agent .agent-gig-console > .stato-corso { box-shadow: inset 3px 0 0 #ffc93a; }
+.cprx-agent .agent-gig-console > .stato-concluso { box-shadow: inset 3px 0 0 #5ef2a0; }
+.cprx-agent .agent-gig-console > .stato-fallito { box-shadow: inset 3px 0 0 #ff4d5e; }
+.cprx-agent .agent-gig-console .agent-voce-sotto i { opacity: 0.7; margin-right: 0.2rem; }
+.cprx-agent .agent-gig-paga-riga {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+

@@ -1,0 +1,634 @@
+/* ------------------------------------------------------------------ */
+/* Console del master: guida, avviso del tavolo, azioni con la scritta  */
+/* ------------------------------------------------------------------ */
+
+/* Una riga sotto le linguette che dice a cosa serve quella aperta. */
+.cprx-agent .agent-console-guida {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  font-family: var(--agent-titoli);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--agent-tenue);
+  border-bottom: 1px dashed var(--agent-separatore);
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console-guida > i {
+  color: var(--app-tinta, var(--agent-accento));
+  margin-right: 0.3rem;
+}
+
+/* Il tavolo vuoto: un avviso con il tasto per riempirlo. */
+.cprx-agent .agent-console-avviso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0.6rem 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  font-family: var(--agent-titoli);
+  font-size: 0.9rem;
+  color: var(--agent-testo);
+  background: color-mix(in srgb, var(--agent-allarme, #ffb02e) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--agent-allarme, #ffb02e);
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console-avviso > span { flex: 1 1 12rem; }
+
+/* Una fila di tasti con la scritta: vanno a capo invece di stringersi in
+   icone mute. Pesa quanto basta a battere la larghezza piena di Foundry
+   (trappola 32). */
+.cprx-agent .agent-azioni-riga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cprx-agent .agent-scocca .agent-azioni-riga > button,
+.cprx-agent .agent-scocca .agent-console-avviso > button,
+.cprx-agent .agent-scocca .agent-voce-azioni > button:not(.agent-solo-icona) {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+/* Le parti che si configurano una volta stanno piegate. */
+.cprx-agent .agent-console-piega {
+  border: 1px dashed var(--agent-separatore);
+  padding: 0.35rem 0.7rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console-piega > summary {
+  cursor: pointer;
+  font-family: var(--agent-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--agent-tenue);
+  padding: 0.25rem 0;
+}
+.cprx-agent .agent-console-piega[open] > summary { color: var(--app-tinta, var(--agent-accento)); }
+.cprx-agent .agent-console-piega > * + * { margin-top: 0.15rem; }
+
+/* Un tasto che e' solo testo, dentro un titolo di sezione. */
+.cprx-agent .agent-scocca button.agent-tasto-testo {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+/* Un campo di testo a tutta riga non deve sbordare: il padding si conta
+   dentro la larghezza, non in più. */
+.cprx-agent .agent-scocca input[type="text"],
+.cprx-agent .agent-scocca input[type="number"],
+.cprx-agent .agent-scocca textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* La console, sobria                                                  */
+/* ------------------------------------------------------------------ */
+
+/* Un colore solo: un bianco appena caldo. I tasti pieni, la voce accesa
+   e i titoli di sezione lo prendono da qui, senza competere con il verde
+   della banca o il blu dell'NCPD. Pesa una classe in piu' di
+   `.agent-scocca.app-console`, che e' la tinta della console vista dal
+   telefono (l'icona nella griglia di un GM). */
+.cprx-agent .agent-scocca.agent-console.app-console {
+  --app-tinta: #e8e6df;
+  --app-su-tinta: #121214;
+  --app-marchio: "";
+  --agent-separatore: rgba(255, 255, 255, 0.08);
+  --agent-orlo-pannello: rgba(255, 255, 255, 0.06);
+  background: #121316;
+  background-image: none;
+}
+
+/* Banca della console: un personaggio per riga, chiusa. Il triangolo di
+   serie del <summary> sparisce e al suo posto c'e' una freccia a destra
+   che gira quando la riga si apre. */
+.cprx-agent .agent-console .agent-conto-riga {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.cprx-agent .agent-conto-piega > summary {
+  list-style: none;
+  cursor: pointer;
+  position: relative;
+  padding: 0.6rem 2rem 0.6rem 0.75rem;
+}
+.cprx-agent .agent-conto-piega > summary::-webkit-details-marker { display: none; }
+.cprx-agent .agent-conto-piega > summary::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--agent-tenue);
+  transition: transform 120ms ease;
+}
+.cprx-agent .agent-conto-piega[open] > summary::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+.cprx-agent .agent-conto-piega > summary:hover { background: rgba(255, 255, 255, 0.03); }
+.cprx-agent .agent-conto-dentro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.2rem 0.75rem 0.8rem;
+}
+.cprx-agent .agent-conto-dentro > .agent-campo-nome { margin-top: 0.35rem; }
+.cprx-agent .agent-conto-dentro select { flex: 1 1 0; min-width: 0; }
+
+/* Nella console anche le cifre secondarie restano nel bianco del banco:
+   il ciano del quadro dell'Agent qui sarebbe un secondo colore. */
+.cprx-agent .agent-console .agent-conto-numero-riga { color: var(--agent-tenue); }
+
+/* La console non e' un telefono: niente scocca tonda, niente filo rosso
+   in cima, niente parentesi quadre sui titoli. Sta dentro la cornice di
+   Foundry come qualunque altra finestra di lavoro. */
+.cprx-agent .agent-scocca.agent-console {
+  border-radius: 0;
+  box-shadow: none;
+}
+.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child::before,
+.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child::after {
+  content: none;
+}
+
+/* L'icona della bolla al centro: Foundry da' un margine a destra alle
+   icone dentro i bottoni, pensato per un'icona seguita da una scritta. */
+/* E non basta: la bolla eredita dalla targhetta una spaziatura fra le
+   lettere, e la spaziatura si aggiunge *dopo* ogni carattere — anche dopo
+   il glifo dell'icona, che finiva un pixel e mezzo a sinistra. Il riquadro
+   dell'icona era al centro, il disegno no: per questo una misura sui
+   riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
+   glifo si centra dentro con una griglia, senza spaziatura. */
+#cprx-agent-tasto.cprx-tasto--flottante {
+  letter-spacing: 0;
+  gap: 0;
+  font-weight: normal;
+}
+#cprx-agent-tasto.cprx-tasto--flottante > i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: auto;
+  height: auto;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* La console a due colonne                                            */
+/* ------------------------------------------------------------------ */
+
+/* A sinistra le voci scritte, a destra il lavoro. E il carattere e'
+   quello di Foundry, non quello dell'Agent: niente monospaziato, niente
+   maiuscole spaziate. Le regole sui bottoni e sulle etichette leggono
+   `--agent-mono` e `--agent-titoli`, quindi basta ridefinire quelle due. */
+.cprx-agent .agent-scocca.agent-console {
+  --console-carattere: var(--font-primary, "Signika", sans-serif);
+  --agent-mono: var(--console-carattere);
+  --agent-titoli: var(--console-carattere);
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  font-family: var(--console-carattere);
+}
+
+.cprx-agent .agent-console-lato {
+  flex: 0 0 11.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.6rem 0.45rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #0d0e10;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cprx-agent .agent-console-gruppo {
+  margin: 0.7rem 0.55rem 0.3rem;
+  font-size: 0.72rem;
+  color: rgba(232, 230, 223, 0.38);
+}
+.cprx-agent .agent-console-gruppo:first-child { margin-top: 0.15rem; }
+
+/* Una voce e' una griglia a due colonne fisse — icona, scritta — e non un
+   flex: Foundry centra il contenuto di ogni bottone, e con il flex ogni
+   voce si centrava per conto suo, l'icona di «NCPD» piu' a destra di
+   quella di «Database Urbano». Con la griglia icone e scritte partono
+   tutte dallo stesso filo a sinistra, qualunque sia la lunghezza della
+   parola, e una scritta lunga va a capo invece di spingere l'icona. */
+.cprx-agent .agent-scocca.agent-console button.agent-console-voce {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: center;
+  justify-content: stretch;
+  justify-items: start;
+  column-gap: 0.6rem;
+  width: 100%;
+  min-height: 2.1rem;
+  height: auto;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(232, 230, 223, 0.66);
+  font-size: 0.86rem;
+  line-height: 1.2;
+  text-align: left;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-console-voce > i {
+  justify-self: center;
+  width: 1.25rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-console-voce > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+/* Le richieste aperte accanto alla voce Banca. */
+.cprx-agent .agent-console-conta {
+  display: inline-block;
+  min-width: 1.1rem;
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--agent-allarme, #ff3b52);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+/* Una richiesta di soldi nella console: chi e quanto, poi i due tasti. */
+.cprx-agent .agent-richiesta-master {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+}
+.cprx-agent .agent-richiesta-master > .agent-voce-testo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.cprx-agent .agent-scocca .agent-richiesta-master > button,
+.cprx-agent .agent-scocca .agent-bolla-richiesta > button { flex: 0 0 auto; width: auto; }
+.cprx-agent .agent-bolla-richiesta {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.cprx-agent .agent-scocca.agent-console button.agent-console-voce:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--app-tinta);
+}
+.cprx-agent .agent-scocca.agent-console button.agent-console-voce.attiva {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--app-tinta);
+}
+.cprx-agent .agent-scocca.agent-console button.agent-console-voce.attiva > i { opacity: 1; }
+
+.cprx-agent .agent-console-corpo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cprx-agent .agent-console-testa {
+  flex: 0 0 auto;
+  padding: 0.75rem 0.9rem 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cprx-agent .agent-console-testa > h2 {
+  margin: 0;
+  border: 0;
+  font-family: var(--console-carattere);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--agent-testo);
+}
+.cprx-agent .agent-console .agent-console-testa > .agent-console-guida {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--console-carattere);
+  font-size: 0.82rem;
+  color: rgba(232, 230, 223, 0.55);
+}
+
+/* Le etichette dell'Agent sono sigle da telefono: qui tornano parole. */
+.cprx-agent .agent-console .agent-etichetta,
+.cprx-agent .agent-console .agent-campo-nome,
+.cprx-agent .agent-console .agent-console-piega > summary,
+.cprx-agent .agent-scocca.agent-console button {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cprx-agent .agent-console .agent-etichetta { font-size: 0.78rem; }
+.cprx-agent .agent-console .agent-campo-nome { font-size: 0.75rem; }
+.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(232, 230, 223, 0.7);
+}
+
+/* La bacheca di Garden vista dal banco. */
+.cprx-agent .agent-console-post {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+}
+.cprx-agent .agent-console-post-testa {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+}
+.cprx-agent .agent-console-post-testa > .agent-voce-sotto { margin-left: auto; }
+.cprx-agent .agent-console-post-testo {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cprx-agent .agent-console-tuo {
+  font-size: 0.68rem;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(232, 230, 223, 0.7);
+}
+.cprx-agent .agent-console-commenti {
+  list-style: none;
+  margin: 0.1rem 0 0.2rem;
+  padding: 0 0 0 0.7rem;
+  border-left: 2px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.cprx-agent .agent-console-commenti > li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+.cprx-agent .agent-console-commenti > li > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Sotto la testata della console il primo titolo di sezione non ha
+   bisogno del suo margine alto: quello serve a staccare due sezioni. */
+.cprx-agent .agent-console .agent-schermo > .agent-sezione-riga:first-child { margin-top: 0.1rem; }
+
+/* ------------------------------------------------------------------ */
+/* La posta del master: tre schermate, una alla volta                   */
+/* ------------------------------------------------------------------ */
+
+/* Chi sei quando scrivi: una riga sola, il modulo solo per cambiarla. */
+.cprx-agent .agent-console .agent-posta-identita {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  padding: 0.45rem 0.65rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-size: 0.88rem;
+}
+.cprx-agent .agent-console .agent-posta-identita > span { flex: 1 1 auto; }
+.cprx-agent .agent-console .agent-posta-identita.aperta {
+  display: block;
+}
+.cprx-agent .agent-console .agent-posta-identita.aperta > * + * { margin-top: 0.45rem; }
+
+/* I PNG del master: chi parla dalla console. Non sono pillole come
+   Messaggi e Mail sotto — quelle scelgono cosa guardi, queste chi sei — e
+   per questo hanno un'altra faccia: il tondo con le iniziali, il nome, il
+   numero, come una scheda di rubrica. La scelta porta il filo d'accento a
+   sinistra; il pallino dice che a quel PNG e' arrivato qualcosa. */
+.cprx-agent .agent-console .agent-png {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cprx-agent .agent-console .agent-png-titolo {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+.cprx-agent .agent-console .agent-png-elenco {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-voce {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: 0.5rem;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 9.5rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.45rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  line-height: 1.15;
+  text-align: left;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-voce:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-voce.scelta {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+}
+.cprx-agent .agent-console .agent-png-voce .agent-tondo-iniziali {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 0.72rem;
+}
+.cprx-agent .agent-console .agent-png-testo {
+  display: flex;
+  flex-direction: column;
+}
+.cprx-agent .agent-console .agent-png-testo b { font-size: 0.9rem; }
+.cprx-agent .agent-console .agent-png-testo small { font-size: 0.72rem; opacity: 0.6; }
+.cprx-agent .agent-console .agent-png-testo .fa-phone-volume { color: #5ef2a0; opacity: 1; }
+.cprx-agent .agent-scocca.agent-console button.agent-png-nuovo {
+  display: flex;
+  min-width: 0;
+  padding: 0.35rem 0.8rem;
+  border-style: dashed;
+  opacity: 0.75;
+}
+.cprx-agent .agent-scocca.agent-console button.agent-png-nuovo:hover { opacity: 1; }
+.cprx-agent .agent-scocca.agent-console button.agent-png-modifica {
+  align-self: flex-start;
+  width: auto;
+  font-size: 0.8rem;
+}
+.cprx-agent .agent-console .agent-console-png,
+.cprx-agent .agent-console-chiamata-png {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* La barra in cima a una schermata: indietro a sinistra, il titolo, i
+   comandi della schermata a destra. */
+.cprx-agent .agent-console .agent-posta-barra {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  flex: 0 0 auto;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cprx-agent .agent-console .agent-posta-barra .agent-posta-titolo { flex: 1 1 auto; }
+.cprx-agent .agent-console .agent-posta-titolo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--agent-testo);
+}
+
+/* «Nuovo messaggio»: il comando della schermata, in cima e intero. */
+.cprx-agent .agent-scocca.agent-console button.agent-posta-nuovo {
+  flex: 0 0 auto;
+  width: auto;
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+}
+
+/* I passi del messaggio nuovo: un numero tondo e la domanda. */
+.cprx-agent .agent-console .agent-posta-passo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--agent-testo);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-console .agent-posta-passo > span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.75rem;
+}
+
+/* Una riga dell'elenco: tondo, nome e anteprima, ora a destra. */
+.cprx-agent .agent-scocca.agent-console button.agent-posta-riga {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: 0.6rem;
+  text-align: left;
+}
+.cprx-agent .agent-console .agent-posta-riga-testo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+.cprx-agent .agent-console .agent-posta-riga-testo .agent-voce-sotto {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cprx-agent .agent-console .agent-posta-quando {
+  font-size: 0.75rem;
+  color: var(--agent-tenue);
+  justify-self: end;
+}
+.cprx-agent .agent-console .agent-posta-nuova .agent-voce-titolo { font-weight: 700; }
+
+/* La risposta sta sotto le bolle, staccata. */
+.cprx-agent .agent-console .agent-posta-risposta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cprx-agent .agent-console .agent-bolla-chiamata { opacity: 0.75; font-style: italic; }
+.cprx-agent .agent-console .agent-bolla-immagine { max-width: 12rem; border-radius: 6px; }
+
+/* La chiamata del numero libero: sopra a qualunque scheda. */
+.cprx-agent .agent-console-chiamata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0.6rem 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.92rem;
+  color: var(--agent-testo);
+  background: rgba(94, 242, 160, 0.1);
+  box-shadow: inset 3px 0 0 #5ef2a0;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+.cprx-agent .agent-console-chiamata.squilla {
+  animation: cprx-squillo-console 1.2s ease-in-out infinite;
+}
+.cprx-agent .agent-console-chiamata > i { color: #5ef2a0; }
+.cprx-agent .agent-console-chiamata-testo { flex: 1 1 12rem; }
+.cprx-agent .agent-scocca .agent-console-chiamata > button {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+}
+@keyframes cprx-squillo-console {
+  0%, 100% { background: rgba(94, 242, 160, 0.08); }
+  50% { background: rgba(94, 242, 160, 0.22); }
+}
+

@@ -1,0 +1,917 @@
+/* =====================================================================
+   Rete: messaggi, chiamate, guasto
+   ===================================================================== */
+
+/* --- Agent bruciato -------------------------------------------------- */
+
+.cprx-agent .agent-guasto {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.cprx-agent .agent-guasto-icona {
+  font-size: 2.6rem;
+  color: var(--agent-allarme);
+}
+
+.cprx-agent .agent-guasto-titolo {
+  font-family: var(--agent-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: var(--agent-allarme);
+}
+
+.cprx-agent .agent-guasto .agent-installata-testo { text-align: center; }
+.cprx-agent .agent-guasto button { padding: 0.42rem 0.9rem; font-size: 0.72rem; }
+
+/* --- schermata di chiamata ------------------------------------------ */
+
+.cprx-agent .agent-chiamata {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.cprx-agent .agent-chiamata-stato {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-chiamata-nome {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cprx-agent .agent-chiamata-numero {
+  font-family: var(--agent-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-chiamata-durata {
+  font-family: var(--agent-mono);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  color: var(--agent-tenue);
+  margin-top: 0.4rem;
+}
+
+.cprx-agent .agent-chiamata-tasti {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+/* I comandi secondari della chiamata: una griglia di tessere sopra il
+   tasto rosso. Nel progetto ce ne sono sei — muto, vivavoce, registra —
+   ma qui ci vanno solo quelli che fanno davvero qualcosa. */
+.cprx-agent .agent-chiamata-comandi {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.cprx-agent .agent-scocca button.agent-chiamata-comando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.3rem;
+  border: 1px solid var(--agent-linea);
+  border-radius: var(--agent-raggio-piccolo);
+  background: var(--agent-pannello);
+  color: var(--agent-tenue);
+  line-height: normal;
+}
+
+.cprx-agent .agent-scocca button.agent-chiamata-comando:hover {
+  border-color: #5ef2a0;
+  background: color-mix(in srgb, #5ef2a0 12%, transparent);
+  color: #5ef2a0;
+}
+
+.cprx-agent .agent-chiamata-comando i { font-size: 0.95rem; }
+
+.cprx-agent .agent-chiamata-comando span {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Il tondo con le iniziali: qui non ci sono immagini, e un cerchio vuoto
+   sarebbe peggio di due lettere. */
+.cprx-agent .agent-chiamata-tondo {
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 50%;
+  border: 1px solid var(--agent-linea);
+  background: var(--agent-pannello);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--agent-accento);
+  box-shadow: 0 0 32px -12px var(--agent-accento);
+}
+
+/* Chi c'e' in una chiamata di gruppo, e chi sta ancora squillando. */
+.cprx-agent .agent-chiamata-gente {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-chiamata-gente li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cprx-agent .agent-chiamata-gente li i { font-size: 0.625rem; }
+.cprx-agent .agent-chiamata-gente li.in-linea { color: var(--agent-testo); }
+.cprx-agent .agent-chiamata-gente li.in-linea i { color: var(--agent-ok, #2fbf6b); }
+
+.cprx-agent .agent-chiamata-invito {
+  width: 100%;
+  margin-top: 0.6rem;
+  text-align: left;
+}
+
+/* La striscia della chiamata in secondo piano: sta sopra tutto, sotto la
+   barra di stato, e riporta dentro con un tocco. */
+.cprx-agent .agent-scocca button.agent-chiamata-striscia {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--agent-linea);
+  background: color-mix(in srgb, var(--agent-ok, #2fbf6b) 22%, var(--agent-fondo));
+  color: var(--agent-testo);
+  font-size: 0.72rem;
+  flex: 0 0 auto;
+  z-index: 8;
+}
+
+.cprx-agent .agent-chiamata-striscia i { color: var(--agent-ok, #2fbf6b); }
+.cprx-agent .agent-chiamata-striscia-nome { flex: 1; text-align: left; }
+
+.cprx-agent .agent-chiamata-striscia-durata {
+  font-family: var(--agent-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.cprx-agent .agent-scocca button.agent-rosso {
+  border-color: var(--agent-allarme);
+  color: var(--agent-allarme);
+}
+
+.cprx-agent .agent-scocca button.agent-rosso:hover {
+  background: var(--agent-allarme);
+  color: #fff;
+}
+
+/* --- elenco conversazioni ------------------------------------------- */
+
+/* Un filo non letto non si segna piu' col bordo a sinistra — quel posto
+   adesso e' dentro la scheda e lo usa lo stato di un lavoro. Si segna
+   dove lo segna un telefono: il nome piu' acceso e il pallino a destra. */
+.cprx-agent .agent-voce.nuovo .agent-voce-titolo { color: var(--agent-testo); }
+.cprx-agent .agent-voce:not(.nuovo) .agent-voce-titolo { color: color-mix(in srgb, var(--agent-testo) 78%, var(--agent-fondo)); }
+
+/* Il bottone occupa tutta la riga: il contorno lo da' gia' la voce. */
+.cprx-agent .agent-scocca button.agent-voce-apri,
+.cprx-agent .agent-scocca button.agent-voce-apri:hover {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--agent-testo);
+  text-align: left;
+}
+
+.cprx-agent .agent-voce-apri:hover .agent-voce-titolo { color: var(--agent-accento); }
+.cprx-agent .agent-voce-apri .agent-voce-titolo,
+.cprx-agent .agent-voce-apri .agent-voce-sotto {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-conta {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--agent-pillola);
+  background: var(--agent-allarme);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--agent-allarme) 60%, transparent);
+  color: #fff;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* --- filo dei messaggi ---------------------------------------------- */
+
+.cprx-agent .agent-filo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* La bolla e' l'unica cosa che nel progetto resta tonda per intero, e con
+   l'angolo dalla parte di chi parla squadrato — e' quello che fa la coda.
+   Il resto dell'App e' squadrato, ma un filo di messaggi con le bolle a
+   spigolo vivo non somiglia piu' a una conversazione. */
+.cprx-agent .agent-bolla {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 80%;
+  padding: 0.62rem 0.8rem;
+  border: 0;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--agent-velo);
+  box-shadow: var(--agent-velo-orlo);
+}
+
+/* Le mie stanno a destra e portano il colore d'accento. */
+.cprx-agent .agent-bolla.mia {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: color-mix(in srgb, var(--agent-accento) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-accento) 32%, transparent);
+}
+
+.cprx-agent .agent-bolla.squillo {
+  align-self: center;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+.cprx-agent .agent-bolla-testo {
+  font-family: var(--agent-titoli);
+  font-size: 0.94rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cprx-agent .agent-bolla-ora {
+  align-self: flex-end;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: var(--agent-tenue);
+}
+
+/* In un gruppo ogni bolla dice chi ha parlato: senza, sei fili diversi
+   dentro lo stesso filo e non si capisce chi ti sta scrivendo. */
+.cprx-agent .agent-bolla-mittente {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--agent-accento);
+  margin-bottom: 0.12rem;
+}
+
+/* La riga dei membri sotto la testata di un gruppo. */
+.cprx-agent .agent-gruppo-membri {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--agent-linea);
+  font-size: 0.68rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-gruppo-membri i { font-size: 0.625rem; }
+.cprx-agent .agent-gruppo-membri span { overflow-wrap: anywhere; }
+
+/* Un elenco di caselle: la spunta a sinistra, il nome accanto.
+   ATTENZIONE: la regola generica piu' sotto **nasconde** ogni checkbox
+   (`opacity: 0`, `position: absolute`, larghezza zero) perche' di serie le
+   caselle qui dentro diventano levette con un `.agent-leva` accanto. Una
+   lista da spuntare non e' una fila di interruttori, quindi qui la casella
+   torna visibile — e vanno rimessi **anche** `position` e `opacity`, non
+   solo le misure. */
+.cprx-agent .agent-scelte .agent-voce { padding: 0.4rem 0.6rem; }
+
+.cprx-agent .agent-scelta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  cursor: pointer;
+}
+
+.cprx-agent .agent-scelta input[type="checkbox"] {
+  flex: 0 0 auto;
+  position: static;
+  opacity: 1;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 1px solid var(--agent-linea);
+  background: var(--agent-pannello);
+}
+
+.cprx-agent .agent-scelta input[type="checkbox"]:checked {
+  border-color: var(--agent-accento);
+  background: var(--agent-accento);
+  box-shadow: inset 0 0 0 2px var(--agent-pannello);
+}
+
+.cprx-agent .agent-scelta input[type="checkbox"]:focus-visible {
+  outline: 1px solid var(--agent-accento);
+  outline-offset: 1px;
+}
+
+.cprx-agent .agent-voce.di-gruppo .agent-voce-titolo i {
+  font-size: 0.7rem;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-bolla.squillo .agent-bolla-testo {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cprx-agent .agent-scrivi {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+  position: sticky;
+  bottom: 0;
+  padding-top: 0.35rem;
+  background: var(--agent-fondo);
+}
+
+/* La barra di scrittura del prototipo: il campo e' una pillola senza bordo
+   e l'invio e' un tondo pieno con la tinta dell'App. Un rettangolo con
+   dentro una freccia, in fondo a un filo di bolle tonde, era l'unico
+   spigolo rimasto sullo schermo. */
+.cprx-agent .agent-scrivi textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--agent-pannello);
+  padding: 0.6rem 0.9rem;
+}
+
+.cprx-agent .agent-scocca .agent-scrivi button.agent-primario {
+  flex: 0 0 auto;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-accento);
+  color: var(--agent-su-accento);
+  box-shadow: 0 0 26px -10px var(--agent-accento);
+}
+
+.cprx-agent .agent-scocca .agent-scrivi button.agent-primario:hover {
+  background: var(--agent-accento);
+  filter: brightness(1.1);
+}
+
+/* --- tastierino ------------------------------------------------------ */
+
+/* --- Phone: display, tastierino, linguette in basso ------------------- */
+
+/* Il numero composto sta grande e in mezzo: e' il display di un telefono,
+   non un campo di un modulo. */
+.cprx-agent .agent-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 3.4rem;
+  margin: 0.2rem 0 0.7rem;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-display input,
+.cprx-agent .agent-display input:focus {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  text-align: center;
+  font-family: var(--agent-mono);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: var(--agent-testo);
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-display-nota {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--app-tinta, var(--agent-accento));
+}
+
+/* La larghezza va scritta: con i margini automatici dentro la colonna
+   flessibile dello schermo la griglia si stringe sul contenuto, e i dodici
+   tasti diventavano pallini da 28 pixel ammucchiati in mezzo. */
+.cprx-agent .agent-tastierino {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+  width: 100%;
+  max-width: 14.5rem;
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-scocca button.agent-tasto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-pannello);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-scocca button.agent-tasto:hover {
+  background: var(--agent-rilievo);
+  color: var(--agent-testo);
+}
+
+.cprx-agent .agent-tasto-cifra { font-size: 1.45rem; line-height: 1; }
+
+.cprx-agent .agent-tasto-lettere {
+  font-family: var(--agent-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  color: var(--agent-tenue);
+  min-height: 0.6em;
+}
+
+/* Verde in mezzo, cancellazione a destra, e a sinistra un vuoto della
+   stessa misura: senza, il tasto di chiamata scivola fuori asse. */
+/* La riga del verde e' la stessa griglia del tastierino: tre colonne
+   uguali, larghe quanto quelle sopra. Il verde sta nella colonna di mezzo e
+   si centra li', sotto lo 0, qualunque misura prenda il tasto accanto.
+   Prima era una riga flessibile con un vuoto a sinistra largo quanto la
+   cancellazione: bastava che una regola desse al tasto di cancellazione
+   sei pixel in piu' per spostare il verde di tre. */
+.cprx-agent .agent-chiama-riga {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.9rem;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  max-width: 14.5rem;
+  margin: 0 auto;
+  padding: 1.1rem 0 0.3rem;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-chiama-vuoto { grid-column: 1; }
+.cprx-agent .agent-scocca .agent-chiama-riga button.agent-tondo-verde { grid-column: 2; }
+.cprx-agent .agent-scocca .agent-chiama-riga button.agent-tondo-nudo { grid-column: 3; }
+
+/* Sul tastierino il verde e' grande quanto un tasto: e' il tasto. */
+.cprx-agent .agent-scocca .agent-chiama-riga button.agent-tondo-verde {
+  width: 3.8rem;
+  height: 3.8rem;
+  font-size: 1.3rem;
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-nudo,
+.cprx-agent .agent-scocca button.agent-tondo-nudo:hover {
+  width: 2.7rem;
+  height: 2.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--agent-tenue);
+  font-size: 1rem;
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-nudo:hover {
+  background: var(--agent-pannello);
+  color: var(--agent-testo);
+}
+
+/* Il tasto di chiamata e' tondo e verde in tutti i temi: e' l'unico comando
+   di questa schermata, e su un telefono quel tasto e' sempre quello. */
+.cprx-agent .agent-scocca button.agent-tondo {
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-verde {
+  border-color: #5ef2a0;
+  background: #5ef2a0;
+  color: #04120a;
+  box-shadow: 0 0 34px -8px #5ef2a0;
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-verde:hover {
+  background: #7cf7b4;
+  border-color: #7cf7b4;
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-rosso {
+  border-color: #ff2e6e;
+  background: #ff2e6e;
+  color: #0b0d12;
+  box-shadow: 0 0 32px -6px rgba(255, 46, 110, 0.8);
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-rosso:hover {
+  background: #ff5185;
+  border-color: #ff5185;
+}
+
+/* Il tastino tondo in fondo a una riga: chiama, apri la scheda. Non e' un
+   bottone quadrato con un contorno — dentro una scheda quel contorno
+   diventerebbe un reticolo di riquadri. */
+.cprx-agent .agent-scocca button.agent-tondo-piccolo {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-rilievo);
+  color: var(--agent-tenue);
+  font-size: 0.68rem;
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-piccolo.acceso {
+  background: color-mix(in srgb, var(--app-tinta, var(--agent-accento)) 14%, transparent);
+  color: var(--app-tinta, var(--agent-accento));
+}
+
+.cprx-agent .agent-scocca button.agent-tondo-piccolo:hover {
+  background: color-mix(in srgb, var(--app-tinta, var(--agent-accento)) 26%, transparent);
+  color: var(--app-tinta, var(--agent-accento));
+}
+
+/* --- la scheda di un contatto ---------------------------------------- */
+
+.cprx-agent .agent-contatto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+.cprx-agent .agent-contatto > .agent-elenco,
+.cprx-agent .agent-contatto > .agent-sezione-riga,
+.cprx-agent .agent-contatto > .agent-riga,
+.cprx-agent .agent-contatto > .agent-nota { align-self: stretch; }
+
+.cprx-agent .agent-contatto > .agent-sezione-riga { margin-top: 0.6rem; }
+
+.cprx-agent .agent-tondo-iniziali.grande {
+  width: 5.2rem;
+  height: 5.2rem;
+  font-size: 2rem;
+  box-shadow:
+    0 0 0 1px var(--agent-linea),
+    0 0 40px -14px var(--app-tinta, var(--agent-accento));
+}
+
+.cprx-agent .agent-contatto-nome {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cprx-agent .agent-contatto-comandi {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.cprx-agent .agent-scocca button.agent-comando-tondo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cprx-agent .agent-scocca button.agent-comando-tondo:hover { background: transparent; }
+
+.cprx-agent .agent-comando-cerchio {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-tinta, var(--agent-accento)) 12%, transparent);
+  color: var(--app-tinta, var(--agent-accento));
+  font-size: 1rem;
+  transition: background 150ms ease;
+}
+
+.cprx-agent .agent-comando-cerchio.secondo {
+  background: color-mix(in srgb, var(--agent-secondo) 12%, transparent);
+  color: var(--agent-secondo);
+}
+
+/* La stella e' spenta finche' non la accendi: e' l'unico comando di questa
+   fila che ha uno stato, e si vede da qui se il contatto e' un preferito. */
+.cprx-agent .agent-comando-cerchio.stella {
+  background: var(--agent-pannello);
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-comando-cerchio.stella.acceso {
+  background: color-mix(in srgb, #ffc93a 14%, transparent);
+  color: #ffc93a;
+}
+
+.cprx-agent .agent-comando-tondo:hover .agent-comando-cerchio {
+  background: color-mix(in srgb, var(--app-tinta, var(--agent-accento)) 26%, transparent);
+}
+
+/* Una chiamata persa si riconosce dal rosso, come su un telefono vero. */
+.cprx-agent .agent-recente-icona { flex: 0 0 auto; color: var(--agent-tenue); }
+.cprx-agent .agent-voce.persa .agent-recente-icona,
+.cprx-agent .agent-voce.persa .agent-voce-titolo { color: var(--agent-allarme); }
+
+/* Le linguette in fondo all'App. Non sono un reticolo di caselle: sono
+   quattro tessere tonde su un fondo unico, come il dock — e la linguetta
+   accesa si riempie invece di prendere un filo sotto. */
+.cprx-agent .agent-linguette-basso {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.15rem;
+  /* I margini negativi annullano il padding di `.agent-schermo`, che in
+     basso e' 0.85rem e non 1.15rem: con -1.15rem la barra sporgeva di
+     cinque pixel oltre lo schermo e ci compariva la barra di scorrimento. */
+  margin: auto -0.75rem -0.85rem;
+  padding: 0.3rem 0.4rem 0.5rem;
+  border-top: 1px dashed var(--agent-separatore);
+  background: var(--agent-fondo);
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-scocca button.agent-linguetta-basso {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.45rem 0.2rem;
+  border: 0;
+  /* La tessera della linguetta resta tonda: nel progetto e' l'unico
+     rettangolo con un raggio vero, e serve a staccare quella accesa dalla
+     barra squadrata che la contiene. */
+  border-radius: 12px;
+  background: transparent;
+  color: var(--agent-tenue);
+  line-height: normal;
+}
+
+.cprx-agent .agent-scocca button.agent-linguetta-basso:hover {
+  background: var(--agent-pannello);
+  color: var(--agent-testo);
+}
+
+.cprx-agent .agent-scocca button.agent-linguetta-basso.attiva {
+  background: color-mix(in srgb, var(--agent-accento) 12%, transparent);
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-linguetta-basso i { font-size: 0.85rem; }
+
+.cprx-agent .agent-linguetta-basso span {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cprx-agent .agent-linguetta-basso .agent-conta {
+  position: absolute;
+  top: 0.25rem;
+  right: 22%;
+}
+
+/* --- riquadro di stato delle App ------------------------------------ */
+
+/* Il riquadro di stato di un'App e' la stessa scheda d'apertura di
+   `.agent-eroe`, centrata: porta la tinta dell'App e nessuna cornice. */
+.cprx-agent .agent-sfida {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.95rem 0.8rem;
+  border-radius: var(--agent-raggio);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--app-tinta, var(--agent-accento)) 14%, transparent), transparent 70%),
+    var(--agent-pannello);
+  text-align: center;
+}
+
+.cprx-agent .agent-sfida .agent-modulo-azioni { width: 100%; }
+
+.cprx-agent .agent-allarme-riga {
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  border-left: 3px solid var(--agent-allarme);
+  background: color-mix(in srgb, var(--agent-allarme) 12%, transparent);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.cprx-agent .agent-allarme-riga i { color: var(--agent-allarme); margin-right: 0.3rem; }
+
+/* La regola generica sugli input mette bordo, fondo e padding a QUALUNQUE
+   input, checkbox comprese — che il riquadro ce l'hanno gia' loro. Erano
+   due riquadri annidati, e il padding scentrava quello interno. Le caselle
+   si tolgono da quella regola e diventano una levetta vera. */
+.cprx-agent input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  position: absolute;
+  opacity: 0;
+}
+
+.cprx-agent .agent-interruttore {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 0.3rem 0;
+}
+
+.cprx-agent .agent-interruttore-nome { min-width: 0; }
+
+/* La levetta: un binario e un cursore, gli stessi della pagina di sistema. */
+.cprx-agent .agent-leva {
+  width: 36px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2px;
+  border: 1px solid var(--agent-linea);
+  background: var(--agent-fondo);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.cprx-agent .agent-leva::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  display: block;
+  background: var(--agent-tenue);
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.cprx-agent input[type="checkbox"]:checked + .agent-leva,
+.cprx-agent .agent-leva.acceso {
+  justify-content: flex-end;
+  border-color: var(--agent-accento);
+  background: color-mix(in srgb, var(--agent-accento) 12%, transparent);
+}
+
+.cprx-agent input[type="checkbox"]:checked + .agent-leva::after,
+.cprx-agent .agent-leva.acceso::after {
+  background: var(--agent-accento);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--agent-accento) 70%, transparent);
+}
+
+.cprx-agent input[type="checkbox"]:focus-visible + .agent-leva {
+  outline: 2px solid var(--agent-accento);
+  outline-offset: 1px;
+}
+
+.cprx-agent input[type="checkbox"]:disabled + .agent-leva { opacity: 0.5; }
+
+/* --- fascicolo NCPD -------------------------------------------------- */
+
+.cprx-agent .agent-fascicolo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid var(--agent-linea);
+  border-left: 3px solid var(--agent-allarme);
+}
+
+.cprx-agent .agent-fascicolo-nome {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cprx-agent .agent-fascicolo-alias {
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-fascicolo-riga {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--agent-linea);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.cprx-agent .agent-fascicolo-taglia {
+  font-family: var(--agent-mono);
+  font-weight: 700;
+  color: var(--agent-accento);
+}
+
+.cprx-agent .agent-nota {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--agent-tenue);
+}
+

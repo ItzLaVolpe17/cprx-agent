@@ -1,0 +1,337 @@
+/* ------------------------------------------------------------------ */
+/* Elflines Online                                                     */
+/* ------------------------------------------------------------------ */
+/* Una scheda di personaggio in miniatura: lo stemma col Rango, la barra
+   verso il 10, le nove STAT in una griglia tre per tre, le abilita' con la
+   base gia' sommata. Tutto quello che e' un numero si legge come un
+   numero. */
+.cprx-agent .agent-scocca .agent-eroe.agent-elf-eroe {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-stemma {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.2rem;
+  height: 3.2rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: color-mix(in srgb, var(--agent-accento) 22%, var(--agent-pannello));
+  color: var(--agent-accento);
+  font-size: 1.35rem;
+}
+.cprx-agent .agent-elf-stemma > b { font-family: var(--agent-mono); font-size: 1.4rem; }
+.cprx-agent .agent-elf-stemma.grande { width: 4rem; height: 4rem; font-size: 1.7rem; margin: 0 auto 0.3rem; }
+.cprx-agent .agent-elf-chi { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.cprx-agent .agent-elf-chi .tenue { color: var(--agent-tenue); }
+
+.cprx-agent .agent-elf-livello {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 3px 0 0 var(--agent-accento);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elf-livello > .agent-etichetta { grid-column: 1; grid-row: 1; }
+.cprx-agent .agent-elf-livello-cifra {
+  grid-column: 1; grid-row: 2;
+  font-family: var(--agent-mono);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--agent-accento);
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elf-livello-cifra small { font-size: 0.7rem; color: var(--agent-tenue); }
+.cprx-agent .agent-elf-livello > .agent-progresso { grid-column: 2; grid-row: 1 / span 2; height: 6px; }
+.cprx-agent .agent-elf-livello > .agent-progresso > i { background: var(--agent-accento); }
+.cprx-agent .agent-elo-oro {
+  grid-column: 3; grid-row: 1 / span 2;
+  font-family: var(--agent-mono);
+  font-size: 0.85rem;
+  color: #ffd76a;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-elf-barra {
+  height: 6px;
+  background: color-mix(in srgb, var(--agent-testo) 10%, transparent);
+  overflow: hidden;
+}
+.cprx-agent .agent-elf-barra > i { display: block; height: 100%; background: var(--agent-accento); }
+
+.cprx-agent .agent-elf-piu-meno { display: flex; gap: 0.3rem; align-items: center; flex: 0 0 auto; }
+.cprx-agent .agent-scocca .agent-elf-piu-meno > button {
+  width: auto;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  flex: 0 0 auto;
+  padding: 0 0.35rem;
+  border-radius: 0.85rem;
+  line-height: 1;
+  font-size: 0.85rem;
+}
+
+/* --- la creazione --- */
+.cprx-agent .agent-elo-crea { display: flex; flex-direction: column; gap: 0.55rem; flex: 0 0 auto; }
+.cprx-agent .agent-elo-crea .agent-passo { display: flex; align-items: center; gap: 0.45rem; }
+.cprx-agent .agent-elo-conta {
+  margin-left: auto;
+  font-family: var(--agent-mono);
+  font-size: 0.8rem;
+  color: var(--agent-tenue);
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elo-conta.giusto { color: var(--agent-accento); }
+.cprx-agent .agent-elo-conta.troppo { color: var(--agent-critico, #ff3b52); }
+.cprx-agent .agent-elo-stat-modulo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem 0.5rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-abilita-modulo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-abilita-modulo > li {
+  display: grid;
+  grid-template-columns: 1fr auto 3.4rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed var(--agent-separatore);
+}
+.cprx-agent .agent-elo-abil-nome { font-size: 0.88rem; min-width: 0; }
+.cprx-agent .agent-elo-abil-nome em,
+.cprx-agent .agent-elo-armeria em,
+.cprx-agent .agent-elo-incantesimi em {
+  font-style: normal;
+  font-family: var(--agent-mono);
+  font-size: 0.68rem;
+  color: var(--agent-accento);
+}
+.cprx-agent .agent-elo-abil-stat {
+  font-family: var(--agent-mono);
+  font-size: 0.68rem;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-elo-abilita-modulo select { padding: 0.15rem 0.3rem; }
+.cprx-agent .agent-elo-abilita-modulo select:disabled { opacity: 0.35; }
+
+/* --- la scheda --- */
+.cprx-agent .agent-elo-avviso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: color-mix(in srgb, var(--agent-critico, #ff3b52) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--agent-critico, #ff3b52);
+  font-size: 0.85rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-avviso > span { flex: 1 1 10rem; }
+
+.cprx-agent .agent-elo-pf {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 3px 0 0 #5ef2a0;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-pf > .agent-etichetta { grid-column: 1 / -1; }
+.cprx-agent .agent-elo-pf-cifra {
+  font-family: var(--agent-mono);
+  font-size: 1.4rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elo-pf-cifra small { font-size: 0.7rem; color: var(--agent-tenue); }
+.cprx-agent .agent-elo-pf .agent-elf-barra > i { background: #5ef2a0; }
+.cprx-agent .agent-elo-pf.ferito { box-shadow: inset 3px 0 0 #ffb02e; }
+.cprx-agent .agent-elo-pf.ferito .agent-elf-barra > i { background: #ffb02e; }
+.cprx-agent .agent-elo-pf.zero { box-shadow: inset 3px 0 0 var(--agent-critico, #ff3b52); }
+.cprx-agent .agent-elo-pf-soglie {
+  grid-column: 1 / -1;
+  font-family: var(--agent-mono);
+  font-size: 0.68rem;
+  color: var(--agent-tenue);
+}
+
+.cprx-agent .agent-elo-stat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-stat-voce,
+.cprx-agent .agent-scocca button.agent-elo-stat-voce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: auto;
+  padding: 0.45rem 0.2rem;
+  border: 0;
+  background: var(--agent-vetro, var(--agent-pannello));
+  color: var(--agent-testo);
+  line-height: 1.1;
+}
+.cprx-agent .agent-elo-stat-voce > b {
+  font-family: var(--agent-mono);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elo-stat-voce > b > i { font-size: 0.7rem; margin-left: 0.2rem; color: var(--agent-accento); }
+.cprx-agent .agent-elo-stat-voce > small {
+  font-family: var(--agent-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-elo-stat-voce.cresciuta > b { color: var(--agent-accento); }
+.cprx-agent .agent-elo-stat-voce.malata > b { color: var(--agent-critico, #ff3b52); }
+.cprx-agent .agent-scocca button.agent-elo-stat-voce:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--agent-accento);
+}
+.cprx-agent .agent-scocca button.agent-elo-stat-voce:disabled { opacity: 0.35; }
+
+.cprx-agent .agent-elo-sali,
+.cprx-agent .agent-elo-due { display: flex; flex-direction: column; gap: 0.5rem; flex: 0 0 auto; }
+.cprx-agent .agent-elo-pillole { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 0 0 auto; }
+.cprx-agent .agent-scocca .agent-elo-pillole > button { width: auto; flex: 0 0 auto; }
+.cprx-agent .agent-elo-azioni,
+.cprx-agent .agent-elo-piede { display: flex; flex-direction: column; gap: 0.4rem; flex: 0 0 auto; }
+
+/* Le righe degli elenchi di Elflines sono `<li>` nudi, non `.agent-voce`:
+   senza questo stanno incollate al bordo del pannello e una sopra l'altra. */
+.cprx-agent .agent-elo-righe > li,
+.cprx-agent .agent-elo-due li,
+.cprx-agent .agent-elo-abilita > li,
+.cprx-agent .agent-elo-armeria > li,
+.cprx-agent .agent-elo-incantesimi > li {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px dashed var(--agent-separatore);
+}
+.cprx-agent .agent-elo-righe > li:last-child,
+.cprx-agent .agent-elo-due li:last-child,
+.cprx-agent .agent-elo-abilita > li:last-child,
+.cprx-agent .agent-elo-armeria > li:last-child,
+.cprx-agent .agent-elo-incantesimi > li:last-child { border-bottom: 0; }
+.cprx-agent .agent-elo-due label.agent-scelta { gap: 0.6rem; align-items: center; }
+.cprx-agent .agent-elo-due label.agent-scelta > .agent-etichetta { margin-left: auto; }
+
+.cprx-agent .agent-elo-righe > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  font-size: 0.86rem;
+}
+.cprx-agent .agent-elo-righe > li > span { color: var(--agent-tenue); }
+.cprx-agent .agent-elo-righe > li > b { margin-left: auto; font-weight: 600; text-align: right; }
+.cprx-agent .agent-scocca .agent-elo-righe > li > button { width: auto; flex: 0 0 auto; }
+
+.cprx-agent .agent-elo-abilita > li {
+  display: grid;
+  grid-template-columns: 1fr auto 1.6rem 2rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cprx-agent .agent-elo-abil-livello {
+  font-family: var(--agent-mono);
+  color: var(--agent-tenue);
+  text-align: right;
+}
+.cprx-agent .agent-elo-abil-base {
+  font-family: var(--agent-mono);
+  font-size: 1.05rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elo-abilita > li.cresciuta .agent-elo-abil-livello { color: var(--agent-accento); }
+.cprx-agent .agent-elo-piega > summary {
+  cursor: pointer;
+  font-family: var(--agent-mono);
+  font-size: 0.75rem;
+  color: var(--agent-tenue);
+  padding: 0.3rem 0;
+}
+
+.cprx-agent .agent-elo-oro-blocco {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.8rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 3px 0 0 #ffd76a;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-oro-cifra {
+  font-family: var(--agent-mono);
+  font-size: 1.6rem;
+  color: #ffd76a;
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-elo-oro-cifra small { font-size: 0.75rem; color: var(--agent-tenue); }
+.cprx-agent .agent-elo-oro-riga { display: flex; gap: 0.4rem; align-items: center; }
+.cprx-agent .agent-elo-oro-riga > input { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-scocca .agent-elo-oro-riga > button { width: 2.4rem; flex: 0 0 auto; }
+
+.cprx-agent .agent-elo-armeria > li,
+.cprx-agent .agent-elo-incantesimi > li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cprx-agent .agent-elo-arm-chi { display: flex; flex-direction: column; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-elo-arm-chi .tenue { color: var(--agent-tenue); font-size: 0.72rem; }
+.cprx-agent .agent-elo-arm-prezzo {
+  font-family: var(--agent-mono);
+  font-size: 0.8rem;
+  color: #ffd76a;
+  white-space: nowrap;
+}
+.cprx-agent .agent-elo-arm-prezzo small { color: var(--agent-tenue); }
+.cprx-agent .agent-elo-armeria > li.posseduto { box-shadow: inset 3px 0 0 #ffd76a; }
+.cprx-agent .agent-scocca .agent-elo-armeria button:disabled { opacity: 0.3; }
+.cprx-agent .agent-scocca .agent-elo-incantesimi > li > button { width: auto; flex: 0 0 auto; }
+.cprx-agent .agent-elo-incantesimi > li.potenziato { box-shadow: inset 3px 0 0 var(--agent-accento); }
+
+.cprx-agent .agent-elo-pietra {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.8rem;
+  background: linear-gradient(135deg, color-mix(in srgb, #b06cff 22%, transparent), transparent 70%);
+  box-shadow: inset 3px 0 0 #b06cff;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-elo-pietra-gemma {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 auto;
+  clip-path: polygon(50% 0, 100% 35%, 80% 100%, 20% 100%, 0 35%);
+  background: color-mix(in srgb, #b06cff 30%, var(--agent-pannello));
+  color: #d9b8ff;
+  font-size: 1.2rem;
+}
+.cprx-agent .agent-elo-pietra.corrotta { box-shadow: inset 3px 0 0 #6ee7a8; }
+.cprx-agent .agent-elo-pietra.corrotta .agent-elo-pietra-gemma { color: #6ee7a8; background: color-mix(in srgb, #6ee7a8 25%, var(--agent-pannello)); }
+.cprx-agent .agent-elo-elimina { color: var(--agent-critico, #ff3b52); }
+

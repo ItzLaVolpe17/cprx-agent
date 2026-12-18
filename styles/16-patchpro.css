@@ -1,0 +1,163 @@
+/* ------------------------------------------------------------------ */
+/* Patch Pro: lo studio dei creatori                                   */
+/* ------------------------------------------------------------------ */
+/* Un cruscotto: chi sei, quattro numeri veri, il grafico della settimana
+   (post e risposte ricevute, impilati), poi le linguette alla maniera di
+   Garden. Usa gli stessi pezzi del feed — avatar, @handle, azioni — perche'
+   e' lo studio dietro quella bacheca, non un'altra App. */
+.cprx-agent .agent-studio { --x-filo: color-mix(in srgb, var(--agent-testo) 12%, transparent); --x-cuore: #f91880; }
+.cprx-agent .agent-studio-chi {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-chi > .agent-etichetta { margin-left: auto; }
+
+.cprx-agent .agent-studio-numeri {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-numero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.5rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  box-shadow: inset 0 2px 0 var(--agent-accento);
+  min-width: 0;
+}
+.cprx-agent .agent-studio-numero > i { font-size: 0.75rem; color: var(--agent-accento); opacity: 0.8; }
+.cprx-agent .agent-studio-numero:nth-child(2) > i { color: var(--x-cuore); }
+.cprx-agent .agent-studio-cifra {
+  font-family: var(--agent-mono);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--agent-testo);
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-studio-nome {
+  font-size: 0.72rem;
+  color: var(--agent-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cprx-agent .agent-studio-grafico {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.7rem 0.5rem;
+  background: var(--agent-vetro, var(--agent-pannello));
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-legenda { display: flex; align-items: center; gap: 0.7rem; }
+.cprx-agent .agent-studio-legenda > .agent-etichetta { margin-right: auto; }
+.cprx-agent .agent-studio-chiave { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-chiave::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 2px; }
+.cprx-agent .agent-studio-chiave.post::before { background: var(--agent-accento); }
+.cprx-agent .agent-studio-chiave.risposte::before { background: color-mix(in srgb, var(--agent-accento) 40%, transparent); }
+.cprx-agent .agent-studio-colonne {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  height: 5.5rem;
+}
+.cprx-agent .agent-studio-colonna { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-height: 0; }
+.cprx-agent .agent-studio-pila {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-bottom: 1px solid var(--x-filo);
+}
+.cprx-agent .agent-studio-pila > i { display: block; width: 100%; flex: 0 0 auto; }
+.cprx-agent .agent-studio-pila > i.post { background: var(--agent-accento); }
+.cprx-agent .agent-studio-pila > i.risposte { background: color-mix(in srgb, var(--agent-accento) 40%, transparent); }
+/* Il totale sta in fila dopo le due barre: con la colonna rovesciata
+   finisce appena sopra la barra, non in cima al grafico. */
+.cprx-agent .agent-studio-tot {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  padding-bottom: 0.15rem;
+  text-align: center;
+  color: var(--agent-tenue);
+}
+.cprx-agent .agent-studio-giorno { font-family: var(--agent-mono); font-size: 0.625rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-colonna.oggi .agent-studio-giorno { color: var(--agent-accento); }
+
+.cprx-agent .agent-studio .agent-x-schede { margin-top: 0; }
+.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda { font-size: 0.85rem; }
+.cprx-agent .agent-x-scheda small {
+  font-family: var(--agent-mono);
+  font-size: 0.65rem;
+  color: var(--agent-tenue);
+  margin-left: 0.15rem;
+}
+
+.cprx-agent .agent-studio-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-editor.in-modifica { box-shadow: inset 3px 0 0 var(--agent-accento); padding-left: 0.6rem; }
+.cprx-agent .agent-studio-editor textarea { resize: vertical; min-height: 5rem; font-family: var(--agent-titoli, inherit); font-size: 1rem; }
+.cprx-agent .agent-scocca .agent-studio-editor button.agent-tasto-lungo { width: auto; flex: 0 0 auto; margin: 0; }
+.cprx-agent .agent-studio-editor .agent-x-scrivi-piede { border-top: 0; padding-top: 0.2rem; }
+
+.cprx-agent .agent-studio-elenco { list-style: none; margin: 0 -0.75rem; padding: 0; flex: 0 0 auto; }
+.cprx-agent .agent-studio-elenco > li { border-bottom: 1px solid var(--x-filo); }
+.cprx-agent .agent-studio-bozza { padding: 0.65rem 0.75rem 0.4rem; }
+.cprx-agent .agent-studio-bozza.aperta { box-shadow: inset 3px 0 0 var(--agent-accento); }
+.cprx-agent .agent-studio-riga {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.3rem;
+  min-width: 0;
+}
+.cprx-agent .agent-studio-tasti { display: flex; align-items: center; gap: 0.2rem; margin-left: auto; }
+.cprx-agent .agent-scocca .agent-studio-tasti button.agent-x-azione.togli { margin-left: 0; }
+.cprx-agent .agent-scocca button.agent-x-pubblica.piccolo { padding: 0.32rem 0.8rem; font-size: 0.8rem; }
+.cprx-agent .agent-studio-stat { font-family: var(--agent-mono); font-size: 0.78rem; color: var(--agent-tenue); }
+.cprx-agent .agent-studio-stat > .fa-heart { color: var(--x-cuore); }
+.cprx-agent .agent-studio-vai { margin-left: auto; font-size: 0.7rem; color: var(--agent-tenue); }
+.cprx-agent .agent-scocca button.agent-studio-apri,
+.cprx-agent .agent-scocca button.agent-studio-apri:hover {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: inherit;
+}
+.cprx-agent .agent-scocca button.agent-studio-apri:hover { background: color-mix(in srgb, var(--agent-testo) 4%, transparent); }
+.cprx-agent .agent-scocca button.agent-studio-top {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+.cprx-agent .agent-studio-posto {
+  font-family: var(--agent-mono);
+  font-size: 1.2rem;
+  color: var(--agent-accento);
+  text-align: center;
+}
+.cprx-agent .agent-studio-top-corpo { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.cprx-agent .agent-studio-top-corpo .agent-x-testo { margin: 0; }
+.cprx-agent .agent-studio-top-corpo .agent-studio-riga { margin-top: 0; }
+

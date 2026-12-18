@@ -2505,8 +2505,22 @@ for (const [nome, dati] of Object.entries(viste)) {
 // sembra nitido lo stesso: per questo si controlla qui e non a occhio.
 // Le lettere sotto le cifre del tastierino sono decorazione e restano
 // piu' piccole di proposito.
+// Il foglio di stile e' diviso in piu' file, e Foundry li carica nell'ordine
+// del manifest: l'ordine e' la cascata. I nomi portano un numero davanti
+// proprio per questo, e il manifest deve elencarli tutti e in quell'ordine.
+const FOGLI = JSON.parse(fs.readFileSync(path.join(RADICE, "module.json"), "utf8")).styles;
 {
-  const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8");
+  const suDisco = fs.readdirSync(path.join(RADICE, "styles"))
+    .filter(f => f.endsWith(".css")).sort().map(f => `styles/${f}`);
+  if (JSON.stringify(FOGLI) !== JSON.stringify(suDisco)) {
+    errori += 1;
+    console.log(`ROTTI i fogli di stile del manifest: ${JSON.stringify(FOGLI)} contro ${JSON.stringify(suDisco)}`);
+  }
+}
+const foglioIntero = () => FOGLI.map(f => fs.readFileSync(path.join(RADICE, f), "utf8")).join("");
+
+{
+  const foglio = foglioIntero();
   const ECCEZIONI = [".agent-tasto-lettere"];
   for (const m of foglio.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const dim = /font-size:\s*([0-9.]+)rem/.exec(m[2]);
@@ -2524,7 +2538,7 @@ for (const [nome, dati] of Object.entries(viste)) {
 // `genere-` e le altre nascono da un nome (`app-{{chiave}}`) e non si
 // possono cercare cosi'.
 {
-  const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8")
+  const foglio = foglioIntero()
     .replace(/\/\*[\s\S]*?\*\//g, "");
   // Anche le sottocartelle: le viste delle finestre stanno in scripts/finestra/.
   const tutti = (cartella, estensione) => fs.readdirSync(path.join(RADICE, cartella), { recursive: true })

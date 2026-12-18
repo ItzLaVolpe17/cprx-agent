@@ -40,7 +40,8 @@ templates/agent.hbs    la scocca del telefono; ogni vista e' un parziale
 templates/agent/       un parziale per vista, il suo blocco {{#if}} intero
 templates/master.hbs   la console del master, quattordici schede
 templates/master/      un parziale per linguetta della console
-styles/agent.css       temi e presentazione
+styles/NN-*.css        temi e presentazione, diciotto fogli: il numero
+                       davanti e' l'ordine della cascata
 lang/it.json           testi italiani
 lang/en.json           testi inglesi
 verifica.cjs           rende ogni vista fuori da Foundry, non viene caricato
@@ -2474,6 +2475,18 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     `_preRender`, così chi apre l'Agent appena caricato il mondo non trova
     un parziale che non è ancora arrivato.
 
+61. **Il foglio di stile è diviso, e l'ordine dei file è la cascata.**
+    Fino alla 0.20 era un file solo, `agent.css`; adesso sono diciotto
+    pezzi contigui in `styles/`, tagliati sulle sezioni che c'erano, e
+    messi in fila tornano il file di prima byte per byte. Foundry li carica
+    nell'ordine di `styles` in `module.json`, e a parità di peso vince la
+    regola che viene dopo: spostare un blocco da un file a un altro più
+    avanti o più indietro può cambiare chi vince (trappole 4, 32, 36). Il
+    numero davanti al nome è l'ordine, e `verifica.cjs` controlla che il
+    manifest li elenchi tutti e in quell'ordine. Un foglio nuovo prende il
+    numero del posto dove deve stare. L'`@import` dei caratteri deve
+    restare in cima a `01-base.css`: un `@import` dopo una regola non vale.
+
 ## Cosa fanno le App
 
 Le App di Black Chrome e quelle del DLC **«Tutto sugli Agent»** hanno una
@@ -3023,7 +3036,7 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   Foundry, e in scuro finiva testo scuro su fondo scuro.
 - **I due caratteri del tema `acido` arrivano da Google Fonts.** Sono l'unica
   cosa che il modulo chiama dalla rete, con un `@import` in cima ad
-  `agent.css`. Senza internet le pile di ripiego reggono: cambia il
+  `styles/01-base.css`. Senza internet le pile di ripiego reggono: cambia il
   carattere, non l'impaginazione. Togliere quella riga è una modifica
   legittima, ed è il motivo per cui il progetto non dipende da quei font per
   nessuna misura.
@@ -3040,7 +3053,7 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   `numero: true` viene normalizzato al salvataggio; con `contattabile` la voce
   prende i tasti chiama e scrivi nell'elenco.
 - **Identità di una nuova App:** un blocco `.cprx-agent .agent-scocca.app-<chiave>`
-  in `agent.css` con `--app-tinta`, `--app-su-tinta` e `--app-marchio`, più
+  in `styles/06-app.css` con `--app-tinta`, `--app-su-tinta` e `--app-marchio`, più
   la chiave nell'elenco delle App di marca che ridefiniscono `--agent-accento`.
   Senza quel blocco l'App segue il tema, che per un'App di sistema è giusto.
 - **Nuova app acquistabile:** una voce in `APP_ACQUISTABILI` (`comune.js`) con nome,
@@ -3056,7 +3069,7 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   invece di scrivere direttamente — e il flag va aggiunto a `remotoAmmesso()`,
   che ricostruisce valore ed effetto dalle regole dell'App invece di
   fidarsi della busta. Vedi «Una busta non è una prova».
-- **Nuovo tema:** un blocco di variabili in `agent.css` sotto `.tema-<nome>`,
+- **Nuovo tema:** un blocco di variabili in `styles/01-base.css` sotto `.tema-<nome>`,
   una voce in `TEMI` (`comune.js`), una regola `.macchia-<nome>` per il colore nelle
   impostazioni. Le variabili sono otto piu' due: `--agent-secondo` e
   `--agent-critico` servono al quadro della home e stanno di serie nel
