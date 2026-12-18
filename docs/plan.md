@@ -496,6 +496,8 @@ purpose.
 | Red Foundry scrollbar inside the phone | Phone, Bank, App Store. Foundry's `scrollbar-color` beats the module's `::-webkit-scrollbar` rules | likely |
 | "00:00" while ringing | incoming call screen | certain |
 | Name repeated in the identity block | home overview | certain |
+| Compose bar floats over a long thread, bubbles continue underneath | thread longer than one screen (bench, `conversazione`). May be only the bench not running `_onRender` (no scroll to bottom): verify in Foundry | to verify |
+| Two-digit counter badge covers the dock icon | dock, Messages with 13 unread (bench). With one digit it does not | to verify |
 
 ---
 

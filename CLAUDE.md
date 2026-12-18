@@ -1801,16 +1801,31 @@ Senza rete: i caratteri di Google arrivano da `@fontsource`, Font Awesome dal
 suo pacchetto, e ogni altra richiesta viene bloccata. L'orologio è fermo
 (`ADESSO` in `foundry-finto.mjs`), le animazioni sono spente.
 
-Tre limiti da sapere:
+**`package.json` dice `"type": "module"`, e non va tolto.** Foundry carica
+`agent.js` come modulo ES, quindi in modo strict; senza quella riga Node lo
+legge come CommonJS non strict, e un'assegnazione a una variabile mai
+dichiarata — il genere di cosa che uno spostamento perde per strada —
+passerebbe il banco e romperebbe Foundry al caricamento. Dentro le classi non
+cambia niente (il corpo di una classe è sempre strict), fuori sì.
 
-- **Il foglio di stile di Foundry non c'è.** Le guerre di specificità
+Limiti da sapere:
+
+- **Il foglio di stile di Foundry non c'è**, né le sue regole di base sulla
+  pagina (carattere, interlinea, `box-sizing`). Le guerre di specificità
   (trappole 4, 32, 36) si vedono solo dentro Foundry.
+- **`_onRender` non gira.** Gli screenshot mostrano la resa prima che il JS
+  della finestra la tocchi: il filo non è scorso in fondo, il cronometro è
+  fermo, la classe del tema la mette il banco. Per scoprire una regressione
+  va bene; come foto di come appare il telefono, no.
 - **Gli screenshot di riferimento sono fatti su Linux** con il Chromium del
   container. Su Windows i caratteri si disegnano diversi: lì il confronto
-  dei PNG va letto, non creduto. Quello dell'HTML vale ovunque.
-- **Playwright non è una dipendenza del progetto**: va installato a parte
-  (`npm i -g playwright && npx playwright install chromium`). Senza,
-  `--solo-html` fa il controllo dell'HTML.
+  dei PNG va letto, non creduto. Quello dell'HTML regge fra sistemi diversi,
+  ma ore e date passano da `toLocale*`, che dipende dai dati ICU di Node:
+  una versione di Node diversa può cambiarne la spaziatura.
+- **Playwright non è una dipendenza del progetto.** Per gli screenshot:
+  `npm install --no-save playwright` e `npx playwright install chromium`
+  (un'installazione globale non basta: `require` non la trova). Senza,
+  il banco lo dice e `--solo-html` fa il controllo dell'HTML.
 
 Il Foundry finto risponde solo alle domande che `agent.js` fa. Se una
 funzione nuova tocca un pezzo di `game` che lì non c'è, il banco si ferma

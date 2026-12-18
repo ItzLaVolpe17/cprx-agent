@@ -67,21 +67,33 @@ function chiamata(altro, minutiFa, esito, { uscente = false } = {}) {
 
 const [rogue, kiwi, cacciatore, blue, judy, river, wakako, dex] = ALTRI;
 
+/**
+ * Il filo. I tempi sono scelti perche' le otto notifiche del quadro
+ * contengano un genere di ognuno: SMS, chiamata persa, soldi in entrata e in
+ * uscita, voce del master, avviso del calendario. Il filo con Rogue e' lungo
+ * apposta: piu' di uno schermo, cosi' lo scorrimento si vede.
+ */
 function filoPieno() {
+  const lungo = [
+    "Sei sveglio?", "Ho un problema col fixer di Kabuki.", "Quale dei tre?",
+    "Quello che ti deve ancora 800.", "Ah. Quello.", "Dice che ha pagato Kiwi.",
+    "Kiwi non ha visto un eddie.", "Lo immaginavo.", "Ci passo domani mattina.",
+    "Vengo con te. Porto la Malorian.", "Niente Malorian, è un incontro civile.",
+    "Civile come l'ultima volta?", "L'ultima volta non è stata colpa mia.",
+    "Il bar è ancora chiuso per i danni.", "Dettagli.", "Domani alle nove, allora.",
+    "Alle nove. Non fare tardi."
+  ];
   return [
-    ...chiamata(blue, 3 * GIORNO, "conclusa", { uscente: true }),
-    sms(blue, "Il lavoro a Watson è confermato. Ti mando i dettagli stasera.", 3 * GIORNO - 30),
-    sms(blue, "Ricevuto. Porto Kiwi.", 3 * GIORNO - 25, { mio: true }),
-    sms(judy, "Hai ancora quel BD che ti avevo prestato?", 2 * GIORNO),
-    sms(judy, "Sì, te lo riporto domani al Lizzie's.", 2 * GIORNO - 12, { mio: true }),
-    ...chiamata(cacciatore, 26 * 60, "persa"),
+    ...chiamata(blue, 3 * GIORNO / MINUTO, "conclusa", { uscente: true }),
+    sms(blue, "Il lavoro a Watson è confermato. Ti mando i dettagli stasera.", 3 * GIORNO / MINUTO - 30),
+    sms(blue, "Ricevuto. Porto Kiwi.", 3 * GIORNO / MINUTO - 25, { mio: true }),
+    sms(judy, "Hai ancora quel BD che ti avevo prestato?", 2 * GIORNO / MINUTO),
+    sms(judy, "Sì, te lo riporto domani al Lizzie's.", 2 * GIORNO / MINUTO - 12, { mio: true }),
+    ...chiamata(rogue, 31 * 60, "rifiuto"),
+    ...lungo.map((testo, i) => sms(rogue, testo, 30 * 60 - i * 7, { mio: i % 3 === 1 })),
     sms(kiwi, "Il netrunner dell'Arasaka si è scollegato. Abbiamo dieci minuti.", 18 * 60),
     sms(kiwi, "Arrivo.", 18 * 60 - 2, { mio: true }),
-    ...chiamata(rogue, 90, "rifiuto"),
-    sms(rogue, "ciao", 62, { mio: true }),
-    sms(rogue, "ciao", 61),
-    sms(rogue, "questo è un test, e anche una riga abbastanza lunga da andare a capo dentro la bolla", 60),
-    sms(rogue, "sì lo è", 58, { mio: true }),
+    ...chiamata(cacciatore, 50, "persa"),
     sms(rogue, "Afterlife alle dieci. Non fare tardi stavolta.", 12),
     sms(rogue, "E porta i soldi.", 11)
   ];
@@ -98,6 +110,7 @@ function rubrica() {
 
 function registroBanca() {
   const righe = [
+    [1500, "BangMe!", "Kiwi", 20 * MINUTO],
     [-100, "First aid", "Trauma Team", 2 * ORA],
     [-100, "First aid", "Trauma Team", 2 * ORA + 4 * MINUTO],
     [-100, "First aid", "Trauma Team", 2 * ORA + 9 * MINUTO],
@@ -115,7 +128,8 @@ function registroBanca() {
 function lavori() {
   return [
     { id: id("l"), creato: ADESSO - 3 * GIORNO, titolo: "Recupero dati", committente: "Mr. Blue", ricompensa: 2400, stato: "corso", dettagli: "" },
-    { id: id("l"), creato: ADESSO - GIORNO, titolo: "Scorta al porto", committente: "Wakako Okada", ricompensa: 1800, stato: "proposto", dettagli: "" },
+    // Messo dal master sulla scheda: e' la voce `daMaster` delle notifiche.
+    { id: id("l"), creato: ADESSO - 40 * MINUTO, daMaster: true, titolo: "Scorta al porto", committente: "Wakako Okada", ricompensa: 1800, stato: "proposto", dettagli: "" },
     { id: id("l"), creato: ADESSO - 9 * GIORNO, titolo: "Furto alla Militech", committente: "Dexter DeShawn", ricompensa: 5000, stato: "concluso", dettagli: "" }
   ];
 }
@@ -162,6 +176,11 @@ export function creaZero({ vuoto = false, chiamataInArrivo = false, chiamataInCo
       banca: vuoto ? [] : registroBanca(),
       filo,
       letti: vuoto ? {} : { [blue.numero]: ADESSO, [judy.numero]: ADESSO, [kiwi.numero]: ADESSO },
+      // Un avviso del calendario: la sesta sorgente delle notifiche.
+      calendario: vuoto ? {} : { avvisi: [{
+        id: "avvisoSettimana", quando: ADESSO - 100 * MINUTO, genere: "settimana",
+        titolo: "New week", testo: "Week 13 begins: Monday, March 29"
+      }] },
       appPossedute: APP_COMPRATE,
       appInstallate: APP_COMPRATE
     }
@@ -186,12 +205,16 @@ export const SCENE = [
   // scartata col dito: coprirebbe la testata di ogni App.
   { chiave: "striscia", striscia: true, prepara: (w) => { w.stato.app = "banca"; } },
   { chiave: "blocco", prepara: (w) => { w._sbloccato = false; } },
-  { chiave: "home-quadro", prepara: (w) => { w._pagina = 0; } },
+  // `contiene`: pezzi che la resa deve avere. Se i dati si impoveriscono,
+  // il banco lo dice invece di fotografare una schermata piu' povera.
+  { chiave: "home-quadro", prepara: (w) => { w._pagina = 0; },
+    contiene: ["genere-sms", "genere-persa", "genere-entrata", "genere-uscita", "genere-master"] },
   { chiave: "home-app", prepara: (w) => { w._pagina = 1; } },
   { chiave: "home-sistema", prepara: (w) => { w._pagina = 2; } },
   { chiave: "messaggi", prepara: (w) => { w.stato.app = "messaggi"; } },
   { chiave: "messaggi-vuoto", attore: { vuoto: true }, prepara: (w) => { w.stato.app = "messaggi"; } },
-  { chiave: "conversazione", prepara: (w) => { w.stato.app = "messaggi"; w.stato.conversazione = rogue.numero; } },
+  { chiave: "conversazione", prepara: (w) => { w.stato.app = "messaggi"; w.stato.conversazione = rogue.numero; },
+    almeno: { 'class="agent-bolla-testo"': 20 } },
   { chiave: "telefono-tastierino", prepara: (w) => { w.stato.app = "telefono"; w.stato.telefonoScheda = "tastierino"; } },
   { chiave: "telefono-recenti", prepara: (w) => { w.stato.app = "telefono"; w.stato.telefonoScheda = "recenti"; } },
   { chiave: "chiamata-in-arrivo", attore: { chiamataInArrivo: true }, prepara: () => {} },

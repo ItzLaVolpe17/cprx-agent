@@ -1,6 +1,7 @@
 {
   "name": "cprx-agent",
   "private": true,
+  "type": "module",
   "description": "Strumenti di prova del modulo: non vengono caricati da Foundry.",
   "scripts": {
     "test": "node --check scripts/agent.js && node verifica.cjs && node verifica-tempo.cjs && node test/banco/banco.mjs --solo-html",

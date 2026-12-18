@@ -172,6 +172,13 @@ const rese = [];
 for (const scena of SCENE) {
   try {
     const html = await rendiScena(scena);
+    for (const pezzo of scena.contiene ?? []) {
+      if (!html.includes(pezzo)) errori.push(`${scena.chiave}: manca dalla resa ${pezzo}`);
+    }
+    for (const [pezzo, quanti] of Object.entries(scena.almeno ?? {})) {
+      const trovati = html.split(pezzo).length - 1;
+      if (trovati < quanti) errori.push(`${scena.chiave}: ${trovati} volte ${pezzo}, ne servono ${quanti}`);
+    }
     confrontaHtml(scena.chiave, html);
     rese.push({ scena, html });
   } catch (errore) {
@@ -179,8 +186,22 @@ for (const scena of SCENE) {
   }
 }
 
+/** Playwright non e' una dipendenza del progetto: se manca, lo si dice. */
+function caricaPlaywright() {
+  try {
+    return require("playwright");
+  } catch (errore) {
+    if (errore.code !== "MODULE_NOT_FOUND" || !/'playwright'/.test(errore.message)) throw errore;
+    console.log("banco: Playwright non c'e'. Per gli screenshot:\n" +
+      "  npm install --no-save playwright\n" +
+      "  npx playwright install chromium\n" +
+      "Oppure --solo-html, che controlla solo l'HTML.");
+    process.exit(1);
+  }
+}
+
 if (!SOLO_HTML) {
-  const { chromium } = require("playwright");
+  const { chromium } = caricaPlaywright();
   const browser = await chromium.launch();
   const contesto = await browser.newContext({
     viewport: { width: LARGHEZZA + 48, height: ALTEZZA + 48 },
