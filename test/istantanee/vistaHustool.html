@@ -74,6 +74,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
@@ -82,29 +83,59 @@
       <h3><i class="fa-solid fa-x"></i> App</h3>
     </header>
 
-    <div class="agent-eroe agent-eroe-centro">
-      <span class="agent-etichetta acceso">Lavoretto disponibile</span>
-      <span class="agent-eroe-titolo">
-        Un lavoretto vicino a te
-      </span>
-      <span class="agent-etichetta">30′ · 10 eb</span>
+    <div class="agent-eroe agent-hus-esito  ">
+      <span class="agent-etichetta acceso">Ultimo lavoretto · 08/08 11:04</span>
+      <span class="agent-eroe-titolo">Portare fuori un cane cyber</span>
+      <span class="agent-hus-frase">Fatto e pagato.</span>
+      <span class="agent-etichetta">Lavoretto concluso · +10 eb</span>
     </div>
 
-    <button type="button" class="agent-cta" data-action="husLavoretto">
-      Voglio il cash
-    </button>
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Lavoretti vicino a te</span>
+      <span class="agent-filetto"></span>
+      <span class="agent-etichetta">30′ · 10 eb</span>
+    </div>
+    <ul class="agent-elenco">
+      <li class="agent-voce agent-hus-offerta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Fare la fila all&#x27;ufficio permessi</span>
+          <span class="agent-voce-sotto">30′ · 10 eb</span>
+        </div>
+        <button type="button" class="agent-hus-prendi" data-action="husLavoretto" data-lavoro="fila">
+          Prendi
+        </button>
+      </li>
+      <li class="agent-voce agent-hus-offerta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Portare fuori un cane cyber</span>
+          <span class="agent-voce-sotto">30′ · 10 eb</span>
+        </div>
+        <button type="button" class="agent-hus-prendi" data-action="husLavoretto" data-lavoro="cane">
+          Prendi
+        </button>
+      </li>
+      <li class="agent-voce agent-hus-offerta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Fare la spesa per un anziano</span>
+          <span class="agent-voce-sotto">30′ · 10 eb</span>
+        </div>
+        <button type="button" class="agent-hus-prendi" data-action="husLavoretto" data-lavoro="spesa">
+          Prendi
+        </button>
+      </li>
+    </ul>
+    <p class="agent-nota">Ogni lavoretto dura mezz&#x27;ora e paga 10 eb, qualunque cosa sia. Con 1 va male e non prendi niente, con 10 finisce ma con dei guai.</p>
 
     <div class="agent-sezione-riga">
       <span class="agent-etichetta">Storico</span>
       <span class="agent-filetto"></span>
       <span class="agent-etichetta acceso">20 eb</span>
     </div>
-
     <ul class="agent-elenco">
       <li class="agent-voce ">
         <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">Lavoretto concluso</span>
-          <span class="agent-voce-sotto">08/08 11:04</span>
+          <span class="agent-voce-titolo">Portare fuori un cane cyber</span>
+          <span class="agent-voce-sotto">Lavoretto concluso · 08/08 11:04</span>
         </div>
         <span class="agent-movimento-cifra">+10</span>
       </li>
@@ -117,6 +148,7 @@
       </li>
     </ul>
   </div>
+
 
 
 

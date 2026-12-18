@@ -61,6 +61,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="gruppoAnnulla">
@@ -69,32 +70,23 @@
       <h3><i class="fa-solid fa-x"></i> App</h3>
     </header>
 
-    <label class="agent-campo">
-      <span class="agent-campo-nome">Nome del gruppo</span>
-      <input type="text" name="gruppoNome" value=""
-             placeholder="La banda del Totentanz" />
-    </label>
-
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Chi ci sta dentro</span>
-      <span class="agent-filetto"></span>
-    </div>
-
+    <p class="agent-passo"><span>1</span> Chi c&#x27;è dentro</p>
     <p class="agent-vuoto">Non hai nessuno in rubrica: scrivi i numeri a mano.</p>
+    <input type="text" name="gruppoNumeri" value=""
+           placeholder="555-0142, 555-9917" />
 
-    <label class="agent-campo">
-      <span class="agent-campo-nome">Altri numeri, separati da virgola</span>
-      <input type="text" name="gruppoNumeri" value="" placeholder="555-0142, 555-9917" />
-    </label>
+    <p class="agent-passo"><span>2</span> Come si chiama (facoltativo)</p>
+    <input type="text" name="gruppoNome" value=""
+           placeholder="La banda del Totentanz" />
 
-
-    <div class="agent-scrivi">
-      <textarea name="gruppoTesto" rows="2"
-                placeholder="La prima riga del gruppo"></textarea>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="gruppoCrea"
-              title="Crea e manda"><i class="fa-solid fa-paper-plane"></i></button>
-    </div>
+    <p class="agent-passo"><span>3</span> Cosa scrivi</p>
+    <textarea name="gruppoTesto" rows="3"
+              placeholder="La prima riga del gruppo"></textarea>
+    <button type="button" class="agent-cta" data-action="gruppoCrea">
+      <i class="fa-solid fa-paper-plane"></i> Crea e manda
+    </button>
   </div>
+
 
 
 

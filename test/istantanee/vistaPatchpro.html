@@ -81,7 +81,8 @@
 
 
 
-  <div class="agent-schermo">
+
+  <div class="agent-schermo agent-studio">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
@@ -89,59 +90,99 @@
       <h3><i class="fa-solid fa-x"></i> App</h3>
     </header>
 
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">La tua Patch</span>
-      <span class="agent-eroe-titolo">3 · post pubblicati</span>
-      <span class="agent-etichetta">
-        Cuori 7 · Bozze 1
-      </span>
+    <div class="agent-studio-chi">
+      <span class="agent-x-avatar" style="--avatar: red">Z</span>
+      <span class="agent-x-chi colonna"><b>Zero</b> <span>@zero</span></span>
+      <span class="agent-etichetta">Studio creatori</span>
+    </div>
 
-      <div class="agent-istogramma">
-        <div class="agent-istogramma-colonna">
-          <i style="height: 100%"></i>
-          <span class="agent-etichetta">LUN</span>
+    <div class="agent-studio-numeri">
+      <div class="agent-studio-numero">
+        <i class="i"></i>
+        <span class="agent-studio-cifra">3</span>
+        <span class="agent-studio-nome">Post</span>
+      </div>
+      <div class="agent-studio-numero">
+        <i class="i"></i>
+        <span class="agent-studio-cifra">7</span>
+        <span class="agent-studio-nome">Cuori</span>
+      </div>
+    </div>
+
+    <div class="agent-studio-grafico">
+      <div class="agent-studio-legenda">
+        <span class="agent-etichetta">Ultimi 7 giorni</span>
+        <span class="agent-studio-chiave post">Post</span>
+        <span class="agent-studio-chiave risposte">Risposte</span>
+      </div>
+      <div class="agent-studio-colonne">
+        <div class="agent-studio-colonna " title="2 · 1">
+          <span class="agent-studio-pila">
+            <i class="risposte" style="height: 33%"></i>
+            <i class="post" style="height: 66%"></i>
+            <span class="agent-studio-tot">3</span>
+          </span>
+          <span class="agent-studio-giorno">L</span>
         </div>
-        <div class="agent-istogramma-colonna">
-          <i style="height: 0%"></i>
-          <span class="agent-etichetta">MAR</span>
+        <div class="agent-studio-colonna oggi" title="0 · 0">
+          <span class="agent-studio-pila">
+            <i class="risposte" style="height: 0%"></i>
+            <i class="post" style="height: 0%"></i>
+            
+          </span>
+          <span class="agent-studio-giorno">M</span>
         </div>
       </div>
     </div>
 
-    <div class="agent-pillole">
-      <button type="button" class="agent-pillola attiva"
-              data-action="patchScheda" data-scheda="bozze">Bozze</button>
-      <button type="button" class="agent-pillola "
-              data-action="patchScheda" data-scheda="pubblicate">Pubblicate</button>
-    </div>
-
-    <div class="agent-modulo">
-      <textarea name="testo" rows="3" placeholder="Scrivi una bozza"></textarea>
-      <button type="button" class="agent-cta scarica" data-action="patchBozza">
-        Salva nelle bozze
+    <nav class="agent-x-schede">
+      <button type="button" class="agent-x-scheda attiva"
+              data-action="patchScheda" data-scheda="bozze">
+        Bozze <small>1</small>
       </button>
+      <button type="button" class="agent-x-scheda "
+              data-action="patchScheda" data-scheda="pubblicate">
+        Pubblicati <small>3</small>
+      </button>
+    </nav>
+
+    <div class="agent-studio-editor ">
+      
+      <textarea name="patchTesto" rows="4" maxlength="280" data-conta-caratteri="patch"
+                placeholder="Scrivi una bozza…"></textarea>
+      <div class="agent-x-scrivi-piede">
+        <span class="agent-x-contatore" data-contatore="patch">280</span>
+        <button type="button" class="agent-tasto-lungo" data-action="patchBozza" data-serve-testo="patch">
+          <i class="fa-regular fa-floppy-disk"></i> Bozza
+        </button>
+        <button type="button" class="agent-x-pubblica" data-action="patchPubblica" data-serve-testo="patch">
+          Pubblica
+        </button>
+      </div>
     </div>
 
-    <ul class="agent-elenco">
-      <li class="agent-voce">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">Convoglio a Watson</span>
-          <span class="agent-voce-corpo">Sei ore.</span>
-          <span class="agent-voce-sotto">08/08 01:12</span>
+    <ol class="agent-studio-elenco">
+      <li class="agent-studio-bozza ">
+        <p class="agent-x-testo">Convoglio a Watson. Sei ore.</p>
+        <div class="agent-studio-riga">
+          <span class="agent-etichetta">01:12 · 28/280</span>
+          <span class="agent-studio-tasti">
+            <button type="button" class="agent-x-azione" data-action="patchModifica" data-id="1"
+                    title="Modifica"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="agent-x-azione togli" data-action="patchElimina" data-id="1"
+                    title="Elimina"><i class="fa-regular fa-trash-can"></i></button>
+            <button type="button" class="agent-x-pubblica piccolo" data-action="patchPubblica" data-id="1">
+              Pubblica
+            </button>
+          </span>
         </div>
-        <button type="button" class="agent-solo-icona agent-tondo-piccolo acceso"
-                data-action="patchPubblica" data-id="1"
-                title="Pubblica">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-        <button type="button" class="agent-solo-icona agent-tondo-piccolo"
-                data-action="patchElimina" data-id="1"
-                title="Elimina">
-          <i class="fa-solid fa-trash"></i>
-        </button>
       </li>
-    </ul>
+    </ol>
+
+
+
   </div>
+
 
 
 

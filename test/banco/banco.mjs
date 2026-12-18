@@ -48,6 +48,8 @@ const ALTEZZA = 720;
 const { hookInit } = installaFoundry({ radice: RADICE, lingua: "en" });
 await import(pathToFileURL(path.join(RADICE, "scripts/agent.js")).href);
 for (const funzione of hookInit) funzione();
+// Il calendario del banco parte dal 1970: vedi `worldTime` nel Foundry finto.
+await game.settings.set("cprx-agent", "dataZero", "1970-01-01");
 
 const { Agent } = game.modules.get("cprx-agent").api ?? {};
 if (!Agent) throw new Error("banco: agent.js non ha esposto api.Agent durante init");

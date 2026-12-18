@@ -1,0 +1,215 @@
+<div class="agent-telefono">
+
+  <div class="agent-targhetta" data-manico>
+    <i class="fa-solid fa-mobile-screen-button"></i>
+    <span class="agent-targhetta-nome">Zero</span>
+    <button type="button" class="agent-targhetta-chiudi" data-action="close"
+            title="Chiudi" aria-label="Chiudi">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="agent-corpo">
+    <i class="agent-tasto-lato sinistra alto" aria-hidden="true"></i>
+    <i class="agent-tasto-lato sinistra basso" aria-hidden="true"></i>
+    <i class="agent-tasto-lato destra" aria-hidden="true"></i>
+
+<div class="agent-scocca app-elflines">
+
+  <div class="agent-tacca" aria-hidden="true">
+    <i class="agent-tacca-capsula"></i>
+    <i class="agent-tacca-occhio"></i>
+  </div>
+
+  <div class="agent-sfondo" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/sfondi/nightcity.jpg')"></div>
+  <div class="agent-sfondo-velo" aria-hidden="true"></div>
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-rete">CITINET</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-os"></span>
+    
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-banda" aria-hidden="true">5G</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+
+
+  <div class="agent-avvio" aria-hidden="true">
+    <span class="agent-avvio-testo">Bentornato, Zero</span>
+    <span class="agent-avvio-barra"></span>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="fa-solid fa-x"></i> App</h3>
+    </header>
+
+    <div class="agent-elo-crea" data-elo-crea>
+      <h4 class="agent-passo-titolo">Un elfo nuovo</h4>
+      <p class="agent-nota">regole</p>
+
+      <p class="agent-passo"><span>1</span> Chi è</p>
+      <input type="text" name="eloNome" value="" maxlength="24"
+             placeholder="Elfname" />
+      <input type="text" name="eloElfline" value="" maxlength="32"
+             placeholder="Elfline (la gilda, se ne hai una)" />
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Titolo a cui punta</span>
+        <select name="eloAspira">
+          <option value="" selected>Nessuno</option><option value="ref" >Bowmaster</option>
+        </select>
+      </label>
+
+      <p class="agent-passo"><span>2</span> STAT
+        <b class="agent-elo-conta" data-elo-conta="stat">50 / 50</b></p>
+      <div class="agent-elo-stat-modulo">
+        <label class="agent-campo">
+          <span class="agent-campo-nome">INT</span>
+          <select name="eloStat-int">
+            <option value="3" >3</option><option value="6" selected>6</option><option value="8" >8</option>
+          </select>
+        </label>
+        <label class="agent-campo">
+          <span class="agent-campo-nome">EMP</span>
+          <select name="eloStat-emp">
+            <option value="5" selected>5</option>
+          </select>
+        </label>
+      </div>
+      <p class="agent-nota">Punti ferita: <b data-elo-pf>—</b></p>
+
+      <p class="agent-passo"><span>3</span> Abilità
+        <b class="agent-elo-conta" data-elo-conta="abilita">0 / 60</b></p>
+      <label class="agent-interruttore">
+        <input type="checkbox" name="eloPietra" />
+        <span class="agent-leva"></span>
+        <span class="agent-interruttore-nome">Compra una Pietra incantata: sblocca Magia (INT) · 10 eb</span>
+      </label>
+      <ul class="agent-elo-abilita-modulo">
+        <li>
+          <span class="agent-elo-abil-nome">Lingua (Elfico) <em>4 gratis</em></span>
+          <span class="agent-elo-abil-stat">INT</span>
+          <select name="eloAbil-elfico" >
+            <option value="4" selected>4</option><option value="6" >6</option>
+          </select>
+        </li>
+        <li>
+          <span class="agent-elo-abil-nome">Tiro con l&#x27;Arco <em>×2</em></span>
+          <span class="agent-elo-abil-stat">RIF</span>
+          <select name="eloAbil-arco" >
+            <option value="0" selected>0</option>
+          </select>
+        </li>
+        <li>
+          <span class="agent-elo-abil-nome">Magia</span>
+          <span class="agent-elo-abil-stat">INT</span>
+          <select name="eloAbil-magia" disabled>
+            <option value="0" selected>0</option>
+          </select>
+        </li>
+      </ul>
+
+      <p class="agent-passo"><span>4</span> Equipaggiamento</p>
+      <p class="agent-nota">L&#x27;elfo parte con 200 gp: li spendi nell&#x27;armeria dello zaino, e quello che avanza lo tieni.</p>
+
+      <div class="agent-elo-azioni">
+        <button type="button" class="agent-cta" data-action="eloCrea">Crea l&#x27;elfo</button>
+        <button type="button" class="agent-tasto-lungo" data-action="eloAnnulla">Annulla</button>
+      </div>
+    </div>
+
+
+    
+  </div>
+
+
+
+
+
+
+
+
+
+  <nav class="agent-dock">
+    <button type="button" class="agent-dock-tessera attiva"
+            data-action="apriApp" data-app="telefono"
+            
+            title="Phone">
+      <i class="i"></i>
+      <span>Phone</span>
+      <b class="agent-conta">1</b>
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="messaggi"
+            
+            title="Messaggi">
+      <i class="i"></i>
+      <span>Messaggi</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="telefono"
+            data-scheda="contatti"
+            title="Contatti">
+      <i class="i"></i>
+      <span>Contatti</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="lavori"
+            
+            title="Incarichi">
+      <i class="i"></i>
+      <span>Incarichi</span>
+      
+    </button>
+  </nav>
+
+  <span class="agent-barretta" aria-hidden="true"></span>
+</div>
+
+  </div>
+</div>

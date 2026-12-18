@@ -1,0 +1,280 @@
+<div class="agent-telefono">
+
+  <div class="agent-targhetta" data-manico>
+    <i class="fa-solid fa-mobile-screen-button"></i>
+    <span class="agent-targhetta-nome">Zero</span>
+    <button type="button" class="agent-targhetta-chiudi" data-action="close"
+            title="Chiudi" aria-label="Chiudi">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="agent-corpo">
+    <i class="agent-tasto-lato sinistra alto" aria-hidden="true"></i>
+    <i class="agent-tasto-lato sinistra basso" aria-hidden="true"></i>
+    <i class="agent-tasto-lato destra" aria-hidden="true"></i>
+
+<div class="agent-scocca app-qg">
+
+  <div class="agent-tacca" aria-hidden="true">
+    <i class="agent-tacca-capsula"></i>
+    <i class="agent-tacca-occhio"></i>
+  </div>
+
+  <div class="agent-sfondo" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/sfondi/nightcity.jpg')"></div>
+  <div class="agent-sfondo-velo" aria-hidden="true"></div>
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-rete">CITINET</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-os"></span>
+    
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-banda" aria-hidden="true">5G</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+
+
+  <div class="agent-avvio" aria-hidden="true">
+    <span class="agent-avvio-testo">Bentornato, Zero</span>
+    <span class="agent-avvio-barra"></span>
+  </div>
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="i"></i> QG</h3>
+    </header>
+
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">PMQG della squadra</span>
+        <span class="agent-conto-numero-riga">Mighty Manor</span>
+      </div>
+      <div class="agent-conto-cifra">120</div>
+      <div class="agent-celle">
+        <div class="agent-cella">
+          <span class="agent-cella-valore">1</span>
+          <span class="agent-cella-nome">Migliorie</span>
+        </div>
+        <div class="agent-cella">
+          <span class="agent-cella-valore">40</span>
+          <span class="agent-cella-nome">PMQG l&#x27;una</span>
+        </div>
+      </div>
+      <p class="agent-nota">Santo Domingo</p>
+    </div>
+
+
+    <p class="agent-nota">I punti sono della squadra e li assegna il master. Qui proponi cosa costruire: la spesa la decidete insieme, e la conferma il master.</p>
+
+    <div class="agent-pillole">
+      <button type="button" class="agent-pillola attiva" data-action="qgNelQg"
+              >
+        <i class="fa-solid fa-bed"></i> Vivo nel QG
+      </button>
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Proposte</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      <li class="agent-voce agent-qg-proposta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Costruire: Studio</span>
+          <span class="agent-voce-sotto">proposta da {chi}</span>
+        </div>
+      </li>
+      <li class="agent-voce agent-qg-proposta">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Costruire: Laboratorio</span>
+          <span class="agent-voce-sotto">proposta da {chi}</span>
+        </div>
+        <button type="button" class="agent-tasto-testo" data-action="qgRitira" data-id="pm1">
+          Ritira
+        </button>
+      </li>
+    </ul>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Nel QG</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      <li class="agent-voce agent-qg-voce costruita">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">Sostegno Morale
+              <span class="agent-marchietto">potenziata {n}/{max}</span>
+            </span>
+            <span class="agent-voce-sotto">50 eb in meno</span>
+          </summary>
+          <p class="agent-nota"><b>Potenziamento</b> · Fino a dieci</p>
+          <ul class="agent-qg-sostegno">
+            <li><b>2</b> Si guarisce</li><li><b>3</b> FORTUNA +1 a tutti</li>
+          </ul>
+        </details>
+        <div class="agent-qg-azione">
+          <button type="button" class="agent-tasto-testo" data-action="qgProponi" data-chiave="sostegno" data-tipo="potenzia"
+                   >
+            Potenzia · {costo}
+          </button>
+                  </div>
+      </li>
+    </ul>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Da costruire</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      <li class="agent-voce agent-qg-voce">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">Studio</span>
+            <span class="agent-voce-sotto">Rocker +2</span>
+          </summary>
+          <p class="agent-nota"><b>Potenziamento</b> · Progetto</p>
+        </details>
+        <div class="agent-qg-azione">
+          <span class="agent-marchietto">proposta da {chi}</span>
+        </div>
+      </li>
+      <li class="agent-voce agent-qg-voce">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">Laboratorio</span>
+            <span class="agent-voce-sotto">Due progetti</span>
+          </summary>
+          <p class="agent-nota"><b>Potenziamento</b> · Tre</p>
+        </details>
+        <div class="agent-qg-azione">
+          <button type="button" class="agent-tasto-testo" data-action="qgRitira" data-id="pm1">Ritira</button>
+        </div>
+      </li>
+      <li class="agent-voce agent-qg-voce">
+        <details class="agent-qg-piega">
+          <summary class="agent-voce-testo">
+            <span class="agent-voce-titolo">Prigione</span>
+            <span class="agent-voce-sotto">Un prigioniero</span>
+          </summary>
+          <p class="agent-nota"><b>Potenziamento</b> · Tre celle</p>
+        </details>
+        <div class="agent-qg-azione">
+          <button type="button" class="agent-tasto-testo" data-action="qgProponi" data-chiave="prigione" data-tipo="compra"
+                   >
+            Proponi · {costo}
+          </button>
+                  </div>
+      </li>
+    </ul>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Descrizione</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota agent-qg-testo">Garage</p>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Registro</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <div class="agent-righe">
+      <div class="agent-riga-stato">
+        <span class="agent-riga-nome">+40 PMQG</span>
+        <span class="agent-riga-valore">01/08</span>
+      </div>
+    </div>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <nav class="agent-dock">
+    <button type="button" class="agent-dock-tessera attiva"
+            data-action="apriApp" data-app="telefono"
+            
+            title="Phone">
+      <i class="i"></i>
+      <span>Phone</span>
+      <b class="agent-conta">1</b>
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="messaggi"
+            
+            title="Messaggi">
+      <i class="i"></i>
+      <span>Messaggi</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="telefono"
+            data-scheda="contatti"
+            title="Contatti">
+      <i class="i"></i>
+      <span>Contatti</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="lavori"
+            
+            title="Incarichi">
+      <i class="i"></i>
+      <span>Incarichi</span>
+      
+    </button>
+  </nav>
+
+  <span class="agent-barretta" aria-hidden="true"></span>
+</div>
+
+  </div>
+</div>

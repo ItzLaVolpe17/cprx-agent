@@ -164,7 +164,7 @@ export function creaZero({ vuoto = false, chiamataInArrivo = false, chiamataInCo
       reputation: { value: 4, transactions: [] }
     },
     items: [{ id: "oggettoAgent", name: "Agent", type: "gear" }],
-    flags: {
+    flags: conOraDelMondo({
       numero: MIO,
       handle: "Zero",
       nomeVero: "Anastasia Laskowska",
@@ -183,8 +183,26 @@ export function creaZero({ vuoto = false, chiamataInArrivo = false, chiamataInCo
       }] },
       appPossedute: APP_COMPRATE,
       appInstallate: APP_COMPRATE
-    }
+    })
   });
+}
+
+/**
+ * Ogni voce porta due tempi: `quando` e' l'ora vera, `mondo` il `worldTime`
+ * del momento in cui e' nata, ed e' quello che il telefono mostra. Senza,
+ * l'Agent scrive un trattino al posto dell'ora. Nel banco il calendario parte
+ * dal 1970 (`dataZero`) e `worldTime` vale `ADESSO`, quindi i due tempi
+ * coincidono: qui si ricava `mondo` da `quando` (o da `creato`) su ogni voce
+ * che non ce l'ha gia'.
+ */
+function conOraDelMondo(valore) {
+  if (Array.isArray(valore)) return valore.map(conOraDelMondo);
+  if (!valore || typeof valore !== "object") return valore;
+  const copia = Object.fromEntries(Object.entries(valore).map(([k, v]) => [k, conOraDelMondo(v)]));
+  const vero = typeof copia.quando === "number" ? copia.quando
+    : typeof copia.creato === "number" ? copia.creato : null;
+  if (vero !== null && copia.mondo === undefined) copia.mondo = Math.floor(vero / 1000);
+  return copia;
 }
 
 /** Gli altri attori del mondo: servono a risolvere un numero in un nome. */

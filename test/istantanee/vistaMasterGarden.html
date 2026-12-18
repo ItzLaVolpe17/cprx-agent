@@ -1,0 +1,155 @@
+<div class="agent-scocca agent-console app-console">
+
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">Al tavolo</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="incarichi">
+      <i class="i"></i><span>incarichi</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="qg">
+      <i class="i"></i><span>qg</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="i"></i><span>sessione</span>
+    </button>
+    <span class="agent-console-gruppo">Archivi</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guida">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-modulo">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Firma</span>
+        <input type="text" name="gardenFirma" value="Redazione Garden" />
+      </label>
+      <textarea name="gardenTesto" rows="3" placeholder="Cosa succede a Night City?"></textarea>
+      <div class="agent-azioni-riga">
+        <button type="button" class="agent-primario" data-action="gardenMPubblica">
+          <i class="fa-solid fa-paper-plane"></i> Pubblica
+        </button>
+      </div>
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Bacheca</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <ul class="agent-elenco agent-console-bacheca">
+      <li class="agent-console-post">
+        <div class="agent-console-post-testa">
+          <b>EZ-8</b>
+          
+          <span class="agent-voce-sotto">— · <i class="fa-solid fa-heart"></i> 2</span>
+        </div>
+        <p class="agent-console-post-testo">Stasera all&#x27;Atlantis.</p>
+
+        <ul class="agent-console-commenti">
+          <li>
+            <span><b>Fixer</b> <span class="agent-console-tuo">tuo</span> · Occhi aperti.</span>
+            <button type="button" class="agent-tasto-testo" data-action="gardenMCancellaCommento"
+                    data-id="1" data-commento="c1">
+              Cancella
+            </button>
+          </li>
+        </ul>
+
+        <div class="agent-riga">
+          <input type="text" name="gardenCommento" placeholder="Pubblica la tua risposta" />
+        </div>
+        <div class="agent-azioni-riga">
+          <button type="button" class="agent-primario" data-action="gardenMCommenta" data-id="1">
+            Commenta
+          </button>
+          <button type="button" data-action="gardenMCommentaApri" data-id="1">
+            Annulla
+          </button>
+        </div>
+      </li>
+      <li class="agent-console-post">
+        <div class="agent-console-post-testa">
+          <b>Fixer</b>
+          <span class="agent-console-tuo">tuo</span>
+          <span class="agent-voce-sotto">— · <i class="fa-solid fa-heart"></i> 0</span>
+        </div>
+        <p class="agent-console-post-testo">Cerco un netrunner.</p>
+
+
+        <div class="agent-azioni-riga">
+          <button type="button" data-action="gardenMCommentaApri" data-id="2">
+            <i class="fa-solid fa-comment"></i> Commenta
+          </button>
+          <button type="button" data-action="gardenMCancella" data-id="2">
+            <i class="fa-solid fa-trash"></i> Cancella post
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  </section>
+</div>

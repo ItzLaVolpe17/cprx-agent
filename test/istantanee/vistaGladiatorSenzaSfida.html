@@ -63,6 +63,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
@@ -101,31 +102,22 @@
           <span class="agent-cella-nome">Persi</span></div>
       </div>
 
-      <div class="agent-sezione-riga">
-        <span class="agent-etichetta">Il tuo gladiatore</span>
-        <span class="agent-filetto"></span>
-      </div>
-      <div class="agent-riga">
-        <select name="gladiatore">
-          <option value="">Nessuno</option>
-          <option value="g" selected>Ronin</option>
-        </select>
-        <button type="button" class="agent-solo-icona" data-action="gladiatoreScegli"
-                title="Salva"><i class="fa-solid fa-floppy-disk"></i></button>
+      <p class="agent-passo fatto"><span>1</span> Il tuo gladiatore</p>
+      <div class="agent-passo-scelta">
+        <span class="agent-passo-nome">Ronin</span>
+        <button type="button" class="agent-tasto-lungo" data-action="gladiatoreCambia">Cambia</button>
       </div>
 
-      <div class="agent-sezione-riga">
-        <span class="agent-etichetta">Sfida un altro Agent</span>
-        <span class="agent-filetto"></span>
-      </div>
-      <div class="agent-riga">
-        <input type="text" name="composto" value="" placeholder="Numero" />
-      </div>
-      <div class="agent-riga">
-        <input type="text" name="posta" value=""
-               placeholder="Posta in palio (solo amichevoli)" />
+      <p class="agent-passo fatto"><span>2</span> Chi sfidi</p>
+      <div class="agent-passo-scelta">
+        <span class="agent-tondo-iniziali">K</span>
+        <span class="agent-passo-nome">Kiwi</span>
+        <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">Cambia</button>
       </div>
 
+      <p class="agent-passo"><span>3</span> Come</p>
+      <input type="text" name="posta" value=""
+             placeholder="Posta in palio (solo amichevoli)" />
       <div class="agent-modulo-azioni">
         <button type="button" data-action="sfida" data-modo="amichevole">
           <i class="fa-solid fa-hand-fist"></i> Amichevole
@@ -152,6 +144,7 @@
         </li>
       </ul>
   </div>
+
 
 
 

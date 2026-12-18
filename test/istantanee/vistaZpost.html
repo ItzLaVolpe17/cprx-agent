@@ -71,6 +71,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona"
@@ -96,28 +97,20 @@
             <span class="agent-voce-titolo">Wakako</span>
             <span class="agent-filo-quando">08/08 01:12</span>
           </span>
-          <span class="agent-voce-sotto">Contratto</span>
+          <span class="agent-filo-coda">
+            <span class="agent-voce-sotto">Contratto</span>
+            <i class="agent-punto"></i>
+          </span>
           <span class="agent-voce-corpo">Allegato il percorso.</span>
         </button>
       </li>
     </ul>
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Nuova email</span>
-      <span class="agent-filetto"></span>
-    </div>
-    <div class="agent-modulo">
-      <div class="agent-riga">
-        <input type="text" name="composto" value=""
-               placeholder="Numero" />
-        <input type="text" name="oggetto" placeholder="Oggetto" />
-      </div>
-      <textarea name="testo" rows="4" placeholder="Scrivi la tua email"></textarea>
-      <button type="button" class="agent-cta" data-action="zpostInvia">
-        Invia
-      </button>
-    </div>
+    <button type="button" class="agent-tasto-lungo" data-action="zpostNuova">
+      + nuova email
+    </button>
   </div>
+
 
 
 

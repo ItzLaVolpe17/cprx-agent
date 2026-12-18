@@ -78,6 +78,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
@@ -86,45 +87,30 @@
       <h3><i class="fa-solid fa-x"></i> App</h3>
     </header>
 
-    <div class="agent-modulo">
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Nome dell&#x27;elfo</span>
-        <input type="text" name="nome" value="Zeroblade" />
-      </label>
-      <div class="agent-riga">
-        <label class="agent-campo">
-          <span class="agent-campo-nome">Livello</span>
-          <input type="text" name="livello" value="34" />
-        </label>
-        <label class="agent-campo">
-          <span class="agent-campo-nome">Server</span>
-          <input type="text" name="server" value="" />
-        </label>
-      </div>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Gilda</span>
-        <input type="text" name="gilda" value="" />
-      </label>
 
-      <div class="agent-sezione-riga">
-        <span class="agent-etichetta">STAT</span>
-        <span class="agent-filetto"></span>
-      </div>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Forza</span>
-        <input type="text" name="forza" value="14" />
-      </label>
-
-      <div class="agent-riga">
-        <button type="button" class="agent-cta scarica" data-action="elfAnnulla">
-          Annulla
-        </button>
-        <button type="button" class="agent-cta" data-action="elfSalva">
-          Salva
-        </button>
-      </div>
+    <h4 class="agent-passo-titolo">Nome, Elfline e campo</h4>
+    <input type="text" name="eloNome" value="Daeric" maxlength="24"
+           placeholder="Elfname" />
+    <input type="text" name="eloElfline" value="" maxlength="32"
+           placeholder="Elfline (la gilda, se ne hai una)" />
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Ultimo campo</span>
+      <select name="eloCampo">
+        <option value="Elfhold" >Elfhold</option><option value="Autumn Palace" selected>Autumn Palace</option>
+      </select>
+    </label>
+    <p class="agent-nota">STAT e abilità non si scrivono a mano: crescono salendo di Rango.</p>
+    <div class="agent-elo-azioni">
+      <button type="button" class="agent-cta" data-action="eloSalva">Salva</button>
+      <button type="button" class="agent-tasto-lungo" data-action="eloAnnulla">Annulla</button>
     </div>
+    <button type="button" class="agent-tasto-lungo agent-elo-elimina" data-action="eloElimina">
+      <i class="fa-solid fa-trash"></i> Cancella l&#x27;account
+    </button>
+
+    
   </div>
+
 
 
 

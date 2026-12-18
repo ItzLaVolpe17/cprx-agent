@@ -1,151 +1,140 @@
 <div class="agent-scocca agent-console app-console">
 
-  <div class="agent-vetro" aria-hidden="true"></div>
-  <div class="agent-spazzata" aria-hidden="true"></div>
-
-  <div class="agent-stato">
-    <span class="agent-ora" data-orologio>--:--</span>
-    <span class="agent-spia" aria-hidden="true"></span>
-    <span class="agent-rete">GM</span>
-    <span class="agent-os">
-      555-9000
-    </span>
-    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="agent-batteria" aria-hidden="true"><b></b></span>
-  </div>
-
-  <header class="agent-testata agent-console-testata">
-    <h3><i class="i"></i> Banca</h3>
-    <span class="agent-saldo">Fixer</span>
-  </header>
-
-  <nav class="agent-schede">
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="banca">
-      <i class="i"></i><span>banca</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="ncpd">
-      <i class="i"></i><span>ncpd</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto attiva"
-            data-action="scheda" data-scheda="posta">
-      <i class="i"></i><span>posta</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="ziggurat">
-      <i class="i"></i><span>ziggurat</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="arena">
-      <i class="i"></i><span>arena</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="tempo">
-      <i class="i"></i><span>tempo</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
-            data-action="scheda" data-scheda="stati">
-      <i class="i"></i><span>stati</span>
-    </button>
-    <button type="button" class="agent-scheda-tasto "
+  <nav class="agent-console-lato">
+    <span class="agent-console-gruppo">Al tavolo</span>
+    <button type="button" class="agent-console-voce "
             data-action="scheda" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
+    <button type="button" class="agent-console-voce attiva"
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="incarichi">
+      <i class="i"></i><span>incarichi</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="qg">
+      <i class="i"></i><span>qg</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="sessione">
+      <i class="i"></i><span>sessione</span>
+    </button>
+    <span class="agent-console-gruppo">Archivi</span>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-voce "
+            data-action="scheda" data-scheda="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
   </nav>
 
+  <section class="agent-console-corpo">
+  <header class="agent-console-testa">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guida">A cosa serve questa linguetta.</p>
+  </header>
 
 
-  <div class="agent-schermo">
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Numero libero</span>
-      <span class="agent-filetto"></span>
-    </div>
 
-    <div class="agent-riga">
-      <input type="text" name="nomeLibero" value="Fixer"
-             placeholder="Nome che appare" />
-      <input type="text" name="numeroLibero" value="555-9000"
-             placeholder="Numero" />
-      <button type="button" class="agent-solo-icona" data-action="rigeneraIdentita"
-              title="Cambia numero"><i class="fa-solid fa-dice"></i></button>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="salvaIdentita"
-              title="Salva"><i class="fa-solid fa-floppy-disk"></i></button>
-    </div>
-
-
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Recenti</span>
-      <span class="agent-filetto"></span>
-    </div>
-
-    <div class="agent-pacchetti">
-      <button type="button" class="agent-linguetta attiva"
-              data-action="apriFilo" data-chiave="555-0142">
-        Zero
+  <div class="agent-schermo agent-posta">
+    <div class="agent-png">
+      <span class="agent-png-titolo">Parli come</span>
+      <div class="agent-png-elenco">
+        <button type="button" class="agent-png-voce scelta"
+                data-action="identitaScegli" data-id="p1">
+          <span class="agent-tondo-iniziali">FI</span>
+          <span class="agent-png-testo">
+            <b>Fixer</b>
+            <small>555-9000</small>
+          </span>
+          
+        </button>
+        <button type="button" class="agent-png-voce "
+                data-action="identitaScegli" data-id="p2">
+          <span class="agent-tondo-iniziali">SO</span>
+          <span class="agent-png-testo">
+            <b>Sgt. Ortega</b>
+            <small>555-9001</small>
+          </span>
+          <span class="agent-punto"></span>
+        </button>
+        <button type="button" class="agent-png-voce agent-png-nuovo" data-action="identitaNuova">
+          <i class="fa-solid fa-plus"></i> Nuovo PNG
+        </button>
+      </div>
+      <button type="button" class="agent-tasto-testo agent-png-modifica" data-action="identitaApri">
+        <i class="fa-solid fa-pen"></i> Modifica Fixer
       </button>
     </div>
 
-    <ul class="agent-filo">
-      <li class="agent-bolla mia">
-        <span class="agent-bolla-testo">ci sei?</span>
-        <span class="agent-bolla-ora">21:04</span>
+
+    <div class="agent-pillole agent-console-modi">
+      <button type="button" class="agent-pillola attiva"
+              data-action="postaModo" data-modo="sms">
+        <i class="fa-solid fa-comment-sms"></i> Messaggi · 1
+      </button>
+      <button type="button" class="agent-pillola "
+              data-action="postaModo" data-modo="mail">
+        <i class="fa-solid fa-envelope"></i> Mail
+      </button>
+    </div>
+
+
+
+    <button type="button" class="agent-primario agent-posta-nuovo" data-action="postaNuovo">
+      <i class="fa-solid fa-pen-to-square"></i> Nuovo messaggio
+    </button>
+    <ul class="agent-elenco agent-posta-elenco">
+      <li class="agent-voce agent-posta-nuova">
+        <button type="button" class="agent-voce-apri agent-posta-riga" data-action="apriFilo" data-chiave="555-0142">
+          <span class="agent-tondo-iniziali">Z</span>
+          <span class="agent-posta-riga-testo">
+            <span class="agent-voce-titolo">Zero <i class="agent-punto"></i></span>
+            <span class="agent-voce-sotto">Tu: ok</span>
+          </span>
+          <span class="agent-posta-quando">21:04</span>
+        </button>
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="postaCancella"
+                  data-chiave="555-0142" title="Cancella la conversazione">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
       </li>
     </ul>
-
-    <div class="agent-riga">
-      <select name="destinatario">
-        <option value="">Altro numero...</option>
-        <option value="555-0142" selected>Zero</option>
-      </select>
-      <input type="text" name="bersaglio" value=""
-             placeholder="Numero" />
-    </div>
-
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Manda a piu&#x27; persone</span>
-      <span class="agent-filetto"></span>
-    </div>
-
-    <ul class="agent-elenco agent-scelte">
-      <li class="agent-voce">
-        <label class="agent-scelta">
-          <input type="checkbox" name="mdest-555-0142" />
-          <span class="agent-voce-titolo">Zero</span>
-        </label>
-      </li>
-    </ul>
-
-    <label class="agent-campo">
-      <span class="agent-campo-nome">Nome del gruppo</span>
-      <input type="text" name="gruppoNomeMaster" value=""
-             placeholder="La banda del Totentanz" />
-    </label>
-
-    <div class="agent-allegato">
-      <img src="foto.png" alt="" />
-      <button type="button" class="agent-solo-icona" data-action="togliImmagine"
-              title="Togli l&#x27;immagine"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-
-    <div class="agent-riga">
-      <textarea name="testoLibero" rows="2"
-                placeholder="Scrivi un messaggio, Invio per mandarlo"></textarea>
-      <button type="button" class="agent-solo-icona" data-action="mandaImmagine"
-              title="Allega un&#x27;immagine"><i class="fa-solid fa-image"></i></button>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="scriviLibero"
-              title="Invia"><i class="fa-solid fa-paper-plane"></i></button>
-    </div>
-
-    <div class="agent-riga">
-      <button type="button" data-action="scriviTutti">
-        <i class="fa-solid fa-share-nodes"></i> A ognuno, separati
-      </button>
-      <button type="button" data-action="scriviGruppo">
-        <i class="fa-solid fa-users"></i> Al gruppo, insieme
-      </button>
-    </div>
-    <p class="agent-nota">«A ognuno» manda la stessa riga in fili separati: nessuno sa degli altri. «Al gruppo» apre un filo solo, dove si vedono tutti e rispondono a tutti.</p>
   </div>
 
 
@@ -155,4 +144,9 @@
 
 
 
+
+
+
+
+  </section>
 </div>

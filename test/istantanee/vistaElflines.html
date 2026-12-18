@@ -78,6 +78,7 @@
 
 
 
+
   <div class="agent-schermo">
     <header class="agent-testata">
       <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
@@ -87,27 +88,93 @@
     </header>
 
 
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">Elfo collegato</span>
-      <span class="agent-eroe-titolo">Zeroblade · 34</span>
-      <span class="agent-etichetta">Valle di Smeraldo · NC-3</span>
+
+    
+    <div class="agent-eroe agent-elf-eroe">
+      <span class="agent-elf-stemma"><b>4</b></span>
+      <span class="agent-elf-chi">
+        <span class="agent-eroe-titolo">Daeric Sylar</span>
+        <span class="agent-etichetta">
+          Bowmaster
+        </span>
+        <span class="agent-etichetta tenue">Night City Airgap · &#123;Nature_Thorns&#125;</span>
+      </span>
     </div>
 
-    <div class="agent-quadretti agent-quadretti-tre">
-      <div class="agent-quadretto">
-        <span class="agent-quadretto-valore">14</span>
-        <span class="agent-etichetta">Forza</span>
-      </div>
-      <div class="agent-quadretto">
-        <span class="agent-quadretto-valore">22</span>
-        <span class="agent-etichetta">Magia</span>
-      </div>
+    <div class="agent-elf-livello">
+      <span class="agent-etichetta">Rango</span>
+      <span class="agent-elf-livello-cifra">4<small>/10</small></span>
+      <span class="agent-progresso"><i style="width: 40%"></i></span>
+      <span class="agent-elo-oro"><i class="fa-solid fa-coins"></i> 1.250 gp</span>
     </div>
 
-    <button type="button" class="agent-cta" data-action="elfModifica">
-      Modifica
-    </button>
+    <nav class="agent-x-schede">
+      <button type="button" class="agent-x-scheda attiva"
+              data-action="eloScheda" data-scheda="elfo">Elfo</button>
+      <button type="button" class="agent-x-scheda "
+              data-action="eloScheda" data-scheda="magia">Magia</button>
+    </nav>
+
+
+    <div class="agent-elo-pf  ">
+      <span class="agent-etichetta">Punti ferita</span>
+      <span class="agent-elo-pf-cifra">32<small>/40</small></span>
+      <span class="agent-elf-barra"><i style="width: 80%"></i></span>
+      <span class="agent-elf-piu-meno">
+        <button type="button" data-action="eloPf" data-delta="-5" title="−5">−5</button>
+        <button type="button" data-action="eloPf" data-delta="-1" title="−1">−</button>
+        <button type="button" data-action="eloPf" data-delta="1" title="+1">+</button>
+        <button type="button" data-action="eloPf" data-pieno="1" title="Di nuovo al massimo"><i class="fa-solid fa-heart"></i></button>
+      </span>
+      <span class="agent-elo-pf-soglie">Gravemente ferito 20 · TS morte 5</span>
+    </div>
+
+    <div class="agent-elo-stat">
+      <span class="agent-elo-stat-voce  ">
+        <b>5</b><small>INT</small>
+      </span>
+      <span class="agent-elo-stat-voce cresciuta ">
+        <b>10</b><small>RIF</small>
+      </span>
+    </div>
+
+    <div class="agent-elo-azioni">
+      <button type="button" class="agent-cta" data-action="eloSaliApri">
+        <i class="fa-solid fa-arrow-up"></i> Sali di Rango
+      </button>
+      <button type="button" class="agent-tasto-lungo" data-action="eloMorte">
+        <i class="fa-solid fa-skull-crossbones"></i> L&#x27;elfo è morto
+      </button>
+    </div>
+
+    <ul class="agent-elenco agent-elo-righe">
+      <li><span>Ultimo campo</span><b>Razorfire Caverns</b></li>
+      <li>
+        <span>Abbonamento</span>
+        <b>Attivo · 20 eb al mese</b>
+        
+        <button type="button" class="agent-pillola" data-action="eloAbbonamento">
+          Sospendi
+        </button>
+        
+      </li>
+    </ul>
+
+    <div class="agent-elo-piede">
+      <button type="button" class="agent-tasto-lungo" data-action="eloModifica">
+        <i class="fa-solid fa-pen"></i> Nome, Elfline e campo
+      </button>
+      <button type="button" class="agent-tasto-lungo" data-action="eloScendi">
+        <i class="fa-solid fa-rotate-left"></i> Annulla l&#x27;ultimo Rango
+      </button>
+    </div>
+
+
+
+
+    
   </div>
+
 
 
 
