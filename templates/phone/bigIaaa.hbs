@@ -1,57 +1,57 @@
   {{#if vistaBigIaaa}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-eroe agent-eroe-centro">
-      <span class="agent-etichetta acceso">{{localize "CPRX.IaaaBonus"}}</span>
-      <span class="agent-conto-cifra">+{{iaaaBonus}}</span>
-      <span class="agent-etichetta">
+    <div class="agent-hero agent-hero-center">
+      <span class="agent-label acceso">{{localize "CPRX.IaaaBonus"}}</span>
+      <span class="agent-account-figure">+{{iaaaBonus}}</span>
+      <span class="agent-label">
         {{localize "CPRX.IaaaLibrarySearch"}}
       </span>
     </div>
 
-    <div class="agent-righe">
-      <button type="button" class="agent-riga-stato" data-action="iaaaCommuta"
+    <div class="agent-rows">
+      <button type="button" class="agent-row-status" data-action="iaaaCommuta"
               {{#unless puoScrivere}}disabled{{/unless}}>
-        <span class="agent-riga-nome">{{localize "CPRX.IaaaUpgrade"}}</span>
-        <span class="agent-leva {{#if iaaaAcceso}}acceso{{/if}}"></span>
+        <span class="agent-row-name">{{localize "CPRX.IaaaUpgrade"}}</span>
+        <span class="agent-toggle {{#if iaaaAcceso}}acceso{{/if}}"></span>
       </button>
-      <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.IaaaWithout"}}</span>
-        <span class="agent-riga-valore">+{{iaaaBase}}</span>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.IaaaWithout"}}</span>
+        <span class="agent-row-value">+{{iaaaBase}}</span>
       </div>
-      <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.IaaaWith"}}</span>
-        <span class="agent-riga-valore">+{{iaaaGrande}}</span>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.IaaaWith"}}</span>
+        <span class="agent-row-value">+{{iaaaGrande}}</span>
       </div>
     </div>
 
     {{!-- Non e' una battuta: sta nel manuale, e non si puo' spegnere. --}}
-    <p class="agent-allarme-riga">
+    <p class="agent-alarm-row">
       <i class="fa-solid fa-triangle-exclamation"></i>
       {{localize "CPRX.IaaaTelemetry"}}
     </p>
 
     {{!-- Il registro di quello che parte. Ogni riga e' un dato vero del
           telefono: le ricerche di Alex, la rubrica, la posta, Garden. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.IaaaLog"}}</span>
-      <span class="agent-filetto"></span>
-      <span class="agent-etichetta acceso">ZIGGURAT</span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.IaaaLog"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label acceso">ZIGGURAT</span>
     </div>
-    <ul class="agent-elenco agent-iaaa-registro">
+    <ul class="agent-list agent-iaaa-log">
       {{#each iaaaTelemetria}}
-      <li class="agent-voce {{#if this.spento}}spento{{/if}}">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo"><i class="{{this.icona}}"></i> {{this.testo}}</span>
-          {{#if this.quando}}<span class="agent-voce-sotto">{{this.quando}}</span>{{/if}}
+      <li class="agent-entry {{#if this.spento}}spento{{/if}}">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title"><i class="{{this.icona}}"></i> {{this.testo}}</span>
+          {{#if this.quando}}<span class="agent-entry-under">{{this.quando}}</span>{{/if}}
         </div>
-        <span class="agent-iaaa-freccia" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        <span class="agent-iaaa-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
       </li>
       {{/each}}
     </ul>

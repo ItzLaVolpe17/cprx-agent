@@ -1,7 +1,7 @@
   {{#if vistaNcpd}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -11,26 +11,26 @@
           dalla console del master: dall'Agent di un personaggio non si
           scheda nessuno, nemmeno se a tenerlo in mano e' il master. --}}
     {{#if scheda}}
-    <div class="agent-modulo">
-      <div class="agent-fascicolo">
-        <span class="agent-fascicolo-nome">{{scheda.nome}}</span>
-        {{#if scheda.alias}}<span class="agent-fascicolo-alias">«{{scheda.alias}}»</span>{{/if}}
+    <div class="agent-form">
+      <div class="agent-file">
+        <span class="agent-file-name">{{scheda.nome}}</span>
+        {{#if scheda.alias}}<span class="agent-file-alias">«{{scheda.alias}}»</span>{{/if}}
 
         {{#if scheda.taglia}}
-        <div class="agent-fascicolo-riga">
-          <span class="agent-campo-nome">{{localize "CPRX.NcpdCut"}}</span>
-          <span class="agent-fascicolo-taglia">{{scheda.taglia}} eb</span>
+        <div class="agent-file-row">
+          <span class="agent-field-name">{{localize "CPRX.NcpdCut"}}</span>
+          <span class="agent-file-cut">{{scheda.taglia}} eb</span>
         </div>
         {{/if}}
         {{#if scheda.mandati}}
-        <div class="agent-fascicolo-riga">
-          <span class="agent-campo-nome">{{localize "CPRX.NcpdSent"}}</span>
+        <div class="agent-file-row">
+          <span class="agent-field-name">{{localize "CPRX.NcpdSent"}}</span>
           <span>{{scheda.mandati}}</span>
         </div>
         {{/if}}
         {{#if scheda.precedenti}}
-        <div class="agent-fascicolo-riga">
-          <span class="agent-campo-nome">{{localize "CPRX.NcpdPrevious"}}</span>
+        <div class="agent-file-row">
+          <span class="agent-field-name">{{localize "CPRX.NcpdPrevious"}}</span>
           <span>{{scheda.precedenti}}</span>
         </div>
         {{/if}}
@@ -43,14 +43,14 @@
     {{else}}
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.NcpdRecordsEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.NcpdRecordsEmpty"}}</p>
     {{else}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each voci}}
-      <li class="agent-voce">
-        <button type="button" class="agent-voce-apri" data-action="schedaApri" data-id="{{this.id}}">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          {{#if this.riga}}<span class="agent-voce-sotto">{{this.riga}}</span>{{/if}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open" data-action="schedaApri" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
         </button>
       </li>
       {{/each}}

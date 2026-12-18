@@ -704,7 +704,7 @@ export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
     if (lista === tipo) return;
     chiudiLista();
     chiudiParagrafo();
-    pezzi.push(tipo === "ol" ? "<ol>" : `<ul${tipo === "spunte" ? ' class="agent-nota-spunte"' : ""}>`);
+    pezzi.push(tipo === "ol" ? "<ol>" : `<ul${tipo === "spunte" ? ' class="agent-note-checks"' : ""}>`);
     lista = tipo;
   };
 
@@ -716,8 +716,8 @@ export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
       const resto = formattaInLinea(esc(riga.slice(spunta[0].length)));
       const icona = `<i class="${fatta ? "fa-solid fa-square-check" : "fa-regular fa-square"}"></i>`;
       const casella = spuntabile
-        ? `<button type="button" class="agent-nota-spunta" data-action="notaSpunta" data-id="${esc(id)}" data-riga="${indice}" aria-pressed="${fatta}">${icona}</button>`
-        : `<span class="agent-nota-spunta">${icona}</span>`;
+        ? `<button type="button" class="agent-note-check" data-action="notaSpunta" data-id="${esc(id)}" data-riga="${indice}" aria-pressed="${fatta}">${icona}</button>`
+        : `<span class="agent-note-check">${icona}</span>`;
       pezzi.push(`<li class="${fatta ? "fatta" : ""}">${casella}<span>${resto}</span></li>`);
       return;
     }

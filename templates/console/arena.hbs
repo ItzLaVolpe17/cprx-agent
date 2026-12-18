@@ -1,28 +1,28 @@
   {{#if vistaMasterArena}}
-  <div class="agent-schermo">
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.ArenaTitle"}}</span>
-      <span class="agent-filetto"></span>
-      <span class="agent-etichetta">{{danno}}</span>
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.ArenaTitle"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label">{{danno}}</span>
     </div>
-    <p class="agent-nota">{{localize "CPRX.ArenaConsoleNote"}}</p>
+    <p class="agent-note">{{localize "CPRX.ArenaConsoleNote"}}</p>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.TableEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
     {{else}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each righe}}
-      <li class="agent-voce">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">
             {{#if this.haGladiatore}}{{this.gladiatore}}{{else}}{{localize "CPRX.ArenaNobody"}}{{/if}}
             · {{this.vinti}}/{{this.duelli}}
           </span>
         </div>
-        <div class="agent-voce-azioni">
+        <div class="agent-entry-actions">
           {{#if this.distrutto}}
-          <button type="button" class="agent-primario" data-action="riparaDaConsole" data-id="{{this.id}}">
+          <button type="button" class="agent-primary" data-action="riparaDaConsole" data-id="{{this.id}}">
             <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.ConsoleRepair"}}
           </button>
           {{/if}}

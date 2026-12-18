@@ -1,30 +1,30 @@
 /* ------------------------------------------------------------------ */
 /* Roach Race: la corsa                                                 */
-/* Ogni scarafaggio porta il suo colore in `--roach-colore`, scritto sul */
+/* Ogni scarafaggio porta il suo colore in `--roach-color`, scritto sul */
 /* nodo dal template: sei colori per corsa non stanno in un tema.        */
 /* ------------------------------------------------------------------ */
 
-.cprx-agent .agent-roach-nota {
+.cprx-agent .agent-roach-note {
   margin: 0;
-  font-family: var(--agent-titoli);
+  font-family: var(--agent-titles);
   font-size: 0.9rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   text-align: center;
   flex: 0 0 auto;
 }
 
-.cprx-agent .agent-roach-stalla,
-.cprx-agent .agent-roach-arrivi,
-.cprx-agent .agent-roach-pista { flex: 0 0 auto; }
+.cprx-agent .agent-roach-stable,
+.cprx-agent .agent-roach-arrivals,
+.cprx-agent .agent-roach-track { flex: 0 0 auto; }
 
-.cprx-agent .agent-roach-stalla > li {
-  border-bottom: 1px dashed var(--agent-separatore);
+.cprx-agent .agent-roach-stable > li {
+  border-bottom: 1px dashed var(--agent-separator);
 }
-.cprx-agent .agent-roach-stalla > li:last-child { border-bottom: 0; }
+.cprx-agent .agent-roach-stable > li:last-child { border-bottom: 0; }
 
 /* Una riga della stalla e' un bottone, e i bottoni della scocca hanno gia'
    le loro regole (trappole 4 e 32): questa pesa quanto basta a rifarle. */
-.cprx-agent .agent-scocca button.agent-roach-scelta {
+.cprx-agent .agent-shell button.agent-roach-choice {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -34,34 +34,34 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   text-align: left;
-  box-shadow: inset 3px 0 0 var(--roach-colore);
+  box-shadow: inset 3px 0 0 var(--roach-color);
 }
 
-.cprx-agent .agent-scocca button.agent-roach-scelta:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--roach-colore) 10%, transparent);
+.cprx-agent .agent-shell button.agent-roach-choice:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--roach-color) 10%, transparent);
 }
 
-.cprx-agent .agent-scocca button.agent-roach-scelta.mio {
-  background: color-mix(in srgb, var(--roach-colore) 16%, transparent);
-  box-shadow: inset 6px 0 0 var(--roach-colore);
+.cprx-agent .agent-shell button.agent-roach-choice.mio {
+  background: color-mix(in srgb, var(--roach-color) 16%, transparent);
+  box-shadow: inset 6px 0 0 var(--roach-color);
 }
 
-.cprx-agent .agent-scocca button.agent-roach-scelta:disabled { cursor: default; opacity: 1; }
+.cprx-agent .agent-shell button.agent-roach-choice:disabled { cursor: default; opacity: 1; }
 
-.cprx-agent .agent-roach-macchia {
+.cprx-agent .agent-roach-swatch {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  color: var(--roach-colore);
-  background: color-mix(in srgb, var(--roach-colore) 18%, transparent);
+  color: var(--roach-color);
+  background: color-mix(in srgb, var(--roach-color) 18%, transparent);
 }
 
-.cprx-agent .agent-roach-testo {
+.cprx-agent .agent-roach-text {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -69,117 +69,117 @@
   gap: 0.2rem;
 }
 
-.cprx-agent .agent-roach-nome {
-  font-family: var(--agent-titoli);
+.cprx-agent .agent-roach-name {
+  font-family: var(--agent-titles);
   font-weight: 600;
   font-size: 0.98rem;
-  color: var(--agent-testo);
+  color: var(--agent-text);
 }
 
 /* Quanti hanno puntato: un numero e una frase, non un elenco di nomi.
    Il numero sale durante l'attesa — lo scrive il timer della finestra. */
-.cprx-agent .agent-roach-persone {
+.cprx-agent .agent-roach-people {
   font-family: var(--agent-mono);
   font-size: 0.7rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
-.cprx-agent .agent-roach-persone > [data-roach-quanti],
-.cprx-agent .agent-roach-conti > [data-roach-tot] {
-  color: var(--roach-colore, var(--app-tinta, var(--agent-accento)));
+.cprx-agent .agent-roach-people > [data-roach-quanti],
+.cprx-agent .agent-roach-accounts > [data-roach-tot] {
+  color: var(--roach-color, var(--app-tint, var(--agent-accent)));
   font-weight: 700;
 }
 
-.cprx-agent .agent-roach-spunta {
+.cprx-agent .agent-roach-check {
   flex: 0 0 auto;
-  color: var(--roach-colore);
+  color: var(--roach-color);
 }
 
 /* La pista: una corsia per scarafaggio. L'insetto si sposta con
    `--roach-pos`, una frazione fra 0 e 1 che scrive il timer della finestra;
    la pista utile e' la corsia meno l'insetto, cosi' al traguardo non sborda. */
-.cprx-agent .agent-roach-pista {
+.cprx-agent .agent-roach-track {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   padding: 0.75rem 0.85rem;
-  background: var(--agent-vetro);
-  box-shadow: inset 3px 0 0 var(--app-tinta, var(--agent-accento));
+  background: var(--agent-glass);
+  box-shadow: inset 3px 0 0 var(--app-tint, var(--agent-accent));
 }
 
-.cprx-agent .agent-roach-corsia {
+.cprx-agent .agent-roach-lane {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
 }
 
-.cprx-agent .agent-roach-corsia .agent-roach-nome { font-size: 0.85rem; }
-.cprx-agent .agent-roach-corsia.mio .agent-roach-nome { color: var(--roach-colore); }
+.cprx-agent .agent-roach-lane .agent-roach-name { font-size: 0.85rem; }
+.cprx-agent .agent-roach-lane.mio .agent-roach-name { color: var(--roach-color); }
 
-.cprx-agent .agent-roach-binario {
+.cprx-agent .agent-roach-rail {
   position: relative;
   height: 1.4rem;
-  border-bottom: 1px dashed color-mix(in srgb, var(--roach-colore) 45%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--roach-color) 45%, transparent);
   /* Il traguardo: una banda a scacchi sul filo destro. */
   background:
-    repeating-linear-gradient(0deg, var(--agent-testo) 0 4px, transparent 4px 8px)
+    repeating-linear-gradient(0deg, var(--agent-text) 0 4px, transparent 4px 8px)
     right / 3px 100% no-repeat;
 }
 
-.cprx-agent .agent-roach-insetto {
+.cprx-agent .agent-roach-bug {
   position: absolute;
   top: 50%;
   left: calc((100% - 1.2rem) * var(--roach-pos, 0));
   width: 1.2rem;
   transform: translateY(-50%) rotate(90deg);
   text-align: center;
-  color: var(--roach-colore);
+  color: var(--roach-color);
   transition: left 200ms linear;
-  filter: drop-shadow(0 0 4px var(--roach-colore));
+  filter: drop-shadow(0 0 4px var(--roach-color));
 }
 
-.cprx-agent .agent-roach-corsia.mio .agent-roach-insetto { font-size: 1.15rem; }
+.cprx-agent .agent-roach-lane.mio .agent-roach-bug { font-size: 1.15rem; }
 
 /* L'ordine d'arrivo. */
-.cprx-agent .agent-roach-arrivo {
+.cprx-agent .agent-roach-incoming {
   display: flex;
   align-items: center;
   gap: 0.7rem;
   padding: 0.55rem 0.85rem;
-  border-bottom: 1px dashed var(--agent-separatore);
-  box-shadow: inset 3px 0 0 var(--roach-colore);
+  border-bottom: 1px dashed var(--agent-separator);
+  box-shadow: inset 3px 0 0 var(--roach-color);
 }
-.cprx-agent .agent-roach-arrivo:last-child { border-bottom: 0; }
-.cprx-agent .agent-roach-arrivo.mio {
-  background: color-mix(in srgb, var(--roach-colore) 14%, transparent);
+.cprx-agent .agent-roach-incoming:last-child { border-bottom: 0; }
+.cprx-agent .agent-roach-incoming.mio {
+  background: color-mix(in srgb, var(--roach-color) 14%, transparent);
 }
 
-.cprx-agent .agent-roach-posto {
+.cprx-agent .agent-roach-seat {
   flex: 0 0 1.6rem;
   font-family: var(--agent-mono);
   font-size: 1.1rem;
-  color: var(--roach-colore);
+  color: var(--roach-color);
   text-align: center;
 }
 
-.cprx-agent .agent-roach-primo {
-  font-family: var(--agent-titoli);
+.cprx-agent .agent-roach-first {
+  font-family: var(--agent-titles);
   font-weight: 700;
   font-size: 1.6rem;
-  color: var(--app-tinta, var(--agent-accento));
+  color: var(--app-tint, var(--agent-accent));
 }
 
-.cprx-agent .agent-roach-esito.vinto .agent-roach-primo {
-  text-shadow: 0 0 12px var(--app-tinta, var(--agent-accento));
+.cprx-agent .agent-roach-outcome.vinto .agent-roach-first {
+  text-shadow: 0 0 12px var(--app-tint, var(--agent-accent));
 }
 
 /* Quanti puntano: una riga sua sotto il titolo di sezione, perche' li'
    dentro la frase intera sbordava dallo schermo. */
-.cprx-agent .agent-roach-conti {
+.cprx-agent .agent-roach-accounts {
   margin: -0.35rem 0 0;
   font-family: var(--agent-mono);
   font-size: 0.68rem;
   letter-spacing: 0.06em;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   flex: 0 0 auto;
 }
 

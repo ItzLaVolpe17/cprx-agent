@@ -5,30 +5,30 @@
       Tacca, tasti laterali e barretta sono decorazione dichiarata
       (`aria-hidden`): servono a far sembrare un telefono quello che dentro
       e' gia' un telefono. --}}
-<div class="agent-telefono">
+<div class="agent-phone">
 
-  <div class="agent-targhetta" data-manico>
+  <div class="agent-plate" data-manico>
     <i class="fa-solid fa-mobile-screen-button"></i>
-    <span class="agent-targhetta-nome">{{nomeAttore}}</span>
-    <button type="button" class="agent-targhetta-chiudi" data-action="close"
+    <span class="agent-plate-name">{{nomeAttore}}</span>
+    <button type="button" class="agent-plate-close" data-action="close"
             title="{{localize 'CPRX.Close'}}" aria-label="{{localize 'CPRX.Close'}}">
       <i class="fa-solid fa-xmark"></i>
     </button>
   </div>
 
-  <div class="agent-corpo">
-    <i class="agent-tasto-lato sinistra alto" aria-hidden="true"></i>
-    <i class="agent-tasto-lato sinistra basso" aria-hidden="true"></i>
-    <i class="agent-tasto-lato destra" aria-hidden="true"></i>
+  <div class="agent-body">
+    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
+    <i class="agent-button-side destra" aria-hidden="true"></i>
 
 {{!-- La chiave dell'App sta sulla scocca: da li' il foglio di stile da' a
       ogni App la propria tinta e la propria testata, senza che ogni blocco
       debba marcarsi da solo. --}}
-<div class="agent-scocca app-{{appCorrente}}">
+<div class="agent-shell app-{{appCorrente}}">
 
-  <div class="agent-tacca" aria-hidden="true">
-    <i class="agent-tacca-capsula"></i>
-    <i class="agent-tacca-occhio"></i>
+  <div class="agent-notch" aria-hidden="true">
+    <i class="agent-notch-capsule"></i>
+    <i class="agent-notch-eye"></i>
   </div>
 
   {{!-- Lo sfondo sta dietro tutto e non intercetta il mouse. Il velo sopra
@@ -40,38 +40,38 @@
         App si ridisegnano il fondo dello schermo per conto loro, e ognuna
         vincerebbe su una regola generica. --}}
   {{#if sfondoVisibile}}
-  <div class="agent-sfondo" aria-hidden="true" style="background-image: url('{{sfondo}}')"></div>
-  <div class="agent-sfondo-velo" aria-hidden="true"></div>
+  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('{{sfondo}}')"></div>
+  <div class="agent-wallpaper-veil" aria-hidden="true"></div>
   {{/if}}
 
   {{!-- Righe di scansione: stanno sopra a tutto e non intercettano il mouse. --}}
-  <div class="agent-vetro" aria-hidden="true"></div>
-  {{#if scanlines}}<div class="agent-spazzata" aria-hidden="true"></div>{{/if}}
+  <div class="agent-glass" aria-hidden="true"></div>
+  {{#if scanlines}}<div class="agent-sweep" aria-hidden="true"></div>{{/if}}
 
   {{!-- Le sbarrette, le tacche, il «5G» e la batteria sono decorazione
         dichiarata: l'Agent non misura ne' segnale ne' carica, e un numero
         finto accanto a uno vero fa dubitare di tutti e due. --}}
-  <div class="agent-stato">
-    <span class="agent-ora" data-orologio>--:--</span>
-    <i class="agent-sbarra" aria-hidden="true"></i>
-    <span class="agent-rete">CITINET</span>
-    <span class="agent-spia" aria-hidden="true"></span>
+  <div class="agent-status">
+    <span class="agent-time" data-orologio>--:--</span>
+    <i class="agent-slash" aria-hidden="true"></i>
+    <span class="agent-network">CITINET</span>
+    <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     {{#if gps}}<span class="agent-gps" title="{{localize 'CPRX.TrackingGps'}}"><i class="fa-solid fa-location-crosshairs"></i></span>{{/if}}
-    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
-    <span class="agent-banda" aria-hidden="true">5G</span>
-    <i class="agent-sbarra" aria-hidden="true"></i>
-    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-strip" aria-hidden="true">5G</span>
+    <i class="agent-slash" aria-hidden="true"></i>
+    <span class="agent-battery" aria-hidden="true"><b></b></span>
   </div>
 
   {{!-- La chiamata mandata in secondo piano: resta questa striscia, e da qui
         si torna dentro. Sta fuori da ogni vista, quindi legge dal contesto
         comune. --}}
   {{#if chiamataBarra}}
-  <button type="button" class="agent-chiamata-striscia" data-action="chiamataApri">
+  <button type="button" class="agent-call-banner" data-action="chiamataApri">
     <i class="fa-solid {{#if chiamataBarra.gruppo}}fa-users{{else}}fa-phone{{/if}}"></i>
-    <span class="agent-chiamata-striscia-nome">{{chiamataBarra.nome}}</span>
-    <span class="agent-chiamata-striscia-durata" data-durata>{{chiamataBarra.durataTesto}}</span>
+    <span class="agent-call-banner-name">{{chiamataBarra.nome}}</span>
+    <span class="agent-call-banner-duration" data-durata>{{chiamataBarra.durataTesto}}</span>
   </button>
   {{/if}}
 
@@ -83,24 +83,24 @@
   <button type="button" class="agent-banner {{banner.genere}}" data-action="bannerApri"
           data-numero="{{banner.numero}}" data-quando="{{banner.quando}}"
           {{#if banner.email}}data-email="{{banner.email}}"{{/if}}>
-    <i class="{{banner.icona}} agent-banner-icona"></i>
-    <span class="agent-banner-testo">
-      <span class="agent-banner-riga">
-        <b class="agent-banner-nome">{{banner.titolo}}</b>
+    <i class="{{banner.icona}} agent-banner-icon"></i>
+    <span class="agent-banner-text">
+      <span class="agent-banner-row">
+        <b class="agent-banner-name">{{banner.titolo}}</b>
         <span class="agent-banner-app">{{banner.app}}</span>
       </span>
-      <span class="agent-banner-corpo">{{banner.testo}}</span>
+      <span class="agent-banner-body">{{banner.testo}}</span>
     </span>
-    <span class="agent-banner-chiudi" data-action="bannerChiudi" data-quando="{{banner.quando}}"
+    <span class="agent-banner-close" data-action="bannerChiudi" data-quando="{{banner.quando}}"
           title="{{localize 'CPRX.Close'}}"><i class="fa-solid fa-xmark"></i></span>
   </button>
   {{/if}}
 
   {{!-- Il saluto sta qui, nell'accensione: nella barra di stato veniva
         troncato dopo tre parole e non lo leggeva nessuno. --}}
-  <div class="agent-avvio" aria-hidden="true">
-    <span class="agent-avvio-testo">{{bentornato}}</span>
-    <span class="agent-avvio-barra"></span>
+  <div class="agent-boot" aria-hidden="true">
+    <span class="agent-boot-text">{{bentornato}}</span>
+    <span class="agent-boot-bar"></span>
   </div>
 
   {{!-- ====================== PRIMA ACCENSIONE ====================== --}}
@@ -254,19 +254,19 @@
   {{#if dock}}
   <nav class="agent-dock">
     {{#each dock}}
-    <button type="button" class="agent-dock-tessera {{#if this.attiva}}attiva{{/if}}"
+    <button type="button" class="agent-dock-tile {{#if this.attiva}}attiva{{/if}}"
             data-action="apriApp" data-app="{{this.app}}"
             {{#if this.scheda}}data-scheda="{{this.scheda}}"{{/if}}
             title="{{this.etichetta}}">
       <i class="{{this.icona}}"></i>
       <span>{{this.etichetta}}</span>
-      {{#if this.conteggio}}<b class="agent-conta">{{this.conteggio}}</b>{{/if}}
+      {{#if this.conteggio}}<b class="agent-count">{{this.conteggio}}</b>{{/if}}
     </button>
     {{/each}}
   </nav>
   {{/if}}
 
-  <span class="agent-barretta" aria-hidden="true"></span>
+  <span class="agent-handle-bar" aria-hidden="true"></span>
 </div>
 
   </div>

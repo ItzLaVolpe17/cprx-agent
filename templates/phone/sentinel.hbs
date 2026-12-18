@@ -1,20 +1,20 @@
   {{#if vistaSentinel}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">
+    <div class="agent-hero">
+      <span class="agent-label acceso">
         {{#if sentPulito}}{{localize "CPRX.SentClean"}}{{else}}{{localize "CPRX.SentExposed"}}{{/if}}
       </span>
-      <span class="agent-eroe-titolo">
+      <span class="agent-hero-title">
         {{#if sentPulito}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentEsposti}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
       </span>
-      <span class="agent-etichetta">{{localize "CPRX.SentNetwork"}}</span>
+      <span class="agent-label">{{localize "CPRX.SentNetwork"}}</span>
     </div>
 
     {{#if puoScrivere}}
@@ -26,54 +26,54 @@
     {{!-- La qualita' del dispositivo decide i due VD del manuale: uno per
           chi ti hackera da lontano col Breacher, uno per chi l'Agent ce
           l'ha in mano. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentQuality"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentQuality"}}</span>
+      <span class="agent-rule"></span>
     </div>
 
-    <div class="agent-pillole">
+    <div class="agent-pills">
       {{#each sentQualitaScelte}}
-      <button type="button" class="agent-pillola {{#if this.scelta}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#if this.scelta}}attiva{{/if}}"
               data-action="sentQualita" data-qualita="{{this.chiave}}"
               {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.etichetta}}</button>
       {{/each}}
     </div>
 
-    <div class="agent-righe">
-      <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.SentDvRemote"}}</span>
-        <span class="agent-riga-valore">VD {{sentVdRemoto}}</span>
+    <div class="agent-rows">
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.SentDvRemote"}}</span>
+        <span class="agent-row-value">VD {{sentVdRemoto}}</span>
       </div>
-      <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{localize "CPRX.SentDvDirect"}}</span>
-        <span class="agent-riga-valore">VD {{sentVdDiretto}}</span>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.SentDvDirect"}}</span>
+        <span class="agent-row-value">VD {{sentVdDiretto}}</span>
       </div>
     </div>
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentNodes"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentNodes"}}</span>
+      <span class="agent-rule"></span>
     </div>
 
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each sentNodi}}
-      <li class="agent-voce {{#unless this.sicuro}}persa{{/unless}}">
-        <i class="fa-solid fa-circle agent-recente-icona"></i>
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.meta}}</span>
+      <li class="agent-entry {{#unless this.sicuro}}persa{{/unless}}">
+        <i class="fa-solid fa-circle agent-recent-icon"></i>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">{{this.meta}}</span>
         </div>
-        <span class="agent-etichetta">{{this.stato}}</span>
+        <span class="agent-label">{{this.stato}}</span>
       </li>
       {{/each}}
     </ul>
 
     {{#if sentHaRegistro}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentLog"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentLog"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <div class="agent-registro">
+    <div class="agent-log">
       {{#each sentRegistro}}
       <div><span class="{{#unless this.buono}}allarme{{/unless}}">{{this.quando}}</span> {{this.testo}}</div>
       {{/each}}
@@ -81,12 +81,12 @@
     {{/if}}
 
     {{#if puoScrivere}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SentReboot"}}</span>
-      <span class="agent-filetto"></span>
-      {{#if sentRiavvio}}<span class="agent-etichetta">{{sentRiavvio}}</span>{{/if}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentReboot"}}</span>
+      <span class="agent-rule"></span>
+      {{#if sentRiavvio}}<span class="agent-label">{{sentRiavvio}}</span>{{/if}}
     </div>
-    <p class="agent-nota">{{localize "CPRX.SentRebootNote"}}</p>
+    <p class="agent-note">{{localize "CPRX.SentRebootNote"}}</p>
     <button type="button" class="agent-cta scarica" data-action="sentRiavvia">
       {{localize "CPRX.SentRebootNow"}} · {{sentMinuti}}′
     </button>

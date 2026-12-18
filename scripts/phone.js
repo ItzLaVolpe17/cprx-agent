@@ -136,7 +136,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * ha la sua misura.
    */
   static DEFAULT_OPTIONS = {
-    classes: ["cprx", "cprx-agent", "cprx-agent-telefono"],
+    classes: ["cprx", "cprx-agent", "cprx-agent-phone"],
     tag: "div",
     window: {
       frame: false,
@@ -667,7 +667,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         if (contatore) {
           contatore.textContent = String(restano);
           contatore.classList.toggle("poco", restano <= 20);
-          contatore.style.setProperty("--pieno", `${Math.min(100, campo.value.length / massimo * 100)}%`);
+          contatore.style.setProperty("--full", `${Math.min(100, campo.value.length / massimo * 100)}%`);
         }
         for (const tasto of this.element.querySelectorAll(`[data-serve-testo="${chiave}"]`)) {
           tasto.disabled = !campo.value.trim();
@@ -730,8 +730,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // Scorrimento conservato: dopo un acquisto la lista deve restare dov'era.
     // Sulla home scorre la pagina attiva, non il contenitore che le tiene
     // affiancate — quello si muove in orizzontale e non scorre mai.
-    const schermo = this.element.querySelector(".agent-pagina.attiva")
-      ?? this.element.querySelector(".agent-schermo");
+    const schermo = this.element.querySelector(".agent-page.attiva")
+      ?? this.element.querySelector(".agent-screen");
     if (schermo) {
       schermo.scrollTop = this._scorrimento ?? 0;
       schermo.addEventListener("scroll", () => { this._scorrimento = schermo.scrollTop; });

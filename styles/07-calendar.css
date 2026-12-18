@@ -6,36 +6,36 @@
    del mese, che nessun'altra vista ha.
    ===================================================================== */
 
-.cprx-agent .agent-cal-oggi {
+.cprx-agent .agent-cal-today {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   padding: 0.7rem 0.2rem 0.9rem;
 }
 
-.cprx-agent .agent-cal-oggi-data {
+.cprx-agent .agent-cal-today-date {
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   text-transform: capitalize;
 }
 
-.cprx-agent .agent-cal-oggi-ora {
+.cprx-agent .agent-cal-today-time {
   font-size: 2.1rem;
   font-weight: 300;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--agent-accento);
+  color: var(--agent-accent);
 }
 
-.cprx-agent .agent-cal-oggi-sett {
+.cprx-agent .agent-cal-today-week {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
 
-.cprx-agent .agent-cal-barra {
+.cprx-agent .agent-cal-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,32 +43,32 @@
   margin-bottom: 0.4rem;
 }
 
-.cprx-agent .agent-cal-mese {
+.cprx-agent .agent-cal-month {
   font-size: 0.78rem;
   letter-spacing: 0.12em;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
 
 /* Sette colonne uguali. `minmax(0, 1fr)` e non `1fr`: senza il minimo a
    zero una cella con dentro un numero largo allarga la sua colonna e la
    griglia smette di essere regolare. */
-.cprx-agent .agent-cal-griglia {
+.cprx-agent .agent-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
 }
 
-.cprx-agent .agent-cal-iniziale {
+.cprx-agent .agent-cal-initial {
   text-align: center;
   font-size: 0.625rem;
   letter-spacing: 0.06em;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   padding-bottom: 0.2rem;
 }
 
 /* La cella e' un bottone: la regola generica sui bottoni della scocca gli
    darebbe padding e bordo, quindi qui si azzera tutto e si riparte. */
-.cprx-agent .agent-scocca .agent-cal-cella {
+.cprx-agent .agent-shell .agent-cal-cell {
   position: relative;
   display: flex;
   align-items: center;
@@ -78,32 +78,32 @@
   min-width: 0;
   border: 1px solid transparent;
   border-radius: 6px;
-  background: var(--agent-pannello);
-  color: var(--agent-testo);
+  background: var(--agent-panel);
+  color: var(--agent-text);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
 
-.cprx-agent .agent-cal-cella.fuori {
+.cprx-agent .agent-cal-cell.fuori {
   background: transparent;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   opacity: 0.35;
 }
 
-.cprx-agent .agent-scocca .agent-cal-cella.oggi {
-  border-color: var(--agent-accento);
-  color: var(--agent-accento);
+.cprx-agent .agent-shell .agent-cal-cell.oggi {
+  border-color: var(--agent-accent);
+  color: var(--agent-accent);
   font-weight: 600;
 }
 
-.cprx-agent .agent-scocca .agent-cal-cella.scelto {
-  background: var(--agent-accento);
-  color: var(--agent-su-accento);
-  border-color: var(--agent-accento);
+.cprx-agent .agent-shell .agent-cal-cell.scelto {
+  background: var(--agent-accent);
+  color: var(--agent-on-accent);
+  border-color: var(--agent-accent);
 }
 
 /* Il punto dice «qui c'e' qualcosa» senza rubare spazio al numero. */
-.cprx-agent .agent-cal-punto {
+.cprx-agent .agent-cal-dot {
   position: absolute;
   bottom: 3px;
   left: 50%;
@@ -111,28 +111,28 @@
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--agent-accento);
+  background: var(--agent-accent);
 }
 
-.cprx-agent .agent-cal-cella.scelto .agent-cal-punto { background: var(--agent-su-accento); }
+.cprx-agent .agent-cal-cell.scelto .agent-cal-dot { background: var(--agent-on-accent); }
 
 /* Data e ora affiancate: due campi stretti stanno su una riga sola, e
    `min-width: 0` gli impedisce di sfondare la colonna con la loro larghezza
    naturale, che per un `input[type=date]` non e' piccola. */
-.cprx-agent .agent-tempo-riga {
+.cprx-agent .agent-time-row {
   display: flex;
   gap: 0.5rem;
   align-items: flex-end;
 }
 
-.cprx-agent .agent-tempo-riga .agent-campo {
+.cprx-agent .agent-time-row .agent-field {
   flex: 1 1 0;
   min-width: 0;
 }
 
 /* La data nella console: e' una riga di testo, non una cifra, quindi non
-   puo' tenere il corpo enorme di `.agent-conto-cifra`. */
-.cprx-agent .agent-cal-cifra {
+   puo' tenere il corpo enorme di `.agent-account-figure`. */
+.cprx-agent .agent-cal-figure {
   font-size: 1.15rem;
   line-height: 1.3;
   text-transform: capitalize;
@@ -142,94 +142,94 @@
 
 /* La data a sinistra, in colonna: e' la prima cosa che si guarda in un
    elenco di scadenze, non il titolo. */
-.cprx-agent .agent-cal-quando {
+.cprx-agent .agent-cal-when {
   flex: 0 0 auto;
   min-width: 3.2rem;
   font-family: var(--agent-mono);
   font-size: 0.625rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--agent-accento);
+  color: var(--agent-accent);
 }
 
-.cprx-agent .agent-cal-scadenza .agent-voce-cifra {
-  color: var(--agent-critico);
+.cprx-agent .agent-cal-expiry .agent-entry-figure {
+  color: var(--agent-critical);
 }
 
 /* --- il Quartier Generale ------------------------------------------- */
 
 /* Ocra da cantiere: il QG e' la cosa che la squadra si costruisce, e accanto
    all'azzurro di House non deve sembrare la stessa App. */
-.cprx-agent .agent-scocca.app-qg,
-.cprx-agent .agent-icona.app-qg,
-.cprx-agent .agent-voce.app-qg {
-  --app-tinta: #e8a33d;
-  --app-su-tinta: #1a1004;
-  --app-marchio: "QUARTIER GENERALE";
+.cprx-agent .agent-shell.app-qg,
+.cprx-agent .agent-icon.app-qg,
+.cprx-agent .agent-entry.app-qg {
+  --app-tint: #e8a33d;
+  --app-on-tint: #1a1004;
+  --app-brand: "QUARTIER GENERALE";
 }
 
 /* Una miglioria: la piega col nome e cosa fa a sinistra, il tasto a destra.
    La piega si apre sul potenziamento, che e' la riga che si legge una volta. */
-.cprx-agent .agent-qg-voce { align-items: flex-start; }
-.cprx-agent .agent-qg-voce.costruita {
-  box-shadow: inset 3px 0 0 var(--agent-accento);
+.cprx-agent .agent-hq-entry { align-items: flex-start; }
+.cprx-agent .agent-hq-entry.costruita {
+  box-shadow: inset 3px 0 0 var(--agent-accent);
 }
-.cprx-agent .agent-qg-piega { flex: 1 1 auto; min-width: 0; }
-.cprx-agent .agent-qg-piega > summary {
+.cprx-agent .agent-hq-fold { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-hq-fold > summary {
   list-style: none;
   cursor: pointer;
   display: flex;
   flex-direction: column;
 }
-.cprx-agent .agent-qg-piega > summary::-webkit-details-marker { display: none; }
-.cprx-agent .agent-qg-piega > .agent-nota { margin: 0.4rem 0 0; }
-.cprx-agent .agent-qg-voce .agent-voce-titolo .agent-marchietto {
+.cprx-agent .agent-hq-fold > summary::-webkit-details-marker { display: none; }
+.cprx-agent .agent-hq-fold > .agent-note { margin: 0.4rem 0 0; }
+.cprx-agent .agent-hq-entry .agent-entry-title .agent-tag {
   margin-left: 0.4rem;
-  color: var(--agent-accento);
+  color: var(--agent-accent);
 }
-.cprx-agent .agent-qg-azione {
+.cprx-agent .agent-hq-action {
   flex: 0 0 auto;
   align-self: center;
 }
-.cprx-agent .agent-scocca .agent-qg-azione button { width: auto; white-space: nowrap; }
-.cprx-agent .agent-qg-sostegno {
+.cprx-agent .agent-shell .agent-hq-action button { width: auto; white-space: nowrap; }
+.cprx-agent .agent-hq-morale {
   margin: 0.35rem 0 0;
   padding: 0;
   list-style: none;
   font-size: 0.8rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
-.cprx-agent .agent-qg-sostegno b {
+.cprx-agent .agent-hq-morale b {
   display: inline-block;
   min-width: 1.4rem;
-  color: var(--agent-accento);
+  color: var(--agent-accent);
   font-family: var(--agent-mono);
 }
-.cprx-agent .agent-qg-testo { white-space: pre-line; }
+.cprx-agent .agent-hq-text { white-space: pre-line; }
 
 /* Nella console le migliorie portano tre tasti con la scritta: vanno sotto
    il nome, non accanto, o il nome si stringe a una parola per riga. */
-.cprx-agent .agent-qg-console .agent-voce,
-.cprx-agent .agent-console .agent-qg-console > li {
+.cprx-agent .agent-hq-console .agent-entry,
+.cprx-agent .agent-console .agent-hq-console > li {
   flex-wrap: wrap;
 }
-.cprx-agent .agent-qg-console .agent-voce-testo { flex: 1 1 14rem; }
+.cprx-agent .agent-hq-console .agent-entry-text { flex: 1 1 14rem; }
 
 /* --- Corp Link -------------------------------------------------------- */
 
 /* La tessera. E' l'unica scheda del modulo che prende il colore da un dato
-   e non dal foglio di stile: `--corp-tinta` arriva dal template col colore
+   e non dal foglio di stile: `--corp-tint` arriva dal template col colore
    della Corporazione, e di serie ricade sulla tinta dell'App — un badge
    senza colore sarebbe stato un badge grigio, che non e' un badge. */
 .cprx-agent .agent-corp-badge {
-  --corp-tinta: var(--app-tinta);
+  --corp-tint: var(--app-tint);
   background: linear-gradient(150deg,
-    color-mix(in srgb, var(--corp-tinta) 26%, transparent),
-    var(--agent-pannello) 70%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corp-tinta) 40%, transparent);
+    color-mix(in srgb, var(--corp-tint) 26%, transparent),
+    var(--agent-panel) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corp-tint) 40%, transparent);
 }
 
-.cprx-agent .agent-corp-testa {
+.cprx-agent .agent-corp-head {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -238,45 +238,45 @@
 /* Il glifo della Corporazione: un carattere, non un'icona. Le aziende del
    manuale hanno un segno loro, e disegnarne dieci in SVG sarebbe stato
    dieci volte il lavoro per la stessa riga di testo. */
-.cprx-agent .agent-corp-glifo {
+.cprx-agent .agent-corp-glyph {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 0.7rem;
-  background: color-mix(in srgb, var(--corp-tinta) 22%, transparent);
-  color: var(--corp-tinta);
+  background: color-mix(in srgb, var(--corp-tint) 22%, transparent);
+  color: var(--corp-tint);
   font-size: 1rem;
 }
 
-.cprx-agent .agent-corp-glifo.grande {
+.cprx-agent .agent-corp-glyph.grande {
   width: 2.8rem;
   height: 2.8rem;
   font-size: 1.3rem;
 }
 
-.cprx-agent .agent-corp-sospeso {
-  color: var(--agent-critico);
+.cprx-agent .agent-corp-suspended {
+  color: var(--agent-critical);
 }
 
 /* Aperto e chiuso si leggono dal filo a sinistra, come lo stato di un
    lavoro: `box-shadow` e non `border-left`, altrimenti le righe con il
    filo rientrano e l'elenco sembra storto. */
-.cprx-agent .agent-corp-accesso.aperto {
+.cprx-agent .agent-corp-access.aperto {
   box-shadow: inset 3px 0 0 var(--agent-ok);
 }
 
-.cprx-agent .agent-corp-accesso.chiuso {
-  box-shadow: inset 3px 0 0 var(--agent-critico);
+.cprx-agent .agent-corp-access.chiuso {
+  box-shadow: inset 3px 0 0 var(--agent-critical);
 }
 
-.cprx-agent .agent-corp-accesso.chiuso .agent-voce-titolo,
-.cprx-agent .agent-corp-benefit:not(.attivo) .agent-voce-titolo {
-  color: var(--agent-tenue);
+.cprx-agent .agent-corp-access.chiuso .agent-entry-title,
+.cprx-agent .agent-corp-benefit:not(.attivo) .agent-entry-title {
+  color: var(--agent-faint);
 }
 
-.cprx-agent .agent-corp-benefit.attivo .agent-marchietto {
+.cprx-agent .agent-corp-benefit.attivo .agent-tag {
   color: var(--agent-ok);
 }
 
@@ -284,87 +284,87 @@
 
 /* Si legge dal basso, come una tacca di segnale: il gradino dove sei e'
    acceso, gli altri restano indietro. */
-.cprx-agent .agent-rep-scala {
+.cprx-agent .agent-rep-scale {
   display: flex;
   flex-direction: column;
   gap: 2px;
   margin: 0.6rem 0;
 }
 
-.cprx-agent .agent-rep-gradino {
+.cprx-agent .agent-rep-step {
   display: flex;
   align-items: baseline;
   gap: 0.55rem;
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
   border-left: 3px solid transparent;
-  background: var(--agent-pannello);
-  color: var(--agent-tenue);
+  background: var(--agent-panel);
+  color: var(--agent-faint);
   font-size: 0.78rem;
 }
 
-.cprx-agent .agent-rep-gradino.qui {
-  border-left-color: var(--agent-accento);
-  color: var(--agent-testo);
+.cprx-agent .agent-rep-step.qui {
+  border-left-color: var(--agent-accent);
+  color: var(--agent-text);
   font-weight: 600;
 }
 
-.cprx-agent .agent-rep-soglia {
+.cprx-agent .agent-rep-threshold {
   min-width: 2.2rem;
   font-variant-numeric: tabular-nums;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
 
-.cprx-agent .agent-rep-gradino.qui .agent-rep-soglia { color: var(--agent-accento); }
+.cprx-agent .agent-rep-step.qui .agent-rep-threshold { color: var(--agent-accent); }
 
 /* --- il tempo morto -------------------------------------------------- */
 
-.cprx-agent .agent-dt-voce,
-.cprx-agent .agent-dt-riga {
-  border: 1px solid var(--agent-bordo);
-  border-left: 3px solid var(--agent-accento);
+.cprx-agent .agent-dt-entry,
+.cprx-agent .agent-dt-row {
+  border: 1px solid var(--agent-border);
+  border-left: 3px solid var(--agent-accent);
   border-radius: 8px;
   padding: 0.6rem 0.7rem;
   margin-bottom: 0.6rem;
-  background: var(--agent-pannello);
+  background: var(--agent-panel);
 }
 
-.cprx-agent .agent-dt-voce.chiusa { border-left-color: var(--agent-ok); }
+.cprx-agent .agent-dt-entry.chiusa { border-left-color: var(--agent-ok); }
 
-.cprx-agent .agent-dt-capo {
+.cprx-agent .agent-dt-head {
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
 }
 
-.cprx-agent .agent-dt-nome {
+.cprx-agent .agent-dt-name {
   font-weight: 600;
-  color: var(--agent-testo);
+  color: var(--agent-text);
 }
 
-.cprx-agent .agent-dt-stato {
+.cprx-agent .agent-dt-status {
   margin-left: auto;
   font-size: 0.66rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
 
-.cprx-agent .agent-dt-nota {
+.cprx-agent .agent-dt-note {
   margin: 0.4rem 0 0;
   font-size: 0.78rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   white-space: pre-wrap;
 }
 
-.cprx-agent .agent-dt-esito {
+.cprx-agent .agent-dt-outcome {
   margin: 0.5rem 0 0;
   font-size: 0.8rem;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   white-space: pre-wrap;
 }
 
-.cprx-agent .agent-dt-esito span {
+.cprx-agent .agent-dt-outcome span {
   display: block;
   font-size: 0.64rem;
   letter-spacing: 0.08em;

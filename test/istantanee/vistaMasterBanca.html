@@ -1,106 +1,106 @@
-<div class="agent-scocca agent-console app-console">
+<div class="agent-shell agent-console app-console">
 
-  <nav class="agent-console-lato">
-    <span class="agent-console-gruppo">Al tavolo</span>
-    <button type="button" class="agent-console-voce "
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="posta">
       <i class="i"></i><span>posta</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="incarichi">
       <i class="i"></i><span>incarichi</span>
     </button>
-    <button type="button" class="agent-console-voce attiva"
+    <button type="button" class="agent-console-entry attiva"
             data-action="scheda" data-scheda="banca">
       <i class="i"></i><span>banca</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="qg">
       <i class="i"></i><span>qg</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="tempo">
       <i class="i"></i><span>tempo</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="stati">
       <i class="i"></i><span>stati</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="arena">
       <i class="i"></i><span>arena</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="sessione">
       <i class="i"></i><span>sessione</span>
     </button>
-    <span class="agent-console-gruppo">Archivi</span>
-    <button type="button" class="agent-console-voce "
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="ncpd">
       <i class="i"></i><span>ncpd</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="ziggurat">
       <i class="i"></i><span>ziggurat</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="corp">
       <i class="i"></i><span>corp</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="braindance">
       <i class="i"></i><span>braindance</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="garden">
       <i class="i"></i><span>garden</span>
     </button>
   </nav>
 
-  <section class="agent-console-corpo">
-  <header class="agent-console-testa">
+  <section class="agent-console-body">
+  <header class="agent-console-head">
     <h2>Titolo della scheda</h2>
-    <p class="agent-console-guida">A cosa serve questa linguetta.</p>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
   </header>
 
-  <div class="agent-schermo">
+  <div class="agent-screen">
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Pagamenti</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">Pagamenti</span>
+      <span class="agent-rule"></span>
     </div>
 
 
-    <div class="agent-riga">
-      <button type="button" class="agent-largo" data-action="riscuotiMese">
+    <div class="agent-row">
+      <button type="button" class="agent-wide" data-action="riscuotiMese">
         <i class="fa-solid fa-house-chimney"></i>
         Riscuoti il mese —  eb
       </button>
     </div>
 
-    <ul class="agent-elenco">
-      <li class="agent-conto-riga" data-riga>
-        <details class="agent-conto-piega" data-riga-id="1" open>
-        <summary class="agent-conto-chi">
-          <span class="agent-voce-titolo">Zero</span>
-          <span class="agent-voce-sotto">
+    <ul class="agent-list">
+      <li class="agent-account-row" data-riga>
+        <details class="agent-account-fold" data-riga-id="1" open>
+        <summary class="agent-account-who">
+          <span class="agent-entry-title">Zero</span>
+          <span class="agent-entry-under">
             999280 eb
             · Cubicolo · 500 eb/mese
           </span>
         </summary>
 
-        <div class="agent-conto-dentro">
-        <span class="agent-campo-nome">Soldi</span>
-        <div class="agent-riga">
+        <div class="agent-account-inside">
+        <span class="agent-field-name">Soldi</span>
+        <div class="agent-row">
           <input type="number" name="importo" min="1" step="1" placeholder="eb" />
           <input type="text" name="causale" placeholder="Causale" />
         </div>
-        <div class="agent-azioni-riga">
-          <button type="button" class="agent-primario" data-action="paga"
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="paga"
                   data-id="1" data-segno="piu">
             <i class="fa-solid fa-plus"></i> Accredita
           </button>
@@ -109,8 +109,8 @@
           </button>
         </div>
 
-        <span class="agent-campo-nome">Casa e vitto</span>
-        <div class="agent-riga">
+        <span class="agent-field-name">Casa e vitto</span>
+        <div class="agent-row">
           <select data-casa="alloggio" data-id="1" aria-label="Alloggio">
             <option value="cubicolo" selected>Cubicolo · 500 eb</option>
             <option value="conapt" >Conapt · 1000 eb</option>
@@ -122,24 +122,24 @@
         </div>
         </details>
       </li>
-      <li class="agent-conto-riga" data-riga>
-        <details class="agent-conto-piega" data-riga-id="2" >
-        <summary class="agent-conto-chi">
-          <span class="agent-voce-titolo">Kiwi</span>
-          <span class="agent-voce-sotto">
+      <li class="agent-account-row" data-riga>
+        <details class="agent-account-fold" data-riga-id="2" >
+        <summary class="agent-account-who">
+          <span class="agent-entry-title">Kiwi</span>
+          <span class="agent-entry-under">
             100 eb
             · Conapt · 1500 eb/mese
           </span>
         </summary>
 
-        <div class="agent-conto-dentro">
-        <span class="agent-campo-nome">Soldi</span>
-        <div class="agent-riga">
+        <div class="agent-account-inside">
+        <span class="agent-field-name">Soldi</span>
+        <div class="agent-row">
           <input type="number" name="importo" min="1" step="1" placeholder="eb" />
           <input type="text" name="causale" placeholder="Causale" />
         </div>
-        <div class="agent-azioni-riga">
-          <button type="button" class="agent-primario" data-action="paga"
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="paga"
                   data-id="2" data-segno="piu">
             <i class="fa-solid fa-plus"></i> Accredita
           </button>
@@ -148,8 +148,8 @@
           </button>
         </div>
 
-        <span class="agent-campo-nome">Casa e vitto</span>
-        <div class="agent-riga">
+        <span class="agent-field-name">Casa e vitto</span>
+        <div class="agent-row">
           <select data-casa="alloggio" data-id="2" aria-label="Alloggio">
           </select>
           <select data-casa="vitto" data-id="2" aria-label="Vitto">
@@ -161,9 +161,9 @@
     </ul>
 
 
-    <details class="agent-console-piega">
+    <details class="agent-console-fold">
     <summary>Alloggi e vitto</summary>
-    <p class="agent-nota">Le righe del manuale si possono riprezzare, e sotto si aggiungono le proprie. Valgono per tutto il tavolo.</p>
+    <p class="agent-note">Le righe del manuale si possono riprezzare, e sotto si aggiungono le proprie. Valgono per tutto il tavolo.</p>
 
     </details>
   </div>

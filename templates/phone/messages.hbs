@@ -1,53 +1,53 @@
   {{#if vistaMessaggi}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
-      <span class="agent-saldo">{{numeroMio}}</span>
+      <span class="agent-balance">{{numeroMio}}</span>
     </header>
 
-    <div class="agent-cerca">
+    <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
              placeholder="{{localize 'CPRX.Search'}}" />
     </div>
 
-    <div class="agent-pillole">
+    <div class="agent-pills">
       {{#each filtriMsg}}
-      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
               data-action="filtroMsg" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.NoConversation"}}</p>
+    <p class="agent-empty">{{localize "CPRX.NoConversation"}}</p>
     {{else}}
     {{!-- Il non letto e' un punto, non un contatore: quante righe non hai
           letto non cambia niente, che ce ne siano lo cambia. --}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each conversazioni}}
-      <li class="agent-voce agent-filo-riga {{#if this.nonLetti}}nuovo{{/if}} {{#if this.gruppo}}di-gruppo{{/if}}">
-        <span class="agent-tondo-iniziali">
+      <li class="agent-entry agent-thread-row {{#if this.nonLetti}}nuovo{{/if}} {{#if this.gruppo}}di-gruppo{{/if}}">
+        <span class="agent-round-initials">
           {{#if this.gruppo}}<i class="fa-solid fa-users"></i>
           {{else if this.senzaNome}}<i class="fa-solid fa-user"></i>
           {{else}}{{this.iniziale}}{{/if}}
         </span>
-        <button type="button" class="agent-voce-apri" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="apriConversazione"
                 data-numero="{{this.numero}}">
-          <span class="agent-filo-testata">
-            <span class="agent-voce-titolo">{{this.nome}}</span>
-            <span class="agent-filo-quando">{{this.quando}}</span>
+          <span class="agent-thread-header">
+            <span class="agent-entry-title">{{this.nome}}</span>
+            <span class="agent-thread-when">{{this.quando}}</span>
           </span>
-          <span class="agent-filo-coda">
-            <span class="agent-voce-sotto">{{this.anteprima}}</span>
-            {{#if this.nonLetti}}<i class="agent-punto"></i>{{/if}}
+          <span class="agent-thread-queue">
+            <span class="agent-entry-under">{{this.anteprima}}</span>
+            {{#if this.nonLetti}}<i class="agent-dot"></i>{{/if}}
           </span>
         </button>
         {{#if ../puoScrivere}}
-        <div class="agent-voce-azioni">
-          <button type="button" class="agent-solo-icona" data-action="cancellaChat"
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="cancellaChat"
                   data-numero="{{this.numero}}" title="{{localize 'CPRX.DeleteChat'}}">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -65,15 +65,15 @@
           elenco. --}}
     {{#if puoScrivere}}
     {{#if compositore}}
-    <div class="agent-riga">
+    <div class="agent-row">
       <input type="text" name="composto" value="" placeholder="{{localize 'CPRX.NewNumber'}}" />
-      <button type="button" class="agent-solo-icona" data-action="apriConversazione"
+      <button type="button" class="agent-only-icon" data-action="apriConversazione"
               title="{{localize 'CPRX.Write'}}"><i class="fa-solid fa-pen-to-square"></i></button>
-      <button type="button" class="agent-solo-icona" data-action="gruppoNuovo"
+      <button type="button" class="agent-only-icon" data-action="gruppoNuovo"
               title="{{localize 'CPRX.GroupNew'}}"><i class="fa-solid fa-users"></i></button>
     </div>
     {{/if}}
-    <button type="button" class="agent-tasto-lungo {{#if compositore}}attivo{{/if}}"
+    <button type="button" class="agent-button-long {{#if compositore}}attivo{{/if}}"
             data-action="compositore">
       {{#if compositore}}{{localize "CPRX.Cancel"}}{{else}}{{localize "CPRX.NewMessage"}}{{/if}}
     </button>

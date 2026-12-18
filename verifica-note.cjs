@@ -75,7 +75,7 @@ prova("una nota vuota non fa niente", formattaNota("") === "" && formattaNota(nu
 
 const spesa = "Spesa\n- [ ] kibble\n- [x] munizioni\n- [ ] kibble\n* [X] batterie";
 const html = formattaNota(spesa, { spuntabile: true, id: "n1" });
-prova("le caselle sono una lista sola", (html.match(/agent-nota-spunte/g) ?? []).length === 1);
+prova("le caselle sono una lista sola", (html.match(/agent-note-checks/g) ?? []).length === 1);
 prova("la casella porta il numero della sua riga",
   html.includes('data-riga="1"') && html.includes('data-riga="3"') && !html.includes('data-riga="0"'));
 prova("la spuntata si vede", (html.match(/class="fatta"/g) ?? []).length === 2);

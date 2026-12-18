@@ -1,26 +1,26 @@
   {{#if vistaBlocco}}
-  <div class="agent-schermo agent-blocco-vetro">
-    <div class="agent-blocco-ora">
-      <span class="agent-orologione" data-orologio>--:--</span>
-      <span class="agent-blocco-data">{{dataLunga}}</span>
+  <div class="agent-screen agent-lock-glass">
+    <div class="agent-lock-time">
+      <span class="agent-big-clock" data-orologio>--:--</span>
+      <span class="agent-lock-date">{{dataLunga}}</span>
     </div>
 
-    <div class="agent-blocco-chi">
-      <span class="agent-blocco-nome">{{nomeBlocco}}</span>
-      <span class="agent-blocco-riga">{{numeroMio}}</span>
+    <div class="agent-lock-who">
+      <span class="agent-lock-name">{{nomeBlocco}}</span>
+      <span class="agent-lock-row">{{numeroMio}}</span>
     </div>
 
     {{#if nonLetti}}
-    <div class="agent-blocco-avviso">
+    <div class="agent-lock-notice">
       <i class="fa-solid fa-comment-sms"></i>
       {{localize "CPRX.MessagesNotRead"}} · {{nonLetti}}
     </div>
     {{/if}}
 
-    <button type="button" class="agent-impronta" data-action="sblocca"
+    <button type="button" class="agent-fingerprint" data-action="sblocca"
             title="{{localize 'CPRX.Unlock'}}" aria-label="{{localize 'CPRX.Unlock'}}">
       <i class="fa-solid fa-fingerprint"></i>
     </button>
-    <span class="agent-blocco-invito">{{localize "CPRX.Unlock"}}</span>
+    <span class="agent-lock-invite">{{localize "CPRX.Unlock"}}</span>
   </div>
   {{/if}}

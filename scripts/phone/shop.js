@@ -156,7 +156,7 @@ export const metodi = {
       for (const nodo of this.element.querySelectorAll("[data-catalogo-fatti]")) nodo.textContent = String(fatti);
       for (const nodo of this.element.querySelectorAll("[data-catalogo-totali]")) nodo.textContent = String(totali);
       for (const nodo of this.element.querySelectorAll("[data-catalogo-barra]")) {
-        nodo.style.setProperty("--pieno", `${totali ? Math.round(fatti / totali * 100) : 0}%`);
+        nodo.style.setProperty("--full", `${totali ? Math.round(fatti / totali * 100) : 0}%`);
       }
     }, 250);
   },

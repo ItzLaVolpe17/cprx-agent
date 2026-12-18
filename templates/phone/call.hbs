@@ -1,19 +1,19 @@
   {{#if vistaChiamata}}
-  <div class="agent-schermo agent-chiamata">
-    <span class="agent-chiamata-stato">{{chiamata.etichettaStato}}</span>
+  <div class="agent-screen agent-call">
+    <span class="agent-call-status">{{chiamata.etichettaStato}}</span>
 
-    <div class="agent-chiamata-tondo" aria-hidden="true">
+    <div class="agent-call-round" aria-hidden="true">
       {{#if chiamata.gruppo}}<i class="fa-solid fa-users"></i>
       {{else}}<span>{{chiamata.iniziali}}</span>{{/if}}
     </div>
 
-    <span class="agent-chiamata-nome">{{chiamata.nome}}</span>
-    <span class="agent-chiamata-numero">{{chiamata.etichettaNumero}}</span>
-    <span class="agent-chiamata-durata" data-durata>{{chiamata.durataTesto}}</span>
+    <span class="agent-call-name">{{chiamata.nome}}</span>
+    <span class="agent-call-number">{{chiamata.etichettaNumero}}</span>
+    <span class="agent-call-duration" data-durata>{{chiamata.durataTesto}}</span>
 
     {{!-- In un gruppo si vede chi c'e' dentro e chi sta ancora squillando. --}}
     {{#if chiamata.gruppo}}
-    <ul class="agent-chiamata-gente">
+    <ul class="agent-call-people">
       {{#each chiamata.partecipanti}}
       <li class="{{#if this.inLinea}}in-linea{{/if}}">
         <i class="fa-solid {{#if this.inLinea}}fa-phone{{else}}fa-signal{{/if}}"></i>
@@ -24,22 +24,22 @@
     {{/if}}
 
     {{#if invito}}
-    <div class="agent-chiamata-invito">
+    <div class="agent-call-invite">
       {{#if haInvitabili}}
-      <ul class="agent-elenco agent-scelte">
+      <ul class="agent-list agent-choices">
         {{#each invitabili}}
-        <li class="agent-voce">
-          <label class="agent-scelta">
+        <li class="agent-entry">
+          <label class="agent-choice">
             <input type="checkbox" name="invita-{{this.numero}}" />
-            <span class="agent-voce-titolo">{{this.nome}}</span>
+            <span class="agent-entry-title">{{this.nome}}</span>
           </label>
         </li>
         {{/each}}
       </ul>
       {{/if}}
-      <div class="agent-riga">
+      <div class="agent-row">
         <input type="text" name="invitaNumeri" placeholder="{{localize 'CPRX.GroupOthersNumbers'}}" />
-        <button type="button" class="agent-primario agent-solo-icona" data-action="chiamataInvita"
+        <button type="button" class="agent-primary agent-only-icon" data-action="chiamataInvita"
                 title="{{localize 'CPRX.CallInvite'}}"><i class="fa-solid fa-user-plus"></i></button>
       </div>
     </div>
@@ -50,26 +50,26 @@
           vivavoce e registrazione qui non esisterebbero, e un tasto che non
           fa niente e' peggio di un tasto che manca. --}}
     {{#if puoAggiungere}}
-    <div class="agent-chiamata-comandi">
-      <button type="button" class="agent-chiamata-comando" data-action="chiamataAggiungi">
+    <div class="agent-call-controls">
+      <button type="button" class="agent-call-control" data-action="chiamataAggiungi">
         <i class="fa-solid fa-user-plus"></i>
         <span>{{localize "CPRX.CallAdd"}}</span>
       </button>
-      <button type="button" class="agent-chiamata-comando" data-action="chiamataSfondo">
+      <button type="button" class="agent-call-control" data-action="chiamataSfondo">
         <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
         <span>{{localize "CPRX.CallWallpaper"}}</span>
       </button>
     </div>
     {{/if}}
 
-    <div class="agent-chiamata-tasti">
+    <div class="agent-call-buttons">
       {{#if chiamata.daRispondere}}
-      <button type="button" class="agent-tondo agent-tondo-verde" data-action="rispondiChiamata"
+      <button type="button" class="agent-round agent-round-green" data-action="rispondiChiamata"
               title="{{localize 'CPRX.Answer'}}" aria-label="{{localize 'CPRX.Answer'}}">
         <i class="fa-solid fa-phone"></i>
       </button>
       {{/if}}
-      <button type="button" class="agent-tondo agent-tondo-rosso" data-action="chiudiChiamata"
+      <button type="button" class="agent-round agent-round-red" data-action="chiudiChiamata"
               title="{{chiamata.etichettaChiudi}}" aria-label="{{chiamata.etichettaChiudi}}">
         <i class="fa-solid fa-phone-slash"></i>
       </button>

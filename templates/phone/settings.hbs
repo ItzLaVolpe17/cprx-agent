@@ -1,13 +1,13 @@
   {{#if vistaImpostazioni}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
+  <div class="agent-screen">
+    <header class="agent-header">
       {{#if impSezione}}
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="impSezione" data-sezione=""
+      <button type="button" class="agent-back agent-only-icon" data-action="impSezione" data-sezione=""
               title="{{localize 'CPRX.Settings'}}">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       {{else}}
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       {{/if}}
@@ -18,33 +18,33 @@
     {{#if impElenco}}
     {{!-- Chi sei, in cima: e' la prima riga delle impostazioni di qualunque
           telefono. Si tocca e si cambiano i nomi. --}}
-    <button type="button" class="agent-identita-scheda agent-imp-profilo" data-action="impSezione" data-sezione="profilo">
-      <span class="agent-tondo-iniziali">{{iniziale}}</span>
-      <span class="agent-identita-testo">
-        <span class="agent-voce-titolo">{{identitaNome}}</span>
-        <span class="agent-etichetta">{{identitaRiga}}</span>
+    <button type="button" class="agent-identity-sheet agent-set-profile" data-action="impSezione" data-sezione="profilo">
+      <span class="agent-round-initials">{{iniziale}}</span>
+      <span class="agent-identity-text">
+        <span class="agent-entry-title">{{identitaNome}}</span>
+        <span class="agent-label">{{identitaRiga}}</span>
       </span>
-      <i class="fa-solid fa-chevron-right agent-imp-freccia"></i>
+      <i class="fa-solid fa-chevron-right agent-set-arrow"></i>
     </button>
 
     {{#each impGruppi}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{this.nome}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{this.nome}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <div class="agent-righe agent-imp-gruppo">
+    <div class="agent-rows agent-set-group">
       {{#each this.voci}}
-      <button type="button" class="agent-riga-stato agent-imp-voce" data-action="impSezione" data-sezione="{{this.chiave}}">
-        <span class="agent-imp-tessera"><i class="{{this.icona}}"></i></span>
-        <span class="agent-riga-nome">{{this.nome}}</span>
-        {{#if this.valore}}<span class="agent-imp-valore">{{this.valore}}</span>{{/if}}
-        <i class="fa-solid fa-chevron-right agent-imp-freccia"></i>
+      <button type="button" class="agent-row-status agent-set-entry" data-action="impSezione" data-sezione="{{this.chiave}}">
+        <span class="agent-set-tile"><i class="{{this.icona}}"></i></span>
+        <span class="agent-row-name">{{this.nome}}</span>
+        {{#if this.valore}}<span class="agent-set-value">{{this.valore}}</span>{{/if}}
+        <i class="fa-solid fa-chevron-right agent-set-arrow"></i>
       </button>
       {{/each}}
     </div>
     {{/each}}
 
-    <button type="button" class="agent-tasto-lungo" data-action="blocca">
+    <button type="button" class="agent-button-long" data-action="blocca">
       <i class="fa-solid fa-lock"></i> {{localize "CPRX.LockDevice"}}
     </button>
     {{/if}}
@@ -53,28 +53,28 @@
     {{!-- Handle e nome vero. Il saluto usa l'uno o l'altro: non c'e' un
           terzo nome da inventare. --}}
     {{#if imp_profilo}}
-    <div class="agent-identita-scheda">
-      <span class="agent-tondo-iniziali">{{iniziale}}</span>
-      <span class="agent-identita-testo">
-        <span class="agent-voce-titolo">{{identitaNome}}</span>
-        <span class="agent-etichetta">{{identitaRiga}}</span>
+    <div class="agent-identity-sheet">
+      <span class="agent-round-initials">{{iniziale}}</span>
+      <span class="agent-identity-text">
+        <span class="agent-entry-title">{{identitaNome}}</span>
+        <span class="agent-label">{{identitaRiga}}</span>
       </span>
     </div>
-    <label class="agent-campo">
-      <span class="agent-campo-nome">{{localize "CPRX.FieldHandle"}}</span>
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.FieldHandle"}}</span>
       <input type="text" name="handle" value="{{handle}}" placeholder="{{nomeAttore}}"
              {{#unless puoScrivere}}disabled{{/unless}} />
     </label>
-    <label class="agent-campo">
-      <span class="agent-campo-nome">{{localize "CPRX.FieldNameReal"}}</span>
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.FieldNameReal"}}</span>
       <input type="text" name="nomeVero" value="{{nomeVero}}" placeholder="{{nomeAttore}}"
              {{#unless puoScrivere}}disabled{{/unless}} />
     </label>
-    <label class="agent-interruttore">
+    <label class="agent-switch">
       <input type="checkbox" name="saluto" {{#unless salutoHandle}}checked{{/unless}}
              {{#unless puoScrivere}}disabled{{/unless}} />
-      <span class="agent-leva"></span>
-      <span class="agent-interruttore-nome">{{localize "CPRX.GreetingWithName"}}</span>
+      <span class="agent-toggle"></span>
+      <span class="agent-switch-name">{{localize "CPRX.GreetingWithName"}}</span>
     </label>
     {{#if puoScrivere}}
     <button type="button" class="agent-cta" data-action="salvaPreferenze">
@@ -85,13 +85,13 @@
 
     {{!-- ======================== ASPETTO =========================== --}}
     {{#if imp_aspetto}}
-    <h4 class="agent-sezione">{{localize "CPRX.Theme"}}</h4>
-    <div class="agent-temi">
+    <h4 class="agent-section">{{localize "CPRX.Theme"}}</h4>
+    <div class="agent-themes">
       {{#each temi}}
-      <button type="button" class="agent-tema macchia-{{this.chiave}} {{#if this.attivo}}attivo{{/if}}"
+      <button type="button" class="agent-theme macchia-{{this.chiave}} {{#if this.attivo}}attivo{{/if}}"
               data-action="scegliTema" data-tema="{{this.chiave}}">
-        <span class="agent-tema-macchia"></span>
-        <span class="agent-tema-nome">{{this.etichetta}}</span>
+        <span class="agent-theme-swatch"></span>
+        <span class="agent-theme-name">{{this.etichetta}}</span>
       </button>
       {{/each}}
     </div>
@@ -99,111 +99,111 @@
     {{!-- Lo sfondo: una lista chiusa, spedita col modulo. Qui non si carica
           niente — vale ancora la regola per cui dall'Agent nel mondo non
           entrano immagini. --}}
-    <h4 class="agent-sezione">{{localize "CPRX.Wallpaper"}}</h4>
-    <div class="agent-riga-stato">
-      <span class="agent-riga-nome">{{localize "CPRX.WallpaperNote"}}</span>
-      <span class="agent-riga-valore">{{sfondoNome}}</span>
+    <h4 class="agent-section">{{localize "CPRX.Wallpaper"}}</h4>
+    <div class="agent-row-status">
+      <span class="agent-row-name">{{localize "CPRX.WallpaperNote"}}</span>
+      <span class="agent-row-value">{{sfondoNome}}</span>
     </div>
-    <div class="agent-sfondi">
+    <div class="agent-wallpapers">
       {{#each sfondi}}
-      <button type="button" class="agent-sfondo-scelta {{#if this.scelto}}scelto{{/if}} {{#unless this.url}}vuoto{{/unless}}"
+      <button type="button" class="agent-wallpaper-choice {{#if this.scelto}}scelto{{/if}} {{#unless this.url}}vuoto{{/unless}}"
               data-action="sfondo" data-sfondo="{{this.chiave}}"
               title="{{this.etichetta}}" aria-label="{{this.etichetta}}"
               {{#if this.url}}style="background-image: url('{{this.url}}')"{{/if}}
               {{#unless ../puoScrivere}}disabled{{/unless}}>
-        <span class="agent-sfondo-nome">{{this.etichetta}}</span>
-        {{#if this.scelto}}<i class="fa-solid fa-check agent-sfondo-spunta"></i>{{/if}}
+        <span class="agent-wallpaper-name">{{this.etichetta}}</span>
+        {{#if this.scelto}}<i class="fa-solid fa-check agent-wallpaper-check"></i>{{/if}}
       </button>
       {{/each}}
     </div>
 
-    <h4 class="agent-sezione">{{localize "CPRX.Screen"}}</h4>
-    <div class="agent-righe">
-      <button type="button" class="agent-riga-stato" data-action="impLeva" data-chiave="scanlines">
-        <span class="agent-riga-nome">{{localize "CPRX.SetToggle_scanlines"}}</span>
-        <span class="agent-leva {{#if scanlines}}acceso{{/if}}"></span>
+    <h4 class="agent-section">{{localize "CPRX.Screen"}}</h4>
+    <div class="agent-rows">
+      <button type="button" class="agent-row-status" data-action="impLeva" data-chiave="scanlines">
+        <span class="agent-row-name">{{localize "CPRX.SetToggle_scanlines"}}</span>
+        <span class="agent-toggle {{#if scanlines}}acceso{{/if}}"></span>
       </button>
     </div>
 
-    <h4 class="agent-sezione">{{localize "CPRX.Accent"}}</h4>
-    <div class="agent-riga">
+    <h4 class="agent-section">{{localize "CPRX.Accent"}}</h4>
+    <div class="agent-row">
       <input type="text" name="accento" value="{{accento}}" placeholder="#00d4a0" />
       <button type="button" data-action="salvaPreferenze">{{localize "CPRX.Save"}}</button>
     </div>
-    <p class="agent-nota">{{localize "CPRX.SetNoteClient"}}</p>
+    <p class="agent-note">{{localize "CPRX.SetNoteClient"}}</p>
     {{/if}}
 
     {{!-- ==================== SUONI E NOTIFICHE ====================== --}}
     {{#if imp_suoni}}
-    <div class="agent-righe">
+    <div class="agent-rows">
       {{#each impLeve}}
-      <button type="button" class="agent-riga-stato agent-imp-leva" data-action="impLeva" data-chiave="{{this.chiave}}">
-        <span class="agent-imp-leva-testo">
-          <span class="agent-riga-nome">{{this.nome}}</span>
-          <span class="agent-imp-leva-nota">{{this.nota}}</span>
+      <button type="button" class="agent-row-status agent-set-toggle" data-action="impLeva" data-chiave="{{this.chiave}}">
+        <span class="agent-set-toggle-text">
+          <span class="agent-row-name">{{this.nome}}</span>
+          <span class="agent-set-toggle-note">{{this.nota}}</span>
         </span>
-        <span class="agent-leva {{#if this.acceso}}acceso{{/if}}"></span>
+        <span class="agent-toggle {{#if this.acceso}}acceso{{/if}}"></span>
       </button>
       {{/each}}
     </div>
-    <p class="agent-nota">{{localize "CPRX.SetNoteClient"}}</p>
+    <p class="agent-note">{{localize "CPRX.SetNoteClient"}}</p>
     {{/if}}
 
     {{!-- ===================== NUMERO E PRIVACY ====================== --}}
     {{#if imp_privacy}}
-    <h4 class="agent-sezione">{{localize "CPRX.NumberAgent"}}</h4>
-    <div class="agent-riga">
+    <h4 class="agent-section">{{localize "CPRX.NumberAgent"}}</h4>
+    <div class="agent-row">
       <input type="text" value="{{numero}}" readonly />
       {{#if puoScrivere}}
-      <button type="button" class="agent-solo-icona" data-action="rigeneraNumero"
+      <button type="button" class="agent-only-icon" data-action="rigeneraNumero"
               title="{{localize 'CPRX.RegenerateNumber'}}"><i class="fa-solid fa-arrows-rotate"></i></button>
       {{/if}}
     </div>
 
-    <div class="agent-righe">
-      <button type="button" class="agent-riga-stato" data-action="commuta" data-flag="gps"
+    <div class="agent-rows">
+      <button type="button" class="agent-row-status" data-action="commuta" data-flag="gps"
               {{#unless puoScrivere}}disabled{{/unless}}>
-        <span class="agent-riga-nome">{{localize "CPRX.TrackingGps"}}</span>
-        <span class="agent-leva {{#if gps}}acceso{{/if}}"></span>
+        <span class="agent-row-name">{{localize "CPRX.TrackingGps"}}</span>
+        <span class="agent-toggle {{#if gps}}acceso{{/if}}"></span>
       </button>
     </div>
 
     {{!-- Verso chi il numero esce coperto. Il segno sta sulla voce di
           rubrica: qui si vede tutto insieme e si cambia con un tocco. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.SetNumberHidden"}}</span>
-      <span class="agent-filetto"></span>
-      {{#if impCoperti}}<span class="agent-etichetta acceso">{{impCoperti}}</span>{{/if}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SetNumberHidden"}}</span>
+      <span class="agent-rule"></span>
+      {{#if impCoperti}}<span class="agent-label acceso">{{impCoperti}}</span>{{/if}}
     </div>
     {{#if impContatti.length}}
-    <div class="agent-righe">
+    <div class="agent-rows">
       {{#each impContatti}}
-      <button type="button" class="agent-riga-stato" data-action="impNascondi" data-id="{{this.id}}"
+      <button type="button" class="agent-row-status" data-action="impNascondi" data-id="{{this.id}}"
               {{#unless ../puoScrivere}}disabled{{/unless}}>
-        <span class="agent-riga-nome">{{this.nome}}</span>
-        <span class="agent-leva {{#if this.nascosto}}acceso{{/if}}"></span>
+        <span class="agent-row-name">{{this.nome}}</span>
+        <span class="agent-toggle {{#if this.nascosto}}acceso{{/if}}"></span>
       </button>
       {{/each}}
     </div>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.SetNoContact"}}</p>
+    <p class="agent-empty">{{localize "CPRX.SetNoContact"}}</p>
     {{/if}}
-    <p class="agent-nota">{{localize "CPRX.NumberHiddenNote"}}</p>
+    <p class="agent-note">{{localize "CPRX.NumberHiddenNote"}}</p>
     {{/if}}
 
     {{!-- ========================== APP ============================== --}}
     {{#if imp_app}}
     {{#if impApp.length}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each impApp}}
-      <li class="agent-voce">
-        <span class="agent-imp-tessera"><i class="{{this.icona}}"></i></span>
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.produttore}}{{#if this.mensile}} · {{localize "CPRX.SetMonthly"}}{{/if}}</span>
+      <li class="agent-entry">
+        <span class="agent-set-tile"><i class="{{this.icona}}"></i></span>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">{{this.produttore}}{{#if this.mensile}} · {{localize "CPRX.SetMonthly"}}{{/if}}</span>
         </div>
         {{#if ../puoScrivere}}{{#unless this.fissa}}
-        <div class="agent-voce-azioni">
+        <div class="agent-entry-actions">
           <button type="button" data-action="disinstallaApp" data-chiave="{{this.chiave}}">
             {{localize "CPRX.Uninstall"}}
           </button>
@@ -213,30 +213,30 @@
       {{/each}}
     </ul>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.SetNoApp"}}</p>
+    <p class="agent-empty">{{localize "CPRX.SetNoApp"}}</p>
     {{/if}}
-    <p class="agent-nota">{{localize "CPRX.SetAppNote"}}</p>
-    <button type="button" class="agent-tasto-lungo" data-action="apriApp" data-app="appstore">
+    <p class="agent-note">{{localize "CPRX.SetAppNote"}}</p>
+    <button type="button" class="agent-button-long" data-action="apriApp" data-app="appstore">
       <i class="fa-solid fa-cloud-arrow-down"></i> {{localize "CPRX.AppStore"}}
     </button>
     {{/if}}
 
     {{!-- ====================== DISPOSITIVO ========================== --}}
     {{#if imp_dispositivo}}
-    <div class="agent-righe">
+    <div class="agent-rows">
       {{#each impInfo}}
-      <div class="agent-riga-stato">
-        <span class="agent-riga-nome">{{this.nome}}</span>
-        <span class="agent-riga-valore">{{this.valore}}</span>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{this.nome}}</span>
+        <span class="agent-row-value">{{this.valore}}</span>
       </div>
       {{/each}}
     </div>
-    <span class="agent-barra agent-imp-barra" aria-hidden="true"><i style="width: {{impArchivioPercento}}%"></i></span>
-    <div class="agent-righe">
-      <button type="button" class="agent-riga-stato" data-action="commuta" data-flag="agentInterno"
+    <span class="agent-bar agent-set-bar" aria-hidden="true"><i style="width: {{impArchivioPercento}}%"></i></span>
+    <div class="agent-rows">
+      <button type="button" class="agent-row-status" data-action="commuta" data-flag="agentInterno"
               {{#unless puoScrivere}}disabled{{/unless}}>
-        <span class="agent-riga-nome">{{localize "CPRX.AgentInternal"}}</span>
-        <span class="agent-leva {{#if agentInterno}}acceso{{/if}}"></span>
+        <span class="agent-row-name">{{localize "CPRX.AgentInternal"}}</span>
+        <span class="agent-toggle {{#if agentInterno}}acceso{{/if}}"></span>
       </button>
     </div>
     {{/if}}
@@ -248,20 +248,20 @@
           tocca le App comprate ne' i soldi. --}}
     {{#if imp_backup}}
     {{#if puoScrivere}}
-    <h4 class="agent-sezione">{{localize "CPRX.Backup"}}</h4>
-    <p class="agent-nota">{{localize "CPRX.BackupNote"}}</p>
-    <div class="agent-nota-comandi">
-      <button type="button" class="agent-tasto-lungo" data-action="agentEsporta">
+    <h4 class="agent-section">{{localize "CPRX.Backup"}}</h4>
+    <p class="agent-note">{{localize "CPRX.BackupNote"}}</p>
+    <div class="agent-note-controls">
+      <button type="button" class="agent-button-long" data-action="agentEsporta">
         <i class="fa-solid fa-file-export"></i> {{localize "CPRX.BackupExport"}}
       </button>
-      <button type="button" class="agent-tasto-lungo" data-action="agentImporta">
+      <button type="button" class="agent-button-long" data-action="agentImporta">
         <i class="fa-solid fa-file-import"></i> {{localize "CPRX.BackupImport"}}
       </button>
     </div>
 
-    <h4 class="agent-sezione">{{localize "CPRX.Reset"}}</h4>
-    <p class="agent-nota">{{localize "CPRX.ResetNote"}}</p>
-    <button type="button" class="agent-tasto-lungo agent-pericolo" data-action="ripristina">
+    <h4 class="agent-section">{{localize "CPRX.Reset"}}</h4>
+    <p class="agent-note">{{localize "CPRX.ResetNote"}}</p>
+    <button type="button" class="agent-button-long agent-danger" data-action="ripristina">
       {{localize "CPRX.ResetDevice"}}
     </button>
     {{/if}}

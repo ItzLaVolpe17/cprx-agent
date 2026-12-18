@@ -311,7 +311,7 @@ export async function inviaRoach(dati) {
   };
   return ChatMessage.create({
     speaker: { alias: "AGENT" },
-    content: `<div class="cprx-busta">${cartaChat(carico)}</div>`,
+    content: `<div class="cprx-envelope">${cartaChat(carico)}</div>`,
     whisper: game.users.map(u => u.id),
     flags: { [MODULO]: carico }
   });

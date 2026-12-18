@@ -5,31 +5,31 @@
    grassetto e @handle tenue sulla stessa riga, il testo, la barra delle
    azioni con le cifre accanto alle icone. Niente pannelli: le righe sono
    separate da un filo, e il feed scorre da bordo a bordo. */
-.cprx-agent .agent-x { --x-filo: color-mix(in srgb, var(--agent-testo) 12%, transparent); --x-cuore: #f91880; }
+.cprx-agent .agent-x { --x-thread: color-mix(in srgb, var(--agent-text) 12%, transparent); --x-heart: #f91880; }
 
-.cprx-agent .agent-x-schede {
+.cprx-agent .agent-x-sheets {
   display: flex;
   margin: -0.4rem -0.75rem 0;
-  border-bottom: 1px solid var(--x-filo);
+  border-bottom: 1px solid var(--x-thread);
   flex: 0 0 auto;
 }
-.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda {
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet {
   flex: 1 1 0;
   width: auto;
   padding: 0.75rem 0 0.65rem;
   border: 0;
   border-radius: 0;
   background: transparent;
-  font-family: var(--agent-titoli, inherit);
+  font-family: var(--agent-titles, inherit);
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   position: relative;
 }
-.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda.attiva { color: var(--agent-testo); background: transparent; }
-.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda.attiva::after {
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.attiva { color: var(--agent-text); background: transparent; }
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.attiva::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -38,10 +38,10 @@
   height: 4px;
   border-radius: 2px;
   transform: translateX(-50%);
-  background: var(--agent-accento);
+  background: var(--agent-accent);
 }
-.cprx-agent .agent-scocca .agent-x-schede button.agent-x-scheda:hover {
-  background: color-mix(in srgb, var(--agent-testo) 5%, transparent);
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet:hover {
+  background: color-mix(in srgb, var(--agent-text) 5%, transparent);
 }
 
 .cprx-agent .agent-x-feed {
@@ -55,7 +55,7 @@
   grid-template-columns: 2.5rem 1fr;
   gap: 0.65rem;
   padding: 0.75rem 0.75rem 0.4rem;
-  border-bottom: 1px solid var(--x-filo);
+  border-bottom: 1px solid var(--x-thread);
 }
 .cprx-agent .agent-x-avatar {
   display: grid;
@@ -63,41 +63,41 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--avatar, var(--agent-accento)) 28%, var(--agent-pannello));
-  color: var(--avatar, var(--agent-accento));
+  background: color-mix(in srgb, var(--avatar, var(--agent-accent)) 28%, var(--agent-panel));
+  color: var(--avatar, var(--agent-accent));
   font-family: var(--agent-mono);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0;
 }
 .cprx-agent .agent-x-avatar.piccolo { width: 2.1rem; height: 2.1rem; font-size: 0.75rem; }
-.cprx-agent .agent-x-corpo { display: flex; flex-direction: column; min-width: 0; }
-.cprx-agent .agent-x-chi {
+.cprx-agent .agent-x-body { display: flex; flex-direction: column; min-width: 0; }
+.cprx-agent .agent-x-who {
   display: flex;
   align-items: baseline;
   gap: 0.3rem;
   min-width: 0;
-  font-family: var(--agent-titoli, inherit);
+  font-family: var(--agent-titles, inherit);
   font-size: 0.95rem;
   line-height: 1.25;
   white-space: nowrap;
 }
-.cprx-agent .agent-x-chi > b { color: var(--agent-testo); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-.cprx-agent .agent-x-chi > span { color: var(--agent-tenue); overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
-.cprx-agent .agent-x-chi.colonna { flex-direction: column; gap: 0; align-items: flex-start; flex: 1 1 auto; }
-.cprx-agent .agent-x-testo {
+.cprx-agent .agent-x-who > b { color: var(--agent-text); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.cprx-agent .agent-x-who > span { color: var(--agent-faint); overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-x-who.colonna { flex-direction: column; gap: 0; align-items: flex-start; flex: 1 1 auto; }
+.cprx-agent .agent-x-text {
   margin: 0.15rem 0 0;
-  font-family: var(--agent-titoli, inherit);
+  font-family: var(--agent-titles, inherit);
   font-size: 0.98rem;
   line-height: 1.38;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-align: left;
 }
-.cprx-agent .agent-x-testo.grande { font-size: 1.2rem; line-height: 1.4; margin: 0.7rem 0 0.5rem; }
-.cprx-agent .agent-scocca button.agent-x-apri,
-.cprx-agent .agent-scocca button.agent-x-apri:hover {
+.cprx-agent .agent-x-text.grande { font-size: 1.2rem; line-height: 1.4; margin: 0.7rem 0 0.5rem; }
+.cprx-agent .agent-shell button.agent-x-opener,
+.cprx-agent .agent-shell button.agent-x-opener:hover {
   display: block;
   width: 100%;
   padding: 0;
@@ -109,21 +109,21 @@
   line-height: inherit;
 }
 
-.cprx-agent .agent-x-azioni {
+.cprx-agent .agent-x-actions {
   display: flex;
   align-items: center;
   gap: 1.6rem;
   margin: 0.3rem 0 0 -0.45rem;
 }
-.cprx-agent .agent-x-azioni.larga {
+.cprx-agent .agent-x-actions.larga {
   justify-content: space-around;
   margin: 0;
   padding: 0.3rem 0;
-  border-top: 1px solid var(--x-filo);
-  border-bottom: 1px solid var(--x-filo);
+  border-top: 1px solid var(--x-thread);
+  border-bottom: 1px solid var(--x-thread);
 }
-.cprx-agent .agent-scocca button.agent-x-azione,
-.cprx-agent .agent-x-azione {
+.cprx-agent .agent-shell button.agent-x-action,
+.cprx-agent .agent-x-action {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -137,57 +137,57 @@
   font-family: var(--agent-mono);
   font-size: 0.78rem;
   letter-spacing: 0;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   line-height: 1;
 }
-.cprx-agent .agent-scocca button.agent-x-azione:hover {
-  background: color-mix(in srgb, var(--agent-accento) 14%, transparent);
-  color: var(--agent-accento);
+.cprx-agent .agent-shell button.agent-x-action:hover {
+  background: color-mix(in srgb, var(--agent-accent) 14%, transparent);
+  color: var(--agent-accent);
 }
-.cprx-agent .agent-scocca button.agent-x-azione.cuore:hover,
-.cprx-agent .agent-scocca button.agent-x-azione.cuore.acceso {
+.cprx-agent .agent-shell button.agent-x-action.cuore:hover,
+.cprx-agent .agent-shell button.agent-x-action.cuore.acceso {
   background: transparent;
-  color: var(--x-cuore);
+  color: var(--x-heart);
 }
-.cprx-agent .agent-scocca button.agent-x-azione.cuore:hover { background: color-mix(in srgb, var(--x-cuore) 14%, transparent); }
-.cprx-agent .agent-scocca button.agent-x-azione.togli { margin-left: auto; }
-.cprx-agent .agent-scocca button.agent-x-azione.togli:hover { color: var(--agent-critico, #ff4d5e); background: transparent; }
-.cprx-agent .agent-scocca button.agent-x-azione:disabled { opacity: 1; cursor: default; }
+.cprx-agent .agent-shell button.agent-x-action.cuore:hover { background: color-mix(in srgb, var(--x-heart) 14%, transparent); }
+.cprx-agent .agent-shell button.agent-x-action.togli { margin-left: auto; }
+.cprx-agent .agent-shell button.agent-x-action.togli:hover { color: var(--agent-critical, #ff4d5e); background: transparent; }
+.cprx-agent .agent-shell button.agent-x-action:disabled { opacity: 1; cursor: default; }
 
-.cprx-agent .agent-x-aperto {
+.cprx-agent .agent-x-open {
   display: flex;
   flex-direction: column;
   padding: 0.3rem 0 0;
   flex: 0 0 auto;
 }
-.cprx-agent .agent-x-testa { display: flex; align-items: center; gap: 0.65rem; }
-.cprx-agent .agent-scocca button.agent-x-togli {
+.cprx-agent .agent-x-head { display: flex; align-items: center; gap: 0.65rem; }
+.cprx-agent .agent-shell button.agent-x-remove {
   margin-left: auto;
   width: 1.8rem;
   height: 1.8rem;
   flex: 0 0 auto;
   border: 0;
   background: transparent;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
-.cprx-agent .agent-x-chi .agent-x-togli { width: 1.4rem; height: 1.4rem; font-size: 0.75rem; }
-.cprx-agent .agent-x-data { margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--agent-tenue); }
-.cprx-agent .agent-x-numeri {
+.cprx-agent .agent-x-who .agent-x-remove { width: 1.4rem; height: 1.4rem; font-size: 0.75rem; }
+.cprx-agent .agent-x-date { margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--agent-faint); }
+.cprx-agent .agent-x-numbers {
   display: flex;
   gap: 1rem;
   margin: 0;
   padding: 0.55rem 0;
-  border-top: 1px solid var(--x-filo);
+  border-top: 1px solid var(--x-thread);
   font-size: 0.88rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
-.cprx-agent .agent-x-numeri b { color: var(--agent-testo); }
-.cprx-agent .agent-x-inrisposta { font-size: 0.82rem; color: var(--agent-tenue); }
-.cprx-agent .agent-x-inrisposta b { font-weight: 400; color: var(--agent-accento); }
+.cprx-agent .agent-x-numbers b { color: var(--agent-text); }
+.cprx-agent .agent-x-in-reply-to { font-size: 0.82rem; color: var(--agent-faint); }
+.cprx-agent .agent-x-in-reply-to b { font-weight: 400; color: var(--agent-accent); }
 
 /* Il tasto per scrivere: galleggia in basso a destra. Sticky dentro lo
    schermo che scorre, cosi' resta li' mentre il feed passa sotto. */
-.cprx-agent .agent-scocca button.agent-x-fab {
+.cprx-agent .agent-shell button.agent-x-fab {
   position: sticky;
   bottom: 0.2rem;
   align-self: flex-end;
@@ -198,24 +198,24 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--agent-accento);
-  color: var(--app-su-tinta, #0b0d12);
+  background: var(--agent-accent);
+  color: var(--app-on-tint, #0b0d12);
   font-size: 1.2rem;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   z-index: 2;
 }
-.cprx-agent .agent-scocca button.agent-x-fab:hover { filter: brightness(1.1); }
+.cprx-agent .agent-shell button.agent-x-fab:hover { filter: brightness(1.1); }
 
-.cprx-agent .agent-x-scrivi {
+.cprx-agent .agent-x-write {
   display: grid;
   grid-template-columns: 2.5rem 1fr;
   gap: 0.65rem;
   padding-top: 0.4rem;
   flex: 0 0 auto;
 }
-.cprx-agent .agent-x-scrivi-corpo { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.cprx-agent .agent-x-scrivi-corpo textarea,
-.cprx-agent .agent-x-scrivi-corpo textarea:focus {
+.cprx-agent .agent-x-write-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.cprx-agent .agent-x-write-body textarea,
+.cprx-agent .agent-x-write-body textarea:focus {
   min-height: 9rem;
   padding: 0.2rem 0;
   border: 0;
@@ -223,59 +223,59 @@
   box-shadow: none;
   outline: none;
   resize: none;
-  font-family: var(--agent-titoli, inherit);
+  font-family: var(--agent-titles, inherit);
   font-size: 1.15rem;
   line-height: 1.4;
-  color: var(--agent-testo);
+  color: var(--agent-text);
 }
-.cprx-agent .agent-x-scrivi-piede,
-.cprx-agent .agent-x-rispondi {
+.cprx-agent .agent-x-write-foot,
+.cprx-agent .agent-x-answer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.7rem;
   padding: 0.6rem 0;
-  border-top: 1px solid var(--x-filo);
+  border-top: 1px solid var(--x-thread);
   flex: 0 0 auto;
 }
-.cprx-agent .agent-x-rispondi {
+.cprx-agent .agent-x-answer {
   position: sticky;
   bottom: -0.85rem;
   margin: auto -0.75rem -0.85rem;
   padding: 0.55rem 0.75rem;
-  background: var(--agent-fondo);
+  background: var(--agent-bg);
   z-index: 2;
 }
-.cprx-agent .agent-x-rispondi input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 0.9rem; }
+.cprx-agent .agent-x-answer input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 0.9rem; }
 /* Il contatore: un anello che si riempie, e la cifra di quanti ne restano. */
-.cprx-agent .agent-x-contatore {
+.cprx-agent .agent-x-counter {
   display: grid;
   place-items: center;
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--agent-fondo) 58%, transparent 60%),
-    conic-gradient(var(--agent-accento) var(--pieno, 0%), color-mix(in srgb, var(--agent-testo) 15%, transparent) 0);
+    radial-gradient(circle, var(--agent-bg) 58%, transparent 60%),
+    conic-gradient(var(--agent-accent) var(--full, 0%), color-mix(in srgb, var(--agent-text) 15%, transparent) 0);
   font-family: var(--agent-mono);
   font-size: 0.625rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
 }
-.cprx-agent .agent-x-contatore.poco { color: var(--agent-critico, #ff4d5e); }
-.cprx-agent .agent-scocca button.agent-x-pubblica {
+.cprx-agent .agent-x-counter.poco { color: var(--agent-critical, #ff4d5e); }
+.cprx-agent .agent-shell button.agent-x-publish {
   width: auto;
   flex: 0 0 auto;
   padding: 0.5rem 1.1rem;
   border: 0;
   border-radius: 999px;
-  background: var(--agent-accento);
-  color: var(--app-su-tinta, #0b0d12);
-  font-family: var(--agent-titoli, inherit);
+  background: var(--agent-accent);
+  color: var(--app-on-tint, #0b0d12);
+  font-family: var(--agent-titles, inherit);
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
   line-height: 1.1;
 }
-.cprx-agent .agent-scocca button.agent-x-pubblica:disabled { opacity: 0.45; cursor: default; }
+.cprx-agent .agent-shell button.agent-x-publish:disabled { opacity: 0.45; cursor: default; }
 

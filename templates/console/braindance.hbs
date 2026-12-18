@@ -1,66 +1,66 @@
   {{#if vistaMasterBd}}
-  <div class="agent-schermo">
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BdLibrary"}}</span>
-      <span class="agent-filetto"></span>
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BdLibrary"}}</span>
+      <span class="agent-rule"></span>
     </div>
 
     {{#if scheda}}
-    <div class="agent-modulo">
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.FieldTitle"}} *</span>
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.FieldTitle"}} *</span>
         <input type="text" name="bdTitolo" value="{{scheda.titolo}}" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdAuthor"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdAuthor"}}</span>
         <input type="text" name="bdAutore" value="{{scheda.autore}}" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdGenre"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdGenre"}}</span>
         <select name="bdGenere">
           {{#each scheda.generi}}
           <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.etichetta}}</option>
           {{/each}}
         </select>
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdRecipient"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdRecipient"}}</span>
         <select name="bdDestinatario">
           {{#each scheda.destinatari}}
           <option value="{{this.chiave}}" {{#if this.scelta}}selected{{/if}}>{{this.nome}}</option>
           {{/each}}
         </select>
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdDuration"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdDuration"}}</span>
         <input type="number" name="bdDurata" min="1" step="1" value="{{scheda.durata}}" />
       </label>
       {{!-- Zero vuol dire «quello del genere»: un BD nero aggiunto senza
             toccare il campo chiede comunque la prova. --}}
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdDv"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdDv"}}</span>
         <input type="number" name="bdVd" min="0" step="1" value="{{scheda.vd}}"
                placeholder="{{localize 'CPRX.BdDvNote'}}" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdHalf"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdHalf"}}</span>
         <input type="text" name="bdMeta" value="{{scheda.meta}}"
                placeholder="{{localize 'CPRX.BdHalfNote'}}" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">{{localize "CPRX.BdText"}}</span>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.BdText"}}</span>
         <textarea name="bdTesto" rows="4">{{scheda.testo}}</textarea>
       </label>
 
-      <div class="agent-modulo-azioni">
-        <button type="button" class="agent-primario" data-action="bdSalva">
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="bdSalva">
           <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
         </button>
         <button type="button" data-action="fascicoloAnnulla">{{localize "CPRX.Cancel"}}</button>
       </div>
 
       {{#unless scheda.nuova}}
-      <button type="button" class="agent-rosso agent-conferma" data-action="bdElimina"
+      <button type="button" class="agent-red agent-confirm" data-action="bdElimina"
               data-id="{{scheda.id}}">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
@@ -68,22 +68,22 @@
     </div>
     {{else}}
 
-    <button type="button" class="agent-conferma" data-action="fascicoloNuovo">
+    <button type="button" class="agent-confirm" data-action="fascicoloNuovo">
       <i class="fa-solid fa-plus"></i> {{localize "CPRX.BdNewShard"}}
     </button>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.BdLibraryEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.BdLibraryEmpty"}}</p>
     {{else}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each voci}}
-      <li class="agent-voce">
-        <button type="button" class="agent-voce-apri" data-action="fascicoloApri" data-id="{{this.id}}">
-          <span class="agent-voce-titolo">{{this.titolo}}</span>
-          {{#if this.riga}}<span class="agent-voce-sotto">{{this.riga}}</span>{{/if}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open" data-action="fascicoloApri" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.titolo}}</span>
+          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
         </button>
-        <div class="agent-voce-azioni">
-          <button type="button" class="agent-solo-icona" data-action="bdElimina" data-id="{{this.id}}"
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="bdElimina" data-id="{{this.id}}"
                   title="{{localize 'CPRX.Remove'}}"><i class="fa-solid fa-trash"></i></button>
         </div>
       </li>

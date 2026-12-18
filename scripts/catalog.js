@@ -102,7 +102,7 @@ export function prezzoDi(voce) {
  * quelli del sistema; chi vuole un altro giro scrive i compendi a mano
  * nell'impostazione, e quella vince sempre.
  */
-const COMPENDI_EXTRA = "cprx-compendi";
+const COMPENDI_EXTRA = "cprx-compendiums";
 
 function rifattoDaiCompendiExtra(pacchetto) {
   if (!game.modules.get(COMPENDI_EXTRA)?.active) return false;

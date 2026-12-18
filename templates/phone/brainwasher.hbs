@@ -1,17 +1,17 @@
   {{#if vistaBrainwasher}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.BwCycle"}}</span>
-      <span class="agent-eroe-titolo">{{bwFatte}} / {{bwGiorni}}</span>
-      <span class="agent-etichetta">{{localize "CPRX.BwATimeToDay"}}</span>
-      <span class="agent-progresso"><i style="width: {{bwPercento}}%"></i></span>
+    <div class="agent-hero">
+      <span class="agent-label acceso">{{localize "CPRX.BwCycle"}}</span>
+      <span class="agent-hero-title">{{bwFatte}} / {{bwGiorni}}</span>
+      <span class="agent-label">{{localize "CPRX.BwATimeToDay"}}</span>
+      <span class="agent-progress"><i style="width: {{bwPercento}}%"></i></span>
     </div>
 
     {{#if puoScrivere}}
@@ -28,23 +28,23 @@
     {{/if}}
 
     {{#if bwEsito}}
-    <p class="agent-nota">
+    <p class="agent-note">
       {{#if bwPrima}}{{localize "CPRX.BwNoteFirst"}}{{else}}{{localize "CPRX.BwNoteAfter"}}{{/if}}
     </p>
     {{/if}}
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BwSessions"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BwSessions"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each bwSessioni}}
-      <li class="agent-voce">
-        <i class="fa-solid {{#if this.fatta}}fa-circle-check{{else}}fa-circle{{/if}} agent-recente-icona"></i>
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{localize "CPRX.BwDay"}} {{this.numero}}</span>
+      <li class="agent-entry">
+        <i class="fa-solid {{#if this.fatta}}fa-circle-check{{else}}fa-circle{{/if}} agent-recent-icon"></i>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{localize "CPRX.BwDay"}} {{this.numero}}</span>
         </div>
-        <span class="agent-etichetta">
+        <span class="agent-label">
           {{#if this.fatta}}{{localize "CPRX.BwDone"}}
           {{else}}{{#if this.oggi}}{{localize "CPRX.BwTouch"}}{{else}}{{localize "CPRX.BwFromDo"}}{{/if}}{{/if}}
         </span>

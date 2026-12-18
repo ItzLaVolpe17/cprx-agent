@@ -1,109 +1,109 @@
-<div class="agent-scocca agent-console app-console">
+<div class="agent-shell agent-console app-console">
 
-  <nav class="agent-console-lato">
-    <span class="agent-console-gruppo">Al tavolo</span>
-    <button type="button" class="agent-console-voce "
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="posta">
       <i class="i"></i><span>posta</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="incarichi">
       <i class="i"></i><span>incarichi</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="banca">
       <i class="i"></i><span>banca</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="qg">
       <i class="i"></i><span>qg</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="tempo">
       <i class="i"></i><span>tempo</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="stati">
       <i class="i"></i><span>stati</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="arena">
       <i class="i"></i><span>arena</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="sessione">
       <i class="i"></i><span>sessione</span>
     </button>
-    <span class="agent-console-gruppo">Archivi</span>
-    <button type="button" class="agent-console-voce attiva"
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry attiva"
             data-action="scheda" data-scheda="ncpd">
       <i class="i"></i><span>ncpd</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="ziggurat">
       <i class="i"></i><span>ziggurat</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="corp">
       <i class="i"></i><span>corp</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="braindance">
       <i class="i"></i><span>braindance</span>
     </button>
-    <button type="button" class="agent-console-voce "
+    <button type="button" class="agent-console-entry "
             data-action="scheda" data-scheda="garden">
       <i class="i"></i><span>garden</span>
     </button>
   </nav>
 
-  <section class="agent-console-corpo">
-  <header class="agent-console-testa">
+  <section class="agent-console-body">
+  <header class="agent-console-head">
     <h2>Titolo della scheda</h2>
-    <p class="agent-console-guida">A cosa serve questa linguetta.</p>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
   </header>
 
 
-  <div class="agent-schermo">
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">Casellario NCPD</span>
-      <span class="agent-filetto"></span>
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">Casellario NCPD</span>
+      <span class="agent-rule"></span>
     </div>
 
-    <div class="agent-modulo">
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Nome *</span>
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">Nome *</span>
         <input type="text" name="schedaNome" value="Rogue" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Alias</span>
+      <label class="agent-field">
+        <span class="agent-field-name">Alias</span>
         <input type="text" name="schedaAlias" value="R" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Taglia</span>
+      <label class="agent-field">
+        <span class="agent-field-name">Taglia</span>
         <input type="text" name="schedaTaglia" value="5000" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Mandati</span>
+      <label class="agent-field">
+        <span class="agent-field-name">Mandati</span>
         <input type="text" name="schedaMandati" value="M" />
       </label>
-      <label class="agent-campo">
-        <span class="agent-campo-nome">Precedenti</span>
+      <label class="agent-field">
+        <span class="agent-field-name">Precedenti</span>
         <textarea name="schedaPrecedenti" rows="3">P</textarea>
       </label>
 
-      <div class="agent-modulo-azioni">
-        <button type="button" class="agent-primario" data-action="fascicoloSalva">
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="fascicoloSalva">
           <i class="fa-solid fa-floppy-disk"></i> Salva
         </button>
         <button type="button" data-action="fascicoloAnnulla">Annulla</button>
       </div>
 
-      <button type="button" class="agent-rosso agent-conferma" data-action="fascicoloElimina"
+      <button type="button" class="agent-red agent-confirm" data-action="fascicoloElimina"
               data-id="1">
         <i class="fa-solid fa-trash"></i> Elimina
       </button>

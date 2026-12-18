@@ -10,50 +10,50 @@
 /* La busta e' un mezzo di trasporto, non qualcosa da leggere. La nasconde
    gia' l'hook su renderChatMessage; questa regola serve a non farla
    lampeggiare nell'istante fra la resa e l'hook. */
-.chat-message:has(.cprx-busta) { display: none; }
+.chat-message:has(.cprx-envelope) { display: none; }
 
 /* La carta si porta dietro fondo e testo, non li eredita: fuori di qui il
    colore del testo lo decide il tema di Foundry, e in scuro finiva testo
    scuro su fondo scuro. Un pannello che si dipinge da solo e' leggibile in
    tutti e due i temi, e somiglia anche di piu' allo schermo dell'Agent. */
-.cprx-carta {
-  --carta-fondo: #14141b;
-  --carta-linea: #2e2e3c;
-  --carta-accento: #f5d90a;
-  --carta-testo: #e8e6f0;
-  --carta-tenue: #9a97ab;
+.cprx-card {
+  --card-bg: #14141b;
+  --card-line: #2e2e3c;
+  --card-accent: #f5d90a;
+  --card-text: #e8e6f0;
+  --card-faint: #9a97ab;
 
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   margin: 0.15rem 0;
   padding: 0.5rem 0.6rem;
-  background: var(--carta-fondo);
-  color: var(--carta-testo);
-  border: 1px solid var(--carta-linea);
-  border-left: 3px solid var(--carta-accento);
+  background: var(--card-bg);
+  color: var(--card-text);
+  border: 1px solid var(--card-line);
+  border-left: 3px solid var(--card-accent);
   font-family: "Roboto Condensed", "Signika", "Arial Narrow", sans-serif;
 }
 
 /* Foundry colora i discendenti della chat: qui dentro vince la carta. */
-.cprx-carta,
-.cprx-carta p,
-.cprx-carta span { color: var(--carta-testo); }
+.cprx-card,
+.cprx-card p,
+.cprx-card span { color: var(--card-text); }
 
-.cprx-carta--chiamata { border-left-color: #4fb477; }
-.cprx-carta--sfida,
-.cprx-carta--esito { border-left-color: #e5262c; }
-.cprx-carta--servizio { border-left-color: #b46cf0; }
+.cprx-card--call { border-left-color: #4fb477; }
+.cprx-card--challenge,
+.cprx-card--outcome { border-left-color: #e5262c; }
+.cprx-card--service { border-left-color: #b46cf0; }
 
-.cprx-carta-testata {
+.cprx-card-header {
   display: flex;
   align-items: center;
   gap: 0.35rem;
 }
 
-.cprx-carta-testata i { color: var(--carta-accento); font-size: 0.75rem; }
+.cprx-card-header i { color: var(--card-accent); font-size: 0.75rem; }
 
-.cprx-carta-titolo {
+.cprx-card-title {
   flex: 1;
   min-width: 0;
   font-weight: 700;
@@ -63,17 +63,17 @@
   white-space: nowrap;
 }
 
-.cprx-carta .cprx-carta-riga {
+.cprx-card .cprx-card-row {
   flex: 0 0 auto;
   font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
   font-size: 0.625rem;
   letter-spacing: 0.08em;
-  color: var(--carta-tenue);
+  color: var(--card-faint);
 }
 
-.cprx-carta .cprx-carta-testata i { color: var(--carta-accento); }
+.cprx-card .cprx-card-header i { color: var(--card-accent); }
 
-.cprx-carta-testo {
+.cprx-card-text {
   margin: 0;
   font-size: 0.84rem;
   line-height: 1.45;
@@ -81,11 +81,11 @@
   overflow-wrap: anywhere;
 }
 
-.cprx-carta .cprx-carta-nota {
+.cprx-card .cprx-card-note {
   margin: 0;
   font-size: 0.76rem;
   line-height: 1.4;
-  color: var(--carta-tenue);
+  color: var(--card-faint);
 }
 
 /* =====================================================================
@@ -95,7 +95,7 @@
 /* L'id serve a battere le regole di Foundry su #ui-top, che altrimenti
    allargano il bottone a tutta la barra. */
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto {
+#cprx-agent-button.cprx-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,10 +122,10 @@
 }
 
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto:hover { background: #f5d90a; color: #101014; }
+#cprx-agent-button.cprx-button:hover { background: #f5d90a; color: #101014; }
 
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--navigazione {
+#cprx-agent-button.cprx-tasto--navigazione {
   align-self: flex-start;
   margin: 0.25rem auto 0 0.5rem;
 }
@@ -135,7 +135,7 @@
    solo la forma. `touch-action: none` serve al trascinamento su tablet:
    senza, il browser si prende il gesto per scorrere la pagina. */
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--flottante {
+#cprx-agent-button.cprx-tasto--flottante {
   position: fixed;
   z-index: 70;
   width: 48px;
@@ -154,16 +154,16 @@
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--flottante:hover { transform: scale(1.06); }
+#cprx-agent-button.cprx-tasto--flottante:hover { transform: scale(1.06); }
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--flottante.in-trascinamento {
+#cprx-agent-button.cprx-tasto--flottante.in-trascinamento {
   cursor: grabbing;
   transform: scale(1.1);
   transition: none;
   opacity: 0.85;
 }
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--flottante:focus-visible {
+#cprx-agent-button.cprx-tasto--flottante:focus-visible {
   outline: 2px solid #f5d90a;
   outline-offset: 2px;
 }

@@ -232,7 +232,7 @@ export const SCENE = [
   { chiave: "messaggi", prepara: (w) => { w.stato.app = "messaggi"; } },
   { chiave: "messaggi-vuoto", attore: { vuoto: true }, prepara: (w) => { w.stato.app = "messaggi"; } },
   { chiave: "conversazione", prepara: (w) => { w.stato.app = "messaggi"; w.stato.conversazione = rogue.numero; },
-    almeno: { 'class="agent-bolla-testo"': 20 } },
+    almeno: { 'class="agent-bubble-text"': 20 } },
   { chiave: "telefono-tastierino", prepara: (w) => { w.stato.app = "telefono"; w.stato.telefonoScheda = "tastierino"; } },
   { chiave: "telefono-recenti", prepara: (w) => { w.stato.app = "telefono"; w.stato.telefonoScheda = "recenti"; } },
   { chiave: "chiamata-in-arrivo", attore: { chiamataInArrivo: true }, prepara: () => {} },

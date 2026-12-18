@@ -5,69 +5,69 @@
 /* Le tre cifre del quadro: rubrica, lavori aperti, street cred. Sono tre
    celle attaccate con un filo in mezzo — quello che nel progetto di design
    sta sotto il blocco dell'identita'. */
-.cprx-agent .agent-cifre {
+.cprx-agent .agent-figures {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1px;
   margin-top: 0.7rem;
-  border: 1px solid var(--agent-linea);
-  background: var(--agent-linea);
+  border: 1px solid var(--agent-line);
+  background: var(--agent-line);
 }
 
-.cprx-agent .agent-cifra {
+.cprx-agent .agent-figure {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.28rem;
   padding: 0.7rem 0.3rem;
-  background: var(--agent-pannello);
+  background: var(--agent-panel);
   text-align: center;
 }
 
-.cprx-agent .agent-cifra-valore {
+.cprx-agent .agent-figure-value {
   font-family: var(--agent-mono);
   font-size: 1.05rem;
   line-height: 1;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   font-variant-numeric: tabular-nums;
 }
 
-.cprx-agent .agent-cifra .agent-etichetta { letter-spacing: 0.16em; }
+.cprx-agent .agent-figure .agent-label { letter-spacing: 0.16em; }
 
 /* --- banca ----------------------------------------------------------- */
 
-.cprx-agent .agent-movimento {
+.cprx-agent .agent-movement {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.55rem 0.6rem;
-  border: 1px solid var(--agent-linea);
-  border-left: 2px solid var(--agent-allarme);
-  background: var(--agent-pannello);
+  border: 1px solid var(--agent-line);
+  border-left: 2px solid var(--agent-alarm);
+  background: var(--agent-panel);
 }
 
-.cprx-agent .agent-movimento.entrata { border-left-color: var(--agent-secondo); }
+.cprx-agent .agent-movement.entrata { border-left-color: var(--agent-secondary); }
 
-.cprx-agent .agent-movimento-cifra {
+.cprx-agent .agent-movement-figure {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
   font-size: 0.95rem;
-  color: var(--agent-allarme);
+  color: var(--agent-alarm);
 }
 
-.cprx-agent .agent-movimento.entrata .agent-movimento-cifra { color: var(--agent-secondo); }
+.cprx-agent .agent-movement.entrata .agent-movement-figure { color: var(--agent-secondary); }
 
-.cprx-agent .agent-conto-riga {
+.cprx-agent .agent-account-row {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.6rem;
-  border: 1px solid var(--agent-linea);
-  background: var(--agent-pannello);
+  border: 1px solid var(--agent-line);
+  background: var(--agent-panel);
 }
 
-.cprx-agent .agent-conto-chi {
+.cprx-agent .agent-account-who {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -75,9 +75,9 @@
 
 /* Un effetto gia' scaduto ma ancora scritto sulla scheda: si vede che e'
    morto, e si spegne con lo stesso tasto. */
-.cprx-agent .agent-voce.scaduto {
+.cprx-agent .agent-entry.scaduto {
   opacity: 0.62;
-  box-shadow: inset 3px 0 0 var(--agent-tenue);
+  box-shadow: inset 3px 0 0 var(--agent-faint);
 }
 
 /* --- il dock ---------------------------------------------------------- */
@@ -92,14 +92,14 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding-bottom: 0.75rem;
-  background: var(--agent-fondo);
-  border-top: 1px solid color-mix(in srgb, var(--agent-linea) 60%, transparent);
+  background: var(--agent-bg);
+  border-top: 1px solid color-mix(in srgb, var(--agent-line) 60%, transparent);
   border-radius: 0 0 1.6rem 1.6rem;
   flex: 0 0 auto;
   z-index: 8;
 }
 
-.cprx-agent .agent-scocca button.agent-dock-tessera {
+.cprx-agent .agent-shell button.agent-dock-tile {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -109,20 +109,20 @@
   border: 0;
   border-radius: 0.9rem;
   background: transparent;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   line-height: normal;
 }
 
-.cprx-agent .agent-scocca button.agent-dock-tessera:hover {
-  background: var(--agent-rilievo);
-  color: var(--agent-testo);
+.cprx-agent .agent-shell button.agent-dock-tile:hover {
+  background: var(--agent-relief);
+  color: var(--agent-text);
 }
 
-.cprx-agent .agent-scocca button.agent-dock-tessera.attiva { color: var(--agent-accento); }
+.cprx-agent .agent-shell button.agent-dock-tile.attiva { color: var(--agent-accent); }
 
-.cprx-agent .agent-dock-tessera i { font-size: 1rem; }
+.cprx-agent .agent-dock-tile i { font-size: 1rem; }
 
-.cprx-agent .agent-dock-tessera span {
+.cprx-agent .agent-dock-tile span {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
   letter-spacing: 0.12em;
@@ -133,7 +133,7 @@
   max-width: 100%;
 }
 
-.cprx-agent .agent-dock-tessera .agent-conta {
+.cprx-agent .agent-dock-tile .agent-count {
   position: absolute;
   top: 0.2rem;
   right: 20%;
@@ -141,5 +141,5 @@
 
 /* --- console del master: vedi in fondo, «La console a due colonne» --- */
 
-.cprx-agent .agent-gps { color: var(--agent-accento); flex: 0 0 auto; }
+.cprx-agent .agent-gps { color: var(--agent-accent); flex: 0 0 auto; }
 

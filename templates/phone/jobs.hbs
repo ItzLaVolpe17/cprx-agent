@@ -1,65 +1,65 @@
   {{#if vistaLavori}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
       {{#if puoScrivere}}
-      <button type="button" class="agent-aggiungi agent-solo-icona" data-action="nuovo"
+      <button type="button" class="agent-add agent-only-icon" data-action="nuovo"
               title="{{localize 'CPRX.New'}}"><i class="fa-solid fa-plus"></i></button>
       {{/if}}
     </header>
 
-    <div class="agent-pillole">
+    <div class="agent-pills">
       {{#each filtriGig}}
-      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
               data-action="filtroGig" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.ListEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.ListEmpty"}}</p>
     {{else}}
     {{!-- Una scheda per lavoro, staccate: qui ogni voce ha quattro righe, e
           attaccarle vorrebbe dire un muro. --}}
     <div class="agent-gig">
       {{#each lavori}}
-      <article class="agent-gig-scheda stato-{{this.stato}}">
+      <article class="agent-gig-sheet stato-{{this.stato}}">
         <header>
-          <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
-          <span class="agent-gig-chi">
-            <span class="agent-gig-titolo">
+          <span class="agent-round-initials">{{this.iniziale}}</span>
+          <span class="agent-gig-who">
+            <span class="agent-gig-title">
               {{this.titolo}}
-              {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-daMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
+              {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-fromMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
             </span>
-            {{#if this.committente}}<span class="agent-etichetta">{{this.committente}}</span>{{/if}}
+            {{#if this.committente}}<span class="agent-label">{{this.committente}}</span>{{/if}}
           </span>
-          <span class="agent-gig-stato">{{this.etichettaStato}}</span>
+          <span class="agent-gig-status">{{this.etichettaStato}}</span>
         </header>
 
         {{!-- Un incarico del master dice a chi e' dato: a tutta la squadra o
               solo a te. Chi gioca deve sapere se e' una cosa del gruppo. --}}
         {{#if this.delMaster}}
-        <span class="agent-gig-per {{#if this.perSquadra}}squadra{{/if}}">
+        <span class="agent-gig-for {{#if this.perSquadra}}squadra{{/if}}">
           <i class="fa-solid {{#if this.perSquadra}}fa-users{{else}}fa-user{{/if}}"></i> {{this.etichettaPer}}
         </span>
         {{/if}}
 
-        {{#if this.dettagli}}<p class="agent-gig-testo">{{this.dettagli}}</p>{{/if}}
+        {{#if this.dettagli}}<p class="agent-gig-text">{{this.dettagli}}</p>{{/if}}
 
         <footer>
-          <span class="agent-progresso"><i style="width: {{this.avanzamento}}%"></i></span>
-          {{#if this.ricompensa}}<span class="agent-gig-paga">{{this.ricompensa}}</span>{{/if}}
+          <span class="agent-progress"><i style="width: {{this.avanzamento}}%"></i></span>
+          {{#if this.ricompensa}}<span class="agent-gig-pay">{{this.ricompensa}}</span>{{/if}}
         </footer>
 
         {{#if ../puoScrivere}}{{#unless this.delMaster}}
-        <div class="agent-gig-azioni">
-          <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="modifica"
+        <div class="agent-gig-actions">
+          <button type="button" class="agent-only-icon agent-round-small" data-action="modifica"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
             <i class="fa-solid fa-pen"></i>
           </button>
-          <button type="button" class="agent-solo-icona agent-tondo-piccolo" data-action="elimina"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="elimina"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
             <i class="fa-solid fa-trash"></i>
           </button>

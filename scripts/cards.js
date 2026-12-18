@@ -13,10 +13,10 @@ export function cartaChat(f) {
   const T = (chiave, dati = {}) => game.i18n.format(chiave, dati);
 
   const testata = (icona, titolo, riga) => `
-    <header class="cprx-carta-testata">
+    <header class="cprx-card-header">
       <i class="${icona}"></i>
-      <span class="cprx-carta-titolo">${esc(titolo)}</span>
-      ${riga ? `<span class="cprx-carta-riga">${esc(riga)}</span>` : ""}
+      <span class="cprx-card-title">${esc(titolo)}</span>
+      ${riga ? `<span class="cprx-card-row">${esc(riga)}</span>` : ""}
     </header>`;
 
   // Il mittente coperto resta coperto anche qui dentro: la busta e' nascosta
@@ -32,9 +32,9 @@ export function cartaChat(f) {
 
   switch (f.tipo) {
     case TIPO.SMS:
-      return `<div class="cprx-carta cprx-carta--sms">
+      return `<div class="cprx-card cprx-card--sms">
         ${testata(f.idGruppo ? "fa-solid fa-users" : "fa-solid fa-comment-sms", mittente, scia)}
-        <p class="cprx-carta-testo">${esc(f.testo)}</p>
+        <p class="cprx-card-text">${esc(f.testo)}</p>
       </div>`;
 
     case TIPO.CHIAMATA: {
@@ -48,48 +48,48 @@ export function cartaChat(f) {
       const testo = T(chiavi[f.stato] ?? chiavi.squilla, {
         da: mittente, a: f.aNome || f.a, durata: f.durata ?? "—"
       });
-      return `<div class="cprx-carta cprx-carta--chiamata">
+      return `<div class="cprx-card cprx-card--call">
         ${testata("fa-solid fa-phone", mittente, scia)}
-        <p class="cprx-carta-testo">${esc(testo)}</p>
+        <p class="cprx-card-text">${esc(testo)}</p>
       </div>`;
     }
 
     case TIPO.EMAIL:
-      return `<div class="cprx-carta cprx-carta--email">
+      return `<div class="cprx-card cprx-card--email">
         ${testata("fa-solid fa-envelope", mittente, scia)}
-        <p class="cprx-carta-riga">${esc(f.oggetto || T("CPRX.ZpostWithoutSubject"))}</p>
-        <p class="cprx-carta-testo">${esc(f.testo)}</p>
+        <p class="cprx-card-row">${esc(f.oggetto || T("CPRX.ZpostWithoutSubject"))}</p>
+        <p class="cprx-card-text">${esc(f.testo)}</p>
       </div>`;
 
     case TIPO.GARDEN:
-      return `<div class="cprx-carta cprx-carta--garden">
+      return `<div class="cprx-card cprx-card--garden">
         ${testata("fa-solid fa-seedling", T("CPRX.AppGardenTitle"), mittente)}
-        <p class="cprx-carta-testo">${esc(f.testo)}</p>
+        <p class="cprx-card-text">${esc(f.testo)}</p>
       </div>`;
 
     case TIPO.SFIDA:
-      return `<div class="cprx-carta cprx-carta--sfida">
+      return `<div class="cprx-card cprx-card--challenge">
         ${testata("fa-solid fa-gamepad", T("CPRX.CardChallengeTitle"), scia)}
-        <p class="cprx-carta-testo">${esc(T(
+        <p class="cprx-card-text">${esc(T(
           f.stato === "invito" ? "CPRX.CardChallengeInvite" : "CPRX.CardChallengeDeclined",
           { da: mittente, a: f.aNome || f.a }))}</p>
       </div>`;
 
     case TIPO.ESITO:
-      return `<div class="cprx-carta cprx-carta--esito">
+      return `<div class="cprx-card cprx-card--outcome">
         ${testata("fa-solid fa-gamepad", T("CPRX.CardDuelTitle"), scia)}
-        <p class="cprx-carta-testo">${esc(f.riassunto)}</p>
-        ${f.conseguenza ? `<p class="cprx-carta-nota">${esc(f.conseguenza)}</p>` : ""}
+        <p class="cprx-card-text">${esc(f.riassunto)}</p>
+        ${f.conseguenza ? `<p class="cprx-card-note">${esc(f.conseguenza)}</p>` : ""}
       </div>`;
 
     case TIPO.SERVIZIO:
-      return `<div class="cprx-carta cprx-carta--servizio">
+      return `<div class="cprx-card cprx-card--service">
         ${testata("fa-solid fa-tower-broadcast", f.titolo ?? T("CPRX.Service"), scia)}
-        <p class="cprx-carta-testo">${esc(f.testo)}</p>
+        <p class="cprx-card-text">${esc(f.testo)}</p>
       </div>`;
 
     default:
-      return `<div class="cprx-carta"><p class="cprx-carta-testo">${esc(f.testo ?? "")}</p></div>`;
+      return `<div class="cprx-card"><p class="cprx-card-text">${esc(f.testo ?? "")}</p></div>`;
   }
 }
 

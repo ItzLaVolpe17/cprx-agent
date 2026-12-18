@@ -1,94 +1,94 @@
   {{#if vistaAlex}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona"
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon"
               data-action="{{#if alexCercato}}alexAzzera{{else}}home{{/if}}">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-cerca">
+    <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
              placeholder="{{localize 'CPRX.AlexSearch'}}" />
-      <button type="button" class="agent-solo-icona" data-action="alexCerca"
+      <button type="button" class="agent-only-icon" data-action="alexCerca"
               title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-arrow-right"></i></button>
     </div>
 
     {{#if alexCercato}}
-    <div class="agent-eroe">
-      <span class="agent-etichetta acceso">{{localize "CPRX.AlexSummary"}}</span>
-      <span class="agent-eroe-titolo">
+    <div class="agent-hero">
+      <span class="agent-label acceso">{{localize "CPRX.AlexSummary"}}</span>
+      <span class="agent-hero-title">
         {{#if alexCategoriaNome}}{{alexCategoriaNome}}{{else}}{{localize "CPRX.AlexFound"}}{{/if}} · {{alexQuante}}
       </span>
-      {{#if alexFonti}}<span class="agent-etichetta">{{alexFonti}}</span>{{/if}}
+      {{#if alexFonti}}<span class="agent-label">{{alexFonti}}</span>{{/if}}
     </div>
 
     {{#if alexRisultati}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each alexRisultati}}
-      <li class="agent-voce agent-alex-risultato">
-        <div class="agent-voce-testo">
-          <span class="agent-alex-fonte"><i class="{{this.icona}}"></i> {{this.fonte}}</span>
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          {{#if this.riga}}<span class="agent-voce-sotto">{{this.riga}}</span>{{/if}}
-          {{#if this.testo}}<span class="agent-voce-corpo">{{this.testo}}</span>{{/if}}
+      <li class="agent-entry agent-alex-result">
+        <div class="agent-entry-text">
+          <span class="agent-alex-source"><i class="{{this.icona}}"></i> {{this.fonte}}</span>
+          <span class="agent-entry-title">{{this.nome}}</span>
+          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
+          {{#if this.testo}}<span class="agent-entry-body">{{this.testo}}</span>{{/if}}
         </div>
       </li>
       {{/each}}
     </ul>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.AlexNothing"}}</p>
+    <p class="agent-empty">{{localize "CPRX.AlexNothing"}}</p>
     {{/if}}
-    {{#if alexTroppi}}<p class="agent-nota">{{localize "CPRX.TooManyResults"}}</p>{{/if}}
+    {{#if alexTroppi}}<p class="agent-note">{{localize "CPRX.TooManyResults"}}</p>{{/if}}
 
     {{else}}
     {{!-- Prima di cercare: cosa c'e' dentro, e cosa hai cercato l'ultima
           volta. Un campo vuoto e basta non lo dice. --}}
     {{#if alexCategorie.length}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.AlexCategories"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.AlexCategories"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <div class="agent-pillole">
+    <div class="agent-pills">
       {{#each alexCategorie}}
-      <button type="button" class="agent-pillola" data-action="alexScorciatoia" data-categoria="{{this.chiave}}">
+      <button type="button" class="agent-pill" data-action="alexScorciatoia" data-categoria="{{this.chiave}}">
         {{this.nome}} · {{this.conto}}
       </button>
       {{/each}}
     </div>
     {{/if}}
     {{#if alexRecenti.length}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.AlexRecent"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.AlexRecent"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each alexRecenti}}
-      <li class="agent-voce">
-        <button type="button" class="agent-voce-testo agent-alex-recente" data-action="alexScorciatoia" data-testo="{{this.testo}}">
-          <span class="agent-voce-titolo"><i class="fa-solid fa-clock-rotate-left"></i> {{this.testo}}</span>
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-text agent-alex-recent" data-action="alexScorciatoia" data-testo="{{this.testo}}">
+          <span class="agent-entry-title"><i class="fa-solid fa-clock-rotate-left"></i> {{this.testo}}</span>
         </button>
       </li>
       {{/each}}
     </ul>
     {{/if}}
     {{#unless alexHaDb}}
-    <p class="agent-vuoto">{{localize "CPRX.AlexDbEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.AlexDbEmpty"}}</p>
     {{/unless}}
     {{/if}}
 
     {{#if alexUltimo}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.AlexLastRoll"}}</span>
-      <span class="agent-filetto"></span>
-      <span class="agent-etichetta acceso">{{alexUltimo.totale}}</span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.AlexLastRoll"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label acceso">{{alexUltimo.totale}}</span>
     </div>
-    <p class="agent-nota">{{#if alexUltimo.cerca}}«{{alexUltimo.cerca}}» · {{/if}}{{alexUltimo.dettaglio}} · {{alexUltimo.quando}}</p>
-    <div class="agent-alex-soglie">
+    <p class="agent-note">{{#if alexUltimo.cerca}}«{{alexUltimo.cerca}}» · {{/if}}{{alexUltimo.dettaglio}} · {{alexUltimo.quando}}</p>
+    <div class="agent-alex-thresholds">
       {{#each alexUltimo.soglie}}
-      <span class="agent-alex-soglia {{#if this.superata}}superata{{/if}}">
+      <span class="agent-alex-threshold {{#if this.superata}}superata{{/if}}">
         <b>{{this.vd}}</b> {{this.nome}}
       </span>
       {{/each}}

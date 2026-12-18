@@ -1,22 +1,22 @@
   {{#if vistaAppStore}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
-      {{#if eddiesNoti}}<span class="agent-saldo">{{eddies}} eb</span>{{/if}}
+      {{#if eddiesNoti}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
     </header>
 
-    <div class="agent-cerca">
+    <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
              placeholder="{{localize 'CPRX.StoreSearch'}}" />
     </div>
 
-    <div class="agent-pillole">
+    <div class="agent-pills">
       {{#each fasce}}
-      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
               data-action="fasciaStore" data-fascia="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
@@ -25,40 +25,40 @@
           sinistra porta la tinta dell'App, e il tasto a destra dice in una
           parola cosa succede se lo premi. --}}
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.NothingInShop"}}</p>
+    <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
     {{else}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each catalogo}}
-      <li class="agent-voce app-{{this.chiave}}">
-        <span class="agent-store-icona"><i class="{{this.icona}}"></i></span>
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.produttore}} · {{this.disponibilita}}</span>
-          <span class="agent-voce-corpo">{{this.descrizione}}</span>
+      <li class="agent-entry app-{{this.chiave}}">
+        <span class="agent-store-icon"><i class="{{this.icona}}"></i></span>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">{{this.produttore}} · {{this.disponibilita}}</span>
+          <span class="agent-entry-body">{{this.descrizione}}</span>
         </div>
         {{#if this.diSerie}}
-        <span class="agent-store-serie">{{localize "CPRX.StoreOfDefault"}}</span>
+        <span class="agent-store-default">{{localize "CPRX.StoreOfDefault"}}</span>
         {{else if this.soloMaster}}
         {{!-- La mette il datore di lavoro, e al tavolo e' il master: in
               catalogo si legge cosa fa, ma il tasto ce l'ha lui. --}}
-        <span class="agent-store-serie">{{localize "CPRX.StoreOnlyMaster"}}</span>
+        <span class="agent-store-default">{{localize "CPRX.StoreOnlyMaster"}}</span>
         {{else if ../puoScrivere}}
         {{#unless this.posseduta}}
-        <button type="button" class="agent-pillola agent-store-tasto" data-action="compraApp"
+        <button type="button" class="agent-pill agent-store-button" data-action="compraApp"
                 data-chiave="{{this.chiave}}" {{#if this.troppoCara}}disabled{{/if}}>
           {{#if this.gratuita}}{{localize "CPRX.StoreGet"}}{{else}}{{this.prezzo}} eb{{/if}}
         </button>
         {{else}}
           {{#if this.installata}}
-          <button type="button" class="agent-pillola agent-store-tasto" data-action="disinstallaApp"
+          <button type="button" class="agent-pill agent-store-button" data-action="disinstallaApp"
                   data-chiave="{{this.chiave}}">{{localize "CPRX.Uninstall"}}</button>
           {{else}}
-          <button type="button" class="agent-pillola agent-store-tasto attiva" data-action="installaApp"
+          <button type="button" class="agent-pill agent-store-button attiva" data-action="installaApp"
                   data-chiave="{{this.chiave}}">{{localize "CPRX.Install"}}</button>
           {{/if}}
         {{/unless}}
         {{else}}
-        <span class="agent-articolo-prezzo">{{this.prezzo}} eb</span>
+        <span class="agent-article-price">{{this.prezzo}} eb</span>
         {{/if}}
       </li>
       {{/each}}

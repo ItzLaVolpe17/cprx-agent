@@ -431,7 +431,7 @@ function apriAgentGiusto() {
 }
 
 function inserisciTasto() {
-  document.getElementById("cprx-agent-tasto")?.remove();
+  document.getElementById("cprx-agent-button")?.remove();
 
   const modo = game.settings.get(MODULO, "posizioneTasto");
   if (modo === "nessuno") return;
@@ -441,9 +441,9 @@ function inserisciTasto() {
   if (!game.user.isGM && !puoAvereAgent(attoreCorrente())) return;
 
   const tasto = document.createElement("button");
-  tasto.id = "cprx-agent-tasto";
+  tasto.id = "cprx-agent-button";
   tasto.type = "button";
-  tasto.className = `cprx-tasto cprx-tasto--${modo}`;
+  tasto.className = `cprx-button cprx-button--${modo}`;
 
   if (modo === "navigazione") {
     tasto.title = game.i18n.localize("CPRX.OpenAgent");
@@ -540,7 +540,7 @@ function agganciaBolla(tasto) {
 
 // Lo schermo cambia misura: la bolla resta nel suo angolo e dentro i bordi.
 window.addEventListener("resize", () => {
-  const tasto = document.getElementById("cprx-agent-tasto");
+  const tasto = document.getElementById("cprx-agent-button");
   if (tasto?.classList.contains("cprx-tasto--flottante")) piazzaTasto(tasto);
 });
 
@@ -615,7 +615,7 @@ tastoScheda((attore) => {
   if (!attore?.isOwner) return null;
   if (!puoAvereAgent(attore)) return null;
   return {
-    label: "Agent", class: "cprx-agent-scheda",
+    label: "Agent", class: "cprx-agent-sheet",
     icon: "fa-solid fa-mobile-screen-button",
     azione: () => Agent.apri(attore)
   };

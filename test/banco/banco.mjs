@@ -16,7 +16,7 @@
  *
  *   node test/banco/banco.mjs              confronta
  *   node test/banco/banco.mjs --fotografa  riscrive i riferimenti
- *   node test/banco/banco.mjs --solo-html  salta gli screenshot (senza Playwright)
+ *   node test/banco/banco.mjs --only-html  salta gli screenshot (senza Playwright)
  *
  * Quello che il banco NON vede: il foglio di stile di Foundry. Le guerre di
  * specificita' delle trappole 4, 32 e 36 si vedono solo dentro Foundry.
@@ -40,7 +40,7 @@ const RIFERIMENTI = path.join(RADICE, "test/visivo");
 const RESA = path.join(QUI, "resa");
 
 const FOTOGRAFA = process.argv.includes("--fotografa");
-const SOLO_HTML = process.argv.includes("--solo-html");
+const SOLO_HTML = process.argv.includes("--only-html");
 
 const LARGHEZZA = 400;
 const ALTEZZA = 720;
@@ -103,7 +103,7 @@ ${FOGLI.map(f => `<link rel="stylesheet" href="${relativo(path.join(RADICE, f))}
   *, *::before, *::after { animation: none !important; transition: none !important; }
 </style>
 </head><body>
-<div id="banco" class="cprx cprx-agent cprx-agent-telefono tema-${tema}"
+<div id="banco" class="cprx cprx-agent cprx-agent-phone tema-${tema}"
      style="position: relative; width: ${LARGHEZZA}px; height: ${ALTEZZA}px;">
 ${perIlBanco(html)}
 </div>
@@ -200,7 +200,7 @@ function caricaPlaywright() {
     console.log("banco: Playwright non c'e'. Per gli screenshot:\n" +
       "  npm install --no-save playwright\n" +
       "  npx playwright install chromium\n" +
-      "Oppure --solo-html, che controlla solo l'HTML.");
+      "Oppure --only-html, che controlla solo l'HTML.");
     process.exit(1);
   }
 }

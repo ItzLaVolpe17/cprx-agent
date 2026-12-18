@@ -1,7 +1,7 @@
   {{#if vistaBanca}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -9,31 +9,31 @@
 
     {{#if bancaPassi}}
     {{!-- Mandare e chiedere: una schermata loro, coi passi. --}}
-    <div class="agent-passo-testa">
-      <button type="button" class="agent-tasto-lungo" data-action="bancaPannello" data-pannello="{{bancaModulo}}">
+    <div class="agent-step-head">
+      <button type="button" class="agent-button-long" data-action="bancaPannello" data-pannello="{{bancaModulo}}">
         <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.StepBackAccount"}}
       </button>
-      <span class="agent-passo-titolo">{{#if bancaRichiesta}}{{localize "CPRX.BankRequest"}}{{else}}{{localize "CPRX.BankSend"}}{{/if}}</span>
+      <span class="agent-step-title">{{#if bancaRichiesta}}{{localize "CPRX.BankRequest"}}{{else}}{{localize "CPRX.BankSend"}}{{/if}}</span>
     </div>
     {{!-- I tre passi dei soldi: a chi, quanto, conferma. Lo stesso blocco
           sta in BangMe e nella Banca; il contesto e' #contestoTrasferimento(). --}}
-    <p class="agent-passo {{#if trasf.scelto}}fatto{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
+    <p class="agent-step {{#if trasf.scelto}}fatto{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
     {{#if trasf.scelto}}
-    <div class="agent-passo-scelta">
-      <span class="agent-tondo-iniziali">{{trasf.scelto.iniziale}}</span>
-      <span class="agent-passo-nome">{{trasf.scelto.nome}}</span>
-      <button type="button" class="agent-tasto-lungo" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
+    <div class="agent-step-choice">
+      <span class="agent-round-initials">{{trasf.scelto.iniziale}}</span>
+      <span class="agent-step-name">{{trasf.scelto.nome}}</span>
+      <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
     </div>
     {{else}}
     {{#unless trasf.vuoto}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each trasf.destinatari}}
-      <li class="agent-voce">
-        <button type="button" class="agent-voce-apri agent-passo-riga" data-action="trasfA" data-numero="{{this.numero}}">
-          <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
-          <span class="agent-voce-testo">
-            <span class="agent-voce-titolo">{{this.nome}}</span>
-            {{#if this.sotto}}<span class="agent-voce-sotto">{{this.sotto}}</span>{{/if}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="trasfA" data-numero="{{this.numero}}">
+          <span class="agent-round-initials">{{this.iniziale}}</span>
+          <span class="agent-entry-text">
+            <span class="agent-entry-title">{{this.nome}}</span>
+            {{#if this.sotto}}<span class="agent-entry-under">{{this.sotto}}</span>{{/if}}
           </span>
           <i class="fa-solid fa-chevron-right"></i>
         </button>
@@ -41,17 +41,17 @@
       {{/each}}
     </ul>
     {{/unless}}
-    <div class="agent-riga agent-passo-numero">
+    <div class="agent-row agent-step-number">
       <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
-      <button type="button" class="agent-tasto-testo" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
+      <button type="button" class="agent-button-text" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
     </div>
     {{/if}}
 
     {{#if trasf.scelto}}
-    <p class="agent-passo {{#if trasf.importo}}fatto{{/if}}"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
-    <div class="agent-pillole">
+    <p class="agent-step {{#if trasf.importo}}fatto{{/if}}"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
+    <div class="agent-pills">
       {{#each trasf.importi}}
-      <button type="button" class="agent-pillola {{#if this.scelto}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#if this.scelto}}attiva{{/if}}"
               data-action="trasfImporto" data-importo="{{this.valore}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
@@ -59,71 +59,71 @@
            placeholder="{{localize 'CPRX.StepOtherAmount'}}" data-trasf-importo />
     {{#unless trasf.chiedi}}
     {{#if eddiesNoti}}
-    <p class="agent-nota {{#if trasf.sotto}}critico{{/if}}" data-trasf-restano data-saldo="{{trasf.saldo}}">{{localize "CPRX.TransferLeft" quanto=trasf.restano}}</p>
+    <p class="agent-note {{#if trasf.sotto}}critico{{/if}}" data-trasf-restano data-saldo="{{trasf.saldo}}">{{localize "CPRX.TransferLeft" quanto=trasf.restano}}</p>
     {{/if}}
     {{/unless}}
     
-    <p class="agent-passo"><span>3</span> {{localize "CPRX.StepWhy"}}</p>
+    <p class="agent-step"><span>3</span> {{localize "CPRX.StepWhy"}}</p>
     <input type="text" name="causale" value="{{trasf.causale}}" placeholder="{{localize 'CPRX.StepWhyNote'}}" />
 
     <button type="button" class="agent-cta {{#unless trasf.pronto}}scarica{{/unless}}" data-action="{{#if bancaRichiesta}}bancaRichiedi{{else}}bancaInvia{{/if}}"
             data-trasf-cta data-formato="{{trasf.formato}}" data-chi="{{trasf.chi}}">{{trasf.etichetta}}</button>
-    {{#if trasf.chiedi}}<p class="agent-nota">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
+    {{#if trasf.chiedi}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}
-    <p class="agent-passo spento"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
+    <p class="agent-step spento"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
     {{/if}}
     {{else}}
     {{!-- La carta. Il numero e la scadenza sono cifre di facciata ricavate
           dall'identificativo dell'attore, come il seriale: stabili, e non
           sono un dato che qualcuno debba tenere aggiornato. --}}
-    <div class="agent-conto" title="{{eddiesOrigine}}">
-      <div class="agent-carta-alto">
-        <span class="agent-carta-marca">
-          <span class="agent-etichetta acceso">{{localize "CPRX.BankBrand"}}</span>
-          <span class="agent-etichetta">{{localize "CPRX.BankAccountCurrent"}}</span>
+    <div class="agent-account" title="{{eddiesOrigine}}">
+      <div class="agent-card-top">
+        <span class="agent-card-brand">
+          <span class="agent-label acceso">{{localize "CPRX.BankBrand"}}</span>
+          <span class="agent-label">{{localize "CPRX.BankAccountCurrent"}}</span>
         </span>
-        <span class="agent-carta-chip" aria-hidden="true"></span>
+        <span class="agent-card-chip" aria-hidden="true"></span>
       </div>
 
-      <span class="agent-etichetta">{{localize "CPRX.BankBalance"}}</span>
-      <div class="agent-conto-riga-cifra">
-        <span class="agent-conto-cifra">{{eddies}}</span>
-        <span class="agent-conto-valuta">€$</span>
+      <span class="agent-label">{{localize "CPRX.BankBalance"}}</span>
+      <div class="agent-account-row-figure">
+        <span class="agent-account-figure">{{eddies}}</span>
+        <span class="agent-account-currency">€$</span>
       </div>
 
-      <div class="agent-carta-basso">
-        <span class="agent-carta-titolare">
-          <span class="agent-carta-numero">{{numeroCarta}}</span>
-          <span class="agent-carta-nome">{{intestatario}}</span>
+      <div class="agent-card-basso">
+        <span class="agent-card-holder">
+          <span class="agent-card-number">{{numeroCarta}}</span>
+          <span class="agent-card-name">{{intestatario}}</span>
         </span>
-        <span class="agent-carta-scadenza">
-          <span class="agent-etichetta">{{localize "CPRX.BankExpiry"}}</span>
-          <span class="agent-carta-data">{{scadenzaCarta}}</span>
+        <span class="agent-card-expiry">
+          <span class="agent-label">{{localize "CPRX.BankExpiry"}}</span>
+          <span class="agent-card-date">{{scadenzaCarta}}</span>
         </span>
       </div>
     </div>
 
     {{!-- Quattro tasti, e nessuno e' finto: aprono un pannello. --}}
-    <div class="agent-conto-tasti">
-      <button type="button" class="agent-conto-tasto {{#if bancaInvio}}attivo{{/if}}"
+    <div class="agent-account-buttons">
+      <button type="button" class="agent-account-button {{#if bancaInvio}}attivo{{/if}}"
               data-action="bancaPannello" data-pannello="invia"
               {{#unless puoScrivere}}disabled{{/unless}}>
         <i class="fa-solid fa-arrow-up"></i>
         <span>{{localize "CPRX.BankSend"}}</span>
       </button>
-      <button type="button" class="agent-conto-tasto {{#if bancaRichiesta}}attivo{{/if}}"
+      <button type="button" class="agent-account-button {{#if bancaRichiesta}}attivo{{/if}}"
               data-action="bancaPannello" data-pannello="richiedi"
               {{#unless puoScrivere}}disabled{{/unless}}>
         <i class="fa-solid fa-arrow-down"></i>
         <span>{{localize "CPRX.BankRequest"}}</span>
       </button>
-      <button type="button" class="agent-conto-tasto {{#if bancaRichieste}}attivo{{/if}}"
+      <button type="button" class="agent-account-button {{#if bancaRichieste}}attivo{{/if}}"
               data-action="bancaPannello" data-pannello="richieste">
         <i class="fa-solid fa-hand-holding-dollar"></i>
         <span>{{localize "CPRX.BankRequests"}}</span>
-        {{#if richieste.conta}}<b class="agent-conto-tasto-conta">{{richieste.conta}}</b>{{/if}}
+        {{#if richieste.conta}}<b class="agent-account-button-count">{{richieste.conta}}</b>{{/if}}
       </button>
-      <button type="button" class="agent-conto-tasto {{#if bancaScadenze}}attivo{{/if}}"
+      <button type="button" class="agent-account-button {{#if bancaScadenze}}attivo{{/if}}"
               data-action="bancaPannello" data-pannello="scadenze">
         <i class="fa-solid fa-calendar-day"></i>
         <span>{{localize "CPRX.BankDueDates"}}</span>
@@ -133,27 +133,27 @@
     {{#if bancaRichieste}}
     {{!-- Le richieste di soldi arrivate per messaggio: si pagano da qui, col
           bonifico gia' compilato, o si ignorano. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BankRequests"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BankRequests"}}</span>
+      <span class="agent-rule"></span>
     </div>
     {{#if richieste.vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.BankRequestsEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.BankRequestsEmpty"}}</p>
     {{else}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each richieste.righe}}
-      <li class="agent-voce agent-richiesta">
-        <span class="agent-tondo-iniziali">{{this.iniziale}}</span>
-        <span class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.causale}} · {{this.quando}}</span>
+      <li class="agent-entry agent-request">
+        <span class="agent-round-initials">{{this.iniziale}}</span>
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">{{this.causale}} · {{this.quando}}</span>
         </span>
-        <span class="agent-richiesta-cifra">{{this.importo}} eb</span>
+        <span class="agent-request-figure">{{this.importo}} eb</span>
         {{#if ../puoScrivere}}
-        <span class="agent-richiesta-tasti">
-          <button type="button" class="agent-pillola attiva" data-action="bancaPagaRichiesta"
+        <span class="agent-request-buttons">
+          <button type="button" class="agent-pill attiva" data-action="bancaPagaRichiesta"
                   data-richiesta="{{this.id}}">{{localize "CPRX.BankPay"}}</button>
-          <button type="button" class="agent-pillola" data-action="bancaIgnoraRichiesta"
+          <button type="button" class="agent-pill" data-action="bancaIgnoraRichiesta"
                   data-richiesta="{{this.id}}">{{localize "CPRX.BankIgnore"}}</button>
         </span>
         {{/if}}
@@ -166,51 +166,51 @@
     {{#if bancaScadenze}}
     {{!-- Il primo del mese, letto prima che arrivi: lo stesso conto di
           riscuotiMese() e rinnovaAbbonamenti(). --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BankDueDates"}}</span>
-      <span class="agent-filetto"></span>
-      <span class="agent-etichetta">{{scadenze.data}}</span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BankDueDates"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label">{{scadenze.data}}</span>
     </div>
-    <p class="agent-nota">{{#if scadenze.domani}}{{localize "CPRX.DueTomorrow"}}{{else}}{{localize "CPRX.DueIn" giorni=scadenze.giorni}}{{/if}}</p>
-    <ul class="agent-elenco">
+    <p class="agent-note">{{#if scadenze.domani}}{{localize "CPRX.DueTomorrow"}}{{else}}{{localize "CPRX.DueIn" giorni=scadenze.giorni}}{{/if}}</p>
+    <ul class="agent-list">
       {{#each scadenze.righe}}
-      <li class="agent-voce">
-        <button type="button" class="agent-voce-apri agent-passo-riga" data-action="apriApp" data-app="{{this.app}}">
-          <span class="agent-voce-testo">
-            <span class="agent-voce-titolo">{{this.nome}}</span>
-            <span class="agent-voce-sotto">{{this.sotto}}</span>
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="apriApp" data-app="{{this.app}}">
+          <span class="agent-entry-text">
+            <span class="agent-entry-title">{{this.nome}}</span>
+            <span class="agent-entry-under">{{this.sotto}}</span>
           </span>
-          <span class="agent-richiesta-cifra {{#if this.gratis}}tenue{{/if}}">{{#if this.gratis}}0{{else}}−{{this.importo}}{{/if}} eb</span>
+          <span class="agent-request-figure {{#if this.gratis}}tenue{{/if}}">{{#if this.gratis}}0{{else}}−{{this.importo}}{{/if}} eb</span>
         </button>
       </li>
       {{/each}}
     </ul>
-    <div class="agent-quadretti">
-      <div class="agent-quadretto">
-        <span class="agent-etichetta">{{localize "CPRX.DueTotal"}}</span>
-        <span class="agent-quadretto-valore {{#if scadenze.totale}}critico{{/if}}">{{#if scadenze.totale}}−{{/if}}{{scadenze.totale}}</span>
+    <div class="agent-squares">
+      <div class="agent-square">
+        <span class="agent-label">{{localize "CPRX.DueTotal"}}</span>
+        <span class="agent-square-value {{#if scadenze.totale}}critico{{/if}}">{{#if scadenze.totale}}−{{/if}}{{scadenze.totale}}</span>
       </div>
       {{#if eddiesNoti}}
-      <div class="agent-quadretto">
-        <span class="agent-etichetta">{{localize "CPRX.DueAfter"}}</span>
-        <span class="agent-quadretto-valore {{#if scadenze.manca}}critico{{else}}secondo{{/if}}">{{scadenze.dopo}}</span>
+      <div class="agent-square">
+        <span class="agent-label">{{localize "CPRX.DueAfter"}}</span>
+        <span class="agent-square-value {{#if scadenze.manca}}critico{{else}}secondo{{/if}}">{{scadenze.dopo}}</span>
       </div>
       {{/if}}
     </div>
     {{#if scadenze.manca}}
-    <p class="agent-nota critico">{{localize "CPRX.DueMissing" quanto=scadenze.manca}}</p>
+    <p class="agent-note critico">{{localize "CPRX.DueMissing" quanto=scadenze.manca}}</p>
     {{/if}}
     {{#if scadenze.arretrati}}
-    <p class="agent-nota critico">{{localize "CPRX.DueArrears" mesi=scadenze.arretrati quanto=scadenze.arretratoImporto}}</p>
-    <button type="button" class="agent-tasto-lungo" data-action="apriApp" data-app="casa">
+    <p class="agent-note critico">{{localize "CPRX.DueArrears" mesi=scadenze.arretrati quanto=scadenze.arretratoImporto}}</p>
+    <button type="button" class="agent-button-long" data-action="apriApp" data-app="casa">
       <i class="fa-solid fa-house"></i> {{localize "CPRX.DueGoHome"}}
     </button>
     {{/if}}
     {{#unless scadenze.nelTavolo}}
-    <p class="agent-nota">{{localize "CPRX.DueOutsideTable"}}</p>
+    <p class="agent-note">{{localize "CPRX.DueOutsideTable"}}</p>
     {{else}}
     {{#unless scadenze.auto}}
-    <p class="agent-nota">{{localize "CPRX.DueManual"}}</p>
+    <p class="agent-note">{{localize "CPRX.DueManual"}}</p>
     {{/unless}}
     {{/unless}}
     {{/if}}
@@ -218,67 +218,67 @@
     {{!-- Il flusso della settimana: entrate sopra, uscite sotto, e la scala
           e' il giorno piu' grosso — con un solo movimento la prima colonna
           riempirebbe il grafico. --}}
-    <div class="agent-flusso">
-      <div class="agent-flusso-alto">
-        <span class="agent-etichetta">{{localize "CPRX.BankFlow"}}</span>
-        <span class="agent-flusso-netto">{{nettoSettimana}}</span>
+    <div class="agent-flow">
+      <div class="agent-flow-top">
+        <span class="agent-label">{{localize "CPRX.BankFlow"}}</span>
+        <span class="agent-flow-net">{{nettoSettimana}}</span>
       </div>
-      <div class="agent-flusso-colonne">
+      <div class="agent-flow-columns">
         {{#each settimana}}
-        <div class="agent-flusso-colonna">
+        <div class="agent-flow-column">
           <i class="dentro" style="height: {{this.dentro}}%"></i>
           <i class="fuori" style="height: {{this.fuori}}%"></i>
-          <span class="agent-etichetta">{{this.etichetta}}</span>
+          <span class="agent-label">{{this.etichetta}}</span>
         </div>
         {{/each}}
       </div>
-      <div class="agent-flusso-legenda">
+      <div class="agent-flow-legend">
         <span><i class="dentro"></i>{{localize "CPRX.FilterIncome"}}</span>
         <span><i class="fuori"></i>{{localize "CPRX.FilterOutgoing"}}</span>
       </div>
     </div>
 
-    <div class="agent-quadretti">
-      <div class="agent-quadretto">
-        <span class="agent-etichetta">{{localize "CPRX.BankIncome30"}}</span>
-        <span class="agent-quadretto-valore secondo">+{{entrateMese}}</span>
+    <div class="agent-squares">
+      <div class="agent-square">
+        <span class="agent-label">{{localize "CPRX.BankIncome30"}}</span>
+        <span class="agent-square-value secondo">+{{entrateMese}}</span>
       </div>
-      <div class="agent-quadretto">
-        <span class="agent-etichetta">{{localize "CPRX.BankOutgoing30"}}</span>
-        <span class="agent-quadretto-valore critico">−{{usciteMese}}</span>
+      <div class="agent-square">
+        <span class="agent-label">{{localize "CPRX.BankOutgoing30"}}</span>
+        <span class="agent-square-value critico">−{{usciteMese}}</span>
       </div>
     </div>
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BankMovements"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BankMovements"}}</span>
+      <span class="agent-rule"></span>
     </div>
 
-    <div class="agent-pillole">
+    <div class="agent-pills">
       {{#each filtriBanca}}
-      <button type="button" class="agent-pillola {{#if this.attiva}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
               data-action="filtroBanca" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.BankEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.BankEmpty"}}</p>
     {{else}}
     {{#each giorni}}
-    <div class="agent-giornata">
-      <div class="agent-giornata-alto">
-        <span class="agent-etichetta">{{this.giorno}}</span>
-        <span class="agent-giornata-saldo {{#unless this.positivo}}uscita{{/unless}}">{{this.saldoTesto}}</span>
+    <div class="agent-day">
+      <div class="agent-day-top">
+        <span class="agent-label">{{this.giorno}}</span>
+        <span class="agent-day-balance {{#unless this.positivo}}uscita{{/unless}}">{{this.saldoTesto}}</span>
       </div>
-      <ul class="agent-elenco">
+      <ul class="agent-list">
         {{#each this.righe}}
-        <li class="agent-movimento {{#if this.entrata}}entrata{{/if}}">
-          <span class="agent-movimento-segno"><i class="{{this.segno}}"></i></span>
-          <div class="agent-voce-testo">
-            <span class="agent-voce-titolo">{{this.causale}}</span>
-            <span class="agent-voce-sotto">{{this.ora}}{{#if this.controparte}} · {{this.controparte}}{{/if}}</span>
+        <li class="agent-movement {{#if this.entrata}}entrata{{/if}}">
+          <span class="agent-movement-mark"><i class="{{this.segno}}"></i></span>
+          <div class="agent-entry-text">
+            <span class="agent-entry-title">{{this.causale}}</span>
+            <span class="agent-entry-under">{{this.ora}}{{#if this.controparte}} · {{this.controparte}}{{/if}}</span>
           </div>
-          <span class="agent-movimento-cifra">{{this.importo}}</span>
+          <span class="agent-movement-figure">{{this.importo}}</span>
         </li>
         {{/each}}
       </ul>

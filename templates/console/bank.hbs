@@ -1,21 +1,21 @@
   {{#if vistaMasterBanca}}
-  <div class="agent-schermo">
+  <div class="agent-screen">
     {{#if richieste.length}}
     {{!-- Le richieste di soldi arrivate al numero libero. Il numero libero
           non ha un portafogli: «Paga» accredita chi ha chiesto. --}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.RequestsToMaster"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.RequestsToMaster"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each richieste}}
-      <li class="agent-voce agent-richiesta-master">
-        <span class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}} · {{this.importo}} eb{{#if this.png}} <span class="agent-console-png">· {{localize "CPRX.NpcFor" png=this.png}}</span>{{/if}}</span>
-          <span class="agent-voce-sotto">{{this.causale}} · {{this.quando}}</span>
+      <li class="agent-entry agent-request-master">
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}} · {{this.importo}} eb{{#if this.png}} <span class="agent-console-npc">· {{localize "CPRX.NpcFor" png=this.png}}</span>{{/if}}</span>
+          <span class="agent-entry-under">{{this.causale}} · {{this.quando}}</span>
         </span>
         {{#if this.pagabile}}
-        <button type="button" class="agent-primario" data-action="richiestaPaga" data-richiesta="{{this.id}}">
+        <button type="button" class="agent-primary" data-action="richiestaPaga" data-richiesta="{{this.id}}">
           <i class="fa-solid fa-check"></i> {{localize "CPRX.BankPay"}}
         </button>
         {{/if}}
@@ -27,50 +27,50 @@
     </ul>
     {{/if}}
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.BankPayments"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BankPayments"}}</span>
+      <span class="agent-rule"></span>
     </div>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.TableEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
     {{else}}
 
     {{!-- Il mese scatta quando lo dici tu, non quando avanza l'orologio. --}}
-    <div class="agent-riga">
-      <button type="button" class="agent-largo" data-action="riscuotiMese">
+    <div class="agent-row">
+      <button type="button" class="agent-wide" data-action="riscuotiMese">
         <i class="fa-solid fa-house-chimney"></i>
         {{localize "CPRX.HomeCollect"}} — {{canoneTavolo}} eb
       </button>
     </div>
 
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each giocatori}}
       {{!-- Una riga per personaggio, chiusa: nome, soldi e affitto si
             leggono senza aprire niente. Dentro ci sono gli strumenti —
             soldi, casa, punti del QG — che servono uno alla volta. --}}
-      <li class="agent-conto-riga" data-riga>
-        <details class="agent-conto-piega" data-riga-id="{{this.id}}" {{#if this.aperta}}open{{/if}}>
-        <summary class="agent-conto-chi">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">
+      <li class="agent-account-row" data-riga>
+        <details class="agent-account-fold" data-riga-id="{{this.id}}" {{#if this.aperta}}open{{/if}}>
+        <summary class="agent-account-who">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">
             {{#if this.eddiesNoti}}{{this.eddies}} eb{{else}}{{localize "CPRX.EddiesNotFound"}}{{/if}}
             · {{this.casaRiga}}
             {{#if this.arretrati}}
-            <b class="agent-moroso">{{localize "CPRX.HomeArrears"}} {{this.arretrati}}</b>
+            <b class="agent-overdue">{{localize "CPRX.HomeArrears"}} {{this.arretrati}}</b>
             {{/if}}
           </span>
         </summary>
 
-        <div class="agent-conto-dentro">
+        <div class="agent-account-inside">
         {{!-- Soldi: importo, motivo, e due tasti che dicono cosa fanno. --}}
-        <span class="agent-campo-nome">{{localize "CPRX.ConsoleMoney"}}</span>
-        <div class="agent-riga">
+        <span class="agent-field-name">{{localize "CPRX.ConsoleMoney"}}</span>
+        <div class="agent-row">
           <input type="number" name="importo" min="1" step="1" placeholder="eb" />
           <input type="text" name="causale" placeholder="{{localize 'CPRX.BankReason'}}" />
         </div>
-        <div class="agent-azioni-riga">
-          <button type="button" class="agent-primario" data-action="paga"
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="paga"
                   data-id="{{this.id}}" data-segno="piu">
             <i class="fa-solid fa-plus"></i> {{localize "CPRX.BankCredit"}}
           </button>
@@ -87,11 +87,11 @@
         {{!-- Dove vive e cosa mangia. Cambia con la storia — un trasloco,
               un lavoro che va bene — e il master lo scrive qui senza
               chiedere al giocatore di aprire l'App. Si salva al cambio. --}}
-        <span class="agent-campo-nome">{{localize "CPRX.ConsoleHome"}}</span>
+        <span class="agent-field-name">{{localize "CPRX.ConsoleHome"}}</span>
         {{#if this.corporativo}}
-        <p class="agent-nota">{{localize "CPRX.ConsoleHomeCorp"}}</p>
+        <p class="agent-note">{{localize "CPRX.ConsoleHomeCorp"}}</p>
         {{/if}}
-        <div class="agent-riga">
+        <div class="agent-row">
           <select data-casa="alloggio" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeLodging'}}">
             {{#each this.alloggi}}
             <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}} · {{this.costo}} eb</option>
@@ -115,34 +115,34 @@
           il prezzo di serie scritto accanto: chi lo cambia deve vedere da
           dove e' partito. Le homebrew si aggiungono in fondo. Sta chiuso:
           e' una configurazione che si fa una volta, non a ogni sessione. --}}
-    <details class="agent-console-piega">
+    <details class="agent-console-fold">
     <summary>{{localize "CPRX.HomeTables"}}</summary>
-    <p class="agent-nota">{{localize "CPRX.HomeTablesNote"}}</p>
+    <p class="agent-note">{{localize "CPRX.HomeTablesNote"}}</p>
 
     {{#each casaGruppi}}
-    <h4 class="agent-sezione">{{this.titolo}}</h4>
-    <ul class="agent-elenco">
+    <h4 class="agent-section">{{this.titolo}}</h4>
+    <ul class="agent-list">
       {{#each this.voci}}
-      <li class="agent-voce" data-riga>
-        <div class="agent-voce-testo">
+      <li class="agent-entry" data-riga>
+        <div class="agent-entry-text">
           {{#if this.homebrew}}
           <input type="text" name="nome" value="{{this.nome}}" />
           {{else}}
-          <span class="agent-voce-titolo">{{this.nome}}</span>
+          <span class="agent-entry-title">{{this.nome}}</span>
           {{#if this.cambiato}}
-          <span class="agent-voce-sotto">{{localize "CPRX.HomeOfDefault"}} {{this.base}} eb</span>
+          <span class="agent-entry-under">{{localize "CPRX.HomeOfDefault"}} {{this.base}} eb</span>
           {{/if}}
           {{/if}}
         </div>
-        <div class="agent-riga">
+        <div class="agent-row">
           <input type="number" name="costo" min="0" step="1" value="{{this.costo}}" />
-          <button type="button" class="agent-primario agent-solo-icona" data-action="casaSalvaVoce"
+          <button type="button" class="agent-primary agent-only-icon" data-action="casaSalvaVoce"
                   data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
                   title="{{localize 'CPRX.Save'}}">
             <i class="fa-solid fa-floppy-disk"></i>
           </button>
           {{#if this.rimovibile}}
-          <button type="button" class="agent-solo-icona" data-action="casaEliminaVoce"
+          <button type="button" class="agent-only-icon" data-action="casaEliminaVoce"
                   data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
                   title="{{localize 'CPRX.HomeRestore'}}">
             <i class="fa-solid fa-rotate-left"></i>
@@ -151,11 +151,11 @@
         </div>
       </li>
       {{/each}}
-      <li class="agent-voce" data-riga>
-        <div class="agent-riga">
+      <li class="agent-entry" data-riga>
+        <div class="agent-row">
           <input type="text" name="nomeNuovo" placeholder="{{this.segnaposto}}" />
           <input type="number" name="costoNuovo" min="0" step="1" placeholder="0" />
-          <button type="button" class="agent-solo-icona" data-action="casaAggiungi"
+          <button type="button" class="agent-only-icon" data-action="casaAggiungi"
                   data-elenco="{{this.chiave}}" title="{{localize 'CPRX.HomeAdd'}}">
             <i class="fa-solid fa-plus"></i>
           </button>

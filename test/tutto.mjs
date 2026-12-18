@@ -2,7 +2,7 @@
  * Tutte le verifiche in fila, come le fa il workflow di release prima di
  * pubblicare: `npm test`. Si ferma alla prima che fallisce.
  *
- * Gli screenshot del banco restano fuori (`--solo-html`): dipendono da
+ * Gli screenshot del banco restano fuori (`--only-html`): dipendono da
  * Playwright e dalla macchina. Si lanciano a parte con `npm run banco`.
  *
  * E' in Node e non in bash perche' deve girare anche su Windows.
@@ -39,7 +39,7 @@ const file = [
   "verifica-compat.mjs"
 ].map(f => ({ nome: f, argomenti: [f] }));
 
-const banco = { nome: "banco (html)", argomenti: ["test/banco/banco.mjs", "--solo-html"] };
+const banco = { nome: "banco (html)", argomenti: ["test/banco/banco.mjs", "--only-html"] };
 const giro = { nome: "giro di tutte le viste", argomenti: ["test/banco/giro.mjs"] };
 
 for (const passo of [...pezzi, lingue, ...file, banco, giro]) {

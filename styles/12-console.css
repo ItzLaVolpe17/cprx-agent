@@ -3,54 +3,54 @@
 /* ------------------------------------------------------------------ */
 
 /* Una riga sotto le linguette che dice a cosa serve quella aperta. */
-.cprx-agent .agent-console-guida {
+.cprx-agent .agent-console-guide {
   margin: 0;
   padding: 0.55rem 0.85rem;
-  font-family: var(--agent-titoli);
+  font-family: var(--agent-titles);
   font-size: 0.88rem;
   line-height: 1.35;
-  color: var(--agent-tenue);
-  border-bottom: 1px dashed var(--agent-separatore);
+  color: var(--agent-faint);
+  border-bottom: 1px dashed var(--agent-separator);
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
 }
-.cprx-agent .agent-console-guida > i {
-  color: var(--app-tinta, var(--agent-accento));
+.cprx-agent .agent-console-guide > i {
+  color: var(--app-tint, var(--agent-accent));
   margin-right: 0.3rem;
 }
 
 /* Il tavolo vuoto: un avviso con il tasto per riempirlo. */
-.cprx-agent .agent-console-avviso {
+.cprx-agent .agent-console-notice {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;
   margin: 0.6rem 0.75rem 0;
   padding: 0.6rem 0.75rem;
-  font-family: var(--agent-titoli);
+  font-family: var(--agent-titles);
   font-size: 0.9rem;
-  color: var(--agent-testo);
-  background: color-mix(in srgb, var(--agent-allarme, #ffb02e) 12%, transparent);
-  box-shadow: inset 3px 0 0 var(--agent-allarme, #ffb02e);
+  color: var(--agent-text);
+  background: color-mix(in srgb, var(--agent-alarm, #ffb02e) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--agent-alarm, #ffb02e);
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
 }
-.cprx-agent .agent-console-avviso > span { flex: 1 1 12rem; }
+.cprx-agent .agent-console-notice > span { flex: 1 1 12rem; }
 
 /* Una fila di tasti con la scritta: vanno a capo invece di stringersi in
    icone mute. Pesa quanto basta a battere la larghezza piena di Foundry
    (trappola 32). */
-.cprx-agent .agent-azioni-riga {
+.cprx-agent .agent-actions-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 }
-.cprx-agent .agent-scocca .agent-azioni-riga > button,
-.cprx-agent .agent-scocca .agent-console-avviso > button,
-.cprx-agent .agent-scocca .agent-voce-azioni > button:not(.agent-solo-icona) {
+.cprx-agent .agent-shell .agent-actions-row > button,
+.cprx-agent .agent-shell .agent-console-notice > button,
+.cprx-agent .agent-shell .agent-entry-actions > button:not(.agent-only-icon) {
   flex: 0 0 auto;
   width: auto;
   white-space: nowrap;
@@ -59,28 +59,28 @@
 }
 
 /* Le parti che si configurano una volta stanno piegate. */
-.cprx-agent .agent-console-piega {
-  border: 1px dashed var(--agent-separatore);
+.cprx-agent .agent-console-fold {
+  border: 1px dashed var(--agent-separator);
   padding: 0.35rem 0.7rem 0.6rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   flex: 0 0 auto;
 }
-.cprx-agent .agent-console-piega > summary {
+.cprx-agent .agent-console-fold > summary {
   cursor: pointer;
   font-family: var(--agent-mono);
   font-size: 0.74rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   padding: 0.25rem 0;
 }
-.cprx-agent .agent-console-piega[open] > summary { color: var(--app-tinta, var(--agent-accento)); }
-.cprx-agent .agent-console-piega > * + * { margin-top: 0.15rem; }
+.cprx-agent .agent-console-fold[open] > summary { color: var(--app-tint, var(--agent-accent)); }
+.cprx-agent .agent-console-fold > * + * { margin-top: 0.15rem; }
 
 /* Un tasto che e' solo testo, dentro un titolo di sezione. */
-.cprx-agent .agent-scocca button.agent-tasto-testo {
+.cprx-agent .agent-shell button.agent-button-text {
   flex: 0 0 auto;
   width: auto;
   padding: 0.15rem 0.5rem;
@@ -90,9 +90,9 @@
 
 /* Un campo di testo a tutta riga non deve sbordare: il padding si conta
    dentro la larghezza, non in più. */
-.cprx-agent .agent-scocca input[type="text"],
-.cprx-agent .agent-scocca input[type="number"],
-.cprx-agent .agent-scocca textarea {
+.cprx-agent .agent-shell input[type="text"],
+.cprx-agent .agent-shell input[type="number"],
+.cprx-agent .agent-shell textarea {
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -104,14 +104,14 @@
 /* Un colore solo: un bianco appena caldo. I tasti pieni, la voce accesa
    e i titoli di sezione lo prendono da qui, senza competere con il verde
    della banca o il blu dell'NCPD. Pesa una classe in piu' di
-   `.agent-scocca.app-console`, che e' la tinta della console vista dal
+   `.agent-shell.app-console`, che e' la tinta della console vista dal
    telefono (l'icona nella griglia di un GM). */
-.cprx-agent .agent-scocca.agent-console.app-console {
-  --app-tinta: #e8e6df;
-  --app-su-tinta: #121214;
-  --app-marchio: "";
-  --agent-separatore: rgba(255, 255, 255, 0.08);
-  --agent-orlo-pannello: rgba(255, 255, 255, 0.06);
+.cprx-agent .agent-shell.agent-console.app-console {
+  --app-tint: #e8e6df;
+  --app-on-tint: #121214;
+  --app-brand: "";
+  --agent-separator: rgba(255, 255, 255, 0.08);
+  --agent-rim-panel: rgba(255, 255, 255, 0.06);
   background: #121316;
   background-image: none;
 }
@@ -119,19 +119,19 @@
 /* Banca della console: un personaggio per riga, chiusa. Il triangolo di
    serie del <summary> sparisce e al suo posto c'e' una freccia a destra
    che gira quando la riga si apre. */
-.cprx-agent .agent-console .agent-conto-riga {
+.cprx-agent .agent-console .agent-account-row {
   padding: 0;
   border: 0;
   background: transparent;
 }
-.cprx-agent .agent-conto-piega > summary {
+.cprx-agent .agent-account-fold > summary {
   list-style: none;
   cursor: pointer;
   position: relative;
   padding: 0.6rem 2rem 0.6rem 0.75rem;
 }
-.cprx-agent .agent-conto-piega > summary::-webkit-details-marker { display: none; }
-.cprx-agent .agent-conto-piega > summary::after {
+.cprx-agent .agent-account-fold > summary::-webkit-details-marker { display: none; }
+.cprx-agent .agent-account-fold > summary::after {
   content: "\f078";
   font-family: "Font Awesome 6 Free";
   font-weight: 900;
@@ -140,35 +140,35 @@
   right: 0.8rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   transition: transform 120ms ease;
 }
-.cprx-agent .agent-conto-piega[open] > summary::after {
+.cprx-agent .agent-account-fold[open] > summary::after {
   transform: translateY(-50%) rotate(180deg);
 }
-.cprx-agent .agent-conto-piega > summary:hover { background: rgba(255, 255, 255, 0.03); }
-.cprx-agent .agent-conto-dentro {
+.cprx-agent .agent-account-fold > summary:hover { background: rgba(255, 255, 255, 0.03); }
+.cprx-agent .agent-account-inside {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
   padding: 0.2rem 0.75rem 0.8rem;
 }
-.cprx-agent .agent-conto-dentro > .agent-campo-nome { margin-top: 0.35rem; }
-.cprx-agent .agent-conto-dentro select { flex: 1 1 0; min-width: 0; }
+.cprx-agent .agent-account-inside > .agent-field-name { margin-top: 0.35rem; }
+.cprx-agent .agent-account-inside select { flex: 1 1 0; min-width: 0; }
 
 /* Nella console anche le cifre secondarie restano nel bianco del banco:
    il ciano del quadro dell'Agent qui sarebbe un secondo colore. */
-.cprx-agent .agent-console .agent-conto-numero-riga { color: var(--agent-tenue); }
+.cprx-agent .agent-console .agent-account-number-row { color: var(--agent-faint); }
 
 /* La console non e' un telefono: niente scocca tonda, niente filo rosso
    in cima, niente parentesi quadre sui titoli. Sta dentro la cornice di
    Foundry come qualunque altra finestra di lavoro. */
-.cprx-agent .agent-scocca.agent-console {
+.cprx-agent .agent-shell.agent-console {
   border-radius: 0;
   box-shadow: none;
 }
-.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child::before,
-.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child::after {
+.cprx-agent .agent-console .agent-section-row > .agent-label:first-child::before,
+.cprx-agent .agent-console .agent-section-row > .agent-label:first-child::after {
   content: none;
 }
 
@@ -181,13 +181,13 @@
    riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
    glifo si centra dentro con una griglia, senza spaziatura. */
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--flottante {
+#cprx-agent-button.cprx-tasto--flottante {
   letter-spacing: 0;
   gap: 0;
   font-weight: normal;
 }
 /* v12-peso */
-#cprx-agent-tasto.cprx-tasto--flottante > i {
+#cprx-agent-button.cprx-tasto--flottante > i {
   position: absolute;
   inset: 0;
   display: grid;
@@ -208,18 +208,18 @@
 /* A sinistra le voci scritte, a destra il lavoro. E il carattere e'
    quello di Foundry, non quello dell'Agent: niente monospaziato, niente
    maiuscole spaziate. Le regole sui bottoni e sulle etichette leggono
-   `--agent-mono` e `--agent-titoli`, quindi basta ridefinire quelle due. */
-.cprx-agent .agent-scocca.agent-console {
-  --console-carattere: var(--font-primary, "Signika", sans-serif);
-  --agent-mono: var(--console-carattere);
-  --agent-titoli: var(--console-carattere);
+   `--agent-mono` e `--agent-titles`, quindi basta ridefinire quelle due. */
+.cprx-agent .agent-shell.agent-console {
+  --console-font: var(--font-primary, "Signika", sans-serif);
+  --agent-mono: var(--console-font);
+  --agent-titles: var(--console-font);
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  font-family: var(--console-carattere);
+  font-family: var(--console-font);
 }
 
-.cprx-agent .agent-console-lato {
+.cprx-agent .agent-console-side {
   flex: 0 0 11.5rem;
   display: flex;
   flex-direction: column;
@@ -231,12 +231,12 @@
   border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.cprx-agent .agent-console-gruppo {
+.cprx-agent .agent-console-group {
   margin: 0.7rem 0.55rem 0.3rem;
   font-size: 0.72rem;
   color: rgba(232, 230, 223, 0.38);
 }
-.cprx-agent .agent-console-gruppo:first-child { margin-top: 0.15rem; }
+.cprx-agent .agent-console-group:first-child { margin-top: 0.15rem; }
 
 /* Una voce e' una griglia a due colonne fisse — icona, scritta — e non un
    flex: Foundry centra il contenuto di ogni bottone, e con il flex ogni
@@ -244,7 +244,7 @@
    quella di «Database Urbano». Con la griglia icone e scritte partono
    tutte dallo stesso filo a sinistra, qualunque sia la lunghezza della
    parola, e una scritta lunga va a capo invece di spingere l'icona. */
-.cprx-agent .agent-scocca.agent-console button.agent-console-voce {
+.cprx-agent .agent-shell.agent-console button.agent-console-entry {
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr);
   align-items: center;
@@ -264,7 +264,7 @@
   line-height: 1.2;
   text-align: left;
 }
-.cprx-agent .agent-scocca.agent-console button.agent-console-voce > i {
+.cprx-agent .agent-shell.agent-console button.agent-console-entry > i {
   justify-self: center;
   width: 1.25rem;
   margin: 0;
@@ -272,20 +272,20 @@
   font-size: 0.8rem;
   opacity: 0.7;
 }
-.cprx-agent .agent-scocca.agent-console button.agent-console-voce > span {
+.cprx-agent .agent-shell.agent-console button.agent-console-entry > span {
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: left;
 }
 /* Le richieste aperte accanto alla voce Banca. */
-.cprx-agent .agent-console-conta {
+.cprx-agent .agent-console-count {
   display: inline-block;
   min-width: 1.1rem;
   margin-left: 0.3rem;
   padding: 0 0.3rem;
   border-radius: 999px;
-  background: var(--agent-allarme, #ff3b52);
+  background: var(--agent-alarm, #ff3b52);
   color: #fff;
   font-size: 0.7rem;
   line-height: 1.1rem;
@@ -293,71 +293,71 @@
 }
 
 /* Una richiesta di soldi nella console: chi e quanto, poi i due tasti. */
-.cprx-agent .agent-richiesta-master {
+.cprx-agent .agent-request-master {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 0.75rem;
 }
-.cprx-agent .agent-richiesta-master > .agent-voce-testo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.cprx-agent .agent-scocca .agent-richiesta-master > button,
-.cprx-agent .agent-scocca .agent-bolla-richiesta > button { flex: 0 0 auto; width: auto; }
-.cprx-agent .agent-bolla-richiesta {
+.cprx-agent .agent-request-master > .agent-entry-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.cprx-agent .agent-shell .agent-request-master > button,
+.cprx-agent .agent-shell .agent-bubble-request > button { flex: 0 0 auto; width: auto; }
+.cprx-agent .agent-bubble-request {
   display: flex;
   gap: 0.4rem;
   margin-top: 0.4rem;
 }
 
-.cprx-agent .agent-scocca.agent-console button.agent-console-voce:hover {
+.cprx-agent .agent-shell.agent-console button.agent-console-entry:hover {
   background: rgba(255, 255, 255, 0.05);
-  color: var(--app-tinta);
+  color: var(--app-tint);
 }
-.cprx-agent .agent-scocca.agent-console button.agent-console-voce.attiva {
+.cprx-agent .agent-shell.agent-console button.agent-console-entry.attiva {
   background: rgba(255, 255, 255, 0.09);
-  color: var(--app-tinta);
+  color: var(--app-tint);
 }
-.cprx-agent .agent-scocca.agent-console button.agent-console-voce.attiva > i { opacity: 1; }
+.cprx-agent .agent-shell.agent-console button.agent-console-entry.attiva > i { opacity: 1; }
 
-.cprx-agent .agent-console-corpo {
+.cprx-agent .agent-console-body {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.cprx-agent .agent-console-testa {
+.cprx-agent .agent-console-head {
   flex: 0 0 auto;
   padding: 0.75rem 0.9rem 0.6rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
-.cprx-agent .agent-console-testa > h2 {
+.cprx-agent .agent-console-head > h2 {
   margin: 0;
   border: 0;
-  font-family: var(--console-carattere);
+  font-family: var(--console-font);
   font-size: 1.15rem;
   font-weight: 600;
-  color: var(--agent-testo);
+  color: var(--agent-text);
 }
-.cprx-agent .agent-console .agent-console-testa > .agent-console-guida {
+.cprx-agent .agent-console .agent-console-head > .agent-console-guide {
   margin: 0.2rem 0 0;
   padding: 0;
   border: 0;
-  font-family: var(--console-carattere);
+  font-family: var(--console-font);
   font-size: 0.82rem;
   color: rgba(232, 230, 223, 0.55);
 }
 
 /* Le etichette dell'Agent sono sigle da telefono: qui tornano parole. */
-.cprx-agent .agent-console .agent-etichetta,
-.cprx-agent .agent-console .agent-campo-nome,
-.cprx-agent .agent-console .agent-console-piega > summary,
-.cprx-agent .agent-scocca.agent-console button {
+.cprx-agent .agent-console .agent-label,
+.cprx-agent .agent-console .agent-field-name,
+.cprx-agent .agent-console .agent-console-fold > summary,
+.cprx-agent .agent-shell.agent-console button {
   text-transform: none;
   letter-spacing: normal;
 }
-.cprx-agent .agent-console .agent-etichetta { font-size: 0.78rem; }
-.cprx-agent .agent-console .agent-campo-nome { font-size: 0.75rem; }
-.cprx-agent .agent-console .agent-sezione-riga > .agent-etichetta:first-child {
+.cprx-agent .agent-console .agent-label { font-size: 0.78rem; }
+.cprx-agent .agent-console .agent-field-name { font-size: 0.75rem; }
+.cprx-agent .agent-console .agent-section-row > .agent-label:first-child {
   font-size: 0.8rem;
   font-weight: 600;
   color: rgba(232, 230, 223, 0.7);
@@ -370,28 +370,28 @@
   gap: 0.35rem;
   padding: 0.65rem 0.75rem;
 }
-.cprx-agent .agent-console-post-testa {
+.cprx-agent .agent-console-post-head {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0.2rem 0.5rem;
 }
-.cprx-agent .agent-console-post-testa > .agent-voce-sotto { margin-left: auto; }
-.cprx-agent .agent-console-post-testo {
+.cprx-agent .agent-console-post-head > .agent-entry-under { margin-left: auto; }
+.cprx-agent .agent-console-post-text {
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.cprx-agent .agent-console-tuo {
+.cprx-agent .agent-console-your {
   font-size: 0.68rem;
   padding: 0 0.35rem;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(232, 230, 223, 0.7);
 }
-.cprx-agent .agent-console-commenti {
+.cprx-agent .agent-console-comments {
   list-style: none;
   margin: 0.1rem 0 0.2rem;
   padding: 0 0 0 0.7rem;
@@ -400,13 +400,13 @@
   flex-direction: column;
   gap: 0.3rem;
 }
-.cprx-agent .agent-console-commenti > li {
+.cprx-agent .agent-console-comments > li {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
   font-size: 0.82rem;
 }
-.cprx-agent .agent-console-commenti > li > span {
+.cprx-agent .agent-console-comments > li > span {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -414,14 +414,14 @@
 
 /* Sotto la testata della console il primo titolo di sezione non ha
    bisogno del suo margine alto: quello serve a staccare due sezioni. */
-.cprx-agent .agent-console .agent-schermo > .agent-sezione-riga:first-child { margin-top: 0.1rem; }
+.cprx-agent .agent-console .agent-screen > .agent-section-row:first-child { margin-top: 0.1rem; }
 
 /* ------------------------------------------------------------------ */
 /* La posta del master: tre schermate, una alla volta                   */
 /* ------------------------------------------------------------------ */
 
 /* Chi sei quando scrivi: una riga sola, il modulo solo per cambiarla. */
-.cprx-agent .agent-console .agent-posta-identita {
+.cprx-agent .agent-console .agent-mail-identity {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -432,18 +432,18 @@
   border-radius: 4px;
   font-size: 0.88rem;
 }
-.cprx-agent .agent-console .agent-posta-identita > span { flex: 1 1 auto; }
-.cprx-agent .agent-console .agent-posta-identita.aperta {
+.cprx-agent .agent-console .agent-mail-identity > span { flex: 1 1 auto; }
+.cprx-agent .agent-console .agent-mail-identity.aperta {
   display: block;
 }
-.cprx-agent .agent-console .agent-posta-identita.aperta > * + * { margin-top: 0.45rem; }
+.cprx-agent .agent-console .agent-mail-identity.aperta > * + * { margin-top: 0.45rem; }
 
 /* I PNG del master: chi parla dalla console. Non sono pillole come
    Messaggi e Mail sotto — quelle scelgono cosa guardi, queste chi sei — e
    per questo hanno un'altra faccia: il tondo con le iniziali, il nome, il
    numero, come una scheda di rubrica. La scelta porta il filo d'accento a
    sinistra; il pallino dice che a quel PNG e' arrivato qualcosa. */
-.cprx-agent .agent-console .agent-png {
+.cprx-agent .agent-console .agent-npc {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -451,16 +451,16 @@
   padding-bottom: 0.6rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.cprx-agent .agent-console .agent-png-titolo {
+.cprx-agent .agent-console .agent-npc-title {
   font-size: 0.75rem;
   opacity: 0.6;
 }
-.cprx-agent .agent-console .agent-png-elenco {
+.cprx-agent .agent-console .agent-npc-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.cprx-agent .agent-scocca.agent-console button.agent-png-voce {
+.cprx-agent .agent-shell.agent-console button.agent-npc-entry {
   display: grid;
   grid-template-columns: auto auto auto;
   align-items: center;
@@ -476,48 +476,48 @@
   line-height: 1.15;
   text-align: left;
 }
-.cprx-agent .agent-scocca.agent-console button.agent-png-voce:hover {
+.cprx-agent .agent-shell.agent-console button.agent-npc-entry:hover {
   border-color: rgba(255, 255, 255, 0.25);
 }
-.cprx-agent .agent-scocca.agent-console button.agent-png-voce.scelta {
+.cprx-agent .agent-shell.agent-console button.agent-npc-entry.scelta {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: inset 3px 0 0 var(--agent-accento);
+  box-shadow: inset 3px 0 0 var(--agent-accent);
 }
-.cprx-agent .agent-console .agent-png-voce .agent-tondo-iniziali {
+.cprx-agent .agent-console .agent-npc-entry .agent-round-initials {
   width: 1.9rem;
   height: 1.9rem;
   font-size: 0.72rem;
 }
-.cprx-agent .agent-console .agent-png-testo {
+.cprx-agent .agent-console .agent-npc-text {
   display: flex;
   flex-direction: column;
 }
-.cprx-agent .agent-console .agent-png-testo b { font-size: 0.9rem; }
-.cprx-agent .agent-console .agent-png-testo small { font-size: 0.72rem; opacity: 0.6; }
-.cprx-agent .agent-console .agent-png-testo .fa-phone-volume { color: #5ef2a0; opacity: 1; }
-.cprx-agent .agent-scocca.agent-console button.agent-png-nuovo {
+.cprx-agent .agent-console .agent-npc-text b { font-size: 0.9rem; }
+.cprx-agent .agent-console .agent-npc-text small { font-size: 0.72rem; opacity: 0.6; }
+.cprx-agent .agent-console .agent-npc-text .fa-phone-volume { color: #5ef2a0; opacity: 1; }
+.cprx-agent .agent-shell.agent-console button.agent-npc-new {
   display: flex;
   min-width: 0;
   padding: 0.35rem 0.8rem;
   border-style: dashed;
   opacity: 0.75;
 }
-.cprx-agent .agent-scocca.agent-console button.agent-png-nuovo:hover { opacity: 1; }
-.cprx-agent .agent-scocca.agent-console button.agent-png-modifica {
+.cprx-agent .agent-shell.agent-console button.agent-npc-new:hover { opacity: 1; }
+.cprx-agent .agent-shell.agent-console button.agent-npc-edit {
   align-self: flex-start;
   width: auto;
   font-size: 0.8rem;
 }
-.cprx-agent .agent-console .agent-console-png,
-.cprx-agent .agent-console-chiamata-png {
+.cprx-agent .agent-console .agent-console-npc,
+.cprx-agent .agent-console-call-npc {
   font-weight: 400;
   opacity: 0.7;
 }
 
 /* La barra in cima a una schermata: indietro a sinistra, il titolo, i
    comandi della schermata a destra. */
-.cprx-agent .agent-console .agent-posta-barra {
+.cprx-agent .agent-console .agent-mail-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -526,16 +526,16 @@
   padding-bottom: 0.4rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.cprx-agent .agent-console .agent-posta-barra .agent-posta-titolo { flex: 1 1 auto; }
-.cprx-agent .agent-console .agent-posta-titolo {
+.cprx-agent .agent-console .agent-mail-bar .agent-mail-title { flex: 1 1 auto; }
+.cprx-agent .agent-console .agent-mail-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--agent-testo);
+  color: var(--agent-text);
 }
 
 /* «Nuovo messaggio»: il comando della schermata, in cima e intero. */
-.cprx-agent .agent-scocca.agent-console button.agent-posta-nuovo {
+.cprx-agent .agent-shell.agent-console button.agent-mail-compose {
   flex: 0 0 auto;
   width: auto;
   align-self: flex-start;
@@ -543,17 +543,17 @@
 }
 
 /* I passi del messaggio nuovo: un numero tondo e la domanda. */
-.cprx-agent .agent-console .agent-posta-passo {
+.cprx-agent .agent-console .agent-mail-step {
   display: flex;
   align-items: center;
   gap: 0.45rem;
   margin: 0.5rem 0 0;
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   flex: 0 0 auto;
 }
-.cprx-agent .agent-console .agent-posta-passo > span {
+.cprx-agent .agent-console .agent-mail-step > span {
   display: inline-grid;
   place-items: center;
   width: 1.3rem;
@@ -564,7 +564,7 @@
 }
 
 /* Una riga dell'elenco: tondo, nome e anteprima, ora a destra. */
-.cprx-agent .agent-scocca.agent-console button.agent-posta-riga {
+.cprx-agent .agent-shell.agent-console button.agent-mail-row {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) auto;
   align-items: center;
@@ -572,26 +572,26 @@
   column-gap: 0.6rem;
   text-align: left;
 }
-.cprx-agent .agent-console .agent-posta-riga-testo {
+.cprx-agent .agent-console .agent-mail-row-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   width: 100%;
 }
-.cprx-agent .agent-console .agent-posta-riga-testo .agent-voce-sotto {
+.cprx-agent .agent-console .agent-mail-row-text .agent-entry-under {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cprx-agent .agent-console .agent-posta-quando {
+.cprx-agent .agent-console .agent-mail-when {
   font-size: 0.75rem;
-  color: var(--agent-tenue);
+  color: var(--agent-faint);
   justify-self: end;
 }
-.cprx-agent .agent-console .agent-posta-nuova .agent-voce-titolo { font-weight: 700; }
+.cprx-agent .agent-console .agent-mail-new .agent-entry-title { font-weight: 700; }
 
 /* La risposta sta sotto le bolle, staccata. */
-.cprx-agent .agent-console .agent-posta-risposta {
+.cprx-agent .agent-console .agent-mail-answer {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -599,11 +599,11 @@
   padding-top: 0.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-.cprx-agent .agent-console .agent-bolla-chiamata { opacity: 0.75; font-style: italic; }
-.cprx-agent .agent-console .agent-bolla-immagine { max-width: 12rem; border-radius: 6px; }
+.cprx-agent .agent-console .agent-bubble-call { opacity: 0.75; font-style: italic; }
+.cprx-agent .agent-console .agent-bubble-image { max-width: 12rem; border-radius: 6px; }
 
 /* La chiamata del numero libero: sopra a qualunque scheda. */
-.cprx-agent .agent-console-chiamata {
+.cprx-agent .agent-console-call {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -611,25 +611,25 @@
   margin: 0.6rem 0.75rem 0;
   padding: 0.6rem 0.75rem;
   font-size: 0.92rem;
-  color: var(--agent-testo);
+  color: var(--agent-text);
   background: rgba(94, 242, 160, 0.1);
   box-shadow: inset 3px 0 0 #5ef2a0;
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
 }
-.cprx-agent .agent-console-chiamata.squilla {
-  animation: cprx-squillo-console 1.2s ease-in-out infinite;
+.cprx-agent .agent-console-call.squilla {
+  animation: cprx-ring-console 1.2s ease-in-out infinite;
 }
-.cprx-agent .agent-console-chiamata > i { color: #5ef2a0; }
-.cprx-agent .agent-console-chiamata-testo { flex: 1 1 12rem; }
-.cprx-agent .agent-scocca .agent-console-chiamata > button {
+.cprx-agent .agent-console-call > i { color: #5ef2a0; }
+.cprx-agent .agent-console-call-text { flex: 1 1 12rem; }
+.cprx-agent .agent-shell .agent-console-call > button {
   flex: 0 0 auto;
   width: auto;
   white-space: nowrap;
   padding: 0.3rem 0.65rem;
 }
-@keyframes cprx-squillo-console {
+@keyframes cprx-ring-console {
   0%, 100% { background: rgba(94, 242, 160, 0.08); }
   50% { background: rgba(94, 242, 160, 0.22); }
 }

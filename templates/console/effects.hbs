@@ -1,36 +1,36 @@
   {{#if vistaMasterStati}}
-  <div class="agent-schermo">
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.StatesTitle"}}</span>
-      <span class="agent-filetto"></span>
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.StatesTitle"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <p class="agent-nota">{{localize "CPRX.StatesNote"}}</p>
+    <p class="agent-note">{{localize "CPRX.StatesNote"}}</p>
 
     {{#if vuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.StatesEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.StatesEmpty"}}</p>
     {{else}}
     {{#each righe}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{this.nome}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{this.nome}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each this.stati}}
-      <li class="agent-voce {{#if this.scaduto}}scaduto{{/if}}">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.nome}}</span>
-          <span class="agent-voce-sotto">{{this.testo}} · {{this.nota}}</span>
+      <li class="agent-entry {{#if this.scaduto}}scaduto{{/if}}">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-under">{{this.testo}} · {{this.nota}}</span>
         </div>
-        <div class="agent-voce-azioni">
+        <div class="agent-entry-actions">
           {{#if this.scatta}}
-          <input type="text" name="watchNota-{{../id}}" class="agent-watch-nota"
+          <input type="text" name="watchNota-{{../id}}" class="agent-watch-note"
                  placeholder="{{localize 'CPRX.WatchNotePlaceholder'}}" />
           <button type="button" data-action="watchScatta" data-id="{{../id}}">
             <i class="fa-solid fa-bell"></i> {{localize "CPRX.WatchTrigger"}}
           </button>
           {{/if}}
           {{#if this.fisso}}
-          <span class="agent-etichetta" title="{{localize 'CPRX.StatesFixedNote'}}">
+          <span class="agent-label" title="{{localize 'CPRX.StatesFixedNote'}}">
             {{localize "CPRX.StatesFixed"}}
           </span>
           {{else if this.gestisci}}
@@ -38,7 +38,7 @@
             <i class="fa-solid fa-check"></i> {{localize "CPRX.StatesDone"}}
           </button>
           {{else}}
-          <button type="button" class="agent-rosso" data-action="revocaStato"
+          <button type="button" class="agent-red" data-action="revocaStato"
                   data-id="{{../id}}" data-flag="{{this.flag}}"
                   title="{{localize 'CPRX.StatesRevoke'}}">
             <i class="fa-solid fa-power-off"></i> {{localize "CPRX.ConsoleTurnOff"}}

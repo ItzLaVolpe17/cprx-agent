@@ -57,7 +57,7 @@ export async function invia(dati) {
   // nascosta e dura un istante, ma quell'istante arriva a tutti i client.
   return ChatMessage.create({
     speaker: { alias: carico.anonimo ? "AGENT" : `AGENT ${carico.da ?? ""}`.trim() },
-    content: `<div class="cprx-busta">${cartaChat(carico)}</div>`,
+    content: `<div class="cprx-envelope">${cartaChat(carico)}</div>`,
     whisper: ascoltatori(daAttore, aAttore, ...aAttori),
     flags: { [MODULO]: carico }
   });
@@ -137,12 +137,12 @@ export async function spedisciAlGruppo({
 export async function annuncia(attore, icona, titolo, testo, tiri = []) {
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: attore }),
-    content: `<div class="cprx-carta">
-      <header class="cprx-carta-testata">
+    content: `<div class="cprx-card">
+      <header class="cprx-card-header">
         <i class="${icona}"></i>
-        <span class="cprx-carta-titolo">${esc(titolo)}</span>
+        <span class="cprx-card-title">${esc(titolo)}</span>
       </header>
-      <p class="cprx-carta-testo">${esc(testo)}</p>
+      <p class="cprx-card-text">${esc(testo)}</p>
     </div>`,
     rolls: tiri
   });

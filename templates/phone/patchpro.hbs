@@ -2,53 +2,53 @@
   {{!-- Lo studio dietro Garden: un cruscotto con quattro numeri veri, il
         grafico della settimana (post e risposte ricevute), l'editor con il
         contatore e quattro linguette. Pubblicare e' pubblicare su Garden. --}}
-  <div class="agent-schermo agent-studio">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen agent-studio">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-studio-chi">
+    <div class="agent-studio-who">
       <span class="agent-x-avatar" style="--avatar: {{patchIo.tinta}}">{{patchIo.iniziale}}</span>
-      <span class="agent-x-chi colonna"><b>{{patchIo.nome}}</b> <span>{{patchIo.handle}}</span></span>
-      <span class="agent-etichetta">{{localize "CPRX.PatchTheYour"}}</span>
+      <span class="agent-x-who colonna"><b>{{patchIo.nome}}</b> <span>{{patchIo.handle}}</span></span>
+      <span class="agent-label">{{localize "CPRX.PatchTheYour"}}</span>
     </div>
 
-    <div class="agent-studio-numeri">
+    <div class="agent-studio-numbers">
       {{#each patchNumeri}}
-      <div class="agent-studio-numero">
+      <div class="agent-studio-number">
         <i class="{{this.icona}}"></i>
-        <span class="agent-studio-cifra">{{this.valore}}</span>
-        <span class="agent-studio-nome">{{this.etichetta}}</span>
+        <span class="agent-studio-figure">{{this.valore}}</span>
+        <span class="agent-studio-name">{{this.etichetta}}</span>
       </div>
       {{/each}}
     </div>
 
-    <div class="agent-studio-grafico">
-      <div class="agent-studio-legenda">
-        <span class="agent-etichetta">{{localize "CPRX.PatchWeek"}}</span>
-        <span class="agent-studio-chiave post">{{localize "CPRX.PatchKpiPost"}}</span>
-        <span class="agent-studio-chiave risposte">{{localize "CPRX.PatchKpiReplies"}}</span>
+    <div class="agent-studio-chart">
+      <div class="agent-studio-legend">
+        <span class="agent-label">{{localize "CPRX.PatchWeek"}}</span>
+        <span class="agent-studio-key post">{{localize "CPRX.PatchKpiPost"}}</span>
+        <span class="agent-studio-key risposte">{{localize "CPRX.PatchKpiReplies"}}</span>
       </div>
-      <div class="agent-studio-colonne">
+      <div class="agent-studio-columns">
         {{#each patchSettimana}}
-        <div class="agent-studio-colonna {{#if this.oggi}}oggi{{/if}}" title="{{this.post}} · {{this.risposte}}">
-          <span class="agent-studio-pila">
+        <div class="agent-studio-column {{#if this.oggi}}oggi{{/if}}" title="{{this.post}} · {{this.risposte}}">
+          <span class="agent-studio-stack">
             <i class="risposte" style="height: {{this.altezzaRisposte}}%"></i>
             <i class="post" style="height: {{this.altezzaPost}}%"></i>
             {{#if this.totale}}<span class="agent-studio-tot">{{this.totale}}</span>{{/if}}
           </span>
-          <span class="agent-studio-giorno">{{this.etichetta}}</span>
+          <span class="agent-studio-day">{{this.etichetta}}</span>
         </div>
         {{/each}}
       </div>
     </div>
 
-    <nav class="agent-x-schede">
+    <nav class="agent-x-sheets">
       {{#each patchSchede}}
-      <button type="button" class="agent-x-scheda {{#if this.attiva}}attiva{{/if}}"
+      <button type="button" class="agent-x-sheet {{#if this.attiva}}attiva{{/if}}"
               data-action="patchScheda" data-scheda="{{this.chiave}}">
         {{this.etichetta}}{{#if this.conta}} <small>{{this.conta}}</small>{{/if}}
       </button>
@@ -59,15 +59,15 @@
     {{#if patchInBozze}}
     {{#if patchPuoScrivere}}
     <div class="agent-studio-editor {{#if patchInModifica}}in-modifica{{/if}}">
-      {{#if patchInModifica}}<span class="agent-etichetta acceso">{{localize "CPRX.PatchYouEditing"}}</span>{{/if}}
+      {{#if patchInModifica}}<span class="agent-label acceso">{{localize "CPRX.PatchYouEditing"}}</span>{{/if}}
       <textarea name="patchTesto" rows="4" maxlength="{{patchCaratteri}}" data-conta-caratteri="patch"
                 placeholder="{{localize 'CPRX.PatchWrite'}}">{{patchTestoEditor}}</textarea>
-      <div class="agent-x-scrivi-piede">
-        <span class="agent-x-contatore" data-contatore="patch">{{patchCaratteri}}</span>
-        <button type="button" class="agent-tasto-lungo" data-action="patchBozza" data-serve-testo="patch">
+      <div class="agent-x-write-foot">
+        <span class="agent-x-counter" data-contatore="patch">{{patchCaratteri}}</span>
+        <button type="button" class="agent-button-long" data-action="patchBozza" data-serve-testo="patch">
           <i class="fa-regular fa-floppy-disk"></i> {{#if patchInModifica}}{{localize "CPRX.PatchRefreshDraft"}}{{else}}{{localize "CPRX.PatchSaveDraft"}}{{/if}}
         </button>
-        <button type="button" class="agent-x-pubblica" data-action="patchPubblica" data-serve-testo="patch">
+        <button type="button" class="agent-x-publish" data-action="patchPubblica" data-serve-testo="patch">
           {{localize "CPRX.GardenPublish"}}
         </button>
       </div>
@@ -75,21 +75,21 @@
     {{/if}}
 
     {{#if patchVuoto}}
-    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    <p class="agent-empty">{{patchVuotoTesto}}</p>
     {{else}}
-    <ol class="agent-studio-elenco">
+    <ol class="agent-studio-list">
       {{#each patchElenco}}
-      <li class="agent-studio-bozza {{#if this.aperta}}aperta{{/if}}">
-        <p class="agent-x-testo">{{this.testo}}</p>
-        <div class="agent-studio-riga">
-          <span class="agent-etichetta">{{this.quando}} · {{this.caratteri}}/280</span>
+      <li class="agent-studio-draft {{#if this.aperta}}aperta{{/if}}">
+        <p class="agent-x-text">{{this.testo}}</p>
+        <div class="agent-studio-row">
+          <span class="agent-label">{{this.quando}} · {{this.caratteri}}/280</span>
           {{#if ../patchPuoScrivere}}
-          <span class="agent-studio-tasti">
-            <button type="button" class="agent-x-azione" data-action="patchModifica" data-id="{{this.id}}"
+          <span class="agent-studio-buttons">
+            <button type="button" class="agent-x-action" data-action="patchModifica" data-id="{{this.id}}"
                     title="{{localize 'CPRX.Edit'}}"><i class="fa-solid fa-pen"></i></button>
-            <button type="button" class="agent-x-azione togli" data-action="patchElimina" data-id="{{this.id}}"
+            <button type="button" class="agent-x-action togli" data-action="patchElimina" data-id="{{this.id}}"
                     title="{{localize 'CPRX.Remove'}}"><i class="fa-regular fa-trash-can"></i></button>
-            <button type="button" class="agent-x-pubblica piccolo" data-action="patchPubblica" data-id="{{this.id}}">
+            <button type="button" class="agent-x-publish piccolo" data-action="patchPubblica" data-id="{{this.id}}">
               {{localize "CPRX.GardenPublish"}}
             </button>
           </span>
@@ -104,18 +104,18 @@
     {{!-- ---------------------------- pubblicati -------------------------- --}}
     {{#if patchInPubblicate}}
     {{#if patchVuoto}}
-    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    <p class="agent-empty">{{patchVuotoTesto}}</p>
     {{else}}
-    <ol class="agent-studio-elenco">
+    <ol class="agent-studio-list">
       {{#each patchElenco}}
       <li>
-        <button type="button" class="agent-studio-apri" data-action="patchApriGarden" data-id="{{this.id}}">
-          <p class="agent-x-testo">{{this.testo}}</p>
-          <span class="agent-studio-riga">
-            <span class="agent-etichetta">{{this.quando}}</span>
+        <button type="button" class="agent-studio-open" data-action="patchApriGarden" data-id="{{this.id}}">
+          <p class="agent-x-text">{{this.testo}}</p>
+          <span class="agent-studio-row">
+            <span class="agent-label">{{this.quando}}</span>
             <span class="agent-studio-stat"><i class="fa-solid fa-heart"></i> {{this.cuori}}</span>
             <span class="agent-studio-stat"><i class="fa-solid fa-comment"></i> {{this.risposte}}</span>
-            <i class="fa-solid fa-arrow-up-right-from-square agent-studio-vai"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square agent-studio-go"></i>
           </span>
         </button>
       </li>
@@ -127,17 +127,17 @@
     {{!-- ------------------------------- top ------------------------------ --}}
     {{#if patchInTop}}
     {{#if patchVuoto}}
-    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    <p class="agent-empty">{{patchVuotoTesto}}</p>
     {{else}}
-    <ol class="agent-studio-elenco">
+    <ol class="agent-studio-list">
       {{#each patchElenco}}
       <li>
-        <button type="button" class="agent-studio-apri agent-studio-top" data-action="patchApriGarden" data-id="{{this.id}}">
-          <span class="agent-studio-posto">{{this.posto}}</span>
-          <span class="agent-studio-top-corpo">
-            <span class="agent-x-testo">{{this.testo}}</span>
-            <span class="agent-elf-barra"><i style="width: {{this.pct}}%"></i></span>
-            <span class="agent-studio-riga">
+        <button type="button" class="agent-studio-open agent-studio-top" data-action="patchApriGarden" data-id="{{this.id}}">
+          <span class="agent-studio-seat">{{this.posto}}</span>
+          <span class="agent-studio-top-body">
+            <span class="agent-x-text">{{this.testo}}</span>
+            <span class="agent-elf-bar"><i style="width: {{this.pct}}%"></i></span>
+            <span class="agent-studio-row">
               <span class="agent-studio-stat"><i class="fa-solid fa-heart"></i> {{this.cuori}}</span>
               <span class="agent-studio-stat"><i class="fa-solid fa-comment"></i> {{this.risposte}}</span>
             </span>
@@ -152,17 +152,17 @@
     {{!-- ----------------------------- risposte --------------------------- --}}
     {{#if patchInRisposte}}
     {{#if patchVuoto}}
-    <p class="agent-vuoto">{{patchVuotoTesto}}</p>
+    <p class="agent-empty">{{patchVuotoTesto}}</p>
     {{else}}
     <ol class="agent-x-feed">
       {{#each patchElenco}}
       <li class="agent-x-post">
         <span class="agent-x-avatar piccolo" style="--avatar: {{this.tinta}}">{{this.iniziale}}</span>
-        <div class="agent-x-corpo">
-          <span class="agent-x-chi"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
-          <span class="agent-x-inrisposta">{{localize "CPRX.PatchOnYour"}} «{{this.suPost}}»</span>
-          <button type="button" class="agent-x-apri" data-action="patchApriGarden" data-id="{{this.id}}">
-            <p class="agent-x-testo">{{this.testo}}</p>
+        <div class="agent-x-body">
+          <span class="agent-x-who"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
+          <span class="agent-x-in-reply-to">{{localize "CPRX.PatchOnYour"}} «{{this.suPost}}»</span>
+          <button type="button" class="agent-x-opener" data-action="patchApriGarden" data-id="{{this.id}}">
+            <p class="agent-x-text">{{this.testo}}</p>
           </button>
         </div>
       </li>

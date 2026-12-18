@@ -115,7 +115,7 @@ const viste = {
   // Il dock non c'e' — come sul vetro di blocco, non c'e' niente da aprire.
   vistaSetupAvvio: {
     vistaSetup: true, appCorrente: "setup", dock: null,
-    _con: ['data-action="setupAvanti"', "agent-setup-punto"],
+    _con: ['data-action="setupAvanti"', "agent-setup-dot"],
     _senza: ["agent-dock", 'data-action="setupIndietro"'],
     setupAvvio: true, setupPrimo: true, setupUltimo: false,
     setupPunti: [{ chiave: "avvio", fatto: true }, { chiave: "identita", fatto: false }],
@@ -123,7 +123,7 @@ const viste = {
   },
   vistaSetupIdentita: {
     vistaSetup: true, appCorrente: "setup", dock: null,
-    _con: ['data-action="setupIndietro"', 'name="handle"', "agent-setup-anteprima",
+    _con: ['data-action="setupIndietro"', 'name="handle"', "agent-setup-preview",
            'data-action="setupHandle"', 'data-handle="Ronin"'],
     setupIdentita: true, setupPrimo: false, setupUltimo: false,
     setupPunti: [{ chiave: "avvio", fatto: true }, { chiave: "identita", fatto: true }],
@@ -181,9 +181,9 @@ const viste = {
   },
   vistaBanca: {
     appCorrente: "banca",
-    _con: ["app-banca", "agent-carta-chip", "agent-flusso", 'data-action="filtroBanca"',
+    _con: ["app-banca", "agent-card-chip", "agent-flow", 'data-action="filtroBanca"',
            'data-action="bancaPannello"', 'data-pannello="richieste"', 'data-pannello="scadenze"',
-           "agent-carta-nome", "agent-conto-tasto-conta"],
+           "agent-card-name", "agent-account-button-count"],
     // «Carta» e «Componi» non ci sono piu': il primo mostrava dati gia'
     // scritti altrove, il secondo apriva il tastierino del telefono.
     _senza: ['data-pannello="carta"', "fa-qrcode"],
@@ -211,8 +211,8 @@ const viste = {
   vistaBancaInvio: {
     vistaBanca: true, appCorrente: "banca",
     // Mandare ha una schermata sua: la carta e i movimenti non ci sono.
-    _con: ['data-action="bancaInvia"', 'name="causale"', "agent-passo-testa"],
-    _senza: ["agent-conto-tasti", "agent-flusso"],
+    _con: ['data-action="bancaInvia"', 'name="causale"', "agent-step-head"],
+    _senza: ["agent-account-buttons", "agent-flow"],
     eddies: 4000, intestatario: "Zero", numeroMio: "555-0142",
     bersaglio: "", numeroCarta: "0000 \u00b7\u00b7 \u00b7\u00b7 0000", scadenzaCarta: "01/79",
     seriale: "CR-000-000", bancaModulo: "invia", bancaInvio: true,
@@ -228,7 +228,7 @@ const viste = {
   vistaBancaRichiesta: {
     vistaBanca: true, appCorrente: "banca",
     _con: ['data-action="bancaRichiedi"', "Chiedi a Rogue"],
-    _senza: ["Sul conto ti restano", "agent-conto-tasti"],
+    _senza: ["Sul conto ti restano", "agent-account-buttons"],
     eddies: 4000, eddiesNoti: true, bancaModulo: "richiedi", bancaRichiesta: true, bancaPassi: true,
     trasf: { chiedi: true, destinatari: [], vuoto: false, scelto: { nome: "Rogue", iniziale: "R" },
       importo: "", importi: [], pronto: false, chi: "Rogue", formato: "CPRX.TransferAsk",
@@ -253,7 +253,7 @@ const viste = {
   vistaBancaRichiesteVuote: {
     vistaBanca: true, appCorrente: "banca",
     _con: ["Nessuno ti ha chiesto soldi"],
-    _senza: ['data-action="bancaPagaRichiesta"', "agent-conto-tasto-conta"],
+    _senza: ['data-action="bancaPagaRichiesta"', "agent-account-button-count"],
     eddies: 4000, eddiesNoti: true, bancaModulo: "richieste", bancaRichieste: true,
     richieste: { conta: 0, vuoto: true, righe: [] },
     settimana: [], filtriBanca: [], vuoto: true, giorni: []
@@ -314,7 +314,7 @@ const viste = {
   },
   vistaCorpBacheca: {
     vistaCorp: true, appCorrente: "corp", corpSetup: false,
-    _con: ['data-action="corpScheda"', "agent-corp-badge", "agent-marchietto"],
+    _con: ['data-action="corpScheda"', "agent-corp-badge", "agent-tag"],
     corp: {
       scelta: true, chiave: "arasaka", homebrew: false, nome: "Arasaka",
       glifo: "亜", colore: "#e03b3b", settore: "Sicurezza corporativa",
@@ -336,7 +336,7 @@ const viste = {
      c'e' perche' e' una inventata al tavolo. */
   vistaCorpAccessi: {
     vistaCorp: true, appCorrente: "corp", corpSetup: false,
-    _con: ["agent-corp-accesso"],
+    _con: ["agent-corp-access"],
     corp: {
       scelta: true, chiave: "", homebrew: true, nome: "Kang Tao",
       glifo: "K", colore: "#8fa8c8", settore: "Corporazione indipendente",
@@ -355,7 +355,7 @@ const viste = {
   vistaCorpIncarichi: {
     vistaCorp: true, appCorrente: "corp", corpSetup: false,
     // Gli incarichi li mette l'azienda: si leggono, non si aprono.
-    _con: ["agent-voce-cifra", "agent-corp-incarico"],
+    _con: ["agent-entry-figure", "agent-corp-gig"],
     _senza: [`data-action="modifica"`],
     corp: {
       scelta: true, chiave: "militech", homebrew: false, nome: "Militech International",
@@ -394,7 +394,7 @@ const viste = {
     appCorrente: "casa",
     // Il QG non sta piu' qui: ha un'App sua.
     _con: ["app-casa", 'data-action="casaScegli"', 'data-action="casaPaga"'],
-    _senza: ["casaMiglioria", "PMQG", "agent-qg"],
+    _senza: ["casaMiglioria", "PMQG", "agent-hq"],
     alloggio: "conapt", vitto: "generico", corporativo: false,
     canone: 1000, cibo: 500, totale: 1500, arretrati: 0, sconto: 0, haSconto: false,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
@@ -409,7 +409,7 @@ const viste = {
      riga che lo dice deve esserci, altrimenti sembra un errore. */
   vistaCasaScontata: {
     vistaCasa: true, alloggio: "conapt", vitto: "generico", corporativo: false,
-    _con: ["agent-riga-stato"],
+    _con: ["agent-row-status"],
     canone: 670, cibo: 400, totale: 1070, arretrati: 0, sconto: 430, haSconto: true,
     etichettaAlloggio: "Conapt", etichettaVitto: "Cibo generico",
     alloggi: [], vitti: [], eddies: 9000, eddiesNoti: true, scoperto: false,
@@ -461,9 +461,9 @@ const viste = {
     appCorrente: "qg", puoScrivere: true,
     _con: ["app-qg", 'data-action="qgProponi"', 'data-tipo="compra"', 'data-tipo="potenzia"',
            'data-action="qgRitira"', 'data-action="qgNelQg"', "Vivo nel QG", "proposta da {chi}",
-           "agent-qg-sostegno", "FORTUNA +1", "Mighty Manor", "120"],
+           "agent-hq-morale", "FORTUNA +1", "Mighty Manor", "120"],
     _senza: ['data-action="qgCompra"', 'data-action="qgTogli"', 'data-action="qgPunti"',
-             "agent-arena-avviso"],
+             "agent-arena-notice"],
     etichettaApp: "QG", iconaApp: "i", qgAttivo: true, qgAccesso: true,
     qgNome: "Mighty Manor", qgLuogo: "Santo Domingo", qgDescrizione: "Garage", qgNote: "",
     pmqg: 120, quanteCostruite: 1, costo: 40, postazionePersa: false, nelQg: true,
@@ -489,7 +489,7 @@ const viste = {
      tasti per proporre sono spenti. */
   vistaQgSenzaAccesso: {
     vistaQg: true, appCorrente: "qg", puoScrivere: true,
-    _con: ["agent-arena-avviso", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
+    _con: ["agent-arena-notice", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
            "Non vivo nel QG"],
     etichettaApp: "QG", iconaApp: "i", qgAttivo: true, qgAccesso: false, qgNome: "QG",
     pmqg: 0, quanteCostruite: 0, costo: 40, postazionePersa: true, nelQg: false,
@@ -501,7 +501,7 @@ const viste = {
   vistaQgSpento: {
     vistaQg: true, appCorrente: "qg", qgAttivo: false, etichettaApp: "QG", iconaApp: "i",
     _con: ["non usa il Quartier Generale"],
-    _senza: ['data-action="qgProponi"', "agent-conto-cifra"]
+    _senza: ['data-action="qgProponi"', "agent-account-figure"]
   },
   vistaCalendario: {
     etichettaApp: "Calendario", iconaApp: "i", puoScrivere: true,
@@ -534,7 +534,7 @@ const viste = {
               chiuso: false, esito: "" },
     dtModificabile: true, dtStorico: [], dtHaStorico: false,
     _con: ['data-action="calGiorno"', 'data-action="dtApri"', 'data-action="dtRitira"',
-           "agent-cal-scadenza", "app-calendario"],
+           "agent-cal-expiry", "app-calendario"],
     appCorrente: "calendario"
   },
   vistaCalendarioModulo: {
@@ -615,7 +615,7 @@ const viste = {
   },
   vistaDistrutto: { prezzoAgent: 100, eddies: 500, puoRiparare: true },
   vistaChiamata: {
-    _con: ['data-action="rispondiChiamata"', 'agent-chiamata-tondo'],
+    _con: ['data-action="rispondiChiamata"', 'agent-call-round'],
     chiamata: {
       nome: "Rogue", numero: "555-0001", etichettaNumero: "555-0001",
       iniziali: "RO", inCorso: false, daRispondere: true,
@@ -637,7 +637,7 @@ const viste = {
   /* Una chiamata a piu' capi: chi c'e' dentro e chi sta ancora squillando. */
   vistaChiamataGruppo: {
     vistaChiamata: true,
-    _con: ['agent-chiamata-gente', 'data-action="chiamataInvita"', 'name="invita-555-0003"'],
+    _con: ['agent-call-people', 'data-action="chiamataInvita"', 'name="invita-555-0003"'],
     chiamata: {
       nome: "La banda", gruppo: true, etichettaNumero: "", iniziali: "LA",
       inCorso: true, daRispondere: false,
@@ -654,7 +654,7 @@ const viste = {
   /* La chiamata in secondo piano: la striscia in cima e il telefono usabile. */
   vistaHomeConChiamata: {
     vistaHome: true,
-    _con: ['data-action="chiamataApri"', "agent-chiamata-striscia"],
+    _con: ['data-action="chiamataApri"', "agent-call-banner"],
     chiamataBarra: { nome: "Rogue", gruppo: false, quanti: 2, durataTesto: "01:04" },
     pagina: 0, paginaQuadro: true, paginaApp: false, paginaSistema: false,
     pista: "translateX(-0%)", pagine: [{ indice: 0, attiva: true }],
@@ -666,7 +666,7 @@ const viste = {
   },
   vistaMessaggi: {
     // Il campo del numero nuovo e' chiuso: si apre col tasto in fondo.
-    _con: ['data-action="compositore"', "agent-cerca", 'data-action="filtroMsg"', "agent-punto"],
+    _con: ['data-action="compositore"', "agent-search", 'data-action="filtroMsg"', "agent-dot"],
     _senza: ['data-action="gruppoNuovo"'],
     vuoto: false,
     ricerca: "",
@@ -720,7 +720,7 @@ const viste = {
   // In un gruppo non c'e' niente da chiamare e niente da salvare in rubrica:
   // c'e' l'uscita. Le bolle degli altri portano il nome di chi ha parlato.
   vistaConversazioneGruppo: {
-    _con: ['data-action="gruppoEsci"', 'agent-bolla-mittente', 'agent-gruppo-membri'],
+    _con: ['data-action="gruppoEsci"', 'agent-bubble-sender', 'agent-group-members'],
     _senza: ['data-action="chiama"', 'data-action="salvaContatto"'],
     vistaConversazione: true,
     gruppo: true, chiaveFilo: "g:abc123", numeroAltro: "",
@@ -751,7 +751,7 @@ const viste = {
   /* Phone: una sola App, tre linguette. Il tastierino e' quello che si apre
      per primo, e le lettere sotto le cifre ci devono essere. */
   vistaTelefono: {
-    _con: ['data-action="cifra"', "agent-tasto-lettere", 'data-action="telefonoScheda"'],
+    _con: ['data-action="cifra"', "agent-button-letters", 'data-action="telefonoScheda"'],
     schedaTastierino: true, schedaRecenti: false, schedaContatti: false,
     telefonoScheda: "tastierino",
     telefonoSchede: [
@@ -766,7 +766,7 @@ const viste = {
   vistaTelefonoRecenti: {
     vistaTelefono: true,
     _vietato: ["555-0002"],
-    _senza: ["agent-tastierino"],
+    _senza: ["agent-keypad"],
     schedaTastierino: false, schedaRecenti: true, schedaContatti: false,
     telefonoScheda: "recenti", telefonoSchede: [],
     recenti: [
@@ -787,7 +787,7 @@ const viste = {
   vistaTelefonoContatti: {
     vistaTelefono: true,
     _vietato: ["555-0002"],
-    _con: ['data-action="nuovo"', 'data-app="contatti"', "agent-cerca", 'data-action="apriContatto"'],
+    _con: ['data-action="nuovo"', 'data-app="contatti"', "agent-search", 'data-action="apriContatto"'],
     schedaTastierino: false, schedaRecenti: false, schedaContatti: true,
     telefonoScheda: "contatti", telefonoSchede: [], mostraRubrica: true,
     soloPreferiti: false, ricerca: "", vuotoRubrica: "Rubrica vuota.",
@@ -801,7 +801,7 @@ const viste = {
      tasto per aggiungere — un preferito si marca da una scheda. */
   vistaTelefonoPreferiti: {
     vistaTelefono: true,
-    _senza: ["agent-cerca", 'data-action="nuovo"'],
+    _senza: ["agent-search", 'data-action="nuovo"'],
     schedaTastierino: false, schedaRecenti: false, schedaContatti: false,
     schedaPreferiti: true, telefonoScheda: "preferiti", telefonoSchede: [],
     mostraRubrica: true, soloPreferiti: true, ricerca: "",
@@ -823,7 +823,7 @@ const viste = {
   vistaTelefonoScheda: {
     vistaTelefono: true,
     _con: ['data-action="chiudiContatto"', 'data-action="contattoPreferito"',
-           'data-action="modifica"', "agent-contatto-comandi"],
+           'data-action="modifica"', "agent-contact-controls"],
     schedaContatto: true, telefonoScheda: "contatti", telefonoSchede: [],
     contatto: {
       numero: "555-0001", coperto: false, nome: "Rogue", iniziale: "R",
@@ -857,7 +857,7 @@ const viste = {
   },
   vistaGladiatorSenzaSfida: {
     vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
-    _con: ['data-action="gladiatoreCambia"', 'data-action="sfida"', 'name="posta"', "agent-passo fatto"],
+    _con: ['data-action="gladiatoreCambia"', 'data-action="sfida"', 'name="posta"', "agent-step fatto"],
     _senza: ['name="gladiatore"'],
     gladiatore: { id: "g", nome: "Ronin", immagine: "r.png",
                   ferite: 40, armatura: 11, ref: 8, corpo: 8 },
@@ -870,7 +870,7 @@ const viste = {
   // Gladiatore collegato, nessuno scelto da sfidare: niente tasti di sfida.
   vistaGladiatorChi: {
     vistaGladiator: true, composto: "", posta: "", agentInterno: false, sfida: null,
-    _con: ['data-action="trasfA"', "agent-passo spento"],
+    _con: ['data-action="trasfA"', "agent-step spento"],
     _senza: ['data-action="sfida"'],
     gladiatore: { id: "g", nome: "Ronin", immagine: "r.png", ferite: 40, armatura: 11, ref: 8 },
     candidati: [], glScegli: false,
@@ -887,7 +887,7 @@ const viste = {
     _senza: ['data-action="sfida"']
   },
   vistaFortify: {
-    appCorrente: "fortify", _con: ["app-fortify", "agent-fortify-pf", 'data-action="fortifyUsa"'],
+    appCorrente: "fortify", _con: ["app-fortify", "agent-fortify-hp", 'data-action="fortifyUsa"'],
     _senza: ['data-action="fortifyCopertura"'],
     bersaglio: "", marcatura: { bersaglio: "Portiera d'auto", pf: "25", quando: "21:04" },
     coperture: [], fortifyStorico: [
@@ -898,7 +898,7 @@ const viste = {
   /* Senza marcatura: le coperture del manuale coi loro PF, da toccare. */
   vistaFortifyCoperture: {
     appCorrente: "fortify", vistaFortify: true,
-    _con: ['data-action="fortifyCopertura"', 'data-copertura="motore"', "agent-fortify-cop scelta",
+    _con: ['data-action="fortifyCopertura"', 'data-copertura="motore"', "agent-fortify-cover scelta",
            'data-action="fortifyScandisci"'],
     bersaglio: "Blocco motore", marcatura: null, fortifyStorico: [],
     coperture: [
@@ -910,7 +910,7 @@ const viste = {
   /* --- le App del DLC «Tutto sugli Agent» -------------------------- */
 
   vistaAlex: {
-    appCorrente: "alex", _con: ["app-alex", "agent-cerca", 'data-action="alexTira"', "agent-alex-fonte",
+    appCorrente: "alex", _con: ["app-alex", "agent-search", 'data-action="alexTira"', "agent-alex-source",
       'data-action="alexAzzera"'],
     vistaAlex: true, ricerca: "watson", alexBonus: 3, alexGrande: true,
     alexHaDb: true, alexCercato: true, alexQuante: 3, alexFonti: "Database Urbano · Garden",
@@ -926,7 +926,7 @@ const viste = {
   vistaAlexApertura: {
     appCorrente: "alex", vistaAlex: true, ricerca: "",
     _con: ['data-action="alexScorciatoia"', 'data-categoria="locali"', 'data-testo="afterlife"',
-           "agent-alex-soglia superata", 'data-action="home"'],
+           "agent-alex-threshold superata", 'data-action="home"'],
     _senza: ['data-action="alexAzzera"'],
     alexBonus: 2, alexHaDb: true, alexCercato: false, alexQuante: 0, alexFonti: "",
     alexRisultati: [], alexTroppi: false,
@@ -943,7 +943,7 @@ const viste = {
   vistaZpost: {
     // L'elenco non porta piu' il modulo: scrivere ha una schermata sua.
     appCorrente: "zpost", _con: ["app-zpost", 'data-action="zpostApri"', 'data-action="zpostNuova"',
-      "agent-punto"],
+      "agent-dot"],
     _senza: ['data-action="zpostInvia"', 'name="oggetto"'],
     vistaZpost: true, zpostScritte: false, composto: "",
     zpostLinguette: [
@@ -961,7 +961,7 @@ const viste = {
     appCorrente: "zpost", vistaZpost: true, zpostScrivi: true,
     _con: ['data-action="zpostInvia"', 'name="zpostRubrica"', 'name="composto"', "Wakako",
       'value="Fwd: Contratto"', "testo inoltrato"],
-    _senza: ['data-action="zpostApri"', "agent-zpost-a"],
+    _senza: ['data-action="zpostApri"', "agent-zpost-to"],
     zpostRisposta: null, haRubrica: true,
     zpostRubrica: [{ numero: "555-0001", nome: "Wakako" }],
     zpostOggetto: "Fwd: Contratto", zpostTesto: "testo inoltrato"
@@ -970,7 +970,7 @@ const viste = {
   // numero non compare da nessuna parte — prima finiva nel campo.
   vistaZpostRispostaCoperta: {
     appCorrente: "zpost", vistaZpost: true, zpostScrivi: true,
-    _con: ['data-action="zpostInvia"', "agent-zpost-a", "???", 'value="Re: Lavoro"'],
+    _con: ['data-action="zpostInvia"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
     _senza: ['name="composto"', 'name="zpostRubrica"'],
     _vietato: ["555-0666"],
     zpostRisposta: { nome: "???" }, haRubrica: true,
@@ -1058,7 +1058,7 @@ const viste = {
   vistaBangme: {
     appCorrente: "bangme",
     _con: ["app-bangme", 'data-action="trasfImporto"', 'data-action="bangInvia"', "Invia 200 eb a Rogue",
-           "data-trasf-importo", "agent-passo fatto", "Sul conto ti restano", 'data-saldo="4000"'],
+           "data-trasf-importo", "agent-step fatto", "Sul conto ti restano", 'data-saldo="4000"'],
     _senza: ['data-action="trasfNumero"'],
     vistaBangme: true, eddies: 4000, eddiesNoti: true,
     trasf: { chiedi: false, destinatari: [], vuoto: false,
@@ -1071,7 +1071,7 @@ const viste = {
   // d'invio. Il numero coperto resta solo in data-numero.
   vistaBangmeAChi: {
     vistaBangme: true, appCorrente: "bangme", eddies: 4000, eddiesNoti: true,
-    _con: ['data-action="trasfA"', 'data-action="trasfNumero"', "agent-passo spento"],
+    _con: ['data-action="trasfA"', 'data-action="trasfNumero"', "agent-step spento"],
     _senza: ['data-action="bangInvia"', 'data-action="trasfImporto"'],
     _vietato: ["555-0666"],
     trasf: { chiedi: false, destinatari: [
@@ -1083,7 +1083,7 @@ const viste = {
 
   vistaHustool: {
     appCorrente: "hustool", _con: ["app-hustool", 'data-action="husLavoretto"', 'data-lavoro="fila"',
-      "agent-hus-esito", "agent-hus-frase"],
+      "agent-hus-outcome", "agent-hus-phrase"],
     vistaHustool: true, husPaga: 10, husMinuti: 30, husVuoto: false, husTotale: 20,
     husOfferte: [
       { chiave: "fila", nome: "Fare la fila all'ufficio permessi" },
@@ -1100,7 +1100,7 @@ const viste = {
   /* I guai: l'esito tinge il riquadro, e il master lo vede in console. */
   vistaHustoolGuai: {
     appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
-    _con: ["agent-hus-esito  guai"],
+    _con: ["agent-hus-outcome  guai"],
     husVuoto: false, husTotale: 10, husOfferte: [],
     husUltimo: { nome: "Consegnare un pacco", esito: "Concluso, con dei guai", frase: "Pagato, ma...",
       pagaTesto: "+10 eb", male: false, guai: true, quando: "08/08 11:04" },
@@ -1108,7 +1108,7 @@ const viste = {
   },
   vistaHustoolVuoto: {
     appCorrente: "hustool", vistaHustool: true, husPaga: 10, husMinuti: 30,
-    _con: ['data-action="husLavoretto"'], _senza: ["agent-hus-esito"],
+    _con: ['data-action="husLavoretto"'], _senza: ["agent-hus-outcome"],
     husVuoto: true, husTotale: 0, husStorico: [], husUltimo: null,
     husOfferte: [{ chiave: "fila", nome: "Fila" }]
   },
@@ -1145,7 +1145,7 @@ const viste = {
     roachCorse: 3, roachVinte: 1, roachHaClassifica: false, roachClassifica: []
   },
   vistaRoachFinita: {
-    appCorrente: "roachrace", _con: ['data-action="roachApri"', "agent-roach-arrivo"],
+    appCorrente: "roachrace", _con: ['data-action="roachApri"', "agent-roach-incoming"],
     vistaRoach: true, roachFinita: true, roachRighe: [
       { indice: 0, nome: "Blattarella", colore: "#ff5f9e", quanti: 7, mio: true, posto: 2, pos: "0.420" },
       { indice: 1, nome: "Glitch", colore: "#ff7a1a", quanti: 4, mio: false, posto: 1, pos: "0.610" }
@@ -1170,8 +1170,8 @@ const viste = {
     watchMinuti: 5, watchStanza: "", watchAttivo: false, watch: null
   },
   vistaWatchboxAttiva: {
-    appCorrente: "watchbox", _con: ['data-action="watchSpegni"', "agent-watch-mappa", "agent-watch-cella accesa",
-      "agent-watch-allarme", "Passi nel corridoio"],
+    appCorrente: "watchbox", _con: ['data-action="watchSpegni"', "agent-watch-map", "agent-watch-cell accesa",
+      "agent-watch-alarm", "Passi nel corridoio"],
     _senza: ['data-action="watchAvvia"'],
     vistaWatchbox: true, watchInterno: false, watchLato: 20, watchVd: 13,
     watchMinuti: 5, watchStanza: "", watchAttivo: true,
@@ -1181,7 +1181,7 @@ const viste = {
   },
   /* Accesa e senza allarmi: la stanza e' tranquilla, e lo dice. */
   vistaWatchboxQuieta: {
-    appCorrente: "watchbox", _senza: ["agent-watch-allarme", "agent-watch-cella accesa"],
+    appCorrente: "watchbox", _senza: ["agent-watch-alarm", "agent-watch-cell accesa"],
     vistaWatchbox: true, watchInterno: false, watchLato: 20, watchVd: 13,
     watchMinuti: 5, watchStanza: "", watchAttivo: true,
     watch: { stanza: "Retro del bar", quando: "08/08 01:12" },
@@ -1247,7 +1247,7 @@ const viste = {
   },
   vistaElflines: {
     appCorrente: "elflines",
-    _con: ["app-elflines", 'data-action="eloScheda"', 'data-scheda="magia"', "agent-elo-stat-voce",
+    _con: ["app-elflines", 'data-action="eloScheda"', 'data-scheda="magia"', "agent-elo-stat-entry",
            'data-action="eloSaliApri"', 'data-action="eloMorte"', 'data-action="eloPf"',
            "Daeric", "Bowmaster", "&#123;Nature", "Night City Airgap", "Razorfire Caverns",
            'data-action="eloScendi"', 'data-action="eloAbbonamento"'],
@@ -1295,7 +1295,7 @@ const viste = {
     eloAbbonamento: { incluso: true, testo: "Compreso" }
   },
   vistaElflinesAbilita: {
-    appCorrente: "elflines", _con: ["agent-elo-abil-base", "Tiro con l", "×2", "agent-elo-piega"],
+    appCorrente: "elflines", _con: ["agent-elo-skill-base", "Tiro con l", "×2", "agent-elo-fold"],
     vistaElflines: true, eloCollegato: true, eloInAbilita: true, puoScrivere: true,
     elo: { nome: "Daeric", rango: 4, rangoMax: 10 },
     eloAbilitaUsate: [{ chiave: "arco", nome: "Tiro con l'Arco", stat: "RIF", livello: 8, base: 18, x2: true, cresciuta: true }],
@@ -1345,7 +1345,7 @@ const viste = {
   vistaBigIaaa: {
     appCorrente: "bigiaaa", _con: ["app-bigiaaa", 'data-action="iaaaCommuta"'],
     vistaBigIaaa: true, iaaaAcceso: true, iaaaBonus: 3, iaaaBase: 2, iaaaGrande: 3,
-    _con: ["agent-iaaa-registro", "Ricerca «afterlife»", "agent-voce spento"],
+    _con: ["agent-iaaa-log", "Ricerca «afterlife»", "agent-entry spento"],
     iaaaTelemetria: [
       { icona: "i", testo: "Ricerca «afterlife»", quando: "08/08 21:04", spento: false },
       { icona: "i", testo: "Rubrica sincronizzata · 4 contatti", quando: "", spento: false },
@@ -1389,7 +1389,7 @@ const viste = {
     appCorrente: "patchpro",
     _con: ["app-patchpro", 'data-action="patchScheda"', 'data-action="patchBozza"',
            'data-action="patchPubblica"', 'data-action="patchModifica"', 'data-action="patchElimina"',
-           'name="patchTesto"', 'data-contatore="patch"', "agent-studio-numero", "agent-studio-pila",
+           'name="patchTesto"', 'data-contatore="patch"', "agent-studio-number", "agent-studio-stack",
            "Convoglio a Watson", "@zero"],
     vistaPatchpro: true, patchScheda: "bozze", patchInBozze: true, patchPuoScrivere: true,
     patchIo: { nome: "Zero", handle: "@zero", iniziale: "Z", tinta: "red" },
@@ -1407,7 +1407,7 @@ const viste = {
   // Riprendere una bozza: l'editor la porta dentro e il tasto dice «Aggiorna».
   vistaPatchproModifica: {
     appCorrente: "patchpro", vistaPatchpro: true, patchInBozze: true, patchPuoScrivere: true,
-    _con: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-bozza aperta"],
+    _con: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-draft aperta"],
     patchSchede: [], patchNumeri: [], patchSettimana: [], patchCaratteri: 280,
     patchTestoEditor: "Convoglio a Watson.", patchInModifica: true,
     patchElenco: [{ id: "1", testo: "Convoglio a Watson.", quando: "01:12", caratteri: 19, aperta: true }]
@@ -1422,7 +1422,7 @@ const viste = {
   },
   vistaPatchproTop: {
     appCorrente: "patchpro", vistaPatchpro: true, patchInTop: true, patchPuoScrivere: true,
-    _con: ["agent-studio-posto", 'data-id="p1"', "width: 100%"],
+    _con: ["agent-studio-seat", 'data-id="p1"', "width: 100%"],
     patchSchede: [], patchNumeri: [], patchSettimana: [],
     patchElenco: [{ id: "p1", posto: 1, testo: "Stasera.", cuori: 4, risposte: 2, punti: 6, pct: 100 }]
   },
@@ -1446,7 +1446,7 @@ const viste = {
   vistaBraindance: {
     appCorrente: "braindance",
     _con: ["app-braindance", 'data-action="bdRiproduci"', 'data-action="bdFiltro"',
-           'data-action="bdSalta"', 'data-action="bdScegli"', "agent-bd-onda"],
+           'data-action="bdSalta"', 'data-action="bdScegli"', "agent-bd-wave"],
     _senza: ['data-action="fascicoloNuovo"', 'data-action="bdSalva"', 'name="bdTitolo"'],
     vistaBraindance: true, bdVuota: false, bdHaShard: true, bdPuoScrivere: true,
     bdTitolo: "Notte all'Atlantis", bdAutore: "EZ-8 · CONCERTO",
@@ -1464,7 +1464,7 @@ const viste = {
      della riga marca il BD nero. */
   vistaBraindanceNero: {
     appCorrente: "braindance", vistaBraindance: true,
-    _con: ["VD 15", "agent-bd-avviso illegale", "agent-punto"],
+    _con: ["VD 15", "agent-bd-notice illegale", "agent-dot"],
     bdVuota: false, bdHaShard: true, bdPuoScrivere: true,
     bdTitolo: "Ultimo respiro", bdAutore: "SCROLLER · BD NERO", bdMeta: "SNUFF",
     bdGenere: "Illegale", bdGenereChiave: "illegale", bdIllegale: true,
@@ -1524,7 +1524,7 @@ const viste = {
   },
   vistaNcpdVuoto: { vistaNcpd: true, vuoto: true, voci: [], scheda: null },
   vistaMedscan: {
-    appCorrente: "medscan", _con: ["app-medscan", 'data-action="medscanLivello"', "agent-passo spento"],
+    appCorrente: "medscan", _con: ["app-medscan", 'data-action="medscanLivello"', "agent-step spento"],
     _senza: ['data-action="medscanRichiedi"'],
     composto: "", eddies: 900, eddiesNoti: true, abbonato: false,
     livelli: [
@@ -1541,7 +1541,7 @@ const viste = {
   vistaMedscanPerAltro: {
     vistaMedscan: true, appCorrente: "medscan", eddies: 900, eddiesNoti: true, abbonato: false,
     _con: ['data-action="medscanPer"', 'data-action="trasfA"', 'data-action="medscanRichiedi"',
-           "agent-listino-voce scelto", "agent-cta scarica"],
+           "agent-pricelist-entry scelto", "agent-cta scarica"],
     livelli: [{ chiave: "pronto", etichetta: "Pronto soccorso", usi: "+1.", prezzo: 100,
                 bonus: 1, ore: 1, scelto: true, troppoCaro: false }],
     medScelta: "pronto", medPerAltro: true, medPronto: false,
@@ -1581,7 +1581,7 @@ const viste = {
       { testo: "Reputation increased by 2 to 6", motivo: "Ha tenuto testa a un Solo dei Maelstrom." }
     ],
     repHaRegistro: true,
-    _con: ['app-reputazione', 'agent-rep-gradino qui']
+    _con: ['app-reputazione', 'agent-rep-step qui']
   },
   /* Una scheda che la reputazione non ce l'ha: un avviso, e nient'altro. */
   vistaReputazioneMuta: {
@@ -1589,13 +1589,13 @@ const viste = {
     etichettaApp: "StreetWire", iconaApp: "i",
     repNota: false, repValore: null, repLivello: "", repPubblica: false,
     repPortata: "", repScala: [], repRegistro: [], repHaRegistro: false,
-    _senza: ['agent-rep-scala', 'agent-conto-cifra']
+    _senza: ['agent-rep-scale', 'agent-account-figure']
   },
   // Il catalogo non e' ancora pronto: niente banco, niente merce, la barra.
   vistaNegozioAttesa: {
     vistaNegozio: true, appCorrente: "negozio", eddiesNoti: true, eddies: 900,
     caricamento: { fatti: 12, totali: 60 },
-    _con: ["data-catalogo-barra", "data-catalogo-fatti", "agent-vetrina-attesa"],
+    _con: ["data-catalogo-barra", "data-catalogo-fatti", "agent-shop-waiting"],
     _senza: ['data-action="abbordabili"']
   },
   vistaNegozioBanco: {
@@ -1612,7 +1612,7 @@ const viste = {
     articoli: [], troncato: false, vuoto: false
   },
   vistaNegozio: {
-    appCorrente: "negozio", _con: ["app-negozio", "agent-briciola", "agent-articolo-foto", "agent-articolo-scorta"],
+    appCorrente: "negozio", _con: ["app-negozio", "agent-crumb", "agent-article-photo", "agent-article-stock"],
     categorie: [{ tipo: "gear", etichetta: "Equip", conteggio: 3, attiva: true }],
     sottocategorie: [{ valore: "v", etichetta: "V", conteggio: 1, attiva: false }],
     haSotto: true, categoriaAperta: "Equip", alBanco: false, sottoAperta: "V",
@@ -1625,7 +1625,7 @@ const viste = {
   vistaAppStore: {
     ricerca: "", vuoto: false,
     fasce: [{ chiave: "tutte", etichetta: "Tutte", attiva: true }],
-    appCorrente: "appstore", _con: ['app-appstore', "agent-store-serie"],
+    appCorrente: "appstore", _con: ['app-appstore', "agent-store-default"],
     // Due righe senza tasto per due ragioni diverse: di serie e fornita
     // dall'azienda. Il tasto d'acquisto resta solo sulla terza.
     _senza: ['data-chiave="corp"'],
@@ -1647,7 +1647,7 @@ const viste = {
      di file: quelli stanno dentro le sezioni. */
   vistaImpostazioni: {
     _con: ['data-action="impSezione"', 'data-sezione="profilo"', 'data-sezione="aspetto"',
-           'data-sezione="backup"', 'data-action="blocca"', "agent-imp-tessera", "agent-identita-scheda"],
+           'data-sezione="backup"', 'data-action="blocca"', "agent-set-tile", "agent-identity-sheet"],
     _senza: ['name="sfondoPercorso"', "FilePicker", 'type="file"', 'data-action="sfondo"', 'name="handle"'],
     ...impBase(),
     impElenco: true, impSezione: null, imp_elenco: true, impTitolo: "Impostazioni",
@@ -1674,7 +1674,7 @@ const viste = {
     ...impBase(), impSezione: "aspetto", imp_aspetto: true, impTitolo: "Aspetto"
   },
   vistaImpSuoni: {
-    _con: ['data-action="impLeva"', 'data-chiave="suoni"', 'data-chiave="apriSuChiamata"', "agent-imp-leva-nota"],
+    _con: ['data-action="impLeva"', 'data-chiave="suoni"', 'data-chiave="apriSuChiamata"', "agent-set-toggle-note"],
     ...impBase(), impSezione: "suoni", imp_suoni: true, impTitolo: "Suoni e notifiche"
   },
   /* Privacy: verso chi il numero esce coperto, tutto insieme. */
@@ -1694,7 +1694,7 @@ const viste = {
     ...impBase(), impSezione: "app", imp_app: true, impTitolo: "App installate"
   },
   vistaImpDispositivo: {
-    _con: ["CR-0A1-B2C", 'data-flag="agentInterno"', "agent-imp-barra"],
+    _con: ["CR-0A1-B2C", 'data-flag="agentInterno"', "agent-set-bar"],
     ...impBase(), impSezione: "dispositivo", imp_dispositivo: true, impTitolo: "Info dispositivo"
   },
   vistaImpBackup: {
@@ -1706,7 +1706,7 @@ const viste = {
      la home dei tavoli che lo sfondo non lo vogliono. */
   vistaHomeSenzaSfondo: {
     vistaHome: true, sfondo: "", sfondoVisibile: false,
-    _senza: ["agent-sfondo-velo"],
+    _senza: ["agent-wallpaper-veil"],
     dataLunga: "MER 08 AGO", handle: "Zero", nomeSotto: "Anastasia",
     conteggi: [], notifiche: [], haNotifiche: false, nonLetti: 0,
     pagina: 0, paginaQuadro: true, pista: "translateX(0%)",
@@ -1716,7 +1716,7 @@ const viste = {
   },
   /* Incarichi: una scheda per lavoro, coi filtri e lo stato che tinge. */
   vistaLavori: {
-    _con: ['data-action="filtroGig"', "agent-gig-scheda", "stato-corso"],
+    _con: ['data-action="filtroGig"', "agent-gig-sheet", "stato-corso"],
     etichettaApp: "Lavori", iconaApp: "i", vuoto: false,
     filtriGig: [
       { chiave: "aperti", etichetta: "Attivi", attiva: true },
@@ -1732,7 +1732,7 @@ const viste = {
   /* Un incarico dato dal master: dice a chi e' dato e non ha i tasti per
      modificarlo — lo stato lo cambia lui dalla console. */
   vistaLavoriDelMaster: {
-    _con: ["agent-gig-per squadra", "Per tutta la squadra", "agent-gig-per ", "Solo per te",
+    _con: ["agent-gig-for squadra", "Per tutta la squadra", "agent-gig-for ", "Solo per te",
            'data-id="mio"'],
     _senza: ['data-id="tav1"', 'data-id="tav2"'],
     vistaLavori: true, etichettaApp: "Lavori", iconaApp: "i", vuoto: false, filtriGig: [],
@@ -1764,7 +1764,7 @@ const viste = {
   // caselle; aperta, la nota e' formattata e le caselle si spuntano.
   vistaListaNote: {
     vistaLista: true, formattato: true, etichettaNuovo: "+ Nuova nota", vuoto: false,
-    _con: ['data-action="notaApri" data-id="n1"', "agent-nota-conto", "1/3", "apribile"],
+    _con: ['data-action="notaApri" data-id="n1"', "agent-note-account", "1/3", "apribile"],
     voci: [{ id: "n1", titolo: "Spesa", corpo: "☐ kibble\n☑ munizioni", quando: "08 AGO",
       spunte: { fatte: 1, totali: 3 } }]
   },
@@ -1772,7 +1772,7 @@ const viste = {
     _con: ['data-action="notaChiudi"', 'data-action="notaSpunta"', "<strong>due</strong>",
       'data-action="modifica" data-id="n1"', 'data-action="elimina" data-id="n1"'],
     nota: { id: "n1", titolo: "Il colpo", quando: "12/08 21:04", spunte: { fatte: 0, totali: 1 },
-      html: '<p>Prendi <strong>due</strong> pistole</p><ul class="agent-nota-spunte"><li class=""><button type="button" class="agent-nota-spunta" data-action="notaSpunta" data-id="n1" data-riga="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul>' }
+      html: '<p>Prendi <strong>due</strong> pistole</p><ul class="agent-note-checks"><li class=""><button type="button" class="agent-note-check" data-action="notaSpunta" data-id="n1" data-riga="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul>' }
   },
   vistaNotaSolaLettura: {
     vistaNota: true, puoScrivere: false,
@@ -1780,12 +1780,12 @@ const viste = {
     nota: { id: "n1", titolo: "Del master", quando: "—", daMaster: true, html: "<p>x</p>" }
   },
   vistaNotaVuota: {
-    vistaNota: true, _con: ["agent-vuoto"],
+    vistaNota: true, _con: ["agent-empty"],
     nota: { id: "n2", titolo: "Vuota", quando: "—", vuota: true, html: "" }
   },
   vistaFormNota: {
     vistaForm: true, nuovo: false,
-    _con: ['rows="10"', "agent-campo-aiuto"],
+    _con: ['rows="10"', "agent-field-help"],
     campi: [
       { chiave: "titolo", etichetta: "Titolo", richiesto: true, valore: "x", eTesto: true, opzioni: [] },
       { chiave: "testo", etichetta: "Testo", eArea: true, righe: 10, aiuto: "**grassetto**", valore: "", opzioni: [] }
@@ -1844,7 +1844,7 @@ const visteMaster = {
   vistaMasterSessione: {
     gruppi: schede("sessione"),
     _con: ['data-action="sessioneCopia"', 'data-action="sessioneNuova"', 'data-riga-id="s-1"',
-           'data-scheda="banca"', "+400 eb", "agent-sessione-giu", "REP +1", "Fixer"],
+           'data-scheda="banca"', "+400 eb", "agent-session-down", "REP +1", "Fixer"],
     inizio: "mar 15 dic, 20:31", durata: "2 h 05 min", giocoDa: "3 mar 2045", giocoA: "5 mar 2045",
     tempoPassato: "2 giorni passati", nuoviIncarichi: 1, post: 3, attivi: 1,
     persone: [
@@ -1866,17 +1866,17 @@ const visteMaster = {
     // Un colore solo: la scocca della console resta `app-console` anche
     // sulla banca, e la testata di marca non c'e' piu'.
     // Non e' un telefono: niente barra di stato, niente orologio, niente GM.
-    _con: ['agent-console-guida', 'app-console', 'agent-console-lato',
-           'agent-console-voce attiva', 'data-scheda="garden"', 'Archivi',
+    _con: ['agent-console-guide', 'app-console', 'agent-console-side',
+           'agent-console-entry attiva', 'data-scheda="garden"', 'Archivi',
            '<h2>Titolo della scheda</h2>',
            'data-segno="piu"', 'data-segno="meno"',
            'data-riga-id="1"', 'data-casa="alloggio"', 'data-casa="vitto"',
            'value="cubicolo" selected', 'Cubicolo · 500 eb/mese'],
-    _senza: ['agent-console-avviso', 'agent-console-testata', 'agent-spazzata',
-             'data-action="richiestaPaga"', 'agent-console-conta',
-             'data-orologio', 'agent-stato', '>GM<',
-             'agent-batteria', 'app-banca', 'qualunque cosa scegli qui',
-             'agent-schede', 'agent-scheda-tasto', 'casaPmqg', 'PMQG'],
+    _senza: ['agent-console-notice', 'agent-console-header', 'agent-sweep',
+             'data-action="richiestaPaga"', 'agent-console-count',
+             'data-orologio', 'agent-status', '>GM<',
+             'agent-battery', 'app-banca', 'qualunque cosa scegli qui',
+             'agent-sheets', 'agent-sheet-button', 'casaPmqg', 'PMQG'],
     gruppi: schede("banca"), vuoto: false,
     giocatori: [{
       id: "1", nome: "Zero", numero: "555-0142", eddies: 999280, eddiesNoti: true,
@@ -1899,7 +1899,7 @@ const visteMaster = {
            'data-action="qgCompra" data-tipo="potenzia" data-chiave="sostegno"',
            'data-action="qgDepotenzia"', 'data-action="qgTogli"', 'data-tipo="compra" data-chiave="studio"',
            'data-action="qgNelQgMaster"', 'data-action="qgAccesso"', 'data-action="qgSalvaDati"',
-           'name="qgLetti"', 'value="Mighty Manor"', "agent-moroso", "Alla squadra non bastano",
+           'name="qgLetti"', 'value="Mighty Manor"', "agent-overdue", "Alla squadra non bastano",
            "Postazione di Lavoro è andata persa", 'data-action="qgLascia"'],
     _senza: ['data-tipo="potenzia" data-chiave="autorimessa"'],
     qgAttivo: true, qgAccesso: true, pmqg: 80, costo: 40,
@@ -1933,7 +1933,7 @@ const visteMaster = {
     gruppi: schede("garden"), gardenVuoto: false, gardenFirma: "Redazione Garden",
     _con: ['data-action="gardenMPubblica"', 'name="gardenFirma"', 'value="Redazione Garden"',
            'data-action="gardenMCancella"', 'data-action="gardenMCancellaCommento"',
-           'data-action="gardenMCommentaApri"', 'agent-console-tuo', 'name="gardenCommento"',
+           'data-action="gardenMCommentaApri"', 'agent-console-your', 'name="gardenCommento"',
            'data-action="gardenMCommenta"'],
     gardenVoci: [
       { id: "1", autore: "EZ-8", testo: "Stasera all'Atlantis.", quando: "—", master: false, cuori: 2,
@@ -1952,7 +1952,7 @@ const visteMaster = {
   // Un Corporativo: la casa la sceglie il master, ma la paga l'azienda.
   vistaMasterBancaCorp: {
     vistaMasterBanca: true, gruppi: schede("banca"), vuoto: false,
-    _con: ['qualunque cosa scegli qui', 'agent-conto-piega', 'value="conaptCorp" selected'],
+    _con: ['qualunque cosa scegli qui', 'agent-account-fold', 'value="conaptCorp" selected'],
     giocatori: [{
       id: "2", nome: "Suit", eddies: 10, eddiesNoti: true,
       casaRiga: "Conapt corporativo · pagata dall'azienda", corporativo: true,
@@ -1971,15 +1971,15 @@ const visteMaster = {
         png: "Sgt. Ortega" },
       { id: "r2", nome: "555-0777", importo: 50, causale: "Senza causale", quando: "12 ago", pagabile: false }
     ],
-    _con: ['agent-console-conta', 'data-action="richiestaPaga" data-richiesta="r1"',
-           'data-action="richiestaRifiuta" data-richiesta="r2"', "Munizioni", "agent-console-png"],
+    _con: ['agent-console-count', 'data-action="richiestaPaga" data-richiesta="r1"',
+           'data-action="richiestaRifiuta" data-richiesta="r2"', "Munizioni", "agent-console-npc"],
     _senza: ['data-action="richiestaPaga" data-richiesta="r2"']
   },
   // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
   vistaMasterBancaTavoloVuoto: {
     vistaMasterBanca: true, gruppi: schede("banca"), vuoto: true, giocatori: [],
     avvisoTavolo: true,
-    _con: ['agent-console-avviso', 'data-scheda="tavolo"']
+    _con: ['agent-console-notice', 'data-scheda="tavolo"']
   },
   /* Alloggi e vitto: una riga del manuale riprezzata (col prezzo di serie
      accanto) e una homebrew, che si modifica nel nome e si toglie. */
@@ -2026,7 +2026,7 @@ const visteMaster = {
   // tasto per un messaggio nuovo in cima. Niente modulo, niente spunte.
   vistaMasterPosta: {
     _con: ['data-action="postaNuovo"', 'data-action="apriFilo"', 'data-action="postaCancella"',
-           'data-action="identitaApri"', "Parli come", "Messaggi · 1", "agent-punto", "Tu: ok"],
+           'data-action="identitaApri"', "Parli come", "Messaggi · 1", "agent-dot", "Tu: ok"],
     _senza: ['data-action="postaInvia"', 'name="testoLibero"', 'name="mdest-555-0142"',
              'name="nomeLibero"', 'data-action="mailInvia"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
@@ -2043,7 +2043,7 @@ const visteMaster = {
     vistaMasterPosta: true,
     _con: ['name="mdest-555-0142"', 'name="bersaglio"', 'name="postaComeInvio"',
            'value="gruppo"', 'name="gruppoNomeMaster"', 'name="testoLibero"',
-           'data-action="postaNuovoInvia"', 'data-action="postaElenco"', "agent-posta-passo"],
+           'data-action="postaNuovoInvia"', 'data-action="postaElenco"', "agent-mail-step"],
     _senza: ['data-action="apriFilo"', 'data-action="postaInvia"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     haPng: true, pngs: PNG, modoMail: false, postaElenco: false, postaNuovo: true, postaFilo: false,
@@ -2054,7 +2054,7 @@ const visteMaster = {
   vistaMasterPostaFilo: {
     vistaMasterPosta: true,
     _con: ['data-action="postaInvia"', 'data-action="postaElenco"', 'data-action="masterChiama"',
-           'data-filo-aperto="555-0142"', "ci sei?", "Chiamata ricevuta", "agent-bolla-chiamata",
+           'data-filo-aperto="555-0142"', "ci sei?", "Chiamata ricevuta", "agent-bubble-call",
            'data-action="postaCancella"', "Rispondi a Zero"],
     _senza: ['name="mdest-555-0142"', 'name="postaComeInvio"', 'data-action="apriFilo"',
              'name="bersaglio"'],
@@ -2089,7 +2089,7 @@ const visteMaster = {
   // Il filo di gruppo del master: la riga dei membri, chi parla, e niente
   // tasto per chiamare — si chiama una persona, non sei.
   vistaMasterPostaGruppo: {
-    _con: ['agent-gruppo-membri', 'agent-bolla-mittente', 'data-filo-aperto="g:abc123"'],
+    _con: ['agent-group-members', 'agent-bubble-sender', 'data-filo-aperto="g:abc123"'],
     _senza: ['data-action="masterChiama"'],
     vistaMasterPosta: true,
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
@@ -2121,7 +2121,7 @@ const visteMaster = {
     postaElenco: true, fili: [], haFili: false, conversazione: null,
     destinatari: [], haDestinatari: false,
     _con: ['data-action="identitaScegli" data-id="p1"', 'data-action="identitaScegli" data-id="p2"',
-           "Sgt. Ortega", "agent-png-voce scelta", "agent-punto", "fa-phone-volume",
+           "Sgt. Ortega", "agent-npc-entry scelta", "agent-dot", "fa-phone-volume",
            'data-action="identitaNuova"', 'data-action="identitaApri"', "Parli come"],
     _senza: ['name="nomeLibero"']
   },
@@ -2134,7 +2134,7 @@ const visteMaster = {
     destinatari: [], haDestinatari: false,
     _con: ['name="nomeLibero" value="Fixer"', 'value="555-9000"', 'data-action="identitaElimina"',
            "Nome e numero del PNG", 'data-action="identitaApri">Annulla'],
-    _senza: ["agent-png-modifica"]
+    _senza: ["agent-npc-edit"]
   },
   // La linguetta Mail: la mail nuova ha una schermata sua.
   vistaMasterMailScrivi: {
@@ -2153,7 +2153,7 @@ const visteMaster = {
   },
   vistaMasterMailElenco: {
     vistaMasterPosta: true, modoMail: true, mailNuove: 1,
-    _con: ['data-action="mailNuova"', 'data-action="mailApri"', "agent-punto", "Offerta"],
+    _con: ['data-action="mailNuova"', 'data-action="mailApri"', "agent-dot", "Offerta"],
     _senza: ['data-action="mailInvia"'],
     gruppi: schede("posta"), nome: "Fixer", numero: "555-9000", configurata: true,
     mailAperta: null, mailScrivi: false,
@@ -2184,14 +2184,14 @@ const visteMaster = {
     chiamata: { inArrivo: true, inLinea: false, chiamo: false, nome: "Zero", durata: "00:00",
                 png: "Sgt. Ortega" },
     _con: ['data-action="masterRispondi"', 'data-action="masterRiaggancia"', "Ti sta chiamando", "Zero",
-           "agent-console-chiamata-png"],
+           "agent-console-call-npc"],
     _senza: ["data-durata-master"]
   },
   vistaMasterChiamataInLinea: {
     vistaMasterGarden: true, gruppi: schede("garden"), voci: [], vuoto: true, gardenFirma: "F",
     chiamata: { inArrivo: false, inLinea: true, chiamo: false, nome: "Zero", durata: "01:12", png: "" },
     _con: ['data-action="masterRiaggancia"', "data-durata-master", "01:12", "Riaggancia"],
-    _senza: ['data-action="masterRispondi"', "agent-console-chiamata-png"]
+    _senza: ['data-action="masterRispondi"', "agent-console-call-npc"]
   },
   vistaMasterZiggurat: {
     gruppi: schede("ziggurat"), vuoto: false, scheda: null,
@@ -2308,7 +2308,7 @@ const visteMaster = {
     _con: ['data-action="tempoAvanza"', 'data-action="tempoMese"',
            'data-action="tempoImposta"', 'name="tempoGiorno"', 'name="tempoOrario"',
            'data-action="dtChiudi"', 'name="dtEsito-d1"',
-           'data-action="calGiorno" data-giorno="2045-01-03"', 'agent-cal-punto',
+           'data-action="calGiorno" data-giorno="2045-01-03"', 'agent-cal-dot',
            'data-action="calMese"', 'Consegna a Watson', 'data-action="fascicoloNuovo"',
            'fa-lock', 'Solo tu', 'Visibile al tavolo'],
     _senza: ['name="calTitolo"']
@@ -2479,7 +2479,7 @@ for (const [nome, dati] of Object.entries(viste)) {
   try {
     const { _vietato = [], _senza = [], _con = [], ...contesto } = dati;
     const html = modello({ ...base, [nome]: true, ...contesto });
-    if (!html.includes("agent-scocca")) throw new Error("resa vuota");
+    if (!html.includes("agent-shell")) throw new Error("resa vuota");
 
     const leggibile = senzaInstradamento(html);
     for (const numero of _vietato) {
@@ -2521,7 +2521,7 @@ const foglioIntero = () => FOGLI.map(f => fs.readFileSync(path.join(RADICE, f), 
 
 {
   const foglio = foglioIntero();
-  const ECCEZIONI = [".agent-tasto-lettere"];
+  const ECCEZIONI = [".agent-button-letters"];
   for (const m of foglio.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const dim = /font-size:\s*([0-9.]+)rem/.exec(m[2]);
     if (!dim || Number(dim[1]) >= 0.625) continue;

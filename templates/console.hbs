@@ -2,44 +2,44 @@
       pannello di lavoro. Linguette, una riga che dice a cosa serve quella
       aperta, e il contenuto — niente barra di stato, niente scocca tonda,
       niente vetro. --}}
-<div class="agent-scocca agent-console app-{{appCorrente}}">
+<div class="agent-shell agent-console app-{{appCorrente}}">
 
   {{!-- A sinistra le voci, scritte: si leggono senza dover riconoscere
         un'icona. Due gruppi — quello che si usa a ogni sessione e gli
         archivi che si compilano a tavolo fermo. --}}
-  <nav class="agent-console-lato">
+  <nav class="agent-console-side">
     {{#each gruppi}}
-    <span class="agent-console-gruppo">{{this.titolo}}</span>
+    <span class="agent-console-group">{{this.titolo}}</span>
     {{#each this.schede}}
-    <button type="button" class="agent-console-voce {{#if this.attiva}}attiva{{/if}}"
+    <button type="button" class="agent-console-entry {{#if this.attiva}}attiva{{/if}}"
             data-action="scheda" data-scheda="{{this.chiave}}">
-      <i class="{{this.icona}}"></i><span>{{this.etichetta}}{{#if this.conta}} <b class="agent-console-conta">{{this.conta}}</b>{{/if}}</span>
+      <i class="{{this.icona}}"></i><span>{{this.etichetta}}{{#if this.conta}} <b class="agent-console-count">{{this.conta}}</b>{{/if}}</span>
     </button>
     {{/each}}
     {{/each}}
   </nav>
 
-  <section class="agent-console-corpo">
+  <section class="agent-console-body">
   {{!-- Dove sei e a cosa serve, in due righe. E, dove serve, il promemoria
         che il tavolo e' vuoto: quasi tutto qui lavora sui personaggi che ci
         sono dentro. Stanno fuori dalle viste, quindi leggono da `base`. --}}
-  <header class="agent-console-testa">
+  <header class="agent-console-head">
     <h2>{{titoloScheda}}</h2>
-    <p class="agent-console-guida">{{guidaScheda}}</p>
+    <p class="agent-console-guide">{{guidaScheda}}</p>
   </header>
   {{!-- La chiamata del numero libero: sopra a qualunque scheda, perche'
         squilla adesso e fra 45 secondi non squilla piu'. --}}
   {{#if chiamata}}
-  <div class="agent-console-chiamata {{#if chiamata.inArrivo}}squilla{{/if}}">
+  <div class="agent-console-call {{#if chiamata.inArrivo}}squilla{{/if}}">
     <i class="fa-solid {{#if chiamata.inArrivo}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
-    <span class="agent-console-chiamata-testo">
+    <span class="agent-console-call-text">
       {{#if chiamata.inArrivo}}{{localize "CPRX.MasterCallIn"}} <b>{{chiamata.nome}}</b>{{/if}}
-      {{#if chiamata.png}}<span class="agent-console-chiamata-png">· {{localize "CPRX.NpcFor" png=chiamata.png}}</span>{{/if}}
+      {{#if chiamata.png}}<span class="agent-console-call-npc">· {{localize "CPRX.NpcFor" png=chiamata.png}}</span>{{/if}}
       {{#if chiamata.chiamo}}{{localize "CPRX.MasterIsCalling"}} <b>{{chiamata.nome}}</b>…{{/if}}
       {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLine"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
     </span>
     {{#if chiamata.inArrivo}}
-    <button type="button" class="agent-primario" data-action="masterRispondi">
+    <button type="button" class="agent-primary" data-action="masterRispondi">
       <i class="fa-solid fa-phone"></i> {{localize "CPRX.Answer"}}
     </button>
     <button type="button" data-action="masterRiaggancia">
@@ -53,7 +53,7 @@
   </div>
   {{/if}}
   {{#if avvisoTavolo}}
-  <div class="agent-console-avviso">
+  <div class="agent-console-notice">
     <span>{{localize "CPRX.ConsoleTableEmpty"}}</span>
     <button type="button" data-action="scheda" data-scheda="tavolo">
       <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleGoTable"}}

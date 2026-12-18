@@ -1,7 +1,7 @@
   {{#if vistaZiggurat}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -9,20 +9,20 @@
 
     {{!-- Lo sportello unico: si sfoglia per categoria e si cerca. Lo
           compila il master dalla sua console. --}}
-    <div class="agent-riga">
+    <div class="agent-row">
       <input type="text" name="ricerca" value="{{ricerca}}"
              placeholder="{{localize 'CPRX.ZigguratSearch'}}" />
-      <button type="button" class="agent-solo-icona" data-action="zigguratCerca"
+      <button type="button" class="agent-only-icon" data-action="zigguratCerca"
               title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
 
-    <div class="agent-pacchetti">
-      <button type="button" class="agent-linguetta {{#unless filtroAttivo}}attiva{{/unless}}"
+    <div class="agent-packs">
+      <button type="button" class="agent-tab {{#unless filtroAttivo}}attiva{{/unless}}"
               data-action="zigguratCategoria" data-categoria="">
         {{localize "CPRX.AllTheCategories"}}
       </button>
       {{#each categorie}}
-      <button type="button" class="agent-linguetta {{#if this.attiva}}attiva{{/if}}"
+      <button type="button" class="agent-tab {{#if this.attiva}}attiva{{/if}}"
               data-action="zigguratCategoria" data-categoria="{{this.chiave}}">
         {{this.etichetta}} {{#if this.conteggio}}<b>{{this.conteggio}}</b>{{/if}}
       </button>
@@ -30,20 +30,20 @@
     </div>
 
     {{#if dbVuoto}}
-    <p class="agent-vuoto">{{localize "CPRX.ZigguratDbEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.ZigguratDbEmpty"}}</p>
     {{else}}
       {{#if vuoto}}
-      <p class="agent-vuoto">{{localize "CPRX.NothingInShop"}}</p>
+      <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
       {{else}}
-      <ul class="agent-elenco">
+      <ul class="agent-list">
         {{#each voci}}
-        <li class="agent-voce-zig">
-          <div class="agent-zig-alto">
-            <span class="agent-voce-titolo">{{this.nome}}</span>
-            <span class="agent-etichetta">{{this.categoria}}</span>
+        <li class="agent-entry-zig">
+          <div class="agent-zig-top">
+            <span class="agent-entry-title">{{this.nome}}</span>
+            <span class="agent-label">{{this.categoria}}</span>
           </div>
-          {{#if this.zona}}<span class="agent-voce-sotto">{{this.zona}}</span>{{/if}}
-          {{#if this.testo}}<p class="agent-zig-testo">{{this.testo}}</p>{{/if}}
+          {{#if this.zona}}<span class="agent-entry-under">{{this.zona}}</span>{{/if}}
+          {{#if this.testo}}<p class="agent-zig-text">{{this.testo}}</p>{{/if}}
         </li>
         {{/each}}
       </ul>
@@ -51,18 +51,18 @@
     {{/if}}
 
     {{#if puoScrivere}}
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.ZigguratCity"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.ZigguratCity"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <div class="agent-riga">
+    <div class="agent-row">
       <input type="text" name="citta" value="{{citta}}" placeholder="Night City" />
-      <button type="button" class="agent-tasto-testo" data-action="zigguratSalva">
+      <button type="button" class="agent-button-text" data-action="zigguratSalva">
         <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}</button>
     </div>
 
     {{#if attiva}}
-    <button type="button" class="agent-primario agent-conferma" data-action="zigguratConsulta">
+    <button type="button" class="agent-primary agent-confirm" data-action="zigguratConsulta">
       <i class="fa-solid fa-city"></i> {{localize "CPRX.ZigguratConsult"}} (+{{bonus}})
     </button>
     {{/if}}

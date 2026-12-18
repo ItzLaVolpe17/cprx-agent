@@ -272,7 +272,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // Lo scorrimento si conserva: chiudere un fascicolo o pagare qualcuno
     // non deve riportare la lista in cima.
-    const schermo = this.element.querySelector(".agent-schermo");
+    const schermo = this.element.querySelector(".agent-screen");
     if (schermo) {
       schermo.scrollTop = this._scorrimento ?? 0;
       schermo.addEventListener("scroll", () => { this._scorrimento = schermo.scrollTop; });

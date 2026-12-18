@@ -1,57 +1,57 @@
   {{#if vistaReputazione}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
     {{#if repNota}}
-    <div class="agent-conto">
-      <div class="agent-conto-alto">
-        <span class="agent-etichetta">{{localize "CPRX.RepYourName"}}</span>
-        <span class="agent-conto-numero-riga">{{repLivello}}</span>
+    <div class="agent-account">
+      <div class="agent-account-top">
+        <span class="agent-label">{{localize "CPRX.RepYourName"}}</span>
+        <span class="agent-account-number-row">{{repLivello}}</span>
       </div>
-      <div class="agent-conto-cifra">{{repValore}}</div>
-      <p class="agent-nota{{#if repPubblica}} agent-abbonato{{/if}}">
+      <div class="agent-account-figure">{{repValore}}</div>
+      <p class="agent-note{{#if repPubblica}} agent-subscriber{{/if}}">
         <i class="fa-solid fa-tower-broadcast"></i> {{repPortata}}
       </p>
     </div>
 
     {{!-- La scala: dove sei e quanto manca al gradino dopo. --}}
-    <div class="agent-rep-scala">
+    <div class="agent-rep-scale">
       {{#each repScala}}
-      <div class="agent-rep-gradino{{#if this.qui}} qui{{/if}}">
-        <span class="agent-rep-soglia">{{this.da}}+</span>
-        <span class="agent-rep-nome">{{this.etichetta}}</span>
+      <div class="agent-rep-step{{#if this.qui}} qui{{/if}}">
+        <span class="agent-rep-threshold">{{this.da}}+</span>
+        <span class="agent-rep-name">{{this.etichetta}}</span>
       </div>
       {{/each}}
     </div>
 
-    <div class="agent-sezione-riga">
-      <span class="agent-etichetta">{{localize "CPRX.RepLog"}}</span>
-      <span class="agent-filetto"></span>
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.RepLog"}}</span>
+      <span class="agent-rule"></span>
     </div>
-    <p class="agent-nota">{{localize "CPRX.RepLogNote"}}</p>
+    <p class="agent-note">{{localize "CPRX.RepLogNote"}}</p>
 
     {{#if repHaRegistro}}
-    <ul class="agent-elenco">
+    <ul class="agent-list">
       {{#each repRegistro}}
-      <li class="agent-voce">
-        <div class="agent-voce-testo">
-          <span class="agent-voce-titolo">{{this.testo}}</span>
-          {{#if this.motivo}}<span class="agent-voce-sotto">{{this.motivo}}</span>{{/if}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.testo}}</span>
+          {{#if this.motivo}}<span class="agent-entry-under">{{this.motivo}}</span>{{/if}}
         </div>
       </li>
       {{/each}}
     </ul>
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.RepLogEmpty"}}</p>
+    <p class="agent-empty">{{localize "CPRX.RepLogEmpty"}}</p>
     {{/if}}
 
     {{else}}
-    <p class="agent-vuoto">{{localize "CPRX.RepNotRead"}}</p>
+    <p class="agent-empty">{{localize "CPRX.RepNotRead"}}</p>
     {{/if}}
   </div>
   {{/if}}

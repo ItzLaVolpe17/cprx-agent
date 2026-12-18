@@ -106,8 +106,8 @@ export function applicaTemaA(elemento) {
   elemento.classList.add(`tema-${TEMI[tema] ? tema : "notte"}`);
 
   const accento = (game.settings.get(MODULO, "accento") ?? "").trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(accento)) elemento.style.setProperty("--agent-accento", accento);
-  else elemento.style.removeProperty("--agent-accento");
+  if (/^#[0-9a-fA-F]{6}$/.test(accento)) elemento.style.setProperty("--agent-accent", accento);
+  else elemento.style.removeProperty("--agent-accent");
 }
 
 /** Utenti che devono vedere il messaggio: i GM piu' i proprietari coinvolti. */

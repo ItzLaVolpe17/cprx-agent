@@ -1,7 +1,7 @@
   {{#if vistaConversazione}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="apriApp" data-app="messaggi">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="apriApp" data-app="messaggi">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -9,26 +9,26 @@
       {{!-- In un gruppo non c'e' un numero da chiamare ne' da salvare in
             rubrica: si esce, e basta. --}}
       {{#if gruppo}}
-      <button type="button" class="agent-solo-icona" data-action="gruppoChiama"
+      <button type="button" class="agent-only-icon" data-action="gruppoChiama"
               title="{{localize 'CPRX.GroupCall'}}">
         <i class="fa-solid fa-phone"></i>
       </button>
-      <button type="button" class="agent-solo-icona" data-action="gruppoEsci"
+      <button type="button" class="agent-only-icon" data-action="gruppoEsci"
               title="{{localize 'CPRX.GroupLeave'}}">
         <i class="fa-solid fa-arrow-right-from-bracket"></i>
       </button>
       {{else}}
-      <button type="button" class="agent-solo-icona" data-action="chiama" data-numero="{{numeroAltro}}"
+      <button type="button" class="agent-only-icon" data-action="chiama" data-numero="{{numeroAltro}}"
               title="{{localize 'CPRX.Call'}}"><i class="fa-solid fa-phone"></i></button>
       {{!-- Un numero coperto non si salva: in rubrica ci finirebbe scritto. --}}
       {{#unless coperto}}
       {{#unless inRubrica}}
-      <button type="button" class="agent-solo-icona" data-action="salvaContatto" data-numero="{{numeroAltro}}"
+      <button type="button" class="agent-only-icon" data-action="salvaContatto" data-numero="{{numeroAltro}}"
               title="{{localize 'CPRX.SaveContact'}}"><i class="fa-solid fa-user-plus"></i></button>
       {{/unless}}
       {{/unless}}
       {{/if}}
-      <button type="button" class="agent-solo-icona" data-action="cancellaChat"
+      <button type="button" class="agent-only-icon" data-action="cancellaChat"
               data-numero="{{chiaveFilo}}" title="{{localize 'CPRX.DeleteChat'}}">
         <i class="fa-solid fa-trash"></i>
       </button>
@@ -36,49 +36,49 @@
     </header>
 
     {{#if gruppo}}
-    <p class="agent-gruppo-membri">
+    <p class="agent-group-members">
       <i class="fa-solid fa-users"></i>
       <span>{{membriTesto}}</span>
     </p>
     {{/if}}
 
     {{#if coperto}}
-    <p class="agent-vuoto">{{localize "CPRX.ConversationHidden"}}</p>
+    <p class="agent-empty">{{localize "CPRX.ConversationHidden"}}</p>
     {{/if}}
 
     {{#unless raggiungibile}}
-    <p class="agent-vuoto">{{localize "CPRX.NumberOff"}}</p>
+    <p class="agent-empty">{{localize "CPRX.NumberOff"}}</p>
     {{/unless}}
 
-    <ul class="agent-filo">
+    <ul class="agent-thread">
       {{#each voci}}
-      <li class="agent-bolla {{#if this.uscente}}mia{{/if}} {{#if this.chiamata}}squillo{{/if}}">
+      <li class="agent-bubble {{#if this.uscente}}mia{{/if}} {{#if this.chiamata}}squillo{{/if}}">
         {{#if this.mittente}}
-        <span class="agent-bolla-mittente">{{this.mittente}}</span>
+        <span class="agent-bubble-sender">{{this.mittente}}</span>
         {{/if}}
         {{#if this.immagine}}
-        <img class="agent-bolla-immagine" src="{{this.immagine}}" alt="" />
+        <img class="agent-bubble-image" src="{{this.immagine}}" alt="" />
         {{/if}}
-        {{#if this.testo}}<span class="agent-bolla-testo">{{this.testo}}</span>{{/if}}
+        {{#if this.testo}}<span class="agent-bubble-text">{{this.testo}}</span>{{/if}}
         {{#if this.richiesta}}
         {{#if this.richiesta.aperta}}
         {{#if ../puoScrivere}}
-        <button type="button" class="agent-pillola attiva agent-bolla-paga" data-action="bancaPagaRichiesta"
+        <button type="button" class="agent-pill attiva agent-bubble-pay" data-action="bancaPagaRichiesta"
                 data-richiesta="{{this.richiesta.id}}">{{localize "CPRX.BankPayHowMuch" quanto=this.richiesta.importo}}</button>
         {{/if}}
         {{else}}
-        <span class="agent-bolla-chiusa">{{localize "CPRX.BankRequestClosed"}}</span>
+        <span class="agent-bubble-closed">{{localize "CPRX.BankRequestClosed"}}</span>
         {{/if}}
         {{/if}}
-        <span class="agent-bolla-ora">{{this.ora}}</span>
+        <span class="agent-bubble-time">{{this.ora}}</span>
       </li>
       {{/each}}
     </ul>
 
     {{#if puoScrivere}}
-    <div class="agent-scrivi">
+    <div class="agent-write">
       <textarea name="testo" rows="2" placeholder="{{localize 'CPRX.WriteMessage'}}"></textarea>
-      <button type="button" class="agent-primario agent-solo-icona" data-action="inviaSms"
+      <button type="button" class="agent-primary agent-only-icon" data-action="inviaSms"
               title="{{localize 'CPRX.Send'}}"><i class="fa-solid fa-paper-plane"></i></button>
     </div>
     {{/if}}

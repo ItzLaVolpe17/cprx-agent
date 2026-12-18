@@ -1,16 +1,16 @@
   {{#if vistaInstallata}}
-  <div class="agent-schermo">
-    <header class="agent-testata">
-      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
     </header>
 
-    <div class="agent-installata">
-      <span class="agent-scheda-icona grande"><i class="{{iconaApp}}"></i></span>
-      <span class="agent-blocco-riga">{{produttore}}</span>
-      <p class="agent-installata-testo">{{descrizione}}</p>
+    <div class="agent-installed">
+      <span class="agent-sheet-icon grande"><i class="{{iconaApp}}"></i></span>
+      <span class="agent-lock-row">{{produttore}}</span>
+      <p class="agent-installed-text">{{descrizione}}</p>
       {{#if puoScrivere}}
       <button type="button" data-action="disinstallaApp" data-chiave="{{chiaveApp}}">
         <i class="fa-solid fa-trash-can-arrow-up"></i> {{localize "CPRX.Uninstall"}}
