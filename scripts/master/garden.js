@@ -10,11 +10,14 @@ import {
   adesso
 } from "../comune.js";
 import {
-  identitaMaster, momento, momentoTesto
-} from "../rete.js";
+  identitaMaster
+} from "../png.js";
 import {
-  eseguiGarden, gardenPatch, oraMondo
-} from "../meccaniche.js";
+  momento, momentoTesto, oraMondo
+} from "../ora.js";
+import {
+  eseguiGarden, gardenPatch
+} from "../garden.js";
 import {
   AgentMaster
 } from "../master.js";

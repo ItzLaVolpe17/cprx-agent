@@ -10,15 +10,29 @@ import {
   APP, MODULO, TIPO, trovaEddies
 } from "../comune.js";
 import {
-  chiudiRichiesta, elencoGiocatori, etichettaCoperta, etichettaQuando,
-  giornoDi, iniziali, invia, momento, movimenti, nomePerNumero,
-  normalizzaNumero, numeriCoperti, numeroDi, oggiGioco, oraDi,
-  richiesteAperte, scadenzeDelMese
+  elencoGiocatori, nomePerNumero, normalizzaNumero, numeroDi
 } from "../rete.js";
 import {
-  alloggi, etichettaCasa, identita, istante, numeroCarta, scadenzaCarta,
-  secondiAlMeseProssimo, statoCasa, vitti
+  chiudiRichiesta, movimenti, richiesteAperte, scadenzeDelMese
+} from "../banca.js";
+import {
+  etichettaCoperta, iniziali, numeriCoperti
+} from "../copertura.js";
+import {
+  etichettaQuando, giornoDi, momento, oggiGioco, oraDi
+} from "../ora.js";
+import {
+  invia
+} from "../traffico.js";
+import {
+  identita, numeroCarta, scadenzaCarta
 } from "../personaggio.js";
+import {
+  alloggi, etichettaCasa, statoCasa, vitti
+} from "../casa.js";
+import {
+  istante, secondiAlMeseProssimo
+} from "../tempo.js";
 
 export const metodi = {
 

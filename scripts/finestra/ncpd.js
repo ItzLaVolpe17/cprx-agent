@@ -8,7 +8,7 @@
  */
 import {
   schedario
-} from "../rete.js";
+} from "../ncpd.js";
 
 export const metodi = {
 

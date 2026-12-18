@@ -10,15 +10,20 @@ import {
   APP_ACQUISTABILI, MODULO, adesso
 } from "../comune.js";
 import {
-  annuncia, momento, momentoTesto
-} from "../rete.js";
+  momento, momentoTesto, oraMondo
+} from "../ora.js";
+import {
+  annuncia
+} from "../traffico.js";
 import {
   haAgentInterno
-} from "../personaggio.js";
+} from "../oggetto.js";
 import {
-  WATCHBOX_LATO, WATCHBOX_MAPPATURA, WATCHBOX_VD_FURTIVITA, avanzaTempo,
-  oraMondo, statoWatchbox
-} from "../meccaniche.js";
+  avanzaTempo
+} from "../tempo.js";
+import {
+  WATCHBOX_LATO, WATCHBOX_MAPPATURA, WATCHBOX_VD_FURTIVITA, statoWatchbox
+} from "../dlc.js";
 
 export const metodi = {
 

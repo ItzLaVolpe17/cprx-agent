@@ -10,13 +10,23 @@ import {
   TIPO
 } from "../comune.js";
 import {
-  cancellaMail, etichettaCoperta, iniziali, invia, momento, momentoTesto,
-  normalizzaNumero, numeriCoperti, oggettoRisposta, postaLette,
-  segnaPostaLetta, traffico
+  normalizzaNumero
 } from "../rete.js";
 import {
+  etichettaCoperta, iniziali, numeriCoperti
+} from "../copertura.js";
+import {
+  momento, momentoTesto
+} from "../ora.js";
+import {
+  invia, traffico
+} from "../traffico.js";
+import {
+  cancellaMail, oggettoRisposta, postaLette, segnaPostaLetta
+} from "../zpost.js";
+import {
   leggiVoci
-} from "../meccaniche.js";
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

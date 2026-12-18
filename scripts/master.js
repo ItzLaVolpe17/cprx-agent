@@ -6,15 +6,26 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  adesso, davanti, mescola, proteggiAzioni, ridisegnoRaccolto, caricaParziali
+  caricaParziali, davanti, mescola, proteggiAzioni, ridisegnoRaccolto
 } from "./comune.js";
 import {
-  applicaTemaA, chiamataMaster, durataDa, elencoGiocatori,
-  identitaMasterTutte, nuoviMaster, richiesteAlMaster
+  applicaTemaA, elencoGiocatori
 } from "./rete.js";
 import {
-  alloggi, proposteQg, vitti
-} from "./personaggio.js";
+  identitaMasterTutte
+} from "./png.js";
+import {
+  richiesteAlMaster
+} from "./banca.js";
+import {
+  chiamataMaster, durataDa, nuoviMaster
+} from "./chiamate.js";
+import {
+  alloggi, vitti
+} from "./casa.js";
+import {
+  proposteQg
+} from "./qg.js";
 import {
   CAMPI_NON_CONSERVATI
 } from "./finestra.js";

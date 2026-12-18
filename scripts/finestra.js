@@ -6,20 +6,42 @@
 
 import {
   APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  PAGINE_HOME, davanti, mescola, percorsoSfondo, proteggiAzioni,
-  ridisegnoRaccolto, sfondoDi, caricaParziali
+  PAGINE_HOME, caricaParziali, davanti, mescola, percorsoSfondo,
+  proteggiAzioni, ridisegnoRaccolto, sfondoDi
 } from "./comune.js";
 import {
-  applicaTemaA, assegnaNumero, chiamataCorrente, normalizzaNumero,
-  numeriCoperti, numeroDi, segnaPostaLetta, vedoInChiaro
+  applicaTemaA, assegnaNumero, normalizzaNumero, numeroDi
 } from "./rete.js";
 import {
-  agentDistrutto, identita, istante, puoAvereAgent, salutoCon, setupFatto
+  numeriCoperti, vedoInChiaro
+} from "./copertura.js";
+import {
+  segnaPostaLetta
+} from "./zpost.js";
+import {
+  chiamataCorrente
+} from "./chiamate.js";
+import {
+  identita, salutoCon
 } from "./personaggio.js";
 import {
-  ELO_ABILITA, ELO_CREAZIONE, ELO_STAT, GARDEN_CARATTERI, eloPf,
-  eloValidaCreazione, leggiVoci
-} from "./meccaniche.js";
+  setupFatto
+} from "./setup.js";
+import {
+  agentDistrutto, puoAvereAgent
+} from "./oggetto.js";
+import {
+  istante
+} from "./tempo.js";
+import {
+  ELO_ABILITA, ELO_CREAZIONE, ELO_STAT, eloPf, eloValidaCreazione
+} from "./elflines.js";
+import {
+  GARDEN_CARATTERI
+} from "./garden.js";
+import {
+  leggiVoci
+} from "./dati.js";
 import * as vistaHome from "./finestra/home.js";
 import * as vistaStriscia from "./finestra/striscia.js";
 import * as vistaBlocco from "./finestra/blocco.js";

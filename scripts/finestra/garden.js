@@ -10,16 +10,23 @@ import {
   TIPO, adesso
 } from "../comune.js";
 import {
-  assegnaNumero, etichettaQuando, iniziali, invia, momento, momentoTesto,
-  numeroDi
+  assegnaNumero, numeroDi
 } from "../rete.js";
+import {
+  iniziali
+} from "../copertura.js";
+import {
+  etichettaQuando, momento, momentoTesto, oraMondo
+} from "../ora.js";
+import {
+  invia
+} from "../traffico.js";
 import {
   identita
 } from "../personaggio.js";
 import {
-  GARDEN_CARATTERI, gardenPatch, handleSocial, mandaGarden, oraMondo,
-  tintaAvatar
-} from "../meccaniche.js";
+  GARDEN_CARATTERI, gardenPatch, handleSocial, mandaGarden, tintaAvatar
+} from "../garden.js";
 import {
   Agent
 } from "../finestra.js";

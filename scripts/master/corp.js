@@ -10,15 +10,21 @@ import {
   MODULO, adesso
 } from "../comune.js";
 import {
-  elencoGiocatori, etichettaQuando
+  elencoGiocatori
 } from "../rete.js";
 import {
-  COLORI_CORP, CORPORAZIONI, CORP_TIPI, LIVELLO_CORP_MASSIMO, corpArchivio,
-  identita, scriviCorpArchivio, statoCorp
+  etichettaQuando, oraMondo
+} from "../ora.js";
+import {
+  identita
 } from "../personaggio.js";
 import {
-  appInstallate, appPossedute, oraMondo
-} from "../meccaniche.js";
+  COLORI_CORP, CORPORAZIONI, CORP_TIPI, LIVELLO_CORP_MASSIMO, corpArchivio,
+  scriviCorpArchivio, statoCorp
+} from "../corp.js";
+import {
+  appInstallate, appPossedute
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

@@ -10,18 +10,35 @@ import {
   APP, TIPO, adesso
 } from "../comune.js";
 import {
-  assegnaNumero, attorePerNumero, chiaveGruppo, conversazioni,
-  conversazioniSms, eChiaveGruppo, eRichiesta, etichettaCoperta,
-  etichettaQuando, idGruppoDa, identitaPerNumero, iniziali, invia, momento,
-  nascondoCon, nomePerNumero, normalizzaNumero, numeroDi, oraDi,
-  richiesteChiuse, segnaLetta, spedisciAlGruppo, togliDalFilo
+  assegnaNumero, attorePerNumero, nomePerNumero, normalizzaNumero, numeroDi
 } from "../rete.js";
+import {
+  identitaPerNumero
+} from "../png.js";
+import {
+  eRichiesta, richiesteChiuse
+} from "../banca.js";
+import {
+  etichettaCoperta, iniziali, nascondoCon
+} from "../copertura.js";
+import {
+  etichettaQuando, momento, oraDi, oraMondo
+} from "../ora.js";
+import {
+  chiaveGruppo, eChiaveGruppo, idGruppoDa
+} from "../gruppi.js";
+import {
+  togliDalFilo
+} from "../archivio.js";
+import {
+  conversazioni, conversazioniSms, invia, segnaLetta, spedisciAlGruppo
+} from "../traffico.js";
 import {
   identita
 } from "../personaggio.js";
 import {
-  leggiVoci, oraMondo, scriviVoci
-} from "../meccaniche.js";
+  leggiVoci, scriviVoci
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

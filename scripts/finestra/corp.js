@@ -8,14 +8,16 @@
  */
 import {
   etichettaQuando
-} from "../rete.js";
+} from "../ora.js";
 import {
-  AREE_CORP, LIVELLO_CORP_MASSIMO, alloggi, corpArchivio, etichettaCasa,
-  statoCasa, statoCorp
-} from "../personaggio.js";
+  alloggi, etichettaCasa, statoCasa
+} from "../casa.js";
+import {
+  AREE_CORP, LIVELLO_CORP_MASSIMO, corpArchivio, statoCorp
+} from "../corp.js";
 import {
   abbonatoTrauma
-} from "../meccaniche.js";
+} from "../blackchrome.js";
 
 export const metodi = {
 

@@ -11,11 +11,14 @@ import {
 } from "../comune.js";
 import {
   segnaMovimento
-} from "../rete.js";
+} from "../banca.js";
+import {
+  oraMondo
+} from "../ora.js";
 import {
   ORDINE_TIPI, assePerCategoria, avanzamentoCatalogo, catalogo,
-  catalogoPronto, etichettaTipo, leggibile, oraMondo, prezzoDi
-} from "../meccaniche.js";
+  catalogoPronto, etichettaTipo, leggibile, prezzoDi
+} from "../catalogo.js";
 import {
   Agent
 } from "../finestra.js";

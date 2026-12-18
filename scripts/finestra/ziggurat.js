@@ -11,14 +11,17 @@ import {
 } from "../comune.js";
 import {
   annuncia
-} from "../rete.js";
+} from "../traffico.js";
 import {
   statistica, tiroCpr
 } from "../personaggio.js";
 import {
-  NOMI_ESPERTO_LOCALE, ZIGGURAT_BONUS, ZIGGURAT_CATEGORIE, accendiEffetto,
-  spegniEffetto, statoZiggurat, zigguratDb
-} from "../meccaniche.js";
+  accendiEffetto, spegniEffetto
+} from "../effetti.js";
+import {
+  NOMI_ESPERTO_LOCALE, ZIGGURAT_BONUS, ZIGGURAT_CATEGORIE, statoZiggurat,
+  zigguratDb
+} from "../blackchrome.js";
 
 export const metodi = {
 

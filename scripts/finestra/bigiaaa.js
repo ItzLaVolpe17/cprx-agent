@@ -10,12 +10,26 @@ import {
   APP_ACQUISTABILI, MODULO, TIPO
 } from "../comune.js";
 import {
-  filo, momento, momentoTesto, normalizzaNumero, numeroDi
+  normalizzaNumero, numeroDi
 } from "../rete.js";
 import {
-  IAAA_BONUS_BASE, IAAA_BONUS_GRANDE, accendiEffetto, gardenPatch, leggiVoci,
-  spegniEffetto, statoBigIaaa, telemetriaIaaa
-} from "../meccaniche.js";
+  momento, momentoTesto
+} from "../ora.js";
+import {
+  filo
+} from "../archivio.js";
+import {
+  accendiEffetto, spegniEffetto
+} from "../effetti.js";
+import {
+  IAAA_BONUS_BASE, IAAA_BONUS_GRANDE, statoBigIaaa, telemetriaIaaa
+} from "../dlc.js";
+import {
+  gardenPatch
+} from "../garden.js";
+import {
+  leggiVoci
+} from "../dati.js";
 
 export const metodi = {
 

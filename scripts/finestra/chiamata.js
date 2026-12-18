@@ -10,12 +10,20 @@ import {
   APP, adesso
 } from "../comune.js";
 import {
-  assegnaNumero, chiamataCorrente, conversazioni, iniziali, nascondoCon,
-  normalizzaNumero, numeroDi, spedisciChiamata
+  assegnaNumero, normalizzaNumero, numeroDi
 } from "../rete.js";
 import {
+  iniziali, nascondoCon
+} from "../copertura.js";
+import {
+  conversazioni
+} from "../traffico.js";
+import {
+  chiamataCorrente, spedisciChiamata
+} from "../chiamate.js";
+import {
   leggiVoci
-} from "../meccaniche.js";
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

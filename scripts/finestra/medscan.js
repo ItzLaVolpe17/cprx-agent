@@ -10,11 +10,20 @@ import {
   APP_ACQUISTABILI, TIPO, adesso, paga, trovaEddies
 } from "../comune.js";
 import {
-  attorePerNumero, invia, normalizzaNumero, numeroDi, segnaMovimento
+  attorePerNumero, normalizzaNumero, numeroDi
 } from "../rete.js";
 import {
-  MEDSCAN_LIVELLI, abbonatoTrauma, oraMondo, statoMedscan
-} from "../meccaniche.js";
+  segnaMovimento
+} from "../banca.js";
+import {
+  oraMondo
+} from "../ora.js";
+import {
+  invia
+} from "../traffico.js";
+import {
+  MEDSCAN_LIVELLI, abbonatoTrauma, statoMedscan
+} from "../blackchrome.js";
 import {
   Agent
 } from "../finestra.js";

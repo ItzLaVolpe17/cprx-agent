@@ -16,11 +16,18 @@ import {
   identita
 } from "../personaggio.js";
 import {
-  BRAINWASHER_GIORNI, IAAA_BONUS_GRANDE, MEDSCAN_LIVELLI,
-  WATCHBOX_VD_FURTIVITA, guaiHustool, leggiVoci, scattaWatchbox, scriviVoci,
-  spegniEffetto, statoBigIaaa, statoBrainwasher, statoFortify, statoMedscan,
-  statoWatchbox, statoZiggurat
-} from "../meccaniche.js";
+  spegniEffetto
+} from "../effetti.js";
+import {
+  MEDSCAN_LIVELLI, statoFortify, statoMedscan, statoZiggurat
+} from "../blackchrome.js";
+import {
+  BRAINWASHER_GIORNI, IAAA_BONUS_GRANDE, WATCHBOX_VD_FURTIVITA, guaiHustool,
+  scattaWatchbox, statoBigIaaa, statoBrainwasher, statoWatchbox
+} from "../dlc.js";
+import {
+  leggiVoci, scriviVoci
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

@@ -10,13 +10,26 @@ import {
   APP, MODULO, adesso
 } from "../comune.js";
 import {
-  ESITO_CHIAMATA, attorePerNumero, chiamatePerse, chiamateRecenti,
-  etichettaCoperta, giornoDi, iniziali, momento, nomeGruppoPredefinito,
-  nomePerNumero, normalizzaNumero, numeriCoperti, oraDi, segnoPerConto
+  attorePerNumero, nomePerNumero, normalizzaNumero
 } from "../rete.js";
 import {
+  etichettaCoperta, iniziali, numeriCoperti
+} from "../copertura.js";
+import {
+  giornoDi, momento, oraDi
+} from "../ora.js";
+import {
+  nomeGruppoPredefinito
+} from "../gruppi.js";
+import {
+  segnoPerConto
+} from "../traffico.js";
+import {
+  ESITO_CHIAMATA, chiamatePerse, chiamateRecenti
+} from "../chiamate.js";
+import {
   leggiVoci, scriviVoci
-} from "../meccaniche.js";
+} from "../dati.js";
 
 export const metodi = {
 

@@ -10,12 +10,23 @@ import {
   APP_ACQUISTABILI, MODULO, adesso
 } from "../comune.js";
 import {
-  annuncia, momento, momentoTesto, oraDi
-} from "../rete.js";
+  momento, momentoTesto, oraDi, oraMondo
+} from "../ora.js";
 import {
-  COPERTURE, FORTIFY_SCANSIONE, FORTIFY_STORICO_MASSIMO, avanzaTempo,
-  leggiVoci, oraMondo, scriviVoci, statoFortify
-} from "../meccaniche.js";
+  annuncia
+} from "../traffico.js";
+import {
+  avanzaTempo
+} from "../tempo.js";
+import {
+  FORTIFY_SCANSIONE, statoFortify
+} from "../blackchrome.js";
+import {
+  COPERTURE, FORTIFY_STORICO_MASSIMO
+} from "../dlc.js";
+import {
+  leggiVoci, scriviVoci
+} from "../dati.js";
 
 export const metodi = {
 

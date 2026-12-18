@@ -10,14 +10,19 @@ import {
   APP, APP_ACQUISTABILI, adesso
 } from "../comune.js";
 import {
-  ATTIVITA, GIORNI_INIZIALI, alloggi, calendarioPubblico, chiaveGiorno,
-  daChiaveGiorno, downtimeDi, etichettaCasa, etichettaSettimana, formattaData,
-  grigliaMese, istante, scriviDowntime, secondiAlMeseProssimo,
-  settimanaDellAnno, settimanaDiGioco, statoCasa
-} from "../personaggio.js";
+  oraMondo
+} from "../ora.js";
 import {
-  appInstallate, oraMondo
-} from "../meccaniche.js";
+  alloggi, etichettaCasa, statoCasa
+} from "../casa.js";
+import {
+  ATTIVITA, GIORNI_INIZIALI, calendarioPubblico, chiaveGiorno, daChiaveGiorno,
+  downtimeDi, etichettaSettimana, formattaData, grigliaMese, istante,
+  scriviDowntime, secondiAlMeseProssimo, settimanaDellAnno, settimanaDiGioco
+} from "../tempo.js";
+import {
+  appInstallate
+} from "../dati.js";
 
 export const metodi = {
 

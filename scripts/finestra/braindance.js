@@ -10,15 +10,21 @@ import {
   APP_ACQUISTABILI, MODULO
 } from "../comune.js";
 import {
-  annuncia, numeroDi
+  numeroDi
 } from "../rete.js";
+import {
+  annuncia
+} from "../traffico.js";
 import {
   statistica, tiroCpr
 } from "../personaggio.js";
 import {
-  BD_FILTRI, BD_GENERI, NOMI_RESISTERE, avanzaTempo, bdArchivio, genereBd,
-  ondaBd, statoBraindance, vdBd
-} from "../meccaniche.js";
+  avanzaTempo
+} from "../tempo.js";
+import {
+  BD_FILTRI, BD_GENERI, NOMI_RESISTERE, bdArchivio, genereBd, ondaBd,
+  statoBraindance, vdBd
+} from "../braindance.js";
 
 export const metodi = {
 

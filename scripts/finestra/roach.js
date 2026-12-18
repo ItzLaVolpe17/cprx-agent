@@ -13,10 +13,13 @@ import {
   identita
 } from "../personaggio.js";
 import {
-  ROACH_ATTESA, ROACH_TRAGUARDO, appInstallate, contaPuntateRoach,
-  corsaRoachAttiva, corseRoach, faseCorsaRoach, inviaRoach, pistaRoach,
-  posizioniRoach, puntateRoach, statoRoach, ultimaCorsaRoach
-} from "../meccaniche.js";
+  ROACH_ATTESA, ROACH_TRAGUARDO, contaPuntateRoach, corsaRoachAttiva,
+  corseRoach, faseCorsaRoach, inviaRoach, pistaRoach, posizioniRoach,
+  puntateRoach, statoRoach, ultimaCorsaRoach
+} from "../roach.js";
+import {
+  appInstallate
+} from "../dati.js";
 
 export const metodi = {
 

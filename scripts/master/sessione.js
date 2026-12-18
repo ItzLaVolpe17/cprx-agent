@@ -10,17 +10,44 @@ import {
   APP, APP_ACQUISTABILI, TIPO, adesso, trovaEddies
 } from "../comune.js";
 import {
-  elencoGiocatori, filo, identitaMasterTutte, iniziali, movimenti,
-  normalizzaNumero, richiesteAlMaster
+  elencoGiocatori, normalizzaNumero
 } from "../rete.js";
 import {
-  GIORNO, ORA, downtimeDi, formattaData, identita, incarichiVoci, istante,
-  nuovaSessione, proposteQg, riassuntoSessione, sessioneCorrente,
-  trovaReputazione
+  identitaMasterTutte
+} from "../png.js";
+import {
+  movimenti, richiesteAlMaster
+} from "../banca.js";
+import {
+  iniziali
+} from "../copertura.js";
+import {
+  oraMondo
+} from "../ora.js";
+import {
+  filo
+} from "../archivio.js";
+import {
+  identita
 } from "../personaggio.js";
 import {
-  gardenPatch, oraMondo
-} from "../meccaniche.js";
+  proposteQg
+} from "../qg.js";
+import {
+  trovaReputazione
+} from "../reputazione.js";
+import {
+  GIORNO, ORA, downtimeDi, formattaData, istante
+} from "../tempo.js";
+import {
+  incarichiVoci
+} from "../incarichi.js";
+import {
+  nuovaSessione, riassuntoSessione, sessioneCorrente
+} from "../sessione.js";
+import {
+  gardenPatch
+} from "../garden.js";
 import {
   AgentMaster, durataSessione, testoSessione
 } from "../master.js";

@@ -10,15 +10,34 @@ import {
   TIPO, adesso
 } from "../comune.js";
 import {
-  aggiungiIdentitaMaster, attivaIdentitaMaster, attorePerNumero,
-  chiamataMaster, chiaveGruppo, durataDa, eChiaveGruppo, eRichiesta,
-  elencoGiocatori, eliminaIdentitaMaster, etichettaQuando, filo, idGruppoDa,
-  identitaMaster, identitaMasterTutte, iniziali, invia, membriDi, momento,
-  momentoTesto, nomeGruppoPredefinito, normalizzaNumero, numeriMaster,
-  numeroDi, numeroMasterLibero, numeroMasterProposto, nuoviMaster,
-  oggettoRisposta, scriviIdentitaMaster, spedisciAlGruppo, spedisciChiamata,
-  trafficoMaster
+  attorePerNumero, elencoGiocatori, normalizzaNumero, numeroDi
 } from "../rete.js";
+import {
+  aggiungiIdentitaMaster, attivaIdentitaMaster, eliminaIdentitaMaster,
+  identitaMaster, identitaMasterTutte, numeriMaster, numeroMasterLibero,
+  numeroMasterProposto, scriviIdentitaMaster
+} from "../png.js";
+import {
+  eRichiesta
+} from "../banca.js";
+import {
+  iniziali
+} from "../copertura.js";
+import {
+  etichettaQuando, momento, momentoTesto
+} from "../ora.js";
+import {
+  chiaveGruppo, eChiaveGruppo, idGruppoDa, membriDi, nomeGruppoPredefinito
+} from "../gruppi.js";
+import {
+  invia, spedisciAlGruppo
+} from "../traffico.js";
+import {
+  oggettoRisposta
+} from "../zpost.js";
+import {
+  chiamataMaster, durataDa, nuoviMaster, spedisciChiamata, trafficoMaster
+} from "../chiamate.js";
 import {
   identita
 } from "../personaggio.js";

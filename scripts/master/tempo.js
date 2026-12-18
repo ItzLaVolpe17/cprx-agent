@@ -13,12 +13,15 @@ import {
   elencoGiocatori
 } from "../rete.js";
 import {
+  identita
+} from "../personaggio.js";
+import {
   ATTIVITA, GIORNI_INIZIALI, GIORNO, ORA, SALTO_MANUALE, SETTIMANA,
   calendarioVoci, chiaveGiorno, daChiaveGiorno, downtimeDi,
-  etichettaSettimana, formattaData, grigliaMese, identita, istante,
-  scriviCalendario, scriviDowntime, secondiAlMeseProssimo, segnaAvviso,
-  settimanaDellAnno, tempoDaData
-} from "../personaggio.js";
+  etichettaSettimana, formattaData, grigliaMese, istante, scriviCalendario,
+  scriviDowntime, secondiAlMeseProssimo, segnaAvviso, settimanaDellAnno,
+  tempoDaData
+} from "../tempo.js";
 import {
   Agent
 } from "../finestra.js";

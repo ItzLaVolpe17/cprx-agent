@@ -11,10 +11,13 @@ import {
 } from "../comune.js";
 import {
   segnaMovimento
-} from "../rete.js";
+} from "../banca.js";
 import {
-  APP_DI_SERIE, appInstallate, appPossedute, catalogo, oraMondo
-} from "../meccaniche.js";
+  oraMondo
+} from "../ora.js";
+import {
+  APP_DI_SERIE, appInstallate, appPossedute
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

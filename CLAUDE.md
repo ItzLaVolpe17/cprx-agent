@@ -26,11 +26,15 @@ scheda di un altro, e' spiegato in "L'ufficio postale".
 module.json            manifest
 scripts/agent.js       l'ingresso: impostazioni, hook, il tasto, l'API
 scripts/comune.js      costanti e cataloghi: App, temi, sfondi, suoni
-scripts/rete.js        numeri, PNG, banca, copertura, ora di gioco,
-                       gruppi, ufficio postale, ZPost, NCPD, carte in chat
-scripts/personaggio.js statistiche, identita', prima accensione, casa,
-                       QG, Corp Link, reputazione, calendario
-scripts/meccaniche.js  effetti, arena, le App e il catalogo della Vetrina
+scripts/<dominio>.js   un file per dominio, trentasei: la rete (rete, png,
+                       banca, copertura, ora, gruppi, archivio, postino,
+                       traffico, zpost, chiamate, ncpd, carte), il
+                       personaggio (personaggio, setup, backup, oggetto,
+                       casa, qg, mese, corp, reputazione, tempo,
+                       incarichi, sessione) e le meccaniche (effetti,
+                       arena, blackchrome, dlc, roach, elflines, garden,
+                       sentinel, braindance, catalogo, dati). L'elenco in
+                       ordine sta in verifica-sorgente.cjs
 scripts/finestra.js    la classe Agent: ciclo di vita, smistamento delle viste
 scripts/finestra/      i metodi dell'Agent, un file per vista, montati
                        sulla classe con mescola()
@@ -75,32 +79,36 @@ assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ### I pezzi di `agent.js`
 
 Fino alla 0.17.0 il codice stava in un file solo da quasi diciassettemila
-righe. Adesso sono sette **moduli ES**, ed è stata una divisione meccanica:
-ogni pezzo è un tratto contiguo del file di prima, con gli `import` in testa
-e `export` davanti a quello che serve altrove. Nessuna riga di logica è
-cambiata — `verifica-sorgente.cjs`, che toglie gli uni e l'altro e rimette i
-pezzi in fila, ridà il file di prima byte per byte.
+righe. Nella 0.17 è diventato sette **moduli ES**; nella fase 1a del piano
+(`docs/plan.md`) i tre pezzi di dominio — `rete.js`, `personaggio.js`,
+`meccaniche.js`, quasi duemila righe l'uno — sono diventati trentasei file,
+uno per dominio, e le due finestre si sono divise per vista (vedi
+`scripts/finestra/` e `scripts/master/`). Tutte e due le volte è stata una
+divisione meccanica: ogni istruzione di primo livello è rimasta identica,
+byte per byte, e sono cambiati solo gli `import` in testa e gli `export`
+davanti a quello che serve altrove.
 
 Le regole:
 
 - **nel manifest c'è solo `agent.js`**: gli altri li carica lui con gli
   `import`. Un pezzo nuovo non va in `esmodules`, va importato — e va
   aggiunto all'elenco di `verifica-sorgente.cjs`, che si rifiuta di partire
-  se in `scripts/` c'è un file che non conosce;
-- **gli import fra pezzi sono circolari**, ed è normale: `rete.js` chiama
-  funzioni di `meccaniche.js` e viceversa. Funziona perché le funzioni sono
+  se in `scripts/` c'è un file che non conosce. L'ordine di quell'elenco
+  conta per le prove: i `verifica-*.cjs` eseguono i pezzi in fila, e una
+  costante deve venire prima di chi la usa al primo livello;
+- **gli import fra pezzi sono circolari**, ed è normale: `postino.js` chiama
+  funzioni di `effetti.js` e viceversa. Funziona perché le funzioni sono
   pronte prima che qualunque pezzo giri. Le **costanti no**: una costante
   di primo livello calcolata chiamando un altro pezzo (`const X =
   funzioneDiAltrove()`) può trovare quel pezzo non ancora caricato. Si
   calcola dentro una funzione, o si mette nel pezzo che la usa. È il caso
   che `verifica-moduli.mjs` prende;
 - **un import si legge e basta**: un `let` di primo livello si riassegna
-  solo nel suo file (`CATALOGO` in `meccaniche.js`). Da fuori si passa da
+  solo nel suo file (`CATALOGO` in `catalogo.js`). Da fuori si passa da
   una funzione, come `api.svuotaCatalogo()`;
-- `finestra.js` e `master.js` sono grossi perché una classe con i campi
-  privati (`#contestoQualcosa()`) non si divide in due file senza
-  riscriverla. Dividerli vuol dire cambiare codice, non spostarlo, ed è un
-  lavoro a parte.
+- **un file per dominio, non per tipo**: una funzione nuova va nel file del
+  dominio che tocca (la banca in `banca.js`, il QG in `qg.js`), non in un
+  file di aiutanti. Un dominio che supera le mille righe si divide ancora.
 
 ## Chi apre cosa
 
@@ -380,7 +388,7 @@ volo, mai nel template). Nessuno dei due passa dal server: non è un
 piedi.
 
 Il file è testo, e chiunque lo può scrivere a mano: per questo **chi importa
-non decide tutto**. Le chiavi stanno in tre elenchi in `personaggio.js`.
+non decide tutto**. Le chiavi stanno in tre elenchi in `backup.js`.
 
 **È una guardia contro gli errori, non contro chi bara.** Un giocatore
 possiede la propria scheda, e con una riga di macro
@@ -1473,7 +1481,7 @@ quando gli effetti non avevano modificatori — si vedevano lo stesso.
 **L'effetto si costruisce sempre nel codice.** Non c'è nessun Item-modello da
 cui copiare e nessun compendio: `accendiEffetto()` mette insieme icona, nome,
 durata e `changes` e li scrive sulla scheda. Chi deve cambiare un bonus cambia
-`MEDSCAN_LIVELLI` o `EFFETTI[chiave].modifiche()` in `meccaniche.js`, e basta.
+`MEDSCAN_LIVELLI` (`blackchrome.js`) o `EFFETTI[chiave].modifiche()` (`effetti.js`), e basta.
 
 C'era una strada dei modelli — un Item del mondo per effetto, i `changes`
 scritti dal master, un tasto nella console — nata quando il modulo non sapeva
@@ -2578,7 +2586,7 @@ gratuiti sul sito di R. Talsorian (pagina dei download, sezione Elflines):
 **I PDF e il testo estratto non stanno nel repository**, e non ci devono
 finire: sono marcati col nome di chi li ha scaricati.
 
-Le regole, e dove stanno nel codice (`ELO_*` in `meccaniche.js`):
+Le regole, e dove stanno nel codice (`ELO_*` in `elflines.js`):
 
 - **Creazione** come un personaggio di Cyberpunk RED senza Ruolo: 50 punti
   su nove STAT (niente FORTUNA), ognuna fra 3 e 8, e **vanno spesi tutti**;
@@ -2997,7 +3005,7 @@ con sette persone al tavolo. Adesso è un oggetto (`posta`) con una chiave
 per voce, e un messaggio nuovo è un aggiornamento da trecento byte più,
 ad archivio pieno, una riga `-=` per la voce che cade.
 
-Le regole, tutte in `rete.js`:
+Le regole, tutte in `archivio.js`:
 
 - **si legge solo con `filo(attore)`**, che torna l'elenco in ordine di
   tempo e capisce tutte e due le forme (`vociFilo()`). Mai `getFlag("posta")`
@@ -3079,7 +3087,7 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   la sua scheda.
 - **Nuovo tipo di traffico:** una voce in `TIPO` (`comune.js`), e la decisione se sta in
   `TIPI_DA_ARCHIVIARE` (resta nel filo) o se è un ordine di servizio che si
-  consuma. Poi un `case` in `cartaChat()` (`rete.js`) e la lettura in chi lo consuma. Se
+  consuma. Poi un `case` in `cartaChat()` (`carte.js`) e la lettura in chi lo consuma. Se
   deve toccare la scheda di un altro, passa da `applica: { su, flag, valore }`
   invece di scrivere direttamente — e il flag va aggiunto a `remotoAmmesso()`,
   che ricostruisce valore ed effetto dalle regole dell'App invece di

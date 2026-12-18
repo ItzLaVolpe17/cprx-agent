@@ -10,11 +10,17 @@ import {
   MODULO, adesso, paga
 } from "../comune.js";
 import {
-  iniziali, segnaMovimento
-} from "../rete.js";
+  segnaMovimento
+} from "../banca.js";
+import {
+  iniziali
+} from "../copertura.js";
+import {
+  oraMondo
+} from "../ora.js";
 import {
   settimanaDiGioco
-} from "../personaggio.js";
+} from "../tempo.js";
 import {
   ELO_ABBONAMENTO, ELO_ABILITA, ELO_ARMERIA, ELO_CREAZIONE, ELO_GP_PER_EB,
   ELO_INCANTESIMI, ELO_INCANTESIMI_NOTI, ELO_LUOGHI, ELO_PACCHI_GP,
@@ -22,9 +28,8 @@ import {
   ELO_SERVER, ELO_STAT, ELO_TASSA_MORTE, ELO_TITOLI, ELO_VALORE_RANGO_10,
   eloAbbonamentoIncluso, eloAbilitaAttuali, eloEvolvi, eloHaMagia,
   eloNomePietra, eloPf, eloRango, eloSali, eloScelteSalita, eloStatAttuali,
-  eloTiraIncantesimi, eloTitolo, eloValidaCreazione, interoFra, oraMondo,
-  statoElflines
-} from "../meccaniche.js";
+  eloTiraIncantesimi, eloTitolo, eloValidaCreazione, interoFra, statoElflines
+} from "../elflines.js";
 import {
   Agent
 } from "../finestra.js";

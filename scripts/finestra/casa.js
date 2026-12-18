@@ -10,16 +10,18 @@ import {
   APP, MODULO, accredita, adesso, trovaEddies
 } from "../comune.js";
 import {
-  etichettaQuando, giornoDi, momento, movimenti, segnaMovimento
-} from "../rete.js";
+  movimenti, segnaMovimento
+} from "../banca.js";
 import {
-  QG_COSTO, QG_MIGLIORIE, QG_PROPOSTE_MASSIME, alloggi, bonusSostegno,
-  eCorporativo, etichettaCasa, opQg, potenziamentiMassimi, proposteQg,
-  statoCasa, statoQg, testoRegistroQg, vitti
-} from "../personaggio.js";
+  etichettaQuando, giornoDi, momento, oraMondo
+} from "../ora.js";
 import {
-  oraMondo
-} from "../meccaniche.js";
+  alloggi, eCorporativo, etichettaCasa, statoCasa, vitti
+} from "../casa.js";
+import {
+  QG_COSTO, QG_MIGLIORIE, QG_PROPOSTE_MASSIME, bonusSostegno, opQg,
+  potenziamentiMassimi, proposteQg, statoQg, testoRegistroQg
+} from "../qg.js";
 
 export const metodi = {
 

@@ -8,7 +8,7 @@
  */
 import {
   ZIGGURAT_CATEGORIE, scriviZigguratDb, zigguratDb
-} from "../meccaniche.js";
+} from "../blackchrome.js";
 import {
   AgentMaster
 } from "../master.js";

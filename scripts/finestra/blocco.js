@@ -10,11 +10,17 @@ import {
   percorsoSfondo, sfondoDi
 } from "../comune.js";
 import {
-  messaggiNonLetti, numeroDi
+  numeroDi
 } from "../rete.js";
 import {
-  formattaData, identita, istante, salutoCon
+  messaggiNonLetti
+} from "../traffico.js";
+import {
+  identita, salutoCon
 } from "../personaggio.js";
+import {
+  formattaData, istante
+} from "../tempo.js";
 
 export const metodi = {
 

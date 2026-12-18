@@ -7,15 +7,26 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, accredita, adesso, paga
+  APP_ACQUISTABILI, accredita, adesso
 } from "../comune.js";
 import {
-  annuncia, momento, momentoTesto, segnaMovimento
-} from "../rete.js";
+  segnaMovimento
+} from "../banca.js";
 import {
-  HUSTOOL_DURATA, HUSTOOL_PAGA, aggiungiHustool, avanzaTempo, giroHustool,
-  leggiVoci, offerteHustool, oraMondo, scriviVoci
-} from "../meccaniche.js";
+  momento, momentoTesto, oraMondo
+} from "../ora.js";
+import {
+  annuncia
+} from "../traffico.js";
+import {
+  avanzaTempo
+} from "../tempo.js";
+import {
+  HUSTOOL_DURATA, HUSTOOL_PAGA, aggiungiHustool, giroHustool, offerteHustool
+} from "../dlc.js";
+import {
+  leggiVoci, scriviVoci
+} from "../dati.js";
 
 export const metodi = {
 

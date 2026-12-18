@@ -10,16 +10,24 @@ import {
   MODULO, TIPO, adesso
 } from "../comune.js";
 import {
-  assegnaNumero, etichettaQuando, giornoDi, iniziali, invia, momento,
-  numeroDi, oggiGioco
+  assegnaNumero, numeroDi
 } from "../rete.js";
+import {
+  iniziali
+} from "../copertura.js";
+import {
+  etichettaQuando, giornoDi, momento, oggiGioco, oraMondo
+} from "../ora.js";
+import {
+  invia
+} from "../traffico.js";
 import {
   identita
 } from "../personaggio.js";
 import {
   GARDEN_CARATTERI, PATCHPRO_SCHEDE, bozzePatch, gardenPatch, handleSocial,
-  oraMondo, tintaAvatar
-} from "../meccaniche.js";
+  tintaAvatar
+} from "../garden.js";
 
 export const metodi = {
 

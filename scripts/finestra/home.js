@@ -10,18 +10,56 @@ import {
   APP, APP_ACQUISTABILI, MODULO, PAGINE_HOME, TIPO, percorsoSfondo, sfondoDi
 } from "../comune.js";
 import {
-  chiamatePerse, chiaveGruppo, etichettaCoperta, filo, limiteFilo, membriDi,
-  messaggiNonLetti, momento, movimenti, nomeGruppoPredefinito, nomePerNumero,
-  numeroDi, oraDi, postaLette, postaNonLetta, richiesteAperte, traffico
+  nomePerNumero, numeroDi
 } from "../rete.js";
 import {
-  appDiSerieVisibile, avvisiDi, formattaData, haAgentInterno, identita,
-  incarichiPer, istante, nomeAppPer, proposteQg, salutoCon, serialeDi,
-  trovaReputazione
+  movimenti, richiesteAperte
+} from "../banca.js";
+import {
+  etichettaCoperta
+} from "../copertura.js";
+import {
+  momento, oraDi
+} from "../ora.js";
+import {
+  chiaveGruppo, membriDi, nomeGruppoPredefinito
+} from "../gruppi.js";
+import {
+  filo, limiteFilo
+} from "../archivio.js";
+import {
+  messaggiNonLetti, traffico
+} from "../traffico.js";
+import {
+  postaLette, postaNonLetta
+} from "../zpost.js";
+import {
+  chiamatePerse
+} from "../chiamate.js";
+import {
+  identita, salutoCon, serialeDi
 } from "../personaggio.js";
 import {
+  haAgentInterno
+} from "../oggetto.js";
+import {
+  appDiSerieVisibile, proposteQg
+} from "../qg.js";
+import {
+  nomeAppPer
+} from "../corp.js";
+import {
+  trovaReputazione
+} from "../reputazione.js";
+import {
+  avvisiDi, formattaData, istante
+} from "../tempo.js";
+import {
+  incarichiPer
+} from "../incarichi.js";
+import {
   appInstallate, leggiVoci
-} from "../meccaniche.js";
+} from "../dati.js";
 
 export const metodi = {
 

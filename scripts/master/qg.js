@@ -10,15 +10,24 @@ import {
   APP, MODULO, adesso
 } from "../comune.js";
 import {
-  elencoGiocatori, etichettaQuando
+  elencoGiocatori
 } from "../rete.js";
 import {
-  QG_COSTO, QG_MIGLIORIE, identita, opQg, potenziamentiMassimi, proposteQg,
-  scriviQg, segnaAvviso, statoCasa, statoQg, testoRegistroQg
+  etichettaQuando, oraMondo
+} from "../ora.js";
+import {
+  identita
 } from "../personaggio.js";
 import {
-  oraMondo
-} from "../meccaniche.js";
+  statoCasa
+} from "../casa.js";
+import {
+  QG_COSTO, QG_MIGLIORIE, opQg, potenziamentiMassimi, proposteQg, scriviQg,
+  statoQg, testoRegistroQg
+} from "../qg.js";
+import {
+  segnaAvviso
+} from "../tempo.js";
 import {
   Agent
 } from "../finestra.js";

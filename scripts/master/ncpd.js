@@ -8,7 +8,7 @@
  */
 import {
   schedario, scriviSchedario
-} from "../rete.js";
+} from "../ncpd.js";
 import {
   AgentMaster
 } from "../master.js";

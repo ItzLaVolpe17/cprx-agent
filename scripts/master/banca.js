@@ -10,26 +10,38 @@ import {
   MODULO, TIPO, accredita, adesso, trovaEddies
 } from "../comune.js";
 import {
-  attorePerNumero, chiudiRichiestaMaster, elencoGiocatori, etichettaQuando,
-  identitaMaster, identitaMasterTutte, invia, normalizzaNumero, numeroDi,
-  richiesteAlMaster, segnaMovimento
+  attorePerNumero, elencoGiocatori, normalizzaNumero, numeroDi
 } from "../rete.js";
 import {
-  alloggi, casaExtra, etichettaCasa, identita, riscuotiMese, scriviCasaExtra,
-  statoCasa, vitti
+  identitaMaster, identitaMasterTutte
+} from "../png.js";
+import {
+  chiudiRichiestaMaster, richiesteAlMaster, segnaMovimento
+} from "../banca.js";
+import {
+  etichettaQuando, oraMondo
+} from "../ora.js";
+import {
+  invia
+} from "../traffico.js";
+import {
+  identita
 } from "../personaggio.js";
 import {
-  oraMondo
-} from "../meccaniche.js";
+  alloggi, casaExtra, etichettaCasa, scriviCasaExtra, statoCasa, vitti
+} from "../casa.js";
+import {
+  riscuotiMese
+} from "../mese.js";
 import {
   Agent
 } from "../finestra.js";
 import {
-  ridisegnaTutte
-} from "../agent.js";
-import {
   AgentMaster
 } from "../master.js";
+import {
+  ridisegnaTutte
+} from "../agent.js";
 
 export const metodi = {
 

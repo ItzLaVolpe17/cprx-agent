@@ -10,15 +10,20 @@ import {
   APP, adesso, formattaNota, spuntaNota, spunteNota, testoNota
 } from "../comune.js";
 import {
-  etichettaCoperta, giornoDi, iniziali, momento, momentoTesto,
-  normalizzaNumero, numeriCoperti
+  normalizzaNumero
 } from "../rete.js";
 import {
-  etichettaStatoIncarico, incarichiPer
-} from "../personaggio.js";
+  etichettaCoperta, iniziali, numeriCoperti
+} from "../copertura.js";
 import {
-  leggiVoci, oraMondo, scriviVoci
-} from "../meccaniche.js";
+  giornoDi, momento, momentoTesto, oraMondo
+} from "../ora.js";
+import {
+  etichettaStatoIncarico, incarichiPer
+} from "../incarichi.js";
+import {
+  leggiVoci, scriviVoci
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

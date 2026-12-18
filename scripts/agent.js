@@ -8,28 +8,70 @@
  */
 
 import {
-  APP, APP_ACQUISTABILI, MODULO, SUONO_CHIAMATA, SUONO_MESSAGGIO, TEMI,
-  TIPO, accredita, suona, trovaEddies, adesso, inCoda, caricaParziali
+  APP, APP_ACQUISTABILI, MODULO, SUONO_CHIAMATA, SUONO_MESSAGGIO, TEMI, TIPO,
+  accredita, adesso, caricaParziali, inCoda, suona, trovaEddies
 } from "./comune.js";
 import {
-  aggiungiIdentitaMaster, annuncia, applicaAccredito, applicaRemoto,
-  applicanteDi, assegnaNumero, attivaIdentitaMaster, attorePerNumero,
-  consegna, consegnaArretrati, conversazioni, elencoGiocatori, salvaBustaCancellata,
-  eliminaIdentitaMaster, esitoAutentico, filo, giacenza, identitaMaster, migraFilo,
-  identitaMasterTutte, identitaPerNumero, invia, messaggiNonLetti,
-  movimenti, normalizzaNumero, numeriCoperti, numeroDi, schedario,
-  scriviElencoGiocatori, scriviIdentitaMaster, scriviSchedario,
-  sonoIlPostino, toccaAMe, traffico, vedoInChiaro, voceDiIdentita
+  applicanteDi, assegnaNumero, attorePerNumero, elencoGiocatori,
+  normalizzaNumero, numeroDi, scriviElencoGiocatori, toccaAMe
 } from "./rete.js";
 import {
-  NOMI_AGENT, agentDistrutto, avvisiDi, haAgentInterno, haOggettoAgent,
-  identita, migraQgVecchio, muoviReputazione, puoAvereAgent,
-  sessioneAutomatica, tempoAvanzato, trovaReputazione
+  aggiungiIdentitaMaster, attivaIdentitaMaster, eliminaIdentitaMaster,
+  identitaMaster, identitaMasterTutte, identitaPerNumero,
+  scriviIdentitaMaster, voceDiIdentita
+} from "./png.js";
+import {
+  movimenti
+} from "./banca.js";
+import {
+  numeriCoperti, vedoInChiaro
+} from "./copertura.js";
+import {
+  filo, migraFilo
+} from "./archivio.js";
+import {
+  applicaAccredito, applicaRemoto, consegna, consegnaArretrati,
+  esitoAutentico, salvaBustaCancellata, sonoIlPostino
+} from "./postino.js";
+import {
+  annuncia, conversazioni, giacenza, invia, messaggiNonLetti, traffico
+} from "./traffico.js";
+import {
+  schedario, scriviSchedario
+} from "./ncpd.js";
+import {
+  identita
 } from "./personaggio.js";
 import {
-  appInstallate, appPossedute, avvisaCorsaRoach, bruciaAgent, guaiHustool, leggiVoci,
-  precaricaCatalogo, scriviVoci, svuotaCatalogo
-} from "./meccaniche.js";
+  NOMI_AGENT, agentDistrutto, haAgentInterno, haOggettoAgent, puoAvereAgent
+} from "./oggetto.js";
+import {
+  migraQgVecchio
+} from "./qg.js";
+import {
+  muoviReputazione, trovaReputazione
+} from "./reputazione.js";
+import {
+  avvisiDi, tempoAvanzato
+} from "./tempo.js";
+import {
+  sessioneAutomatica
+} from "./sessione.js";
+import {
+  bruciaAgent
+} from "./effetti.js";
+import {
+  guaiHustool
+} from "./dlc.js";
+import {
+  avvisaCorsaRoach
+} from "./roach.js";
+import {
+  precaricaCatalogo, svuotaCatalogo
+} from "./catalogo.js";
+import {
+  appInstallate, appPossedute, leggiVoci, scriviVoci
+} from "./dati.js";
 import {
   Agent
 } from "./finestra.js";

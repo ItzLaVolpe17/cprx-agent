@@ -10,16 +10,32 @@ import {
   APP_ACQUISTABILI, MODULO, TIPO, adesso, paga, trovaEddies
 } from "../comune.js";
 import {
-  annuncia, etichettaCoperta, giornoDi, invia, momento, nomePerNumero,
-  numeroDi, segnaMovimento, sfidaAperta
+  nomePerNumero, numeroDi
 } from "../rete.js";
 import {
-  haAgentInterno
-} from "../personaggio.js";
+  segnaMovimento
+} from "../banca.js";
 import {
-  appInstallate, appPossedute, arenaBilancio, arenaStorico, gladiatoreDi,
-  oraMondo, risolviDuello, schedaArena
-} from "../meccaniche.js";
+  etichettaCoperta
+} from "../copertura.js";
+import {
+  giornoDi, momento, oraMondo
+} from "../ora.js";
+import {
+  annuncia, invia
+} from "../traffico.js";
+import {
+  sfidaAperta
+} from "../chiamate.js";
+import {
+  haAgentInterno
+} from "../oggetto.js";
+import {
+  arenaBilancio, arenaStorico, gladiatoreDi, risolviDuello, schedaArena
+} from "../arena.js";
+import {
+  appInstallate, appPossedute
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

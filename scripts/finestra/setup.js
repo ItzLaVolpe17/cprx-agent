@@ -13,12 +13,17 @@ import {
   numeroDi
 } from "../rete.js";
 import {
-  SETUP_PASSI, alloggi, eCorporativo, etichettaCasa, handleSuggeriti,
-  identita, salutoCon, serialeDi, statoCasa, vitti
+  oraMondo
+} from "../ora.js";
+import {
+  identita, salutoCon, serialeDi
 } from "../personaggio.js";
 import {
-  oraMondo
-} from "../meccaniche.js";
+  SETUP_PASSI, handleSuggeriti
+} from "../setup.js";
+import {
+  alloggi, eCorporativo, etichettaCasa, statoCasa, vitti
+} from "../casa.js";
 
 export const metodi = {
 

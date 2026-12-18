@@ -13,11 +13,17 @@ import {
   elencoGiocatori
 } from "../rete.js";
 import {
-  agentDistrutto, identita
+  identita
 } from "../personaggio.js";
 import {
-  appPossedute, arenaBilancio, gladiatoreDi
-} from "../meccaniche.js";
+  agentDistrutto
+} from "../oggetto.js";
+import {
+  arenaBilancio, gladiatoreDi
+} from "../arena.js";
+import {
+  appPossedute
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

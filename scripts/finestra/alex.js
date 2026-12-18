@@ -10,16 +10,27 @@ import {
   APP, APP_ACQUISTABILI, MODULO, adesso
 } from "../comune.js";
 import {
-  annuncia, momento, momentoTesto
-} from "../rete.js";
+  momento, momentoTesto, oraMondo
+} from "../ora.js";
 import {
-  calendarioPubblico, daChiaveGiorno, formattaData, statistica, tiroCpr
+  annuncia
+} from "../traffico.js";
+import {
+  statistica, tiroCpr
 } from "../personaggio.js";
 import {
-  NOMI_ARCHIVISTICA, VD_LIVELLI, ZIGGURAT_CATEGORIE, aggiungiRecente,
-  bonusArchivistica, cercaCitinet, gardenPatch, handleSocial, oraMondo,
-  statoBigIaaa, zigguratDb
-} from "../meccaniche.js";
+  calendarioPubblico, daChiaveGiorno, formattaData
+} from "../tempo.js";
+import {
+  ZIGGURAT_CATEGORIE, zigguratDb
+} from "../blackchrome.js";
+import {
+  NOMI_ARCHIVISTICA, VD_LIVELLI, aggiungiRecente, bonusArchivistica,
+  cercaCitinet, statoBigIaaa
+} from "../dlc.js";
+import {
+  gardenPatch, handleSocial
+} from "../garden.js";
 
 export const metodi = {
 

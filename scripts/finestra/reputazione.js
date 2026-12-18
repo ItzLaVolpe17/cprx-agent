@@ -8,7 +8,7 @@
  */
 import {
   LIVELLI_REP, livelloRep, repPubblica, trovaReputazione
-} from "../personaggio.js";
+} from "../reputazione.js";
 
 export const metodi = {
 

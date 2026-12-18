@@ -13,12 +13,15 @@ import {
   elencoGiocatori
 } from "../rete.js";
 import {
-  INCARICO_STATI, destinatariIncarico, etichettaStatoIncarico, incarichiVoci,
-  scriviIncarichi, segnaAvviso
-} from "../personaggio.js";
-import {
   oraMondo
-} from "../meccaniche.js";
+} from "../ora.js";
+import {
+  segnaAvviso
+} from "../tempo.js";
+import {
+  INCARICO_STATI, destinatariIncarico, etichettaStatoIncarico, incarichiVoci,
+  scriviIncarichi
+} from "../incarichi.js";
 import {
   AgentMaster
 } from "../master.js";

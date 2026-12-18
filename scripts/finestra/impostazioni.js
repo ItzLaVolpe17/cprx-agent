@@ -11,15 +11,29 @@ import {
   sfondoDi
 } from "../comune.js";
 import {
-  assegnaNumero, filo, iniziali, limiteFilo, numeroDi
+  assegnaNumero, numeroDi
 } from "../rete.js";
 import {
-  datiBackup, importaAgent, nomeAppPer, preparaBackup, ripristinaAgent,
+  iniziali
+} from "../copertura.js";
+import {
+  filo, limiteFilo
+} from "../archivio.js";
+import {
   salutoCon, serialeDi
 } from "../personaggio.js";
 import {
+  ripristinaAgent
+} from "../setup.js";
+import {
+  datiBackup, importaAgent, preparaBackup
+} from "../backup.js";
+import {
+  nomeAppPer
+} from "../corp.js";
+import {
   appInstallate, leggiVoci, scriviVoci
-} from "../meccaniche.js";
+} from "../dati.js";
 import {
   Agent
 } from "../finestra.js";

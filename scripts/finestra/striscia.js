@@ -10,10 +10,20 @@ import {
   APP_ACQUISTABILI, MODULO, TIPO, adesso
 } from "../comune.js";
 import {
-  chiaveGruppo, etichettaCoperta, membriDi, nomeGruppoPredefinito,
-  nomePerNumero, postaLette, segnaLetta, segnaPostaLetta, segnoPerConto,
-  traffico
+  nomePerNumero
 } from "../rete.js";
+import {
+  etichettaCoperta
+} from "../copertura.js";
+import {
+  chiaveGruppo, membriDi, nomeGruppoPredefinito
+} from "../gruppi.js";
+import {
+  segnaLetta, segnoPerConto, traffico
+} from "../traffico.js";
+import {
+  postaLette, segnaPostaLetta
+} from "../zpost.js";
 import {
   STRISCIA_DURATA
 } from "../finestra.js";

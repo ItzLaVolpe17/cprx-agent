@@ -10,15 +10,29 @@ import {
   APP_ACQUISTABILI, MODULO, adesso
 } from "../comune.js";
 import {
-  annuncia, momento, momentoTesto
-} from "../rete.js";
+  momento, momentoTesto, oraMondo
+} from "../ora.js";
 import {
-  haAgentInterno, statistica, tiroCpr
+  annuncia
+} from "../traffico.js";
+import {
+  statistica, tiroCpr
 } from "../personaggio.js";
 import {
-  NOMI_ELETTRONICA, QUALITA_AGENT, SENTINEL_RIAVVIO, appInstallate,
-  avanzaTempo, oraMondo, statoBigIaaa, statoSentinel, statoWatchbox
-} from "../meccaniche.js";
+  haAgentInterno
+} from "../oggetto.js";
+import {
+  avanzaTempo
+} from "../tempo.js";
+import {
+  statoBigIaaa, statoWatchbox
+} from "../dlc.js";
+import {
+  NOMI_ELETTRONICA, QUALITA_AGENT, SENTINEL_RIAVVIO, statoSentinel
+} from "../sentinel.js";
+import {
+  appInstallate
+} from "../dati.js";
 
 export const metodi = {
 

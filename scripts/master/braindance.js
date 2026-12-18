@@ -13,11 +13,14 @@ import {
   attorePerNumero, elencoGiocatori, numeroDi
 } from "../rete.js";
 import {
+  oraMondo
+} from "../ora.js";
+import {
   identita
 } from "../personaggio.js";
 import {
-  BD_GENERI, bdArchivio, genereBd, oraMondo, scriviBdArchivio, vdBd
-} from "../meccaniche.js";
+  BD_GENERI, bdArchivio, genereBd, scriviBdArchivio, vdBd
+} from "../braindance.js";
 
 export const metodi = {
 

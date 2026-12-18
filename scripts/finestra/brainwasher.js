@@ -10,11 +10,14 @@ import {
   APP_ACQUISTABILI, MODULO
 } from "../comune.js";
 import {
-  annuncia
-} from "../rete.js";
+  oraMondo
+} from "../ora.js";
 import {
-  BRAINWASHER_GIORNI, brainwasherOggiFatta, oraMondo, statoBrainwasher
-} from "../meccaniche.js";
+  annuncia
+} from "../traffico.js";
+import {
+  BRAINWASHER_GIORNI, brainwasherOggiFatta, statoBrainwasher
+} from "../dlc.js";
 
 export const metodi = {
 

@@ -11,7 +11,7 @@ import {
 } from "../rete.js";
 import {
   livelloRep, muoviReputazione, trovaReputazione
-} from "../personaggio.js";
+} from "../reputazione.js";
 import {
   Agent
 } from "../finestra.js";

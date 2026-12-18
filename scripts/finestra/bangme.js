@@ -10,15 +10,26 @@ import {
   APP_ACQUISTABILI, TIPO, accredita, adesso, trovaEddies
 } from "../comune.js";
 import {
-  chiudiRichiesta, etichettaCoperta, iniziali, invia, nomePerNumero,
-  normalizzaNumero, numeriCoperti, segnaMovimento
+  nomePerNumero, normalizzaNumero
 } from "../rete.js";
+import {
+  chiudiRichiesta, segnaMovimento
+} from "../banca.js";
+import {
+  etichettaCoperta, iniziali, numeriCoperti
+} from "../copertura.js";
+import {
+  oraMondo
+} from "../ora.js";
+import {
+  invia
+} from "../traffico.js";
 import {
   identita
 } from "../personaggio.js";
 import {
-  leggiVoci, oraMondo
-} from "../meccaniche.js";
+  leggiVoci
+} from "../dati.js";
 
 export const metodi = {
 
