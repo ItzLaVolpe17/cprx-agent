@@ -1,0 +1,158 @@
+<div class="agent-scocca agent-console app-console">
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  <div class="agent-spazzata" aria-hidden="true"></div>
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-rete">GM</span>
+    <span class="agent-os">
+      555-9000
+    </span>
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+  <header class="agent-testata agent-console-testata">
+    <h3><i class="i"></i> Banca</h3>
+    <span class="agent-saldo">Fixer</span>
+  </header>
+
+  <nav class="agent-schede">
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto attiva"
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+  </nav>
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Numero libero</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-riga">
+      <input type="text" name="nomeLibero" value="Fixer"
+             placeholder="Nome che appare" />
+      <input type="text" name="numeroLibero" value="555-9000"
+             placeholder="Numero" />
+      <button type="button" class="agent-solo-icona" data-action="rigeneraIdentita"
+              title="Cambia numero"><i class="fa-solid fa-dice"></i></button>
+      <button type="button" class="agent-primario agent-solo-icona" data-action="salvaIdentita"
+              title="Salva"><i class="fa-solid fa-floppy-disk"></i></button>
+    </div>
+
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Recenti</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-pacchetti">
+      <button type="button" class="agent-linguetta attiva"
+              data-action="apriFilo" data-chiave="g:abc123">
+        <i class="fa-solid fa-users"></i> La banda
+      </button>
+    </div>
+
+    <p class="agent-gruppo-membri">
+      <i class="fa-solid fa-users"></i>
+      <span>Fixer, Zero, Rogue</span>
+    </p>
+    <ul class="agent-filo">
+      <li class="agent-bolla ">
+        <span class="agent-bolla-mittente">Rogue</span>
+        <span class="agent-bolla-testo">si parte</span>
+        <span class="agent-bolla-ora">21:04</span>
+      </li>
+    </ul>
+
+    <div class="agent-riga">
+      <select name="destinatario">
+        <option value="">Altro numero...</option>
+        <option value="555-0142" >Zero</option>
+      </select>
+      <input type="text" name="bersaglio" value=""
+             placeholder="Numero" />
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Manda a piu&#x27; persone</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <ul class="agent-elenco agent-scelte">
+      <li class="agent-voce">
+        <label class="agent-scelta">
+          <input type="checkbox" name="mdest-555-0142" />
+          <span class="agent-voce-titolo">Zero</span>
+        </label>
+      </li>
+    </ul>
+
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Nome del gruppo</span>
+      <input type="text" name="gruppoNomeMaster" value="La banda"
+             placeholder="La banda del Totentanz" />
+    </label>
+
+
+    <div class="agent-riga">
+      <textarea name="testoLibero" rows="2"
+                placeholder="Scrivi un messaggio, Invio per mandarlo"></textarea>
+      <button type="button" class="agent-solo-icona" data-action="mandaImmagine"
+              title="Allega un&#x27;immagine"><i class="fa-solid fa-image"></i></button>
+      <button type="button" class="agent-primario agent-solo-icona" data-action="scriviLibero"
+              title="Invia"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+
+    <div class="agent-riga">
+      <button type="button" data-action="scriviTutti">
+        <i class="fa-solid fa-share-nodes"></i> A ognuno, separati
+      </button>
+      <button type="button" data-action="scriviGruppo">
+        <i class="fa-solid fa-users"></i> Al gruppo, insieme
+      </button>
+    </div>
+    <p class="agent-nota">«A ognuno» manda la stessa riga in fili separati: nessuno sa degli altri. «Al gruppo» apre un filo solo, dove si vedono tutti e rispondono a tutti.</p>
+  </div>
+
+
+
+
+
+
+
+
+</div>

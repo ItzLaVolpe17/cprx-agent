@@ -7,13 +7,32 @@
  *
  *   node verifica.cjs
  *
- * Handlebars non serve installarlo: sta gia' dentro Foundry. Se l'eseguibile
- * e' altrove, e' l'unico percorso da cambiare.
+ * Handlebars arriva da `npm install` (la 4.7.8, quella di Foundry v12), cosi'
+ * la prova gira su qualunque macchina. HANDLEBARS=<percorso> punta a un'altra
+ * copia — quella dentro Foundry, per dire — e il percorso di Windows resta
+ * come ultimo ripiego per chi non ha mai lanciato npm.
  */
 const fs = require("fs");
 const path = require("path");
 
-const Handlebars = require("D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars");
+function caricaHandlebars() {
+  // Un percorso chiesto a mano non ripiega: se e' sbagliato, lo si deve sapere.
+  if (process.env.HANDLEBARS) return require(process.env.HANDLEBARS);
+  const candidati = [
+    "handlebars",
+    "D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars"
+  ];
+  for (const candidato of candidati) {
+    try {
+      return require(candidato);
+    } catch (errore) {
+      if (errore.code !== "MODULE_NOT_FOUND") throw errore;
+    }
+  }
+  throw new Error("Handlebars non trovato: lancia `npm install`, oppure HANDLEBARS=<percorso>.");
+}
+
+const Handlebars = caricaHandlebars();
 
 const RADICE = __dirname;
 const sorgente = fs.readFileSync(path.join(RADICE, "templates/agent.hbs"), "utf8");
@@ -1402,6 +1421,37 @@ const visteMaster = {
 
 let errori = 0;
 
+/*
+ * Le fotografie: l'HTML di ogni caso, salvato in test/istantanee/. Sono il
+ * riferimento del refactor — uno spostamento giusto non cambia una virgola
+ * della resa. `node verifica.cjs --fotografa` le riscrive; senza, ogni caso
+ * si confronta con la sua e una differenza fa fallire la prova.
+ * I fine riga non contano: Foundry non li vede, e su Windows un editor li
+ * cambia senza chiedere.
+ */
+const ISTANTANEE = path.join(RADICE, "test/istantanee");
+const FOTOGRAFA = process.argv.includes("--fotografa");
+if (FOTOGRAFA) fs.mkdirSync(ISTANTANEE, { recursive: true });
+
+function confrontaFotografia(nome, html) {
+  const file = path.join(ISTANTANEE, `${nome}.html`);
+  if (FOTOGRAFA) {
+    fs.writeFileSync(file, html);
+    return;
+  }
+  if (!fs.existsSync(file)) {
+    throw new Error("manca la fotografia: lancia `node verifica.cjs --fotografa`");
+  }
+  const attesa = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  if (attesa === html.replace(/\r\n/g, "\n")) return;
+  const a = attesa.split("\n"), b = html.split("\n");
+  let riga = 0;
+  while (riga < a.length && a[riga] === b[riga]) riga += 1;
+  throw new Error(`diversa dalla fotografia alla riga ${riga + 1}:\n` +
+    `      prima: ${(a[riga] ?? "<fine>").trim().slice(0, 120)}\n` +
+    `      ora:   ${(b[riga] ?? "<fine>").trim().slice(0, 120)}`);
+}
+
 for (const [nome, dati] of Object.entries(visteMaster)) {
   try {
     const { _senza = [], _con = [], ...contesto } = dati;
@@ -1416,6 +1466,7 @@ for (const [nome, dati] of Object.entries(visteMaster)) {
     for (const pezzo of _con) {
       if (!html.includes(pezzo)) throw new Error(`manca dalla resa: ${pezzo}`);
     }
+    confrontaFotografia(nome, html);
     console.log(`ok   ${nome}`);
   } catch (errore) {
     errori += 1;
@@ -1440,6 +1491,7 @@ for (const [nome, dati] of Object.entries(viste)) {
       if (!html.includes(pezzo)) throw new Error(`manca dalla resa: ${pezzo}`);
     }
 
+    confrontaFotografia(nome, html);
     console.log(`ok   ${nome}`);
   } catch (errore) {
     errori += 1;

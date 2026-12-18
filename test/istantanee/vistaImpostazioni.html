@@ -1,0 +1,235 @@
+<div class="agent-telefono">
+
+  <div class="agent-targhetta" data-manico>
+    <i class="fa-solid fa-mobile-screen-button"></i>
+    <span class="agent-targhetta-nome">Zero</span>
+    <button type="button" class="agent-targhetta-chiudi" data-action="close"
+            title="Chiudi" aria-label="Chiudi">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="agent-corpo">
+    <i class="agent-tasto-lato sinistra alto" aria-hidden="true"></i>
+    <i class="agent-tasto-lato sinistra basso" aria-hidden="true"></i>
+    <i class="agent-tasto-lato destra" aria-hidden="true"></i>
+
+<div class="agent-scocca app-home">
+
+  <div class="agent-tacca" aria-hidden="true">
+    <i class="agent-tacca-capsula"></i>
+    <i class="agent-tacca-occhio"></i>
+  </div>
+
+  <div class="agent-sfondo" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/sfondi/nightcity.jpg')"></div>
+  <div class="agent-sfondo-velo" aria-hidden="true"></div>
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-rete">CITINET</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-os"></span>
+    
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-banda" aria-hidden="true">5G</span>
+    <i class="agent-sbarra" aria-hidden="true"></i>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+
+
+  <div class="agent-avvio" aria-hidden="true">
+    <span class="agent-avvio-testo">Bentornato, Zero</span>
+    <span class="agent-avvio-barra"></span>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <header class="agent-testata">
+      <button type="button" class="agent-indietro agent-solo-icona" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="fa-solid fa-gear"></i> Impostazioni</h3>
+    </header>
+
+    <div class="agent-identita-scheda">
+      <span class="agent-tondo-iniziali">ZE</span>
+      <span class="agent-identita-testo">
+        <span class="agent-voce-titolo">Zero</span>
+        <span class="agent-etichetta">AGENT · POCKET · Il tuo numero 555-0142</span>
+      </span>
+    </div>
+
+    <h4 class="agent-sezione">Tema</h4>
+    <div class="agent-temi">
+      <button type="button" class="agent-tema macchia-notte attivo"
+              data-action="scegliTema" data-tema="notte">
+        <span class="agent-tema-macchia"></span>
+        <span class="agent-tema-nome">Notte</span>
+      </button>
+    </div>
+
+    <h4 class="agent-sezione">Sfondo</h4>
+    <div class="agent-riga-stato">
+      <span class="agent-riga-nome">Immagine di sfondo</span>
+      <span class="agent-riga-valore">ARASAKA</span>
+    </div>
+    <div class="agent-sfondi">
+      <button type="button" class="agent-sfondo-scelta  vuoto"
+              data-action="sfondo" data-sfondo=""
+              title="Nessuno" aria-label="Nessuno"
+              
+              >
+        <span class="agent-sfondo-nome">Nessuno</span>
+        
+      </button>
+      <button type="button" class="agent-sfondo-scelta scelto "
+              data-action="sfondo" data-sfondo="arasaka"
+              title="ARASAKA" aria-label="ARASAKA"
+              style="background-image: url('a.jpg')"
+              >
+        <span class="agent-sfondo-nome">ARASAKA</span>
+        <i class="fa-solid fa-check agent-sfondo-spunta"></i>
+      </button>
+    </div>
+
+    <h4 class="agent-sezione">Il tuo numero</h4>
+    <div class="agent-riga">
+      <input type="text" value="555-0142" readonly />
+      <button type="button" class="agent-solo-icona" data-action="rigeneraNumero"
+              title="Cambia numero"><i class="fa-solid fa-arrows-rotate"></i></button>
+    </div>
+
+    <label class="agent-interruttore">
+      <input type="checkbox" name="agentInterno" checked
+              />
+      <span class="agent-leva"></span>
+      <span class="agent-interruttore-nome">Agent interno (impiantato)</span>
+    </label>
+
+    <label class="agent-interruttore">
+      <input type="checkbox" name="gps" 
+              />
+      <span class="agent-leva"></span>
+      <span class="agent-interruttore-nome">Tracciamento GPS</span>
+    </label>
+
+    <p class="agent-nota">Il numero si nasconde per contatto: apri la voce in rubrica e spunta la casella. Chi la riceve legge ??? al posto del nome, non vede il numero e non lo puo&#x27; salvare in rubrica, ma puo&#x27; comunque risponderti e richiamarti.</p>
+
+    <h4 class="agent-sezione">Come ti chiama l&#x27;Agent</h4>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Recapito</span>
+      <input type="text" name="handle" value="Zero" placeholder="Zero"
+              />
+    </label>
+    <label class="agent-campo">
+      <span class="agent-campo-nome">Nome vero</span>
+      <input type="text" name="nomeVero" value="Anastasia Laskowska" placeholder="Zero"
+              />
+    </label>
+    <label class="agent-interruttore">
+      <input type="checkbox" name="saluto" 
+              />
+      <span class="agent-leva"></span>
+      <span class="agent-interruttore-nome">Chiamami col nome invece che con l&#x27;handle</span>
+    </label>
+
+    <h4 class="agent-sezione">Colore d&#x27;accento</h4>
+    <input type="text" name="accento" value="#fff" placeholder="#00d4a0" />
+
+    <button type="button" class="agent-primario agent-conferma" data-action="salvaPreferenze">
+      <i class="fa-solid fa-floppy-disk"></i> Salva
+    </button>
+
+    <button type="button" class="agent-tasto-lungo" data-action="blocca">
+      Blocca dispositivo
+    </button>
+
+    <h4 class="agent-sezione">Ripristino</h4>
+    <p class="agent-nota">Riporta l&#x27;Agent alla prima accensione. Cancella identità, rubrica, note, incarichi, archivio e registro della banca. Non tocca eurodollari, reputazione e App comprate.</p>
+    <button type="button" class="agent-tasto-lungo agent-pericolo" data-action="ripristina">
+      Ripristina il dispositivo
+    </button>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <nav class="agent-dock">
+    <button type="button" class="agent-dock-tessera attiva"
+            data-action="apriApp" data-app="telefono"
+            
+            title="Phone">
+      <i class="i"></i>
+      <span>Phone</span>
+      <b class="agent-conta">1</b>
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="messaggi"
+            
+            title="Messaggi">
+      <i class="i"></i>
+      <span>Messaggi</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="telefono"
+            data-scheda="contatti"
+            title="Contatti">
+      <i class="i"></i>
+      <span>Contatti</span>
+      
+    </button>
+    <button type="button" class="agent-dock-tessera "
+            data-action="apriApp" data-app="lavori"
+            
+            title="Incarichi">
+      <i class="i"></i>
+      <span>Incarichi</span>
+      
+    </button>
+  </nav>
+
+  <span class="agent-barretta" aria-hidden="true"></span>
+</div>
+
+  </div>
+</div>

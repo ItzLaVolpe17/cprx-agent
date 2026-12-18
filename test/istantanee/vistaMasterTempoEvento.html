@@ -1,0 +1,155 @@
+<div class="agent-scocca agent-console app-console">
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  <div class="agent-spazzata" aria-hidden="true"></div>
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-rete">GM</span>
+    <span class="agent-os">
+      555-9000
+    </span>
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+  <header class="agent-testata agent-console-testata">
+    <h3><i class="i"></i> Banca</h3>
+    <span class="agent-saldo">Fixer</span>
+  </header>
+
+  <nav class="agent-schede">
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto attiva"
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+  </nav>
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-conto">
+      <div class="agent-conto-alto">
+        <span class="agent-etichetta">Adesso nel mondo</span>
+        <span class="agent-conto-numero-riga">
+          Settimana 1
+        </span>
+      </div>
+      <div class="agent-conto-cifra agent-cal-cifra">d</div>
+      <p class="agent-nota">00:00</p>
+    </div>
+
+    <p class="agent-nota agent-arena-avviso">Nella rubrica del tavolo non c&#x27;e&#x27; nessuno: il canone non tocca nessuno e gli avvisi non arrivano. Aggiungi i personaggi dalla scheda Tavolo.</p>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Metti la data</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">Scrivi dove vuoi stare e vacci, avanti o indietro. Non fa scattare niente: nessun canone, nessun avviso — spostare l&#x27;ambientazione non e&#x27; tempo giocato. Serve a decidere l&#x27;anno della campagna: 2045, 2074, quello che vuoi.</p>
+
+    <div class="agent-tempo-riga">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Giorno</span>
+        <input type="date" name="tempoGiorno" value="2045-01-01" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Ora</span>
+        <input type="time" name="tempoOrario" value="00:00" />
+      </label>
+    </div>
+    <button type="button" class="agent-primario agent-conferma" data-action="tempoImposta">
+      <i class="fa-solid fa-calendar-day"></i> Vai a questa data
+    </button>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Fai passare il tempo</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">Solo in avanti: il canone gia&#x27; pagato non si restituisce, e riportando indietro l&#x27;orologio si ripagherebbe.</p>
+
+    <div class="agent-modulo-azioni">
+      <button type="button" data-action="tempoMese">+ al mese prossimo</button>
+    </div>
+
+    <div class="agent-riga-stato">
+      <span class="agent-riga-nome">Canone automatico col calendario</span>
+      <button type="button" class="agent-leva"
+              data-action="tempoAuto" aria-pressed="false"></button>
+    </div>
+    <p class="agent-nota">
+      Il canone non scatta da solo: lo riscuoti tu, col tasto qui sopra.
+    </p>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Calendario del tavolo</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-modulo">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Titolo *</span>
+        <input type="text" name="calTitolo" value="" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Giorno</span>
+        <input type="date" name="calGiorno" value="2045-01-01" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Testo</span>
+        <textarea name="calTesto" rows="3"></textarea>
+      </label>
+
+      <div class="agent-modulo-azioni">
+        <button type="button" class="agent-primario" data-action="calSalva">
+          <i class="fa-solid fa-floppy-disk"></i> Salva
+        </button>
+        <button type="button" data-action="fascicoloAnnulla">Annulla</button>
+      </div>
+
+    </div>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Tempo morto da chiudere</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <p class="agent-vuoto">Nessuna settimana in attesa.</p>
+  </div>
+
+
+
+</div>

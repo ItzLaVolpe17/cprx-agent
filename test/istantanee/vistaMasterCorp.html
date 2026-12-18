@@ -1,0 +1,133 @@
+<div class="agent-scocca agent-console app-console">
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  <div class="agent-spazzata" aria-hidden="true"></div>
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-rete">GM</span>
+    <span class="agent-os">
+      555-9000
+    </span>
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+  <header class="agent-testata agent-console-testata">
+    <h3><i class="i"></i> Banca</h3>
+    <span class="agent-saldo">Fixer</span>
+  </header>
+
+  <nav class="agent-schede">
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+  </nav>
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Archivio aziendale</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+
+    <button type="button" class="agent-conferma" data-action="fascicoloNuovo">
+      <i class="fa-solid fa-plus"></i> Nuova voce
+    </button>
+
+    <ul class="agent-elenco">
+      <li class="agent-voce">
+        <button type="button" class="agent-voce-apri" data-action="fascicoloApri" data-id="1">
+          <span class="agent-voce-titolo">Protocollo di sicurezza</span>
+          <span class="agent-voce-sotto">Bacheca · Arasaka · OBBLIGO · 12/08</span>
+        </button>
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="corpAvvisoElimina" data-id="1"
+                  title="Elimina"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </li>
+    </ul>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Badge del tavolo</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <ul class="agent-elenco">
+      <li class="agent-conto-riga" data-riga>
+        <div class="agent-conto-chi">
+          <span class="agent-voce-titolo">Zero</span>
+          <span class="agent-voce-sotto">
+            Arasaka · 774-A
+            
+          </span>
+        </div>
+        <div class="agent-riga">
+          <select name="corpQuale">
+            <option value="" >Nessuna Corporazione</option>
+            <option value="arasaka" selected>Arasaka</option>
+          </select>
+          <input type="text" name="corpNomeLibero" value=""
+                 placeholder="Nome della Corporazione" />
+          <select name="corpLivelloBadge">
+            <option value="1" >1</option>
+            <option value="2" selected>2</option>
+          </select>
+          <button type="button" class="agent-primario agent-solo-icona" data-action="corpAssegna"
+                  data-attore="a1" title="Salva">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+          <button type="button" class="agent-solo-icona" data-action="corpSospendi"
+                  data-attore="a1"
+                  title="Sospendi">
+            <i class="fa-solid fa-ban"></i>
+          </button>
+          <button type="button" class="agent-solo-icona" data-action="corpApp"
+                  data-attore="a1"
+                  title="Disinstalla">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+
+
+
+
+
+</div>
