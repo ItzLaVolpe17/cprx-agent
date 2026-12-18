@@ -5,7 +5,7 @@
 
 import {
   APP_ACQUISTABILI, MODULO
-} from "./comune.js";
+} from "./common.js";
 
 /* --- Corp Link -------------------------------------------------------- */
 

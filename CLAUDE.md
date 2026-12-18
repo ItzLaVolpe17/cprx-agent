@@ -25,7 +25,7 @@ scheda di un altro, e' spiegato in "L'ufficio postale".
 ```
 module.json            manifest
 scripts/agent.js       l'ingresso: impostazioni, hook, il tasto, l'API
-scripts/comune.js      costanti e cataloghi: App, temi, sfondi, suoni
+scripts/common.js      costanti e cataloghi: App, temi, sfondi, suoni
 scripts/<dominio>.js   un file per dominio, trentasei: la rete (rete, png,
                        banca, copertura, ora, gruppi, archivio, postino,
                        traffico, zpost, chiamate, ncpd, carte), il
@@ -35,15 +35,15 @@ scripts/<dominio>.js   un file per dominio, trentasei: la rete (rete, png,
                        arena, blackchrome, dlc, roach, elflines, garden,
                        sentinel, braindance, catalogo, dati). L'elenco in
                        ordine sta in verifica-sorgente.cjs
-scripts/finestra.js    la classe Agent: ciclo di vita, smistamento delle viste
+scripts/phone.js    la classe Agent: ciclo di vita, smistamento delle viste
 scripts/finestra/      i metodi dell'Agent, un file per vista, montati
                        sulla classe con mescola()
-scripts/master.js      la classe AgentMaster: ciclo di vita, linguette
+scripts/console.js      la classe AgentMaster: ciclo di vita, linguette
 scripts/master/        i metodi della console, un file per linguetta
 scripts/compat.js      i quattro hook che cambiano in v13, dietro una funzione
-templates/agent.hbs    la scocca del telefono; ogni vista e' un parziale
+templates/phone.hbs    la scocca del telefono; ogni vista e' un parziale
 templates/agent/       un parziale per vista, il suo blocco {{#if}} intero
-templates/master.hbs   la console del master, quattordici schede
+templates/console.hbs   la console del master, quattordici schede
 templates/master/      un parziale per linguetta della console
 styles/NN-*.css        temi e presentazione, diciotto fogli: il numero
                        davanti e' l'ordine della cascata
@@ -3088,7 +3088,7 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   `numero: true` viene normalizzato al salvataggio; con `contattabile` la voce
   prende i tasti chiama e scrivi nell'elenco.
 - **Identità di una nuova App:** un blocco `.cprx-agent .agent-scocca.app-<chiave>`
-  in `styles/06-app.css` con `--app-tinta`, `--app-su-tinta` e `--app-marchio`, più
+  in `styles/06-apps.css` con `--app-tinta`, `--app-su-tinta` e `--app-marchio`, più
   la chiave nell'elenco delle App di marca che ridefiniscono `--agent-accento`.
   Senza quel blocco l'App segue il tema, che per un'App di sistema è giusto.
 - **Nuova app acquistabile:** una voce in `APP_ACQUISTABILI` (`comune.js`) con nome,

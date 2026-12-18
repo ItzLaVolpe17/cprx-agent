@@ -5,7 +5,7 @@
 
 import {
   MODULO
-} from "./comune.js";
+} from "./common.js";
 
 /* --- NCPD: lo schedario del GM ---------------------------------------- */
 

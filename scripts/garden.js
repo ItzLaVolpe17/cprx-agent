@@ -5,16 +5,16 @@
 
 import {
   APP_ACQUISTABILI, MODULO, TIPO, inCoda
-} from "./comune.js";
+} from "./common.js";
 import {
   attorePerNumero, normalizzaNumero, numeroDi
-} from "./rete.js";
+} from "./network.js";
 import {
   invia
-} from "./traffico.js";
+} from "./traffic.js";
 import {
   segnaAvviso
-} from "./tempo.js";
+} from "./time.js";
 
 /**
  * Garden: il Data Pool locale. E' l'unico archivio condiviso su cui scrivono

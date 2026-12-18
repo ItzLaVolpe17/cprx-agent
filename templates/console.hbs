@@ -1,0 +1,123 @@
+{{!-- La console del master. Non e' un Agent e non deve sembrarlo: e' un
+      pannello di lavoro. Linguette, una riga che dice a cosa serve quella
+      aperta, e il contenuto — niente barra di stato, niente scocca tonda,
+      niente vetro. --}}
+<div class="agent-scocca agent-console app-{{appCorrente}}">
+
+  {{!-- A sinistra le voci, scritte: si leggono senza dover riconoscere
+        un'icona. Due gruppi — quello che si usa a ogni sessione e gli
+        archivi che si compilano a tavolo fermo. --}}
+  <nav class="agent-console-lato">
+    {{#each gruppi}}
+    <span class="agent-console-gruppo">{{this.titolo}}</span>
+    {{#each this.schede}}
+    <button type="button" class="agent-console-voce {{#if this.attiva}}attiva{{/if}}"
+            data-action="scheda" data-scheda="{{this.chiave}}">
+      <i class="{{this.icona}}"></i><span>{{this.etichetta}}{{#if this.conta}} <b class="agent-console-conta">{{this.conta}}</b>{{/if}}</span>
+    </button>
+    {{/each}}
+    {{/each}}
+  </nav>
+
+  <section class="agent-console-corpo">
+  {{!-- Dove sei e a cosa serve, in due righe. E, dove serve, il promemoria
+        che il tavolo e' vuoto: quasi tutto qui lavora sui personaggi che ci
+        sono dentro. Stanno fuori dalle viste, quindi leggono da `base`. --}}
+  <header class="agent-console-testa">
+    <h2>{{titoloScheda}}</h2>
+    <p class="agent-console-guida">{{guidaScheda}}</p>
+  </header>
+  {{!-- La chiamata del numero libero: sopra a qualunque scheda, perche'
+        squilla adesso e fra 45 secondi non squilla piu'. --}}
+  {{#if chiamata}}
+  <div class="agent-console-chiamata {{#if chiamata.inArrivo}}squilla{{/if}}">
+    <i class="fa-solid {{#if chiamata.inArrivo}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
+    <span class="agent-console-chiamata-testo">
+      {{#if chiamata.inArrivo}}{{localize "CPRX.MasterChiamaIn"}} <b>{{chiamata.nome}}</b>{{/if}}
+      {{#if chiamata.png}}<span class="agent-console-chiamata-png">· {{localize "CPRX.PngPer" png=chiamata.png}}</span>{{/if}}
+      {{#if chiamata.chiamo}}{{localize "CPRX.MasterStaChiamando"}} <b>{{chiamata.nome}}</b>…{{/if}}
+      {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLinea"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
+    </span>
+    {{#if chiamata.inArrivo}}
+    <button type="button" class="agent-primario" data-action="masterRispondi">
+      <i class="fa-solid fa-phone"></i> {{localize "CPRX.Rispondi"}}
+    </button>
+    <button type="button" data-action="masterRiaggancia">
+      <i class="fa-solid fa-phone-slash"></i> {{localize "CPRX.Rifiuta"}}
+    </button>
+    {{else}}
+    <button type="button" data-action="masterRiaggancia">
+      <i class="fa-solid fa-phone-slash"></i> {{#if chiamata.inLinea}}{{localize "CPRX.Riaggancia"}}{{else}}{{localize "CPRX.Annulla"}}{{/if}}
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}
+  {{#if avvisoTavolo}}
+  <div class="agent-console-avviso">
+    <span>{{localize "CPRX.ConsoleTavoloVuoto"}}</span>
+    <button type="button" data-action="scheda" data-scheda="tavolo">
+      <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleVaiTavolo"}}
+    </button>
+  </div>
+  {{/if}}
+
+  {{!-- ============================= BANCA ============================ --}}
+{{> "modules/cprx-agent/templates/console/bank.hbs"}}
+
+  {{!-- ============================== NCPD =========================== --}}
+{{> "modules/cprx-agent/templates/console/ncpd.hbs"}}
+
+  {{!-- ============================== POSTA ========================== --}}
+{{> "modules/cprx-agent/templates/console/mail.hbs"}}
+
+  {{!-- ============================ ZIGGURAT ========================= --}}
+{{> "modules/cprx-agent/templates/console/ziggurat.hbs"}}
+
+  {{!-- ============================ CORP LINK ======================== --}}
+  {{!-- L'archivio aziendale e i badge del tavolo. **Corp Link si governa
+        tutta da qui**: nell'App non c'e' un solo tasto di scrittura, come
+        per il casellario NCPD. Tre generi in un archivio solo — avvisi,
+        accessi con la loro soglia, incarichi con la loro paga. --}}
+{{> "modules/cprx-agent/templates/console/corp.hbs"}}
+
+  {{!-- La libreria degli shard braindance. Quarto archivio condiviso, stessa
+        regola degli altri tre: cosa c'e' dentro una registrazione lo scrive
+        il master, e nel riproduttore non c'e' un tasto per aggiungerne.
+        Uno shard va «a chiunque» oppure a un numero solo. --}}
+{{> "modules/cprx-agent/templates/console/braindance.hbs"}}
+
+  {{!-- ============================== ARENA ========================== --}}
+{{> "modules/cprx-agent/templates/console/arena.hbs"}}
+
+  {{!-- ============================== TEMPO ========================== --}}
+  {{!-- ------------------------- quartier generale ----------------- --}}
+  {{!-- Il QG della squadra. Il conto dei PMQG, le proposte dei giocatori
+        da approvare, le dodici migliorie, chi ci vive, com'e' fatto.
+        Spento, c'e' solo l'interruttore. --}}
+{{> "modules/cprx-agent/templates/console/hq.hbs"}}
+
+  {{!-- ------------------------- incarichi ------------------------- --}}
+  {{!-- Gli incarichi del tavolo: quelli che il master da' a tutta la
+        squadra o a un personaggio solo. Sul telefono stanno nell'App
+        Incarichi, accanto a quelli che ognuno si scrive da se'. --}}
+{{> "modules/cprx-agent/templates/console/gigs.hbs"}}
+
+{{> "modules/cprx-agent/templates/console/time.hbs"}}
+
+  {{!-- ============================== STATI ========================== --}}
+{{> "modules/cprx-agent/templates/console/effects.hbs"}}
+
+  {{!-- ============================== SESSIONE ======================= --}}
+  {{!-- Cosa e' successo da quando la sessione e' cominciata. Si legge e
+        basta: ogni cosa da sistemare ha il tasto che porta alla sua scheda,
+        e il riepilogo si copia negli appunti della campagna. --}}
+{{> "modules/cprx-agent/templates/console/session.hbs"}}
+
+  {{!-- ============================== TAVOLO ========================= --}}
+{{> "modules/cprx-agent/templates/console/table.hbs"}}
+
+  {{!-- ============================= GARDEN =========================== --}}
+{{> "modules/cprx-agent/templates/console/garden.hbs"}}
+
+  </section>
+</div>

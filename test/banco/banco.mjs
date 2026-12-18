@@ -68,7 +68,7 @@ Handlebars.registerHelper("localize", (chiave, opzioni) => {
 });
 require("../parziali.cjs").registraParziali(Handlebars, RADICE);
 const modello = Handlebars.compile(
-  fs.readFileSync(path.join(RADICE, "templates/agent.hbs"), "utf8"));
+  fs.readFileSync(path.join(RADICE, "templates/phone.hbs"), "utf8"));
 
 /* --- le scene ------------------------------------------------------------ */
 

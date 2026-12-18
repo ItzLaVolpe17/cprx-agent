@@ -10,56 +10,56 @@
 import {
   APP, APP_ACQUISTABILI, MODULO, SUONO_CHIAMATA, SUONO_MESSAGGIO, TEMI, TIPO,
   accredita, adesso, caricaParziali, inCoda, suona, trovaEddies
-} from "./comune.js";
+} from "./common.js";
 import {
   applicanteDi, assegnaNumero, attorePerNumero, elencoGiocatori,
   normalizzaNumero, numeroDi, scriviElencoGiocatori, toccaAMe
-} from "./rete.js";
+} from "./network.js";
 import {
   aggiungiIdentitaMaster, attivaIdentitaMaster, eliminaIdentitaMaster,
   identitaMaster, identitaMasterTutte, identitaPerNumero,
   scriviIdentitaMaster, voceDiIdentita
-} from "./png.js";
+} from "./npcs.js";
 import {
   movimenti
-} from "./banca.js";
+} from "./bank.js";
 import {
   numeriCoperti, vedoInChiaro
-} from "./copertura.js";
+} from "./hiding.js";
 import {
   filo, migraFilo
-} from "./archivio.js";
+} from "./archive.js";
 import {
   applicaAccredito, applicaRemoto, consegna, consegnaArretrati,
   esitoAutentico, salvaBustaCancellata, sonoIlPostino
-} from "./postino.js";
+} from "./postman.js";
 import {
   annuncia, conversazioni, giacenza, invia, messaggiNonLetti, traffico
-} from "./traffico.js";
+} from "./traffic.js";
 import {
   schedario, scriviSchedario
 } from "./ncpd.js";
 import {
   identita
-} from "./personaggio.js";
+} from "./character.js";
 import {
   NOMI_AGENT, agentDistrutto, haAgentInterno, haOggettoAgent, puoAvereAgent
-} from "./oggetto.js";
+} from "./item.js";
 import {
   migraQgVecchio
-} from "./qg.js";
+} from "./hq.js";
 import {
   muoviReputazione, trovaReputazione
-} from "./reputazione.js";
+} from "./reputation.js";
 import {
   avvisiDi, tempoAvanzato
-} from "./tempo.js";
+} from "./time.js";
 import {
   sessioneAutomatica
-} from "./sessione.js";
+} from "./session.js";
 import {
   bruciaAgent
-} from "./effetti.js";
+} from "./effects.js";
 import {
   guaiHustool
 } from "./dlc.js";
@@ -68,16 +68,16 @@ import {
 } from "./roach.js";
 import {
   precaricaCatalogo, svuotaCatalogo
-} from "./catalogo.js";
+} from "./catalog.js";
 import {
   appInstallate, appPossedute, leggiVoci, scriviVoci
-} from "./dati.js";
+} from "./data.js";
 import {
   Agent
-} from "./finestra.js";
+} from "./phone.js";
 import {
   AgentMaster
-} from "./master.js";
+} from "./console.js";
 import {
   messaggioReso, tastoBarra, tastoScheda, voceRubricaAttori
 } from "./compat.js";

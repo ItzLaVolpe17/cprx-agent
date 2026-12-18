@@ -16,14 +16,14 @@ const path = require("path");
 
 /** L'ordine dei pezzi. Un file nuovo in scripts/ va aggiunto qui. */
 const PEZZI = [
-  "comune.js", "rete.js", "png.js", "banca.js", "copertura.js", "ora.js",
-  "gruppi.js", "archivio.js", "postino.js", "traffico.js", "zpost.js",
-  "chiamate.js", "ncpd.js", "carte.js", "personaggio.js", "setup.js",
-  "backup.js", "oggetto.js", "casa.js", "qg.js", "mese.js", "corp.js",
-  "reputazione.js", "tempo.js", "incarichi.js", "sessione.js", "effetti.js",
+  "common.js", "network.js", "npcs.js", "bank.js", "hiding.js", "clock.js",
+  "groups.js", "archive.js", "postman.js", "traffic.js", "zpost.js",
+  "calls.js", "ncpd.js", "cards.js", "character.js", "setup.js",
+  "backup.js", "item.js", "housing.js", "hq.js", "month.js", "corp.js",
+  "reputation.js", "time.js", "gigs.js", "session.js", "effects.js",
   "arena.js", "blackchrome.js", "dlc.js", "roach.js", "elflines.js",
-  "garden.js", "sentinel.js", "braindance.js", "catalogo.js", "dati.js",
-  "finestra.js", "master.js", "compat.js", "agent.js"
+  "garden.js", "sentinel.js", "braindance.js", "catalog.js", "data.js",
+  "phone.js", "console.js", "compat.js", "agent.js"
 ];
 
 const CARTELLA = path.join(__dirname, "scripts");

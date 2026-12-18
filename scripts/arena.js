@@ -5,10 +5,10 @@
 
 import {
   MODULO
-} from "./comune.js";
+} from "./common.js";
 import {
   statistica, tiroCpr
-} from "./personaggio.js";
+} from "./character.js";
 
 /* --- Digital Gladiator: la scheda e l'arena --------------------------- */
 

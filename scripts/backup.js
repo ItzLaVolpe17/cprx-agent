@@ -5,10 +5,10 @@
 
 import {
   MODULO
-} from "./comune.js";
+} from "./common.js";
 import {
   postaDaVoci, vociFilo
-} from "./archivio.js";
+} from "./archive.js";
 
 /* --- esportare e importare un Agent ----------------------------------- */
 

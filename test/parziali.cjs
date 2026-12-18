@@ -1,6 +1,6 @@
 /**
  * Registra in Handlebars i parziali dei template, con il nome che hanno in
- * Foundry (`modules/cprx-agent/templates/agent/banca.hbs`): le viste stanno
+ * Foundry (`modules/cprx-agent/templates/phone/bank.hbs`): le viste stanno
  * in sottocartelle di templates/, e agent.hbs e master.hbs le chiamano con
  * `{{> "..."}}`. Lo usano verifica.cjs, il banco e il giro.
  *

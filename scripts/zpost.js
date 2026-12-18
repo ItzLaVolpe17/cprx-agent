@@ -5,13 +5,13 @@
 
 import {
   MODULO, TIPO
-} from "./comune.js";
+} from "./common.js";
 import {
   togliDalFilo
-} from "./archivio.js";
+} from "./archive.js";
 import {
   segnoPerConto, traffico
-} from "./traffico.js";
+} from "./traffic.js";
 
 /* --- la posta di ZPost: cosa e' gia' stato letto ---------------------- */
 

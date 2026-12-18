@@ -5,10 +5,10 @@
 
 import {
   MODULO
-} from "./comune.js";
+} from "./common.js";
 import {
   VITTO, statoCasa, vitti
-} from "./casa.js";
+} from "./housing.js";
 
 /**
  * Elflines Online, con le regole dei DLC gratuiti di R. Talsorian

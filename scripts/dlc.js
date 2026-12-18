@@ -6,16 +6,16 @@
 
 import {
   APP_ACQUISTABILI, MODULO, adesso
-} from "./comune.js";
+} from "./common.js";
 import {
   oraMondo
-} from "./ora.js";
+} from "./clock.js";
 import {
   GIORNO, segnaAvviso
-} from "./tempo.js";
+} from "./time.js";
 import {
   leggiVoci
-} from "./dati.js";
+} from "./data.js";
 
 /* ------------------------------------------------------------------ */
 /* Le App del DLC «Tutto sugli Agent»                                   */

@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a). Written 2026-12-18 at the end of a design interview
+Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a); Phase 1b in progress. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -25,8 +25,8 @@ Facts checked on the repository at version `0.19.3`, not estimates:
 | `scripts/` | already split by domain at `0.17.0`: `agent.js` (entry, 890 lines), `comune.js` (835), `personaggio.js` (1,746), `rete.js` (1,857), `meccaniche.js` (2,040), `master.js` (3,359), `finestra.js` (**8,087**) |
 | class `Agent` | the whole of `finestra.js` |
 | class `AgentMaster` | the whole of `master.js` |
-| `templates/agent.hbs` | 4,953 lines, one `{{#if}}` block per view |
-| `templates/master.hbs` | 1,916 lines |
+| `templates/phone.hbs` | 4,953 lines, one `{{#if}}` block per view |
+| `templates/console.hbs` | 1,916 lines |
 | `styles/agent.css` | 7,950 lines |
 | `render()` calls | **252** (168 in the Agent, 83 in the console, 1 in `comune.js`). Both windows still have **one PART**; `ridisegnoRaccolto()` already folds bursts of redraws into one |
 | `verifica.cjs` | **204** cases, each compared with its HTML snapshot |
@@ -269,6 +269,26 @@ Everything, now that the files are small:
   invariants, trappole, checks, who touches what — about 400 lines), and the
   *why* of each domain moves to `docs/architecture/<domain>.md`, next to the
   code it describes. **All the trappole stay in `CLAUDE.md`.**
+
+**Execution order** (one commit per step; each step renames code and the
+reference files through the same dictionary, so "zero differences" stays a
+real check; the dictionary is `tools/dictionary.json`, one section per step):
+
+1. file and folder names — `scripts/`, `templates/`, `styles/`
+   (`finestra` → `phone`, `master` → `console`, domain files in English);
+2. language keys (`CPRX.*`), in both language files and every reference;
+3. CSS classes (`agent-*` and the other module prefixes);
+4. `data-action` names;
+5. flag keys and setting keys;
+6. JS identifiers, object keys, template context keys, App keys;
+7. test files and folders (`verifica*` → `check*`, `test/banco` → `test/bench`…);
+8. comments, in JS, templates and CSS (by hand: no test sees them);
+9. `CLAUDE.md` restructured, `docs/architecture/`, brand marks to the
+   language files.
+
+Steps 1–7 are mechanical and tool-checked; 8–9 are translation and are
+reviewed by reading. Between steps the code mixes languages: that is expected
+and lasts only until the phase ends.
 
 **Done when:** no Italian identifier, key or comment is left outside the
 language file `it.json` and the babele regexes, snapshots match through the

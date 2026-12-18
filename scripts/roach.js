@@ -5,19 +5,19 @@
 
 import {
   MODULO, SUONO_MESSAGGIO, TIPO, adesso, inCoda, suona
-} from "./comune.js";
+} from "./common.js";
 import {
   oraMondo
-} from "./ora.js";
+} from "./clock.js";
 import {
   cartaChat
-} from "./carte.js";
+} from "./cards.js";
 import {
   agentDistrutto
-} from "./oggetto.js";
+} from "./item.js";
 import {
   appInstallate
-} from "./dati.js";
+} from "./data.js";
 
 /* --- Roach Race: la corsa -------------------------------------------- */
 

@@ -57,8 +57,8 @@ Handlebars.registerHelper("localize", (chiave, opzioni) => {
 });
 const leggi = (nome) => fs.readFileSync(path.join(RADICE, "templates", nome), "utf8");
 require("../parziali.cjs").registraParziali(Handlebars, RADICE);
-const modelloAgent = Handlebars.compile(leggi("agent.hbs"));
-const modelloMaster = Handlebars.compile(leggi("master.hbs"));
+const modelloAgent = Handlebars.compile(leggi("phone.hbs"));
+const modelloMaster = Handlebars.compile(leggi("console.hbs"));
 
 /* --- le viste ------------------------------------------------------------ */
 

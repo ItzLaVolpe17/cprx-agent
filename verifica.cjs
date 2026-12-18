@@ -38,7 +38,7 @@ function caricaHandlebars() {
 const Handlebars = caricaHandlebars();
 
 const RADICE = __dirname;
-const sorgente = fs.readFileSync(path.join(RADICE, "templates/agent.hbs"), "utf8");
+const sorgente = fs.readFileSync(path.join(RADICE, "templates/phone.hbs"), "utf8");
 const it = JSON.parse(fs.readFileSync(path.join(RADICE, "lang/it.json"), "utf8"));
 
 const mancanti = new Set();
@@ -54,7 +54,7 @@ Handlebars.registerHelper("localize", (chiave) => {
 let parzialiSbagliati = false;
 const parzialiSuDisco = require("./test/parziali.cjs").registraParziali(Handlebars, RADICE);
 {
-  const testo = fs.readFileSync(path.join(RADICE, "scripts/comune.js"), "utf8");
+  const testo = fs.readFileSync(path.join(RADICE, "scripts/common.js"), "utf8");
   const elenco = /export const PARZIALI = \[([\s\S]*?)\]\.map/.exec(testo);
   const dichiarati = elenco ? [...elenco[1].matchAll(/"([^"]+)"/g)].map(m => m[1]) : [];
   const percorsi = dichiarati.map(p => p.startsWith("modules/") ? p : `modules/cprx-agent/templates/${p}`);
@@ -1813,7 +1813,7 @@ function senzaInstradamento(html) {
 
 /* La console del master ha un template suo: stesse regole, stesso giro. */
 const modelloMaster = Handlebars.compile(
-  fs.readFileSync(path.join(RADICE, "templates/master.hbs"), "utf8"));
+  fs.readFileSync(path.join(RADICE, "templates/console.hbs"), "utf8"));
 
 const SESSIONE = ["tavolo", "posta", "incarichi", "banca", "qg", "tempo", "stati", "arena", "sessione"];
 const ARCHIVI = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
