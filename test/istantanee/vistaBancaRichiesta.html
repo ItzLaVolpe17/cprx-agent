@@ -59,7 +59,7 @@
     </header>
 
     <div class="agent-step-head">
-      <button type="button" class="agent-button-long" data-action="bancaPannello" data-pannello="richiedi">
+      <button type="button" class="agent-button-long" data-action="bankPanel" data-pannello="richiedi">
         <i class="fa-solid fa-arrow-left"></i> Conto
       </button>
       <span class="agent-step-title">Richiedi</span>
@@ -68,7 +68,7 @@
     <div class="agent-step-choice">
       <span class="agent-round-initials">R</span>
       <span class="agent-step-name">Rogue</span>
-      <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">Cambia</button>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">Cambia</button>
     </div>
 
     <p class="agent-step "><span>2</span> Quanto</p>
@@ -80,7 +80,7 @@
     <p class="agent-step"><span>3</span> Perché (facoltativo)</p>
     <input type="text" name="causale" value="" placeholder="Affitto, un debito, la tua parte…" />
 
-    <button type="button" class="agent-cta scarica" data-action="bancaRichiedi"
+    <button type="button" class="agent-cta scarica" data-action="bankRequest"
             data-trasf-cta data-formato="CPRX.TransferAsk" data-chi="Rogue">Chiedi a Rogue</button>
     <p class="agent-note">Una richiesta non muove soldi: parte un messaggio, e chi lo riceve decide.</p>
   </div>
@@ -124,7 +124,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -132,7 +132,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -140,7 +140,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -148,7 +148,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

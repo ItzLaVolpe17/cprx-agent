@@ -75,7 +75,7 @@
 
   <div class="agent-screen agent-x">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="gardenApri" data-id=""
+      <button type="button" class="agent-back agent-only-icon" data-action="gardenOpen" data-id=""
               title="Indietro"><i class="fa-solid fa-arrow-left"></i></button>
       <h3>Post</h3>
     </header>
@@ -96,7 +96,7 @@
       <div class="agent-x-actions larga">
         <span class="agent-x-action"><i class="fa-regular fa-comment"></i></span>
         <button type="button" class="agent-x-action cuore "
-                data-action="gardenCuore" data-id="1" 
+                data-action="gardenHeart" data-id="1" 
                 title="Mi piace">
           <i class="fa-regular fa-heart"></i>
         </button>
@@ -109,7 +109,7 @@
         <div class="agent-x-body">
           <span class="agent-x-who"><b>Zero</b> <span>@zero · 01:20</span>
             
-            <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenCancellaCommento"
+            <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenDeleteComment"
                     data-id="1" data-commento="c1"
                     title="Cancella commento"
                     aria-label="Cancella commento"><i class="fa-solid fa-xmark"></i></button>
@@ -134,7 +134,7 @@
     <div class="agent-x-answer">
       <input type="text" name="gardenCommento" maxlength="280" data-conta-caratteri="risposta"
              placeholder="Pubblica la tua risposta" />
-      <button type="button" class="agent-x-publish" data-action="gardenCommenta" data-id="1"
+      <button type="button" class="agent-x-publish" data-action="gardenComment" data-id="1"
               data-serve-testo="risposta" disabled>Rispondi</button>
     </div>
 
@@ -156,7 +156,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -164,7 +164,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -172,7 +172,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -180,7 +180,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

@@ -76,51 +76,51 @@
     </div>
 
     <div class="agent-keypad">
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="1">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="1">
         <span class="agent-button-figure">1</span>
         <span class="agent-button-letters"></span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="2">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="2">
         <span class="agent-button-figure">2</span>
         <span class="agent-button-letters">ABC</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="3">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="3">
         <span class="agent-button-figure">3</span>
         <span class="agent-button-letters">DEF</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="4">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="4">
         <span class="agent-button-figure">4</span>
         <span class="agent-button-letters">GHI</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="5">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="5">
         <span class="agent-button-figure">5</span>
         <span class="agent-button-letters">JKL</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="6">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="6">
         <span class="agent-button-figure">6</span>
         <span class="agent-button-letters">MNO</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="7">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="7">
         <span class="agent-button-figure">7</span>
         <span class="agent-button-letters">PQRS</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="8">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="8">
         <span class="agent-button-figure">8</span>
         <span class="agent-button-letters">TUV</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="9">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="9">
         <span class="agent-button-figure">9</span>
         <span class="agent-button-letters">WXYZ</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="*">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="*">
         <span class="agent-button-figure">*</span>
         <span class="agent-button-letters"></span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="0">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="0">
         <span class="agent-button-figure">0</span>
         <span class="agent-button-letters">+</span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="#">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="#">
         <span class="agent-button-figure">#</span>
         <span class="agent-button-letters"></span>
       </button>
@@ -128,11 +128,11 @@
 
     <div class="agent-call-row">
       <span class="agent-call-empty" aria-hidden="true"></span>
-      <button type="button" class="agent-round agent-round-green" data-action="chiama"
+      <button type="button" class="agent-round agent-round-green" data-action="call"
               title="Call" aria-label="Call">
         <i class="fa-solid fa-phone"></i>
       </button>
-      <button type="button" class="agent-round agent-round-bare" data-action="cancellaCifra"
+      <button type="button" class="agent-round agent-round-bare" data-action="deleteDigit"
               title="Delete" aria-label="Delete">
         <i class="fa-solid fa-delete-left"></i>
       </button>
@@ -143,25 +143,25 @@
 
     <nav class="agent-tabs-basso">
       <button type="button" class="agent-tab-basso "
-              data-action="telefonoScheda" data-scheda="preferiti">
+              data-action="phoneSheet" data-scheda="preferiti">
         <i class="fa-solid fa-star"></i>
         <span>Favourites</span>
         
       </button>
       <button type="button" class="agent-tab-basso "
-              data-action="telefonoScheda" data-scheda="recenti">
+              data-action="phoneSheet" data-scheda="recenti">
         <i class="fa-solid fa-clock-rotate-left"></i>
         <span>Recent</span>
         <b class="agent-count">2</b>
       </button>
       <button type="button" class="agent-tab-basso "
-              data-action="telefonoScheda" data-scheda="contatti">
+              data-action="phoneSheet" data-scheda="contatti">
         <i class="fa-solid fa-address-book"></i>
         <span>Contacts</span>
         
       </button>
       <button type="button" class="agent-tab-basso attiva"
-              data-action="telefonoScheda" data-scheda="tastierino">
+              data-action="phoneSheet" data-scheda="tastierino">
         <i class="fa-solid fa-grip"></i>
         <span>Keypad</span>
         
@@ -195,7 +195,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -203,7 +203,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -211,7 +211,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="banca"
+            data-action="openApp" data-app="banca"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -219,7 +219,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

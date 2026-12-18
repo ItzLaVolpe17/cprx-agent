@@ -6,11 +6,11 @@
   <div class="agent-screen agent-x">
     <header class="agent-header">
       {{#if gardenAperto}}
-      <button type="button" class="agent-back agent-only-icon" data-action="gardenApri" data-id=""
+      <button type="button" class="agent-back agent-only-icon" data-action="gardenOpen" data-id=""
               title="{{localize 'CPRX.Back'}}"><i class="fa-solid fa-arrow-left"></i></button>
       <h3>{{localize "CPRX.GardenPost"}}</h3>
       {{else if gardenScrivi}}
-      <button type="button" class="agent-back agent-only-icon" data-action="gardenScrivi" data-chiudi="1"
+      <button type="button" class="agent-back agent-only-icon" data-action="gardenWrite" data-chiudi="1"
               title="{{localize 'CPRX.Cancel'}}"><i class="fa-solid fa-xmark"></i></button>
       <h3>{{localize "CPRX.GardenNewPost"}}</h3>
       {{else}}
@@ -33,7 +33,7 @@
     </div>
     <div class="agent-x-write-foot">
       <span class="agent-x-counter" data-contatore="garden">{{gardenCaratteri}}</span>
-      <button type="button" class="agent-x-publish" data-action="gardenPubblica" data-serve-testo="garden" disabled>
+      <button type="button" class="agent-x-publish" data-action="gardenPublish" data-serve-testo="garden" disabled>
         {{localize "CPRX.GardenPublish"}}
       </button>
     </div>
@@ -46,7 +46,7 @@
         <span class="agent-x-avatar" style="--avatar: {{gardenPost.tinta}}">{{gardenPost.iniziale}}</span>
         <span class="agent-x-who colonna"><b>{{gardenPost.autore}}</b> <span>{{gardenPost.handle}}</span></span>
         {{#if gardenPost.mio}}{{#if gardenPuoScrivere}}
-        <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenCancella"
+        <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenDelete"
                 data-id="{{gardenPost.id}}" title="{{localize 'CPRX.GardenDelete'}}"
                 aria-label="{{localize 'CPRX.GardenDelete'}}"><i class="fa-solid fa-trash"></i></button>
         {{/if}}{{/if}}
@@ -60,7 +60,7 @@
       <div class="agent-x-actions larga">
         <span class="agent-x-action"><i class="fa-regular fa-comment"></i></span>
         <button type="button" class="agent-x-action cuore {{#if gardenPost.acceso}}acceso{{/if}}"
-                data-action="gardenCuore" data-id="{{gardenPost.id}}" {{#unless gardenPuoScrivere}}disabled{{/unless}}
+                data-action="gardenHeart" data-id="{{gardenPost.id}}" {{#unless gardenPuoScrivere}}disabled{{/unless}}
                 title="{{localize 'CPRX.GardenMeLike'}}">
           <i class="{{#if gardenPost.acceso}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i>
         </button>
@@ -75,7 +75,7 @@
         <div class="agent-x-body">
           <span class="agent-x-who"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span>
             {{#if this.mio}}{{#if ../gardenPuoScrivere}}
-            <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenCancellaCommento"
+            <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenDeleteComment"
                     data-id="{{../gardenPost.id}}" data-commento="{{this.id}}"
                     title="{{localize 'CPRX.GardenDeleteComment'}}"
                     aria-label="{{localize 'CPRX.GardenDeleteComment'}}"><i class="fa-solid fa-xmark"></i></button>
@@ -95,7 +95,7 @@
     <div class="agent-x-answer">
       <input type="text" name="gardenCommento" maxlength="{{gardenCaratteri}}" data-conta-caratteri="risposta"
              placeholder="{{localize 'CPRX.GardenCommentWrite'}}" />
-      <button type="button" class="agent-x-publish" data-action="gardenCommenta" data-id="{{gardenPost.id}}"
+      <button type="button" class="agent-x-publish" data-action="gardenComment" data-id="{{gardenPost.id}}"
               data-serve-testo="risposta" disabled>{{localize "CPRX.GardenAnswer"}}</button>
     </div>
     {{/if}}
@@ -120,21 +120,21 @@
         <div class="agent-x-body">
           <span class="agent-x-who"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
           {{!-- Il testo apre il post: e' li' che stanno le risposte. --}}
-          <button type="button" class="agent-x-opener" data-action="gardenApri" data-id="{{this.id}}">
+          <button type="button" class="agent-x-opener" data-action="gardenOpen" data-id="{{this.id}}">
             <p class="agent-x-text">{{this.testo}}</p>
           </button>
           <div class="agent-x-actions">
-            <button type="button" class="agent-x-action" data-action="gardenApri" data-id="{{this.id}}"
+            <button type="button" class="agent-x-action" data-action="gardenOpen" data-id="{{this.id}}"
                     title="{{localize 'CPRX.GardenAnswer'}}">
               <i class="fa-regular fa-comment"></i> <span>{{#if this.risposte}}{{this.risposte}}{{/if}}</span>
             </button>
             <button type="button" class="agent-x-action cuore {{#if this.acceso}}acceso{{/if}}"
-                    data-action="gardenCuore" data-id="{{this.id}}" {{#unless ../gardenPuoScrivere}}disabled{{/unless}}
+                    data-action="gardenHeart" data-id="{{this.id}}" {{#unless ../gardenPuoScrivere}}disabled{{/unless}}
                     title="{{localize 'CPRX.GardenMeLike'}}">
               <i class="{{#if this.acceso}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i> <span>{{#if this.cuori}}{{this.cuori}}{{/if}}</span>
             </button>
             {{#if this.mio}}{{#if ../gardenPuoScrivere}}
-            <button type="button" class="agent-x-action togli" data-action="gardenCancella"
+            <button type="button" class="agent-x-action togli" data-action="gardenDelete"
                     data-id="{{this.id}}" title="{{localize 'CPRX.GardenDelete'}}"
                     aria-label="{{localize 'CPRX.GardenDelete'}}"><i class="fa-regular fa-trash-can"></i></button>
             {{/if}}{{/if}}
@@ -148,7 +148,7 @@
     {{#if gardenPuoScrivere}}
     {{!-- Il tasto per scrivere galleggia in basso a destra, come sui social:
           sta sopra al feed, che resta la cosa da guardare. --}}
-    <button type="button" class="agent-x-fab" data-action="gardenScrivi"
+    <button type="button" class="agent-x-fab" data-action="gardenWrite"
             title="{{localize 'CPRX.GardenNewPost'}}" aria-label="{{localize 'CPRX.GardenNewPost'}}">
       <i class="fa-solid fa-feather-pointed"></i>
     </button>

@@ -77,16 +77,16 @@
 
     <div class="agent-pills">
       <button type="button" class="agent-pill attiva"
-              data-action="filtroMsg" data-filtro="tutti">Tutte</button>
+              data-action="filterMsg" data-filtro="tutti">Tutte</button>
       <button type="button" class="agent-pill "
-              data-action="filtroMsg" data-filtro="nuovi">Non lette</button>
+              data-action="filterMsg" data-filtro="nuovi">Non lette</button>
     </div>
 
     <ul class="agent-list">
       <li class="agent-entry agent-thread-row nuovo ">
         <span class="agent-round-initials">
           R        </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="555-0001">
           <span class="agent-thread-header">
             <span class="agent-entry-title">Rogue</span>
@@ -98,7 +98,7 @@
           </span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="555-0001" title="Cancella la chat">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -108,7 +108,7 @@
         <span class="agent-round-initials">
           <i class="fa-solid fa-users"></i>
                   </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="g:abc123">
           <span class="agent-thread-header">
             <span class="agent-entry-title">La banda</span>
@@ -120,7 +120,7 @@
           </span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="g:abc123" title="Cancella la chat">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -129,7 +129,7 @@
     </ul>
 
     <button type="button" class="agent-button-long "
-            data-action="compositore">
+            data-action="composer">
       + Nuovo messaggio
     </button>
   </div>
@@ -163,7 +163,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -171,7 +171,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -179,7 +179,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -187,7 +187,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

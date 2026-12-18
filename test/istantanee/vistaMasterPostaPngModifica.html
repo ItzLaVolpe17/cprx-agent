@@ -3,60 +3,60 @@
   <nav class="agent-console-side">
     <span class="agent-console-group">Al tavolo</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="tavolo">
+            data-action="sheet" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
     <button type="button" class="agent-console-entry attiva"
-            data-action="scheda" data-scheda="posta">
+            data-action="sheet" data-scheda="posta">
       <i class="i"></i><span>posta</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="incarichi">
+            data-action="sheet" data-scheda="incarichi">
       <i class="i"></i><span>incarichi</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="banca">
+            data-action="sheet" data-scheda="banca">
       <i class="i"></i><span>banca</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="qg">
+            data-action="sheet" data-scheda="qg">
       <i class="i"></i><span>qg</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="tempo">
+            data-action="sheet" data-scheda="tempo">
       <i class="i"></i><span>tempo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="stati">
+            data-action="sheet" data-scheda="stati">
       <i class="i"></i><span>stati</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="arena">
+            data-action="sheet" data-scheda="arena">
       <i class="i"></i><span>arena</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="sessione">
+            data-action="sheet" data-scheda="sessione">
       <i class="i"></i><span>sessione</span>
     </button>
     <span class="agent-console-group">Archivi</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ncpd">
+            data-action="sheet" data-scheda="ncpd">
       <i class="i"></i><span>ncpd</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ziggurat">
+            data-action="sheet" data-scheda="ziggurat">
       <i class="i"></i><span>ziggurat</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="corp">
+            data-action="sheet" data-scheda="corp">
       <i class="i"></i><span>corp</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="braindance">
+            data-action="sheet" data-scheda="braindance">
       <i class="i"></i><span>braindance</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="garden">
+            data-action="sheet" data-scheda="garden">
       <i class="i"></i><span>garden</span>
     </button>
   </nav>
@@ -74,7 +74,7 @@
       <span class="agent-npc-title">Parli come</span>
       <div class="agent-npc-list">
         <button type="button" class="agent-npc-entry scelta"
-                data-action="identitaScegli" data-id="p1">
+                data-action="identityChoose" data-id="p1">
           <span class="agent-round-initials">FI</span>
           <span class="agent-npc-text">
             <b>Fixer</b>
@@ -83,7 +83,7 @@
           
         </button>
         <button type="button" class="agent-npc-entry "
-                data-action="identitaScegli" data-id="p2">
+                data-action="identityChoose" data-id="p2">
           <span class="agent-round-initials">SO</span>
           <span class="agent-npc-text">
             <b>Sgt. Ortega</b>
@@ -91,7 +91,7 @@
           </span>
           <span class="agent-dot"></span>
         </button>
-        <button type="button" class="agent-npc-entry agent-npc-new" data-action="identitaNuova">
+        <button type="button" class="agent-npc-entry agent-npc-new" data-action="identityNew">
           <i class="fa-solid fa-plus"></i> Nuovo PNG
         </button>
       </div>
@@ -109,33 +109,33 @@
                placeholder="Numero" />
       </div>
       <div class="agent-actions-row">
-        <button type="button" class="agent-primary" data-action="salvaIdentita">
+        <button type="button" class="agent-primary" data-action="saveIdentity">
           <i class="fa-solid fa-floppy-disk"></i> Salva
         </button>
-        <button type="button" data-action="rigeneraIdentita">
+        <button type="button" data-action="regenerateIdentity">
           <i class="fa-solid fa-dice"></i> Numero a caso
         </button>
-        <button type="button" data-action="identitaElimina">
+        <button type="button" data-action="identityRemove">
           <i class="fa-solid fa-trash"></i> Elimina PNG
         </button>
-        <button type="button" data-action="identitaApri">Annulla</button>
+        <button type="button" data-action="identityOpen">Annulla</button>
       </div>
     </div>
 
     <div class="agent-pills agent-console-modes">
       <button type="button" class="agent-pill attiva"
-              data-action="postaModo" data-modo="sms">
+              data-action="mailMode" data-modo="sms">
         <i class="fa-solid fa-comment-sms"></i> Messaggi
       </button>
       <button type="button" class="agent-pill "
-              data-action="postaModo" data-modo="mail">
+              data-action="mailMode" data-modo="mail">
         <i class="fa-solid fa-envelope"></i> Mail
       </button>
     </div>
 
 
 
-    <button type="button" class="agent-primary agent-mail-compose" data-action="postaNuovo">
+    <button type="button" class="agent-primary agent-mail-compose" data-action="consoleMailNew">
       <i class="fa-solid fa-pen-to-square"></i> Nuovo messaggio
     </button>
     <p class="agent-empty">Nessuna conversazione. Premi «Nuovo messaggio» per scrivere a un giocatore: lui lo riceve nell&#x27;App Messaggi del suo Agent.</p>

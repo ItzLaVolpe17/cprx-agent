@@ -72,7 +72,7 @@
 
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="impSezione" data-sezione=""
+      <button type="button" class="agent-back agent-only-icon" data-action="settingsSection" data-sezione=""
               title="Impostazioni">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
@@ -84,7 +84,7 @@
     <h4 class="agent-section">Tema</h4>
     <div class="agent-themes">
       <button type="button" class="agent-theme macchia-notte attivo"
-              data-action="scegliTema" data-tema="notte">
+              data-action="chooseTheme" data-tema="notte">
         <span class="agent-theme-swatch"></span>
         <span class="agent-theme-name">Notte</span>
       </button>
@@ -97,7 +97,7 @@
     </div>
     <div class="agent-wallpapers">
       <button type="button" class="agent-wallpaper-choice  vuoto"
-              data-action="sfondo" data-sfondo=""
+              data-action="wallpaper" data-sfondo=""
               title="Nessuno" aria-label="Nessuno"
               
               >
@@ -105,7 +105,7 @@
         
       </button>
       <button type="button" class="agent-wallpaper-choice scelto "
-              data-action="sfondo" data-sfondo="arasaka"
+              data-action="wallpaper" data-sfondo="arasaka"
               title="ARASAKA" aria-label="ARASAKA"
               style="background-image: url('a.jpg')"
               >
@@ -116,7 +116,7 @@
 
     <h4 class="agent-section">Schermo</h4>
     <div class="agent-rows">
-      <button type="button" class="agent-row-status" data-action="impLeva" data-chiave="scanlines">
+      <button type="button" class="agent-row-status" data-action="settingsToggle" data-chiave="scanlines">
         <span class="agent-row-name">Righe di scansione</span>
         <span class="agent-toggle acceso"></span>
       </button>
@@ -125,7 +125,7 @@
     <h4 class="agent-section">Colore d&#x27;accento</h4>
     <div class="agent-row">
       <input type="text" name="accento" value="#fff" placeholder="#00d4a0" />
-      <button type="button" data-action="salvaPreferenze">Salva</button>
+      <button type="button" data-action="savePreferences">Salva</button>
     </div>
     <p class="agent-note">Valgono su questo computer, per tutti i personaggi che giochi da qui.</p>
 
@@ -154,7 +154,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -162,7 +162,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -170,7 +170,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -178,7 +178,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

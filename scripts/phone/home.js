@@ -335,7 +335,7 @@ export const metodi = {
       .map(a => ({
         ...a,
         ora: ora(a),
-        azione: a.numero ? "apriConversazione" : "apriApp"
+        azione: a.numero ? "openConversation" : "openApp"
       }));
 
     return { notifiche: elenco, haNotifiche: elenco.length > 0 };

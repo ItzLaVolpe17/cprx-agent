@@ -28,7 +28,7 @@
       <li>
         <button type="button" class="agent-roach-choice {{#if this.mio}}mio{{/if}}"
                 style="--roach-color: {{this.colore}}"
-                data-action="roachPunta" data-indice="{{this.indice}}"
+                data-action="roachBet" data-indice="{{this.indice}}"
                 {{#unless ../roachPuoPuntare}}disabled{{/unless}}>
           <span class="agent-roach-swatch"><i class="fa-solid fa-bug"></i></span>
           <span class="agent-roach-text">
@@ -93,7 +93,7 @@
     {{/if}}
 
     {{#unless roachAttesa}}{{#unless roachGara}}{{#if puoScrivere}}
-    <button type="button" class="agent-cta" data-action="roachApri">
+    <button type="button" class="agent-cta" data-action="roachOpen">
       {{#if roachFinita}}{{localize "CPRX.RoachNew"}}{{else}}{{localize "CPRX.RoachOpen"}}{{/if}}
     </button>
     {{/if}}{{/unless}}{{/unless}}

@@ -78,7 +78,7 @@
     <div class="agent-pills">
       {{#each alloggi}}
       <button type="button" class="agent-pill {{#if this.scelto}}attiva{{/if}}"
-              data-action="casaScegli" data-campo="alloggio" data-valore="{{this.chiave}}">
+              data-action="homeChoose" data-campo="alloggio" data-valore="{{this.chiave}}">
         {{this.etichetta}} · {{this.canone}}
       </button>
       {{/each}}
@@ -91,7 +91,7 @@
     <div class="agent-pills">
       {{#each vitti}}
       <button type="button" class="agent-pill {{#if this.scelto}}attiva{{/if}}"
-              data-action="casaScegli" data-campo="vitto" data-valore="{{this.chiave}}">
+              data-action="homeChoose" data-campo="vitto" data-valore="{{this.chiave}}">
         {{this.etichetta}} · {{this.costo}}
       </button>
       {{/each}}
@@ -99,7 +99,7 @@
     {{/if}}
 
     {{#if puoPagare}}
-    <button type="button" class="agent-cta" data-action="casaPaga">
+    <button type="button" class="agent-cta" data-action="homePay">
       {{localize "CPRX.HomePay"}} {{totale}} eb
     </button>
     {{/if}}

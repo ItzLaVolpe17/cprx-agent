@@ -14,7 +14,7 @@
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}" placeholder="{{localize 'CPRX.Search'}}" />
-      <button type="button" class="agent-only-icon" data-action="cerca" title="{{localize 'CPRX.Search'}}">
+      <button type="button" class="agent-only-icon" data-action="search" title="{{localize 'CPRX.Search'}}">
         <i class="fa-solid fa-arrow-right"></i>
       </button>
     </div>
@@ -37,9 +37,9 @@
     {{#if eddiesNoti}}
     <div class="agent-pills">
       <button type="button" class="agent-pill {{#unless soloAbbordabili}}attiva{{/unless}}"
-              data-action="abbordabili" data-tutti="1">{{localize "CPRX.FilterAll"}}</button>
+              data-action="affordable" data-tutti="1">{{localize "CPRX.FilterAll"}}</button>
       <button type="button" class="agent-pill {{#if soloAbbordabili}}attiva{{/if}}"
-              data-action="abbordabili">{{localize "CPRX.OnlyAffordable"}}</button>
+              data-action="affordable">{{localize "CPRX.OnlyAffordable"}}</button>
     </div>
     {{/if}}
 
@@ -47,7 +47,7 @@
     {{!-- Banco: le categorie come mattonelle, non come trenta linguette. --}}
     <div class="agent-bench">
       {{#each categorie}}
-      <button type="button" class="agent-department" data-action="scegliCategoria" data-tipo="{{this.tipo}}">
+      <button type="button" class="agent-department" data-action="chooseCategory" data-tipo="{{this.tipo}}">
         <span class="agent-department-name">{{this.etichetta}}</span>
         <span class="agent-department-count">{{this.conteggio}}</span>
       </button>
@@ -57,7 +57,7 @@
 
     {{!-- Briciola: dove sei e come torni indietro. --}}
     <div class="agent-crumb">
-      <button type="button" class="agent-crumb-on" data-action="scegliCategoria" data-tipo="">
+      <button type="button" class="agent-crumb-on" data-action="chooseCategory" data-tipo="">
         <i class="fa-solid fa-chevron-left"></i>
         <span>{{localize "CPRX.AllTheCategories"}}</span>
       </button>
@@ -65,7 +65,7 @@
       <span class="agent-crumb-here">{{categoriaAperta}}</span>
       {{/if}}
       {{#if sottoAperta}}
-      <button type="button" class="agent-crumb-filter" data-action="scegliSotto" data-sotto="">
+      <button type="button" class="agent-crumb-filter" data-action="chooseSubcategory" data-sotto="">
         {{sottoAperta}} <i class="fa-solid fa-xmark"></i>
       </button>
       {{/if}}
@@ -75,7 +75,7 @@
     <div class="agent-packs agent-under">
       {{#each sottocategorie}}
       <button type="button" class="agent-tab {{#if this.attiva}}attiva{{/if}}"
-              data-action="scegliSotto" data-sotto="{{this.valore}}">{{this.etichetta}} <b>{{this.conteggio}}</b></button>
+              data-action="chooseSubcategory" data-sotto="{{this.valore}}">{{this.etichetta}} <b>{{this.conteggio}}</b></button>
       {{/each}}
     </div>
     {{/if}}
@@ -110,7 +110,7 @@
           {{/if}}
         </span>
         {{#if ../puoScrivere}}
-        <button type="button" class="agent-only-icon agent-round-small" data-action="compra" data-uuid="{{this.uuid}}"
+        <button type="button" class="agent-only-icon agent-round-small" data-action="buy" data-uuid="{{this.uuid}}"
                 title="{{localize 'CPRX.Buy'}}"
                 {{#unless this.acquistabile}}disabled{{/unless}}{{#if this.troppoCaro}} disabled{{/if}}>
           <i class="fa-solid fa-cart-plus"></i>

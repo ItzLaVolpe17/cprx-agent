@@ -2,7 +2,7 @@
   <div class="agent-screen">
     {{#if senzaSessione}}
     <p class="agent-empty">{{localize "CPRX.SessionNever"}}</p>
-    <button type="button" class="agent-primary" data-action="sessioneNuova">
+    <button type="button" class="agent-primary" data-action="sessionNew">
       <i class="fa-solid fa-play"></i> {{localize "CPRX.SessionStart"}}
     </button>
     {{else}}
@@ -43,7 +43,7 @@
           <span class="agent-entry-title"><i class="{{this.icona}}"></i> {{this.testo}}</span>
         </div>
         <div class="agent-entry-actions">
-          <button type="button" data-action="scheda" data-scheda="{{this.scheda}}">
+          <button type="button" data-action="sheet" data-scheda="{{this.scheda}}">
             <i class="fa-solid fa-arrow-right"></i> {{localize "CPRX.SessionGo"}}
           </button>
         </div>
@@ -115,10 +115,10 @@
     {{/if}}
 
     <div class="agent-actions-row">
-      <button type="button" class="agent-primary" data-action="sessioneCopia">
+      <button type="button" class="agent-primary" data-action="sessionCopy">
         <i class="fa-solid fa-copy"></i> {{localize "CPRX.SessionCopy"}}
       </button>
-      <button type="button" data-action="sessioneNuova">
+      <button type="button" data-action="sessionNew">
         <i class="fa-solid fa-rotate"></i> {{localize "CPRX.SessionNew"}}
       </button>
     </div>

@@ -16,12 +16,12 @@
 
     {{#if puoScrivere}}
     {{#if bwCompleto}}
-    <button type="button" class="agent-cta" data-action="bwChiudi">
+    <button type="button" class="agent-cta" data-action="bwClose">
       {{localize "CPRX.BwClose"}}
     </button>
     {{else}}
     <button type="button" class="agent-cta {{#if bwOggiFatta}}scarica{{/if}}"
-            data-action="bwSessione">
+            data-action="bwSession">
       {{#if bwOggiFatta}}{{localize "CPRX.BwAlreadyToday"}}{{else}}{{localize "CPRX.BwSessionToday"}}{{/if}}
     </button>
     {{/if}}

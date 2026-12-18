@@ -72,7 +72,7 @@
 
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="impSezione" data-sezione=""
+      <button type="button" class="agent-back agent-only-icon" data-action="settingsSection" data-sezione=""
               title="Impostazioni">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
@@ -86,12 +86,12 @@
     <h4 class="agent-section">Il tuo numero</h4>
     <div class="agent-row">
       <input type="text" value="555-0142" readonly />
-      <button type="button" class="agent-only-icon" data-action="rigeneraNumero"
+      <button type="button" class="agent-only-icon" data-action="regenerateNumber"
               title="Cambia numero"><i class="fa-solid fa-arrows-rotate"></i></button>
     </div>
 
     <div class="agent-rows">
-      <button type="button" class="agent-row-status" data-action="commuta" data-flag="gps"
+      <button type="button" class="agent-row-status" data-action="toggle" data-flag="gps"
               >
         <span class="agent-row-name">Tracciamento GPS</span>
         <span class="agent-toggle "></span>
@@ -129,7 +129,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -137,7 +137,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -145,7 +145,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -153,7 +153,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

@@ -68,7 +68,7 @@
         si torna dentro. Sta fuori da ogni vista, quindi legge dal contesto
         comune. --}}
   {{#if chiamataBarra}}
-  <button type="button" class="agent-call-banner" data-action="chiamataApri">
+  <button type="button" class="agent-call-banner" data-action="callOpen">
     <i class="fa-solid {{#if chiamataBarra.gruppo}}fa-users{{else}}fa-phone{{/if}}"></i>
     <span class="agent-call-banner-name">{{chiamataBarra.nome}}</span>
     <span class="agent-call-banner-duration" data-durata>{{chiamataBarra.durataTesto}}</span>
@@ -80,7 +80,7 @@
         c'e' qualcosa di non letto e il telefono e' sbloccato — le viste che
         coprono tutto lo schermo escono prima. --}}
   {{#if banner}}
-  <button type="button" class="agent-banner {{banner.genere}}" data-action="bannerApri"
+  <button type="button" class="agent-banner {{banner.genere}}" data-action="bannerOpen"
           data-numero="{{banner.numero}}" data-quando="{{banner.quando}}"
           {{#if banner.email}}data-email="{{banner.email}}"{{/if}}>
     <i class="{{banner.icona}} agent-banner-icon"></i>
@@ -91,7 +91,7 @@
       </span>
       <span class="agent-banner-body">{{banner.testo}}</span>
     </span>
-    <span class="agent-banner-close" data-action="bannerChiudi" data-quando="{{banner.quando}}"
+    <span class="agent-banner-close" data-action="bannerClose" data-quando="{{banner.quando}}"
           title="{{localize 'CPRX.Close'}}"><i class="fa-solid fa-xmark"></i></span>
   </button>
   {{/if}}
@@ -255,7 +255,7 @@
   <nav class="agent-dock">
     {{#each dock}}
     <button type="button" class="agent-dock-tile {{#if this.attiva}}attiva{{/if}}"
-            data-action="apriApp" data-app="{{this.app}}"
+            data-action="openApp" data-app="{{this.app}}"
             {{#if this.scheda}}data-scheda="{{this.scheda}}"{{/if}}
             title="{{this.etichetta}}">
       <i class="{{this.icona}}"></i>

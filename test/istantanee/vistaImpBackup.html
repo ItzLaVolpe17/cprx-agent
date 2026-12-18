@@ -72,7 +72,7 @@
 
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="impSezione" data-sezione=""
+      <button type="button" class="agent-back agent-only-icon" data-action="settingsSection" data-sezione=""
               title="Impostazioni">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
@@ -89,17 +89,17 @@
     <h4 class="agent-section">Backup</h4>
     <p class="agent-note">Porta questo Agent in un file e rimettilo dove vuoi: in un altro mondo, su un altro personaggio, o qui dopo un disastro. Viaggiano identità, rubrica, note, incarichi, archivio e preferenze; il numero resta quello di questa scheda, e soldi e reputazione restano sulla scheda. App comprate, badge, casa e stato delle App li importa solo il master.</p>
     <div class="agent-note-controls">
-      <button type="button" class="agent-button-long" data-action="agentEsporta">
+      <button type="button" class="agent-button-long" data-action="agentExport">
         <i class="fa-solid fa-file-export"></i> Esporta in un file
       </button>
-      <button type="button" class="agent-button-long" data-action="agentImporta">
+      <button type="button" class="agent-button-long" data-action="agentImport">
         <i class="fa-solid fa-file-import"></i> Importa da un file
       </button>
     </div>
 
     <h4 class="agent-section">Ripristino</h4>
     <p class="agent-note">Riporta l&#x27;Agent alla prima accensione. Cancella identità, rubrica, note, incarichi, archivio e registro della banca. Non tocca eurodollari, reputazione e App comprate.</p>
-    <button type="button" class="agent-button-long agent-danger" data-action="ripristina">
+    <button type="button" class="agent-button-long agent-danger" data-action="reset">
       Ripristina il dispositivo
     </button>
   </div>
@@ -123,7 +123,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -131,7 +131,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -139,7 +139,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -147,7 +147,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

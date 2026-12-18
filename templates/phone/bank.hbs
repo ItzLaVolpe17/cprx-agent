@@ -10,7 +10,7 @@
     {{#if bancaPassi}}
     {{!-- Mandare e chiedere: una schermata loro, coi passi. --}}
     <div class="agent-step-head">
-      <button type="button" class="agent-button-long" data-action="bancaPannello" data-pannello="{{bancaModulo}}">
+      <button type="button" class="agent-button-long" data-action="bankPanel" data-pannello="{{bancaModulo}}">
         <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.StepBackAccount"}}
       </button>
       <span class="agent-step-title">{{#if bancaRichiesta}}{{localize "CPRX.BankRequest"}}{{else}}{{localize "CPRX.BankSend"}}{{/if}}</span>
@@ -22,14 +22,14 @@
     <div class="agent-step-choice">
       <span class="agent-round-initials">{{trasf.scelto.iniziale}}</span>
       <span class="agent-step-name">{{trasf.scelto.nome}}</span>
-      <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">{{localize "CPRX.StepChange"}}</button>
     </div>
     {{else}}
     {{#unless trasf.vuoto}}
     <ul class="agent-list">
       {{#each trasf.destinatari}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="trasfA" data-numero="{{this.numero}}">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="{{this.numero}}">
           <span class="agent-round-initials">{{this.iniziale}}</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">{{this.nome}}</span>
@@ -43,7 +43,7 @@
     {{/unless}}
     <div class="agent-row agent-step-number">
       <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
-      <button type="button" class="agent-button-text" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
+      <button type="button" class="agent-button-text" data-action="transferNumber">{{localize "CPRX.StepUse"}}</button>
     </div>
     {{/if}}
 
@@ -52,7 +52,7 @@
     <div class="agent-pills">
       {{#each trasf.importi}}
       <button type="button" class="agent-pill {{#if this.scelto}}attiva{{/if}}"
-              data-action="trasfImporto" data-importo="{{this.valore}}">{{this.etichetta}}</button>
+              data-action="transferAmount" data-importo="{{this.valore}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
     <input type="number" name="importo" min="1" step="1" value="{{trasf.importo}}"
@@ -66,7 +66,7 @@
     <p class="agent-step"><span>3</span> {{localize "CPRX.StepWhy"}}</p>
     <input type="text" name="causale" value="{{trasf.causale}}" placeholder="{{localize 'CPRX.StepWhyNote'}}" />
 
-    <button type="button" class="agent-cta {{#unless trasf.pronto}}scarica{{/unless}}" data-action="{{#if bancaRichiesta}}bancaRichiedi{{else}}bancaInvia{{/if}}"
+    <button type="button" class="agent-cta {{#unless trasf.pronto}}scarica{{/unless}}" data-action="{{#if bancaRichiesta}}bankRequest{{else}}bankSend{{/if}}"
             data-trasf-cta data-formato="{{trasf.formato}}" data-chi="{{trasf.chi}}">{{trasf.etichetta}}</button>
     {{#if trasf.chiedi}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}
@@ -106,25 +106,25 @@
     {{!-- Quattro tasti, e nessuno e' finto: aprono un pannello. --}}
     <div class="agent-account-buttons">
       <button type="button" class="agent-account-button {{#if bancaInvio}}attivo{{/if}}"
-              data-action="bancaPannello" data-pannello="invia"
+              data-action="bankPanel" data-pannello="invia"
               {{#unless puoScrivere}}disabled{{/unless}}>
         <i class="fa-solid fa-arrow-up"></i>
         <span>{{localize "CPRX.BankSend"}}</span>
       </button>
       <button type="button" class="agent-account-button {{#if bancaRichiesta}}attivo{{/if}}"
-              data-action="bancaPannello" data-pannello="richiedi"
+              data-action="bankPanel" data-pannello="richiedi"
               {{#unless puoScrivere}}disabled{{/unless}}>
         <i class="fa-solid fa-arrow-down"></i>
         <span>{{localize "CPRX.BankRequest"}}</span>
       </button>
       <button type="button" class="agent-account-button {{#if bancaRichieste}}attivo{{/if}}"
-              data-action="bancaPannello" data-pannello="richieste">
+              data-action="bankPanel" data-pannello="richieste">
         <i class="fa-solid fa-hand-holding-dollar"></i>
         <span>{{localize "CPRX.BankRequests"}}</span>
         {{#if richieste.conta}}<b class="agent-account-button-count">{{richieste.conta}}</b>{{/if}}
       </button>
       <button type="button" class="agent-account-button {{#if bancaScadenze}}attivo{{/if}}"
-              data-action="bancaPannello" data-pannello="scadenze">
+              data-action="bankPanel" data-pannello="scadenze">
         <i class="fa-solid fa-calendar-day"></i>
         <span>{{localize "CPRX.BankDueDates"}}</span>
       </button>
@@ -151,9 +151,9 @@
         <span class="agent-request-figure">{{this.importo}} eb</span>
         {{#if ../puoScrivere}}
         <span class="agent-request-buttons">
-          <button type="button" class="agent-pill attiva" data-action="bancaPagaRichiesta"
+          <button type="button" class="agent-pill attiva" data-action="bankPayRequest"
                   data-richiesta="{{this.id}}">{{localize "CPRX.BankPay"}}</button>
-          <button type="button" class="agent-pill" data-action="bancaIgnoraRichiesta"
+          <button type="button" class="agent-pill" data-action="bankIgnoreRequest"
                   data-richiesta="{{this.id}}">{{localize "CPRX.BankIgnore"}}</button>
         </span>
         {{/if}}
@@ -175,7 +175,7 @@
     <ul class="agent-list">
       {{#each scadenze.righe}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="apriApp" data-app="{{this.app}}">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="openApp" data-app="{{this.app}}">
           <span class="agent-entry-text">
             <span class="agent-entry-title">{{this.nome}}</span>
             <span class="agent-entry-under">{{this.sotto}}</span>
@@ -202,7 +202,7 @@
     {{/if}}
     {{#if scadenze.arretrati}}
     <p class="agent-note critico">{{localize "CPRX.DueArrears" mesi=scadenze.arretrati quanto=scadenze.arretratoImporto}}</p>
-    <button type="button" class="agent-button-long" data-action="apriApp" data-app="casa">
+    <button type="button" class="agent-button-long" data-action="openApp" data-app="casa">
       <i class="fa-solid fa-house"></i> {{localize "CPRX.DueGoHome"}}
     </button>
     {{/if}}
@@ -257,7 +257,7 @@
     <div class="agent-pills">
       {{#each filtriBanca}}
       <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="filtroBanca" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="filterBank" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 

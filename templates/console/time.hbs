@@ -24,12 +24,12 @@
     </div>
 
     <div class="agent-cal-bar">
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="{{precedente}}" title="{{localize 'CPRX.CalPrevious'}}">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <span class="agent-cal-month">{{intestazioneMese}}</span>
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="{{seguente}}" title="{{localize 'CPRX.CalFollowing'}}">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
@@ -43,7 +43,7 @@
       {{#if this.fuori}}
       <span class="agent-cal-cell fuori">{{this.numero}}</span>
       {{else}}
-      <button type="button" data-action="calGiorno" data-giorno="{{this.chiave}}"
+      <button type="button" data-action="calDay" data-giorno="{{this.chiave}}"
               class="agent-cal-cell{{#if this.oggi}} oggi{{/if}}{{#if this.scelto}} scelto{{/if}}">
         {{this.numero}}
         {{#if this.punto}}<span class="agent-cal-dot"></span>{{/if}}
@@ -53,7 +53,7 @@
     </div>
 
     {{#if tornaOggi}}
-    <button type="button" class="agent-confirm" data-action="calMese" data-mese="0">
+    <button type="button" class="agent-confirm" data-action="calMonth" data-mese="0">
       <i class="fa-solid fa-rotate-left"></i> {{localize "CPRX.CalBackToday"}}
     </button>
     {{/if}}
@@ -90,12 +90,12 @@
       </label>
 
       <div class="agent-actions-row">
-        <button type="button" class="agent-primary" data-action="calSalva">
+        <button type="button" class="agent-primary" data-action="calSave">
           <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
         </button>
-        <button type="button" data-action="fascicoloAnnulla">{{localize "CPRX.Cancel"}}</button>
+        <button type="button" data-action="fileCancel">{{localize "CPRX.Cancel"}}</button>
         {{#unless scheda.nuova}}
-        <button type="button" data-action="calElimina" data-id="{{scheda.id}}">
+        <button type="button" data-action="calRemove" data-id="{{scheda.id}}">
           <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
         </button>
         {{/unless}}
@@ -107,7 +107,7 @@
     <ul class="agent-list">
       {{#each eventiGiorno}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open" data-action="fascicoloApri" data-id="{{this.id}}">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
           <span class="agent-entry-title">
             {{#if this.privato}}<i class="fa-solid fa-lock" title="{{localize 'CPRX.CalPrivateShort'}}"></i>{{else}}<i class="fa-solid fa-users" title="{{localize 'CPRX.CalPublicShort'}}"></i>{{/if}}
             {{this.titolo}}
@@ -115,7 +115,7 @@
           <span class="agent-entry-under">{{#if this.privato}}{{localize "CPRX.CalPrivateShort"}}{{else}}{{localize "CPRX.CalPublicShort"}}{{/if}}{{#if this.testo}} · {{this.testo}}{{/if}}</span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="calElimina" data-id="{{this.id}}"
+          <button type="button" class="agent-only-icon" data-action="calRemove" data-id="{{this.id}}"
                   title="{{localize 'CPRX.Remove'}}"><i class="fa-solid fa-trash"></i></button>
         </div>
       </li>
@@ -125,7 +125,7 @@
     <p class="agent-empty">{{localize "CPRX.CalNothingThatDay"}}</p>
     {{/if}}
 
-    <button type="button" class="agent-button-long" data-action="fascicoloNuovo">
+    <button type="button" class="agent-button-long" data-action="fileNew">
       <i class="fa-solid fa-plus"></i> {{localize "CPRX.TimeNewEvent"}}
     </button>
     {{/if}}
@@ -138,17 +138,17 @@
 
     <div class="agent-actions-row">
       {{#each salti}}
-      <button type="button" data-action="tempoAvanza" data-secondi="{{this.secondi}}">
+      <button type="button" data-action="timeAdvance" data-secondi="{{this.secondi}}">
         + {{this.etichetta}}
       </button>
       {{/each}}
-      <button type="button" data-action="tempoMese">+ {{localize "CPRX.TimeAMonth"}}</button>
+      <button type="button" data-action="timeMonth">+ {{localize "CPRX.TimeAMonth"}}</button>
     </div>
 
     <div class="agent-row-status">
       <span class="agent-row-name">{{localize "CPRX.TimeFeeAuto"}}</span>
       <button type="button" class="agent-toggle{{#if mesiAuto}} acceso{{/if}}"
-              data-action="tempoAuto" aria-pressed="{{mesiAuto}}"></button>
+              data-action="timeAuto" aria-pressed="{{mesiAuto}}"></button>
     </div>
     {{!-- La levetta da sola non dice in che stato sei: la riga sotto sì. --}}
     <p class="agent-note">
@@ -173,7 +173,7 @@
       </label>
     </div>
     <div class="agent-actions-row">
-      <button type="button" class="agent-primary" data-action="tempoImposta">
+      <button type="button" class="agent-primary" data-action="timeSet">
         <i class="fa-solid fa-calendar-day"></i> {{localize "CPRX.TimeGo"}}
       </button>
     </div>
@@ -203,7 +203,7 @@
         <textarea name="dtEsito-{{this.id}}" rows="2"
                   placeholder="{{localize 'CPRX.DtOutcomeExample'}}"></textarea>
       </label>
-      <button type="button" class="agent-primary agent-confirm" data-action="dtChiudi"
+      <button type="button" class="agent-primary agent-confirm" data-action="dtClose"
               data-attore="{{this.attore}}" data-id="{{this.id}}">
         <i class="fa-solid fa-check"></i> {{localize "CPRX.DtClose"}}
       </button>

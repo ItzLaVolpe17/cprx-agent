@@ -22,14 +22,14 @@
     <div class="agent-step-choice">
       <span class="agent-round-initials">{{trasf.scelto.iniziale}}</span>
       <span class="agent-step-name">{{trasf.scelto.nome}}</span>
-      <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">{{localize "CPRX.StepChange"}}</button>
     </div>
     {{else}}
     {{#unless trasf.vuoto}}
     <ul class="agent-list">
       {{#each trasf.destinatari}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="trasfA" data-numero="{{this.numero}}">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="{{this.numero}}">
           <span class="agent-round-initials">{{this.iniziale}}</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">{{this.nome}}</span>
@@ -43,7 +43,7 @@
     {{/unless}}
     <div class="agent-row agent-step-number">
       <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
-      <button type="button" class="agent-button-text" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
+      <button type="button" class="agent-button-text" data-action="transferNumber">{{localize "CPRX.StepUse"}}</button>
     </div>
     {{/if}}
 
@@ -52,7 +52,7 @@
     <div class="agent-pills">
       {{#each trasf.importi}}
       <button type="button" class="agent-pill {{#if this.scelto}}attiva{{/if}}"
-              data-action="trasfImporto" data-importo="{{this.valore}}">{{this.etichetta}}</button>
+              data-action="transferAmount" data-importo="{{this.valore}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
     <input type="number" name="importo" min="1" step="1" value="{{trasf.importo}}"
@@ -63,7 +63,7 @@
     {{/if}}
     {{/unless}}
     
-    <button type="button" class="agent-cta {{#unless trasf.pronto}}scarica{{/unless}}" data-action="bangInvia"
+    <button type="button" class="agent-cta {{#unless trasf.pronto}}scarica{{/unless}}" data-action="bangSend"
             data-trasf-cta data-formato="{{trasf.formato}}" data-chi="{{trasf.chi}}">{{trasf.etichetta}}</button>
     {{#if trasf.chiedi}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}

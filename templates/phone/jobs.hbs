@@ -6,7 +6,7 @@
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
       {{#if puoScrivere}}
-      <button type="button" class="agent-add agent-only-icon" data-action="nuovo"
+      <button type="button" class="agent-add agent-only-icon" data-action="new"
               title="{{localize 'CPRX.New'}}"><i class="fa-solid fa-plus"></i></button>
       {{/if}}
     </header>
@@ -14,7 +14,7 @@
     <div class="agent-pills">
       {{#each filtriGig}}
       <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="filtroGig" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="filterGig" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
@@ -55,11 +55,11 @@
 
         {{#if ../puoScrivere}}{{#unless this.delMaster}}
         <div class="agent-gig-actions">
-          <button type="button" class="agent-only-icon agent-round-small" data-action="modifica"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="edit"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
             <i class="fa-solid fa-pen"></i>
           </button>
-          <button type="button" class="agent-only-icon agent-round-small" data-action="elimina"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="remove"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
             <i class="fa-solid fa-trash"></i>
           </button>

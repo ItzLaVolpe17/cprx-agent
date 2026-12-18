@@ -5,12 +5,12 @@
     <p class="agent-installed-text">{{localize "CPRX.AgentDestroyedText"}}</p>
 
     {{#if eGm}}
-    <button type="button" class="agent-primary" data-action="riparaAgent">
+    <button type="button" class="agent-primary" data-action="repairAgent">
       <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.RepairAgent"}}
     </button>
     {{else}}
       {{#if puoScrivere}}
-      <button type="button" class="agent-primary" data-action="riparaAgent">
+      <button type="button" class="agent-primary" data-action="repairAgent">
         <i class="fa-solid fa-cart-plus"></i> {{localize "CPRX.ReplaceAgent"}} — {{prezzoAgent}} eb
       </button>
       {{/if}}

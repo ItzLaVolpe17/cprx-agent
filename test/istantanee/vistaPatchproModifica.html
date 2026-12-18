@@ -118,10 +118,10 @@
                 placeholder="Scrivi una bozza…">Convoglio a Watson.</textarea>
       <div class="agent-x-write-foot">
         <span class="agent-x-counter" data-contatore="patch">280</span>
-        <button type="button" class="agent-button-long" data-action="patchBozza" data-serve-testo="patch">
+        <button type="button" class="agent-button-long" data-action="patchDraft" data-serve-testo="patch">
           <i class="fa-regular fa-floppy-disk"></i> Aggiorna
         </button>
-        <button type="button" class="agent-x-publish" data-action="patchPubblica" data-serve-testo="patch">
+        <button type="button" class="agent-x-publish" data-action="patchPublish" data-serve-testo="patch">
           Pubblica
         </button>
       </div>
@@ -133,11 +133,11 @@
         <div class="agent-studio-row">
           <span class="agent-label">01:12 · 19/280</span>
           <span class="agent-studio-buttons">
-            <button type="button" class="agent-x-action" data-action="patchModifica" data-id="1"
+            <button type="button" class="agent-x-action" data-action="patchEdit" data-id="1"
                     title="Modifica"><i class="fa-solid fa-pen"></i></button>
-            <button type="button" class="agent-x-action togli" data-action="patchElimina" data-id="1"
+            <button type="button" class="agent-x-action togli" data-action="patchRemove" data-id="1"
                     title="Elimina"><i class="fa-regular fa-trash-can"></i></button>
-            <button type="button" class="agent-x-publish piccolo" data-action="patchPubblica" data-id="1">
+            <button type="button" class="agent-x-publish piccolo" data-action="patchPublish" data-id="1">
               Pubblica
             </button>
           </span>
@@ -156,7 +156,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -164,7 +164,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -172,7 +172,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -180,7 +180,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

@@ -12,7 +12,7 @@
     <span class="agent-console-group">{{this.titolo}}</span>
     {{#each this.schede}}
     <button type="button" class="agent-console-entry {{#if this.attiva}}attiva{{/if}}"
-            data-action="scheda" data-scheda="{{this.chiave}}">
+            data-action="sheet" data-scheda="{{this.chiave}}">
       <i class="{{this.icona}}"></i><span>{{this.etichetta}}{{#if this.conta}} <b class="agent-console-count">{{this.conta}}</b>{{/if}}</span>
     </button>
     {{/each}}
@@ -39,14 +39,14 @@
       {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLine"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
     </span>
     {{#if chiamata.inArrivo}}
-    <button type="button" class="agent-primary" data-action="masterRispondi">
+    <button type="button" class="agent-primary" data-action="masterAnswer">
       <i class="fa-solid fa-phone"></i> {{localize "CPRX.Answer"}}
     </button>
-    <button type="button" data-action="masterRiaggancia">
+    <button type="button" data-action="masterHangUp">
       <i class="fa-solid fa-phone-slash"></i> {{localize "CPRX.Decline"}}
     </button>
     {{else}}
-    <button type="button" data-action="masterRiaggancia">
+    <button type="button" data-action="masterHangUp">
       <i class="fa-solid fa-phone-slash"></i> {{#if chiamata.inLinea}}{{localize "CPRX.HangUp"}}{{else}}{{localize "CPRX.Cancel"}}{{/if}}
     </button>
     {{/if}}
@@ -55,7 +55,7 @@
   {{#if avvisoTavolo}}
   <div class="agent-console-notice">
     <span>{{localize "CPRX.ConsoleTableEmpty"}}</span>
-    <button type="button" data-action="scheda" data-scheda="tavolo">
+    <button type="button" data-action="sheet" data-scheda="tavolo">
       <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleGoTable"}}
     </button>
   </div>

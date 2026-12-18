@@ -61,13 +61,13 @@
 
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="apriApp" data-app="messaggi">
+      <button type="button" class="agent-back agent-only-icon" data-action="openApp" data-app="messaggi">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="fa-solid fa-comment-sms"></i> Rogue</h3>
-      <button type="button" class="agent-only-icon" data-action="chiama" data-numero="555-0001"
+      <button type="button" class="agent-only-icon" data-action="call" data-numero="555-0001"
               title="Call"><i class="fa-solid fa-phone"></i></button>
-      <button type="button" class="agent-only-icon" data-action="cancellaChat"
+      <button type="button" class="agent-only-icon" data-action="deleteChat"
               data-numero="555-0001" title="Delete chat">
         <i class="fa-solid fa-trash"></i>
       </button>
@@ -161,7 +161,7 @@
 
     <div class="agent-write">
       <textarea name="testo" rows="2" placeholder="Write a message, Enter to send"></textarea>
-      <button type="button" class="agent-primary agent-only-icon" data-action="inviaSms"
+      <button type="button" class="agent-primary agent-only-icon" data-action="sendSms"
               title="Send"><i class="fa-solid fa-paper-plane"></i></button>
     </div>
   </div>
@@ -194,7 +194,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -202,7 +202,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -210,7 +210,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="banca"
+            data-action="openApp" data-app="banca"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -218,7 +218,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

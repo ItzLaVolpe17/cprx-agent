@@ -18,12 +18,12 @@
     {{!-- La griglia del mese. Le celle sono bottoni: toccarne una apre il
           suo giorno qui sotto. --}}
     <div class="agent-cal-bar">
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="{{precedente}}" title="{{localize 'CPRX.CalPrevious'}}">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <span class="agent-cal-month">{{intestazioneMese}}</span>
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="{{seguente}}" title="{{localize 'CPRX.CalFollowing'}}">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
@@ -38,7 +38,7 @@
       {{#if this.fuori}}
       <span class="agent-cal-cell fuori">{{this.numero}}</span>
       {{else}}
-      <button type="button" data-action="calGiorno" data-giorno="{{this.chiave}}"
+      <button type="button" data-action="calDay" data-giorno="{{this.chiave}}"
               class="agent-cal-cell{{#if this.oggi}} oggi{{/if}}{{#if this.scelto}} scelto{{/if}}">
         {{this.numero}}
         {{#if this.punto}}<span class="agent-cal-dot"></span>{{/if}}
@@ -48,7 +48,7 @@
     </div>
 
     {{#if tornaOggi}}
-    <button type="button" class="agent-confirm" data-action="calMese" data-mese="0">
+    <button type="button" class="agent-confirm" data-action="calMonth" data-mese="0">
       <i class="fa-solid fa-rotate-left"></i> {{localize "CPRX.CalBackToday"}}
     </button>
     {{/if}}
@@ -137,10 +137,10 @@
         <textarea name="dtNota" rows="3" placeholder="{{localize 'CPRX.DtNoteExample'}}">{{dtVoce.nota}}</textarea>
       </label>
       <div class="agent-form-actions">
-        <button type="button" class="agent-primary" data-action="dtSalva">
+        <button type="button" class="agent-primary" data-action="dtSave">
           <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
         </button>
-        <button type="button" data-action="dtAnnulla">{{localize "CPRX.Cancel"}}</button>
+        <button type="button" data-action="dtCancel">{{localize "CPRX.Cancel"}}</button>
       </div>
     </div>
 
@@ -162,10 +162,10 @@
     {{#if dtModificabile}}
     {{#if puoScrivere}}
     <div class="agent-form-actions">
-      <button type="button" data-action="dtApri">
+      <button type="button" data-action="dtOpen">
         <i class="fa-solid fa-pen"></i> {{localize "CPRX.DtChange"}}
       </button>
-      <button type="button" class="agent-red" data-action="dtRitira">
+      <button type="button" class="agent-red" data-action="dtWithdraw">
         <i class="fa-solid fa-xmark"></i> {{localize "CPRX.DtWithdraw"}}
       </button>
     </div>
@@ -175,7 +175,7 @@
     {{else}}
     <p class="agent-empty">{{localize "CPRX.DtNothingDeclared"}}</p>
     {{#if puoScrivere}}
-    <button type="button" class="agent-primary agent-confirm" data-action="dtApri">
+    <button type="button" class="agent-primary agent-confirm" data-action="dtOpen">
       <i class="fa-solid fa-calendar-check"></i> {{localize "CPRX.DtDeclare"}}
     </button>
     {{/if}}

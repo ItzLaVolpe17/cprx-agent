@@ -78,11 +78,11 @@
     </div>
 
     <div class="agent-keypad">
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="1">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="1">
         <span class="agent-button-figure">1</span>
         <span class="agent-button-letters"></span>
       </button>
-      <button type="button" class="agent-button" data-action="cifra" data-cifra="2">
+      <button type="button" class="agent-button" data-action="digit" data-cifra="2">
         <span class="agent-button-figure">2</span>
         <span class="agent-button-letters">ABC</span>
       </button>
@@ -90,11 +90,11 @@
 
     <div class="agent-call-row">
       <span class="agent-call-empty" aria-hidden="true"></span>
-      <button type="button" class="agent-round agent-round-green" data-action="chiama"
+      <button type="button" class="agent-round agent-round-green" data-action="call"
               title="Chiama" aria-label="Chiama">
         <i class="fa-solid fa-phone"></i>
       </button>
-      <button type="button" class="agent-round agent-round-bare" data-action="cancellaCifra"
+      <button type="button" class="agent-round agent-round-bare" data-action="deleteDigit"
               title="Cancella" aria-label="Cancella">
         <i class="fa-solid fa-delete-left"></i>
       </button>
@@ -105,19 +105,19 @@
 
     <nav class="agent-tabs-basso">
       <button type="button" class="agent-tab-basso attiva"
-              data-action="telefonoScheda" data-scheda="tastierino">
+              data-action="phoneSheet" data-scheda="tastierino">
         <i class="i"></i>
         <span>Tastierino</span>
         
       </button>
       <button type="button" class="agent-tab-basso "
-              data-action="telefonoScheda" data-scheda="recenti">
+              data-action="phoneSheet" data-scheda="recenti">
         <i class="i"></i>
         <span>Recenti</span>
         <b class="agent-count">2</b>
       </button>
       <button type="button" class="agent-tab-basso "
-              data-action="telefonoScheda" data-scheda="contatti">
+              data-action="phoneSheet" data-scheda="contatti">
         <i class="i"></i>
         <span>Contatti</span>
         
@@ -151,7 +151,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -159,7 +159,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -167,7 +167,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -175,7 +175,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

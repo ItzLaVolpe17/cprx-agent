@@ -117,10 +117,10 @@
       <span class="agent-elo-hp-figure">40<small>/40</small></span>
       <span class="agent-elf-bar"><i style="width: %"></i></span>
       <span class="agent-elf-more-less">
-        <button type="button" data-action="eloPf" data-delta="-5" title="−5">−5</button>
-        <button type="button" data-action="eloPf" data-delta="-1" title="−1">−</button>
-        <button type="button" data-action="eloPf" data-delta="1" title="+1">+</button>
-        <button type="button" data-action="eloPf" data-pieno="1" title="Di nuovo al massimo"><i class="fa-solid fa-heart"></i></button>
+        <button type="button" data-action="eloHp" data-delta="-5" title="−5">−5</button>
+        <button type="button" data-action="eloHp" data-delta="-1" title="−1">−</button>
+        <button type="button" data-action="eloHp" data-delta="1" title="+1">+</button>
+        <button type="button" data-action="eloHp" data-pieno="1" title="Di nuovo al massimo"><i class="fa-solid fa-heart"></i></button>
       </span>
       <span class="agent-elo-hp-thresholds">Gravemente ferito  · TS morte </span>
     </div>
@@ -132,17 +132,17 @@
       <p class="agent-step fatto"><span>3</span> Sali di Rango</p>
       <p class="agent-note">nota</p>
       <div class="agent-elo-stat agent-elo-stat-choice">
-        <button type="button" class="agent-elo-stat-entry" data-action="eloSali" data-stat="ref"
+        <button type="button" class="agent-elo-stat-entry" data-action="eloRankUp" data-stat="ref"
                 >
           <b>8<i class="fa-solid fa-arrow-up"></i></b><small>RIF</small>
         </button>
-        <button type="button" class="agent-elo-stat-entry" data-action="eloSali" data-stat="dex"
+        <button type="button" class="agent-elo-stat-entry" data-action="eloRankUp" data-stat="dex"
                 disabled>
           <b>10<i class="fa-solid fa-arrow-up"></i></b><small>DES</small>
         </button>
       </div>
       <p class="agent-note">Al Rango 3 arriva il titolo: la STAT alzata di più nei tre Ranghi, Wayfarer se sono tre diverse.</p>
-      <button type="button" class="agent-button-long" data-action="eloSaliApri">Annulla</button>
+      <button type="button" class="agent-button-long" data-action="eloRankUpOpen">Annulla</button>
     </div>
 
     <ul class="agent-list agent-elo-rows">
@@ -155,7 +155,7 @@
     </ul>
 
     <div class="agent-elo-foot">
-      <button type="button" class="agent-button-long" data-action="eloModifica">
+      <button type="button" class="agent-button-long" data-action="eloEdit">
         <i class="fa-solid fa-pen"></i> Nome, Elfline e campo
       </button>
     </div>
@@ -176,7 +176,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -184,7 +184,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -192,7 +192,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -200,7 +200,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

@@ -17,7 +17,7 @@
     <div class="agent-pills">
       {{#each fasce}}
       <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="fasciaStore" data-fascia="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="bandStore" data-fascia="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
@@ -44,16 +44,16 @@
         <span class="agent-store-default">{{localize "CPRX.StoreOnlyMaster"}}</span>
         {{else if ../puoScrivere}}
         {{#unless this.posseduta}}
-        <button type="button" class="agent-pill agent-store-button" data-action="compraApp"
+        <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
                 data-chiave="{{this.chiave}}" {{#if this.troppoCara}}disabled{{/if}}>
           {{#if this.gratuita}}{{localize "CPRX.StoreGet"}}{{else}}{{this.prezzo}} eb{{/if}}
         </button>
         {{else}}
           {{#if this.installata}}
-          <button type="button" class="agent-pill agent-store-button" data-action="disinstallaApp"
+          <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
                   data-chiave="{{this.chiave}}">{{localize "CPRX.Uninstall"}}</button>
           {{else}}
-          <button type="button" class="agent-pill agent-store-button attiva" data-action="installaApp"
+          <button type="button" class="agent-pill agent-store-button attiva" data-action="installApp"
                   data-chiave="{{this.chiave}}">{{localize "CPRX.Install"}}</button>
           {{/if}}
         {{/unless}}

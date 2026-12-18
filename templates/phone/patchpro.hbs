@@ -49,7 +49,7 @@
     <nav class="agent-x-sheets">
       {{#each patchSchede}}
       <button type="button" class="agent-x-sheet {{#if this.attiva}}attiva{{/if}}"
-              data-action="patchScheda" data-scheda="{{this.chiave}}">
+              data-action="patchSheet" data-scheda="{{this.chiave}}">
         {{this.etichetta}}{{#if this.conta}} <small>{{this.conta}}</small>{{/if}}
       </button>
       {{/each}}
@@ -64,10 +64,10 @@
                 placeholder="{{localize 'CPRX.PatchWrite'}}">{{patchTestoEditor}}</textarea>
       <div class="agent-x-write-foot">
         <span class="agent-x-counter" data-contatore="patch">{{patchCaratteri}}</span>
-        <button type="button" class="agent-button-long" data-action="patchBozza" data-serve-testo="patch">
+        <button type="button" class="agent-button-long" data-action="patchDraft" data-serve-testo="patch">
           <i class="fa-regular fa-floppy-disk"></i> {{#if patchInModifica}}{{localize "CPRX.PatchRefreshDraft"}}{{else}}{{localize "CPRX.PatchSaveDraft"}}{{/if}}
         </button>
-        <button type="button" class="agent-x-publish" data-action="patchPubblica" data-serve-testo="patch">
+        <button type="button" class="agent-x-publish" data-action="patchPublish" data-serve-testo="patch">
           {{localize "CPRX.GardenPublish"}}
         </button>
       </div>
@@ -85,11 +85,11 @@
           <span class="agent-label">{{this.quando}} · {{this.caratteri}}/280</span>
           {{#if ../patchPuoScrivere}}
           <span class="agent-studio-buttons">
-            <button type="button" class="agent-x-action" data-action="patchModifica" data-id="{{this.id}}"
+            <button type="button" class="agent-x-action" data-action="patchEdit" data-id="{{this.id}}"
                     title="{{localize 'CPRX.Edit'}}"><i class="fa-solid fa-pen"></i></button>
-            <button type="button" class="agent-x-action togli" data-action="patchElimina" data-id="{{this.id}}"
+            <button type="button" class="agent-x-action togli" data-action="patchRemove" data-id="{{this.id}}"
                     title="{{localize 'CPRX.Remove'}}"><i class="fa-regular fa-trash-can"></i></button>
-            <button type="button" class="agent-x-publish piccolo" data-action="patchPubblica" data-id="{{this.id}}">
+            <button type="button" class="agent-x-publish piccolo" data-action="patchPublish" data-id="{{this.id}}">
               {{localize "CPRX.GardenPublish"}}
             </button>
           </span>
@@ -109,7 +109,7 @@
     <ol class="agent-studio-list">
       {{#each patchElenco}}
       <li>
-        <button type="button" class="agent-studio-open" data-action="patchApriGarden" data-id="{{this.id}}">
+        <button type="button" class="agent-studio-open" data-action="patchOpenGarden" data-id="{{this.id}}">
           <p class="agent-x-text">{{this.testo}}</p>
           <span class="agent-studio-row">
             <span class="agent-label">{{this.quando}}</span>
@@ -132,7 +132,7 @@
     <ol class="agent-studio-list">
       {{#each patchElenco}}
       <li>
-        <button type="button" class="agent-studio-open agent-studio-top" data-action="patchApriGarden" data-id="{{this.id}}">
+        <button type="button" class="agent-studio-open agent-studio-top" data-action="patchOpenGarden" data-id="{{this.id}}">
           <span class="agent-studio-seat">{{this.posto}}</span>
           <span class="agent-studio-top-body">
             <span class="agent-x-text">{{this.testo}}</span>
@@ -161,7 +161,7 @@
         <div class="agent-x-body">
           <span class="agent-x-who"><b>{{this.autore}}</b> <span>{{this.handle}} · {{this.quando}}</span></span>
           <span class="agent-x-in-reply-to">{{localize "CPRX.PatchOnYour"}} «{{this.suPost}}»</span>
-          <button type="button" class="agent-x-opener" data-action="patchApriGarden" data-id="{{this.id}}">
+          <button type="button" class="agent-x-opener" data-action="patchOpenGarden" data-id="{{this.id}}">
             <p class="agent-x-text">{{this.testo}}</p>
           </button>
         </div>

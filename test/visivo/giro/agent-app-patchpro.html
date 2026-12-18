@@ -185,19 +185,19 @@
 
     <nav class="agent-x-sheets">
       <button type="button" class="agent-x-sheet attiva"
-              data-action="patchScheda" data-scheda="bozze">
+              data-action="patchSheet" data-scheda="bozze">
         Drafts
       </button>
       <button type="button" class="agent-x-sheet "
-              data-action="patchScheda" data-scheda="pubblicate">
+              data-action="patchSheet" data-scheda="pubblicate">
         Posted
       </button>
       <button type="button" class="agent-x-sheet "
-              data-action="patchScheda" data-scheda="top">
+              data-action="patchSheet" data-scheda="top">
         Top
       </button>
       <button type="button" class="agent-x-sheet "
-              data-action="patchScheda" data-scheda="risposte">
+              data-action="patchSheet" data-scheda="risposte">
         Replies
       </button>
     </nav>
@@ -208,10 +208,10 @@
                 placeholder="Write a draft…"></textarea>
       <div class="agent-x-write-foot">
         <span class="agent-x-counter" data-contatore="patch">280</span>
-        <button type="button" class="agent-button-long" data-action="patchBozza" data-serve-testo="patch">
+        <button type="button" class="agent-button-long" data-action="patchDraft" data-serve-testo="patch">
           <i class="fa-regular fa-floppy-disk"></i> Draft
         </button>
-        <button type="button" class="agent-x-publish" data-action="patchPubblica" data-serve-testo="patch">
+        <button type="button" class="agent-x-publish" data-action="patchPublish" data-serve-testo="patch">
           Post
         </button>
       </div>
@@ -230,7 +230,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -238,7 +238,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -246,7 +246,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="banca"
+            data-action="openApp" data-app="banca"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -254,7 +254,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

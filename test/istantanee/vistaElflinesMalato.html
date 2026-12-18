@@ -114,7 +114,7 @@
     <div class="agent-elo-notice">
       <i class="fa-solid fa-skull"></i>
       <span>Revive Sickness: MOVE a 1 finché non paghi la tassa.</span>
-      <button type="button" class="agent-pill" data-action="eloGuarisci">Paga · 2.000 gp</button>
+      <button type="button" class="agent-pill" data-action="eloHeal">Paga · 2.000 gp</button>
     </div>
 
     <div class="agent-elo-hp  ">
@@ -122,10 +122,10 @@
       <span class="agent-elo-hp-figure">25<small>/25</small></span>
       <span class="agent-elf-bar"><i style="width: %"></i></span>
       <span class="agent-elf-more-less">
-        <button type="button" data-action="eloPf" data-delta="-5" title="−5">−5</button>
-        <button type="button" data-action="eloPf" data-delta="-1" title="−1">−</button>
-        <button type="button" data-action="eloPf" data-delta="1" title="+1">+</button>
-        <button type="button" data-action="eloPf" data-pieno="1" title="Di nuovo al massimo"><i class="fa-solid fa-heart"></i></button>
+        <button type="button" data-action="eloHp" data-delta="-5" title="−5">−5</button>
+        <button type="button" data-action="eloHp" data-delta="-1" title="−1">−</button>
+        <button type="button" data-action="eloHp" data-delta="1" title="+1">+</button>
+        <button type="button" data-action="eloHp" data-pieno="1" title="Di nuovo al massimo"><i class="fa-solid fa-heart"></i></button>
       </span>
       <span class="agent-elo-hp-thresholds">Gravemente ferito  · TS morte </span>
     </div>
@@ -137,7 +137,7 @@
     </div>
 
     <div class="agent-elo-actions">
-      <button type="button" class="agent-button-long" data-action="eloMorte">
+      <button type="button" class="agent-button-long" data-action="eloDeath">
         <i class="fa-solid fa-skull-crossbones"></i> L&#x27;elfo è morto
       </button>
     </div>
@@ -152,7 +152,7 @@
     </ul>
 
     <div class="agent-elo-foot">
-      <button type="button" class="agent-button-long" data-action="eloModifica">
+      <button type="button" class="agent-button-long" data-action="eloEdit">
         <i class="fa-solid fa-pen"></i> Nome, Elfline e campo
       </button>
     </div>
@@ -173,7 +173,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -181,7 +181,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -189,7 +189,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -197,7 +197,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

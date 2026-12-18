@@ -78,7 +78,7 @@
           <div class="agent-grid">
             {{#each app}}
             <button type="button" class="agent-icon app-{{this.chiave}}"
-                    data-action="apriApp" data-app="{{this.chiave}}">
+                    data-action="openApp" data-app="{{this.chiave}}">
               <span class="agent-icon-plate"><i class="{{this.icona}}"></i></span>
               <span class="agent-icon-name">{{this.etichetta}}</span>
               {{#if this.conteggio}}<span class="agent-dot-small">{{this.conteggio}}</span>{{/if}}
@@ -87,7 +87,7 @@
 
             {{#each installate}}
             <button type="button" class="agent-icon app-{{this.chiave}}"
-                    data-action="apriApp" data-app="{{this.chiave}}">
+                    data-action="openApp" data-app="{{this.chiave}}">
               <span class="agent-icon-plate"><i class="{{this.icona}}"></i></span>
               <span class="agent-icon-name">{{this.etichetta}}</span>
               {{#if this.conteggio}}<span class="agent-dot-small">{{this.conteggio}}</span>{{/if}}
@@ -118,12 +118,12 @@
 
           {{!-- Interruttori veri: si premono e cambiano il flag subito. --}}
           <div class="agent-rows">
-            <button type="button" class="agent-row-status" data-action="commuta" data-flag="agentInterno"
+            <button type="button" class="agent-row-status" data-action="toggle" data-flag="agentInterno"
                     {{#unless puoScrivere}}disabled{{/unless}}>
               <span class="agent-row-name">{{localize "CPRX.AgentInternal"}}</span>
               <span class="agent-toggle {{#if agentInterno}}acceso{{/if}}"></span>
             </button>
-            <button type="button" class="agent-row-status" data-action="commuta" data-flag="gps"
+            <button type="button" class="agent-row-status" data-action="toggle" data-flag="gps"
                     {{#unless puoScrivere}}disabled{{/unless}}>
               <span class="agent-row-name">{{localize "CPRX.TrackingGps"}}</span>
               <span class="agent-toggle {{#if gps}}acceso{{/if}}"></span>
@@ -138,11 +138,11 @@
                 impostazioni per intero, e il blocco. --}}
           <div class="agent-rows">
             <button type="button" class="agent-row-status agent-row-go"
-                    data-action="apriApp" data-app="impostazioni">
+                    data-action="openApp" data-app="impostazioni">
               <span class="agent-row-name">{{localize "CPRX.Settings"}}</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
-            <button type="button" class="agent-row-status agent-row-go" data-action="blocca">
+            <button type="button" class="agent-row-status agent-row-go" data-action="lock">
               <span class="agent-row-name">{{localize "CPRX.LockDevice"}}</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
@@ -184,7 +184,7 @@
     <div class="agent-dots">
       {{#each pagine}}
       <button type="button" class="agent-dot-page {{#if this.attiva}}attivo{{/if}}"
-              data-action="pagina" data-pagina="{{this.indice}}"
+              data-action="page" data-pagina="{{this.indice}}"
               title="{{this.indice}}"><span></span></button>
       {{/each}}
     </div>

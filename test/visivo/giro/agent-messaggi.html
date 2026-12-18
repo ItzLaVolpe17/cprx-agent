@@ -75,16 +75,16 @@
 
     <div class="agent-pills">
       <button type="button" class="agent-pill attiva"
-              data-action="filtroMsg" data-filtro="tutti">All</button>
+              data-action="filterMsg" data-filtro="tutti">All</button>
       <button type="button" class="agent-pill "
-              data-action="filtroMsg" data-filtro="nuovi">Unread</button>
+              data-action="filterMsg" data-filtro="nuovi">Unread</button>
     </div>
 
     <ul class="agent-list">
       <li class="agent-entry agent-thread-row nuovo ">
         <span class="agent-round-initials">
           RO        </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="555-0001">
           <span class="agent-thread-header">
             <span class="agent-entry-title">Rogue</span>
@@ -96,7 +96,7 @@
           </span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="555-0001" title="Delete chat">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -105,7 +105,7 @@
       <li class="agent-entry agent-thread-row  ">
         <span class="agent-round-initials">
           KI        </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="555-0002">
           <span class="agent-thread-header">
             <span class="agent-entry-title">Kiwi</span>
@@ -117,7 +117,7 @@
           </span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="555-0002" title="Delete chat">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -126,7 +126,7 @@
       <li class="agent-entry agent-thread-row  ">
         <span class="agent-round-initials">
           JA        </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="555-3310">
           <span class="agent-thread-header">
             <span class="agent-entry-title">Judy Alvarez</span>
@@ -138,7 +138,7 @@
           </span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="555-3310" title="Delete chat">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -147,7 +147,7 @@
       <li class="agent-entry agent-thread-row  ">
         <span class="agent-round-initials">
           MB        </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="555-1006">
           <span class="agent-thread-header">
             <span class="agent-entry-title">Mr. Blue</span>
@@ -159,7 +159,7 @@
           </span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="555-1006" title="Delete chat">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -168,7 +168,7 @@
     </ul>
 
     <button type="button" class="agent-button-long "
-            data-action="compositore">
+            data-action="composer">
       + New message
     </button>
   </div>
@@ -202,7 +202,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -210,7 +210,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -218,7 +218,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="banca"
+            data-action="openApp" data-app="banca"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -226,7 +226,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

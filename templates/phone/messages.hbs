@@ -17,7 +17,7 @@
     <div class="agent-pills">
       {{#each filtriMsg}}
       <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="filtroMsg" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="filterMsg" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
@@ -34,7 +34,7 @@
           {{else if this.senzaNome}}<i class="fa-solid fa-user"></i>
           {{else}}{{this.iniziale}}{{/if}}
         </span>
-        <button type="button" class="agent-entry-open" data-action="apriConversazione"
+        <button type="button" class="agent-entry-open" data-action="openConversation"
                 data-numero="{{this.numero}}">
           <span class="agent-thread-header">
             <span class="agent-entry-title">{{this.nome}}</span>
@@ -47,7 +47,7 @@
         </button>
         {{#if ../puoScrivere}}
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="cancellaChat"
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
                   data-numero="{{this.numero}}" title="{{localize 'CPRX.DeleteChat'}}">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -67,14 +67,14 @@
     {{#if compositore}}
     <div class="agent-row">
       <input type="text" name="composto" value="" placeholder="{{localize 'CPRX.NewNumber'}}" />
-      <button type="button" class="agent-only-icon" data-action="apriConversazione"
+      <button type="button" class="agent-only-icon" data-action="openConversation"
               title="{{localize 'CPRX.Write'}}"><i class="fa-solid fa-pen-to-square"></i></button>
-      <button type="button" class="agent-only-icon" data-action="gruppoNuovo"
+      <button type="button" class="agent-only-icon" data-action="groupNew"
               title="{{localize 'CPRX.GroupNew'}}"><i class="fa-solid fa-users"></i></button>
     </div>
     {{/if}}
     <button type="button" class="agent-button-long {{#if compositore}}attivo{{/if}}"
-            data-action="compositore">
+            data-action="composer">
       {{#if compositore}}{{localize "CPRX.Cancel"}}{{else}}{{localize "CPRX.NewMessage"}}{{/if}}
     </button>
     {{/if}}

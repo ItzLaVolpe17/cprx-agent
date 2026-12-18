@@ -2,7 +2,7 @@
   <div class="agent-screen">
     {{#if scheda}}
     <div class="agent-mail-bar">
-      <button type="button" class="agent-button-text" data-action="fascicoloAnnulla">
+      <button type="button" class="agent-button-text" data-action="fileCancel">
         <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Cancel"}}
       </button>
       <span class="agent-mail-title">{{#if scheda.nuova}}{{localize "CPRX.GigNew"}}{{else}}{{scheda.titolo}}{{/if}}</span>
@@ -42,19 +42,19 @@
     </div>
 
     <div class="agent-actions-row">
-      <button type="button" class="agent-primary" data-action="gigSalva">
+      <button type="button" class="agent-primary" data-action="gigSave">
         <i class="fa-solid {{#if scheda.nuova}}fa-paper-plane{{else}}fa-floppy-disk{{/if}}"></i>
         {{#if scheda.nuova}}{{localize "CPRX.GigAssign"}}{{else}}{{localize "CPRX.Save"}}{{/if}}
       </button>
       {{#unless scheda.nuova}}
-      <button type="button" data-action="gigElimina" data-id="{{scheda.id}}">
+      <button type="button" data-action="gigRemove" data-id="{{scheda.id}}">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
       {{/unless}}
     </div>
     {{else}}
 
-    <button type="button" class="agent-primary agent-mail-compose" data-action="fascicoloNuovo">
+    <button type="button" class="agent-primary agent-mail-compose" data-action="fileNew">
       <i class="fa-solid fa-plus"></i> {{localize "CPRX.GigNew"}}
     </button>
     {{#if tavoloVuoto}}
@@ -64,7 +64,7 @@
     <div class="agent-pills">
       {{#each gigFiltri}}
       <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="gigFiltro" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="gigFilter" data-filtro="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
@@ -72,7 +72,7 @@
     <ul class="agent-list agent-gig-console">
       {{#each incarichi}}
       <li class="agent-entry stato-{{this.stato}}">
-        <button type="button" class="agent-entry-open" data-action="fascicoloApri" data-id="{{this.id}}">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
           <span class="agent-entry-title">{{this.titolo}}</span>
           <span class="agent-entry-under">
             <i class="fa-solid {{#if this.perTutti}}fa-users{{else}}fa-user{{/if}}"></i> {{this.perNome}}{{#if this.committente}} · {{this.committente}}{{/if}}{{#if this.ricompensa}} · {{this.ricompensa}}{{/if}}

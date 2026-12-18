@@ -2,7 +2,7 @@
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon"
-              data-action="{{#if zpostAperta}}zpostChiudi{{else}}{{#if zpostScrivi}}zpostChiudi{{else}}home{{/if}}{{/if}}">
+              data-action="{{#if zpostAperta}}zpostClose{{else}}{{#if zpostScrivi}}zpostClose{{else}}home{{/if}}{{/if}}">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -31,7 +31,7 @@
       <p class="agent-step"><span>2</span> {{localize "CPRX.StepWhatWrite"}}</p>
       <input type="text" name="oggetto" value="{{zpostOggetto}}" placeholder="{{localize 'CPRX.ZpostSubject'}}" />
       <textarea name="testo" rows="9" placeholder="{{localize 'CPRX.ZpostText'}}">{{zpostTesto}}</textarea>
-      <button type="button" class="agent-cta" data-action="zpostInvia">
+      <button type="button" class="agent-cta" data-action="zpostSend">
         <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Send"}}
       </button>
     </div>
@@ -48,14 +48,14 @@
     {{#if puoScrivere}}
     <div class="agent-pills agent-zpost-actions">
       {{#unless zpostAperta.uscente}}
-      <button type="button" class="agent-pill" data-action="zpostRispondi">
+      <button type="button" class="agent-pill" data-action="zpostAnswer">
         <i class="fa-solid fa-reply"></i> {{localize "CPRX.ZpostAnswer"}}
       </button>
       {{/unless}}
-      <button type="button" class="agent-pill" data-action="zpostInoltra">
+      <button type="button" class="agent-pill" data-action="zpostForward">
         <i class="fa-solid fa-share"></i> {{localize "CPRX.ZpostForward"}}
       </button>
-      <button type="button" class="agent-pill" data-action="zpostCancella">
+      <button type="button" class="agent-pill" data-action="zpostDelete">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostDeleteShort"}}
       </button>
     </div>
@@ -65,7 +65,7 @@
     <div class="agent-pills">
       {{#each zpostLinguette}}
       <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="zpostLinguetta" data-scheda="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="zpostTab" data-scheda="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </div>
 
@@ -76,7 +76,7 @@
       {{#each zpostElenco}}
       <li class="agent-entry agent-thread-row">
         <span class="agent-round-initials">{{this.iniziale}}</span>
-        <button type="button" class="agent-entry-open" data-action="zpostApri" data-id="{{this.idVoce}}">
+        <button type="button" class="agent-entry-open" data-action="zpostOpen" data-id="{{this.idVoce}}">
           <span class="agent-thread-header">
             <span class="agent-entry-title">{{this.chi}}</span>
             <span class="agent-thread-when">{{this.quando}}</span>
@@ -93,7 +93,7 @@
     {{/if}}
 
     {{#if puoScrivere}}
-    <button type="button" class="agent-button-long" data-action="zpostNuova">
+    <button type="button" class="agent-button-long" data-action="zpostNew">
       {{localize "CPRX.ZpostNew"}}
     </button>
     {{/if}}

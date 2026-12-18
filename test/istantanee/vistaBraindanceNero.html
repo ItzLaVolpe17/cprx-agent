@@ -107,18 +107,18 @@
 
       <div class="agent-bd-controls">
         <button type="button" class="agent-only-icon agent-round-small"
-                data-action="bdSalta" data-verso="indietro"
+                data-action="bdSkip" data-verso="indietro"
                 title="Shard precedente"
                 >
           <i class="fa-solid fa-backward-step"></i>
         </button>
         <button type="button" class="agent-only-icon agent-bd-play"
-                data-action="bdRiproduci" title="Riproduci"
+                data-action="bdPlay" title="Riproduci"
                 >
           <i class="fa-solid fa-play"></i>
         </button>
         <button type="button" class="agent-only-icon agent-round-small"
-                data-action="bdSalta" data-verso="avanti"
+                data-action="bdSkip" data-verso="avanti"
                 title="Shard successivo"
                 >
           <i class="fa-solid fa-forward-step"></i>
@@ -133,7 +133,7 @@
 
     <div class="agent-pills">
       <button type="button" class="agent-pill attiva"
-              data-action="bdFiltro" data-filtro="tatto"
+              data-action="bdFilter" data-filtro="tatto"
               >Tatto</button>
     </div>
 
@@ -156,7 +156,7 @@
 
     <ul class="agent-list">
       <li class="agent-entry agent-bd-row illegale corrente">
-        <button type="button" class="agent-entry-open" data-action="bdScegli" data-id="2">
+        <button type="button" class="agent-entry-open" data-action="bdChoose" data-id="2">
           <span class="agent-entry-title">Ultimo respiro</span>
           <span class="agent-entry-under">Illegale · 2′</span>
         </button>
@@ -171,7 +171,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -179,7 +179,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -187,7 +187,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -195,7 +195,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

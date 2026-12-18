@@ -117,12 +117,12 @@
       <span class="agent-elo-gold-figure"><i class="fa-solid fa-coins"></i> 180 <small>gp</small></span>
       <div class="agent-elo-gold-row">
         <input type="number" name="eloOroImporto" min="0" step="1" placeholder="gp" />
-        <button type="button" class="agent-pill" data-action="eloOro" data-segno="+">+</button>
-        <button type="button" class="agent-pill" data-action="eloOro" data-segno="-">−</button>
+        <button type="button" class="agent-pill" data-action="eloGold" data-segno="+">+</button>
+        <button type="button" class="agent-pill" data-action="eloGold" data-segno="-">−</button>
       </div>
       <span class="agent-label">Compra gp con eurodollari veri</span>
       <div class="agent-elo-pills">
-        <button type="button" class="agent-pill" data-action="eloCompraGp" data-eb="20">2.000 gp · 20 eb</button>
+        <button type="button" class="agent-pill" data-action="eloBuyGp" data-eb="20">2.000 gp · 20 eb</button>
       </div>
     </div>
 
@@ -139,7 +139,7 @@
         <span class="agent-elo-armory-price">100 gp</span>
         <span class="agent-elf-more-less">
           
-          <button type="button" data-action="eloCompra" data-chiave="arco"  title="Compra">+</button>
+          <button type="button" data-action="eloBuy" data-chiave="arco"  title="Compra">+</button>
         </span>
       </li>
       <li class="posseduto">
@@ -149,8 +149,8 @@
         </span>
         <span class="agent-elo-armory-price">10 gp <small>/10</small></span>
         <span class="agent-elf-more-less">
-          <button type="button" data-action="eloTogli" data-chiave="freccia" title="−1">−</button>
-          <button type="button" data-action="eloCompra" data-chiave="freccia"  title="Compra">+</button>
+          <button type="button" data-action="eloTakeOff" data-chiave="freccia" title="−1">−</button>
+          <button type="button" data-action="eloBuy" data-chiave="freccia"  title="Compra">+</button>
         </span>
       </li>
       <li class="">
@@ -161,7 +161,7 @@
         <span class="agent-elo-armory-price">50 gp</span>
         <span class="agent-elf-more-less">
           
-          <button type="button" data-action="eloCompra" data-chiave="erbe" disabled title="Compra">+</button>
+          <button type="button" data-action="eloBuy" data-chiave="erbe" disabled title="Compra">+</button>
         </span>
       </li>
     </ul>
@@ -180,7 +180,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -188,7 +188,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -196,7 +196,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -204,7 +204,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

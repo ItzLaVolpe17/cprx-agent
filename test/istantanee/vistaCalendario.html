@@ -72,12 +72,12 @@
     </div>
 
     <div class="agent-cal-bar">
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="-1" title="Mese precedente">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <span class="agent-cal-month">GENNAIO 2045</span>
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="1" title="Mese seguente">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
@@ -93,12 +93,12 @@
       <span class="agent-cal-initial" aria-hidden="true">D</span>
 
       <span class="agent-cal-cell fuori">29</span>
-      <button type="button" data-action="calGiorno" data-giorno="2045-01-01"
+      <button type="button" data-action="calDay" data-giorno="2045-01-01"
               class="agent-cal-cell">
         1
         <span class="agent-cal-dot"></span>
       </button>
-      <button type="button" data-action="calGiorno" data-giorno="2045-01-03"
+      <button type="button" data-action="calDay" data-giorno="2045-01-03"
               class="agent-cal-cell oggi scelto">
         3
         
@@ -178,10 +178,10 @@
     </div>
 
     <div class="agent-form-actions">
-      <button type="button" data-action="dtApri">
+      <button type="button" data-action="dtOpen">
         <i class="fa-solid fa-pen"></i> Cambia
       </button>
-      <button type="button" class="agent-red" data-action="dtRitira">
+      <button type="button" class="agent-red" data-action="dtWithdraw">
         <i class="fa-solid fa-xmark"></i> Ritira
       </button>
     </div>
@@ -223,7 +223,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -231,7 +231,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -239,7 +239,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -247,7 +247,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

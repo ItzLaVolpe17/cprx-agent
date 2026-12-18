@@ -25,7 +25,7 @@
           {{#if this.scatta}}
           <input type="text" name="watchNota-{{../id}}" class="agent-watch-note"
                  placeholder="{{localize 'CPRX.WatchNotePlaceholder'}}" />
-          <button type="button" data-action="watchScatta" data-id="{{../id}}">
+          <button type="button" data-action="watchTrigger" data-id="{{../id}}">
             <i class="fa-solid fa-bell"></i> {{localize "CPRX.WatchTrigger"}}
           </button>
           {{/if}}
@@ -34,11 +34,11 @@
             {{localize "CPRX.StatesFixed"}}
           </span>
           {{else if this.gestisci}}
-          <button type="button" data-action="husGestito" data-id="{{../id}}" data-voce="{{this.voce}}">
+          <button type="button" data-action="husHandled" data-id="{{../id}}" data-voce="{{this.voce}}">
             <i class="fa-solid fa-check"></i> {{localize "CPRX.StatesDone"}}
           </button>
           {{else}}
-          <button type="button" class="agent-red" data-action="revocaStato"
+          <button type="button" class="agent-red" data-action="revokeStatus"
                   data-id="{{../id}}" data-flag="{{this.flag}}"
                   title="{{localize 'CPRX.StatesRevoke'}}">
             <i class="fa-solid fa-power-off"></i> {{localize "CPRX.ConsoleTurnOff"}}

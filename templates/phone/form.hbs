@@ -1,7 +1,7 @@
   {{#if vistaForm}}
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="annulla">
+      <button type="button" class="agent-back agent-only-icon" data-action="cancel">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3>{{etichettaApp}}</h3>
@@ -42,10 +42,10 @@
 
       {{#if puoScrivere}}
       <div class="agent-form-actions">
-        <button type="button" class="agent-primary" data-action="salva">
+        <button type="button" class="agent-primary" data-action="save">
           <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
         </button>
-        <button type="button" data-action="annulla">{{localize "CPRX.Cancel"}}</button>
+        <button type="button" data-action="cancel">{{localize "CPRX.Cancel"}}</button>
       </div>
       {{else}}
       <p class="agent-empty">{{localize "CPRX.OnlyReading"}}</p>

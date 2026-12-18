@@ -18,7 +18,7 @@
     </div>
 
     {{#if puoScrivere}}
-    <button type="button" class="agent-cta" data-action="sentScansiona">
+    <button type="button" class="agent-cta" data-action="sentScan">
       {{localize "CPRX.SentScan"}}
     </button>
     {{/if}}
@@ -34,7 +34,7 @@
     <div class="agent-pills">
       {{#each sentQualitaScelte}}
       <button type="button" class="agent-pill {{#if this.scelta}}attiva{{/if}}"
-              data-action="sentQualita" data-qualita="{{this.chiave}}"
+              data-action="sentQuality" data-qualita="{{this.chiave}}"
               {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.etichetta}}</button>
       {{/each}}
     </div>
@@ -87,7 +87,7 @@
       {{#if sentRiavvio}}<span class="agent-label">{{sentRiavvio}}</span>{{/if}}
     </div>
     <p class="agent-note">{{localize "CPRX.SentRebootNote"}}</p>
-    <button type="button" class="agent-cta scarica" data-action="sentRiavvia">
+    <button type="button" class="agent-cta scarica" data-action="sentReboot">
       {{localize "CPRX.SentRebootNow"}} · {{sentMinuti}}′
     </button>
     {{/if}}

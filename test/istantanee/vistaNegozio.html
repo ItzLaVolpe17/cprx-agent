@@ -81,7 +81,7 @@
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="" placeholder="Cerca" />
-      <button type="button" class="agent-only-icon" data-action="cerca" title="Cerca">
+      <button type="button" class="agent-only-icon" data-action="search" title="Cerca">
         <i class="fa-solid fa-arrow-right"></i>
       </button>
     </div>
@@ -89,26 +89,26 @@
 
     <div class="agent-pills">
       <button type="button" class="agent-pill attiva"
-              data-action="abbordabili" data-tutti="1">Tutte</button>
+              data-action="affordable" data-tutti="1">Tutte</button>
       <button type="button" class="agent-pill "
-              data-action="abbordabili">Solo cio&#x27; che posso permettermi</button>
+              data-action="affordable">Solo cio&#x27; che posso permettermi</button>
     </div>
 
 
     <div class="agent-crumb">
-      <button type="button" class="agent-crumb-on" data-action="scegliCategoria" data-tipo="">
+      <button type="button" class="agent-crumb-on" data-action="chooseCategory" data-tipo="">
         <i class="fa-solid fa-chevron-left"></i>
         <span>Tutte le categorie</span>
       </button>
       <span class="agent-crumb-here">Equip</span>
-      <button type="button" class="agent-crumb-filter" data-action="scegliSotto" data-sotto="">
+      <button type="button" class="agent-crumb-filter" data-action="chooseSubcategory" data-sotto="">
         V <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
     <div class="agent-packs agent-under">
       <button type="button" class="agent-tab "
-              data-action="scegliSotto" data-sotto="v">V <b>1</b></button>
+              data-action="chooseSubcategory" data-sotto="v">V <b>1</b></button>
     </div>
 
     <div class="agent-section-row">
@@ -129,7 +129,7 @@
           <span class="agent-article-price">10 eb</span>
           <span class="agent-article-stock">D</span>
         </span>
-        <button type="button" class="agent-only-icon agent-round-small" data-action="compra" data-uuid="u"
+        <button type="button" class="agent-only-icon agent-round-small" data-action="buy" data-uuid="u"
                 title="Compra"
                 >
           <i class="fa-solid fa-cart-plus"></i>
@@ -161,7 +161,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -169,7 +169,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -177,7 +177,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -185,7 +185,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

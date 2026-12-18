@@ -82,7 +82,7 @@
           <ul class="agent-notices">
             <li>
               <button type="button" class="agent-notice genere-persa nuovo"
-                      data-action="apriConversazione" data-app="messaggi"
+                      data-action="openConversation" data-app="messaggi"
                       
                       data-numero="555-0001"
                       >
@@ -98,7 +98,7 @@
             </li>
             <li>
               <button type="button" class="agent-notice genere-entrata "
-                      data-action="apriApp" data-app="banca"
+                      data-action="openApp" data-app="banca"
                       
                       
                       >
@@ -114,7 +114,7 @@
             </li>
             <li>
               <button type="button" class="agent-notice genere-master "
-                      data-action="apriApp" data-app="lavori"
+                      data-action="openApp" data-app="lavori"
                       
                       
                       >
@@ -140,14 +140,14 @@
 
           <div class="agent-grid">
             <button type="button" class="agent-icon app-contatti"
-                    data-action="apriApp" data-app="contatti">
+                    data-action="openApp" data-app="contatti">
               <span class="agent-icon-plate"><i class="i"></i></span>
               <span class="agent-icon-name">Contatti</span>
               <span class="agent-dot-small">2</span>
             </button>
 
             <button type="button" class="agent-icon app-ncpd"
-                    data-action="apriApp" data-app="ncpd">
+                    data-action="openApp" data-app="ncpd">
               <span class="agent-icon-plate"><i class="i"></i></span>
               <span class="agent-icon-name">NCPD</span>
               
@@ -175,12 +175,12 @@
           </div>
 
           <div class="agent-rows">
-            <button type="button" class="agent-row-status" data-action="commuta" data-flag="agentInterno"
+            <button type="button" class="agent-row-status" data-action="toggle" data-flag="agentInterno"
                     >
               <span class="agent-row-name">Agent interno (impiantato)</span>
               <span class="agent-toggle acceso"></span>
             </button>
-            <button type="button" class="agent-row-status" data-action="commuta" data-flag="gps"
+            <button type="button" class="agent-row-status" data-action="toggle" data-flag="gps"
                     >
               <span class="agent-row-name">Tracciamento GPS</span>
               <span class="agent-toggle "></span>
@@ -193,11 +193,11 @@
 
           <div class="agent-rows">
             <button type="button" class="agent-row-status agent-row-go"
-                    data-action="apriApp" data-app="impostazioni">
+                    data-action="openApp" data-app="impostazioni">
               <span class="agent-row-name">Impostazioni</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
-            <button type="button" class="agent-row-status agent-row-go" data-action="blocca">
+            <button type="button" class="agent-row-status agent-row-go" data-action="lock">
               <span class="agent-row-name">Blocca dispositivo</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
@@ -226,13 +226,13 @@
 
     <div class="agent-dots">
       <button type="button" class="agent-dot-page attivo"
-              data-action="pagina" data-pagina="0"
+              data-action="page" data-pagina="0"
               title="0"><span></span></button>
       <button type="button" class="agent-dot-page "
-              data-action="pagina" data-pagina="1"
+              data-action="page" data-pagina="1"
               title="1"><span></span></button>
       <button type="button" class="agent-dot-page "
-              data-action="pagina" data-pagina="2"
+              data-action="page" data-pagina="2"
               title="2"><span></span></button>
     </div>
 
@@ -278,7 +278,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -286,7 +286,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -294,7 +294,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -302,7 +302,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

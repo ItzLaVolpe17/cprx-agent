@@ -27,10 +27,10 @@
         {{/unless}}
         {{#if puoScrivere}}
         <div class="agent-form-actions">
-          <button type="button" class="agent-primary" data-action="accettaSfida">
+          <button type="button" class="agent-primary" data-action="acceptChallenge">
             <i class="fa-solid fa-gamepad"></i> {{localize "CPRX.Accept"}}
           </button>
-          <button type="button" data-action="rifiutaSfida">{{localize "CPRX.Decline"}}</button>
+          <button type="button" data-action="declineChallenge">{{localize "CPRX.Decline"}}</button>
         </div>
         {{/if}}
       </div>
@@ -40,7 +40,7 @@
         <span class="agent-call-name">{{sfida.nome}}</span>
         {{#if sfida.posta}}<span class="agent-arena-mail">{{sfida.posta}}</span>{{/if}}
         {{#if puoScrivere}}
-        <button type="button" data-action="rifiutaSfida">{{localize "CPRX.Cancel"}}</button>
+        <button type="button" data-action="declineChallenge">{{localize "CPRX.Cancel"}}</button>
         {{/if}}
       </div>
       {{/if}}
@@ -59,7 +59,7 @@
             <span><b>{{gladiatore.ref}}</b> REF</span>
           </div>
         </div>
-        <button type="button" class="agent-only-icon" data-action="gladiatoreApri"
+        <button type="button" class="agent-only-icon" data-action="gladiatorOpen"
                 title="{{localize 'CPRX.ArenaOpenSheet'}}">
           <i class="fa-solid fa-up-right-from-square"></i>
         </button>
@@ -87,13 +87,13 @@
           <option value="{{this.id}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}}</option>
           {{/each}}
         </select>
-        <button type="button" class="agent-button-text" data-action="gladiatoreScegli">
+        <button type="button" class="agent-button-text" data-action="gladiatorChoose">
           <i class="fa-solid fa-link"></i> {{localize "CPRX.ArenaLink"}}</button>
       </div>
       {{else}}
       <div class="agent-step-choice">
         <span class="agent-step-name">{{gladiatore.nome}}</span>
-        <button type="button" class="agent-button-long" data-action="gladiatoreCambia">{{localize "CPRX.StepChange"}}</button>
+        <button type="button" class="agent-button-long" data-action="gladiatorChange">{{localize "CPRX.StepChange"}}</button>
       </div>
       {{/if}}
 
@@ -103,14 +103,14 @@
       <div class="agent-step-choice">
         <span class="agent-round-initials">{{trasf.scelto.iniziale}}</span>
         <span class="agent-step-name">{{trasf.scelto.nome}}</span>
-        <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
+        <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">{{localize "CPRX.StepChange"}}</button>
       </div>
       {{else}}
       {{#unless trasf.vuoto}}
       <ul class="agent-list">
         {{#each trasf.destinatari}}
         <li class="agent-entry">
-          <button type="button" class="agent-entry-open agent-step-row" data-action="trasfA" data-numero="{{this.numero}}">
+          <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="{{this.numero}}">
             <span class="agent-round-initials">{{this.iniziale}}</span>
             <span class="agent-entry-text">
               <span class="agent-entry-title">{{this.nome}}</span>
@@ -124,7 +124,7 @@
       {{/unless}}
       <div class="agent-row agent-step-number">
         <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
-        <button type="button" class="agent-button-text" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
+        <button type="button" class="agent-button-text" data-action="transferNumber">{{localize "CPRX.StepUse"}}</button>
       </div>
       {{/if}}
 
@@ -135,10 +135,10 @@
       <input type="text" name="posta" value="{{posta}}"
              placeholder="{{localize 'CPRX.ArenaMailNote'}}" />
       <div class="agent-form-actions">
-        <button type="button" data-action="sfida" data-modo="amichevole">
+        <button type="button" data-action="challenge" data-modo="amichevole">
           <i class="fa-solid fa-hand-fist"></i> {{localize "CPRX.ArenaFriendly"}}
         </button>
-        <button type="button" class="agent-red" data-action="sfida" data-modo="classificata">
+        <button type="button" class="agent-red" data-action="challenge" data-modo="classificata">
           <i class="fa-solid fa-skull"></i> {{localize "CPRX.ArenaRanked"}}
         </button>
       </div>

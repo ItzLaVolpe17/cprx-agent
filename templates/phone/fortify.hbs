@@ -18,10 +18,10 @@
       <span class="agent-call-number">{{marcatura.quando}}</span>
       {{#if puoScrivere}}
       <div class="agent-form-actions">
-        <button type="button" class="agent-primary" data-action="fortifyUsa">
+        <button type="button" class="agent-primary" data-action="fortifyUse">
           <i class="fa-solid fa-dice-d6"></i> {{localize "CPRX.FortifyUse"}}
         </button>
-        <button type="button" data-action="fortifyScarta">{{localize "CPRX.Discard"}}</button>
+        <button type="button" data-action="fortifyDiscard">{{localize "CPRX.Discard"}}</button>
       </div>
       {{/if}}
     </div>
@@ -32,7 +32,7 @@
       <input type="text" name="bersaglio" value="{{bersaglio}}"
              placeholder="{{localize 'CPRX.FortifyExample'}}" />
     </label>
-    <button type="button" class="agent-cta" data-action="fortifyScandisci">
+    <button type="button" class="agent-cta" data-action="fortifyScan">
       <i class="fa-solid fa-magnifying-glass-chart"></i> {{localize "CPRX.FortifyScan"}}
     </button>
 
@@ -46,7 +46,7 @@
     <div class="agent-fortify-covers">
       {{#each coperture}}
       <button type="button" class="agent-fortify-cover {{#if this.scelta}}scelta{{/if}}"
-              data-action="fortifyCopertura" data-copertura="{{this.chiave}}">
+              data-action="fortifyCover" data-copertura="{{this.chiave}}">
         <span class="agent-fortify-cover-name">{{this.nome}}</span>
         <span class="agent-fortify-cover-hp">{{this.pf}}</span>
       </button>

@@ -81,7 +81,7 @@
     <p class="agent-step fatto"><span>1</span> Cosa ti serve</p>
     <div class="agent-pricelist">
       <button type="button" class="agent-pricelist-entry scelto"
-              data-action="medscanLivello" data-livello="pronto" >
+              data-action="medscanLevel" data-livello="pronto" >
         <span class="agent-pricelist-head">
           <span class="agent-pricelist-name">Pronto soccorso</span>
           <span class="agent-pricelist-price">
@@ -96,13 +96,13 @@
     <p class="agent-step "><span>2</span> Per chi</p>
     <div class="agent-pills">
       <button type="button" class="agent-pill "
-              data-action="medscanPer" data-per="io">Per me</button>
+              data-action="medscanFor" data-per="io">Per me</button>
       <button type="button" class="agent-pill attiva"
-              data-action="medscanPer" data-per="altro">Per un altro Agent</button>
+              data-action="medscanFor" data-per="altro">Per un altro Agent</button>
     </div>
     <ul class="agent-list">
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="trasfA" data-numero="555-0001">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-0001">
           <span class="agent-round-initials">R</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Rogue</span>
@@ -114,11 +114,11 @@
     </ul>
     <div class="agent-row agent-step-number">
       <input type="text" name="trasfNumero" value="" placeholder="Oppure scrivi un numero" />
-      <button type="button" class="agent-button-text" data-action="trasfNumero">Usa</button>
+      <button type="button" class="agent-button-text" data-action="transferNumber">Usa</button>
     </div>
 
     <button type="button" class="agent-cta scarica"
-            data-action="medscanRichiedi" data-livello="pronto">
+            data-action="medscanRequest" data-livello="pronto">
       <i class="fa-solid fa-kit-medical"></i> Collega per … · Pronto soccorso · 100 eb
     </button>
   </div>
@@ -145,7 +145,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -153,7 +153,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -161,7 +161,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -169,7 +169,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

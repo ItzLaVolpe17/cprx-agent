@@ -59,7 +59,7 @@
     </header>
 
     <div class="agent-step-head">
-      <button type="button" class="agent-button-long" data-action="bancaPannello" data-pannello="invia">
+      <button type="button" class="agent-button-long" data-action="bankPanel" data-pannello="invia">
         <i class="fa-solid fa-arrow-left"></i> Conto
       </button>
       <span class="agent-step-title">Invia</span>
@@ -68,15 +68,15 @@
     <div class="agent-step-choice">
       <span class="agent-round-initials">R</span>
       <span class="agent-step-name">Rogue</span>
-      <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">Cambia</button>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">Cambia</button>
     </div>
 
     <p class="agent-step fatto"><span>2</span> Quanto</p>
     <div class="agent-pills">
       <button type="button" class="agent-pill "
-              data-action="trasfImporto" data-importo="50">50</button>
+              data-action="transferAmount" data-importo="50">50</button>
       <button type="button" class="agent-pill attiva"
-              data-action="trasfImporto" data-importo="200">200</button>
+              data-action="transferAmount" data-importo="200">200</button>
     </div>
     <input type="number" name="importo" min="1" step="1" value="200"
            placeholder="Un altro importo" data-trasf-importo />
@@ -85,7 +85,7 @@
     <p class="agent-step"><span>3</span> Perché (facoltativo)</p>
     <input type="text" name="causale" value="" placeholder="Affitto, un debito, la tua parte…" />
 
-    <button type="button" class="agent-cta " data-action="bancaInvia"
+    <button type="button" class="agent-cta " data-action="bankSend"
             data-trasf-cta data-formato="CPRX.TransferSend" data-chi="Rogue">Invia 200 eb a Rogue</button>
     
   </div>
@@ -129,7 +129,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -137,7 +137,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -145,7 +145,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -153,7 +153,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

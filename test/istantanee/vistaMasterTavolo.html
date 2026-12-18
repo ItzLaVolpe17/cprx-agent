@@ -3,60 +3,60 @@
   <nav class="agent-console-side">
     <span class="agent-console-group">Al tavolo</span>
     <button type="button" class="agent-console-entry attiva"
-            data-action="scheda" data-scheda="tavolo">
+            data-action="sheet" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="posta">
+            data-action="sheet" data-scheda="posta">
       <i class="i"></i><span>posta</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="incarichi">
+            data-action="sheet" data-scheda="incarichi">
       <i class="i"></i><span>incarichi</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="banca">
+            data-action="sheet" data-scheda="banca">
       <i class="i"></i><span>banca</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="qg">
+            data-action="sheet" data-scheda="qg">
       <i class="i"></i><span>qg</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="tempo">
+            data-action="sheet" data-scheda="tempo">
       <i class="i"></i><span>tempo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="stati">
+            data-action="sheet" data-scheda="stati">
       <i class="i"></i><span>stati</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="arena">
+            data-action="sheet" data-scheda="arena">
       <i class="i"></i><span>arena</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="sessione">
+            data-action="sheet" data-scheda="sessione">
       <i class="i"></i><span>sessione</span>
     </button>
     <span class="agent-console-group">Archivi</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ncpd">
+            data-action="sheet" data-scheda="ncpd">
       <i class="i"></i><span>ncpd</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ziggurat">
+            data-action="sheet" data-scheda="ziggurat">
       <i class="i"></i><span>ziggurat</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="corp">
+            data-action="sheet" data-scheda="corp">
       <i class="i"></i><span>corp</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="braindance">
+            data-action="sheet" data-scheda="braindance">
       <i class="i"></i><span>braindance</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="garden">
+            data-action="sheet" data-scheda="garden">
       <i class="i"></i><span>garden</span>
     </button>
   </nav>
@@ -90,7 +90,7 @@
       <select name="candidato">
         <option value="3">Kiwi — 555-0002</option>
       </select>
-      <button type="button" class="agent-primary" data-action="aggiungiGiocatore">
+      <button type="button" class="agent-primary" data-action="addPlayer">
         <i class="fa-solid fa-plus"></i> Aggiungi
       </button>
     </div>
@@ -102,11 +102,11 @@
           <span class="agent-entry-under">555-0142</span>
         </div>
         <div class="agent-entry-actions">
-          <button type="button" data-action="impersona" data-id="1"
+          <button type="button" data-action="impersonate" data-id="1"
                   title="Apri il suo Agent">
             <i class="fa-solid fa-mobile-screen-button"></i> Apri Agent
           </button>
-          <button type="button" class="agent-only-icon" data-action="togliGiocatore"
+          <button type="button" class="agent-only-icon" data-action="removePlayer"
                   data-id="1" title="Togli dal tavolo">
             <i class="fa-solid fa-user-minus"></i>
           </button>
@@ -118,11 +118,11 @@
           <span class="agent-entry-under">555-0001</span>
         </div>
         <div class="agent-entry-actions">
-          <button type="button" data-action="impersona" data-id="2"
+          <button type="button" data-action="impersonate" data-id="2"
                   title="Apri il suo Agent">
             <i class="fa-solid fa-mobile-screen-button"></i> Apri Agent
           </button>
-          <button type="button" class="agent-only-icon" data-action="togliGiocatore"
+          <button type="button" class="agent-only-icon" data-action="removePlayer"
                   data-id="2" title="Togli dal tavolo">
             <i class="fa-solid fa-user-minus"></i>
           </button>
@@ -150,10 +150,10 @@
                placeholder="Ha tenuto testa a un Solo dei Maelstrom, davanti a tutti." />
       </label>
       <div class="agent-form-actions">
-        <button type="button" data-action="repMuovi" data-id="1" data-quanto="-1">−1</button>
-        <button type="button" data-action="repMuovi"
+        <button type="button" data-action="repMove" data-id="1" data-quanto="-1">−1</button>
+        <button type="button" data-action="repMove"
                 data-id="1" data-quanto="1">+1</button>
-        <button type="button" data-action="repMuovi"
+        <button type="button" data-action="repMove"
                 data-id="1" data-quanto="2">+2</button>
       </div>
     </div>

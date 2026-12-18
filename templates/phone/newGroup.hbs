@@ -1,7 +1,7 @@
   {{#if vistaNuovoGruppo}}
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="gruppoAnnulla">
+      <button type="button" class="agent-back agent-only-icon" data-action="groupCancel">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -38,7 +38,7 @@
     <p class="agent-step"><span>3</span> {{localize "CPRX.StepWhatWrite"}}</p>
     <textarea name="gruppoTesto" rows="3"
               placeholder="{{localize 'CPRX.GroupFirstMessage'}}"></textarea>
-    <button type="button" class="agent-cta" data-action="gruppoCrea">
+    <button type="button" class="agent-cta" data-action="groupCreate">
       <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GroupCreate"}}
     </button>
   </div>

@@ -683,7 +683,7 @@ function formattaInLinea(sfuggito) {
  * (`data-riga`), che e' l'unico modo di sapere quale spuntare: due voci
  * uguali in una lista della spesa sono due righe diverse.
  *
- * Con `spuntabile` le caselle sono bottoni con `data-action="notaSpunta"`;
+ * Con `spuntabile` le caselle sono bottoni con `data-action="noteCheck"`;
  * senza, sono icone e basta — chi non puo' scrivere la nota la legge.
  */
 export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
@@ -716,7 +716,7 @@ export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
       const resto = formattaInLinea(esc(riga.slice(spunta[0].length)));
       const icona = `<i class="${fatta ? "fa-solid fa-square-check" : "fa-regular fa-square"}"></i>`;
       const casella = spuntabile
-        ? `<button type="button" class="agent-note-check" data-action="notaSpunta" data-id="${esc(id)}" data-riga="${indice}" aria-pressed="${fatta}">${icona}</button>`
+        ? `<button type="button" class="agent-note-check" data-action="noteCheck" data-id="${esc(id)}" data-riga="${indice}" aria-pressed="${fatta}">${icona}</button>`
         : `<span class="agent-note-check">${icona}</span>`;
       pezzi.push(`<li class="${fatta ? "fatta" : ""}">${casella}<span>${resto}</span></li>`);
       return;

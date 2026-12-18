@@ -12,7 +12,7 @@
         <option value="{{this.id}}">{{this.nome}} — {{this.numero}}</option>
         {{/each}}
       </select>
-      <button type="button" class="agent-primary" data-action="aggiungiGiocatore">
+      <button type="button" class="agent-primary" data-action="addPlayer">
         <i class="fa-solid fa-plus"></i> {{localize "CPRX.ConsoleAdd"}}
       </button>
     </div>
@@ -28,11 +28,11 @@
           <span class="agent-entry-under">{{this.numero}}</span>
         </div>
         <div class="agent-entry-actions">
-          <button type="button" data-action="impersona" data-id="{{this.id}}"
+          <button type="button" data-action="impersonate" data-id="{{this.id}}"
                   title="{{localize 'CPRX.Impersonate'}}">
             <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleOpenAgent"}}
           </button>
-          <button type="button" class="agent-only-icon" data-action="togliGiocatore"
+          <button type="button" class="agent-only-icon" data-action="removePlayer"
                   data-id="{{this.id}}" title="{{localize 'CPRX.ConsoleRemoveTable'}}">
             <i class="fa-solid fa-user-minus"></i>
           </button>
@@ -65,12 +65,12 @@
                placeholder="{{localize 'CPRX.RepReasonExample'}}" />
       </label>
       <div class="agent-form-actions">
-        <button type="button" data-action="repMuovi" data-id="{{this.id}}" data-quanto="-1">−1</button>
+        <button type="button" data-action="repMove" data-id="{{this.id}}" data-quanto="-1">−1</button>
         {{!-- Tre tasti uguali: togliere e dare REP sono la stessa decisione,
               e un +1 pieno accanto a un −1 vuoto suggeriva quale premere. --}}
-        <button type="button" data-action="repMuovi"
+        <button type="button" data-action="repMove"
                 data-id="{{this.id}}" data-quanto="1">+1</button>
-        <button type="button" data-action="repMuovi"
+        <button type="button" data-action="repMove"
                 data-id="{{this.id}}" data-quanto="2">+2</button>
       </div>
       {{/if}}

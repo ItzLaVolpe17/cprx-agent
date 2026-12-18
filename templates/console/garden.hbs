@@ -9,7 +9,7 @@
       </label>
       <textarea name="gardenTesto" rows="3" placeholder="{{localize 'CPRX.GardenWrite'}}"></textarea>
       <div class="agent-actions-row">
-        <button type="button" class="agent-primary" data-action="gardenMPubblica">
+        <button type="button" class="agent-primary" data-action="gardenMPublish">
           <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GardenPublish"}}
         </button>
       </div>
@@ -38,7 +38,7 @@
           {{#each this.commenti}}
           <li>
             <span><b>{{this.autore}}</b>{{#if this.master}} <span class="agent-console-your">{{localize "CPRX.GardenYour"}}</span>{{/if}} · {{this.testo}}</span>
-            <button type="button" class="agent-button-text" data-action="gardenMCancellaCommento"
+            <button type="button" class="agent-button-text" data-action="gardenMDeleteComment"
                     data-id="{{../id}}" data-commento="{{this.id}}">
               {{localize "CPRX.MailDeleteShort"}}
             </button>
@@ -52,19 +52,19 @@
           <input type="text" name="gardenCommento" placeholder="{{localize 'CPRX.GardenCommentWrite'}}" />
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="agent-primary" data-action="gardenMCommenta" data-id="{{this.id}}">
+          <button type="button" class="agent-primary" data-action="gardenMComment" data-id="{{this.id}}">
             {{localize "CPRX.GardenComment"}}
           </button>
-          <button type="button" data-action="gardenMCommentaApri" data-id="{{this.id}}">
+          <button type="button" data-action="gardenMCommentOpen" data-id="{{this.id}}">
             {{localize "CPRX.Cancel"}}
           </button>
         </div>
         {{else}}
         <div class="agent-actions-row">
-          <button type="button" data-action="gardenMCommentaApri" data-id="{{this.id}}">
+          <button type="button" data-action="gardenMCommentOpen" data-id="{{this.id}}">
             <i class="fa-solid fa-comment"></i> {{localize "CPRX.GardenComment"}}
           </button>
-          <button type="button" data-action="gardenMCancella" data-id="{{this.id}}">
+          <button type="button" data-action="gardenMDelete" data-id="{{this.id}}">
             <i class="fa-solid fa-trash"></i> {{localize "CPRX.GardenDelete"}}
           </button>
         </div>

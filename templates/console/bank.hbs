@@ -15,11 +15,11 @@
           <span class="agent-entry-under">{{this.causale}} · {{this.quando}}</span>
         </span>
         {{#if this.pagabile}}
-        <button type="button" class="agent-primary" data-action="richiestaPaga" data-richiesta="{{this.id}}">
+        <button type="button" class="agent-primary" data-action="requestPay" data-richiesta="{{this.id}}">
           <i class="fa-solid fa-check"></i> {{localize "CPRX.BankPay"}}
         </button>
         {{/if}}
-        <button type="button" data-action="richiestaRifiuta" data-richiesta="{{this.id}}">
+        <button type="button" data-action="requestDecline" data-richiesta="{{this.id}}">
           {{localize "CPRX.RequestDecline"}}
         </button>
       </li>
@@ -38,7 +38,7 @@
 
     {{!-- Il mese scatta quando lo dici tu, non quando avanza l'orologio. --}}
     <div class="agent-row">
-      <button type="button" class="agent-wide" data-action="riscuotiMese">
+      <button type="button" class="agent-wide" data-action="collectMonth">
         <i class="fa-solid fa-house-chimney"></i>
         {{localize "CPRX.HomeCollect"}} — {{canoneTavolo}} eb
       </button>
@@ -70,15 +70,15 @@
           <input type="text" name="causale" placeholder="{{localize 'CPRX.BankReason'}}" />
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="agent-primary" data-action="paga"
+          <button type="button" class="agent-primary" data-action="pay"
                   data-id="{{this.id}}" data-segno="piu">
             <i class="fa-solid fa-plus"></i> {{localize "CPRX.BankCredit"}}
           </button>
-          <button type="button" data-action="paga" data-id="{{this.id}}" data-segno="meno">
+          <button type="button" data-action="pay" data-id="{{this.id}}" data-segno="meno">
             <i class="fa-solid fa-minus"></i> {{localize "CPRX.BankDebit"}}
           </button>
           {{#if this.arretrati}}
-          <button type="button" data-action="condona" data-id="{{this.id}}">
+          <button type="button" data-action="forgive" data-id="{{this.id}}">
             <i class="fa-solid fa-eraser"></i> {{localize "CPRX.HomeForgive"}}
           </button>
           {{/if}}
@@ -136,13 +136,13 @@
         </div>
         <div class="agent-row">
           <input type="number" name="costo" min="0" step="1" value="{{this.costo}}" />
-          <button type="button" class="agent-primary agent-only-icon" data-action="casaSalvaVoce"
+          <button type="button" class="agent-primary agent-only-icon" data-action="homeSaveEntry"
                   data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
                   title="{{localize 'CPRX.Save'}}">
             <i class="fa-solid fa-floppy-disk"></i>
           </button>
           {{#if this.rimovibile}}
-          <button type="button" class="agent-only-icon" data-action="casaEliminaVoce"
+          <button type="button" class="agent-only-icon" data-action="homeRemoveEntry"
                   data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
                   title="{{localize 'CPRX.HomeRestore'}}">
             <i class="fa-solid fa-rotate-left"></i>
@@ -155,7 +155,7 @@
         <div class="agent-row">
           <input type="text" name="nomeNuovo" placeholder="{{this.segnaposto}}" />
           <input type="number" name="costoNuovo" min="0" step="1" placeholder="0" />
-          <button type="button" class="agent-only-icon" data-action="casaAggiungi"
+          <button type="button" class="agent-only-icon" data-action="homeAdd"
                   data-elenco="{{this.chiave}}" title="{{localize 'CPRX.HomeAdd'}}">
             <i class="fa-solid fa-plus"></i>
           </button>

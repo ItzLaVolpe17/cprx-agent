@@ -88,15 +88,15 @@
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="fa-solid fa-briefcase"></i> Gigs</h3>
-      <button type="button" class="agent-add agent-only-icon" data-action="nuovo"
+      <button type="button" class="agent-add agent-only-icon" data-action="new"
               title="Add"><i class="fa-solid fa-plus"></i></button>
     </header>
 
     <div class="agent-pills">
       <button type="button" class="agent-pill attiva"
-              data-action="filtroGig" data-filtro="aperti">Active</button>
+              data-action="filterGig" data-filtro="aperti">Active</button>
       <button type="button" class="agent-pill "
-              data-action="filtroGig" data-filtro="chiusi">Done</button>
+              data-action="filterGig" data-filtro="chiusi">Done</button>
     </div>
 
     <div class="agent-gig">
@@ -123,11 +123,11 @@
 
         
         <div class="agent-gig-actions">
-          <button type="button" class="agent-only-icon agent-round-small" data-action="modifica"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="edit"
                   data-id="l0044" title="Open">
             <i class="fa-solid fa-pen"></i>
           </button>
-          <button type="button" class="agent-only-icon agent-round-small" data-action="elimina"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="remove"
                   data-id="l0044" title="Delete">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -157,11 +157,11 @@
 
         
         <div class="agent-gig-actions">
-          <button type="button" class="agent-only-icon agent-round-small" data-action="modifica"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="edit"
                   data-id="l0045" title="Open">
             <i class="fa-solid fa-pen"></i>
           </button>
-          <button type="button" class="agent-only-icon agent-round-small" data-action="elimina"
+          <button type="button" class="agent-only-icon agent-round-small" data-action="remove"
                   data-id="l0045" title="Delete">
             <i class="fa-solid fa-trash"></i>
           </button>
@@ -176,7 +176,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -184,7 +184,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -192,7 +192,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="banca"
+            data-action="openApp" data-app="banca"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -200,7 +200,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

@@ -3,60 +3,60 @@
   <nav class="agent-console-side">
     <span class="agent-console-group">Al tavolo</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="tavolo">
+            data-action="sheet" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="posta">
+            data-action="sheet" data-scheda="posta">
       <i class="i"></i><span>posta</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="incarichi">
+            data-action="sheet" data-scheda="incarichi">
       <i class="i"></i><span>incarichi</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="banca">
+            data-action="sheet" data-scheda="banca">
       <i class="i"></i><span>banca</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="qg">
+            data-action="sheet" data-scheda="qg">
       <i class="i"></i><span>qg</span>
     </button>
     <button type="button" class="agent-console-entry attiva"
-            data-action="scheda" data-scheda="tempo">
+            data-action="sheet" data-scheda="tempo">
       <i class="i"></i><span>tempo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="stati">
+            data-action="sheet" data-scheda="stati">
       <i class="i"></i><span>stati</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="arena">
+            data-action="sheet" data-scheda="arena">
       <i class="i"></i><span>arena</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="sessione">
+            data-action="sheet" data-scheda="sessione">
       <i class="i"></i><span>sessione</span>
     </button>
     <span class="agent-console-group">Archivi</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ncpd">
+            data-action="sheet" data-scheda="ncpd">
       <i class="i"></i><span>ncpd</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ziggurat">
+            data-action="sheet" data-scheda="ziggurat">
       <i class="i"></i><span>ziggurat</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="corp">
+            data-action="sheet" data-scheda="corp">
       <i class="i"></i><span>corp</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="braindance">
+            data-action="sheet" data-scheda="braindance">
       <i class="i"></i><span>braindance</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="garden">
+            data-action="sheet" data-scheda="garden">
       <i class="i"></i><span>garden</span>
     </button>
   </nav>
@@ -95,12 +95,12 @@
     </div>
 
     <div class="agent-cal-bar">
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="-1" title="Mese precedente">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <span class="agent-cal-month">GENNAIO 2045</span>
-      <button type="button" class="agent-only-icon" data-action="calMese"
+      <button type="button" class="agent-only-icon" data-action="calMonth"
               data-mese="1" title="Mese seguente">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
@@ -115,12 +115,12 @@
       <span class="agent-cal-initial" aria-hidden="true">S</span>
       <span class="agent-cal-initial" aria-hidden="true">D</span>
       <span class="agent-cal-cell fuori">31</span>
-      <button type="button" data-action="calGiorno" data-giorno="2045-01-01"
+      <button type="button" data-action="calDay" data-giorno="2045-01-01"
               class="agent-cal-cell oggi">
         1
         
       </button>
-      <button type="button" data-action="calGiorno" data-giorno="2045-01-03"
+      <button type="button" data-action="calDay" data-giorno="2045-01-03"
               class="agent-cal-cell scelto">
         3
         <span class="agent-cal-dot"></span>
@@ -136,7 +136,7 @@
 
     <ul class="agent-list">
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open" data-action="fascicoloApri" data-id="1">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="1">
           <span class="agent-entry-title">
             <i class="fa-solid fa-users" title="Visibile al tavolo"></i>
             Consegna a Watson
@@ -144,12 +144,12 @@
           <span class="agent-entry-under">Visibile al tavolo · il furgone</span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="calElimina" data-id="1"
+          <button type="button" class="agent-only-icon" data-action="calRemove" data-id="1"
                   title="Elimina"><i class="fa-solid fa-trash"></i></button>
         </div>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open" data-action="fascicoloApri" data-id="2">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="2">
           <span class="agent-entry-title">
             <i class="fa-solid fa-lock" title="Solo tu"></i>
             Retata
@@ -157,13 +157,13 @@
           <span class="agent-entry-under">Solo tu</span>
         </button>
         <div class="agent-entry-actions">
-          <button type="button" class="agent-only-icon" data-action="calElimina" data-id="2"
+          <button type="button" class="agent-only-icon" data-action="calRemove" data-id="2"
                   title="Elimina"><i class="fa-solid fa-trash"></i></button>
         </div>
       </li>
     </ul>
 
-    <button type="button" class="agent-button-long" data-action="fascicoloNuovo">
+    <button type="button" class="agent-button-long" data-action="fileNew">
       <i class="fa-solid fa-plus"></i> Nuovo evento
     </button>
 
@@ -173,16 +173,16 @@
     </div>
 
     <div class="agent-actions-row">
-      <button type="button" data-action="tempoAvanza" data-secondi="86400">
+      <button type="button" data-action="timeAdvance" data-secondi="86400">
         + 1 giorno
       </button>
-      <button type="button" data-action="tempoMese">+ al mese prossimo</button>
+      <button type="button" data-action="timeMonth">+ al mese prossimo</button>
     </div>
 
     <div class="agent-row-status">
       <span class="agent-row-name">Canone automatico col calendario</span>
       <button type="button" class="agent-toggle acceso"
-              data-action="tempoAuto" aria-pressed="true"></button>
+              data-action="timeAuto" aria-pressed="true"></button>
     </div>
     <p class="agent-note">
       Il canone scatta col calendario, il primo del mese.
@@ -203,7 +203,7 @@
       </label>
     </div>
     <div class="agent-actions-row">
-      <button type="button" class="agent-primary" data-action="tempoImposta">
+      <button type="button" class="agent-primary" data-action="timeSet">
         <i class="fa-solid fa-calendar-day"></i> Vai a questa data
       </button>
     </div>
@@ -228,7 +228,7 @@
         <textarea name="dtEsito-d1" rows="2"
                   placeholder="Com&#x27;e&#x27; andata. Lo legge solo chi ha dichiarato."></textarea>
       </label>
-      <button type="button" class="agent-primary agent-confirm" data-action="dtChiudi"
+      <button type="button" class="agent-primary agent-confirm" data-action="dtClose"
               data-attore="a1" data-id="d1">
         <i class="fa-solid fa-check"></i> Chiudi la settimana
       </button>

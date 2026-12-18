@@ -36,7 +36,7 @@
         {{/if}}
       </div>
 
-      <button type="button" data-action="schedaAnnulla">
+      <button type="button" data-action="sheetCancel">
         <i class="fa-solid fa-chevron-left"></i> {{localize "CPRX.Cancel"}}
       </button>
     </div>
@@ -48,7 +48,7 @@
     <ul class="agent-list">
       {{#each voci}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open" data-action="schedaApri" data-id="{{this.id}}">
+        <button type="button" class="agent-entry-open" data-action="sheetOpen" data-id="{{this.id}}">
           <span class="agent-entry-title">{{this.nome}}</span>
           {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
         </button>

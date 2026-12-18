@@ -87,7 +87,7 @@
             <span><b>8</b> REF</span>
           </div>
         </div>
-        <button type="button" class="agent-only-icon" data-action="gladiatoreApri"
+        <button type="button" class="agent-only-icon" data-action="gladiatorOpen"
                 title="Apri la scheda">
           <i class="fa-solid fa-up-right-from-square"></i>
         </button>
@@ -105,24 +105,24 @@
       <p class="agent-step fatto"><span>1</span> Il tuo gladiatore</p>
       <div class="agent-step-choice">
         <span class="agent-step-name">Ronin</span>
-        <button type="button" class="agent-button-long" data-action="gladiatoreCambia">Cambia</button>
+        <button type="button" class="agent-button-long" data-action="gladiatorChange">Cambia</button>
       </div>
 
       <p class="agent-step fatto"><span>2</span> Chi sfidi</p>
       <div class="agent-step-choice">
         <span class="agent-round-initials">K</span>
         <span class="agent-step-name">Kiwi</span>
-        <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">Cambia</button>
+        <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">Cambia</button>
       </div>
 
       <p class="agent-step"><span>3</span> Come</p>
       <input type="text" name="posta" value=""
              placeholder="Posta in palio (solo amichevoli)" />
       <div class="agent-form-actions">
-        <button type="button" data-action="sfida" data-modo="amichevole">
+        <button type="button" data-action="challenge" data-modo="amichevole">
           <i class="fa-solid fa-hand-fist"></i> Amichevole
         </button>
-        <button type="button" class="agent-red" data-action="sfida" data-modo="classificata">
+        <button type="button" class="agent-red" data-action="challenge" data-modo="classificata">
           <i class="fa-solid fa-skull"></i> Classificata
         </button>
       </div>
@@ -170,7 +170,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -178,7 +178,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -186,7 +186,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -194,7 +194,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

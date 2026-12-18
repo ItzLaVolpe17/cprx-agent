@@ -26,18 +26,18 @@
 
       <div class="agent-bd-controls">
         <button type="button" class="agent-only-icon agent-round-small"
-                data-action="bdSalta" data-verso="indietro"
+                data-action="bdSkip" data-verso="indietro"
                 title="{{localize 'CPRX.BdPrevious'}}"
                 {{#unless bdPuoScrivere}}disabled{{/unless}}>
           <i class="fa-solid fa-backward-step"></i>
         </button>
         <button type="button" class="agent-only-icon agent-bd-play"
-                data-action="bdRiproduci" title="{{localize 'CPRX.BdPlay'}}"
+                data-action="bdPlay" title="{{localize 'CPRX.BdPlay'}}"
                 {{#unless bdPuoScrivere}}disabled{{/unless}}>
           <i class="fa-solid fa-play"></i>
         </button>
         <button type="button" class="agent-only-icon agent-round-small"
-                data-action="bdSalta" data-verso="avanti"
+                data-action="bdSkip" data-verso="avanti"
                 title="{{localize 'CPRX.BdNext'}}"
                 {{#unless bdPuoScrivere}}disabled{{/unless}}>
           <i class="fa-solid fa-forward-step"></i>
@@ -53,7 +53,7 @@
     <div class="agent-pills">
       {{#each bdFiltri}}
       <button type="button" class="agent-pill {{#if this.acceso}}attiva{{/if}}"
-              data-action="bdFiltro" data-filtro="{{this.chiave}}"
+              data-action="bdFilter" data-filtro="{{this.chiave}}"
               {{#unless ../bdPuoScrivere}}disabled{{/unless}}>{{this.etichetta}}</button>
       {{/each}}
     </div>
@@ -85,7 +85,7 @@
     <ul class="agent-list">
       {{#each bdLibreria}}
       <li class="agent-entry agent-bd-row {{this.genere}} {{#if this.corrente}}corrente{{/if}}">
-        <button type="button" class="agent-entry-open" data-action="bdScegli" data-id="{{this.id}}">
+        <button type="button" class="agent-entry-open" data-action="bdChoose" data-id="{{this.id}}">
           <span class="agent-entry-title">{{this.titolo}}</span>
           <span class="agent-entry-under">{{this.meta}}</span>
         </button>

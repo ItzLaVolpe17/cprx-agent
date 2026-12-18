@@ -61,8 +61,8 @@
       <p class="agent-note">{{localize "CPRX.EloBackpackCreation"}}</p>
 
       <div class="agent-elo-actions">
-        <button type="button" class="agent-cta" data-action="eloCrea">{{localize "CPRX.EloCreate"}}</button>
-        <button type="button" class="agent-button-long" data-action="eloAnnulla">{{localize "CPRX.Cancel"}}</button>
+        <button type="button" class="agent-cta" data-action="eloCreate">{{localize "CPRX.EloCreate"}}</button>
+        <button type="button" class="agent-button-long" data-action="eloCancel">{{localize "CPRX.Cancel"}}</button>
       </div>
     </div>
     {{/if}}
@@ -89,10 +89,10 @@
     {{/unless}}
     <p class="agent-note">{{localize "CPRX.EloEditNote"}}</p>
     <div class="agent-elo-actions">
-      <button type="button" class="agent-cta" data-action="eloSalva">{{localize "CPRX.Save"}}</button>
-      <button type="button" class="agent-button-long" data-action="eloAnnulla">{{localize "CPRX.Cancel"}}</button>
+      <button type="button" class="agent-cta" data-action="eloSave">{{localize "CPRX.Save"}}</button>
+      <button type="button" class="agent-button-long" data-action="eloCancel">{{localize "CPRX.Cancel"}}</button>
     </div>
-    <button type="button" class="agent-button-long agent-elo-remove" data-action="eloElimina">
+    <button type="button" class="agent-button-long agent-elo-remove" data-action="eloRemove">
       <i class="fa-solid fa-trash"></i> {{localize "CPRX.EloRemove"}}
     </button>
     {{/if}}
@@ -121,7 +121,7 @@
     <nav class="agent-x-sheets">
       {{#each eloSchede}}
       <button type="button" class="agent-x-sheet {{#if this.attiva}}attiva{{/if}}"
-              data-action="eloScheda" data-scheda="{{this.chiave}}">{{this.etichetta}}</button>
+              data-action="eloSheet" data-scheda="{{this.chiave}}">{{this.etichetta}}</button>
       {{/each}}
     </nav>
 
@@ -132,7 +132,7 @@
       <i class="fa-solid fa-skull"></i>
       <span>{{localize "CPRX.EloSicknessText"}}</span>
       {{#if puoScrivere}}
-      <button type="button" class="agent-pill" data-action="eloGuarisci">{{localize "CPRX.EloHeal"}} · {{eloTassa}} gp</button>
+      <button type="button" class="agent-pill" data-action="eloHeal">{{localize "CPRX.EloHeal"}} · {{eloTassa}} gp</button>
       {{/if}}
     </div>
     {{/if}}
@@ -143,10 +143,10 @@
       <span class="agent-elf-bar"><i style="width: {{eloPf.pct}}%"></i></span>
       {{#if puoScrivere}}
       <span class="agent-elf-more-less">
-        <button type="button" data-action="eloPf" data-delta="-5" title="−5">−5</button>
-        <button type="button" data-action="eloPf" data-delta="-1" title="−1">−</button>
-        <button type="button" data-action="eloPf" data-delta="1" title="+1">+</button>
-        <button type="button" data-action="eloPf" data-pieno="1" title="{{localize 'CPRX.EloFull'}}"><i class="fa-solid fa-heart"></i></button>
+        <button type="button" data-action="eloHp" data-delta="-5" title="−5">−5</button>
+        <button type="button" data-action="eloHp" data-delta="-1" title="−1">−</button>
+        <button type="button" data-action="eloHp" data-delta="1" title="+1">+</button>
+        <button type="button" data-action="eloHp" data-pieno="1" title="{{localize 'CPRX.EloFull'}}"><i class="fa-solid fa-heart"></i></button>
       </span>
       {{/if}}
       <span class="agent-elo-hp-thresholds">{{localize "CPRX.EloSerious"}} {{eloPf.grave}} · {{localize "CPRX.EloDeathSaveDeath"}} {{eloPf.morte}}</span>
@@ -168,7 +168,7 @@
       {{#if eloSali.stat}}
       <div class="agent-elo-stat agent-elo-stat-choice">
         {{#each eloSali.voci}}
-        <button type="button" class="agent-elo-stat-entry" data-action="eloSali" data-stat="{{this.chiave}}"
+        <button type="button" class="agent-elo-stat-entry" data-action="eloRankUp" data-stat="{{this.chiave}}"
                 {{#unless this.possibile}}disabled{{/unless}}>
           <b>{{this.valore}}<i class="fa-solid fa-arrow-up"></i></b><small>{{this.sigla}}</small>
         </button>
@@ -179,7 +179,7 @@
       <span class="agent-label">{{localize "CPRX.EloRankUpDouble"}}</span>
       <div class="agent-elo-pills">
         {{#each eloSali.doppie}}
-        <button type="button" class="agent-pill" data-action="eloSali" data-abilita="{{this.chiave}}">
+        <button type="button" class="agent-pill" data-action="eloRankUp" data-abilita="{{this.chiave}}">
           {{this.nome}} {{this.livello}}→{{this.dopo}}
         </button>
         {{/each}}
@@ -197,20 +197,20 @@
           </li>
           {{/each}}
         </ul>
-        <button type="button" class="agent-cta" data-action="eloSali">{{localize "CPRX.EloRankUpConfirm"}}</button>
+        <button type="button" class="agent-cta" data-action="eloRankUp">{{localize "CPRX.EloRankUpConfirm"}}</button>
       </div>
       {{/if}}
-      <button type="button" class="agent-button-long" data-action="eloSaliApri">{{localize "CPRX.Cancel"}}</button>
+      <button type="button" class="agent-button-long" data-action="eloRankUpOpen">{{localize "CPRX.Cancel"}}</button>
     </div>
     {{else}}
     {{#if puoScrivere}}
     <div class="agent-elo-actions">
       {{#if eloPuoSalire}}
-      <button type="button" class="agent-cta" data-action="eloSaliApri">
+      <button type="button" class="agent-cta" data-action="eloRankUpOpen">
         <i class="fa-solid fa-arrow-up"></i> {{localize "CPRX.EloRankUp"}}
       </button>
       {{/if}}
-      <button type="button" class="agent-button-long" data-action="eloMorte">
+      <button type="button" class="agent-button-long" data-action="eloDeath">
         <i class="fa-solid fa-skull-crossbones"></i> {{localize "CPRX.EloDeath"}}
       </button>
     </div>
@@ -223,7 +223,7 @@
         <span>{{localize "CPRX.EloSubscription"}}</span>
         <b>{{eloAbbonamento.testo}}</b>
         {{#if puoScrivere}}{{#unless eloAbbonamento.incluso}}
-        <button type="button" class="agent-pill" data-action="eloAbbonamento">
+        <button type="button" class="agent-pill" data-action="eloSubscription">
           {{#if eloAbbonamento.attivo}}{{localize "CPRX.EloSuspend"}}{{else}}{{localize "CPRX.EloReactivate"}}{{/if}}
         </button>
         {{/unless}}{{/if}}
@@ -235,11 +235,11 @@
 
     {{#if puoScrivere}}
     <div class="agent-elo-foot">
-      <button type="button" class="agent-button-long" data-action="eloModifica">
+      <button type="button" class="agent-button-long" data-action="eloEdit">
         <i class="fa-solid fa-pen"></i> {{localize "CPRX.EloEditTitle"}}
       </button>
       {{#if eloPuoScendere}}
-      <button type="button" class="agent-button-long" data-action="eloScendi">
+      <button type="button" class="agent-button-long" data-action="eloRankDown">
         <i class="fa-solid fa-rotate-left"></i> {{localize "CPRX.EloRankDown"}}
       </button>
       {{/if}}
@@ -284,13 +284,13 @@
       {{#if puoScrivere}}
       <div class="agent-elo-gold-row">
         <input type="number" name="eloOroImporto" min="0" step="1" placeholder="{{localize 'CPRX.EloGoldPlaceholder'}}" />
-        <button type="button" class="agent-pill" data-action="eloOro" data-segno="+">+</button>
-        <button type="button" class="agent-pill" data-action="eloOro" data-segno="-">−</button>
+        <button type="button" class="agent-pill" data-action="eloGold" data-segno="+">+</button>
+        <button type="button" class="agent-pill" data-action="eloGold" data-segno="-">−</button>
       </div>
       <span class="agent-label">{{localize "CPRX.EloBuyGp"}}</span>
       <div class="agent-elo-pills">
         {{#each eloPacchi}}
-        <button type="button" class="agent-pill" data-action="eloCompraGp" data-eb="{{this.eb}}">{{this.gp}} gp · {{this.eb}} eb</button>
+        <button type="button" class="agent-pill" data-action="eloBuyGp" data-eb="{{this.eb}}">{{this.gp}} gp · {{this.eb}} eb</button>
         {{/each}}
       </div>
       {{/if}}
@@ -310,8 +310,8 @@
         <span class="agent-elo-armory-price">{{this.prezzo}} gp{{#if this.lotto}} <small>/{{this.lotto}}</small>{{/if}}</span>
         {{#if ../puoScrivere}}
         <span class="agent-elf-more-less">
-          {{#if this.quanti}}<button type="button" data-action="eloTogli" data-chiave="{{this.chiave}}" title="−1">−</button>{{/if}}
-          <button type="button" data-action="eloCompra" data-chiave="{{this.chiave}}" {{#unless this.puoComprare}}disabled{{/unless}} title="{{localize 'CPRX.EloBuy'}}">+</button>
+          {{#if this.quanti}}<button type="button" data-action="eloTakeOff" data-chiave="{{this.chiave}}" title="−1">−</button>{{/if}}
+          <button type="button" data-action="eloBuy" data-chiave="{{this.chiave}}" {{#unless this.puoComprare}}disabled{{/unless}} title="{{localize 'CPRX.EloBuy'}}">+</button>
         </span>
         {{/if}}
       </li>
@@ -344,12 +344,12 @@
           <span class="agent-label tenue">{{this.sillaba}}</span>
         </span>
         {{#if ../eloMagiaPotenzia}}
-        <button type="button" class="agent-pill" data-action="eloPotenzia" data-chiave="{{this.chiave}}">
+        <button type="button" class="agent-pill" data-action="eloUpgrade" data-chiave="{{this.chiave}}">
           {{#if this.potenziato}}{{localize "CPRX.EloDowngrade"}}{{else}}{{localize "CPRX.EloUpgrade"}}{{/if}}
         </button>
         {{/if}}
         {{#if ../eloMagiaEvolvi}}
-        <button type="button" class="agent-pill" data-action="eloEvolvi" data-chiave="{{this.chiave}}">{{localize "CPRX.EloKeep"}}</button>
+        <button type="button" class="agent-pill" data-action="eloEvolve" data-chiave="{{this.chiave}}">{{localize "CPRX.EloKeep"}}</button>
         {{/if}}
       </li>
       {{/each}}
@@ -361,14 +361,14 @@
     {{#if puoScrivere}}
     <div class="agent-elo-pills">
       {{#if eloMagia.puoSintonizzare}}
-      <button type="button" class="agent-cta" data-action="eloSintonizza"><i class="fa-solid fa-gem"></i> {{localize "CPRX.EloAttune"}}</button>
+      <button type="button" class="agent-cta" data-action="eloAttune"><i class="fa-solid fa-gem"></i> {{localize "CPRX.EloAttune"}}</button>
       {{/if}}
       {{#if eloMagia.puoCambiare}}
-      <button type="button" class="agent-pill {{#if eloMagiaPotenzia}}attiva{{/if}}" data-action="eloMagiaModo" data-modo="potenzia">{{localize "CPRX.EloUpgrade"}}</button>
-      <button type="button" class="agent-pill {{#if eloMagiaEvolvi}}attiva{{/if}}" data-action="eloMagiaModo" data-modo="evolvi">{{localize "CPRX.EloEvolve"}}</button>
+      <button type="button" class="agent-pill {{#if eloMagiaPotenzia}}attiva{{/if}}" data-action="eloMagicMode" data-modo="potenzia">{{localize "CPRX.EloUpgrade"}}</button>
+      <button type="button" class="agent-pill {{#if eloMagiaEvolvi}}attiva{{/if}}" data-action="eloMagicMode" data-modo="evolvi">{{localize "CPRX.EloEvolve"}}</button>
       {{/if}}
       {{#if eloMagia.sintonia}}
-      <button type="button" class="agent-pill" data-action="eloCorrotta">
+      <button type="button" class="agent-pill" data-action="eloCorrupted">
         {{#if eloMagia.corrotta}}{{localize "CPRX.EloPurify"}}{{else}}{{localize "CPRX.EloCorrupt"}}{{/if}}
       </button>
       {{/if}}
@@ -379,9 +379,9 @@
       <span class="agent-rule"></span>
     </div>
     <div class="agent-elo-pills">
-      <button type="button" class="agent-pill" data-action="eloPietre" data-pacco="1">1 · {{eloMagia.prezzo}} eb</button>
-      <button type="button" class="agent-pill" data-action="eloPietre" data-pacco="10">{{eloMagia.pacco.quante}} · {{eloMagia.pacco.prezzo}} eb</button>
-      <button type="button" class="agent-pill" data-action="eloBreccia" {{#if eloMagia.brecciaPresa}}disabled{{/if}}>
+      <button type="button" class="agent-pill" data-action="eloStones" data-pacco="1">1 · {{eloMagia.prezzo}} eb</button>
+      <button type="button" class="agent-pill" data-action="eloStones" data-pacco="10">{{eloMagia.pacco.quante}} · {{eloMagia.pacco.prezzo}} eb</button>
+      <button type="button" class="agent-pill" data-action="eloBreach" {{#if eloMagia.brecciaPresa}}disabled{{/if}}>
         <i class="fa-solid fa-burst"></i> {{localize "CPRX.EloBreach"}}
       </button>
     </div>
@@ -398,7 +398,7 @@
     </div>
     <p class="agent-note">{{eloRequisiti}}</p>
     {{#if puoScrivere}}
-    <button type="button" class="agent-cta" data-action="eloNuovo">{{localize "CPRX.EloCreate"}}</button>
+    <button type="button" class="agent-cta" data-action="eloNew">{{localize "CPRX.EloCreate"}}</button>
     {{/if}}
     {{/if}}
     {{/unless}}{{/unless}}

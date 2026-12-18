@@ -3,60 +3,60 @@
   <nav class="agent-console-side">
     <span class="agent-console-group">Al tavolo</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="tavolo">
+            data-action="sheet" data-scheda="tavolo">
       <i class="i"></i><span>tavolo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="posta">
+            data-action="sheet" data-scheda="posta">
       <i class="i"></i><span>posta</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="incarichi">
+            data-action="sheet" data-scheda="incarichi">
       <i class="i"></i><span>incarichi</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="banca">
+            data-action="sheet" data-scheda="banca">
       <i class="i"></i><span>banca</span>
     </button>
     <button type="button" class="agent-console-entry attiva"
-            data-action="scheda" data-scheda="qg">
+            data-action="sheet" data-scheda="qg">
       <i class="i"></i><span>qg</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="tempo">
+            data-action="sheet" data-scheda="tempo">
       <i class="i"></i><span>tempo</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="stati">
+            data-action="sheet" data-scheda="stati">
       <i class="i"></i><span>stati</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="arena">
+            data-action="sheet" data-scheda="arena">
       <i class="i"></i><span>arena</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="sessione">
+            data-action="sheet" data-scheda="sessione">
       <i class="i"></i><span>sessione</span>
     </button>
     <span class="agent-console-group">Archivi</span>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ncpd">
+            data-action="sheet" data-scheda="ncpd">
       <i class="i"></i><span>ncpd</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="ziggurat">
+            data-action="sheet" data-scheda="ziggurat">
       <i class="i"></i><span>ziggurat</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="corp">
+            data-action="sheet" data-scheda="corp">
       <i class="i"></i><span>corp</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="braindance">
+            data-action="sheet" data-scheda="braindance">
       <i class="i"></i><span>braindance</span>
     </button>
     <button type="button" class="agent-console-entry "
-            data-action="scheda" data-scheda="garden">
+            data-action="sheet" data-scheda="garden">
       <i class="i"></i><span>garden</span>
     </button>
   </nav>
@@ -76,7 +76,7 @@
 
   <div class="agent-screen">
     <div class="agent-row">
-      <button type="button" class="agent-wide " data-action="qgAttiva">
+      <button type="button" class="agent-wide " data-action="hqActivate">
         <i class="fa-solid fa-power-off"></i>
         QG acceso · spegni
       </button>
@@ -91,20 +91,20 @@
       <input type="text" name="qgMotivo" placeholder="Motivo (la missione)" />
     </div>
     <div class="agent-actions-row">
-      <button type="button" class="agent-primary" data-action="qgPunti" data-segno="piu">
+      <button type="button" class="agent-primary" data-action="hqPoints" data-segno="piu">
         <i class="fa-solid fa-plus"></i> Dai alla squadra
       </button>
-      <button type="button" data-action="qgPunti" data-segno="meno">
+      <button type="button" data-action="hqPoints" data-segno="meno">
         <i class="fa-solid fa-minus"></i> Togli
       </button>
-      <button type="button" data-action="qgPunti" data-segno="piu" data-importo="10">+10</button>
-      <button type="button" data-action="qgPunti" data-segno="piu" data-importo="40">+40</button>
+      <button type="button" data-action="hqPoints" data-segno="piu" data-importo="10">+10</button>
+      <button type="button" data-action="hqPoints" data-segno="piu" data-importo="40">+40</button>
     </div>
     <p class="agent-note">Il manuale: a fine missione la squadra riceve tanti PMQG quanti PM della colonna Gruppo. A chi gioca arriva un avviso.</p>
 
     <p class="agent-note agent-arena-notice">La Postazione di Lavoro è andata persa. Se la squadra spende PMQG in altro prima di ricostruirla, il membro della squadra si sente tradito e se ne va.</p>
     <div class="agent-row">
-      <button type="button" data-action="qgLascia">Il membro se n&#x27;è andato: non ricostruire</button>
+      <button type="button" data-action="hqLeave">Il membro se n&#x27;è andato: non ricostruire</button>
     </div>
 
     <div class="agent-section-row">
@@ -118,11 +118,11 @@
           <span class="agent-entry-under">proposta da {chi}</span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="agent-primary" data-action="qgApprova" data-attore="a1" data-id="p1"
+          <button type="button" class="agent-primary" data-action="hqApprove" data-attore="a1" data-id="p1"
                   >
             <i class="fa-solid fa-check"></i> Approva
           </button>
-          <button type="button" data-action="qgRifiuta" data-attore="a1" data-id="p1">
+          <button type="button" data-action="hqDecline" data-attore="a1" data-id="p1">
             <i class="fa-solid fa-xmark"></i> Rifiuta
           </button>
         </div>
@@ -133,11 +133,11 @@
           <span class="agent-entry-under">proposta da {chi} · <b class="agent-overdue">Alla squadra non bastano i PMQG.</b></span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="agent-primary" data-action="qgApprova" data-attore="a2" data-id="p2"
+          <button type="button" class="agent-primary" data-action="hqApprove" data-attore="a2" data-id="p2"
                   disabled>
             <i class="fa-solid fa-check"></i> Approva
           </button>
-          <button type="button" data-action="qgRifiuta" data-attore="a2" data-id="p2">
+          <button type="button" data-action="hqDecline" data-attore="a2" data-id="p2">
             <i class="fa-solid fa-xmark"></i> Rifiuta
           </button>
         </div>
@@ -155,14 +155,14 @@
           <span class="agent-entry-under">n</span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" data-action="qgCompra" data-tipo="potenzia" data-chiave="sostegno"
+          <button type="button" data-action="hqBuy" data-tipo="potenzia" data-chiave="sostegno"
                   >
             <i class="fa-solid fa-arrow-up"></i> Potenzia · {costo}
           </button>
-          <button type="button" data-action="qgDepotenzia" data-chiave="sostegno">
+          <button type="button" data-action="hqDowngrade" data-chiave="sostegno">
             <i class="fa-solid fa-arrow-down"></i> Togli potenziamento
           </button>
-          <button type="button" data-action="qgTogli" data-chiave="sostegno">
+          <button type="button" data-action="hqRemove" data-chiave="sostegno">
             <i class="fa-solid fa-trash"></i> Togli
           </button>
         </div>
@@ -173,10 +173,10 @@
           <span class="agent-entry-under">n</span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" data-action="qgDepotenzia" data-chiave="autorimessa">
+          <button type="button" data-action="hqDowngrade" data-chiave="autorimessa">
             <i class="fa-solid fa-arrow-down"></i> Togli potenziamento
           </button>
-          <button type="button" data-action="qgTogli" data-chiave="autorimessa">
+          <button type="button" data-action="hqRemove" data-chiave="autorimessa">
             <i class="fa-solid fa-trash"></i> Togli
           </button>
         </div>
@@ -192,7 +192,7 @@
           <span class="agent-entry-under">n</span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" data-action="qgCompra" data-tipo="compra" data-chiave="studio"
+          <button type="button" data-action="hqBuy" data-tipo="compra" data-chiave="studio"
                   >
             <i class="fa-solid fa-hammer"></i> Costruisci · {costo}
           </button>
@@ -212,7 +212,7 @@
           <span class="agent-entry-under">Sconto del Quartier Generale · −850 eb</span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="agent-primary" data-action="qgNelQgMaster" data-id="a1">
+          <button type="button" class="agent-primary" data-action="hqInHqMaster" data-id="a1">
             <i class="fa-solid fa-bed"></i> Ci vive
           </button>
         </div>
@@ -223,7 +223,7 @@
           <span class="agent-entry-under"></span>
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="" data-action="qgNelQgMaster" data-id="a2">
+          <button type="button" class="" data-action="hqInHqMaster" data-id="a2">
             <i class="fa-solid fa-bed"></i> Non ci vive
           </button>
         </div>
@@ -231,7 +231,7 @@
     </ul>
 
     <div class="agent-row">
-      <button type="button" data-action="qgAccesso">
+      <button type="button" data-action="hqAccess">
         <i class="fa-solid fa-door-closed"></i>
         La squadra perde l&#x27;accesso
       </button>
@@ -262,7 +262,7 @@
       <textarea name="qgNote" rows="3"></textarea>
     </label>
     <div class="agent-row">
-      <button type="button" class="agent-primary" data-action="qgSalvaDati">
+      <button type="button" class="agent-primary" data-action="hqSaveData">
         <i class="fa-solid fa-floppy-disk"></i> Salva
       </button>
     </div>

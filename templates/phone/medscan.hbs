@@ -36,7 +36,7 @@
     <div class="agent-pricelist">
       {{#each livelli}}
       <button type="button" class="agent-pricelist-entry {{#if this.scelto}}scelto{{/if}}"
-              data-action="medscanLivello" data-livello="{{this.chiave}}" {{#if this.troppoCaro}}disabled{{/if}}>
+              data-action="medscanLevel" data-livello="{{this.chiave}}" {{#if this.troppoCaro}}disabled{{/if}}>
         <span class="agent-pricelist-head">
           <span class="agent-pricelist-name">{{this.etichetta}}</span>
           <span class="agent-pricelist-price">
@@ -53,23 +53,23 @@
     <p class="agent-step {{#if medPronto}}fatto{{/if}}"><span>2</span> {{localize "CPRX.StepForWho"}}</p>
     <div class="agent-pills">
       <button type="button" class="agent-pill {{#unless medPerAltro}}attiva{{/unless}}"
-              data-action="medscanPer" data-per="io">{{localize "CPRX.MedscanForMe"}}</button>
+              data-action="medscanFor" data-per="io">{{localize "CPRX.MedscanForMe"}}</button>
       <button type="button" class="agent-pill {{#if medPerAltro}}attiva{{/if}}"
-              data-action="medscanPer" data-per="altro">{{localize "CPRX.MedscanForOther"}}</button>
+              data-action="medscanFor" data-per="altro">{{localize "CPRX.MedscanForOther"}}</button>
     </div>
     {{#if medPerAltro}}
     {{#if trasf.scelto}}
     <div class="agent-step-choice">
       <span class="agent-round-initials">{{trasf.scelto.iniziale}}</span>
       <span class="agent-step-name">{{trasf.scelto.nome}}</span>
-      <button type="button" class="agent-button-long" data-action="trasfA" data-numero="">{{localize "CPRX.StepChange"}}</button>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-numero="">{{localize "CPRX.StepChange"}}</button>
     </div>
     {{else}}
     {{#unless trasf.vuoto}}
     <ul class="agent-list">
       {{#each trasf.destinatari}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="trasfA" data-numero="{{this.numero}}">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="{{this.numero}}">
           <span class="agent-round-initials">{{this.iniziale}}</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">{{this.nome}}</span>
@@ -83,13 +83,13 @@
     {{/unless}}
     <div class="agent-row agent-step-number">
       <input type="text" name="trasfNumero" value="" placeholder="{{#if trasf.vuoto}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
-      <button type="button" class="agent-button-text" data-action="trasfNumero">{{localize "CPRX.StepUse"}}</button>
+      <button type="button" class="agent-button-text" data-action="transferNumber">{{localize "CPRX.StepUse"}}</button>
     </div>
     {{/if}}
     {{/if}}
 
     <button type="button" class="agent-cta {{#unless medPronto}}scarica{{/unless}}"
-            data-action="medscanRichiedi" data-livello="{{medScelta}}">
+            data-action="medscanRequest" data-livello="{{medScelta}}">
       <i class="fa-solid fa-kit-medical"></i> {{medEtichetta}}
     </button>
     {{else}}

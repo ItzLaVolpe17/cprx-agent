@@ -88,7 +88,7 @@
 
   <div class="agent-screen">
     <header class="agent-header">
-      <button type="button" class="agent-back agent-only-icon" data-action="notaChiudi">
+      <button type="button" class="agent-back agent-only-icon" data-action="noteClose">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="fa-solid fa-x"></i> App</h3>
@@ -102,14 +102,14 @@
         </h4>
         <span class="agent-label">12/08 21:04 · <i class="fa-solid fa-list-check"></i> 0/1</span>
       </header>
-      <div class="agent-note-body"><p>Prendi <strong>due</strong> pistole</p><ul class="agent-note-checks"><li class=""><button type="button" class="agent-note-check" data-action="notaSpunta" data-id="n1" data-riga="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul></div>
+      <div class="agent-note-body"><p>Prendi <strong>due</strong> pistole</p><ul class="agent-note-checks"><li class=""><button type="button" class="agent-note-check" data-action="noteCheck" data-id="n1" data-riga="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul></div>
     </article>
 
     <div class="agent-note-controls">
-      <button type="button" class="agent-cta" data-action="modifica" data-id="n1">
+      <button type="button" class="agent-cta" data-action="edit" data-id="n1">
         <i class="fa-solid fa-pen"></i> Modifica
       </button>
-      <button type="button" class="agent-button-long" data-action="elimina" data-id="n1">
+      <button type="button" class="agent-button-long" data-action="remove" data-id="n1">
         <i class="fa-solid fa-trash"></i> Elimina
       </button>
     </div>
@@ -118,7 +118,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -126,7 +126,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -134,7 +134,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -142,7 +142,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

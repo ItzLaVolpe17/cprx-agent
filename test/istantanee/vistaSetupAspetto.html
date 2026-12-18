@@ -58,7 +58,7 @@
     <h4 class="agent-section">Tema</h4>
     <div class="agent-themes">
       <button type="button" class="agent-theme macchia-notte attivo"
-              data-action="scegliTema" data-tema="notte">
+              data-action="chooseTheme" data-tema="notte">
         <span class="agent-theme-swatch"></span>
         <span class="agent-theme-name">Notte</span>
       </button>
@@ -67,14 +67,14 @@
     <h4 class="agent-section">Sfondo</h4>
     <div class="agent-wallpapers">
       <button type="button" class="agent-wallpaper-choice  vuoto"
-              data-action="sfondo" data-sfondo=""
+              data-action="wallpaper" data-sfondo=""
               title="Nessuno" aria-label="Nessuno"
               >
         <span class="agent-wallpaper-name">Nessuno</span>
         
       </button>
       <button type="button" class="agent-wallpaper-choice scelto "
-              data-action="sfondo" data-sfondo="nightcity"
+              data-action="wallpaper" data-sfondo="nightcity"
               title="Night City" aria-label="Night City"
               style="background-image: url('a.jpg')">
         <span class="agent-wallpaper-name">Night City</span>
@@ -85,10 +85,10 @@
 
 
     <div class="agent-setup-bottom">
-      <button type="button" class="agent-button-long" data-action="setupIndietro">
+      <button type="button" class="agent-button-long" data-action="setupBack">
         Indietro
       </button>
-      <button type="button" class="agent-cta" data-action="setupAvanti">
+      <button type="button" class="agent-cta" data-action="setupNext">
         Avanti
       </button>
     </div>

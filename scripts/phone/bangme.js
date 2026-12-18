@@ -198,7 +198,7 @@ export const metodi = {
   _scriviImporto(valore) {
     const quanto = Math.max(0, Math.floor(Number(valore) || 0));
     this.stato.importo = quanto;
-    for (const p of this.element.querySelectorAll("[data-action='trasfImporto']")) {
+    for (const p of this.element.querySelectorAll("[data-action='transferAmount']")) {
       p.classList.toggle("attiva", Number(p.dataset.importo) === quanto);
     }
     const cta = this.element.querySelector("[data-trasf-cta]");

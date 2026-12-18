@@ -12,18 +12,18 @@
     <div class="agent-row">
       <input type="text" name="ricerca" value="{{ricerca}}"
              placeholder="{{localize 'CPRX.ZigguratSearch'}}" />
-      <button type="button" class="agent-only-icon" data-action="zigguratCerca"
+      <button type="button" class="agent-only-icon" data-action="zigguratSearch"
               title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
 
     <div class="agent-packs">
       <button type="button" class="agent-tab {{#unless filtroAttivo}}attiva{{/unless}}"
-              data-action="zigguratCategoria" data-categoria="">
+              data-action="zigguratCategory" data-categoria="">
         {{localize "CPRX.AllTheCategories"}}
       </button>
       {{#each categorie}}
       <button type="button" class="agent-tab {{#if this.attiva}}attiva{{/if}}"
-              data-action="zigguratCategoria" data-categoria="{{this.chiave}}">
+              data-action="zigguratCategory" data-categoria="{{this.chiave}}">
         {{this.etichetta}} {{#if this.conteggio}}<b>{{this.conteggio}}</b>{{/if}}
       </button>
       {{/each}}
@@ -57,12 +57,12 @@
     </div>
     <div class="agent-row">
       <input type="text" name="citta" value="{{citta}}" placeholder="Night City" />
-      <button type="button" class="agent-button-text" data-action="zigguratSalva">
+      <button type="button" class="agent-button-text" data-action="zigguratSave">
         <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}</button>
     </div>
 
     {{#if attiva}}
-    <button type="button" class="agent-primary agent-confirm" data-action="zigguratConsulta">
+    <button type="button" class="agent-primary agent-confirm" data-action="zigguratConsult">
       <i class="fa-solid fa-city"></i> {{localize "CPRX.ZigguratConsult"}} (+{{bonus}})
     </button>
     {{/if}}

@@ -39,7 +39,7 @@
       {{/if}}
       <div class="agent-row">
         <input type="text" name="invitaNumeri" placeholder="{{localize 'CPRX.GroupOthersNumbers'}}" />
-        <button type="button" class="agent-primary agent-only-icon" data-action="chiamataInvita"
+        <button type="button" class="agent-primary agent-only-icon" data-action="callInvite"
                 title="{{localize 'CPRX.CallInvite'}}"><i class="fa-solid fa-user-plus"></i></button>
       </div>
     </div>
@@ -51,11 +51,11 @@
           fa niente e' peggio di un tasto che manca. --}}
     {{#if puoAggiungere}}
     <div class="agent-call-controls">
-      <button type="button" class="agent-call-control" data-action="chiamataAggiungi">
+      <button type="button" class="agent-call-control" data-action="callAdd">
         <i class="fa-solid fa-user-plus"></i>
         <span>{{localize "CPRX.CallAdd"}}</span>
       </button>
-      <button type="button" class="agent-call-control" data-action="chiamataSfondo">
+      <button type="button" class="agent-call-control" data-action="callToBackground">
         <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
         <span>{{localize "CPRX.CallWallpaper"}}</span>
       </button>
@@ -64,12 +64,12 @@
 
     <div class="agent-call-buttons">
       {{#if chiamata.daRispondere}}
-      <button type="button" class="agent-round agent-round-green" data-action="rispondiChiamata"
+      <button type="button" class="agent-round agent-round-green" data-action="answerCall"
               title="{{localize 'CPRX.Answer'}}" aria-label="{{localize 'CPRX.Answer'}}">
         <i class="fa-solid fa-phone"></i>
       </button>
       {{/if}}
-      <button type="button" class="agent-round agent-round-red" data-action="chiudiChiamata"
+      <button type="button" class="agent-round agent-round-red" data-action="closeCall"
               title="{{chiamata.etichettaChiudi}}" aria-label="{{chiamata.etichettaChiudi}}">
         <i class="fa-solid fa-phone-slash"></i>
       </button>

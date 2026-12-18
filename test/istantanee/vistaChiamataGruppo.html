@@ -93,24 +93,24 @@
       </ul>
       <div class="agent-row">
         <input type="text" name="invitaNumeri" placeholder="Altri numeri, separati da virgola" />
-        <button type="button" class="agent-primary agent-only-icon" data-action="chiamataInvita"
+        <button type="button" class="agent-primary agent-only-icon" data-action="callInvite"
                 title="Invita"><i class="fa-solid fa-user-plus"></i></button>
       </div>
     </div>
 
     <div class="agent-call-controls">
-      <button type="button" class="agent-call-control" data-action="chiamataAggiungi">
+      <button type="button" class="agent-call-control" data-action="callAdd">
         <i class="fa-solid fa-user-plus"></i>
         <span>Aggiungi qualcuno</span>
       </button>
-      <button type="button" class="agent-call-control" data-action="chiamataSfondo">
+      <button type="button" class="agent-call-control" data-action="callToBackground">
         <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
         <span>Metti in secondo piano</span>
       </button>
     </div>
 
     <div class="agent-call-buttons">
-      <button type="button" class="agent-round agent-round-red" data-action="chiudiChiamata"
+      <button type="button" class="agent-round agent-round-red" data-action="closeCall"
               title="Riaggancia" aria-label="Riaggancia">
         <i class="fa-solid fa-phone-slash"></i>
       </button>
@@ -147,7 +147,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile attiva"
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             
             title="Phone">
       <i class="i"></i>
@@ -155,7 +155,7 @@
       <b class="agent-count">1</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="messaggi"
+            data-action="openApp" data-app="messaggi"
             
             title="Messaggi">
       <i class="i"></i>
@@ -163,7 +163,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="telefono"
+            data-action="openApp" data-app="telefono"
             data-scheda="contatti"
             title="Contatti">
       <i class="i"></i>
@@ -171,7 +171,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="apriApp" data-app="lavori"
+            data-action="openApp" data-app="lavori"
             
             title="Incarichi">
       <i class="i"></i>

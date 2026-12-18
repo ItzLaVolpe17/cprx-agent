@@ -2,7 +2,7 @@
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon"
-              data-action="{{#if alexCercato}}alexAzzera{{else}}home{{/if}}">
+              data-action="{{#if alexCercato}}alexClear{{else}}home{{/if}}">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
       <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
@@ -12,7 +12,7 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="ricerca" value="{{ricerca}}"
              placeholder="{{localize 'CPRX.AlexSearch'}}" />
-      <button type="button" class="agent-only-icon" data-action="alexCerca"
+      <button type="button" class="agent-only-icon" data-action="alexSearch"
               title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-arrow-right"></i></button>
     </div>
 
@@ -53,7 +53,7 @@
     </div>
     <div class="agent-pills">
       {{#each alexCategorie}}
-      <button type="button" class="agent-pill" data-action="alexScorciatoia" data-categoria="{{this.chiave}}">
+      <button type="button" class="agent-pill" data-action="alexShortcut" data-categoria="{{this.chiave}}">
         {{this.nome}} · {{this.conto}}
       </button>
       {{/each}}
@@ -67,7 +67,7 @@
     <ul class="agent-list">
       {{#each alexRecenti}}
       <li class="agent-entry">
-        <button type="button" class="agent-entry-text agent-alex-recent" data-action="alexScorciatoia" data-testo="{{this.testo}}">
+        <button type="button" class="agent-entry-text agent-alex-recent" data-action="alexShortcut" data-testo="{{this.testo}}">
           <span class="agent-entry-title"><i class="fa-solid fa-clock-rotate-left"></i> {{this.testo}}</span>
         </button>
       </li>
@@ -96,7 +96,7 @@
     {{/if}}
 
     {{#if puoScrivere}}
-    <button type="button" class="agent-cta" data-action="alexTira">
+    <button type="button" class="agent-cta" data-action="alexRoll">
       {{localize "CPRX.AlexRoll"}} · +{{alexBonus}}
     </button>
     {{/if}}

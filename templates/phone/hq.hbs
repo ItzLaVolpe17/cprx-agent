@@ -38,7 +38,7 @@
 
     {{!-- Vivere nel QG: e' quello che fa valere la Riduzione dell'Affitto. --}}
     <div class="agent-pills">
-      <button type="button" class="agent-pill {{#if nelQg}}attiva{{/if}}" data-action="qgNelQg"
+      <button type="button" class="agent-pill {{#if nelQg}}attiva{{/if}}" data-action="hqLiveIn"
               {{#unless puoScrivere}}disabled{{/unless}}>
         <i class="fa-solid fa-bed"></i> {{#if nelQg}}{{localize "CPRX.HqUsAlive"}}{{else}}{{localize "CPRX.HqNotUsAlive"}}{{/if}}
       </button>
@@ -57,7 +57,7 @@
           <span class="agent-entry-under">{{localize "CPRX.HqProposalFrom" chi=this.chi}}</span>
         </div>
         {{#if this.mia}}
-        <button type="button" class="agent-button-text" data-action="qgRitira" data-id="{{this.id}}">
+        <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.id}}">
           {{localize "CPRX.HqWithdraw"}}
         </button>
         {{/if}}
@@ -91,11 +91,11 @@
         {{#unless this.completa}}
         <div class="agent-hq-action">
           {{#if this.propostaMia}}
-          <button type="button" class="agent-button-text" data-action="qgRitira" data-id="{{this.propostaMia}}">{{localize "CPRX.HqWithdraw"}}</button>
+          <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.propostaMia}}">{{localize "CPRX.HqWithdraw"}}</button>
           {{else if this.propostaDi}}
           <span class="agent-tag">{{localize "CPRX.HqProposalFrom" chi=this.propostaDi}}</span>
           {{else}}
-          <button type="button" class="agent-button-text" data-action="qgProponi" data-chiave="{{this.chiave}}" data-tipo="potenzia"
+          <button type="button" class="agent-button-text" data-action="hqPropose" data-chiave="{{this.chiave}}" data-tipo="potenzia"
                   {{#unless ../puoScrivere}}disabled{{/unless}} {{#unless this.abbordabile}}disabled{{/unless}}>
             {{localize "CPRX.HqProposeUpgrade" costo=../costo}}
           </button>
@@ -123,11 +123,11 @@
         </details>
         <div class="agent-hq-action">
           {{#if this.propostaMia}}
-          <button type="button" class="agent-button-text" data-action="qgRitira" data-id="{{this.propostaMia}}">{{localize "CPRX.HqWithdraw"}}</button>
+          <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.propostaMia}}">{{localize "CPRX.HqWithdraw"}}</button>
           {{else if this.propostaDi}}
           <span class="agent-tag">{{localize "CPRX.HqProposalFrom" chi=this.propostaDi}}</span>
           {{else}}
-          <button type="button" class="agent-button-text" data-action="qgProponi" data-chiave="{{this.chiave}}" data-tipo="compra"
+          <button type="button" class="agent-button-text" data-action="hqPropose" data-chiave="{{this.chiave}}" data-tipo="compra"
                   {{#unless ../puoScrivere}}disabled{{/unless}} {{#unless this.abbordabile}}disabled{{/unless}}>
             {{localize "CPRX.HqPropose" costo=../costo}}
           </button>
