@@ -841,11 +841,15 @@ export function suona(percorso) {
  * (`scripts/finestra/`, `scripts/master/`).
  *
  * Due viste che portano lo stesso nome sono un errore, non un'eredita':
- * vincerebbe l'ultima montata, in silenzio.
+ * vincerebbe l'ultima montata, in silenzio. Lo stesso un nome che la classe
+ * ha gia', suo o ereditato da Foundry: chi sostituisce un metodo di
+ * ApplicationV2 lo scrive nella classe, dove si vede.
  */
 export function mescola(destinazione, sorgente = {}) {
   for (const [nome, descrittore] of Object.entries(Object.getOwnPropertyDescriptors(sorgente))) {
-    if (Object.hasOwn(destinazione, nome)) throw new Error(`mescola: ${nome} c'e' gia'`);
+    // `in` e non `Object.hasOwn`: un nome ereditato da Foundry (`_onRender`,
+    // `_prepareContext`) sostituirebbe il suo in silenzio.
+    if (nome in destinazione) throw new Error(`mescola: ${nome} c'e' gia'`);
     Object.defineProperty(destinazione, nome, { ...descrittore, enumerable: false });
   }
 }
@@ -858,24 +862,24 @@ export function mescola(destinazione, sorgente = {}) {
  * l'elenco e' scritto qui; verifica.cjs controlla che sia uguale ai file.
  */
 export const PARZIALI = [
-  "agent/alex.hbs", "agent/appStore.hbs", "agent/banca.hbs",,
-  "agent/bangme.hbs", "agent/bigIaaa.hbs", "agent/blocco.hbs",,
-  "agent/braindance.hbs", "agent/brainwasher.hbs", "agent/calendario.hbs",,
-  "agent/casa.hbs", "agent/chiamata.hbs", "agent/conversazione.hbs",,
-  "agent/corp.hbs", "agent/distrutto.hbs", "agent/elflines.hbs",,
-  "agent/form.hbs", "agent/fortify.hbs", "agent/garden.hbs",,
-  "agent/gladiator.hbs", "agent/home.hbs", "agent/hustool.hbs",,
-  "agent/impostazioni.hbs", "agent/installata.hbs", "agent/lavori.hbs",,
-  "agent/lista.hbs", "agent/medscan.hbs", "agent/messaggi.hbs",,
-  "agent/ncpd.hbs", "agent/negozio.hbs", "agent/nota.hbs",,
-  "agent/nuovoGruppo.hbs", "agent/patchpro.hbs", "agent/qg.hbs",,
-  "agent/reputazione.hbs", "agent/roach.hbs", "agent/sentinel.hbs",,
-  "agent/setup.hbs", "agent/telefono.hbs", "agent/watchbox.hbs",,
+  "agent/alex.hbs", "agent/appStore.hbs", "agent/banca.hbs",
+  "agent/bangme.hbs", "agent/bigIaaa.hbs", "agent/blocco.hbs",
+  "agent/braindance.hbs", "agent/brainwasher.hbs", "agent/calendario.hbs",
+  "agent/casa.hbs", "agent/chiamata.hbs", "agent/conversazione.hbs",
+  "agent/corp.hbs", "agent/distrutto.hbs", "agent/elflines.hbs",
+  "agent/form.hbs", "agent/fortify.hbs", "agent/garden.hbs",
+  "agent/gladiator.hbs", "agent/home.hbs", "agent/hustool.hbs",
+  "agent/impostazioni.hbs", "agent/installata.hbs", "agent/lavori.hbs",
+  "agent/lista.hbs", "agent/medscan.hbs", "agent/messaggi.hbs",
+  "agent/ncpd.hbs", "agent/negozio.hbs", "agent/nota.hbs",
+  "agent/nuovoGruppo.hbs", "agent/patchpro.hbs", "agent/qg.hbs",
+  "agent/reputazione.hbs", "agent/roach.hbs", "agent/sentinel.hbs",
+  "agent/setup.hbs", "agent/telefono.hbs", "agent/watchbox.hbs",
   "agent/ziggurat.hbs", "agent/zpost.hbs",
-  "master/arena.hbs", "master/banca.hbs", "master/braindance.hbs",,
-  "master/corp.hbs", "master/garden.hbs", "master/incarichi.hbs",,
-  "master/ncpd.hbs", "master/posta.hbs", "master/qg.hbs",,
-  "master/sessione.hbs", "master/stati.hbs", "master/tavolo.hbs",,
+  "master/arena.hbs", "master/banca.hbs", "master/braindance.hbs",
+  "master/corp.hbs", "master/garden.hbs", "master/incarichi.hbs",
+  "master/ncpd.hbs", "master/posta.hbs", "master/qg.hbs",
+  "master/sessione.hbs", "master/stati.hbs", "master/tavolo.hbs",
   "master/tempo.hbs", "master/ziggurat.hbs"
 ].map(p => `modules/${MODULO}/templates/${p}`);
 
@@ -889,6 +893,11 @@ let parzialiCaricati = null;
  */
 export function caricaParziali() {
   const carica = foundry.applications.handlebars?.loadTemplates ?? globalThis.loadTemplates;
-  parzialiCaricati ??= carica(PARZIALI);
+  // Un caricamento fallito non resta in memoria: chiuderebbe le due finestre
+  // fino al prossimo ricaricamento della pagina. La prossima volta riprova.
+  parzialiCaricati ??= carica(PARZIALI).catch((errore) => {
+    parzialiCaricati = null;
+    throw errore;
+  });
   return parzialiCaricati;
 }

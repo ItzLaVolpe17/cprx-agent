@@ -294,6 +294,47 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   });
   contesto.game = undefined;
 
+  /* --- le finestre divise: mescola() e i parziali -------------------------- */
+
+  const montaggio = { Promise, foundry: undefined, globalThis: {} };
+  vm.createContext(montaggio);
+  const m = vm.runInContext([costante("MODULO"), costante("PARZIALI"), "let parzialiCaricati = null;",
+    estrai("mescola"), estrai("caricaParziali"), "({ mescola, caricaParziali, PARZIALI });"].join("\n"), montaggio);
+
+  await prova("l'elenco dei parziali non ha buchi", async () => {
+    const buchi = m.PARZIALI.length - Object.keys(m.PARZIALI).length;
+    vero(buchi === 0, `${buchi} buchi su ${m.PARZIALI.length}`);
+    vero(m.PARZIALI.every(p => typeof p === "string" && p.endsWith(".hbs")), "una voce non e' un percorso");
+  });
+
+  await prova("un caricamento dei parziali fallito si riprova", async () => {
+    let chiamate = 0;
+    montaggio.foundry = { applications: { handlebars: { loadTemplates: async () => {
+      chiamate += 1;
+      if (chiamate === 1) throw new Error("rete giu'");
+      return [];
+    } } } };
+    let caduto = false;
+    try { await m.caricaParziali(); } catch { caduto = true; }
+    vero(caduto, "il primo caricamento doveva fallire");
+    await m.caricaParziali();
+    vero(chiamate === 2, `caricato ${chiamate} volte: il fallimento resta in memoria`);
+    await m.caricaParziali();
+    vero(chiamate === 2, "un caricamento riuscito si rifa'");
+  });
+
+  await prova("mescola rifiuta un nome che la classe ha gia', anche ereditato", async () => {
+    class Base { _onRender() {} }
+    class Finestra extends Base { _mio() {} }
+    let proprio = false, ereditato = false;
+    try { m.mescola(Finestra.prototype, { _mio() {} }); } catch { proprio = true; }
+    try { m.mescola(Finestra.prototype, { _onRender() {} }); } catch { ereditato = true; }
+    vero(proprio, "un nome della classe passa");
+    vero(ereditato, "un nome ereditato passa e sostituisce quello di Foundry");
+    m.mescola(Finestra.prototype, { _nuovo() { return 1; } });
+    vero(new Finestra()._nuovo() === 1, "un nome nuovo non si monta");
+  });
+
   console.log(falliti ? `\n${falliti} su ${fatti} non passano` : `\nverifica-code: tutto a posto (${fatti})`);
   process.exit(falliti ? 1 : 0);
 })();

@@ -1603,7 +1603,7 @@ che esporta due oggetti: `metodi` (dell'istanza: i `_contesto…()` e i loro
 aiutanti) e `azioni` (statici: i gestori di `data-action`). La classe li
 monta con `mescola()` in un blocco `static` che sta **prima** di
 `DEFAULT_OPTIONS`, così `actions: { x: Agent._onX }` li trova già montati;
-`mescola()` si rifiuta se un nome c'è già. Il blocco `{{#if vistaX}}` sta in
+`mescola()` si rifiuta se un nome c'è già, nella classe o ereditato da Foundry: chi sostituisce un metodo di ApplicationV2 lo scrive nella classe. Il blocco `{{#if vistaX}}` sta in
 `templates/agent/<vista>.hbs` (trappola 60). Fino alla 0.20 erano membri
 privati (`#nome`) di due classi da ottomila e tremila righe: il trattino
 basso al posto del cancelletto è il prezzo della divisione, e la privacy
