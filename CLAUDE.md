@@ -55,6 +55,7 @@ verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
 verifica-moduli.mjs    carica il modulo vero con globali finti
 verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
 package.json           solo strumenti di prova: Foundry non lo legge
+test/tutto.mjs         tutte le verifiche in fila: `npm test`
 test/istantanee/       le fotografie dell'HTML di verifica.cjs
 test/banco/            il banco visivo: Foundry finto, scene, giro
 test/visivo/           riferimenti del banco: HTML e screenshot
@@ -3073,11 +3074,17 @@ node verifica-code.cjs
 node test/banco/banco.mjs
 ```
 
-Lo stesso giro lo fa il workflow di release prima di pubblicare: una versione
-che non passa non esce.
+`npm test` (`test/tutto.mjs`) fa tutto il giro in fila e si ferma alla
+prima che fallisce, tranne gli screenshot del banco (`--solo-html`), che
+dipendono da Playwright e dalla macchina. È in Node e non in bash perché
+deve girare anche su Windows.
 
-`npm test` fa tutto tranne gli screenshot (`banco.mjs --solo-html`), che
-dipendono da Playwright e dalla macchina.
+Lo stesso `npm test` lo fa il workflow di release prima di pubblicare, con
+`npm ci` e **la stessa Node del banco** (`22.23.5`, fissata nel workflow):
+le ore passano da `toLocale*`, e una Node con altri dati ICU cambierebbe le
+fotografie. Una versione che non passa non esce. Chi aggiunge un file di
+prova lo aggiunge all'elenco in `test/tutto.mjs`, altrimenti il workflow non
+lo lancia.
 
 `verifica.cjs` compila il template e lo rende una volta per ogni vista: gli
 errori di blocchi non chiusi (`{{#unless}}` chiuso con `{{/if}}`) non si vedono
@@ -3137,6 +3144,13 @@ Limiti da sapere:
   `npm install --no-save playwright` e `npx playwright install chromium`
   (un'installazione globale non basta: `require` non la trova). Senza,
   il banco lo dice e `--solo-html` fa il controllo dell'HTML.
+
+**Ogni voce della scena porta `mondo`.** È l'ora di gioco, ed è quella che
+il telefono mostra: una voce senza esce con un trattino al posto dell'ora.
+Il banco mette `dataZero` al 1970 e `worldTime` sull'ora del banco, così i
+due tempi coincidono e `conOraDelMondo()` in `scene.mjs` ricava `mondo` da
+`quando`. Chi aggiunge una sorgente con un altro nome per il tempo la
+aggiunge lì.
 
 Il Foundry finto risponde solo alle domande che `agent.js` fa. Se una
 funzione nuova tocca un pezzo di `game` che lì non c'è, il banco si ferma

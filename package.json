@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Strumenti di prova del modulo: non vengono caricati da Foundry.",
   "scripts": {
-    "test": "node --check scripts/agent.js && node verifica.cjs && node verifica-tempo.cjs && node test/banco/banco.mjs --solo-html",
+    "test": "node test/tutto.mjs",
     "verifica": "node verifica.cjs",
     "verifica-tempo": "node verifica-tempo.cjs",
     "fotografa": "node verifica.cjs --fotografa",
@@ -15,6 +15,7 @@
     "@fontsource/rajdhani": "5.1.0",
     "@fontsource/share-tech-mono": "5.1.0",
     "@fortawesome/fontawesome-free": "6.5.2",
+    "eslint": "9.17.0",
     "handlebars": "4.7.8",
     "pixelmatch": "6.0.0",
     "pngjs": "7.0.0"
