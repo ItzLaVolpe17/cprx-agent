@@ -1,0 +1,154 @@
+<div class="agent-scocca agent-console app-console">
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  <div class="agent-spazzata" aria-hidden="true"></div>
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-rete">GM</span>
+    <span class="agent-os">
+      555-9000
+    </span>
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+  <header class="agent-testata agent-console-testata">
+    <h3><i class="i"></i> Banca</h3>
+    <span class="agent-saldo">Fixer</span>
+  </header>
+
+  <nav class="agent-schede">
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto attiva"
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Tavolo</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">Gli attori che gestisci sempre: sono i bersagli dei pagamenti e chi ricevi negli avvisi. Il casellario NCPD resta condiviso con tutti.</p>
+
+    <div class="agent-riga">
+      <select name="candidato">
+        <option value="3">Kiwi — 555-0002</option>
+      </select>
+      <button type="button" class="agent-primario agent-solo-icona" data-action="aggiungiGiocatore"
+              title="Aggiungi"><i class="fa-solid fa-plus"></i></button>
+    </div>
+
+    <ul class="agent-elenco">
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Zero</span>
+          <span class="agent-voce-sotto">555-0142</span>
+        </div>
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="impersona"
+                  data-id="1" title="Apri il suo Agent">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </button>
+          <button type="button" class="agent-solo-icona" data-action="togliGiocatore"
+                  data-id="1" title="Elimina">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-voce">
+        <div class="agent-voce-testo">
+          <span class="agent-voce-titolo">Rogue</span>
+          <span class="agent-voce-sotto">555-0001</span>
+        </div>
+        <div class="agent-voce-azioni">
+          <button type="button" class="agent-solo-icona" data-action="impersona"
+                  data-id="2" title="Apri il suo Agent">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </button>
+          <button type="button" class="agent-solo-icona" data-action="togliGiocatore"
+                  data-id="2" title="Elimina">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Reputazione</span>
+      <span class="agent-filetto"></span>
+    </div>
+    <p class="agent-nota">Il motivo si scrive: finisce nel registro della scheda insieme al numero, e fra sei mesi e&#x27; l&#x27;unica cosa che dira&#x27; perche&#x27;.</p>
+
+    <div class="agent-dt-riga">
+      <div class="agent-dt-capo">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span class="agent-dt-nome">Zero</span>
+        <span class="agent-dt-stato">
+          6 · Ti conoscono in citta&#x27;
+        </span>
+      </div>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Perche&#x27;</span>
+        <input type="text" name="repMotivo-1"
+               placeholder="Ha tenuto testa a un Solo dei Maelstrom, davanti a tutti." />
+      </label>
+      <div class="agent-modulo-azioni">
+        <button type="button" data-action="repMuovi" data-id="1" data-quanto="-1">−1</button>
+        <button type="button" class="agent-primario" data-action="repMuovi"
+                data-id="1" data-quanto="1">+1</button>
+        <button type="button" class="agent-primario" data-action="repMuovi"
+                data-id="1" data-quanto="2">+2</button>
+      </div>
+    </div>
+    <div class="agent-dt-riga">
+      <div class="agent-dt-capo">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span class="agent-dt-nome">Rogue</span>
+        <span class="agent-dt-stato">
+          Reputazione non leggibile su questa scheda.
+        </span>
+      </div>
+    </div>
+  </div>
+
+</div>

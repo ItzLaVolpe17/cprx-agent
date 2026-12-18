@@ -1,0 +1,128 @@
+<div class="agent-scocca agent-console app-console">
+
+  <div class="agent-vetro" aria-hidden="true"></div>
+  <div class="agent-spazzata" aria-hidden="true"></div>
+
+  <div class="agent-stato">
+    <span class="agent-ora" data-orologio>--:--</span>
+    <span class="agent-spia" aria-hidden="true"></span>
+    <span class="agent-rete">GM</span>
+    <span class="agent-os">
+      555-9000
+    </span>
+    <span class="agent-tacche" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="agent-batteria" aria-hidden="true"><b></b></span>
+  </div>
+
+  <header class="agent-testata agent-console-testata">
+    <h3><i class="i"></i> Banca</h3>
+    <span class="agent-saldo">Fixer</span>
+  </header>
+
+  <nav class="agent-schede">
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="banca">
+      <i class="i"></i><span>banca</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="posta">
+      <i class="i"></i><span>posta</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tempo">
+      <i class="i"></i><span>tempo</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="stati">
+      <i class="i"></i><span>stati</span>
+    </button>
+    <button type="button" class="agent-scheda-tasto "
+            data-action="scheda" data-scheda="tavolo">
+      <i class="i"></i><span>tavolo</span>
+    </button>
+  </nav>
+
+
+
+
+
+
+  <div class="agent-schermo">
+    <div class="agent-sezione-riga">
+      <span class="agent-etichetta">Libreria</span>
+      <span class="agent-filetto"></span>
+    </div>
+
+    <div class="agent-modulo">
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Titolo *</span>
+        <input type="text" name="bdTitolo" value="Ultimo respiro" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Autore</span>
+        <input type="text" name="bdAutore" value="SCROLLER · BD NERO" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Genere</span>
+        <select name="bdGenere">
+          <option value="legale" >Legale</option>
+          <option value="illegale" selected>Illegale</option>
+        </select>
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Arrivato a</span>
+        <select name="bdDestinatario">
+          <option value="*" >A chiunque</option>
+          <option value="555-0142" selected>Zero · 555-0142</option>
+        </select>
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Durata (minuti)</span>
+        <input type="number" name="bdDurata" min="1" step="1" value="2" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">VD della prova</span>
+        <input type="number" name="bdVd" min="0" step="1" value="15"
+               placeholder="0 &#x3D; quello del genere" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Dicitura</span>
+        <input type="text" name="bdMeta" value="SNUFF"
+               placeholder="SNUFF · NON MONTATA · …" />
+      </label>
+      <label class="agent-campo">
+        <span class="agent-campo-nome">Cosa si vede</span>
+        <textarea name="bdTesto" rows="4">L&#x27;ultimo minuto di un corriere.</textarea>
+      </label>
+
+      <div class="agent-modulo-azioni">
+        <button type="button" class="agent-primario" data-action="bdSalva">
+          <i class="fa-solid fa-floppy-disk"></i> Salva
+        </button>
+        <button type="button" data-action="fascicoloAnnulla">Annulla</button>
+      </div>
+
+      <button type="button" class="agent-rosso agent-conferma" data-action="bdElimina"
+              data-id="1">
+        <i class="fa-solid fa-trash"></i> Elimina
+      </button>
+    </div>
+  </div>
+
+
+
+
+
+</div>

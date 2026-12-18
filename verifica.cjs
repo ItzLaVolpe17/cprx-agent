@@ -1421,6 +1421,37 @@ const visteMaster = {
 
 let errori = 0;
 
+/*
+ * Le fotografie: l'HTML di ogni caso, salvato in test/istantanee/. Sono il
+ * riferimento del refactor — uno spostamento giusto non cambia una virgola
+ * della resa. `node verifica.cjs --fotografa` le riscrive; senza, ogni caso
+ * si confronta con la sua e una differenza fa fallire la prova.
+ * I fine riga non contano: Foundry non li vede, e su Windows un editor li
+ * cambia senza chiedere.
+ */
+const ISTANTANEE = path.join(RADICE, "test/istantanee");
+const FOTOGRAFA = process.argv.includes("--fotografa");
+if (FOTOGRAFA) fs.mkdirSync(ISTANTANEE, { recursive: true });
+
+function confrontaFotografia(nome, html) {
+  const file = path.join(ISTANTANEE, `${nome}.html`);
+  if (FOTOGRAFA) {
+    fs.writeFileSync(file, html);
+    return;
+  }
+  if (!fs.existsSync(file)) {
+    throw new Error("manca la fotografia: lancia `node verifica.cjs --fotografa`");
+  }
+  const attesa = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  if (attesa === html.replace(/\r\n/g, "\n")) return;
+  const a = attesa.split("\n"), b = html.split("\n");
+  let riga = 0;
+  while (riga < a.length && a[riga] === b[riga]) riga += 1;
+  throw new Error(`diversa dalla fotografia alla riga ${riga + 1}:\n` +
+    `      prima: ${(a[riga] ?? "<fine>").trim().slice(0, 120)}\n` +
+    `      ora:   ${(b[riga] ?? "<fine>").trim().slice(0, 120)}`);
+}
+
 for (const [nome, dati] of Object.entries(visteMaster)) {
   try {
     const { _senza = [], _con = [], ...contesto } = dati;
@@ -1435,6 +1466,7 @@ for (const [nome, dati] of Object.entries(visteMaster)) {
     for (const pezzo of _con) {
       if (!html.includes(pezzo)) throw new Error(`manca dalla resa: ${pezzo}`);
     }
+    confrontaFotografia(nome, html);
     console.log(`ok   ${nome}`);
   } catch (errore) {
     errori += 1;
@@ -1459,6 +1491,7 @@ for (const [nome, dati] of Object.entries(viste)) {
       if (!html.includes(pezzo)) throw new Error(`manca dalla resa: ${pezzo}`);
     }
 
+    confrontaFotografia(nome, html);
     console.log(`ok   ${nome}`);
   } catch (errore) {
     errori += 1;
