@@ -50,7 +50,12 @@ const configurazione = [{
 }];
 
 let errori = 0;
-for (const file of fs.readdirSync(cartella).filter(f => f.endsWith(".js")).sort()) {
+// Anche le sottocartelle: i metodi delle finestre stanno in scripts/finestra/
+// e scripts/master/, e un import che manca li' e' lo stesso import che manca.
+const pezzi = fs.readdirSync(cartella, { recursive: true })
+  .map(f => f.split(path.sep).join("/"))
+  .filter(f => f.endsWith(".js")).sort();
+for (const file of pezzi) {
   const messaggi = linter.verify(fs.readFileSync(path.join(cartella, file), "utf8"), configurazione);
   for (const m of messaggi) {
     errori += 1;

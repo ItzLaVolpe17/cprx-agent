@@ -39,6 +39,17 @@ await game.settings.set("cprx-agent", "dataZero", "1970-01-01");
 
 const { Agent, AgentMaster, APP, APP_ACQUISTABILI } = game.modules.get("cprx-agent").api;
 
+// Le azioni nominano metodi che stanno nei file delle viste e si montano
+// sulla classe: un'azione che punta a un nome non montato e' `undefined`, e
+// il tasto non fa niente senza dire niente. Qui si ferma tutto.
+for (const Classe of [Agent, AgentMaster]) {
+  for (const [nome, azione] of Object.entries(Classe.DEFAULT_OPTIONS.actions)) {
+    if (typeof (azione?.handler ?? azione) !== "function") {
+      throw new Error(`giro: l'azione ${nome} di ${Classe.name} non e' una funzione`);
+    }
+  }
+}
+
 const Handlebars = require("handlebars");
 Handlebars.registerHelper("localize", (chiave, opzioni) => {
   const dati = opzioni?.hash ?? {};

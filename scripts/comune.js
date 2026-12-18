@@ -833,3 +833,19 @@ export function suona(percorso) {
   }
 }
 
+
+/**
+ * Monta su una classe (o sul suo prototipo) i metodi di un oggetto, come se
+ * fossero scritti dentro la classe: non enumerabili, getter compresi. Serve
+ * alle due finestre, che tengono i metodi di ogni vista in un file suo
+ * (`scripts/finestra/`, `scripts/master/`).
+ *
+ * Due viste che portano lo stesso nome sono un errore, non un'eredita':
+ * vincerebbe l'ultima montata, in silenzio.
+ */
+export function mescola(destinazione, sorgente = {}) {
+  for (const [nome, descrittore] of Object.entries(Object.getOwnPropertyDescriptors(sorgente))) {
+    if (Object.hasOwn(destinazione, nome)) throw new Error(`mescola: ${nome} c'e' gia'`);
+    Object.defineProperty(destinazione, nome, { ...descrittore, enumerable: false });
+  }
+}

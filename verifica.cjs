@@ -2508,10 +2508,11 @@ for (const [nome, dati] of Object.entries(viste)) {
 {
   const foglio = fs.readFileSync(path.join(RADICE, "styles/agent.css"), "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "");
-  const sorgenti = [
-    ...fs.readdirSync(path.join(RADICE, "templates")).map(f => path.join(RADICE, "templates", f)),
-    ...fs.readdirSync(path.join(RADICE, "scripts")).map(f => path.join(RADICE, "scripts", f))
-  ].map(f => fs.readFileSync(f, "utf8")).join("\n");
+  // Anche le sottocartelle: le viste delle finestre stanno in scripts/finestra/.
+  const tutti = (cartella, estensione) => fs.readdirSync(path.join(RADICE, cartella), { recursive: true })
+    .filter(f => f.endsWith(estensione)).map(f => path.join(RADICE, cartella, f));
+  const sorgenti = [...tutti("templates", ".hbs"), ...tutti("scripts", ".js")]
+    .map(f => fs.readFileSync(f, "utf8")).join("\n");
   const classi = new Set([...foglio.matchAll(/\.(agent-[\w-]+)/g)].map(m => m[1]));
   for (const classe of [...classi].sort()) {
     if (sorgenti.includes(classe)) continue;

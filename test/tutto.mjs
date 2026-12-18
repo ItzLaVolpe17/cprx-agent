@@ -16,8 +16,9 @@ const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // I pezzi sono moduli ES: `node --check file.js` esce con 0 anche con un
 // errore di sintassi (trappola 51). Letto da stdin come modulo, lo trova.
-const pezzi = fs.readdirSync(path.join(RADICE, "scripts"))
-  .filter(f => f.endsWith(".js"))
+const pezzi = fs.readdirSync(path.join(RADICE, "scripts"), { recursive: true })
+  .map(f => f.split(path.sep).join("/"))
+  .filter(f => f.endsWith(".js")).sort()
   .map(f => ({
     nome: `sintassi ${f}`,
     argomenti: ["--input-type=module", "--check"],
