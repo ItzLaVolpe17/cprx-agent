@@ -33,6 +33,11 @@ lang/it.json           testi italiani
 lang/en.json           testi inglesi
 verifica.cjs           rende ogni vista fuori da Foundry, non viene caricato
 verifica-tempo.cjs     prova l'aritmetica del calendario, sempre fuori
+package.json           solo strumenti di prova: Foundry non lo legge
+test/istantanee/       le fotografie dell'HTML di verifica.cjs
+test/banco/            il banco visivo: Foundry finto, scene, giro
+test/visivo/           riferimenti del banco: HTML e screenshot
+docs/plan.md           il piano del refactor, della traduzione e del restyling
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
 
@@ -1752,16 +1757,67 @@ secondo alla prima apertura. `api.svuotaCatalogo()` lo ricostruisce.
 ## Verifiche prima di consegnare una modifica
 
 ```bash
+npm install          # una volta: Handlebars, caratteri, Font Awesome
 node --check scripts/agent.js
 python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
 node verifica.cjs
 node verifica-tempo.cjs
+node test/banco/banco.mjs
 ```
+
+`npm test` fa tutto tranne gli screenshot (`banco.mjs --solo-html`), che
+dipendono da Playwright e dalla macchina.
 
 `verifica.cjs` compila il template e lo rende una volta per ogni vista: gli
 errori di blocchi non chiusi (`{{#unless}}` chiuso con `{{/if}}`) non si vedono
 altrimenti fino a runtime. Il suo helper `localize` segna anche le chiavi di
-lingua dimenticate. Handlebars non va installato, lo prende da Foundry.
+lingua dimenticate. Handlebars arriva da `npm install`; `HANDLEBARS=<percorso>`
+punta a un'altra copia, per esempio quella dentro Foundry.
+
+**Ogni caso si confronta con la sua fotografia** in `test/istantanee/`, e una
+riga diversa fa fallire la prova. Uno spostamento giusto non cambia la resa;
+una modifica voluta al template si accompagna a `node verifica.cjs
+--fotografa` nello stesso commit, e la differenza si legge nel diff.
+
+### Il banco di prova visivo
+
+`verifica.cjs` prova i template con contesti scritti a mano: **non vede il
+JavaScript** che i contesti li costruisce. Provato: spostare di un minuto
+l'ora delle notifiche dentro `#contestoHome()` lo lascia passare.
+
+`test/banco/banco.mjs` chiude quel buco. Fa girare il **vero** `agent.js`
+dentro un Foundry finto (`test/banco/foundry-finto.mjs`), con un tavolo di
+dati realistici (`test/banco/scene.mjs`: rubrica di otto voci, un filo con
+chiamate perse e rifiutate, registro della banca, App comprate), chiede alla
+finestra il contesto di ogni schermata principale e lo rende. Poi:
+
+- confronta l'HTML con `test/visivo/<scena>.html` — copre il JavaScript, e
+  non dipende dalla macchina;
+- scatta lo screenshot a 400×720 e lo confronta pixel per pixel con
+  `test/visivo/<scena>-<tema>.png` — copre il CSS. Tutte le scene in
+  `notte`, tre (`SCENE_IN_OGNI_TEMA`) anche negli altri cinque temi.
+
+Senza rete: i caratteri di Google arrivano da `@fontsource`, Font Awesome dal
+suo pacchetto, e ogni altra richiesta viene bloccata. L'orologio è fermo
+(`ADESSO` in `foundry-finto.mjs`), le animazioni sono spente.
+
+Tre limiti da sapere:
+
+- **Il foglio di stile di Foundry non c'è.** Le guerre di specificità
+  (trappole 4, 32, 36) si vedono solo dentro Foundry.
+- **Gli screenshot di riferimento sono fatti su Linux** con il Chromium del
+  container. Su Windows i caratteri si disegnano diversi: lì il confronto
+  dei PNG va letto, non creduto. Quello dell'HTML vale ovunque.
+- **Playwright non è una dipendenza del progetto**: va installato a parte
+  (`npm i -g playwright && npx playwright install chromium`). Senza,
+  `--solo-html` fa il controllo dell'HTML.
+
+Il Foundry finto risponde solo alle domande che `agent.js` fa. Se una
+funzione nuova tocca un pezzo di `game` che lì non c'è, il banco si ferma
+con un errore che lo nomina: si aggiunge al finto, non si aggira.
+
+Le rese correnti e le differenze finiscono in `test/banco/resa/`, che non si
+versiona. `--fotografa` riscrive i riferimenti.
 
 `verifica.cjs` compila **tutti e due** i template: `agent.hbs` e `master.hbs`.
 Aggiungendo una vista, aggiungi la sua voce lì dentro. Sono
