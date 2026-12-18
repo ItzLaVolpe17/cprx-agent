@@ -279,8 +279,13 @@ real check; the dictionary is `tools/dictionary.json`, one section per step):
 2. language keys (`CPRX.*`), in both language files and every reference;
 3. CSS classes (`agent-*` and the other module prefixes);
 4. `data-action` names;
-5. flag keys and setting keys;
-6. JS identifiers, object keys, template context keys, App keys;
+5. flag keys, setting keys, JS identifiers, object keys, template context
+   keys, App keys and every other data key — one step, because they are
+   the same strings (an App key is also the flag that holds its entries,
+   and a lang key or CSS class carries it); done by one name dictionary
+   applied to every token in every role, with Foundry and system API names
+   excluded;
+6. (merged into 5);
 7. test files and folders (`verifica*` → `check*`, `test/banco` → `test/bench`…);
 8. comments, in JS, templates and CSS (by hand: no test sees them);
 9. `CLAUDE.md` restructured, `docs/architecture/`, brand marks to the
