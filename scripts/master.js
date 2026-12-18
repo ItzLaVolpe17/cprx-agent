@@ -134,98 +134,98 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // destra righe con tre campi e due tasti.
     position: { width: 720, height: 720 },
     actions: {
-      scheda: AgentMaster.#onScheda,
-      fascicoloNuovo: AgentMaster.#onFascicoloNuovo,
-      fascicoloApri: AgentMaster.#onFascicoloApri,
-      fascicoloSalva: AgentMaster.#onFascicoloSalva,
-      fascicoloElimina: AgentMaster.#onFascicoloElimina,
-      fascicoloAnnulla: AgentMaster.#onFascicoloAnnulla,
-      zigSalva: AgentMaster.#onZigSalva,
-      zigElimina: AgentMaster.#onZigElimina,
+      scheda: AgentMaster._onScheda,
+      fascicoloNuovo: AgentMaster._onFascicoloNuovo,
+      fascicoloApri: AgentMaster._onFascicoloApri,
+      fascicoloSalva: AgentMaster._onFascicoloSalva,
+      fascicoloElimina: AgentMaster._onFascicoloElimina,
+      fascicoloAnnulla: AgentMaster._onFascicoloAnnulla,
+      zigSalva: AgentMaster._onZigSalva,
+      zigElimina: AgentMaster._onZigElimina,
       // Corp Link
-      corpAvvisoSalva: AgentMaster.#onCorpAvvisoSalva,
-      corpAvvisoElimina: AgentMaster.#onCorpAvvisoElimina,
-      corpAssegna: AgentMaster.#onCorpAssegna,
-      corpSospendi: AgentMaster.#onCorpSospendi,
-      corpApp: AgentMaster.#onCorpApp,
+      corpAvvisoSalva: AgentMaster._onCorpAvvisoSalva,
+      corpAvvisoElimina: AgentMaster._onCorpAvvisoElimina,
+      corpAssegna: AgentMaster._onCorpAssegna,
+      corpSospendi: AgentMaster._onCorpSospendi,
+      corpApp: AgentMaster._onCorpApp,
       // Braindance: la libreria degli shard
-      bdSalva: AgentMaster.#onBdSalva,
-      bdElimina: AgentMaster.#onBdElimina,
+      bdSalva: AgentMaster._onBdSalva,
+      bdElimina: AgentMaster._onBdElimina,
       // Garden: la bacheca, con il cestino del moderatore
-      gardenMPubblica: AgentMaster.#onGardenMPubblica,
-      gardenMCommentaApri: AgentMaster.#onGardenMCommentaApri,
-      gardenMCommenta: AgentMaster.#onGardenMCommenta,
-      gardenMCancella: AgentMaster.#onGardenMCancella,
-      gardenMCancellaCommento: AgentMaster.#onGardenMCancellaCommento,
+      gardenMPubblica: AgentMaster._onGardenMPubblica,
+      gardenMCommentaApri: AgentMaster._onGardenMCommentaApri,
+      gardenMCommenta: AgentMaster._onGardenMCommenta,
+      gardenMCancella: AgentMaster._onGardenMCancella,
+      gardenMCancellaCommento: AgentMaster._onGardenMCancellaCommento,
       // Tempo, calendario e downtime
-      tempoAvanza: AgentMaster.#onTempoAvanza,
-      tempoMese: AgentMaster.#onTempoMese,
-      tempoImposta: AgentMaster.#onTempoImposta,
-      tempoAuto: AgentMaster.#onTempoAuto,
-      gigSalva: AgentMaster.#onGigSalva,
-      gigElimina: AgentMaster.#onGigElimina,
-      gigFiltro: AgentMaster.#onGigFiltro,
-      calSalva: AgentMaster.#onCalSalva,
-      calElimina: AgentMaster.#onCalElimina,
-      calMese: AgentMaster.#onCalMese,
-      calGiorno: AgentMaster.#onCalGiorno,
-      dtChiudi: AgentMaster.#onDtChiudi,
-      riparaDaConsole: AgentMaster.#onRiparaDaConsole,
-      revocaStato: AgentMaster.#onRevocaStato,
-      watchScatta: AgentMaster.#onWatchScatta,
-      husGestito: AgentMaster.#onHusGestito,
-      riscuotiMese: AgentMaster.#onRiscuotiMese,
-      condona: AgentMaster.#onCondona,
-      casaSalvaVoce: AgentMaster.#onCasaSalvaVoce,
-      casaEliminaVoce: AgentMaster.#onCasaEliminaVoce,
-      casaAggiungi: AgentMaster.#onCasaAggiungi,
-      mandaImmagine: AgentMaster.#onMandaImmagine,
-      togliImmagine: AgentMaster.#onTogliImmagine,
-      paga: AgentMaster.#onPaga,
-      qgAttiva: AgentMaster.#onQgAttiva,
-      qgAccesso: AgentMaster.#onQgAccesso,
-      qgPunti: AgentMaster.#onQgPunti,
-      qgApprova: AgentMaster.#onQgApprova,
-      qgRifiuta: AgentMaster.#onQgRifiuta,
-      qgCompra: AgentMaster.#onQgCompra,
-      qgTogli: AgentMaster.#onQgTogli,
-      qgDepotenzia: AgentMaster.#onQgDepotenzia,
-      qgLascia: AgentMaster.#onQgLascia,
-      qgSalvaDati: AgentMaster.#onQgSalvaDati,
-      qgNelQgMaster: AgentMaster.#onQgNelQgMaster,
-      repMuovi: AgentMaster.#onRepMuovi,
-      aggiungiGiocatore: AgentMaster.#onAggiungiGiocatore,
-      togliGiocatore: AgentMaster.#onTogliGiocatore,
-      salvaIdentita: AgentMaster.#onSalvaIdentita,
-      rigeneraIdentita: AgentMaster.#onRigeneraIdentita,
-      impersona: AgentMaster.#onImpersona,
-      postaInvia: AgentMaster.#onPostaInvia,
-      richiestaPaga: AgentMaster.#onRichiestaPaga,
-      richiestaRifiuta: AgentMaster.#onRichiestaRifiuta,
-      postaNuovo: AgentMaster.#onPostaNuovo,
-      postaNuovoInvia: AgentMaster.#onPostaNuovoInvia,
-      postaElenco: AgentMaster.#onPostaElenco,
-      identitaApri: AgentMaster.#onIdentitaApri,
-      identitaNuova: AgentMaster.#onIdentitaNuova,
-      identitaScegli: AgentMaster.#onIdentitaScegli,
-      identitaElimina: AgentMaster.#onIdentitaElimina,
-      postaCancella: AgentMaster.#onPostaCancella,
-      apriFilo: AgentMaster.#onApriFilo,
+      tempoAvanza: AgentMaster._onTempoAvanza,
+      tempoMese: AgentMaster._onTempoMese,
+      tempoImposta: AgentMaster._onTempoImposta,
+      tempoAuto: AgentMaster._onTempoAuto,
+      gigSalva: AgentMaster._onGigSalva,
+      gigElimina: AgentMaster._onGigElimina,
+      gigFiltro: AgentMaster._onGigFiltro,
+      calSalva: AgentMaster._onCalSalva,
+      calElimina: AgentMaster._onCalElimina,
+      calMese: AgentMaster._onCalMese,
+      calGiorno: AgentMaster._onCalGiorno,
+      dtChiudi: AgentMaster._onDtChiudi,
+      riparaDaConsole: AgentMaster._onRiparaDaConsole,
+      revocaStato: AgentMaster._onRevocaStato,
+      watchScatta: AgentMaster._onWatchScatta,
+      husGestito: AgentMaster._onHusGestito,
+      riscuotiMese: AgentMaster._onRiscuotiMese,
+      condona: AgentMaster._onCondona,
+      casaSalvaVoce: AgentMaster._onCasaSalvaVoce,
+      casaEliminaVoce: AgentMaster._onCasaEliminaVoce,
+      casaAggiungi: AgentMaster._onCasaAggiungi,
+      mandaImmagine: AgentMaster._onMandaImmagine,
+      togliImmagine: AgentMaster._onTogliImmagine,
+      paga: AgentMaster._onPaga,
+      qgAttiva: AgentMaster._onQgAttiva,
+      qgAccesso: AgentMaster._onQgAccesso,
+      qgPunti: AgentMaster._onQgPunti,
+      qgApprova: AgentMaster._onQgApprova,
+      qgRifiuta: AgentMaster._onQgRifiuta,
+      qgCompra: AgentMaster._onQgCompra,
+      qgTogli: AgentMaster._onQgTogli,
+      qgDepotenzia: AgentMaster._onQgDepotenzia,
+      qgLascia: AgentMaster._onQgLascia,
+      qgSalvaDati: AgentMaster._onQgSalvaDati,
+      qgNelQgMaster: AgentMaster._onQgNelQgMaster,
+      repMuovi: AgentMaster._onRepMuovi,
+      aggiungiGiocatore: AgentMaster._onAggiungiGiocatore,
+      togliGiocatore: AgentMaster._onTogliGiocatore,
+      salvaIdentita: AgentMaster._onSalvaIdentita,
+      rigeneraIdentita: AgentMaster._onRigeneraIdentita,
+      impersona: AgentMaster._onImpersona,
+      postaInvia: AgentMaster._onPostaInvia,
+      richiestaPaga: AgentMaster._onRichiestaPaga,
+      richiestaRifiuta: AgentMaster._onRichiestaRifiuta,
+      postaNuovo: AgentMaster._onPostaNuovo,
+      postaNuovoInvia: AgentMaster._onPostaNuovoInvia,
+      postaElenco: AgentMaster._onPostaElenco,
+      identitaApri: AgentMaster._onIdentitaApri,
+      identitaNuova: AgentMaster._onIdentitaNuova,
+      identitaScegli: AgentMaster._onIdentitaScegli,
+      identitaElimina: AgentMaster._onIdentitaElimina,
+      postaCancella: AgentMaster._onPostaCancella,
+      apriFilo: AgentMaster._onApriFilo,
       // Le chiamate del numero libero
-      masterRispondi: AgentMaster.#onMasterRispondi,
-      masterRiaggancia: AgentMaster.#onMasterRiaggancia,
-      masterChiama: AgentMaster.#onMasterChiama,
+      masterRispondi: AgentMaster._onMasterRispondi,
+      masterRiaggancia: AgentMaster._onMasterRiaggancia,
+      masterChiama: AgentMaster._onMasterChiama,
       // La posta di ZPost dal numero libero
-      postaModo: AgentMaster.#onPostaModo,
-      mailApri: AgentMaster.#onMailApri,
-      mailChiudi: AgentMaster.#onMailChiudi,
-      mailNuova: AgentMaster.#onMailNuova,
-      mailRispondi: AgentMaster.#onMailRispondi,
-      mailInvia: AgentMaster.#onMailInvia,
-      mailCancella: AgentMaster.#onMailCancella,
+      postaModo: AgentMaster._onPostaModo,
+      mailApri: AgentMaster._onMailApri,
+      mailChiudi: AgentMaster._onMailChiudi,
+      mailNuova: AgentMaster._onMailNuova,
+      mailRispondi: AgentMaster._onMailRispondi,
+      mailInvia: AgentMaster._onMailInvia,
+      mailCancella: AgentMaster._onMailCancella,
       // Il riepilogo della sessione
-      sessioneNuova: AgentMaster.#onSessioneNuova,
-      sessioneCopia: AgentMaster.#onSessioneCopia
+      sessioneNuova: AgentMaster._onSessioneNuova,
+      sessioneCopia: AgentMaster._onSessioneCopia
     }
   };
 
@@ -281,11 +281,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // Alloggio e vitto si scrivono appena cambiano: sono due tendine, e un
     // tasto «salva» accanto a ognuna sarebbe un passo che si dimentica.
     for (const tendina of this.element.querySelectorAll("select[data-casa]")) {
-      tendina.addEventListener("change", () => AgentMaster.#casaCambia.call(this, tendina));
+      tendina.addEventListener("change", () => AgentMaster._casaCambia.call(this, tendina));
     }
     // Lo stato di un incarico, dalla riga: stessa idea di casa e vitto.
     for (const tendina of this.element.querySelectorAll("select[data-gig-stato]")) {
-      tendina.addEventListener("change", () => AgentMaster.#gigStato.call(this, tendina));
+      tendina.addEventListener("change", () => AgentMaster._gigStato.call(this, tendina));
     }
 
     // Una conversazione appena aperta parte dal fondo: l'ultima riga e'
@@ -299,8 +299,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this._chiaveVista = JSON.stringify([this.stato.scheda, this.stato.conversazione,
       this.stato.postaVista, this.stato.postaModo, this.stato.mailAperta, this.stato.fascicolo]);
-    this.#rimettiCampi();
-    this.#avviaSquillo(context.chiamata);
+    this._rimettiCampi();
+    this._avviaSquillo(context.chiamata);
   }
 
   /**
@@ -335,7 +335,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this._campiSalvati = { chiave: this._chiaveVista, valori, spunte, fuoco };
   }
 
-  #rimettiCampi() {
+  _rimettiCampi() {
     const salvati = this._campiSalvati;
     this._campiSalvati = null;
     if (!salvati || salvati.chiave !== this._chiaveVista) return;
@@ -363,8 +363,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * scrive il cronometro sul DOM e ridisegna soltanto quando la chiamata
    * cambia faccia — arriva, risponde qualcuno, finisce.
    */
-  #avviaSquillo(chiamata) {
-    this._facciaChiamata = AgentMaster.#facciaChiamata(chiamata);
+  _avviaSquillo(chiamata) {
+    this._facciaChiamata = AgentMaster._facciaChiamata(chiamata);
     if (!chiamata) {
       window.clearInterval(this._intervalloSquillo);
       this._intervalloSquillo = null;
@@ -374,7 +374,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this._intervalloSquillo = window.setInterval(() => {
       if (!this.rendered) return;
       const adesso = chiamataMaster();
-      if (AgentMaster.#facciaChiamata(adesso) !== this._facciaChiamata) {
+      if (AgentMaster._facciaChiamata(adesso) !== this._facciaChiamata) {
         this.aggiorna();
         return;
       }
@@ -384,7 +384,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }, 1000);
   }
 
-  static #facciaChiamata(c) {
+  static _facciaChiamata(c) {
     return c ? `${c.idChiamata}|${c.stato}|${c.connesso}|${c.inArrivo}|${c.partecipanti.length}` : "";
   }
 
@@ -395,7 +395,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** La striscia della chiamata: sopra a tutte le schede, perche' squilla adesso. */
-  #contestoChiamata() {
+  _contestoChiamata() {
     const c = chiamataMaster();
     if (!c) return null;
     return {
@@ -416,7 +416,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * decidere dove l'azienda lo mette — e il canone resta zero finche' resta
    * Corporativo.
    */
-  static async #casaCambia(tendina) {
+  static async _casaCambia(tendina) {
     const attore = game.actors.get(tendina.dataset.id);
     const campo = tendina.dataset.casa;
     const tabella = campo === "alloggio" ? alloggi() : vitti();
@@ -470,7 +470,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const base = {
       gruppi,
-      chiamata: this.#contestoChiamata(),
+      chiamata: this._contestoChiamata(),
       titoloScheda: aperta?.etichetta ?? "",
       // Una riga sotto le linguette che dice a cosa serve quella aperta:
       // dieci linguette con un'icona e una parola non bastano a capirlo.
@@ -483,20 +483,20 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     base.appCorrente = "console";
 
     switch (scheda) {
-      case "ncpd": return { ...base, ...this.#contestoNcpd() };
-      case "posta": return { ...base, ...this.#contestoPosta() };
-      case "tavolo": return { ...base, ...this.#contestoTavolo() };
-      case "ziggurat": return { ...base, ...this.#contestoZiggurat() };
-      case "arena": return { ...base, ...this.#contestoArena() };
-      case "tempo": return { ...base, ...this.#contestoTempo() };
-      case "stati": return { ...base, ...this.#contestoStati() };
-      case "corp": return { ...base, ...this.#contestoCorp() };
-      case "braindance": return { ...base, ...this.#contestoBraindance() };
-      case "garden": return { ...base, ...this.#contestoGarden() };
-      case "incarichi": return { ...base, ...this.#contestoIncarichi() };
-      case "qg": return { ...base, ...this.#contestoQg() };
-      case "sessione": return { ...base, ...this.#contestoSessione() };
-      default: return { ...base, ...this.#contestoBanca() };
+      case "ncpd": return { ...base, ...this._contestoNcpd() };
+      case "posta": return { ...base, ...this._contestoPosta() };
+      case "tavolo": return { ...base, ...this._contestoTavolo() };
+      case "ziggurat": return { ...base, ...this._contestoZiggurat() };
+      case "arena": return { ...base, ...this._contestoArena() };
+      case "tempo": return { ...base, ...this._contestoTempo() };
+      case "stati": return { ...base, ...this._contestoStati() };
+      case "corp": return { ...base, ...this._contestoCorp() };
+      case "braindance": return { ...base, ...this._contestoBraindance() };
+      case "garden": return { ...base, ...this._contestoGarden() };
+      case "incarichi": return { ...base, ...this._contestoIncarichi() };
+      case "qg": return { ...base, ...this._contestoQg() };
+      case "sessione": return { ...base, ...this._contestoSessione() };
+      default: return { ...base, ...this._contestoBanca() };
     }
   }
 
@@ -506,7 +506,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * con una tendina che scrive appena cambia — e' la cosa che il master
    * tocca a ogni sessione, e aprire il modulo per quello era un giro.
    */
-  #contestoIncarichi() {
+  _contestoIncarichi() {
     const chiusi = this.stato.gigFiltro === "chiusi";
     const nomePer = (per) => per === "*"
       ? game.i18n.localize("CPRX.GigPerTutti")
@@ -580,7 +580,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * c'e': le conseguenze del tempo che passa — il canone — sono gia' state
    * pagate, e riavanzando si ripagherebbero.
    */
-  #contestoTempo() {
+  _contestoTempo() {
     const ora = istante();
     const voci = calendarioVoci()
       .slice()
@@ -682,7 +682,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il Database Urbano: lo sportello unico che consultano i giocatori. */
-  #contestoZiggurat() {
+  _contestoZiggurat() {
     const voci = zigguratDb();
     const aperta = this.stato.fascicolo
       ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
@@ -729,7 +729,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Sotto, chi ha un badge — e li' si assegna: Corporazione, livello,
    * sospensione. Un giocatore non si assume in Arasaka da solo.
    */
-  #contestoCorp() {
+  _contestoCorp() {
     const voci = corpArchivio();
     const aperta = this.stato.fascicolo
       ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
@@ -815,7 +815,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * mondo — e firma col nome che sceglie: su una bacheca pubblica parla un
    * PNG, non «il master».
    */
-  #contestoGarden() {
+  _contestoGarden() {
     const quando = (voce) => momentoTesto(momento(voce));
     const aperto = this.stato.gardenCommenta ?? null;
     const voci = [...gardenPatch()].reverse().map(v => {
@@ -839,12 +839,12 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       vistaMasterGarden: true,
       gardenVuoto: voci.length === 0,
       gardenVoci: voci,
-      gardenFirma: this.#firmaGarden()
+      gardenFirma: this._firmaGarden()
     };
   }
 
   /** La firma del master su Garden: quella usata l'ultima volta, o il numero libero. */
-  #firmaGarden() {
+  _firmaGarden() {
     return this.stato.gardenFirma
       || identitaMaster().nome
       || game.i18n.localize("CPRX.GardenRedazione");
@@ -862,7 +862,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il VD e' facoltativo: lasciato a zero vale quello del genere, e un BD
    * nero aggiunto di fretta chiede comunque la prova.
    */
-  #contestoBraindance() {
+  _contestoBraindance() {
     const voci = bdArchivio();
     const aperta = this.stato.fascicolo
       ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
@@ -942,7 +942,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * registri che ci sono gia'; qui si mettono insieme le righe, i PNG e le
    * cose rimaste da sistemare — ognuna col tasto che porta alla sua scheda.
    */
-  #contestoSessione() {
+  _contestoSessione() {
     const sessione = sessioneCorrente();
     if (!sessione) return { vistaMasterSessione: true, senzaSessione: true };
 
@@ -1003,7 +1003,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     // I guai di HusTool si contano a parte: non sono effetti scaduti, sono
     // una tabella degli incontri da tirare.
-    const statiAperti = this.#contestoStati().righe.flatMap(r => r.stati);
+    const statiAperti = this._contestoStati().righe.flatMap(r => r.stati);
     const scaduti = statiAperti.filter(s => s.scaduto && s.flag !== "hustool").length;
     const guai = statiAperti.filter(s => s.flag === "hustool").length;
     const daFare = [
@@ -1041,8 +1041,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Comincia una sessione nuova adesso, dopo una conferma. */
-  static async #onSessioneNuova() {
-    const ok = await AgentMaster.#chiediConferma(
+  static async _onSessioneNuova() {
+    const ok = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.SessioneNuova"), game.i18n.localize("CPRX.SessioneNuovaConferma"));
     if (!ok) return;
     await nuovaSessione();
@@ -1050,7 +1050,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il riepilogo in testo semplice, per gli appunti del master. */
-  static async #onSessioneCopia() {
+  static async _onSessioneCopia() {
     const testo = this._testoSessione ?? "";
     if (!testo) return;
     try {
@@ -1063,7 +1063,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  #contestoStati() {
+  _contestoStati() {
     const righe = [];
     const inRubrica = elencoGiocatori();
     const primi = new Set(inRubrica.map(a => a.id));
@@ -1176,7 +1176,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * L'arena vista dal banco: chi ha un gladiatore, come sta andando, e la
    * possibilita' di staccare la spina a un Agent bruciato per sbaglio.
    */
-  #contestoArena() {
+  _contestoArena() {
     const righe = elencoGiocatori().map(a => {
       const glad = gladiatoreDi(a);
       const bilancio = arenaBilancio(a);
@@ -1199,7 +1199,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** La banca del master: paga o addebita chiunque sia in rubrica. */
-  #contestoBanca() {
+  _contestoBanca() {
     const giocatori = elencoGiocatori();
     const spese = giocatori.map(a => statoCasa(a));
     const tabAlloggi = alloggi();
@@ -1253,7 +1253,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       canoneTavolo: spese.reduce((t, s) => t + s.totale, 0),
       vuoto: giocatori.length === 0,
       mesiAuto: game.settings.get(MODULO, "mesiAuto") !== false,
-      ...this.#contestoTabelleCasa()
+      ...this._contestoTabelleCasa()
     };
   }
 
@@ -1264,7 +1264,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il canone di serie resta scritto accanto a quello in vigore: chi cambia
    * un prezzo deve poter vedere da cosa e' partito, e rimetterlo a posto.
    */
-  #contestoTabelleCasa() {
+  _contestoTabelleCasa() {
     const riga = (chiave, def, costo) => {
       const cambiato = def.base !== undefined && def.base !== costo;
       return {
@@ -1302,7 +1302,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il casellario si compila qui e solo qui. Dall'Agent di un personaggio si
    * legge e basta: un telefono non mette gente nel casellario della polizia.
    */
-  #contestoNcpd() {
+  _contestoNcpd() {
     const voci = schedario();
     const aperta = this.stato.fascicolo
       ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
@@ -1347,7 +1347,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * quando i destinatari sono piu' di uno: prima erano due tasti uno
    * accanto all'altro, e nessuno sapeva quale premere.
    */
-  #contestoPosta() {
+  _contestoPosta() {
     const master = identitaMaster();
     const mioNumero = normalizzaNumero(master.numero);
     const fili = new Map();
@@ -1421,11 +1421,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return {
       vistaMasterPosta: true,
-      ...this.#contestoMail(master, mioNumero),
+      ...this._contestoMail(master, mioNumero),
       nome: master.nome,
       numero: master.numero,
       configurata: !!master.numero,
-      ...this.#contestoPng(master),
+      ...this._contestoPng(master),
       immagine: this.stato.immagine ?? "",
       destinatari,
       haDestinatari: destinatari.length > 0,
@@ -1483,7 +1483,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * crearne uno o cambiarne nome e numero. Senza PNG il modulo e' l'unica
    * cosa sulla scheda: non c'e' niente da cui scrivere.
    */
-  #contestoPng(master) {
+  _contestoPng(master) {
     const tutte = identitaMasterTutte();
     const modo = !tutte.length ? "nuova" : (this.stato.identitaModulo ?? null);
     const squilla = chiamataMaster();
@@ -1516,7 +1516,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * mail di un giocatore al numero libero veniva archiviata e non la
    * vedeva nessuno.
    */
-  #contestoMail(master, mioNumero) {
+  _contestoMail(master, mioNumero) {
     const lette = new Set(master.mailLette);
     const nomeDi = (numero, ripiego = "") =>
       attorePerNumero(numero)?.name || ripiego || numero || "—";
@@ -1570,7 +1570,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * come il numero: una linguetta intera per un `+1` con un motivo sarebbe
    * stata una linguetta per niente.
    */
-  #contestoTavolo() {
+  _contestoTavolo() {
     const dentro = new Set(elencoGiocatori().map(a => a.id));
     return {
       vistaMasterTavolo: true,
@@ -1600,7 +1600,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il master possiede ogni scheda, quindi scrive diretto — e passa da
    * `deltaLedgerProperty()`, che aggiorna valore e registro insieme.
    */
-  static async #onRepMuovi(event, target) {
+  static async _onRepMuovi(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (!attore) return;
 
@@ -1620,7 +1620,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onScheda(event, target) {
+  static _onScheda(event, target) {
     this.stato.scheda = target.dataset.scheda;
     this.stato.conversazione = null;
     this.stato.fascicolo = null;
@@ -1629,24 +1629,24 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- casellario NCPD --------------------------------------------- */
 
-  static #onFascicoloNuovo() {
+  static _onFascicoloNuovo() {
     this.stato.fascicolo = "nuovo";
     this.render();
   }
 
-  static #onFascicoloApri(event, target) {
+  static _onFascicoloApri(event, target) {
     this.stato.fascicolo = target.dataset.id;
     this.render();
   }
 
-  static #onFascicoloAnnulla() {
+  static _onFascicoloAnnulla() {
     this.stato.fascicolo = null;
     this.render();
   }
 
   /* --- Database Urbano e arena ------------------------------------- */
 
-  static async #onZigSalva() {
+  static async _onZigSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const nome = leggi("zigNome");
     if (!nome) {
@@ -1682,7 +1682,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Spento, la scheda ha solo l'interruttore: un tavolo che non usa il QG
    * non deve vedersi dodici migliorie davanti.
    */
-  #contestoQg() {
+  _contestoQg() {
     const qg = statoQg();
     const proposte = proposteQg().map(p => {
       const prova = opQg(qg, { azione: p.tipo, chiave: p.chiave });
@@ -1740,7 +1740,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * avvisare: punti arrivati, una miglioria nuova. Torna il risultato di
    * `opQg()`, cosi' chi chiama sa se e' andata.
    */
-  async #eseguiQg(ordine, { chi = "" } = {}) {
+  async _eseguiQg(ordine, { chi = "" } = {}) {
     const esito = opQg(statoQg(), { ...ordine, chi, ora: { quando: adesso(), mondo: oraMondo() } });
     if (esito.errore) {
       if (esito.errore !== "niente") ui.notifications.warn(game.i18n.localize(`CPRX.QgErrore_${esito.errore}`));
@@ -1765,18 +1765,18 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     return esito;
   }
 
-  static async #onQgAttiva() {
-    await this.#eseguiQg({ azione: "attivo", valore: !statoQg().attivo });
+  static async _onQgAttiva() {
+    await this._eseguiQg({ azione: "attivo", valore: !statoQg().attivo });
     this.render();
   }
 
-  static async #onQgAccesso() {
-    await this.#eseguiQg({ azione: "accesso", valore: !statoQg().accesso });
+  static async _onQgAccesso() {
+    await this._eseguiQg({ azione: "accesso", valore: !statoQg().accesso });
     this.render();
   }
 
   /** Dare o togliere PMQG: l'importo dal campo, o quello scritto sul tasto. */
-  static async #onQgPunti(event, target) {
+  static async _onQgPunti(event, target) {
     const campo = this.element.querySelector('[name="qgImporto"]');
     const importo = Math.abs(Math.floor(Number(target.dataset.importo ?? campo?.value) || 0));
     if (!importo) {
@@ -1784,7 +1784,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     const motivo = this.element.querySelector('[name="qgMotivo"]')?.value?.trim() ?? "";
-    const esito = await this.#eseguiQg({
+    const esito = await this._eseguiQg({
       azione: "punti", delta: target.dataset.segno === "meno" ? -importo : importo, motivo
     });
     if (!esito.errore && campo) campo.value = "";
@@ -1792,19 +1792,19 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Approvare una proposta e' comprarla a nome di chi l'ha fatta, e chiuderla. */
-  static async #onQgApprova(event, target) {
+  static async _onQgApprova(event, target) {
     const attore = game.actors.get(target.dataset.attore);
     const elenco = attore?.getFlag(MODULO, "qgProposte") ?? [];
     const proposta = elenco.find(p => p.id === target.dataset.id);
     if (!proposta) return;
-    const esito = await this.#eseguiQg({ azione: proposta.tipo, chiave: proposta.chiave },
+    const esito = await this._eseguiQg({ azione: proposta.tipo, chiave: proposta.chiave },
       { chi: identita(attore).handle });
     if (esito.errore) return;
     await attore.setFlag(MODULO, "qgProposte", elenco.filter(p => p.id !== proposta.id));
     this.render();
   }
 
-  static async #onQgRifiuta(event, target) {
+  static async _onQgRifiuta(event, target) {
     const attore = game.actors.get(target.dataset.attore);
     const elenco = attore?.getFlag(MODULO, "qgProposte") ?? [];
     const proposta = elenco.find(p => p.id === target.dataset.id);
@@ -1819,9 +1819,9 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il master compra o potenzia da se': la squadra ha deciso al tavolo. */
-  static async #onQgCompra(event, target) {
+  static async _onQgCompra(event, target) {
     const tipo = target.dataset.tipo === "potenzia" ? "potenzia" : "compra";
-    await this.#eseguiQg({ azione: tipo, chiave: target.dataset.chiave });
+    await this._eseguiQg({ azione: tipo, chiave: target.dataset.chiave });
     this.render();
   }
 
@@ -1829,28 +1829,28 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Togliere una miglioria e' perderla: distrutta, sgomberata, rubata. I
    * punti non tornano, ed e' il manuale — per questo chiede conferma.
    */
-  static async #onQgTogli(event, target) {
+  static async _onQgTogli(event, target) {
     const nome = game.i18n.localize(`CPRX.Qg_${target.dataset.chiave}`);
-    const si = await AgentMaster.#chiediConferma(
+    const si = await AgentMaster._chiediConferma(
       game.i18n.format("CPRX.QgTogliTitolo", { nome }), game.i18n.localize("CPRX.QgTogliTesto"));
     if (!si) return;
-    await this.#eseguiQg({ azione: "togli", chiave: target.dataset.chiave });
+    await this._eseguiQg({ azione: "togli", chiave: target.dataset.chiave });
     this.render();
   }
 
-  static async #onQgDepotenzia(event, target) {
-    await this.#eseguiQg({ azione: "depotenzia", chiave: target.dataset.chiave });
+  static async _onQgDepotenzia(event, target) {
+    await this._eseguiQg({ azione: "depotenzia", chiave: target.dataset.chiave });
     this.render();
   }
 
-  static async #onQgLascia() {
-    await this.#eseguiQg({ azione: "lascia" });
+  static async _onQgLascia() {
+    await this._eseguiQg({ azione: "lascia" });
     this.render();
   }
 
-  static async #onQgSalvaDati() {
+  static async _onQgSalvaDati() {
     const leggi = (nome) => this.element.querySelector(`[name="${nome}"]`)?.value ?? "";
-    await this.#eseguiQg({
+    await this._eseguiQg({
       azione: "dati", nome: leggi("qgNome").trim(), luogo: leggi("qgLuogo").trim(),
       descrizione: leggi("qgDescrizione"), note: leggi("qgNote"), letti: leggi("qgLetti")
     });
@@ -1858,7 +1858,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Chi vive nel QG: lo dice il giocatore dall'App, o il master da qui. */
-  static async #onQgNelQgMaster(event, target) {
+  static async _onQgNelQgMaster(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (!attore) return;
     const attuale = attore.getFlag(MODULO, "casa") ?? {};
@@ -1869,7 +1869,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- Corp Link: archivio aziendale e badge --- */
 
-  static async #onCorpAvvisoSalva() {
+  static async _onCorpAvvisoSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("corpTitolo");
     if (!titolo) {
@@ -1904,7 +1904,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onCorpAvvisoElimina(event, target) {
+  static async _onCorpAvvisoElimina(event, target) {
     const id = target.dataset.id;
     await scriviCorpArchivio(corpArchivio().filter(v => v.id !== id));
     if (this.stato.fascicolo === id) this.stato.fascicolo = null;
@@ -1913,7 +1913,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- Braindance: la libreria degli shard --- */
 
-  static async #onBdSalva() {
+  static async _onBdSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("bdTitolo");
     if (!titolo) {
@@ -1947,7 +1947,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onBdElimina(event, target) {
+  static async _onBdElimina(event, target) {
     const id = target.dataset.id;
     await scriviBdArchivio(bdArchivio().filter(v => v.id !== id));
     if (this.stato.fascicolo === id) this.stato.fascicolo = null;
@@ -1957,21 +1957,21 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   /* --- Garden ------------------------------------------------------- */
 
   /** La firma si rilegge dal campo a ogni gesto, e resta per il prossimo. */
-  #leggiFirma() {
+  _leggiFirma() {
     const campo = this.element.querySelector('[name="gardenFirma"]');
     const firma = (campo?.value ?? "").trim();
     if (firma) this.stato.gardenFirma = firma;
-    return this.#firmaGarden();
+    return this._firmaGarden();
   }
 
-  static async #onGardenMPubblica() {
+  static async _onGardenMPubblica() {
     const campo = this.element.querySelector('[name="gardenTesto"]');
     const testo = (campo?.value ?? "").trim();
     if (!testo) return;
     await eseguiGarden({
       azione: "pubblica",
       id: foundry.utils.randomID(),
-      autore: this.#leggiFirma(),
+      autore: this._leggiFirma(),
       numero: identitaMaster().numero,
       testo,
       quando: adesso(),
@@ -1981,14 +1981,14 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onGardenMCommentaApri(event, target) {
-    this.#leggiFirma();
+  static _onGardenMCommentaApri(event, target) {
+    this._leggiFirma();
     const id = target.dataset.id;
     this.stato.gardenCommenta = this.stato.gardenCommenta === id ? null : id;
     this.render();
   }
 
-  static async #onGardenMCommenta(event, target) {
+  static async _onGardenMCommenta(event, target) {
     const campo = this.element.querySelector('[name="gardenCommento"]');
     const testo = (campo?.value ?? "").trim();
     if (!testo) return;
@@ -1996,7 +1996,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       azione: "commenta",
       id: target.dataset.id,
       idCommento: foundry.utils.randomID(),
-      autore: this.#leggiFirma(),
+      autore: this._leggiFirma(),
       numero: identitaMaster().numero,
       testo,
       quando: adesso(),
@@ -2007,8 +2007,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onGardenMCancella(event, target) {
-    const conferma = await AgentMaster.#chiediConferma(
+  static async _onGardenMCancella(event, target) {
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.GardenCancella"),
       game.i18n.localize("CPRX.GardenCancellaTesto"));
     if (!conferma) return;
@@ -2016,7 +2016,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onGardenMCancellaCommento(event, target) {
+  static async _onGardenMCancellaCommento(event, target) {
     await eseguiGarden({
       azione: "cancellaCommento", id: target.dataset.id,
       idCommento: target.dataset.commento, master: true
@@ -2034,7 +2034,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * quello che volevi. Con l'elenco su «nessuna» e il campo vuoto il badge
    * si toglie del tutto.
    */
-  static async #onCorpAssegna(event, target) {
+  static async _onCorpAssegna(event, target) {
     const attore = game.actors.get(target.dataset.attore);
     if (!attore) return;
 
@@ -2061,7 +2061,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Sospende o riattiva un badge. Un badge sospeso non apre piu' niente: e'
    * il senso di sospenderlo, e lo fa l'azienda — che al tavolo e' il master.
    */
-  static async #onCorpSospendi(event, target) {
+  static async _onCorpSospendi(event, target) {
     const attore = game.actors.get(target.dataset.attore);
     if (!attore) return;
 
@@ -2077,7 +2077,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * giocatore. Resta comprata per sempre, come tutte: toglierla e' toglierla
    * dalla schermata.
    */
-  static async #onCorpApp(event, target) {
+  static async _onCorpApp(event, target) {
     const attore = game.actors.get(target.dataset.attore);
     if (!attore) return;
 
@@ -2104,7 +2104,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * `updateWorldTime`, cosi' scattano anche quando l'orologio lo muove
    * qualcun altro (un modulo di calendario, una macro, la barra di Foundry).
    */
-  static async #onTempoAvanza(event, target) {
+  static async _onTempoAvanza(event, target) {
     const secondi = Number(target.dataset.secondi);
     if (!Number.isFinite(secondi) || secondi <= 0) return;
 
@@ -2118,7 +2118,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Salta al primo del mese prossimo. Il conto sta in `secondiAlMeseProssimo()`. */
-  static async #onTempoMese() {
+  static async _onTempoMese() {
     const secondi = secondiAlMeseProssimo();
     if (secondi <= 0) return;
 
@@ -2140,7 +2140,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * niente**: nessun canone, nessun avviso. Spostare l'ambientazione di
    * trent'anni non e' trent'anni di affitto non pagato.
    */
-  static async #onTempoImposta() {
+  static async _onTempoImposta() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const quando = tempoDaData(leggi("tempoGiorno"), leggi("tempoOrario") || "00:00");
 
@@ -2155,7 +2155,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // Indietro si torna, ma vale la pena dirlo: quello che e' gia' successo
     // resta successo, e riavanzando il mese riscatta.
     if (delta < 0) {
-      const conferma = await AgentMaster.#chiediConferma(
+      const conferma = await AgentMaster._chiediConferma(
         game.i18n.localize("CPRX.TempoImposta"),
         game.i18n.localize("CPRX.TempoIndietroTesto")
       );
@@ -2176,14 +2176,14 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** L'interruttore del canone automatico, dalla console invece che dalle impostazioni. */
-  static async #onTempoAuto() {
+  static async _onTempoAuto() {
     await game.settings.set(MODULO, "mesiAuto",
       !(game.settings.get(MODULO, "mesiAuto") !== false));
     this.render();
   }
 
   /** Sfoglia i mesi: `data-mese` e' lo scarto da adesso, come nell'App. */
-  static #onCalMese(event, target) {
+  static _onCalMese(event, target) {
     this.stato.mese = Number(target.dataset.mese) || 0;
     if (this.stato.mese === 0) this.stato.giorno = null;
     this.stato.fascicolo = null;
@@ -2191,13 +2191,13 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Tocca un giorno: sotto la griglia compaiono i suoi eventi. */
-  static #onCalGiorno(event, target) {
+  static _onCalGiorno(event, target) {
     this.stato.giorno = target.dataset.giorno;
     this.stato.fascicolo = null;
     this.render();
   }
 
-  static async #onCalSalva() {
+  static async _onCalSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("calTitolo");
     if (!titolo) {
@@ -2265,7 +2265,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Un incarico nuovo squilla; un cambio di stato lascia solo la riga nel
    * quadro — chi gioca lo deve sapere, ma non serve suonargli il telefono.
    */
-  static async #avvisaIncarico(voce, chiave, { squilla = false, persone = null } = {}) {
+  static async _avvisaIncarico(voce, chiave, { squilla = false, persone = null } = {}) {
     const titolo = game.i18n.format(chiave, {
       titolo: voce.titolo, stato: etichettaStatoIncarico(voce.stato)
     });
@@ -2277,7 +2277,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  static async #onGigSalva() {
+  static async _onGigSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const titolo = leggi("gigTitolo");
     if (!titolo) {
@@ -2298,7 +2298,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       const voce = { id: foundry.utils.randomID(), creato: adesso(), mondo: oraMondo(), ...dati };
       voci.push(voce);
       await scriviIncarichi(voci);
-      await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true });
+      await AgentMaster._avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true });
     } else {
       const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
       if (indice < 0) return;
@@ -2312,11 +2312,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       const primaIds = new Set(destinatariIncarico(prima).map(a => a.id));
       const nuovi = destinatariIncarico(voce).filter(a => !primaIds.has(a.id));
       if (nuovi.length) {
-        await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true, persone: nuovi });
+        await AgentMaster._avvisaIncarico(voce, "CPRX.GigAvvisoNuovo", { squilla: true, persone: nuovi });
       }
       if ((prima.stato ?? "proposto") !== stato) {
         const vecchi = destinatariIncarico(voce).filter(a => primaIds.has(a.id));
-        await AgentMaster.#avvisaIncarico(voce, "CPRX.GigAvvisoStato", { persone: vecchi });
+        await AgentMaster._avvisaIncarico(voce, "CPRX.GigAvvisoStato", { persone: vecchi });
       }
     }
     this.stato.fascicolo = null;
@@ -2324,7 +2324,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** La tendina dello stato su una riga: scrive appena cambia. */
-  static async #gigStato(tendina) {
+  static async _gigStato(tendina) {
     const stato = tendina.value;
     if (!INCARICO_STATI.includes(stato)) return;
     const voci = incarichiVoci();
@@ -2332,12 +2332,12 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     if (indice < 0 || (voci[indice].stato ?? "proposto") === stato) return;
     voci[indice] = { ...voci[indice], stato };
     await scriviIncarichi(voci);
-    await AgentMaster.#avvisaIncarico(voci[indice], "CPRX.GigAvvisoStato");
+    await AgentMaster._avvisaIncarico(voci[indice], "CPRX.GigAvvisoStato");
     this.render();
   }
 
-  static async #onGigElimina(event, target) {
-    const conferma = await AgentMaster.#chiediConferma(
+  static async _onGigElimina(event, target) {
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.Elimina"),
       game.i18n.localize("CPRX.ConfermaEliminaTesto")
     );
@@ -2347,14 +2347,14 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onGigFiltro(event, target) {
+  static _onGigFiltro(event, target) {
     this.stato.gigFiltro = target.dataset.filtro;
     this.stato.fascicolo = null;
     this.render();
   }
 
-  static async #onCalElimina(event, target) {
-    const conferma = await AgentMaster.#chiediConferma(
+  static async _onCalElimina(event, target) {
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.Elimina"),
       game.i18n.localize("CPRX.ConfermaEliminaTesto")
     );
@@ -2370,7 +2370,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * smette di essere modificabile dal giocatore. Scrive diretto sulla sua
    * scheda — il master la possiede — senza buste ne' client eletti.
    */
-  static async #onDtChiudi(event, target) {
+  static async _onDtChiudi(event, target) {
     const attore = game.actors.get(target.dataset.attore);
     if (!attore) return;
 
@@ -2392,8 +2392,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onZigElimina(event, target) {
-    const conferma = await AgentMaster.#chiediConferma(
+  static async _onZigElimina(event, target) {
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.ConfermaEliminaTitolo"),
       game.i18n.localize("CPRX.ConfermaEliminaTesto")
     );
@@ -2408,7 +2408,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Spegne un effetto. Il master possiede ogni scheda, quindi scrive
    * diretto — nessuna busta, nessun client eletto.
    */
-  static async #onRevocaStato(event, target) {
+  static async _onRevocaStato(event, target) {
     const attore = game.actors.get(target.dataset.id);
     const flag = target.dataset.flag;
 
@@ -2434,7 +2434,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * prende una riga nel registro. La nota, se c'e', e' quello che il
    * proprietario legge — «passi nel corridoio», «la porta si e' aperta».
    */
-  static async #onWatchScatta(event, target) {
+  static async _onWatchScatta(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (!attore) return;
     const nota = this.element.querySelector(`[name="watchNota-${attore.id}"]`)?.value ?? "";
@@ -2444,7 +2444,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Un guaio di HusTool e' stato sistemato al tavolo. */
-  static async #onHusGestito(event, target) {
+  static async _onHusGestito(event, target) {
     const attore = game.actors.get(target.dataset.id);
     const id = target.dataset.voce;
     if (!attore || !id) return;
@@ -2459,8 +2459,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * canone automatico acceso — un mese si puo' sempre voler far pagare
    * fuori tempo.
    */
-  static async #onRiscuotiMese() {
-    const conferma = await AgentMaster.#chiediConferma(
+  static async _onRiscuotiMese() {
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.CasaRiscuoti"),
       game.i18n.localize("CPRX.CasaRiscuotiTesto")
     );
@@ -2472,7 +2472,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Azzera gli arretrati di uno: ha saldato, o il master ha condonato. */
-  static async #onCondona(event, target) {
+  static async _onCondona(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (!attore) return;
 
@@ -2490,7 +2490,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * rimettere il prezzo di serie e' togliere una chiave; per una homebrew
    * riscrive nome e costo.
    */
-  static async #onCasaSalvaVoce(event, target) {
+  static async _onCasaSalvaVoce(event, target) {
     const chiave = target.dataset.chiave;
     const elenco = target.dataset.elenco === "vitti" ? "vitti" : "alloggi";
     const riga = target.closest("[data-riga]");
@@ -2517,7 +2517,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     ridisegnaTutte();
   }
 
-  static async #onCasaEliminaVoce(event, target) {
+  static async _onCasaEliminaVoce(event, target) {
     const chiave = target.dataset.chiave;
     const elenco = target.dataset.elenco === "vitti" ? "vitti" : "alloggi";
     const dati = casaExtra();
@@ -2534,7 +2534,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     ridisegnaTutte();
   }
 
-  static async #onCasaAggiungi(event, target) {
+  static async _onCasaAggiungi(event, target) {
     const elenco = target.dataset.elenco === "vitti" ? "vitti" : "alloggi";
     const riga = target.closest("[data-riga]");
     const nome = (riga?.querySelector('[name="nomeNuovo"]')?.value ?? "").trim();
@@ -2558,7 +2558,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Rimette in piedi un Agent bruciato: il master non paga il prezzo. */
-  static async #onRiparaDaConsole(event, target) {
+  static async _onRiparaDaConsole(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (!attore) return;
 
@@ -2568,7 +2568,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onFascicoloSalva() {
+  static async _onFascicoloSalva() {
     const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
     const nome = leggi("schedaNome");
     if (!nome) {
@@ -2597,8 +2597,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onFascicoloElimina(event, target) {
-    const conferma = await AgentMaster.#chiediConferma(
+  static async _onFascicoloElimina(event, target) {
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.ConfermaEliminaTitolo"),
       game.i18n.localize("CPRX.ConfermaEliminaTesto")
     );
@@ -2609,7 +2609,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #chiediConferma(titolo, contenuto) {
+  static async _chiediConferma(titolo, contenuto) {
     try {
       return await foundry.applications.api.DialogV2.confirm({
         window: { title: titolo },
@@ -2626,7 +2626,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il master accredita o addebita direttamente: possiede ogni scheda,
    * quindi non serve nessuna busta — scrive e basta, e segna il registro.
    */
-  static async #onPaga(event, target) {
+  static async _onPaga(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (!attore) return;
 
@@ -2667,7 +2667,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * nel suo registro e gli risponde nel filo, cosi' il giocatore sa che e'
    * arrivato e da chi.
    */
-  static async #onRichiestaPaga(event, target) {
+  static async _onRichiestaPaga(event, target) {
     const voce = richiesteAlMaster().find(v => v.idVoce === target.dataset.richiesta);
     if (!voce) return;
     const attore = game.actors.get(voce.daAttore) ?? attorePerNumero(voce.da);
@@ -2710,13 +2710,13 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** «Rifiuta»: la richiesta si chiude e non si muove niente. */
-  static async #onRichiestaRifiuta(event, target) {
+  static async _onRichiestaRifiuta(event, target) {
     const voce = richiesteAlMaster().find(v => v.idVoce === target.dataset.richiesta);
     if (voce) await chiudiRichiestaMaster(voce.idVoce, voce._identita);
     this.render();
   }
 
-  static async #onAggiungiGiocatore(event, target) {
+  static async _onAggiungiGiocatore(event, target) {
     const scelto = this.element.querySelector('[name="candidato"]')?.value || target.dataset.id;
     if (!scelto) return;
     const ids = [...new Set([...elencoGiocatori().map(a => a.id), scelto])];
@@ -2724,7 +2724,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onTogliGiocatore(event, target) {
+  static async _onTogliGiocatore(event, target) {
     await scriviElencoGiocatori(elencoGiocatori().map(a => a.id).filter(id => id !== target.dataset.id));
     this.render();
   }
@@ -2734,7 +2734,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il numero non puo' essere di un personaggio ne' di un altro PNG: due
    * capi con lo stesso numero vorrebbero dire posta consegnata a caso.
    */
-  static async #onSalvaIdentita() {
+  static async _onSalvaIdentita() {
     const nome = (this.element.querySelector('[name="nomeLibero"]')?.value ?? "").trim();
     const numero = normalizzaNumero(this.element.querySelector('[name="numeroLibero"]')?.value ?? "");
     const nuova = !identitaMasterTutte().length || this.stato.identitaModulo === "nuova";
@@ -2753,7 +2753,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     else await scriviIdentitaMaster({ nome, numero }, attiva.id);
 
     this.stato.identitaModulo = null;
-    AgentMaster.#azzeraPosta(this);
+    AgentMaster._azzeraPosta(this);
     this.render();
   }
 
@@ -2763,7 +2763,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * sbaglio su un PNG in uso vorrebbe dire che i giocatori non lo trovano
    * piu'.
    */
-  static #onRigeneraIdentita() {
+  static _onRigeneraIdentita() {
     const candidato = numeroMasterProposto();
     if (!candidato) {
       ui.notifications.error(game.i18n.localize("CPRX.NumeriEsauriti"));
@@ -2774,7 +2774,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** «Nuovo PNG»: il modulo vuoto, con un numero gia' pescato. */
-  static #onIdentitaNuova() {
+  static _onIdentitaNuova() {
     const apri = this.stato.identitaModulo !== "nuova";
     this.stato.identitaModulo = apri ? "nuova" : null;
     this.stato.identitaProposto = apri ? numeroMasterProposto() : "";
@@ -2782,11 +2782,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Cambiare PNG chiude tutto quello che era aperto: era la posta di un altro. */
-  static async #onIdentitaScegli(event, target) {
+  static async _onIdentitaScegli(event, target) {
     const id = target.dataset.id;
     if (!id) return;
     this.stato.identitaModulo = null;
-    AgentMaster.#azzeraPosta(this);
+    AgentMaster._azzeraPosta(this);
     await attivaIdentitaMaster(id);
     this.render();
   }
@@ -2796,21 +2796,21 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * schede dei giocatori restano, ma da quel momento il numero non
    * risponde piu'.
    */
-  static async #onIdentitaElimina() {
+  static async _onIdentitaElimina() {
     const master = identitaMaster();
     if (!master.id) return;
-    const conferma = await AgentMaster.#chiediConferma(
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.PngElimina"),
       game.i18n.format("CPRX.PngEliminaTesto", { nome: master.nome || master.numero }));
     if (!conferma) return;
     await eliminaIdentitaMaster(master.id);
     this.stato.identitaModulo = null;
-    AgentMaster.#azzeraPosta(this);
+    AgentMaster._azzeraPosta(this);
     this.render();
   }
 
   /** La posta aperta appartiene a un PNG: cambiandolo, si torna all'elenco. */
-  static #azzeraPosta(finestra) {
+  static _azzeraPosta(finestra) {
     Object.assign(finestra.stato, {
       conversazione: null, postaVista: null, immagine: "",
       mailAperta: null, mailScrivi: false, mailA: null, mailOggetto: "", mailFirma: null
@@ -2819,7 +2819,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Apre l'Agent vero di un attore: da li' il master scrive come lui. */
-  static #onImpersona(event, target) {
+  static _onImpersona(event, target) {
     const attore = game.actors.get(target.dataset.id);
     if (attore) Agent.apri(attore);
   }
@@ -2832,10 +2832,10 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * tutti, e' l'altro tasto — e' una scelta, non il comportamento di serie.
    */
   /** Rispondere dentro il filo aperto: e' l'unica cosa che fa questo tasto. */
-  static async #onPostaInvia() {
+  static async _onPostaInvia() {
     if (!this.stato.conversazione) return;
-    await AgentMaster.#onScriviLibero.call(this);
-    await AgentMaster.#segnaFiloLetto(this.stato.conversazione);
+    await AgentMaster._onScriviLibero.call(this);
+    await AgentMaster._segnaFiloLetto(this.stato.conversazione);
   }
 
   /**
@@ -2843,8 +2843,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * decide la tendina «come lo ricevono» — ognuno in privato (fili
    * separati, nessuno sa degli altri) o tutti in una chat di gruppo.
    */
-  static async #onPostaNuovoInvia() {
-    const numeri = this.#destinatariSpuntati();
+  static async _onPostaNuovoInvia() {
+    const numeri = this._destinatariSpuntati();
     if (!numeri.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
       return;
@@ -2862,18 +2862,18 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       this.stato.conversazione = numeri[0];
       this.stato.postaVista = null;
-      return AgentMaster.#onScriviLibero.call(this);
+      return AgentMaster._onScriviLibero.call(this);
     }
 
     const modo = this.element.querySelector('[name="postaComeInvio"]')?.value;
-    if (modo === "gruppo") return AgentMaster.#onScriviGruppo.call(this);
+    if (modo === "gruppo") return AgentMaster._onScriviGruppo.call(this);
 
-    await AgentMaster.#onScriviTutti.call(this);
+    await AgentMaster._onScriviTutti.call(this);
     this.stato.postaVista = null;
     this.render();
   }
 
-  static #onPostaElenco() {
+  static _onPostaElenco() {
     this.stato.conversazione = null;
     this.stato.postaVista = null;
     this.stato.immagine = "";
@@ -2882,13 +2882,13 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** «Modifica»: nome e numero del PNG attivo. */
-  static #onIdentitaApri() {
+  static _onIdentitaApri() {
     this.stato.identitaModulo = this.stato.identitaModulo === "modifica" ? null : "modifica";
     this.render();
   }
 
   /** I messaggi di un filo letti dalla console: spegne il pallino nell'elenco. */
-  static async #segnaFiloLetto(chiave) {
+  static async _segnaFiloLetto(chiave) {
     if (!chiave) return;
     const master = identitaMaster();
     await scriviIdentitaMaster({ letti: { ...master.letti, [chiave]: adesso() } });
@@ -2896,7 +2896,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- le chiamate del numero libero --- */
 
-  static async #onMasterRispondi() {
+  static async _onMasterRispondi() {
     const c = chiamataMaster();
     if (!c?.inArrivo) return;
     // Risponde il PNG che stanno chiamando, anche se non e' quello attivo.
@@ -2910,7 +2910,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Rifiuta, annulla o riaggancia: dipende da dove sta la chiamata. */
-  static async #onMasterRiaggancia() {
+  static async _onMasterRiaggancia() {
     const c = chiamataMaster();
     if (!c) return;
     const master = identitaMaster(c.identita);
@@ -2928,7 +2928,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il master chiama un giocatore dal numero libero. */
-  static async #onMasterChiama(event, target) {
+  static async _onMasterChiama(event, target) {
     const master = identitaMaster();
     const numero = normalizzaNumero(target.dataset.numero ?? "");
     if (!master.numero || !numero) return;
@@ -2950,13 +2950,13 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- la posta di ZPost dal numero libero --- */
 
-  static #onPostaModo(event, target) {
+  static _onPostaModo(event, target) {
     this.stato.postaModo = target.dataset.modo === "mail" ? "mail" : "sms";
     this._scorrimento = 0;
     this.render();
   }
 
-  static async #onMailApri(event, target) {
+  static async _onMailApri(event, target) {
     const id = target.dataset.id;
     this.stato.mailAperta = id;
     this.stato.mailScrivi = false;
@@ -2969,17 +2969,17 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onMailChiudi() {
+  static _onMailChiudi() {
     Object.assign(this.stato, { mailAperta: null, mailScrivi: false, mailA: null, mailOggetto: "" });
     this.render();
   }
 
-  static #onMailNuova() {
+  static _onMailNuova() {
     Object.assign(this.stato, { mailAperta: null, mailScrivi: true, mailA: null, mailOggetto: "" });
     this.render();
   }
 
-  static #onMailRispondi() {
+  static _onMailRispondi() {
     const mail = identitaMaster().filo
       .find(v => v.tipo === TIPO.EMAIL && v.idVoce === this.stato.mailAperta);
     if (!mail) return;
@@ -2998,7 +2998,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * giocatore legge come mittente; rispondendo, la risposta torna comunque
    * al numero libero.
    */
-  static async #onMailInvia() {
+  static async _onMailInvia() {
     const master = identitaMaster();
     if (!master.numero) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
@@ -3017,7 +3017,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const numeri = this.stato.mailA?.numero
       ? [normalizzaNumero(this.stato.mailA.numero)]
-      : this.#destinatariSpuntati();
+      : this._destinatariSpuntati();
     if (!numeri.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
       return;
@@ -3053,10 +3053,10 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Come sul telefono: sparisce dalla console, la copia di chi la riceve resta. */
-  static async #onMailCancella(event, target) {
+  static async _onMailCancella(event, target) {
     const id = target.dataset.id;
     if (!id) return;
-    const conferma = await AgentMaster.#chiediConferma(
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.ZpostCancella"),
       game.i18n.localize("CPRX.ZpostCancellaTesto"));
     if (!conferma) return;
@@ -3075,11 +3075,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * solo da qui: la copia sulla scheda dell'altro resta dov'e'. La chiave e'
    * un numero o `g:<id>` per un gruppo, la stessa forma di `stato.conversazione`.
    */
-  static async #onPostaCancella(event, target) {
+  static async _onPostaCancella(event, target) {
     const chiave = target.dataset.chiave;
     if (!chiave) return;
 
-    const conferma = await AgentMaster.#chiediConferma(
+    const conferma = await AgentMaster._chiediConferma(
       game.i18n.localize("CPRX.PostaCancella"),
       game.i18n.localize("CPRX.PostaCancellaTesto")
     );
@@ -3105,7 +3105,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onPostaNuovo() {
+  static _onPostaNuovo() {
     this.stato.conversazione = null;
     this.stato.postaVista = "nuovo";
     this.stato.immagine = "";
@@ -3113,13 +3113,13 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onApriFilo(event, target) {
+  static async _onApriFilo(event, target) {
     // La chiave e' un numero, oppure `g:<id>` se il filo e' un gruppo.
     this.stato.conversazione = target.dataset.chiave ?? target.dataset.numero;
     this.stato.postaVista = null;
     this.stato.immagine = "";
     this.render();
-    await AgentMaster.#segnaFiloLetto(this.stato.conversazione);
+    await AgentMaster._segnaFiloLetto(this.stato.conversazione);
   }
 
   /**
@@ -3132,7 +3132,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * globale: va referenziata nuda e protetta da `typeof`, perche'
    * `globalThis.FilePicker` restituisce `undefined`.
    */
-  static async #onMandaImmagine() {
+  static async _onMandaImmagine() {
     if (typeof FilePicker === "undefined") {
       ui.notifications.warn(game.i18n.localize("CPRX.ImmagineNonDisponibile"));
       return;
@@ -3152,7 +3152,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onTogliImmagine() {
+  static _onTogliImmagine() {
     this.stato.immagine = "";
     this.render();
   }
@@ -3162,7 +3162,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * mittente: la busta parte con `daMaster`, e il postino ne archivia una
    * copia nell'impostazione di mondo oltre che sulla scheda di chi riceve.
    */
-  static async #onScriviLibero() {
+  static async _onScriviLibero() {
     const master = identitaMaster();
     if (!master.numero) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
@@ -3177,7 +3177,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // e' quello che ci si aspetta da una finestra di conversazione aperta.
     const aperto = this.stato.conversazione;
     if (eChiaveGruppo(aperto)) {
-      if (!(await this.#scriviAlGruppoAperto(aperto, testo, immagine))) return;
+      if (!(await this._scriviAlGruppoAperto(aperto, testo, immagine))) return;
       this.stato.immagine = "";
       this.render();
       return;
@@ -3216,7 +3216,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** I numeri spuntati nell'elenco del tavolo, piu' quelli scritti a mano. */
-  #destinatariSpuntati() {
+  _destinatariSpuntati() {
     // Nessun PNG scrive a un altro PNG: sarebbe il master che parla da solo.
     const delMaster = numeriMaster();
 
@@ -3237,7 +3237,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * degli altri. E' l'opposto del gruppo, ed e' il motivo per cui sono due
    * tasti e non un'opzione dentro allo stesso.
    */
-  static async #onScriviTutti() {
+  static async _onScriviTutti() {
     const master = identitaMaster();
     if (!master.numero) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
@@ -3248,7 +3248,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const immagine = this.stato.immagine ?? "";
     if (!testo && !immagine) return;
 
-    const numeri = this.#destinatariSpuntati();
+    const numeri = this._destinatariSpuntati();
     if (!numeri.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.PostaNessunSpuntato"));
       return;
@@ -3293,7 +3293,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * rispondono a tutti. Il gruppo nasce con la prima riga — non c'e' nessun
    * registro dei gruppi da creare prima.
    */
-  static async #onScriviGruppo() {
+  static async _onScriviGruppo() {
     const master = identitaMaster();
     if (!master.numero) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentitaMancante"));
@@ -3304,7 +3304,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     const immagine = this.stato.immagine ?? "";
     if (!testo && !immagine) return;
 
-    const numeri = this.#destinatariSpuntati();
+    const numeri = this._destinatariSpuntati();
     if (numeri.length < 2) {
       ui.notifications.warn(game.i18n.localize("CPRX.GruppoPochiMembri"));
       return;
@@ -3334,7 +3334,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Scrive dentro un gruppo gia' aperto nella colonna dei fili. */
-  async #scriviAlGruppoAperto(chiave, testo, immagine) {
+  async _scriviAlGruppoAperto(chiave, testo, immagine) {
     const master = identitaMaster();
     const idGruppo = idGruppoDa(chiave);
 

@@ -94,7 +94,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * per cui il corpo del telefono non era mai stato portato dal mockup.
    *
    * Il prezzo e' che trascinamento e chiusura non ce li da' piu' Foundry: il
-   * manico e' la targhetta (`data-manico`, `#agganciaTrascinamento()`) e la
+   * manico e' la targhetta (`data-manico`, `_agganciaTrascinamento()`) e la
    * chiusura e' il suo tasto, che usa l'azione `close` di ApplicationV2 —
    * quella funziona anche senza cornice.
    *
@@ -112,193 +112,193 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     },
     position: { width: 400, height: 720 },
     actions: {
-      apriApp: Agent.#onApriApp,
-      home: Agent.#onHome,
-      pagina: Agent.#onPagina,
-      nuovo: Agent.#onNuovo,
-      modifica: Agent.#onModifica,
-      elimina: Agent.#onElimina,
-      salva: Agent.#onSalva,
-      annulla: Agent.#onAnnulla,
+      apriApp: Agent._onApriApp,
+      home: Agent._onHome,
+      pagina: Agent._onPagina,
+      nuovo: Agent._onNuovo,
+      modifica: Agent._onModifica,
+      elimina: Agent._onElimina,
+      salva: Agent._onSalva,
+      annulla: Agent._onAnnulla,
       // Le note: si aprono per leggerle, e le caselle si spuntano da li'
-      notaApri: Agent.#onNotaApri,
-      notaChiudi: Agent.#onNotaChiudi,
-      notaSpunta: Agent.#onNotaSpunta,
-      scegliTema: Agent.#onScegliTema,
-      salvaPreferenze: Agent.#onSalvaPreferenze,
-      impSezione: Agent.#onImpSezione,
-      impLeva: Agent.#onImpLeva,
-      impNascondi: Agent.#onImpNascondi,
+      notaApri: Agent._onNotaApri,
+      notaChiudi: Agent._onNotaChiudi,
+      notaSpunta: Agent._onNotaSpunta,
+      scegliTema: Agent._onScegliTema,
+      salvaPreferenze: Agent._onSalvaPreferenze,
+      impSezione: Agent._onImpSezione,
+      impLeva: Agent._onImpLeva,
+      impNascondi: Agent._onImpNascondi,
       // Prima accensione
-      setupAvanti: Agent.#onSetupAvanti,
-      setupHandle: Agent.#onSetupHandle,
-      setupIndietro: Agent.#onSetupIndietro,
-      ripristina: Agent.#onRipristina,
-      agentEsporta: Agent.#onAgentEsporta,
-      agentImporta: Agent.#onAgentImporta,
+      setupAvanti: Agent._onSetupAvanti,
+      setupHandle: Agent._onSetupHandle,
+      setupIndietro: Agent._onSetupIndietro,
+      ripristina: Agent._onRipristina,
+      agentEsporta: Agent._onAgentEsporta,
+      agentImporta: Agent._onAgentImporta,
       // Corp Link
-      corpScheda: Agent.#onCorpScheda,
-      commuta: Agent.#onCommuta,
-      sblocca: Agent.#onSblocca,
-      blocca: Agent.#onBlocca,
-      bancaInvia: Agent.#onBancaInvia,
-      casaScegli: Agent.#onCasaScegli,
-      casaPaga: Agent.#onCasaPaga,
-      qgProponi: Agent.#onQgProponi,
-      qgRitira: Agent.#onQgRitira,
-      qgNelQg: Agent.#onQgNelQg,
+      corpScheda: Agent._onCorpScheda,
+      commuta: Agent._onCommuta,
+      sblocca: Agent._onSblocca,
+      blocca: Agent._onBlocca,
+      bancaInvia: Agent._onBancaInvia,
+      casaScegli: Agent._onCasaScegli,
+      casaPaga: Agent._onCasaPaga,
+      qgProponi: Agent._onQgProponi,
+      qgRitira: Agent._onQgRitira,
+      qgNelQg: Agent._onQgNelQg,
       // Calendario e downtime
-      calMese: Agent.#onCalMese,
-      calGiorno: Agent.#onCalGiorno,
-      dtApri: Agent.#onDtApri,
-      dtSalva: Agent.#onDtSalva,
-      dtAnnulla: Agent.#onDtAnnulla,
-      dtRitira: Agent.#onDtRitira,
+      calMese: Agent._onCalMese,
+      calGiorno: Agent._onCalGiorno,
+      dtApri: Agent._onDtApri,
+      dtSalva: Agent._onDtSalva,
+      dtAnnulla: Agent._onDtAnnulla,
+      dtRitira: Agent._onDtRitira,
       // Vetrina
-      scegliCategoria: Agent.#onScegliCategoria,
-      scegliSotto: Agent.#onScegliSotto,
-      cerca: Agent.#onCerca,
-      abbordabili: Agent.#onAbbordabili,
-      compra: Agent.#onCompra,
+      scegliCategoria: Agent._onScegliCategoria,
+      scegliSotto: Agent._onScegliSotto,
+      cerca: Agent._onCerca,
+      abbordabili: Agent._onAbbordabili,
+      compra: Agent._onCompra,
       // App Store
-      compraApp: Agent.#onCompraApp,
-      installaApp: Agent.#onInstallaApp,
-      disinstallaApp: Agent.#onDisinstallaApp,
+      compraApp: Agent._onCompraApp,
+      installaApp: Agent._onInstallaApp,
+      disinstallaApp: Agent._onDisinstallaApp,
       // Rete
-      apriConversazione: Agent.#onApriConversazione,
-      inviaSms: Agent.#onInviaSms,
-      cifra: Agent.#onCifra,
-      cancellaCifra: Agent.#onCancellaCifra,
-      chiama: Agent.#onChiama,
-      gruppoChiama: Agent.#onGruppoChiama,
-      rispondiChiamata: Agent.#onRispondiChiamata,
-      chiudiChiamata: Agent.#onChiudiChiamata,
-      chiamataAggiungi: Agent.#onChiamataAggiungi,
-      chiamataInvita: Agent.#onChiamataInvita,
-      chiamataSfondo: Agent.#onChiamataSfondo,
-      chiamataApri: Agent.#onChiamataApri,
-      salvaContatto: Agent.#onSalvaContatto,
-      cancellaChat: Agent.#onCancellaChat,
-      rigeneraNumero: Agent.#onRigeneraNumero,
+      apriConversazione: Agent._onApriConversazione,
+      inviaSms: Agent._onInviaSms,
+      cifra: Agent._onCifra,
+      cancellaCifra: Agent._onCancellaCifra,
+      chiama: Agent._onChiama,
+      gruppoChiama: Agent._onGruppoChiama,
+      rispondiChiamata: Agent._onRispondiChiamata,
+      chiudiChiamata: Agent._onChiudiChiamata,
+      chiamataAggiungi: Agent._onChiamataAggiungi,
+      chiamataInvita: Agent._onChiamataInvita,
+      chiamataSfondo: Agent._onChiamataSfondo,
+      chiamataApri: Agent._onChiamataApri,
+      salvaContatto: Agent._onSalvaContatto,
+      cancellaChat: Agent._onCancellaChat,
+      rigeneraNumero: Agent._onRigeneraNumero,
       // Phone
-      telefonoScheda: Agent.#onTelefonoScheda,
-      filtroMsg: Agent.#onFiltroMsg,
-      compositore: Agent.#onCompositore,
-      filtroGig: Agent.#onFiltroGig,
-      filtroBanca: Agent.#onFiltroBanca,
-      fasciaStore: Agent.#onFasciaStore,
-      bancaPannello: Agent.#onBancaPannello,
-      bancaPagaRichiesta: Agent.#onBancaPagaRichiesta,
-      bancaIgnoraRichiesta: Agent.#onBancaIgnoraRichiesta,
-      bancaRichiedi: Agent.#onBancaRichiedi,
-      sfondo: Agent.#onSfondo,
-      apriContatto: Agent.#onApriContatto,
-      chiudiContatto: Agent.#onChiudiContatto,
-      contattoPreferito: Agent.#onPreferito,
+      telefonoScheda: Agent._onTelefonoScheda,
+      filtroMsg: Agent._onFiltroMsg,
+      compositore: Agent._onCompositore,
+      filtroGig: Agent._onFiltroGig,
+      filtroBanca: Agent._onFiltroBanca,
+      fasciaStore: Agent._onFasciaStore,
+      bancaPannello: Agent._onBancaPannello,
+      bancaPagaRichiesta: Agent._onBancaPagaRichiesta,
+      bancaIgnoraRichiesta: Agent._onBancaIgnoraRichiesta,
+      bancaRichiedi: Agent._onBancaRichiedi,
+      sfondo: Agent._onSfondo,
+      apriContatto: Agent._onApriContatto,
+      chiudiContatto: Agent._onChiudiContatto,
+      contattoPreferito: Agent._onPreferito,
       // Gruppi
-      gruppoNuovo: Agent.#onGruppoNuovo,
-      gruppoCrea: Agent.#onGruppoCrea,
-      gruppoAnnulla: Agent.#onGruppoAnnulla,
-      gruppoEsci: Agent.#onGruppoEsci,
+      gruppoNuovo: Agent._onGruppoNuovo,
+      gruppoCrea: Agent._onGruppoCrea,
+      gruppoAnnulla: Agent._onGruppoAnnulla,
+      gruppoEsci: Agent._onGruppoEsci,
       // Agent distrutto
-      riparaAgent: Agent.#onRiparaAgent,
+      riparaAgent: Agent._onRiparaAgent,
       // Digital Gladiator
-      sfida: Agent.#onSfida,
-      accettaSfida: Agent.#onAccettaSfida,
-      rifiutaSfida: Agent.#onRifiutaSfida,
-      gladiatoreScegli: Agent.#onGladiatoreScegli,
-      gladiatoreApri: Agent.#onGladiatoreApri,
+      sfida: Agent._onSfida,
+      accettaSfida: Agent._onAccettaSfida,
+      rifiutaSfida: Agent._onRifiutaSfida,
+      gladiatoreScegli: Agent._onGladiatoreScegli,
+      gladiatoreApri: Agent._onGladiatoreApri,
       // 4Tify
-      fortifyScandisci: Agent.#onFortifyScandisci,
-      fortifyUsa: Agent.#onFortifyUsa,
-      fortifyCopertura: Agent.#onFortifyCopertura,
-      alexScorciatoia: Agent.#onAlexScorciatoia,
-      alexAzzera: Agent.#onAlexAzzera,
-      fortifyScarta: Agent.#onFortifyScarta,
+      fortifyScandisci: Agent._onFortifyScandisci,
+      fortifyUsa: Agent._onFortifyUsa,
+      fortifyCopertura: Agent._onFortifyCopertura,
+      alexScorciatoia: Agent._onAlexScorciatoia,
+      alexAzzera: Agent._onAlexAzzera,
+      fortifyScarta: Agent._onFortifyScarta,
       // NCPD
-      schedaApri: Agent.#onSchedaApri,
-      schedaAnnulla: Agent.#onSchedaAnnulla,
+      schedaApri: Agent._onSchedaApri,
+      schedaAnnulla: Agent._onSchedaAnnulla,
       // MedScan
-      medscanRichiedi: Agent.#onMedscanRichiedi,
+      medscanRichiedi: Agent._onMedscanRichiedi,
       // Ziggurat
-      zigguratSalva: Agent.#onZigguratSalva,
-      zigguratConsulta: Agent.#onZigguratConsulta,
-      zigguratCategoria: Agent.#onZigguratCategoria,
-      zigguratCerca: Agent.#onZigguratCerca,
+      zigguratSalva: Agent._onZigguratSalva,
+      zigguratConsulta: Agent._onZigguratConsulta,
+      zigguratCategoria: Agent._onZigguratCategoria,
+      zigguratCerca: Agent._onZigguratCerca,
       // Le App del DLC «Tutto sugli Agent»
-      alexCerca: Agent.#onAlexCerca,
-      alexTira: Agent.#onAlexTira,
-      zpostLinguetta: Agent.#onZpostLinguetta,
-      zpostApri: Agent.#onZpostApri,
-      zpostChiudi: Agent.#onZpostChiudi,
-      zpostRispondi: Agent.#onZpostRispondi,
-      zpostInvia: Agent.#onZpostInvia,
-      zpostNuova: Agent.#onZpostNuova,
-      zpostInoltra: Agent.#onZpostInoltra,
-      zpostCancella: Agent.#onZpostCancella,
-      gardenPubblica: Agent.#onGardenPubblica,
-      gardenCuore: Agent.#onGardenCuore,
-      gardenFeed: Agent.#onGardenFeed,
-      gardenApri: Agent.#onGardenApri,
-      gardenScrivi: Agent.#onGardenScrivi,
-      gardenCommenta: Agent.#onGardenCommenta,
-      gardenCancella: Agent.#onGardenCancella,
-      gardenCancellaCommento: Agent.#onGardenCancellaCommento,
-      trasfA: Agent.#onTrasfA,
-      medscanLivello: Agent.#onMedscanLivello,
-      gladiatoreCambia: Agent.#onGladiatoreCambia,
-      medscanPer: Agent.#onMedscanPer,
-      trasfNumero: Agent.#onTrasfNumero,
-      trasfImporto: Agent.#onTrasfImporto,
-      bangInvia: Agent.#onBangInvia,
-      husLavoretto: Agent.#onHustoolLavoretto,
-      roachApri: Agent.#onRoachApri,
-      roachPunta: Agent.#onRoachPunta,
-      watchAvvia: Agent.#onWatchboxAvvia,
-      watchSpegni: Agent.#onWatchboxSpegni,
-      bwSessione: Agent.#onBrainwasherSessione,
-      bwChiudi: Agent.#onBrainwasherChiudi,
-      eloScheda: Agent.#onEloScheda,
-      eloNuovo: Agent.#onEloNuovo,
-      eloModifica: Agent.#onEloModifica,
-      eloAnnulla: Agent.#onEloAnnulla,
-      eloCrea: Agent.#onEloCrea,
-      eloSalva: Agent.#onEloSalva,
-      eloElimina: Agent.#onEloElimina,
-      eloSaliApri: Agent.#onEloSaliApri,
-      eloSali: Agent.#onEloSali,
-      eloScendi: Agent.#onEloScendi,
-      eloPf: Agent.#onEloPf,
-      eloMorte: Agent.#onEloMorte,
-      eloGuarisci: Agent.#onEloGuarisci,
-      eloOro: Agent.#onEloOro,
-      eloCompraGp: Agent.#onEloCompraGp,
-      eloCompra: Agent.#onEloCompra,
-      eloTogli: Agent.#onEloTogli,
-      eloAbbonamento: Agent.#onEloAbbonamento,
-      eloPietre: Agent.#onEloPietre,
-      eloBreccia: Agent.#onEloBreccia,
-      eloSintonizza: Agent.#onEloSintonizza,
-      eloMagiaModo: Agent.#onEloMagiaModo,
-      eloPotenzia: Agent.#onEloPotenzia,
-      eloEvolvi: Agent.#onEloEvolvi,
-      eloCorrotta: Agent.#onEloCorrotta,
-      iaaaCommuta: Agent.#onIaaaCommuta,
-      sentQualita: Agent.#onSentQualita,
-      sentScansiona: Agent.#onSentScansiona,
-      sentRiavvia: Agent.#onSentRiavvia,
-      patchScheda: Agent.#onPatchScheda,
-      patchBozza: Agent.#onPatchBozza,
-      patchElimina: Agent.#onPatchElimina,
-      patchPubblica: Agent.#onPatchPubblica,
-      patchModifica: Agent.#onPatchModifica,
-      patchApriGarden: Agent.#onPatchApriGarden,
-      bdScegli: Agent.#onBdScegli,
-      bdSalta: Agent.#onBdSalta,
-      bdFiltro: Agent.#onBdFiltro,
-      bdRiproduci: Agent.#onBdRiproduci,
-      bannerApri: Agent.#onBannerApri,
-      bannerChiudi: Agent.#onBannerChiudi
+      alexCerca: Agent._onAlexCerca,
+      alexTira: Agent._onAlexTira,
+      zpostLinguetta: Agent._onZpostLinguetta,
+      zpostApri: Agent._onZpostApri,
+      zpostChiudi: Agent._onZpostChiudi,
+      zpostRispondi: Agent._onZpostRispondi,
+      zpostInvia: Agent._onZpostInvia,
+      zpostNuova: Agent._onZpostNuova,
+      zpostInoltra: Agent._onZpostInoltra,
+      zpostCancella: Agent._onZpostCancella,
+      gardenPubblica: Agent._onGardenPubblica,
+      gardenCuore: Agent._onGardenCuore,
+      gardenFeed: Agent._onGardenFeed,
+      gardenApri: Agent._onGardenApri,
+      gardenScrivi: Agent._onGardenScrivi,
+      gardenCommenta: Agent._onGardenCommenta,
+      gardenCancella: Agent._onGardenCancella,
+      gardenCancellaCommento: Agent._onGardenCancellaCommento,
+      trasfA: Agent._onTrasfA,
+      medscanLivello: Agent._onMedscanLivello,
+      gladiatoreCambia: Agent._onGladiatoreCambia,
+      medscanPer: Agent._onMedscanPer,
+      trasfNumero: Agent._onTrasfNumero,
+      trasfImporto: Agent._onTrasfImporto,
+      bangInvia: Agent._onBangInvia,
+      husLavoretto: Agent._onHustoolLavoretto,
+      roachApri: Agent._onRoachApri,
+      roachPunta: Agent._onRoachPunta,
+      watchAvvia: Agent._onWatchboxAvvia,
+      watchSpegni: Agent._onWatchboxSpegni,
+      bwSessione: Agent._onBrainwasherSessione,
+      bwChiudi: Agent._onBrainwasherChiudi,
+      eloScheda: Agent._onEloScheda,
+      eloNuovo: Agent._onEloNuovo,
+      eloModifica: Agent._onEloModifica,
+      eloAnnulla: Agent._onEloAnnulla,
+      eloCrea: Agent._onEloCrea,
+      eloSalva: Agent._onEloSalva,
+      eloElimina: Agent._onEloElimina,
+      eloSaliApri: Agent._onEloSaliApri,
+      eloSali: Agent._onEloSali,
+      eloScendi: Agent._onEloScendi,
+      eloPf: Agent._onEloPf,
+      eloMorte: Agent._onEloMorte,
+      eloGuarisci: Agent._onEloGuarisci,
+      eloOro: Agent._onEloOro,
+      eloCompraGp: Agent._onEloCompraGp,
+      eloCompra: Agent._onEloCompra,
+      eloTogli: Agent._onEloTogli,
+      eloAbbonamento: Agent._onEloAbbonamento,
+      eloPietre: Agent._onEloPietre,
+      eloBreccia: Agent._onEloBreccia,
+      eloSintonizza: Agent._onEloSintonizza,
+      eloMagiaModo: Agent._onEloMagiaModo,
+      eloPotenzia: Agent._onEloPotenzia,
+      eloEvolvi: Agent._onEloEvolvi,
+      eloCorrotta: Agent._onEloCorrotta,
+      iaaaCommuta: Agent._onIaaaCommuta,
+      sentQualita: Agent._onSentQualita,
+      sentScansiona: Agent._onSentScansiona,
+      sentRiavvia: Agent._onSentRiavvia,
+      patchScheda: Agent._onPatchScheda,
+      patchBozza: Agent._onPatchBozza,
+      patchElimina: Agent._onPatchElimina,
+      patchPubblica: Agent._onPatchPubblica,
+      patchModifica: Agent._onPatchModifica,
+      patchApriGarden: Agent._onPatchApriGarden,
+      bdScegli: Agent._onBdScegli,
+      bdSalta: Agent._onBdSalta,
+      bdFiltro: Agent._onBdFiltro,
+      bdRiproduci: Agent._onBdRiproduci,
+      bannerApri: Agent._onBannerApri,
+      bannerChiudi: Agent._onBannerChiudi
     }
   };
 
@@ -379,11 +379,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Lo sfondo si vede sulla home **e** sul vetro di blocco, che sono due
       // viste diverse: come la barra di stato, sta nel contesto comune.
       sfondo: percorsoSfondo(sfondoDi(this.attore)),
-      ...this.#contestoDock()
+      ...this._contestoDock()
     };
 
     // Un Agent bruciato non fa altro: la schermata di guasto copre tutto.
-    if (agentDistrutto(this.attore)) return { ...base, ...this.#contestoDistrutto() };
+    if (agentDistrutto(this.attore)) return { ...base, ...this._contestoDistrutto() };
 
     // Un telefono che squilla ha la precedenza su qualunque cosa tu stia
     // facendo, vetro di blocco compreso: si risponde senza sbloccare.
@@ -397,8 +397,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       && this._chiamataSfondo === chiamata.idChiamata
       && chiamata.connesso;
 
-    if (chiamata && !inSfondo) return { ...base, ...this.#contestoChiamata(chiamata) };
-    if (inSfondo) Object.assign(base, this.#contestoBarraChiamata(chiamata));
+    if (chiamata && !inSfondo) return { ...base, ...this._contestoChiamata(chiamata) };
+    if (inSfondo) Object.assign(base, this._contestoBarraChiamata(chiamata));
     // La chiamata e' finita: la striscia non deve sopravviverle.
     if (!chiamata && this._chiamataSfondo) this._chiamataSfondo = null;
 
@@ -410,93 +410,93 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // Il vincolo e' `puoScrivere`: chi non possiede la scheda non puo'
     // rispondere alle domande, e gli si mostra il telefono com'e'.
     if (!setupFatto(this.attore) && this.puoScrivere) {
-      return { ...base, ...this.#contestoSetup() };
+      return { ...base, ...this._contestoSetup() };
     }
 
     // Il vetro di blocco copre tutto il resto finche' non arriva l'impronta.
-    if (!this._sbloccato) return { ...base, ...this.#contestoBlocco() };
+    if (!this._sbloccato) return { ...base, ...this._contestoBlocco() };
 
     // La striscia di notifica. Sta qui e non in `base` di proposito: le
     // quattro viste che coprono tutto lo schermo — guasto, chiamata, setup,
     // vetro di blocco — sono gia' uscite, e cosi' non serve spegnerla in
     // ognuna passando `banner: null`, che e' il trucco che il dock deve
     // usare perche' lui in `base` ci sta davvero.
-    Object.assign(base, this.#contestoBanner());
+    Object.assign(base, this._contestoBanner());
 
     switch (this.stato.app) {
       case null:
       case undefined:
-        return { ...base, ...this.#contestoHome() };
+        return { ...base, ...this._contestoHome() };
       case "impostazioni":
-        return { ...base, ...this.#contestoImpostazioni() };
+        return { ...base, ...this._contestoImpostazioni() };
       case "negozio":
-        return { ...base, ...(await this.#contestoNegozio()) };
+        return { ...base, ...(await this._contestoNegozio()) };
       case "appstore":
-        return { ...base, ...this.#contestoAppStore() };
+        return { ...base, ...this._contestoAppStore() };
       case "messaggi":
-        if (this.stato.nuovoGruppo) return { ...base, ...this.#contestoNuovoGruppo() };
+        if (this.stato.nuovoGruppo) return { ...base, ...this._contestoNuovoGruppo() };
         return this.stato.conversazione
-          ? { ...base, ...this.#contestoConversazione(this.stato.conversazione) }
-          : { ...base, ...this.#contestoMessaggi() };
+          ? { ...base, ...this._contestoConversazione(this.stato.conversazione) }
+          : { ...base, ...this._contestoMessaggi() };
       case "telefono":
-        return { ...base, ...this.#contestoTelefono() };
+        return { ...base, ...this._contestoTelefono() };
       case "banca":
-        return { ...base, ...this.#contestoBanca() };
+        return { ...base, ...this._contestoBanca() };
       case "casa":
-        return { ...base, ...this.#contestoCasa() };
+        return { ...base, ...this._contestoCasa() };
       case "qg":
-        return { ...base, ...this.#contestoQg() };
+        return { ...base, ...this._contestoQg() };
       case "calendario":
-        return { ...base, ...this.#contestoCalendario() };
+        return { ...base, ...this._contestoCalendario() };
     }
 
     // App acquistata e installata.
     if (APP_ACQUISTABILI[this.stato.app]) {
       const vista = APP_ACQUISTABILI[this.stato.app].vista;
       const costruttori = {
-        gladiator: () => this.#contestoGladiator(),
-        fortify: () => this.#contestoFortify(),
-        ncpd: () => this.#contestoNcpd(),
-        medscan: () => this.#contestoMedscan(),
-        ziggurat: () => this.#contestoZiggurat(),
-        reputazione: () => this.#contestoReputazione(),
-        alex: () => this.#contestoAlex(),
-        zpost: () => this.#contestoZpost(),
-        garden: () => this.#contestoGarden(),
-        bangme: () => this.#contestoBangme(),
-        hustool: () => this.#contestoHustool(),
-        roachrace: () => this.#contestoRoach(),
-        watchbox: () => this.#contestoWatchbox(),
-        brainwasher: () => this.#contestoBrainwasher(),
-        elflines: () => this.#contestoElflines(),
-        bigiaaa: () => this.#contestoBigIaaa(),
-        sentinel: () => this.#contestoSentinel(),
-        patchpro: () => this.#contestoPatchpro(),
-        braindance: () => this.#contestoBraindance(),
-        corp: () => this.#contestoCorp()
+        gladiator: () => this._contestoGladiator(),
+        fortify: () => this._contestoFortify(),
+        ncpd: () => this._contestoNcpd(),
+        medscan: () => this._contestoMedscan(),
+        ziggurat: () => this._contestoZiggurat(),
+        reputazione: () => this._contestoReputazione(),
+        alex: () => this._contestoAlex(),
+        zpost: () => this._contestoZpost(),
+        garden: () => this._contestoGarden(),
+        bangme: () => this._contestoBangme(),
+        hustool: () => this._contestoHustool(),
+        roachrace: () => this._contestoRoach(),
+        watchbox: () => this._contestoWatchbox(),
+        brainwasher: () => this._contestoBrainwasher(),
+        elflines: () => this._contestoElflines(),
+        bigiaaa: () => this._contestoBigIaaa(),
+        sentinel: () => this._contestoSentinel(),
+        patchpro: () => this._contestoPatchpro(),
+        braindance: () => this._contestoBraindance(),
+        corp: () => this._contestoCorp()
       };
       if (costruttori[vista]) {
-        return { ...base, ...this.#intestazioneApp(this.stato.app), ...costruttori[vista]() };
+        return { ...base, ...this._intestazioneApp(this.stato.app), ...costruttori[vista]() };
       }
-      return { ...base, ...this.#contestoAppInstallata(this.stato.app) };
+      return { ...base, ...this._contestoAppInstallata(this.stato.app) };
     }
 
     const def = APP[this.stato.app];
-    if (!def) return { ...base, ...this.#contestoHome() };
+    if (!def) return { ...base, ...this._contestoHome() };
 
     const voci = leggiVoci(this.attore, this.stato.app);
-    if (this.stato.modifica) return { ...base, ...this.#contestoModulo(def, voci) };
+    if (this.stato.modifica) return { ...base, ...this._contestoModulo(def, voci) };
     // Una nota aperta si legge formattata; se nel frattempo e' sparita
     // (cancellata da un'altra finestra) si torna all'elenco.
     if (def.formatta && this.stato.notaAperta) {
       const nota = voci.find(v => v.id === this.stato.notaAperta);
-      if (nota) return { ...base, ...this.#contestoNota(def, nota) };
+      if (nota) return { ...base, ...this._contestoNota(def, nota) };
       this.stato.notaAperta = null;
     }
     // I lavori hanno una schermata loro: committente, avanzamento e paga
     // sono tre cose che l'elenco generico appiattirebbe in una riga sola.
-    if (this.stato.app === "lavori") return { ...base, ...this.#contestoLavori(def, voci) };
-    return { ...base, ...this.#contestoElenco(def, voci) };
+    if (this.stato.app === "lavori") return { ...base, ...this._contestoLavori(def, voci) };
+    return { ...base, ...this._contestoElenco(def, voci) };
   }
 
   /**
@@ -506,7 +506,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Sta nel contesto comune perche' si rende fuori da ogni vista: la stessa
    * regola della barra di stato.
    */
-  #contestoDock() {
+  _contestoDock() {
     const app = this.stato.app;
     const scheda = this.stato.telefonoScheda;
 
@@ -543,7 +543,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoHome() {
+  _contestoHome() {
     // I lavori aperti sono i propri piu' quelli che il master ha dato a te
     // o a tutto il tavolo: per chi gioca sono tutti e due «cose da fare».
     const lavori = [...leggiVoci(this.attore, "lavori"), ...incarichiPer(this.attore)];
@@ -586,8 +586,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       nomeSotto: salutoCon(this.attore) === "nome"
         ? identita(this.attore).handle
         : identita(this.attore).nome,
-      ...this.#contestoDispositivo(attivi.length),
-      ...this.#contestoNotifiche(ora),
+      ...this._contestoDispositivo(attivi.length),
+      ...this._contestoNotifiche(ora),
       nonLetti: messaggiNonLetti(this.attore),
 
       /* --- pagina 1: applicazioni --- */
@@ -610,7 +610,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       quanteApp: Object.keys(APP).filter(c => appDiSerieVisibile(c, APP[c])).length + installate.length,
 
       /* --- pagina 2: rete e sistema --- */
-      ...this.#contestoSistema(ora)
+      ...this._contestoSistema(ora)
     };
   }
 
@@ -624,15 +624,15 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * che si guarda davvero. La reputazione non e' una copia: la legge dal
    * ledger del sistema, come StreetWire.
    */
-  #modelloAgent() {
+  _modelloAgent() {
     return haAgentInterno(this.attore) ? "KIROSHI · IN-LINE" : "AGENT · POCKET";
   }
 
-  #contestoDispositivo(quantiLavori) {
+  _contestoDispositivo(quantiLavori) {
     const rep = trovaReputazione(this.attore);
 
     return {
-      modelloAgent: this.#modelloAgent(),
+      modelloAgent: this._modelloAgent(),
       conteggi: [
         {
           valore: leggiVoci(this.attore, "contatti").length,
@@ -656,9 +656,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * banca, e le voci messe dal master su contatti, lavori e note.
    *
    * Un numero coperto resta coperto anche qui: la notifica passa da
-   * `#coperto()` come tutto il resto.
+   * `_coperto()` come tutto il resto.
    */
-  #contestoNotifiche(ora) {
+  _contestoNotifiche(ora) {
     const mio = this.attore.id;
     const letti = this.attore.getFlag(MODULO, "letti") ?? {};
     const lette = postaLette(this.attore);
@@ -672,7 +672,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Un messaggio di gruppo non si apre col numero di chi l'ha scritto:
       // la chiave del filo e' quella del gruppo, e il titolo e' il suo nome.
       const chiave = v.idGruppo ? chiaveGruppo(v.idGruppo) : numero;
-      const coperto = !v.idGruppo && this.#coperto(numero, !!v.anonimo);
+      const coperto = !v.idGruppo && this._coperto(numero, !!v.anonimo);
       const chi = coperto
         ? etichettaCoperta()
         : (nomePerNumero(this.attore, numero) || v.daNome || numero || "—");
@@ -710,7 +710,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         // perche' e' l'oggetto che dice di cosa si tratta.
         avvisi.push({
           genere: "posta", icona: APP_ACQUISTABILI.zpost.icona,
-          titolo: this.#mittenteMail(v),
+          titolo: this._mittenteMail(v),
           testo: v.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
           mondo: v.mondo, quando: v.quando, app: "zpost", email: v.idVoce,
           nuovo: !lette.has(v.idVoce)
@@ -789,13 +789,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * dove si guarda cos'e' successo.
    *
    * Scende una volta sola per messaggio: resta qualche secondo, poi si
-   * ritira da sola e viene segnata come vista (`#gestisciStriscia()`). Il
+   * ritira da sola e viene segnata come vista (`_gestisciStriscia()`). Il
    * pallino del non letto resta, e il quadro continua a portare la riga.
    *
    * Non compare sul filo che stai gia' leggendo — ti direbbe una cosa che
    * hai sotto gli occhi — e un numero coperto resta `???` qui come ovunque.
    */
-  #contestoBanner() {
+  _contestoBanner() {
     const mio = this.attore.id;
     const letti = this.attore.getFlag(MODULO, "letti") ?? {};
     const viste = Number(this.attore.getFlag(MODULO, "chiamateViste")) || 0;
@@ -831,7 +831,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       if (this.stato.app === "zpost" && this.stato.email === ultima.idVoce) return {};
       return {
         banner: {
-          titolo: this.#mittenteMail(ultima),
+          titolo: this._mittenteMail(ultima),
           testo: ultima.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto"),
           app: APP_ACQUISTABILI.zpost.nome,
           icona: APP_ACQUISTABILI.zpost.icona,
@@ -843,7 +843,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     }
 
-    const coperto = !ultima.idGruppo && this.#coperto(ultima.da, !!ultima.anonimo);
+    const coperto = !ultima.idGruppo && this._coperto(ultima.da, !!ultima.anonimo);
     const chi = coperto
       ? etichettaCoperta()
       : (nomePerNumero(this.attore, ultima.da) || ultima.daNome || ultima.da || "—");
@@ -873,7 +873,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * sa davvero di se stesso — il numero, quanto e' pieno l'archivio, se il
    * dispositivo e' impiantato — e il registro e' il filo vero.
    */
-  #contestoSistema(ora) {
+  _contestoSistema(ora) {
     const voci = filo(this.attore);
     const limite = limiteFilo();
 
@@ -883,7 +883,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       .map(v => ({
         ora: ora(v),
         allarme: v.tipo === TIPO.CHIAMATA && ["persa", "rifiuto"].includes(v.stato),
-        testo: this.#rigaRegistro(v)
+        testo: this._rigaRegistro(v)
       }));
 
     return {
@@ -899,14 +899,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
          che non cambiano mai, e questa e' la pagina dove si vanno a
          cercare. */
       dispositivo: [
-        { etichetta: game.i18n.localize("CPRX.Dispositivo"), valore: this.#modelloAgent() },
+        { etichetta: game.i18n.localize("CPRX.Dispositivo"), valore: this._modelloAgent() },
         { etichetta: game.i18n.localize("CPRX.NumeroSerie"), valore: serialeDi(this.attore) }
       ]
     };
   }
 
   /** Una riga di registro: cosa e' successo, non con chi. */
-  #rigaRegistro(voce) {
+  _rigaRegistro(voce) {
     const chiave = {
       [TIPO.SMS]: "CPRX.RegistroSms",
       [TIPO.CHIAMATA]: "CPRX.RegistroChiamata",
@@ -940,7 +940,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * ogni passo, invece, va sulla scheda: chi chiude la finestra a meta' non
    * deve ricominciare da capo, e ritrova il setup dove l'aveva lasciato.
    */
-  #contestoSetup() {
+  _contestoSetup() {
     const passo = SETUP_PASSI[this._setupPasso] ?? SETUP_PASSI[0];
     const indice = SETUP_PASSI.indexOf(passo);
     const chi = identita(this.attore);
@@ -967,7 +967,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       setupPunti: SETUP_PASSI.map((chiave, i) => ({ chiave, fatto: i <= indice })),
 
       /* --- avvio: cos'e' questo aggeggio --- */
-      modello: this.#modelloAgent(),
+      modello: this._modelloAgent(),
       seriale: serialeDi(this.attore),
       numero: numeroDi(this.attore),
       nomeAttore: this.attore?.name ?? "",
@@ -1030,7 +1030,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * E' il gesto: apri la finestra e il telefono e' spento come lo avevi
    * lasciato.
    */
-  #contestoBlocco() {
+  _contestoBlocco() {
     const chi = identita(this.attore);
     return {
       vistaBlocco: true,
@@ -1047,7 +1047,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoDistrutto() {
+  _contestoDistrutto() {
     return {
       vistaDistrutto: true,
       appCorrente: "guasto",
@@ -1060,12 +1060,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** mm:ss da un istante di partenza. */
-  static #durataTesto(da) {
+  static _durataTesto(da) {
     const secondi = da ? Math.max(0, Math.floor((adesso() - da) / 1000)) : 0;
     return `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
   }
 
-  #contestoChiamata(chiamata) {
+  _contestoChiamata(chiamata) {
     const durata = chiamata.rispostaQuando
       ? Math.floor((adesso() - chiamata.rispostaQuando) / 1000)
       : 0;
@@ -1104,19 +1104,19 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Si aggiunge gente solo a chiamata aperta: invitare qualcuno a uno
       // squillo che non hai ancora risposto non vuol dire niente.
       puoAggiungere: inCorso && this.puoScrivere,
-      ...(this.stato.chiamataAggiungi && inCorso ? this.#contestoInvito(chiamata) : {})
+      ...(this.stato.chiamataAggiungi && inCorso ? this._contestoInvito(chiamata) : {})
     };
   }
 
   /** Chi si puo' tirare dentro a una chiamata in corso. */
-  #contestoInvito(chiamata) {
+  _contestoInvito(chiamata) {
     const mio = numeroDi(this.attore);
     const dentro = new Set([...chiamata.membri, mio]);
 
     const candidati = leggiVoci(this.attore, "contatti")
       .filter(v => v.numero)
       .map(v => ({ numero: normalizzaNumero(v.numero), nome: v.nome || v.numero }))
-      .filter(v => v.numero && !dentro.has(v.numero) && !this.#coperto(v.numero)
+      .filter(v => v.numero && !dentro.has(v.numero) && !this._coperto(v.numero)
         && !nascondoCon(this.attore, v.numero));
 
     return {
@@ -1130,18 +1130,18 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * La striscia della chiamata in secondo piano. Sta in `base` perche' si
    * rende fuori da ogni vista, come la barra di stato.
    */
-  #contestoBarraChiamata(chiamata) {
+  _contestoBarraChiamata(chiamata) {
     return {
       chiamataBarra: {
         nome: chiamata.nome || chiamata.numero,
         gruppo: chiamata.gruppo,
         quanti: chiamata.partecipanti.filter(p => p.inLinea).length + 1,
-        durataTesto: Agent.#durataTesto(chiamata.rispostaQuando)
+        durataTesto: Agent._durataTesto(chiamata.rispostaQuando)
       }
     };
   }
 
-  #contestoMessaggi() {
+  _contestoMessaggi() {
     // Solo SMS: lo storico delle chiamate sta in Phone, sotto «recenti».
     const soloNuovi = this.stato.filtroMsg === "nuovi";
     const cerca = (this.stato.ricerca ?? "").trim().toLowerCase();
@@ -1183,7 +1183,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           // In un gruppo l'anteprima dice anche chi ha parlato, altrimenti
           // sei nel filo di sei persone e non sai chi ti ha scritto.
           anteprima: c.gruppo && !ultima.uscente
-            ? `${this.#nomeDaNumero(ultima.da, ultima.daNome)}: ${testo}`
+            ? `${this._nomeDaNumero(ultima.da, ultima.daNome)}: ${testo}`
             : testo,
           uscente: ultima.uscente,
           // L'ora dell'ultima riga sta a destra del nome, come su un
@@ -1195,7 +1195,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Come si chiama, per me, il numero che ha scritto questa riga. */
-  #nomeDaNumero(numero, ripiego = "") {
+  _nomeDaNumero(numero, ripiego = "") {
     return nomePerNumero(this.attore, numero) || ripiego || numero || "—";
   }
 
@@ -1205,14 +1205,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * che il giocatore ha dato in rubrica al numero libero: su una mail il
    * mittente e' quello che c'e' scritto, ed e' il master a scriverlo.
    */
-  #mittenteMail(v) {
-    if (this.#coperto(v.da, !!v.anonimo)) return etichettaCoperta();
+  _mittenteMail(v) {
+    if (this._coperto(v.da, !!v.anonimo)) return etichettaCoperta();
     if (v.daMaster && v.daNome) return v.daNome;
-    return this.#nomeDaNumero(v.da, v.daNome);
+    return this._nomeDaNumero(v.da, v.daNome);
   }
 
-  #contestoConversazione(chiave) {
-    if (eChiaveGruppo(chiave)) return this.#contestoGruppo(chiave);
+  _contestoConversazione(chiave) {
+    if (eChiaveGruppo(chiave)) return this._contestoGruppo(chiave);
 
     const numero = chiave;
     const conversazione = conversazioni(this.attore).find(c => c.chiave === numero);
@@ -1237,7 +1237,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         uscente: v.uscente,
         chiamata: v.tipo === TIPO.CHIAMATA,
         immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
-        testo: v.tipo === TIPO.CHIAMATA ? this.#testoChiamata(v, numero, coperto) : v.testo,
+        testo: v.tipo === TIPO.CHIAMATA ? this._testoChiamata(v, numero, coperto) : v.testo,
         ora: oraDi(momento(v)),
         // Una richiesta di soldi ricevuta porta il suo tasto «Paga» finche'
         // e' aperta; chiusa, una riga che lo dice.
@@ -1254,7 +1254,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * un elenco. Ogni bolla porta il nome di chi ha parlato — senza, un filo
    * a sei voci e' illeggibile.
    */
-  #contestoGruppo(chiave) {
+  _contestoGruppo(chiave) {
     const conversazione = conversazioni(this.attore).find(c => c.chiave === chiave);
     const mio = numeroDi(this.attore);
     const membri = conversazione?.membri ?? [];
@@ -1271,16 +1271,16 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       membri: membri.map(n => ({
         numero: n,
         io: n === mio,
-        nome: n === mio ? game.i18n.localize("CPRX.GruppoIo") : this.#nomeDaNumero(n)
+        nome: n === mio ? game.i18n.localize("CPRX.GruppoIo") : this._nomeDaNumero(n)
       })),
       membriTesto: membri
-        .map(n => (n === mio ? game.i18n.localize("CPRX.GruppoIo") : this.#nomeDaNumero(n)))
+        .map(n => (n === mio ? game.i18n.localize("CPRX.GruppoIo") : this._nomeDaNumero(n)))
         .join(", "),
       quantiMembri: membri.length,
       voci: (conversazione?.voci ?? []).map(v => ({
         uscente: v.uscente,
         chiamata: false,
-        mittente: v.uscente ? "" : this.#nomeDaNumero(v.da, v.daNome),
+        mittente: v.uscente ? "" : this._nomeDaNumero(v.da, v.daNome),
         immagine: v.immagine ?? "",
         testo: v.testo,
         ora: oraDi(momento(v))
@@ -1297,7 +1297,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * gruppo: dentro, il numero si vede. Meglio dirlo prima che scoprirlo
    * dopo averlo mandato.
    */
-  #contestoNuovoGruppo() {
+  _contestoNuovoGruppo() {
     const mio = numeroDi(this.attore);
     const candidati = leggiVoci(this.attore, "contatti")
       .filter(v => v.numero && normalizzaNumero(v.numero) !== mio)
@@ -1306,7 +1306,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         nome: v.nome || normalizzaNumero(v.numero),
         nascosto: !!v.nascosto
       }))
-      .filter(v => !this.#coperto(v.numero));
+      .filter(v => !this._coperto(v.numero));
 
     return {
       vistaNuovoGruppo: true,
@@ -1326,7 +1326,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * io — ma dal numero del filo: cosi' con la copertura accesa non ci finisce
    * ne' il nome ne' il numero dell'altro.
    */
-  #testoChiamata(voce, numero, coperto) {
+  _testoChiamata(voce, numero, coperto) {
     const chiavi = {
       squilla: "CPRX.CartaChiamataSquilla",
       risposta: "CPRX.CartaChiamataRisposta",
@@ -1360,7 +1360,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * giorni, i totali di trenta, i totali di giornata. Non c'e' niente di
    * riempitivo — se il registro e' vuoto, il grafico e' piatto e lo dice.
    */
-  #contestoBanca() {
+  _contestoBanca() {
     const eddies = trovaEddies(this.attore);
     const tutti = [...movimenti(this.attore)].sort((a, b) => b.quando - a.quando);
 
@@ -1444,13 +1444,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bancaRichiesta: this.stato.bancaModulo === "richiedi",
       bancaRichieste: this.stato.bancaModulo === "richieste",
       bancaScadenze: this.stato.bancaModulo === "scadenze",
-      richieste: this.#contestoRichieste(),
-      scadenze: this.stato.bancaModulo === "scadenze" ? this.#contestoScadenze(eddies) : null,
+      richieste: this._contestoRichieste(),
+      scadenze: this.stato.bancaModulo === "scadenze" ? this._contestoScadenze(eddies) : null,
       // Mandare e chiedere hanno una schermata loro: carta, grafico e
       // movimenti spariscono finche' non hai finito o annullato.
       bancaPassi: ["invia", "richiedi"].includes(this.stato.bancaModulo),
       trasf: ["invia", "richiedi"].includes(this.stato.bancaModulo)
-        ? this.#contestoTrasferimento(this.stato.bancaModulo === "richiedi" ? "chiedi" : "invia")
+        ? this._contestoTrasferimento(this.stato.bancaModulo === "richiedi" ? "chiedi" : "invia")
         : null,
       settimana: settimana.map(g => ({
         etichetta: g.etichetta,
@@ -1489,7 +1489,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * giocatore **propone** — la spesa e' una decisione della squadra — e
    * dice se ci vive, che e' l'unica cosa sua.
    */
-  #contestoQg() {
+  _contestoQg() {
     const qg = statoQg();
     const proposte = proposteQg();
     const mie = proposte.filter(p => p.attoreId === this.attore.id);
@@ -1558,7 +1558,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoCasa() {
+  _contestoCasa() {
     const stato = statoCasa(this.attore);
     const eddies = trovaEddies(this.attore);
 
@@ -1639,7 +1639,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Team, livello del badge — e una lista scritta a mano sarebbe stata una
    * seconda verita'.
    */
-  #contestoCorp() {
+  _contestoCorp() {
     const corp = statoCorp(this.attore);
     const scheda = this.stato.corpScheda ?? "bacheca";
 
@@ -1769,7 +1769,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il registro si legge **dal fondo**: l'ultima cosa che si dice di te e'
    * quella che conta.
    */
-  #contestoReputazione() {
+  _contestoReputazione() {
     const { valore, registro } = trovaReputazione(this.attore);
     const noto = valore === null ? null : livelloRep(valore);
 
@@ -1815,7 +1815,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il riassunto e' il conto delle fonti, non un testo generato: quello che
    * l'App sa dire e' quante voci ha trovato e in quali categorie.
    */
-  #contestoAlex() {
+  _contestoAlex() {
     const testo = (this.stato.ricerca ?? "").trim();
     const categoria = this.stato.alexCategoria ?? "";
     const db = zigguratDb();
@@ -1904,7 +1904,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * si mescola ai messaggi: `TIPO.EMAIL` la tiene separata in tutte e due
    * le direzioni.
    */
-  #contestoZpost() {
+  _contestoZpost() {
     // `traffico()` torna le voci grezze: `uscente` lo calcola chi le usa —
     // `conversazioni()` per gli SMS, questa funzione per la posta.
     const voci = traffico(this.attore)
@@ -1913,7 +1913,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const lette = postaLette(this.attore);
     const senzaOggetto = game.i18n.localize("CPRX.ZpostSenzaOggetto");
     const quando = (voce) => momentoTesto(momento(voce));
-    const destinatarioDi = (v) => this.#nomeDaNumero(v.a, v.aNome);
+    const destinatarioDi = (v) => this._nomeDaNumero(v.a, v.aNome);
 
     // Scrivere ha una schermata sua: in fondo a un elenco di mail un modulo
     // sempre aperto era la stessa riga di troppo che c'era nei Messaggi.
@@ -1943,7 +1943,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       : null;
 
     if (aperta) {
-      const coperto = this.#coperto(aperta.da, aperta.anonimo);
+      const coperto = this._coperto(aperta.da, aperta.anonimo);
       return {
         vistaZpost: true,
         zpostAperta: {
@@ -1952,7 +1952,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           testo: aperta.testo ?? "",
           mittente: aperta.uscente
             ? game.i18n.localize("CPRX.ZpostIo")
-            : this.#mittenteMail(aperta),
+            : this._mittenteMail(aperta),
           destinatario: aperta.uscente ? destinatarioDi(aperta) : game.i18n.localize("CPRX.ZpostIo"),
           coperto,
           uscente: !!aperta.uscente,
@@ -1968,7 +1968,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       .slice()
       .reverse()
       .map(v => {
-        const chi = v.uscente ? destinatarioDi(v) : this.#mittenteMail(v);
+        const chi = v.uscente ? destinatarioDi(v) : this._mittenteMail(v);
         return {
           idVoce: v.idVoce,
           chi,
@@ -1999,7 +1999,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * deposita il postino — la stessa strada dei messaggi, per lo stesso
    * motivo (sulle impostazioni di mondo scrive solo un GM).
    */
-  #contestoGarden() {
+  _contestoGarden() {
     const mio = numeroDi(this.attore);
     const tutte = gardenPatch();
     const apertoId = this.stato.gardenPost ?? null;
@@ -2089,13 +2089,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * da una parte, la busta con `accredito` dall'altra. Qui cambia solo il
    * gesto: importi pronti e i destinatari presi dalla rubrica.
    */
-  #contestoBangme() {
+  _contestoBangme() {
     const eddies = trovaEddies(this.attore);
     return {
       vistaBangme: true,
       eddies: eddies.valore,
       eddiesNoti: eddies.valore !== null,
-      trasf: this.#contestoTrasferimento("invia")
+      trasf: this._contestoTrasferimento("invia")
     };
   }
 
@@ -2111,7 +2111,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il destinatario si sceglie toccando la rubrica, o scrivendo un numero.
    * Un numero coperto resta `???`: il numero va solo in `data-numero`.
    */
-  #contestoTrasferimento(modo) {
+  _contestoTrasferimento(modo) {
     const coperti = numeriCoperti(this.attore);
     const scelto = normalizzaNumero(this.stato.bersaglio ?? "");
     const importo = Math.max(0, Math.floor(Number(this.stato.importo) || 0));
@@ -2168,7 +2168,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Lo storico sta nel flag: senza, il tasto sarebbe un accredito e basta e
    * non resterebbe traccia di quante ore hai passato a portare divani.
    */
-  #contestoHustool() {
+  _contestoHustool() {
     const voci = leggiVoci(this.attore, "hustool");
     const quando = (voce) => momentoTesto(momento(voce));
 
@@ -2219,7 +2219,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * aperta, gara in corso, ultima corsa arrivata — e tutte si ricavano
    * dall'archivio e dall'ora: non c'e' uno stato da tenere allineato.
    */
-  #contestoRoach() {
+  _contestoRoach() {
     const ora = adesso();
     const corse = corseRoach();
     const attiva = corsaRoachAttiva(corse, ora);
@@ -2231,7 +2231,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       id: attiva.id, seme: attiva.seme, creata: attiva.creata, partenza: attiva.partenza,
       puntate: puntateRoach(attiva, attiva.puntate)
     } : null;
-    this.#contaCorseRoach(corse, ora);
+    this._contaCorseRoach(corse, ora);
 
     const contesto = {
       vistaRoach: true,
@@ -2303,7 +2303,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * che guarda dentro il telefono di un giocatore: lo conterebbe lui al
    * posto suo, e poi il giocatore non avrebbe piu' niente da contare.
    */
-  async #contaCorseRoach(corse, ora) {
+  async _contaCorseRoach(corse, ora) {
     if (this._roachContando || !this.attore.isOwner) return;
     if (game.user.isGM && this.attore.hasPlayerOwner) return;
 
@@ -2336,7 +2336,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * suona se qualcuno entra. Due limiti del manuale che valgono davvero:
    * non funziona con un Agent Interno, e si elude con Furtivita' VD 13.
    */
-  #contestoWatchbox() {
+  _contestoWatchbox() {
     const stato = statoWatchbox(this.attore);
     const interno = haAgentInterno(this.attore);
     const allarmi = Array.isArray(stato?.allarmi) ? stato.allarmi : [];
@@ -2379,7 +2379,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * uno di piu'. Il conto e' di giorni **di mondo**: due sessioni nello
    * stesso giorno non contano due volte.
    */
-  #contestoBrainwasher() {
+  _contestoBrainwasher() {
     const stato = statoBrainwasher(this.attore);
     const fatte = Math.min(BRAINWASHER_GIORNI, stato.sessioni);
     const oggiFatta = brainwasherOggiFatta(this.attore);
@@ -2407,7 +2407,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * inventata), il modulo per cambiare nome, Elfline e campo, e la scheda —
    * quattro linguette: elfo, abilita', zaino e magia.
    */
-  #contestoElflines() {
+  _contestoElflines() {
     const stato = statoElflines(this.attore);
     const t = (chiave) => game.i18n.localize(chiave);
     const sigla = (k) => t(`CPRX.EloStat_${k}`);
@@ -2631,7 +2631,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * del manuale; la controscansione e' una prova vera; i nodi non sono
    * inventati — sono le cose dell'Agent che parlano davvero verso fuori.
    */
-  #contestoSentinel() {
+  _contestoSentinel() {
     const stato = statoSentinel(this.attore);
     const def = QUALITA_AGENT[stato.qualita];
     const interno = haAgentInterno(this.attore);
@@ -2702,7 +2702,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Gli iscritti del prototipo non ci sono: al loro posto ci sono i post e
    * i cuori veri, che sono numeri che al tavolo esistono.
    */
-  #contestoPatchpro() {
+  _contestoPatchpro() {
     const scheda = PATCHPRO_SCHEDE.includes(this.stato.patchScheda)
       ? this.stato.patchScheda
       : "bozze";
@@ -2845,7 +2845,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * decidere cosa vuol dire aver guardato un BD nero a sensi aperti. E' la
    * stessa scelta del tempo morto — etichette, non meccaniche.
    */
-  #contestoBraindance() {
+  _contestoBraindance() {
     const mio = numeroDi(this.attore);
     const stato = statoBraindance(this.attore);
     const libreria = bdArchivio(mio);
@@ -2898,7 +2898,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * alla Ziggurat. La seconda meta' non e' una battuta: e' scritta nel
    * manuale, sta nella schermata, e non si puo' spegnere.
    */
-  #contestoBigIaaa() {
+  _contestoBigIaaa() {
     const acceso = statoBigIaaa(this.attore);
     const mio = normalizzaNumero(numeroDi(this.attore));
     const dati = this.attore.getFlag(MODULO, "alex") ?? {};
@@ -2947,7 +2947,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * calendario non sa da solo — qual e' oggi, qual e' aperto, dove c'e'
    * qualcosa in programma.
    */
-  #contestoCalendario() {
+  _contestoCalendario() {
     const oggi = istante();
     const chiaveOggi = chiaveGiorno(oggi);
     const scarto = Number(this.stato.mese) || 0;
@@ -3043,7 +3043,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       haProssimi: prossimi.length > 0,
 
       /* --- il downtime della settimana --- */
-      ...this.#contestoDowntime()
+      ...this._contestoDowntime()
     };
   }
 
@@ -3053,7 +3053,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * settimana, non un elenco di cose da fare dentro la settimana — e
    * finche' il master non la chiude resta modificabile.
    */
-  #contestoDowntime() {
+  _contestoDowntime() {
     const settimana = settimanaDiGioco();
     const voci = downtimeDi(this.attore);
     const questa = voci.find(v => v.settimana === settimana) ?? null;
@@ -3108,7 +3108,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * lo schermo e nasconde le liste, come su un telefono vero — la barra
    * delle linguette resta, e toccarne una chiude la scheda.
    */
-  #contestoTelefono() {
+  _contestoTelefono() {
     const scheda = ["preferiti", "recenti", "contatti"].includes(this.stato.telefonoScheda)
       ? this.stato.telefonoScheda
       : "tastierino";
@@ -3133,10 +3133,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ]
     };
 
-    if (apertoContatto) return { ...base, ...this.#contestoContatto() };
-    if (scheda === "recenti") return { ...base, ...this.#contestoRecenti() };
+    if (apertoContatto) return { ...base, ...this._contestoContatto() };
+    if (scheda === "recenti") return { ...base, ...this._contestoRecenti() };
     if (scheda === "contatti" || scheda === "preferiti") {
-      return { ...base, ...this.#contestoRubrica(scheda === "preferiti") };
+      return { ...base, ...this._contestoRubrica(scheda === "preferiti") };
     }
 
     const composto = this.stato.composto ?? "";
@@ -3163,12 +3163,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Lo storico: una riga per telefonata, con l'esito e l'ora. */
-  #contestoRecenti() {
+  _contestoRecenti() {
     const ora = (voce) => oraDi(momento(voce));
     const giorno = (voce) => giornoDi(momento(voce));
 
     const righe = chiamateRecenti(this.attore).map(r => {
-      const coperto = this.#coperto(r.numero, r.anonimo);
+      const coperto = this._coperto(r.numero, r.anonimo);
       return {
         idChiamata: r.idChiamata,
         numero: r.numero,
@@ -3198,7 +3198,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * `soloPreferiti` e' la stessa lista filtrata — una linguetta in meno da
    * mantenere, e i preferiti sono contatti, non un'altra cosa.
    */
-  #contestoRubrica(soloPreferiti = false) {
+  _contestoRubrica(soloPreferiti = false) {
     const coperti = numeriCoperti(this.attore);
     const cerca = soloPreferiti ? "" : (this.stato.ricerca ?? "").trim().toLowerCase();
 
@@ -3244,12 +3244,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * La copertura vale qui come ovunque: di un numero coperto non si scrive
    * la cifra, non si offre di salvarlo in rubrica e non si apre in modifica.
    */
-  #contestoContatto() {
+  _contestoContatto() {
     const numero = normalizzaNumero(this.stato.contattoNumero ?? "");
     const voce = leggiVoci(this.attore, "contatti")
       .find(v => v.numero && normalizzaNumero(v.numero) === numero) ?? null;
 
-    const coperto = this.#coperto(numero, false);
+    const coperto = this._coperto(numero, false);
     const nome = coperto
       ? etichettaCoperta()
       : (voce?.nome || nomePerNumero(this.attore, numero) || numero);
@@ -3296,7 +3296,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* App acquistabili con una funzione                                 */
   /* ---------------------------------------------------------------- */
 
-  #intestazioneApp(chiave) {
+  _intestazioneApp(chiave) {
     const def = APP_ACQUISTABILI[chiave];
     return {
       etichettaApp: def.nome,
@@ -3307,7 +3307,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoGladiator() {
+  _contestoGladiator() {
     const sfida = sfidaAperta(this.attore);
     const glad = gladiatoreDi(this.attore);
     const bilancio = arenaBilancio(this.attore);
@@ -3324,7 +3324,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Tre passi: il tuo gladiatore, chi sfidi, come. Il secondo usa la
       // stessa scelta dalla rubrica dei soldi.
       glScegli: !glad || !!this.stato.glCambia,
-      trasf: glad ? this.#contestoTrasferimento("invia") : null,
+      trasf: glad ? this._contestoTrasferimento("invia") : null,
       composto: this.stato.composto ?? "",
       posta: this.stato.posta ?? "",
       agentInterno: haAgentInterno(this.attore),
@@ -3352,7 +3352,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
       sfida: sfida ? {
         ...sfida,
-        nome: this.#nomeAltro(sfida, sfida.inArrivo),
+        nome: this._nomeAltro(sfida, sfida.inArrivo),
         amichevole: sfida.modo === "amichevole",
         etichettaModo: game.i18n.localize(
           sfida.modo === "amichevole" ? "CPRX.ArenaAmichevole" : "CPRX.ArenaClassificata")
@@ -3365,7 +3365,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * arriva anonima. Un solo posto da chiamare, cosi' nessuna vista si
    * dimentica un pezzo.
    */
-  #coperto(numero, anonimo = false) {
+  _coperto(numero, anonimo = false) {
     if (vedoInChiaro()) return false;
     if (anonimo) return true;
     const cercato = normalizzaNumero(numero);
@@ -3373,9 +3373,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il nome dell'altro capo di una voce, coperto se ha nascosto il numero. */
-  #nomeAltro(voce, inArrivo) {
+  _nomeAltro(voce, inArrivo) {
     const numero = inArrivo ? voce.da : voce.a;
-    if (this.#coperto(numero, inArrivo && !!voce.anonimo)) return etichettaCoperta();
+    if (this._coperto(numero, inArrivo && !!voce.anonimo)) return etichettaCoperta();
     return nomePerNumero(this.attore, numero) || (inArrivo ? voce.daNome : voce.aNome) || numero;
   }
 
@@ -3385,7 +3385,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * del Manuale Base coi loro PF — un'informazione che il tavolo usa
    * comunque, ed e' quella che una scansione di sicurezza ti direbbe.
    */
-  #contestoFortify() {
+  _contestoFortify() {
     const stato = statoFortify(this.attore);
     const scelta = this.stato.fortifyCop ?? "";
     const storico = leggiVoci(this.attore, "fortifyStorico");
@@ -3425,7 +3425,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * telefono di un personaggio, e da un telefono non si mette gente nel
    * casellario della polizia.
    */
-  #contestoNcpd() {
+  _contestoNcpd() {
     const voci = schedario();
     const aperta = this.stato.scheda
       ? voci.find(v => v.id === this.stato.scheda) ?? null
@@ -3450,7 +3450,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoMedscan() {
+  _contestoMedscan() {
     const stato = statoMedscan(this.attore);
     const eddies = trovaEddies(this.attore);
     const abbonato = abbonatoTrauma(this.attore);
@@ -3462,7 +3462,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // voce: non si capiva che il campo andava riempito prima.
     const scelta = MEDSCAN_LIVELLI[this.stato.medLivello] ? this.stato.medLivello : "";
     const perAltro = this.stato.medPer === "altro";
-    const trasf = perAltro ? this.#contestoTrasferimento("invia") : null;
+    const trasf = perAltro ? this._contestoTrasferimento("invia") : null;
     const defScelta = scelta ? MEDSCAN_LIVELLI[scelta] : null;
     const prezzoScelta = defScelta ? (abbonato ? 0 : defScelta.prezzo) : 0;
     const perChi = perAltro ? (trasf?.scelto?.nome ?? "") : "";
@@ -3505,7 +3505,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoZiggurat() {
+  _contestoZiggurat() {
     const stato = statoZiggurat(this.attore);
     const citta = stato?.citta ?? "";
     const filtro = (this.stato.categoria ?? "").trim();
@@ -3546,7 +3546,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoElenco(def, voci) {
+  _contestoElenco(def, voci) {
     // Un contatto che tiene il numero coperto non mostra niente: ne' nome,
     // ne' recapito, ne' numero. Resta la riga, e resta il collegamento.
     const coperti = def.contattabile ? numeriCoperti(this.attore) : new Set();
@@ -3602,7 +3602,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * L'avanzamento non e' un campo — nessuno lo terrebbe aggiornato: viene
    * dallo stato, che e' l'unica cosa che al tavolo si cambia davvero.
    */
-  #contestoLavori(def, voci) {
+  _contestoLavori(def, voci) {
     const AVANZAMENTO = { proposto: 5, corso: 55, concluso: 100, fallito: 100 };
     const chiusi = this.stato.filtroGig === "chiusi";
 
@@ -3650,7 +3650,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoModulo(def, voci) {
+  _contestoModulo(def, voci) {
     const esistente = this.stato.modifica === "nuovo"
       ? {}
       : voci.find(v => v.id === this.stato.modifica) ?? {};
@@ -3686,7 +3686,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * spuntano toccandole. La matita porta al modulo, e salvando si torna
    * qui — `notaAperta` resta in `stato` mentre si modifica.
    */
-  #contestoNota(def, nota) {
+  _contestoNota(def, nota) {
     const spunte = spunteNota(nota.testo);
     return {
       vistaNota: true,
@@ -3705,7 +3705,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** App Store: si compra una volta, poi si installa e disinstalla a piacere. */
-  #contestoAppStore() {
+  _contestoAppStore() {
     const eddies = trovaEddies(this.attore);
     const possedute = appPossedute(this.attore);
     const installate = appInstallate(this.attore);
@@ -3757,7 +3757,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  #contestoAppInstallata(chiave) {
+  _contestoAppInstallata(chiave) {
     const def = APP_ACQUISTABILI[chiave];
     return {
       vistaInstallata: true,
@@ -3776,7 +3776,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * alto e funziona anche senza aver scelto niente — prima bisognava
    * aprire un menu a scomparsa per fare qualunque cosa.
    */
-  async #contestoNegozio() {
+  async _contestoNegozio() {
     const eddies = trovaEddies(this.attore);
 
     // Il catalogo non si aspetta piu' dentro il ridisegno: la finestra
@@ -3897,7 +3897,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * chiamate, righe di scansione) erano solo nel menu di Foundry, e qui
    * finalmente si trovano dove le cerca chi ha il telefono in mano.
    */
-  #contestoImpostazioni() {
+  _contestoImpostazioni() {
     const temaAttuale = game.settings.get(MODULO, "tema");
     const sezione = this.stato.impSezione ?? null;
     const contatti = leggiVoci(this.attore, "contatti");
@@ -3932,7 +3932,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
           voce("app", "fa-solid fa-table-cells", String(comprate.length))
         ] },
         { nome: game.i18n.localize("CPRX.ImpGruppoDispositivo"), voci: [
-          voce("dispositivo", "fa-solid fa-microchip", this.#modelloAgent()),
+          voce("dispositivo", "fa-solid fa-microchip", this._modelloAgent()),
           ...(this.puoScrivere ? [voce("backup", "fa-solid fa-box-archive", "")] : [])
         ] }
       ],
@@ -3953,7 +3953,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // telefono vero.
       iniziale: iniziali(this.appellativo),
       identitaNome: this.appellativo,
-      identitaRiga: `${this.#modelloAgent()} · ${numeroDi(this.attore)}`,
+      identitaRiga: `${this._modelloAgent()} · ${numeroDi(this.attore)}`,
       agentInterno: !!this.attore.getFlag(MODULO, "agentInterno"),
       gps: !!this.attore.getFlag(MODULO, "gps"),
 
@@ -3987,7 +3987,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
       // Info dispositivo: solo cose che l'Agent sa di se'.
       impInfo: [
-        { nome: game.i18n.localize("CPRX.Dispositivo"), valore: this.#modelloAgent() },
+        { nome: game.i18n.localize("CPRX.Dispositivo"), valore: this._modelloAgent() },
         { nome: game.i18n.localize("CPRX.NumeroSerie"), valore: serialeDi(this.attore) },
         { nome: game.i18n.localize("CPRX.NumeroAgent"), valore: numeroDi(this.attore) || "—" },
         { nome: game.i18n.localize("CPRX.ImpArchivio"), valore: `${archivio} / ${limite}` },
@@ -4058,7 +4058,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Rimette i campi fotografati da `_preRender`, solo sulla stessa schermata. */
-  #rimettiCampi() {
+  _rimettiCampi() {
     const salvati = this._campiSalvati;
     this._campiSalvati = null;
     if (!salvati || salvati.chiave !== this._chiaveVista) return;
@@ -4079,13 +4079,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
-    this.#applicaTema();
+    this._applicaTema();
 
     // La schermata e' la navigazione piu' la pagina della home: se resta la
     // stessa, i campi fotografati prima del ridisegno tornano al loro posto.
     this._chiaveVista = JSON.stringify([this.stato, this._pagina ?? 0]);
-    this.#rimettiCampi();
-    this.#gestisciStriscia(context.banner);
+    this._rimettiCampi();
+    this._gestisciStriscia(context.banner);
 
     if (!this._avviato) {
       this._avviato = true;
@@ -4093,10 +4093,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       window.setTimeout(() => this.element?.classList.remove("in-avvio"), 800);
     }
 
-    this.#avviaOrologio();
-    this.#avviaRoach();
-    this.#avviaAttesaCatalogo(context.caricamento);
-    this.#agganciaTrascinamento();
+    this._avviaOrologio();
+    this._avviaRoach();
+    this._avviaAttesaCatalogo(context.caricamento);
+    this._agganciaTrascinamento();
 
     // ZPost: scegliere dalla rubrica riempie il campo del numero, senza
     // ridisegnare — un `render()` qui butterebbe via oggetto e testo. Una
@@ -4111,7 +4111,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // — «Invia 340 eb a Rogue» — senza ridisegnare, che toglierebbe il
     // fuoco dal campo a ogni cifra.
     const campoImporto = this.element.querySelector("[data-trasf-importo]");
-    campoImporto?.addEventListener("input", () => this.#scriviImporto(campoImporto.value));
+    campoImporto?.addEventListener("input", () => this._scriviImporto(campoImporto.value));
 
     // Garden e Patch Pro: il contatore dei caratteri si aggiorna scrivendo
     // sul DOM, non ridisegnando — un render a ogni lettera toglie il fuoco.
@@ -4197,7 +4197,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // La home scorre col trascinamento e coi trattini. Le frecce no: in
     // Foundry muovono il token selezionato — che e' proprio quello di cui
     // hai aperto il telefono — e le prende prima dell'Agent, come il Tab.
-    if (context.vistaHome) this.#agganciaScorrimentoPagine();
+    if (context.vistaHome) this._agganciaScorrimentoPagine();
 
     const ricerca = this.element.querySelector('[name="ricerca"]');
     if (ricerca) {
@@ -4228,17 +4228,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // Il cronometro serve anche alla striscia del secondo piano: li' la
     // chiamata e' aperta per definizione, quindi `inCorso` e' vero.
-    this.#avviaCronometro(
+    this._avviaCronometro(
       context.vistaChiamata ? context.chiamata
         : (context.chiamataBarra ? { inCorso: true, rispostaQuando: chiamataCorrente(this.attore)?.rispostaQuando, scadeFra: 0 } : null));
   }
 
   _onClose(options) {
-    this.#fermaOrologio();
-    this.#fermaCronometro();
-    this.#fermaRoach();
-    this.#fermaAttesaCatalogo();
-    this.#staccaTrascinamento();
+    this._fermaOrologio();
+    this._fermaCronometro();
+    this._fermaRoach();
+    this._fermaAttesaCatalogo();
+    this._staccaTrascinamento();
     this._avviato = false;
     // Chiudere la finestra e' mettere via il telefono: si riblocca.
     this._sbloccato = false;
@@ -4256,8 +4256,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il tasto di chiusura sta dentro la targhetta e non deve trascinare: un
    * `closest("button")` lo esclude.
    */
-  #agganciaTrascinamento() {
-    this.#staccaTrascinamento();
+  _agganciaTrascinamento() {
+    this._staccaTrascinamento();
 
     const manico = this.element?.querySelector("[data-manico]");
     if (!manico) return;
@@ -4295,15 +4295,15 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     manico.addEventListener("pointerdown", parti);
     this.element.addEventListener("pointerdown", inPrimoPiano);
 
-    this._staccaTrascinamento = () => {
+    this._sganciaManico = () => {
       manico.removeEventListener("pointerdown", parti);
       this.element?.removeEventListener("pointerdown", inPrimoPiano);
     };
   }
 
-  #staccaTrascinamento() {
-    this._staccaTrascinamento?.();
-    this._staccaTrascinamento = null;
+  _staccaTrascinamento() {
+    this._sganciaManico?.();
+    this._sganciaManico = null;
   }
 
   /**
@@ -4314,7 +4314,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * tutto il filo, e comunque perderebbe il gesto a meta'. Il ridisegno
    * arriva una volta sola, quando si lascia.
    */
-  #agganciaScorrimentoPagine() {
+  _agganciaScorrimentoPagine() {
     const pista = this.element.querySelector("[data-pista]");
     if (!pista) return;
 
@@ -4360,7 +4360,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       const scelta = dx < -60 ? this._pagina + 1 : (dx > 60 ? this._pagina - 1 : this._pagina);
       posa(null);
       dx = 0;
-      this.#vaiPagina(scelta);
+      this._vaiPagina(scelta);
     };
 
     pista.addEventListener("pointerup", lascia);
@@ -4372,8 +4372,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * render al secondo rileggerebbe tutto il registro dei messaggi. Uno
    * squillo, invece, si spegne da solo, quindi basta un ridisegno a scadenza.
    */
-  #avviaCronometro(chiamata) {
-    this.#fermaCronometro();
+  _avviaCronometro(chiamata) {
+    this._fermaCronometro();
     if (!chiamata) return;
 
     if (chiamata.inCorso && chiamata.rispostaQuando) {
@@ -4399,7 +4399,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  #fermaCronometro() {
+  _fermaCronometro() {
     if (this._cronometro) {
       window.clearInterval(this._cronometro);
       window.clearTimeout(this._cronometro);
@@ -4407,7 +4407,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._cronometro = null;
   }
 
-  #applicaTema() {
+  _applicaTema() {
     applicaTemaA(this.element);
   }
 
@@ -4416,8 +4416,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * quadro — e vanno scritti tutti e due: con `querySelector` il secondo
    * restava fermo su `--:--` per sempre.
    */
-  #avviaOrologio() {
-    this.#fermaOrologio();
+  _avviaOrologio() {
+    this._fermaOrologio();
     const scrivi = () => {
       const campi = this.element?.querySelectorAll("[data-orologio]");
       if (!campi?.length) return;
@@ -4432,7 +4432,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._orologio = window.setInterval(scrivi, 15000);
   }
 
-  #fermaOrologio() {
+  _fermaOrologio() {
     if (this._orologio) window.clearInterval(this._orologio);
     this._orologio = null;
   }
@@ -4441,7 +4441,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Navigazione                                                       */
   /* ---------------------------------------------------------------- */
 
-  #vai(app, extra = {}) {
+  _vai(app, extra = {}) {
     this.stato = { app, modifica: null, ...extra };
     this._scorrimento = 0;
     this._compositore = false;
@@ -4450,38 +4450,38 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // `data-scheda` porta dritto a una linguetta di Phone: serve alle notifiche
   // delle chiamate perse e alle tessere del dock.
-  static #onApriApp(event, target) {
+  static _onApriApp(event, target) {
     const extra = target.dataset.scheda ? { telefonoScheda: target.dataset.scheda } : {};
     // Una notifica di posta apre la mail, non la casella.
     if (target.dataset.email) extra.email = target.dataset.email;
-    this.#vai(target.dataset.app, extra);
-    if (extra.telefonoScheda === "recenti") this.#segnaChiamateViste();
+    this._vai(target.dataset.app, extra);
+    if (extra.telefonoScheda === "recenti") this._segnaChiamateViste();
     if (extra.email) segnaPostaLetta(this.attore, extra.email);
   }
 
-  static #onHome() { this.#vai(null); }
+  static _onHome() { this._vai(null); }
 
-  static #onTelefonoScheda(event, target) {
+  static _onTelefonoScheda(event, target) {
     this.stato.telefonoScheda = target.dataset.scheda;
     // Toccare una linguetta chiude la scheda di un contatto: la scheda sta
     // *sopra* le liste, non accanto, e restare aperti su un contatto mentre
     // in fondo si accende «recenti» non vorrebbe dire niente.
     this.stato.contattoNumero = null;
     this._scorrimento = 0;
-    if (this.stato.telefonoScheda === "recenti") this.#segnaChiamateViste();
+    if (this.stato.telefonoScheda === "recenti") this._segnaChiamateViste();
     this.render();
   }
 
   /** La scheda di un contatto: si apre da un numero, e da qualunque lista. */
   /** Le tre pillole dell'App Store: tutte, gratuite, a pagamento. */
-  static #onFasciaStore(event, target) {
+  static _onFasciaStore(event, target) {
     this.stato = { ...this.stato, fascia: target.dataset.fascia };
     this._scorrimento = 0;
     this.render();
   }
 
   /** Le tre pillole sopra i movimenti: tutti, solo entrate, solo uscite. */
-  static #onFiltroBanca(event, target) {
+  static _onFiltroBanca(event, target) {
     this.stato = { ...this.stato, filtroBanca: target.dataset.filtro };
     this._scorrimento = 0;
     this.render();
@@ -4497,7 +4497,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * gia' scritti altrove, e il quarto «Componi», che apriva il tastierino
    * del telefono: due tasti che in una banca non volevano dire niente.
    */
-  static #onBancaPannello(event, target) {
+  static _onBancaPannello(event, target) {
     const quale = target.dataset.pannello;
     this.stato = {
       ...this.stato,
@@ -4516,10 +4516,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * quanto e perche' — e resta da confermare. Funziona dalla Banca e dalla
    * bolla del messaggio, che porta lo stesso tasto.
    */
-  static #onBancaPagaRichiesta(event, target) {
+  static _onBancaPagaRichiesta(event, target) {
     const voce = richiesteAperte(this.attore).find(v => v.idVoce === target.dataset.richiesta);
     if (!voce) return;
-    this.#vai("banca", {
+    this._vai("banca", {
       bancaModulo: "invia",
       bersaglio: normalizzaNumero(voce.da),
       importo: Math.floor(Number(voce.richiesta.importo)),
@@ -4530,14 +4530,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** «Ignora»: la richiesta esce dall'elenco. Non parte niente. */
-  static async #onBancaIgnoraRichiesta(event, target) {
+  static async _onBancaIgnoraRichiesta(event, target) {
     if (!this.puoScrivere) return;
     await chiudiRichiesta(this.attore, target.dataset.richiesta);
     this.render();
   }
 
   /** Le richieste aperte, pronte per il pannello e per il tasto. */
-  #contestoRichieste() {
+  _contestoRichieste() {
     const coperti = numeriCoperti(this.attore);
     const aperte = richiesteAperte(this.attore);
     return {
@@ -4564,7 +4564,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il pannello delle scadenze: cosa parte il primo del mese, quando, e se
    * ci stai dentro. I conti sono quelli di `scadenzeDelMese()`.
    */
-  #contestoScadenze(eddies) {
+  _contestoScadenze(eddies) {
     const sc = scadenzeDelMese(this.attore);
     const casa = statoCasa(this.attore);
     const ora = istante();
@@ -4625,10 +4625,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * onesto — chiedere dei soldi a qualcuno non e' una transazione, e'
    * una richiesta, e chi la riceve decide.
    */
-  static async #onBancaRichiedi() {
+  static async _onBancaRichiedi() {
     if (!this.puoScrivere) return;
 
-    const quanto = this.#importoScritto();
+    const quanto = this._importoScritto();
     const numero = this.stato.bersaglio ?? "";
     const causale = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
 
@@ -4637,7 +4637,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const rotta = await this.#rotta(numero);
+    const rotta = await this._rotta(numero);
     if (!rotta) return;
 
     await invia({
@@ -4660,21 +4660,21 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Le due pillole sopra gli incarichi: aperti, o gia' chiusi. */
-  static #onFiltroGig(event, target) {
+  static _onFiltroGig(event, target) {
     this.stato = { ...this.stato, filtroGig: target.dataset.filtro };
     this._scorrimento = 0;
     this.render();
   }
 
   /** Le due pillole sopra l'elenco dei messaggi: tutte, o solo le nuove. */
-  static #onFiltroMsg(event, target) {
+  static _onFiltroMsg(event, target) {
     this.stato = { ...this.stato, filtroMsg: target.dataset.filtro };
     this._scorrimento = 0;
     this.render();
   }
 
   /** Il tasto in fondo ai messaggi: apre e chiude il campo del numero nuovo. */
-  static #onCompositore() {
+  static _onCompositore() {
     this._compositore = !this._compositore;
     this.render();
   }
@@ -4684,13 +4684,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * il gusto di chi ha il monitor davanti, lo sfondo e' il telefono di un
    * personaggio — e due personaggi dello stesso giocatore ne hanno due.
    */
-  static async #onSfondo(event, target) {
+  static async _onSfondo(event, target) {
     if (!this.puoScrivere) return;
     await this.attore.setFlag(MODULO, "sfondo", target.dataset.sfondo ?? "");
     this.render();
   }
 
-  static #onApriContatto(event, target) {
+  static _onApriContatto(event, target) {
     const numero = normalizzaNumero(target.dataset.numero ?? "");
     if (!numero) return;
     this.stato = { ...this.stato, app: "telefono", contattoNumero: numero };
@@ -4698,7 +4698,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onChiudiContatto() {
+  static _onChiudiContatto() {
     this.stato = { ...this.stato, contattoNumero: null };
     this._scorrimento = 0;
     this.render();
@@ -4708,7 +4708,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * La stella. Vale solo su chi e' gia' in rubrica: un preferito e' un
    * contatto marcato, non una seconda lista con dentro dei numeri.
    */
-  static async #onPreferito(event, target) {
+  static async _onPreferito(event, target) {
     if (!this.attore?.isOwner) return;
 
     const numero = normalizzaNumero(target.dataset.numero ?? "");
@@ -4722,13 +4722,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Aprire i recenti spegne il pallino delle perse. */
-  async #segnaChiamateViste() {
+  async _segnaChiamateViste() {
     if (!segnoPerConto(this.attore)) return;
     await this.attore.setFlag(MODULO, "chiamateViste", adesso());
   }
 
   /** L'impronta. Il blocco torna da solo alla chiusura della finestra. */
-  static #onSblocca() {
+  static _onSblocca() {
     this._sbloccato = true;
     this.element?.classList.add("in-sblocco");
     window.setTimeout(() => this.element?.classList.remove("in-sblocco"), 420);
@@ -4740,7 +4740,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * anche alla prima pagina: riaprendolo si riparte dal quadro, come su un
    * telefono vero.
    */
-  static #onBlocca() {
+  static _onBlocca() {
     this._sbloccato = false;
     this._pagina = 0;
     this.stato = { ...this.stato, app: null };
@@ -4748,9 +4748,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** I pallini e le frecce: la home scorre, non cambia vista. */
-  static #onPagina(event, target) { this.#vaiPagina(Number(target.dataset.pagina)); }
+  static _onPagina(event, target) { this._vaiPagina(Number(target.dataset.pagina)); }
 
-  #vaiPagina(indice) {
+  _vaiPagina(indice) {
     const p = Math.min(PAGINE_HOME - 1, Math.max(0, Number.isFinite(indice) ? indice : 0));
     if (p === this._pagina) return;
     this._pagina = p;
@@ -4760,7 +4760,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // `data-app` apre il modulo di un'altra App: serve alla rubrica, che vive
   // dentro Phone e non ha un elenco suo da cui partire.
-  static #onNuovo(event, target) {
+  static _onNuovo(event, target) {
     if (!this.puoScrivere) return;
     const app = target?.dataset?.app;
     if (app && app !== this.stato.app) this.stato = { app, modifica: "nuovo" };
@@ -4772,10 +4772,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il modulo mostra i campi per esteso, numero compreso: un contatto coperto
    * — quelli salvati prima che la copertura tenesse — non si apre.
    */
-  static #onModifica(event, target) {
+  static _onModifica(event, target) {
     const app = target.dataset.app || this.stato.app;
     const voce = leggiVoci(this.attore, app).find(v => v.id === target.dataset.id);
-    if (app === "contatti" && this.#coperto(voce?.numero)) {
+    if (app === "contatti" && this._coperto(voce?.numero)) {
       ui.notifications.warn(game.i18n.localize("CPRX.ContattoCoperto"));
       return;
     }
@@ -4785,13 +4785,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onAnnulla() {
-    if (this.#tornaDentro()) return;
+  static _onAnnulla() {
+    if (this._tornaDentro()) return;
     this.stato.modifica = null;
     this.render();
   }
 
-  static #onNotaApri(event, target) {
+  static _onNotaApri(event, target) {
     // I tasti dentro la scheda (matita, cestino) hanno la loro azione:
     // ApplicationV2 prende il `data-action` piu' vicino, quindi qui ci si
     // arriva solo toccando la scheda fuori da quei tasti.
@@ -4799,7 +4799,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onNotaChiudi() {
+  static _onNotaChiudi() {
     this.stato.notaAperta = null;
     this.render();
   }
@@ -4809,7 +4809,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * quella resa: se nel frattempo e' cambiata, `spuntaNota()` non tocca una
    * riga che non e' piu' una casella.
    */
-  static async #onNotaSpunta(event, target) {
+  static async _onNotaSpunta(event, target) {
     if (!this.puoScrivere) return;
     const app = this.stato.app;
     const voci = leggiVoci(this.attore, app);
@@ -4826,10 +4826,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Chiudere il modulo di un'App che vive dentro un'altra riporta li', non a
    * un elenco che non esiste: la rubrica sta dentro Phone.
    */
-  #tornaDentro() {
+  _tornaDentro() {
     const dentro = APP[this.stato.app]?.dentro;
     if (!dentro) return false;
-    this.#vai(dentro, { telefonoScheda: "contatti" });
+    this._vai(dentro, { telefonoScheda: "contatti" });
     return true;
   }
 
@@ -4841,7 +4841,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Un `data-tipo` vuoto e' il tasto "torna al banco": svuota anche la
    * ricerca, altrimenti resteresti in vetrina senza capire perche'.
    */
-  static #onScegliCategoria(event, target) {
+  static _onScegliCategoria(event, target) {
     const tipo = target.dataset.tipo || "";
     if (!tipo) {
       this.stato.categoria = null;
@@ -4855,21 +4855,21 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onScegliSotto(event, target) {
+  static _onScegliSotto(event, target) {
     const valore = target.dataset.sotto || "";
     this.stato.sotto = (!valore || this.stato.sotto === valore) ? null : valore;
     this._scorrimento = 0;
     this.render();
   }
 
-  static #onCerca() {
+  static _onCerca() {
     const campo = this.element.querySelector('[name="ricerca"]');
     this.stato.ricerca = campo?.value ?? "";
     this._scorrimento = 0;
     this.render();
   }
 
-  static #onAbbordabili(event, target) {
+  static _onAbbordabili(event, target) {
     // Due pillole, non un interruttore: `data-tutti` e' quella che spegne.
     this.stato.soloAbbordabili = !target.dataset.tutti;
     this.render();
@@ -4879,7 +4879,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Acquisto di un oggetto. Soldi e oggetto non sono un'operazione atomica:
    * se la creazione fallisce, i soldi tornano indietro.
    */
-  static async #onCompra(event, target) {
+  static async _onCompra(event, target) {
     if (!this.puoScrivere) return;
 
     const documento = await fromUuid(target.dataset.uuid);
@@ -4900,7 +4900,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
       game.i18n.format("CPRX.ConfermaAcquistoTesto", {
         oggetto: documento.name, prezzo, residuo: eddies.valore - prezzo
@@ -4942,7 +4942,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* App Store                                                         */
   /* ---------------------------------------------------------------- */
 
-  static async #onCompraApp(event, target) {
+  static async _onCompraApp(event, target) {
     if (!this.puoScrivere) return;
 
     const chiave = target.dataset.chiave;
@@ -4973,7 +4973,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
       game.i18n.format("CPRX.ConfermaAcquistoTesto", {
         oggetto: def.nome, prezzo: def.prezzo, residuo: eddies.valore - def.prezzo
@@ -5005,7 +5005,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onInstallaApp(event, target) {
+  static async _onInstallaApp(event, target) {
     if (!this.puoScrivere) return;
     const chiave = target.dataset.chiave;
     if (!appPossedute(this.attore).includes(chiave)) return;
@@ -5019,7 +5019,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
         return;
       }
-      const conferma = await Agent.#chiediConferma(
+      const conferma = await Agent._chiediConferma(
         game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
         game.i18n.format("CPRX.ConfermaAcquistoTesto", {
           oggetto: def.nome, prezzo: def.prezzo, residuo: eddies.valore - def.prezzo
@@ -5046,7 +5046,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onDisinstallaApp(event, target) {
+  static async _onDisinstallaApp(event, target) {
     if (!this.puoScrivere) return;
     const chiave = target.dataset.chiave;
     // Un'App di serie non si toglie: il tasto non c'e', ma da macro ci si
@@ -5058,7 +5058,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.attore.setFlag(MODULO, "appInstallate",
       appInstallate(this.attore).filter(c => c !== chiave));
 
-    if (this.stato.app === chiave) this.#vai(null);
+    if (this.stato.app === chiave) this._vai(null);
     else this.render();
   }
 
@@ -5070,7 +5070,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Controlli comuni a tutto cio' che esce dall'Agent: chi scrive, da quale
    * numero, verso quale numero. Restituisce null e avvisa se qualcosa manca.
    */
-  async #rotta(numeroAltro) {
+  async _rotta(numeroAltro) {
     if (!this.puoScrivere) return null;
 
     const mio = await assegnaNumero(this.attore);
@@ -5101,7 +5101,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     return { mio, altro, attoreAltro };
   }
 
-  static async #onApriConversazione(event, target) {
+  static async _onApriConversazione(event, target) {
     const grezzo = target.dataset.numero || "";
 
     // Un gruppo si indirizza con la sua chiave, che numero non e' e da
@@ -5127,19 +5127,19 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onInviaSms() {
+  static async _onInviaSms() {
     const campo = this.element.querySelector('[name="testo"]');
     const testo = (campo?.value ?? "").trim();
     if (!testo) return;
 
     if (eChiaveGruppo(this.stato.conversazione)) {
-      if (!(await this.#scriviAlGruppo(this.stato.conversazione, testo))) return;
+      if (!(await this._scriviAlGruppo(this.stato.conversazione, testo))) return;
       campo.value = "";
       this.render();
       return;
     }
 
-    const rotta = await this.#rotta(this.stato.conversazione);
+    const rotta = await this._rotta(this.stato.conversazione);
     if (!rotta) return;
 
     campo.value = "";
@@ -5164,7 +5164,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * scheda di ognuno. Mandare N buste separate avrebbe fatto N fili, che e'
    * l'altra cosa — quella la fa il master con «manda a ognuno».
    */
-  async #scriviAlGruppo(chiave, testo) {
+  async _scriviAlGruppo(chiave, testo) {
     if (!this.puoScrivere) return false;
 
     const conversazione = conversazioni(this.attore).find(c => c.chiave === chiave);
@@ -5183,14 +5183,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
-  static #onGruppoNuovo() {
+  static _onGruppoNuovo() {
     if (!this.puoScrivere) return;
     this.stato = { app: "messaggi", modifica: null, conversazione: null, nuovoGruppo: true };
     this._scorrimento = 0;
     this.render();
   }
 
-  static #onGruppoAnnulla() {
+  static _onGruppoAnnulla() {
     this.stato = { app: "messaggi", modifica: null, conversazione: null };
     this._scorrimento = 0;
     this.render();
@@ -5201,7 +5201,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * insieme perche' un gruppo senza messaggi non esiste: non c'e' nessun
    * registro dei gruppi, ci sono le voci che li nominano.
    */
-  static async #onGruppoCrea() {
+  static async _onGruppoCrea() {
     if (!this.puoScrivere) return;
 
     const nome = (this.element.querySelector('[name="gruppoNome"]')?.value ?? "").trim();
@@ -5258,14 +5258,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * vecchie restano sulla tua scheda, come in un telefono vero — per
    * toglierle c'e' «cancella chat».
    */
-  static async #onGruppoEsci() {
+  static async _onGruppoEsci() {
     if (!this.puoScrivere) return;
 
     const chiave = this.stato.conversazione;
     const conversazione = conversazioni(this.attore).find(c => c.chiave === chiave);
     if (!conversazione?.gruppo) return;
 
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.GruppoEsci"),
       game.i18n.localize("CPRX.GruppoEsciTesto")
     );
@@ -5283,7 +5283,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       daAttore: this.attore
     });
 
-    this.#vai("messaggi");
+    this._vai("messaggi");
   }
 
   /**
@@ -5291,21 +5291,21 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Si rilegge sempre il campo prima, altrimenti un numero scritto a mano
    * verrebbe cancellato dal primo tasto premuto.
    */
-  static #onCifra(event, target) {
+  static _onCifra(event, target) {
     const attuale = this.element.querySelector('[name="composto"]')?.value ?? this.stato.composto ?? "";
     this.stato.composto = `${attuale}${target.dataset.cifra}`.slice(0, 12);
     this.render();
   }
 
-  static #onCancellaCifra() {
+  static _onCancellaCifra() {
     const attuale = this.element.querySelector('[name="composto"]')?.value ?? this.stato.composto ?? "";
     this.stato.composto = attuale.slice(0, -1);
     this.render();
   }
 
-  static async #onChiama(event, target) {
+  static async _onChiama(event, target) {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const rotta = await this.#rotta(target.dataset.numero ?? digitato ?? this.stato.composto ?? "");
+    const rotta = await this._rotta(target.dataset.numero ?? digitato ?? this.stato.composto ?? "");
     if (!rotta) return;
 
     await spedisciChiamata({
@@ -5322,7 +5322,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Chiama tutti quelli di una chat di gruppo, in un colpo solo. */
-  static async #onGruppoChiama() {
+  static async _onGruppoChiama() {
     if (!this.puoScrivere) return;
 
     const conversazione = conversazioni(this.attore)
@@ -5350,7 +5350,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onRispondiChiamata() {
+  static async _onRispondiChiamata() {
     const chiamata = chiamataCorrente(this.attore);
     if (!chiamata?.inArrivo) return;
 
@@ -5375,7 +5375,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * gruppo chiude **solo per me** — gli altri restano in linea, e la
    * chiamata finisce quando non ne resta nessuno.
    */
-  static async #onChiudiChiamata() {
+  static async _onChiudiChiamata() {
     const chiamata = chiamataCorrente(this.attore);
     if (!chiamata) return;
 
@@ -5406,7 +5406,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- chiamate: aggiungere gente e mandarle in secondo piano --- */
 
-  static #onChiamataAggiungi() {
+  static _onChiamataAggiungi() {
     this.stato.chiamataAggiungi = !this.stato.chiamataAggiungi;
     this.render();
   }
@@ -5415,7 +5415,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Aggiunge qualcuno a una chiamata gia' aperta: parte una voce con
    * l'elenco dei membri allargato, e da li' in poi e' quello che vale.
    */
-  static async #onChiamataInvita() {
+  static async _onChiamataInvita() {
     const chiamata = chiamataCorrente(this.attore);
     if (!chiamata) return;
 
@@ -5462,14 +5462,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * La chiamata va in secondo piano: resta aperta, ma il telefono torna
-   * usabile. Sta sull'istanza e non in `stato` perche' `#vai()` azzera
+   * usabile. Sta sull'istanza e non in `stato` perche' `_vai()` azzera
    * `stato`, e girare fra le App non deve far ripartire la schermata a
    * schermo intero.
    *
    * Ci va **solo una chiamata a cui hai gia' risposto**: uno squillo in
    * arrivo prende sempre lo schermo, come su un telefono.
    */
-  static #onChiamataSfondo() {
+  static _onChiamataSfondo() {
     const chiamata = chiamataCorrente(this.attore);
     if (!chiamata?.connesso) return;
 
@@ -5478,7 +5478,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onChiamataApri() {
+  static _onChiamataApri() {
     this._chiamataSfondo = null;
     this.render();
   }
@@ -5497,8 +5497,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * e' quello gia' noto degli acquisti — soldi tolti e messaggio mai
    * partito — e Foundry non ha transazioni per chiuderlo.
    */
-  static async #onBancaInvia() {
-    await this.#eseguiTrasferimento("banca");
+  static async _onBancaInvia() {
+    await this._eseguiTrasferimento("banca");
   }
 
 
@@ -5506,7 +5506,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Alloggio e vitto si premono, non si salvano: sono pillole, e una pillola
    * che chiede conferma non e' una pillola. La stessa strada dei temi.
    */
-  static async #onCasaScegli(event, target) {
+  static async _onCasaScegli(event, target) {
     if (!this.puoScrivere || eCorporativo(this.attore)) return;
 
     const campo = target.dataset.campo;
@@ -5532,7 +5532,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * scheda di chi la fa — e' l'unica cosa che un giocatore puo' scrivere —
    * e la vede tutto il tavolo; il master la approva dalla console.
    */
-  static async #onQgProponi(event, target) {
+  static async _onQgProponi(event, target) {
     if (!this.puoScrivere) return;
     const chiave = target.dataset.chiave;
     const tipo = target.dataset.tipo === "potenzia" ? "potenzia" : "compra";
@@ -5560,7 +5560,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onQgRitira(event, target) {
+  static async _onQgRitira(event, target) {
     if (!this.puoScrivere) return;
     const attuali = this.attore.getFlag(MODULO, "qgProposte") ?? [];
     await this.attore.setFlag(MODULO, "qgProposte", attuali.filter(p => p.id !== target.dataset.id));
@@ -5568,14 +5568,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Vivere nel QG: e' cio' che fa valere la Riduzione dell'Affitto. */
-  static async #onQgNelQg() {
+  static async _onQgNelQg() {
     if (!this.puoScrivere) return;
     const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
     await this.attore.setFlag(MODULO, "casa", { ...attuale, nelQg: !attuale.nelQg });
     this.render();
   }
 
-  static async #onCasaPaga() {
+  static async _onCasaPaga() {
     if (!this.puoScrivere) return;
 
     const stato = statoCasa(this.attore);
@@ -5618,7 +5618,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * apre — o a oggi, se si torna al mese corrente. Lasciarlo dov'era voleva
    * dire aprire febbraio e leggerci sotto gli eventi del 3 gennaio.
    */
-  static #onCalMese(event, target) {
+  static _onCalMese(event, target) {
     const scarto = Number(target.dataset.mese) || 0;
     this.stato.mese = scarto;
 
@@ -5630,17 +5630,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onCalGiorno(event, target) {
+  static _onCalGiorno(event, target) {
     this.stato.giorno = target.dataset.giorno;
     this.render();
   }
 
-  static #onDtApri() {
+  static _onDtApri() {
     this.stato.dichiara = true;
     this.render();
   }
 
-  static #onDtAnnulla() {
+  static _onDtAnnulla() {
     this.stato.dichiara = false;
     this.render();
   }
@@ -5650,7 +5650,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * settimana: se c'e' gia' si riscrive, e finche' il master non l'ha
    * chiusa resta tua.
    */
-  static async #onDtSalva() {
+  static async _onDtSalva() {
     if (!this.puoScrivere) return;
 
     const attivita = this.element.querySelector('[name="dtAttivita"]')?.value;
@@ -5684,7 +5684,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Ci ho ripensato: la settimana torna libera. Solo se non e' chiusa. */
-  static async #onDtRitira() {
+  static async _onDtRitira() {
     if (!this.puoScrivere) return;
 
     const settimana = settimanaDiGioco();
@@ -5696,7 +5696,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onSalvaContatto(event, target) {
+  static async _onSalvaContatto(event, target) {
     if (!this.puoScrivere) return;
 
     const numero = normalizzaNumero(target.dataset.numero);
@@ -5705,7 +5705,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // Un numero che non hai mai letto non lo puoi salvare: in rubrica
     // finirebbe scritto per esteso, ed e' esattamente quello che la
     // copertura deve impedire.
-    if (this.#coperto(numero)) {
+    if (this._coperto(numero)) {
       ui.notifications.warn(game.i18n.localize("CPRX.ContattoCoperto"));
       return;
     }
@@ -5727,13 +5727,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Cancella un filo. Sparisce solo dalla propria scheda: la copia dell'altro
    * resta dov'e', come in un telefono vero.
    */
-  static async #onCancellaChat(event, target) {
+  static async _onCancellaChat(event, target) {
     if (!this.puoScrivere) return;
 
     const chiave = target.dataset.numero || this.stato.conversazione;
     if (!chiave) return;
 
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.CancellaChat"),
       game.i18n.localize("CPRX.CancellaChatTesto")
     );
@@ -5748,14 +5748,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return altro === chiave;
     });
 
-    if (this.stato.conversazione === chiave) this.#vai("messaggi");
+    if (this.stato.conversazione === chiave) this._vai("messaggi");
     else this.render();
   }
 
-  static async #onRigeneraNumero() {
+  static async _onRigeneraNumero() {
     if (!this.puoScrivere) return;
 
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.RigeneraNumero"),
       game.i18n.localize("CPRX.RigeneraNumeroTesto")
     );
@@ -5769,7 +5769,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Agent bruciato                                                    */
   /* ---------------------------------------------------------------- */
 
-  static async #onRiparaAgent() {
+  static async _onRiparaAgent() {
     const prezzo = game.settings.get(MODULO, "prezzoAgent");
 
     // Il GM rimette in piedi l'Agent gratis; il giocatore ne compra uno nuovo.
@@ -5782,7 +5782,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         return;
       }
 
-      const conferma = await Agent.#chiediConferma(
+      const conferma = await Agent._chiediConferma(
         game.i18n.localize("CPRX.SostituisciAgent"),
         game.i18n.format("CPRX.SostituisciAgentTesto", { prezzo, residuo: eddies.valore - prezzo })
       );
@@ -5807,21 +5807,21 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.attore.unsetFlag(MODULO, "agentDistrutto");
     // Le App restano di proprieta': un Agent nuovo se le riscarica tutte.
     await this.attore.setFlag(MODULO, "appInstallate", appPossedute(this.attore));
-    this.#vai(null);
+    this._vai(null);
   }
 
   /* ---------------------------------------------------------------- */
   /* Digital Gladiator                                                 */
   /* ---------------------------------------------------------------- */
 
-  static async #onSfida(event, target) {
+  static async _onSfida(event, target) {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
     const numero = target.dataset.numero || this.stato.bersaglio || digitato || this.stato.composto || "";
     if (!numero) {
       ui.notifications.warn(game.i18n.localize("CPRX.ArenaScegliChi"));
       return;
     }
-    const rotta = await this.#rotta(numero);
+    const rotta = await this._rotta(numero);
     if (!rotta) return;
 
     if (!appInstallate(rotta.attoreAltro).includes("gladiator")) {
@@ -5864,7 +5864,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * da qui: il messaggio di esito porta il suo id, e sara' un suo proprietario
    * ad applicarsi le conseguenze.
    */
-  static async #onAccettaSfida() {
+  static async _onAccettaSfida() {
     const sfida = sfidaAperta(this.attore);
     if (!sfida?.inArrivo) return;
 
@@ -5900,7 +5900,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         amichevole ? "CPRX.ArenaAmichevole" : "CPRX.ArenaClassificata")}`,
       [esito.riassunto, ...esito.resoconto].join("\n"));
 
-    await this.#segnaArena(esito, amichevole);
+    await this._segnaArena(esito, amichevole);
 
     if (amichevole) {
       // Un'amichevole non brucia niente. La posta resta un accordo fra i
@@ -5932,7 +5932,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Una riga di classifica per parte, sulla scheda di ciascuno. */
-  async #segnaArena(esito, amichevole) {
+  async _segnaArena(esito, amichevole) {
     const vinceMio = esito.vincitore === gladiatoreDi(this.attore);
     const voce = {
       id: foundry.utils.randomID(),
@@ -5952,7 +5952,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Collega la scheda del gladiatore, o la stacca scegliendo il vuoto. */
-  static async #onGladiatoreScegli() {
+  static async _onGladiatoreScegli() {
     if (!this.puoScrivere) return;
     const id = this.element.querySelector('[name="gladiatore"]')?.value ?? "";
     if (id) await this.attore.setFlag(MODULO, "gladiatore", id);
@@ -5962,17 +5962,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Arena, passo «il tuo gladiatore»: riapre la tendina per cambiarlo. */
-  static #onGladiatoreCambia() {
+  static _onGladiatoreCambia() {
     this.stato = { ...this.stato, glCambia: !this.stato.glCambia };
     this.render();
   }
 
   /** La scheda vera si apre nel foglio del sistema, non qui dentro. */
-  static #onGladiatoreApri() {
+  static _onGladiatoreApri() {
     gladiatoreDi(this.attore)?.sheet?.render(true);
   }
 
-  static async #onRifiutaSfida() {
+  static async _onRifiutaSfida() {
     const sfida = sfidaAperta(this.attore);
     if (!sfida) return;
 
@@ -5993,7 +5993,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* 4Tify                                                             */
   /* ---------------------------------------------------------------- */
 
-  static async #onFortifyScandisci() {
+  static async _onFortifyScandisci() {
     if (!this.puoScrivere) return;
 
     const bersaglio = (this.element.querySelector('[name="bersaglio"]')?.value ?? "").trim();
@@ -6024,7 +6024,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Tocca una copertura dell'elenco: il nome va nel campo. */
-  static #onFortifyCopertura(event, target) {
+  static _onFortifyCopertura(event, target) {
     const cop = COPERTURE.find(c => c.chiave === target.dataset.copertura);
     if (!cop) return;
     this.stato.fortifyCop = cop.chiave;
@@ -6033,20 +6033,20 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Chiude la marcatura nello storico, col dado se e' stato speso. */
-  async #chiudiMarcatura(id, esito, dado = null) {
+  async _chiudiMarcatura(id, esito, dado = null) {
     if (!id) return;
     const voci = leggiVoci(this.attore, "fortifyStorico")
       .map(v => (v.id === id ? { ...v, esito, dado } : v));
     await scriviVoci(this.attore, "fortifyStorico", voci);
   }
 
-  static async #onFortifyUsa() {
+  static async _onFortifyUsa() {
     const stato = statoFortify(this.attore);
     if (!stato || !this.puoScrivere) return;
 
     const tiro = await new Roll("1d6").evaluate();
     await this.attore.unsetFlag(MODULO, "fortify");
-    await this.#chiudiMarcatura(stato.id, "usato", tiro.total);
+    await this._chiudiMarcatura(stato.id, "usato", tiro.total);
 
     await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
       game.i18n.format("CPRX.FortifyDado", { bersaglio: stato.bersaglio, valore: tiro.total }),
@@ -6055,11 +6055,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onFortifyScarta() {
+  static async _onFortifyScarta() {
     if (!this.puoScrivere) return;
     const stato = statoFortify(this.attore);
     await this.attore.unsetFlag(MODULO, "fortify");
-    await this.#chiudiMarcatura(stato?.id, "scartato");
+    await this._chiudiMarcatura(stato?.id, "scartato");
     this.render();
   }
 
@@ -6074,13 +6074,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * chiude, niente altro. Chi scheda qualcuno lo fa dalla console del
    * master — anche quando a tenere in mano l'Agent e' il master stesso.
    */
-  static #onSchedaApri(event, target) {
+  static _onSchedaApri(event, target) {
     this.stato.scheda = target.dataset.id;
     this._scorrimento = 0;
     this.render();
   }
 
-  static #onSchedaAnnulla() {
+  static _onSchedaAnnulla() {
     this.stato.scheda = null;
     this.render();
   }
@@ -6090,7 +6090,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* MedScan                                                          */
   /* ---------------------------------------------------------------- */
 
-  static async #onMedscanRichiedi(event, target) {
+  static async _onMedscanRichiedi(event, target) {
     if (!this.puoScrivere) return;
 
     const livello = target.dataset.livello || this.stato.medLivello;
@@ -6124,7 +6124,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         return;
       }
 
-      const conferma = await Agent.#chiediConferma(
+      const conferma = await Agent._chiediConferma(
         game.i18n.localize("CPRX.ConfermaAcquistoTitolo"),
         game.i18n.format("CPRX.ConfermaAcquistoTesto", {
           oggetto: game.i18n.localize(def.etichetta),
@@ -6188,14 +6188,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** MedScan, passo «cosa ti serve». Toccato due volte si toglie. */
-  static #onMedscanLivello(event, target) {
+  static _onMedscanLivello(event, target) {
     const livello = target.dataset.livello;
     this.stato = { ...this.stato, medLivello: this.stato.medLivello === livello ? "" : livello };
     this.render();
   }
 
   /** MedScan, passo «per chi»: io, o un altro Agent. */
-  static #onMedscanPer(event, target) {
+  static _onMedscanPer(event, target) {
     this.stato = { ...this.stato, medPer: target.dataset.per === "altro" ? "altro" : "", bersaglio: "" };
     this.render();
   }
@@ -6204,19 +6204,19 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Ziggurat                                                          */
   /* ---------------------------------------------------------------- */
 
-  static #onZigguratCategoria(event, target) {
+  static _onZigguratCategoria(event, target) {
     this.stato.categoria = target.dataset.categoria ?? "";
     this._scorrimento = 0;
     this.render();
   }
 
-  static #onZigguratCerca() {
+  static _onZigguratCerca() {
     this.stato.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
     this._scorrimento = 0;
     this.render();
   }
 
-  static async #onZigguratSalva() {
+  static async _onZigguratSalva() {
     if (!this.puoScrivere) return;
 
     const citta = (this.element.querySelector('[name="citta"]')?.value ?? "").trim();
@@ -6232,7 +6232,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onZigguratConsulta() {
+  static async _onZigguratConsulta() {
     const stato = statoZiggurat(this.attore);
     if (!stato) return;
 
@@ -6266,7 +6266,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * STAT + abilita' + il bonus dell'Agent — e il bonus e' +2, o +3 con Big
    * IAAA installata.
    */
-  static async #onAlexCerca() {
+  static async _onAlexCerca() {
     this.stato.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
     this.stato.alexCategoria = "";
     this._scorrimento = 0;
@@ -6281,7 +6281,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Una categoria del Database Urbano, o una ricerca recente. */
-  static #onAlexScorciatoia(event, target) {
+  static _onAlexScorciatoia(event, target) {
     if (target.dataset.categoria !== undefined) {
       const stessa = this.stato.alexCategoria === target.dataset.categoria;
       this.stato.alexCategoria = stessa ? "" : target.dataset.categoria;
@@ -6295,14 +6295,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Torna alla schermata d'apertura di Alex. */
-  static #onAlexAzzera() {
+  static _onAlexAzzera() {
     this.stato.ricerca = "";
     this.stato.alexCategoria = "";
     this._scorrimento = 0;
     this.render();
   }
 
-  static async #onAlexTira() {
+  static async _onAlexTira() {
     const abilita = (this.attore.items ?? []).find(i =>
       /skill/i.test(i.type ?? "") && NOMI_ARCHIVISTICA.test(i.name ?? ""));
     const livello = Number(abilita?.system?.level ?? 0) || 0;
@@ -6334,20 +6334,20 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- ZPost -------------------------------------------------------- */
 
-  static #onZpostLinguetta(event, target) {
+  static _onZpostLinguetta(event, target) {
     this.stato = { ...this.stato, zpostScritte: target.dataset.scheda === "inviate", email: null };
     this._scorrimento = 0;
     this.render();
   }
 
-  static #onZpostApri(event, target) {
+  static _onZpostApri(event, target) {
     this.stato = { ...this.stato, email: target.dataset.id };
     this._scorrimento = 0;
     segnaPostaLetta(this.attore, target.dataset.id);
     this.render();
   }
 
-  static #onZpostChiudi() {
+  static _onZpostChiudi() {
     this.stato = { ...this.stato, email: null, zpostScrivi: false,
       zpostA: null, zpostOggetto: "", zpostTesto: "" };
     this._scorrimento = 0;
@@ -6355,12 +6355,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** La mail aperta, per chi risponde o inoltra. */
-  #mailAperta() {
+  _mailAperta() {
     return traffico(this.attore)
       .find(v => v.tipo === TIPO.EMAIL && v.idVoce === this.stato.email) ?? null;
   }
 
-  static #onZpostNuova() {
+  static _onZpostNuova() {
     this.stato = { ...this.stato, email: null, zpostScrivi: true,
       zpostA: null, zpostOggetto: "", zpostTesto: "" };
     this._scorrimento = 0;
@@ -6373,12 +6373,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * campo: un numero coperto non deve finire scritto nel modulo — prima ci
    * finiva, ed era l'unico posto dell'Agent dove la copertura cadeva.
    */
-  static #onZpostRispondi() {
-    const mail = this.#mailAperta();
+  static _onZpostRispondi() {
+    const mail = this._mailAperta();
     if (!mail || mail.daAttore === this.attore.id) return;
     this.stato = {
       ...this.stato, email: null, zpostScrivi: true, zpostScritte: false,
-      zpostA: { numero: mail.da, nome: this.#mittenteMail({ ...mail }) },
+      zpostA: { numero: mail.da, nome: this._mittenteMail({ ...mail }) },
       zpostOggetto: oggettoRisposta(mail.oggetto),
       zpostTesto: ""
     };
@@ -6390,11 +6390,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Inoltrare: il testo viaggia con la sua intestazione, il destinatario lo
    * scegli tu. Un mittente coperto resta `???` anche dentro l'inoltro.
    */
-  static #onZpostInoltra() {
-    const mail = this.#mailAperta();
+  static _onZpostInoltra() {
+    const mail = this._mailAperta();
     if (!mail) return;
     const uscente = mail.daAttore === this.attore.id;
-    const da = uscente ? game.i18n.localize("CPRX.ZpostIo") : this.#mittenteMail(mail);
+    const da = uscente ? game.i18n.localize("CPRX.ZpostIo") : this._mittenteMail(mail);
     const oggetto = String(mail.oggetto ?? "").replace(/^\s*(fwd?|i)\s*:\s*/i, "").trim();
     const intestazione = game.i18n.format("CPRX.ZpostInoltroTesta",
       { da, quando: momentoTesto(momento(mail)) });
@@ -6408,10 +6408,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onZpostCancella() {
+  static async _onZpostCancella() {
     const id = this.stato.email;
     if (!id || !this.puoScrivere) return;
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.ZpostCancella"),
       game.i18n.localize("CPRX.ZpostCancellaTesto"));
     if (!conferma) return;
@@ -6421,7 +6421,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onZpostInvia() {
+  static async _onZpostInvia() {
     if (!this.puoScrivere) return;
 
     const numero = this.stato.zpostA?.numero
@@ -6435,7 +6435,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const rotta = await this.#rotta(numero);
+    const rotta = await this._rotta(numero);
     if (!rotta) return;
 
     await invia({
@@ -6464,7 +6464,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * di mondo — scrive solo il postino. Senza un GM collegato il post resta
    * in giacenza e compare quando ne arriva uno.
    */
-  static async #onGardenPubblica() {
+  static async _onGardenPubblica() {
     if (!this.puoScrivere) return;
 
     const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim()
@@ -6496,21 +6496,21 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il feed: tutti i post, o solo i tuoi. */
-  static #onGardenFeed(event, target) {
+  static _onGardenFeed(event, target) {
     this.stato = { ...this.stato, gardenFeed: target.dataset.feed, gardenPost: null };
     this._scorrimento = 0;
     this.render();
   }
 
   /** Apre un post nella sua schermata, con le risposte. Senza id, torna. */
-  static #onGardenApri(event, target) {
+  static _onGardenApri(event, target) {
     this.stato = { ...this.stato, gardenPost: target.dataset.id || null, gardenScrivi: false };
     this._scorrimento = 0;
     this.render();
   }
 
   /** Il compositore: una schermata sua, come sul telefono. */
-  static #onGardenScrivi(event, target) {
+  static _onGardenScrivi(event, target) {
     this.stato = { ...this.stato, gardenScrivi: !target.dataset.chiudi, gardenPost: null };
     this.render();
   }
@@ -6520,7 +6520,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * GM: da un client giocatore passa dalla busta, come il post. L'ordine
    * porta lo stato voluto, non «inverti»: rifatto due volte non cambia.
    */
-  static async #onGardenCuore(event, target) {
+  static async _onGardenCuore(event, target) {
     if (!this.puoScrivere) return;
     const mio = numeroDi(this.attore);
     const voce = gardenPatch().find(v => v.id === target.dataset.id);
@@ -6531,7 +6531,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onGardenCommenta(event, target) {
+  static async _onGardenCommenta(event, target) {
     if (!this.puoScrivere) return;
     const campo = this.element.querySelector('[name="gardenCommento"]');
     const testo = (campo?.value ?? "").trim().slice(0, GARDEN_CARATTERI);
@@ -6556,9 +6556,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il proprio post, e con lui i commenti che aveva sotto. */
-  static async #onGardenCancella(event, target) {
+  static async _onGardenCancella(event, target) {
     if (!this.puoScrivere) return;
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.GardenCancella"),
       game.i18n.localize("CPRX.GardenCancellaTesto"));
     if (!conferma) return;
@@ -6567,7 +6567,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onGardenCancellaCommento(event, target) {
+  static async _onGardenCancellaCommento(event, target) {
     if (!this.puoScrivere) return;
     await mandaGarden(this.attore, {
       azione: "cancellaCommento",
@@ -6580,13 +6580,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* --- BangMe! ------------------------------------------------------ */
 
   /** Passo «a chi»: tocchi una riga della rubrica. Vuoto vuol dire «cambia». */
-  static #onTrasfA(event, target) {
+  static _onTrasfA(event, target) {
     this.stato = { ...this.stato, bersaglio: target.dataset.numero ?? "" };
     this.render();
   }
 
   /** Passo «a chi», col numero scritto a mano invece che preso dalla rubrica. */
-  static #onTrasfNumero() {
+  static _onTrasfNumero() {
     const numero = normalizzaNumero(this.element.querySelector('[name="trasfNumero"]')?.value ?? "");
     if (!numero) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumeroNonValido"));
@@ -6597,7 +6597,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Passo «quanto»: le pillole degli importi pronti. */
-  static #onTrasfImporto(event, target) {
+  static _onTrasfImporto(event, target) {
     this.stato = { ...this.stato, importo: Number(target.dataset.importo) || 0 };
     this.render();
   }
@@ -6607,8 +6607,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * l'accredito viaggia sulla busta perche' sulla scheda di un altro non
    * posso scrivere. L'addebito viene prima: se fallisce non parte niente.
    */
-  static async #onBangInvia() {
-    await this.#eseguiTrasferimento("bangme");
+  static async _onBangInvia() {
+    await this._eseguiTrasferimento("bangme");
   }
 
   /**
@@ -6619,16 +6619,16 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * possibile e' quello gia' noto degli acquisti — soldi tolti e messaggio
    * mai partito — e Foundry non ha transazioni per chiuderlo.
    */
-  async #eseguiTrasferimento(app) {
+  async _eseguiTrasferimento(app) {
     if (!this.puoScrivere) return;
 
-    const quanto = this.#importoScritto();
+    const quanto = this._importoScritto();
     if (!Number.isFinite(quanto) || quanto <= 0) {
       ui.notifications.warn(game.i18n.localize("CPRX.BancaImportoNonValido"));
       return;
     }
 
-    const rotta = await this.#rotta(this.stato.bersaglio ?? "");
+    const rotta = await this._rotta(this.stato.bersaglio ?? "");
     if (!rotta) return;
     // Il numero libero del master non ha una scheda: non c'e' dove
     // accreditare. Prima la Banca ci provava e si rompeva a meta'.
@@ -6696,7 +6696,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Il campo dell'importo cambia: stato, pillole, tasto e saldo che resta. */
-  #scriviImporto(valore) {
+  _scriviImporto(valore) {
     const quanto = Math.max(0, Math.floor(Number(valore) || 0));
     this.stato.importo = quanto;
     for (const p of this.element.querySelectorAll("[data-action='trasfImporto']")) {
@@ -6718,7 +6718,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** L'importo del passo «quanto»: il campo vince sulla pillola. */
-  #importoScritto() {
+  _importoScritto() {
     const campo = this.element.querySelector('[name="importo"]')?.value;
     return Math.floor(Number(campo || this.stato.importo || 0));
   }
@@ -6732,7 +6732,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * guai, e il master tira sulla tabella degli incontri. I soldi si
    * accreditano davvero, e il tempo avanza se a premere e' un GM.
    */
-  static async #onHustoolLavoretto(event, target) {
+  static async _onHustoolLavoretto(event, target) {
     if (!this.puoScrivere) return;
     // Il lavoretto scelto e' solo un titolo: si accetta se e' fra le
     // offerte del momento, altrimenti il lavoretto resta senza nome.
@@ -6782,7 +6782,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * le puntate si dividerebbero su due piste e nessuna delle due avrebbe
    * senso.
    */
-  static async #onRoachApri() {
+  static async _onRoachApri() {
     if (!this.puoScrivere) return;
     const ora = adesso();
     if (corsaRoachAttiva(corseRoach(), ora)) return this.aggiorna();
@@ -6801,7 +6801,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Punta su uno scarafaggio. Si puo' cambiare idea fino al via. */
-  static async #onRoachPunta(event, target) {
+  static async _onRoachPunta(event, target) {
     if (!this.puoScrivere) return;
     const ora = adesso();
     const corsa = corsaRoachAttiva(corseRoach(), ora);
@@ -6831,17 +6831,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * ridisegnando: cinque render al secondo rileggerebbero tutto il filo. Si
    * ridisegna una volta sola quando la fase cambia — al via e all'arrivo.
    */
-  #avviaRoach() {
-    this.#fermaRoach();
+  _avviaRoach() {
+    this._fermaRoach();
     const corsa = this._roach;
     if (!corsa || this.stato.app !== "roachrace") return;
 
     const fasePartenza = faseCorsaRoach(corsa, adesso());
     const batti = () => {
-      if (!this.rendered || !this.element) return this.#fermaRoach();
+      if (!this.rendered || !this.element) return this._fermaRoach();
       const ora = adesso();
       if (faseCorsaRoach(corsa, ora) !== fasePartenza) {
-        this.#fermaRoach();
+        this._fermaRoach();
         this.aggiorna();
         return;
       }
@@ -6868,7 +6868,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._timerRoach = window.setInterval(batti, 200);
   }
 
-  #fermaRoach() {
+  _fermaRoach() {
     window.clearInterval(this._timerRoach);
     this._timerRoach = null;
   }
@@ -6878,11 +6878,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * scrive sul DOM: un ridisegno per compendio rifarebbe la schermata
    * sessanta volte. Quando il catalogo e' pronto ridisegna `catalogo()`.
    */
-  #avviaAttesaCatalogo(caricamento) {
-    this.#fermaAttesaCatalogo();
+  _avviaAttesaCatalogo(caricamento) {
+    this._fermaAttesaCatalogo();
     if (!caricamento) return;
     this._timerCatalogo = window.setInterval(() => {
-      if (!this.rendered || !this.element) return this.#fermaAttesaCatalogo();
+      if (!this.rendered || !this.element) return this._fermaAttesaCatalogo();
       const { fatti, totali } = avanzamentoCatalogo();
       for (const nodo of this.element.querySelectorAll("[data-catalogo-fatti]")) nodo.textContent = String(fatti);
       for (const nodo of this.element.querySelectorAll("[data-catalogo-totali]")) nodo.textContent = String(totali);
@@ -6892,7 +6892,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }, 250);
   }
 
-  #fermaAttesaCatalogo() {
+  _fermaAttesaCatalogo() {
     window.clearInterval(this._timerCatalogo);
     this._timerCatalogo = null;
   }
@@ -6904,7 +6904,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * e' scritto nel manuale, e il motivo e' che l'Agent va **lasciato** in
    * mezzo alla stanza.
    */
-  static async #onWatchboxAvvia() {
+  static async _onWatchboxAvvia() {
     if (!this.puoScrivere) return;
 
     if (haAgentInterno(this.attore)) {
@@ -6929,7 +6929,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onWatchboxSpegni() {
+  static async _onWatchboxSpegni() {
     if (!this.puoScrivere) return;
     await this.attore.unsetFlag(MODULO, "watchbox");
     this.render();
@@ -6942,7 +6942,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * controllo si preme sette volte di fila e il ciclo di una settimana si
    * chiude in tre secondi.
    */
-  static async #onBrainwasherSessione() {
+  static async _onBrainwasherSessione() {
     if (!this.puoScrivere) return;
 
     if (brainwasherOggiFatta(this.attore)) {
@@ -6969,7 +6969,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * quello che il manuale dice, e il modulo non tocca la terapia — la
    * gestisce il master, come ogni altra cosa del tempo morto.
    */
-  static async #onBrainwasherChiudi() {
+  static async _onBrainwasherChiudi() {
     if (!this.puoScrivere) return;
 
     const stato = statoBrainwasher(this.attore);
@@ -6993,7 +6993,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* --- Elftracker --------------------------------------------------- */
 
   /** Scrive l'account per intero, nella forma nuova. */
-  async #scriviElflines(dati) {
+  async _scriviElflines(dati) {
     await this.attore.unsetFlag(MODULO, "elflines");
     await this.attore.setFlag(MODULO, "elflines", { ...dati, versione: 2 });
   }
@@ -7002,7 +7002,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Gli eurodollari veri che entrano nel gioco: gp, pietre, l'abbonamento.
    * Passano dalla Banca come tutto il resto, con la riga nel registro.
    */
-  async #spendiEb(importo, causale) {
+  async _spendiEb(importo, causale) {
     if (!(await paga(this.attore, importo, causale))) {
       ui.notifications.warn(game.i18n.localize("CPRX.SoldiInsufficienti"));
       return false;
@@ -7017,22 +7017,22 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     return true;
   }
 
-  static #onEloScheda(event, target) {
+  static _onEloScheda(event, target) {
     this.stato = { ...this.stato, eloScheda: target.dataset.scheda, eloSali: false, eloMagiaModo: null };
     this.render();
   }
 
-  static #onEloNuovo() {
+  static _onEloNuovo() {
     this.stato = { ...this.stato, eloCrea: true };
     this.render();
   }
 
-  static #onEloModifica() {
+  static _onEloModifica() {
     this.stato = { ...this.stato, modifica: "elflines" };
     this.render();
   }
 
-  static #onEloAnnulla() {
+  static _onEloAnnulla() {
     this.stato = { ...this.stato, modifica: null, eloCrea: false };
     this.render();
   }
@@ -7042,7 +7042,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * controlla qui `eloValidaCreazione()`: a un tasto acceso si arriva anche
    * togliendo `disabled` dal DOM.
    */
-  static async #onEloCrea() {
+  static async _onEloCrea() {
     if (!this.puoScrivere) return;
     const radice = this.element;
     const leggi = (nome) => (radice.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
@@ -7064,10 +7064,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }));
       return;
     }
-    if (pietra && !(await this.#spendiEb(ELO_PIETRA_PREZZO, game.i18n.localize("CPRX.EloCausalePietre")))) return;
+    if (pietra && !(await this._spendiEb(ELO_PIETRA_PREZZO, game.i18n.localize("CPRX.EloCausalePietre")))) return;
 
     const aspira = leggi("eloAspira");
-    await this.#scriviElflines({
+    await this._scriviElflines({
       nome,
       elfline: leggi("eloElfline"),
       aspira: ELO_TITOLI[aspira] ? aspira : "",
@@ -7087,7 +7087,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Nome, Elfline, campo e titolo a cui aspira: il resto non si scrive a mano. */
-  static async #onEloSalva() {
+  static async _onEloSalva() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
@@ -7110,9 +7110,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Cancella l'account. Le pietre e i gp comprati con eurodollari veri non tornano. */
-  static async #onEloElimina() {
+  static async _onEloElimina() {
     if (!this.puoScrivere) return;
-    const ok = await Agent.#chiediConferma(
+    const ok = await Agent._chiediConferma(
       game.i18n.localize("CPRX.EloElimina"),
       game.i18n.localize("CPRX.EloEliminaConferma"));
     if (!ok) return;
@@ -7121,7 +7121,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onEloSaliApri() {
+  static _onEloSaliApri() {
     this.stato = { ...this.stato, eloSali: !this.stato.eloSali };
     this.render();
   }
@@ -7131,7 +7131,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * (`data-stat`), un'abilita' (x2) (`data-abilita`), o le due abilita'
    * spuntate. Se `eloSali()` dice no, non si scrive niente.
    */
-  static async #onEloSali(event, target) {
+  static async _onEloSali(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
@@ -7154,11 +7154,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Toglie l'ultimo Rango: serve a correggere un tasto premuto per sbaglio. */
-  static async #onEloScendi() {
+  static async _onEloScendi() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio || !stato.progressi.length) return;
-    const ok = await Agent.#chiediConferma(
+    const ok = await Agent._chiediConferma(
       game.i18n.localize("CPRX.EloScendi"),
       game.i18n.format("CPRX.EloScendiConferma", { rango: stato.progressi.length }));
     if (!ok) return;
@@ -7170,7 +7170,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * I punti ferita. Fuori dal Miasma e fuori combattimento un elfo
    * stabilizzato torna al massimo in un minuto: «pieno» e' quel minuto.
    */
-  static async #onEloPf(event, target) {
+  static async _onEloPf(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
@@ -7188,11 +7188,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Chi non li ha si prende la Revive Sickness — MOVE a 1 — finche' non li
    * paga. I punti ferita tornano pieni: si rinasce.
    */
-  static async #onEloMorte() {
+  static async _onEloMorte() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
-    const ok = await Agent.#chiediConferma(
+    const ok = await Agent._chiediConferma(
       game.i18n.localize("CPRX.EloMorte"),
       game.i18n.format("CPRX.EloMorteConferma", { tassa: ELO_TASSA_MORTE, campo: stato.campo }));
     if (!ok) return;
@@ -7207,7 +7207,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onEloGuarisci() {
+  static async _onEloGuarisci() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio || !stato.malattia) return;
@@ -7220,7 +7220,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** I gp che entrano ed escono a mano: il bottino, la ricompensa, la parte di un PK. */
-  static async #onEloOro(event, target) {
+  static async _onEloOro(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
@@ -7237,20 +7237,20 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** «Paying to Win»: un eurodollaro, cento gp, quando vuoi. */
-  static async #onEloCompraGp(event, target) {
+  static async _onEloCompraGp(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     const eb = Number.parseInt(target.dataset.eb, 10);
     if (!stato || stato.vecchio || !ELO_PACCHI_GP.includes(eb)) return;
     const causale = game.i18n.format("CPRX.EloCausaleGp", { gp: eb * ELO_GP_PER_EB });
-    if (!(await this.#spendiEb(eb, causale))) return;
+    if (!(await this._spendiEb(eb, causale))) return;
     const dopo = statoElflines(this.attore);
     await this.attore.setFlag(MODULO, "elflines", { oro: dopo.oro + eb * ELO_GP_PER_EB });
     this.render();
   }
 
   /** L'armeria: si compra coi gp del gioco, non con gli eurodollari. */
-  static async #onEloCompra(event, target) {
+  static async _onEloCompra(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     const voce = ELO_ARMERIA.find(v => v.chiave === target.dataset.chiave);
@@ -7269,7 +7269,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Togliere dallo zaino: una freccia tirata, un'erba mangiata, un'arma persa. Non rende gp. */
-  static async #onEloTogli(event, target) {
+  static async _onEloTogli(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     const voce = ELO_ARMERIA.find(v => v.chiave === target.dataset.chiave);
@@ -7284,26 +7284,26 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Attivare o sospendere l'abbonamento. Riattivarlo, se il vitto non lo
    * comprende, paga il mese subito: e' cosi' che si torna a giocare.
    */
-  static async #onEloAbbonamento() {
+  static async _onEloAbbonamento() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
     if (!stato.abbonamento && !eloAbbonamentoIncluso(this.attore)) {
-      if (!(await this.#spendiEb(ELO_ABBONAMENTO, game.i18n.localize("CPRX.EloAbbonamentoCausale")))) return;
+      if (!(await this._spendiEb(ELO_ABBONAMENTO, game.i18n.localize("CPRX.EloAbbonamentoCausale")))) return;
     }
     await this.attore.setFlag(MODULO, "elflines", { abbonamento: !stato.abbonamento });
     this.render();
   }
 
   /** Le Pietre incantate dal negozio del gioco: 10 eb l'una, 80 le dieci. */
-  static async #onEloPietre(event, target) {
+  static async _onEloPietre(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
     const pacco = target.dataset.pacco === "10";
     const quante = pacco ? ELO_PIETRE_PACCO.quante : 1;
     const prezzo = pacco ? ELO_PIETRE_PACCO.prezzo : ELO_PIETRA_PREZZO;
-    if (!(await this.#spendiEb(prezzo, game.i18n.localize("CPRX.EloCausalePietre")))) return;
+    if (!(await this._spendiEb(prezzo, game.i18n.localize("CPRX.EloCausalePietre")))) return;
     const dopo = statoElflines(this.attore);
     await this.attore.setFlag(MODULO, "elflines", { magia: { ...dopo.magia, pietre: dopo.magia.pietre + quante } });
     this.render();
@@ -7314,7 +7314,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * riceve una, **una a settimana**. La settimana e' quella del calendario
    * di gioco.
    */
-  static async #onEloBreccia() {
+  static async _onEloBreccia() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio) return;
@@ -7327,7 +7327,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** La prima pietra: tre incantesimi a caso, e l'abilita' Magia. */
-  static async #onEloSintonizza() {
+  static async _onEloSintonizza() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato || stato.vecchio || stato.magia.sintonia || stato.magia.pietre < 1) return;
@@ -7338,7 +7338,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onEloMagiaModo(event, target) {
+  static _onEloMagiaModo(event, target) {
     const modo = target.dataset.modo;
     this.stato = { ...this.stato, eloMagiaModo: this.stato.eloMagiaModo === modo ? null : modo };
     this.render();
@@ -7349,7 +7349,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * un altro toglie il potenziamento al primo. Toccare quello gia'
    * potenziato lo riporta normale — anche quello costa una pietra.
    */
-  static async #onEloPotenzia(event, target) {
+  static async _onEloPotenzia(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     const sintonia = stato?.magia?.sintonia;
@@ -7366,7 +7366,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onEloEvolvi(event, target) {
+  static async _onEloEvolvi(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     const sintonia = stato?.magia?.sintonia;
@@ -7381,7 +7381,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** La corruzione si prende in combattimento e si purifica in una zona sicura: lo dice il tavolo. */
-  static async #onEloCorrotta() {
+  static async _onEloCorrotta() {
     if (!this.puoScrivere) return;
     const stato = statoElflines(this.attore);
     if (!stato?.magia?.sintonia) return;
@@ -7395,7 +7395,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * L'unico interruttore dell'App, e accende un ActiveEffect vero: il
    * bonus ad Archivistica si somma sulla scheda, non solo qui dentro.
    */
-  static async #onIaaaCommuta() {
+  static async _onIaaaCommuta() {
     if (!this.puoScrivere) return;
 
     const acceso = !statoBigIaaa(this.attore);
@@ -7409,7 +7409,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- Netwatch Sentinel -------------------------------------------- */
 
-  static async #onSentQualita(event, target) {
+  static async _onSentQualita(event, target) {
     if (!this.puoScrivere) return;
     const qualita = target.dataset.qualita;
     if (!QUALITA_AGENT[qualita]) return;
@@ -7426,7 +7426,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * quindi qui si tira e si mette il totale in chat, che e' esattamente
    * quello che serve al tavolo per confrontarlo.
    */
-  static async #onSentScansiona() {
+  static async _onSentScansiona() {
     if (!this.puoScrivere) return;
 
     const abilita = (this.attore.items ?? []).find(i =>
@@ -7455,7 +7455,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * comando installato sparisce. Non tocca la scheda — quello che pulisce
    * sta nella finzione, e il tavolo ne prende atto dalla carta in chat.
    */
-  static async #onSentRiavvia() {
+  static async _onSentRiavvia() {
     if (!this.puoScrivere) return;
 
     const stato = statoSentinel(this.attore);
@@ -7476,11 +7476,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * numero, i recenti del telefono se era una chiamata persa. E' la stessa
    * regola delle notifiche del quadro, e passa dagli stessi due handler.
    */
-  static async #onBannerApri(event, target) {
-    await this.#segnaStrisciaVista(Number(target.dataset.quando) || adesso(), { ridisegna: false });
+  static async _onBannerApri(event, target) {
+    await this._segnaStrisciaVista(Number(target.dataset.quando) || adesso(), { ridisegna: false });
 
     if (target.dataset.email) {
-      this.#vai("zpost", { email: target.dataset.email });
+      this._vai("zpost", { email: target.dataset.email });
       await segnaPostaLetta(this.attore, target.dataset.email);
       return;
     }
@@ -7494,8 +7494,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    this.#vai("telefono", { telefonoScheda: "recenti" });
-    this.#segnaChiamateViste();
+    this._vai("telefono", { telefonoScheda: "recenti" });
+    this._segnaChiamateViste();
   }
 
   /**
@@ -7503,9 +7503,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * resta, e il quadro continua a portare la riga. Segna solo che quella
    * striscia l'hai vista, e non ricade piu'.
    */
-  static async #onBannerChiudi(event, target) {
+  static async _onBannerChiudi(event, target) {
     event.stopPropagation();
-    await this.#segnaStrisciaVista(Number(target.dataset.quando) || adesso());
+    await this._segnaStrisciaVista(Number(target.dataset.quando) || adesso());
   }
 
   /**
@@ -7513,7 +7513,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * volta** — un ridisegno a ogni riga archiviata dal postino la faceva
    * ricadere di continuo — e dopo qualche secondo si ritira da sola.
    */
-  #gestisciStriscia(banner) {
+  _gestisciStriscia(banner) {
     if (!banner) return;
     const nodo = this.element.querySelector(".agent-banner");
     if (this._strisciaAnimata === banner.quando) nodo?.classList.add("ferma");
@@ -7524,11 +7524,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._timerStrisciaPer = banner.quando;
     this._timerStriscia = window.setTimeout(() => {
       this._timerStriscia = null;
-      this.#segnaStrisciaVista(banner.quando);
+      this._segnaStrisciaVista(banner.quando);
     }, STRISCIA_DURATA);
   }
 
-  async #segnaStrisciaVista(quando, { ridisegna = true } = {}) {
+  async _segnaStrisciaVista(quando, { ridisegna = true } = {}) {
     this._bannerChiuso = Math.max(Number(this._bannerChiuso) || 0, quando);
     const gia = Number(this.attore.getFlag(MODULO, "bannerVisto")) || 0;
     // La scrive chi possiede la scheda. Il master che guarda dentro il
@@ -7543,7 +7543,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- Braindance Player -------------------------------------------- */
 
-  static async #onBdScegli(event, target) {
+  static async _onBdScegli(event, target) {
     if (!this.puoScrivere) return;
     const stato = statoBraindance(this.attore);
     await this.attore.setFlag(MODULO, "braindance", { ...stato, shard: target.dataset.id });
@@ -7555,7 +7555,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * prototipo, ma qui non c'e' niente da mandare avanti dentro una
    * registrazione: quello che si cambia e' lo shard.
    */
-  static async #onBdSalta(event, target) {
+  static async _onBdSalta(event, target) {
     if (!this.puoScrivere) return;
 
     const libreria = bdArchivio(numeroDi(this.attore));
@@ -7570,7 +7570,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #onBdFiltro(event, target) {
+  static async _onBdFiltro(event, target) {
     if (!this.puoScrivere) return;
 
     const chiave = target.dataset.filtro;
@@ -7597,7 +7597,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Il tiro non decide niente da solo: mette il totale accanto al VD e li
    * lascia al tavolo, esattamente come la controscansione di Sentinel.
    */
-  static async #onBdRiproduci() {
+  static async _onBdRiproduci() {
     if (!this.puoScrivere) return;
 
     const stato = statoBraindance(this.attore);
@@ -7648,7 +7648,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* --- Ziggurat Patch Pro ------------------------------------------- */
 
-  static #onPatchScheda(event, target) {
+  static _onPatchScheda(event, target) {
     this.stato = { ...this.stato, patchScheda: target.dataset.scheda };
     this._scorrimento = 0;
     this.render();
@@ -7658,7 +7658,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Salva l'editor nelle bozze. Se stavi riprendendo una bozza, la
    * aggiorna invece di farne una seconda.
    */
-  static async #onPatchBozza() {
+  static async _onPatchBozza() {
     if (!this.puoScrivere) return;
 
     const campo = this.element.querySelector('[name="patchTesto"]');
@@ -7678,14 +7678,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Riprende una bozza nell'editor; toccandola di nuovo la lascia. */
-  static #onPatchModifica(event, target) {
+  static _onPatchModifica(event, target) {
     const id = target.dataset.id;
     this.stato = { ...this.stato, patchBozza: this.stato.patchBozza === id ? null : id, patchScheda: "bozze" };
     this._scorrimento = 0;
     this.render();
   }
 
-  static async #onPatchElimina(event, target) {
+  static async _onPatchElimina(event, target) {
     if (!this.puoScrivere) return;
     await this.attore.setFlag(MODULO, "patchpro", {
       bozze: bozzePatch(this.attore).filter(v => v.id !== target.dataset.id)
@@ -7700,7 +7700,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * modulo evita ovunque. Si pubblica una bozza dall'elenco (`data-id`) o
    * quello che c'e' nell'editor; in tutti e due i casi la bozza se ne va.
    */
-  static async #onPatchPubblica(event, target) {
+  static async _onPatchPubblica(event, target) {
     if (!this.puoScrivere) return;
 
     const bozze = bozzePatch(this.attore);
@@ -7732,19 +7732,19 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Un post o una risposta si apre in Garden, dov'e' la conversazione. */
-  static #onPatchApriGarden(event, target) {
-    this.#vai("garden", { gardenPost: target.dataset.id || null });
+  static _onPatchApriGarden(event, target) {
+    this._vai("garden", { gardenPost: target.dataset.id || null });
   }
 
   /* ---------------------------------------------------------------- */
   /* Voci di contatti, lavori, note                                    */
   /* ---------------------------------------------------------------- */
 
-  static async #onElimina(event, target) {
+  static async _onElimina(event, target) {
     if (!this.puoScrivere) return;
     const id = target.dataset.id;
 
-    const conferma = await Agent.#chiediConferma(
+    const conferma = await Agent._chiediConferma(
       game.i18n.localize("CPRX.ConfermaEliminaTitolo"),
       game.i18n.localize("CPRX.ConfermaEliminaTesto")
     );
@@ -7753,11 +7753,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const voci = leggiVoci(this.attore, this.stato.app).filter(v => v.id !== id);
     await scriviVoci(this.attore, this.stato.app, voci);
     if (this.stato.notaAperta === id) this.stato.notaAperta = null;
-    if (this.#tornaDentro()) return;
+    if (this._tornaDentro()) return;
     this.render();
   }
 
-  static async #onSalva() {
+  static async _onSalva() {
     if (!this.puoScrivere) return;
 
     const def = APP[this.stato.app];
@@ -7793,7 +7793,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     await scriviVoci(this.attore, this.stato.app, voci);
-    if (this.#tornaDentro()) return;
+    if (this._tornaDentro()) return;
     this.stato.modifica = null;
     this.render();
   }
@@ -7802,7 +7802,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Aspetto e preferenze                                              */
   /* ---------------------------------------------------------------- */
 
-  static async #onScegliTema(event, target) {
+  static async _onScegliTema(event, target) {
     await game.settings.set(MODULO, "tema", target.dataset.tema);
     this.render();
   }
@@ -7816,7 +7816,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * lui nell'archivio aziendale. Da un telefono non ti dai un badge di
    * Arasaka, come non ti metti nel casellario della polizia.
    */
-  static #onCorpScheda(event, target) {
+  static _onCorpScheda(event, target) {
     this.stato.corpScheda = target.dataset.scheda;
     this._scorrimento = 0;
     this.render();
@@ -7833,7 +7833,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * Tema e sfondo non passano di qui: hanno i loro tasti, che scrivono
    * subito. Qui ci sono solo i campi di modulo, che vanno letti dal DOM.
    */
-  async #salvaPassoSetup(passo) {
+  async _salvaPassoSetup(passo) {
     if (!this.puoScrivere) return;
     const leggi = (nome) => this.element.querySelector(`[name="${nome}"]`);
 
@@ -7864,14 +7864,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * non ridisegna — un `render()` qui butterebbe via proprio il valore
    * appena messo.
    */
-  static #onSetupHandle(event, target) {
+  static _onSetupHandle(event, target) {
     const campo = this.element.querySelector('[name="handle"]');
     if (!campo) return;
     campo.value = target.dataset.handle ?? "";
     campo.focus();
   }
 
-  static async #onSetupAvanti() {
+  static async _onSetupAvanti() {
     const passo = SETUP_PASSI[this._setupPasso] ?? SETUP_PASSI[0];
 
     // Il setup e' cominciato: da qui in poi decide il flag, non l'euristica
@@ -7881,7 +7881,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       await this.attore.setFlag(MODULO, "setup", { fatto: false, iniziato: adesso() });
     }
 
-    await this.#salvaPassoSetup(passo);
+    await this._salvaPassoSetup(passo);
 
     if (this._setupPasso < SETUP_PASSI.length - 1) {
       this._setupPasso += 1;
@@ -7898,7 +7898,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static #onSetupIndietro() {
+  static _onSetupIndietro() {
     if (this._setupPasso > 0) this._setupPasso -= 1;
     this.render();
   }
@@ -7911,10 +7911,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * La conferma non e' cerimonia: qui si perdono rubrica, note, lavori e
    * archivio, e non c'e' modo di rimetterli.
    */
-  static async #onRipristina() {
+  static async _onRipristina() {
     if (!this.puoScrivere) return;
 
-    const ok = await Agent.#chiediConferma(
+    const ok = await Agent._chiediConferma(
       game.i18n.localize("CPRX.Ripristina"),
       game.i18n.localize("CPRX.RipristinaConferma"));
     if (!ok) return;
@@ -7932,7 +7932,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * L'Agent in un file. Si scarica dal browser con un collegamento creato al
    * volo: non passa dal server e non tocca la cartella dei dati.
    */
-  static #onAgentEsporta() {
+  static _onAgentEsporta() {
     if (!this.puoScrivere) return;
     const contenuto = datiBackup(this.attore.flags?.[MODULO] ?? {}, {
       nome: this.attore.name,
@@ -7960,7 +7960,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * crea al volo e non sta nel template — un `input[type=file]` passerebbe
    * dalla regola generica sugli input (trappola 20).
    */
-  static async #onAgentImporta() {
+  static async _onAgentImporta() {
     if (!this.puoScrivere) return;
     const file = await new Promise((risolvi) => {
       const campo = document.createElement("input");
@@ -8001,7 +8001,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (piano.saltate.length) {
       righe.push(game.i18n.format("CPRX.BackupSaltate", { chiavi: esc(piano.saltate.join(", ")) }));
     }
-    const ok = await Agent.#chiediConferma(game.i18n.localize("CPRX.BackupImporta"), righe.join("</p><p>"));
+    const ok = await Agent._chiediConferma(game.i18n.localize("CPRX.BackupImporta"), righe.join("</p><p>"));
     if (!ok) return;
 
     await importaAgent(this.attore, piano);
@@ -8017,7 +8017,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * sezioni un campo che non c'e' tornava «vuoto» o «spento» e cancellava
    * il valore — l'Agent interno si spegneva salvando l'accento.
    */
-  static async #onSalvaPreferenze() {
+  static async _onSalvaPreferenze() {
     const campo = (nome) => this.element.querySelector(`[name="${nome}"]`);
 
     if (campo("accento")) await game.settings.set(MODULO, "accento", (campo("accento").value ?? "").trim());
@@ -8031,7 +8031,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Entra in una sezione delle impostazioni, o torna all'elenco. */
-  static #onImpSezione(event, target) {
+  static _onImpSezione(event, target) {
     this.stato.impSezione = target.dataset.sezione || null;
     this._scorrimento = 0;
     this.render();
@@ -8042,7 +8042,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * di chi ha il monitor davanti: le cambia chiunque, anche senza
    * possedere la scheda. L'elenco e' chiuso.
    */
-  static async #onImpLeva(event, target) {
+  static async _onImpLeva(event, target) {
     const chiave = target.dataset.chiave;
     if (!["suoni", "apriSuChiamata", "avvisaModifiche", "scanlines"].includes(chiave)) return;
     await game.settings.set(MODULO, chiave, !game.settings.get(MODULO, chiave));
@@ -8050,7 +8050,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Copre o scopre il numero verso un contatto, dalla sezione Privacy. */
-  static async #onImpNascondi(event, target) {
+  static async _onImpNascondi(event, target) {
     if (!this.puoScrivere) return;
     const voci = leggiVoci(this.attore, "contatti")
       .map(c => (c.id === target.dataset.id ? { ...c, nascosto: !c.nascosto } : c));
@@ -8063,7 +8063,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * tasto di conferma, come su un telefono vero. Il proprietario e' l'unico
    * che puo' scrivere sulla propria scheda.
    */
-  static async #onCommuta(event, target) {
+  static async _onCommuta(event, target) {
     if (!this.puoScrivere) return;
     const flag = target.dataset.flag;
     if (!["agentInterno", "gps"].includes(flag)) return;
@@ -8072,7 +8072,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  static async #chiediConferma(titolo, contenuto) {
+  static async _chiediConferma(titolo, contenuto) {
     try {
       return await foundry.applications.api.DialogV2.confirm({
         window: { title: titolo },
