@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phase 0 done. Written 2026-12-18 at the end of a design interview
+Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a); Phase 1b done in code, review, world reset and manual round pending. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -25,8 +25,8 @@ Facts checked on the repository at version `0.19.3`, not estimates:
 | `scripts/` | already split by domain at `0.17.0`: `agent.js` (entry, 890 lines), `comune.js` (835), `personaggio.js` (1,746), `rete.js` (1,857), `meccaniche.js` (2,040), `master.js` (3,359), `finestra.js` (**8,087**) |
 | class `Agent` | the whole of `finestra.js` |
 | class `AgentMaster` | the whole of `master.js` |
-| `templates/agent.hbs` | 4,953 lines, one `{{#if}}` block per view |
-| `templates/master.hbs` | 1,916 lines |
+| `templates/phone.hbs` | 4,953 lines, one `{{#if}}` block per view |
+| `templates/console.hbs` | 1,916 lines |
 | `styles/agent.css` | 7,950 lines |
 | `render()` calls | **252** (168 in the Agent, 83 in the console, 1 in `comune.js`). Both windows still have **one PART**; `ridisegnoRaccolto()` already folds bursts of redraws into one |
 | `verifica.cjs` | **204** cases, each compared with its HTML snapshot |
@@ -222,6 +222,25 @@ the trappole are specificity fights.
 template and CSS file, snapshots are identical to Phase 0, and the manual
 round passes.
 
+**Where 1a ended up** (branch `claude/nice-babbage-t1j88q`):
+- every view has its own JS file (`scripts/finestra/`, `scripts/master/`) and
+  its own template partial (`templates/agent/`, `templates/master/`); the
+  three domain pieces became 36 flat files, one per domain, with Italian
+  names (1b renames them, and may group them into folders);
+- the private `#name` members became `_name` (needed to mount them from other
+  files with `mescola()`);
+- **CSS is split in 18 contiguous files in cascade order, not one per view.**
+  A view's rules are spread over several sections, and gathering them would
+  reorder the cascade — a behaviour change the bench can't fully prove, since
+  it screenshots 14 scenes, not every view. Left for a phase that is allowed
+  to change rendering, with screenshots of every view first;
+- `compat.js` holds the four v13-sensitive hooks; `/* v12-peso */` marks the
+  11 rules whose selector weighs only to beat Foundry;
+- snapshots (204), bench HTML (14 scenes), screenshots (29) and the new giro
+  of every view (64) are identical; the manual round in Foundry is still to
+  do, and it is the only check of partials loading through Foundry's
+  `loadTemplates`.
+
 ### Phase 1b — Translate to English
 
 Everything, now that the files are small:
@@ -251,10 +270,46 @@ Everything, now that the files are small:
   *why* of each domain moves to `docs/architecture/<domain>.md`, next to the
   code it describes. **All the trappole stay in `CLAUDE.md`.**
 
+**Execution order** (one commit per step; each step renames code and the
+reference files through the same dictionary, so "zero differences" stays a
+real check; the dictionary is `tools/dictionary.json`, one section per step):
+
+1. file and folder names — `scripts/`, `templates/`, `styles/`
+   (`finestra` → `phone`, `master` → `console`, domain files in English);
+2. language keys (`CPRX.*`), in both language files and every reference;
+3. CSS classes (`agent-*` and the other module prefixes);
+4. `data-action` names;
+5. flag keys, setting keys, JS identifiers, object keys, template context
+   keys, App keys and every other data key — one step, because they are
+   the same strings (an App key is also the flag that holds its entries,
+   and a lang key or CSS class carries it); done by one name dictionary
+   applied to every token in every role, with Foundry and system API names
+   excluded;
+6. (merged into 5);
+7. test files and folders (`verifica*` → `check*`, `test/banco` → `test/bench`…);
+8. comments, in JS, templates and CSS (by hand: no test sees them);
+9. `CLAUDE.md` restructured, `docs/architecture/`, brand marks to the
+   language files.
+
+Steps 1–7 are mechanical and tool-checked; 8–9 are translation and are
+reviewed by reading. Between steps the code mixes languages: that is expected
+and lasts only until the phase ends.
+
 **Done when:** no Italian identifier, key or comment is left outside the
 language file `it.json` and the babele regexes, snapshots match through the
 dictionary, the test world works after the reset, and the manual round passes.
 **From here the data model is frozen.**
+
+**Where 1b stands** (branch `claude/nice-babbage-t1j88q`): steps 1–9 are
+done in code. Files, lang keys, CSS classes, actions, names and stored keys,
+test files and comments are English; the App brand lines and the App names
+moved into the lang files (`CPRX.Brand_<key>`, `CPRX.AppName_<key>`);
+`CLAUDE.md` is an English index and the per-domain reasoning lives in
+`docs/architecture/`. Stored keys changed (settings such as `requireItem`,
+`repPublic`, `buttonSpot`; flags such as `callsSeen`; fields such as the HQ's `hqPoints`), so **the
+test world must be reset** before the manual round. Still to do: the
+fresh-eyes review of the whole phase, the reset, and the manual round in
+Foundry with a dedicated test user.
 
 ### Phase 1c — Clean up
 
@@ -262,9 +317,9 @@ Behaviour-neutral, separate from moving and translating so that a changed
 snapshot always has one cause.
 
 - Dead code, duplicated logic, leftover helpers.
-- ESLint beyond what `verifica-import.cjs` already does (`no-undef`):
+- ESLint beyond what `check-imports.cjs` already does (`no-undef`):
   `no-unused-vars` and few others.
-- **Tests for the riskiest pure logic**, in the style of `verifica-tempo.cjs` —
+- **Tests for the riskiest pure logic**, in the style of `check-time.cjs` —
   the real functions imported, never a copy, with a minimal fake `game`:
   - conversations and number hiding (trappola 15 is where it broke before);
   - current call state and the 30-minute ceiling;
@@ -273,7 +328,7 @@ snapshot always has one cause.
   - months crossed by a time jump.
 
 **Done when:** ESLint is clean, the new tests pass, snapshots are unchanged,
-and the manual round passes. Release `0.21.0` — no visible change.
+and the manual round passes. Release `0.21.1` — no visible change.
 
 ### Phase 2 — Rendering and motion
 
@@ -480,7 +535,8 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | release | after | visible change |
 |---|---|---|
 | `0.20.0` | Phase 0 | none: `main` catches up with `0.19.3`, plus the test tooling |
-| `0.21.0` | Phase 1 (a, b, c) | none, apart from the English rename and the reset |
+| `0.21.0` | Phase 1a + 1b | none, apart from the English rename and the reset; released before 1c so the manual round can run on an installed module |
+| `0.21.1` | Phase 1c | none |
 | `0.22.0` | Phase 2 | motion, animation setting |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 

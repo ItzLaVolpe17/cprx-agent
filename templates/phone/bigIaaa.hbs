@@ -1,0 +1,59 @@
+  {{#if viewBigIaaa}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    <div class="agent-hero agent-hero-center">
+      <span class="agent-label on">{{localize "CPRX.IaaaBonus"}}</span>
+      <span class="agent-account-figure">+{{iaaaBonus}}</span>
+      <span class="agent-label">
+        {{localize "CPRX.IaaaLibrarySearch"}}
+      </span>
+    </div>
+
+    <div class="agent-rows">
+      <button type="button" class="agent-row-status" data-action="iaaaToggle"
+              {{#unless canWrite}}disabled{{/unless}}>
+        <span class="agent-row-name">{{localize "CPRX.IaaaUpgrade"}}</span>
+        <span class="agent-toggle {{#if iaaaOn}}on{{/if}}"></span>
+      </button>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.IaaaWithout"}}</span>
+        <span class="agent-row-value">+{{iaaaBase}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.IaaaWith"}}</span>
+        <span class="agent-row-value">+{{iaaaBig}}</span>
+      </div>
+    </div>
+
+    {{!-- It is not a joke: it is in the rulebook, and it cannot be switched off. --}}
+    <p class="agent-alarm-row">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      {{localize "CPRX.IaaaTelemetry"}}
+    </p>
+
+    {{!-- The log of what leaves. Every row is real data from the phone:
+          Alex's searches, the contacts, the mail, Garden. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.IaaaLog"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label on">ZIGGURAT</span>
+    </div>
+    <ul class="agent-list agent-iaaa-log">
+      {{#each iaaaTelemetry}}
+      <li class="agent-entry {{#if this.off}}off{{/if}}">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title"><i class="{{this.icon}}"></i> {{this.text}}</span>
+          {{#if this.when}}<span class="agent-entry-under">{{this.when}}</span>{{/if}}
+        </div>
+        <span class="agent-iaaa-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  {{/if}}

@@ -1,0 +1,28 @@
+/* =====================================================================
+   Accessibility
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cprx-agent .agent-icon-plate,
+.cprx-agent .agent-entry,
+.cprx-agent .agent-entry-actions,
+.cprx-agent .agent-track,
+.cprx-agent .agent-dot-page span,
+/* v12-weight */
+#cprx-agent-button.cprx-button { transition: none; }
+
+  .cprx-agent .agent-icon:hover .agent-icon-plate { transform: none; }
+  .cprx-agent.in-boot .agent-boot { display: none; }
+  .cprx-agent.in-boot .agent-boot-bar::after { animation: none; }
+
+  /* The sweep and the light are the two things that move by themselves. */
+  .cprx-agent .agent-sweep { display: none; }
+  .cprx-agent .agent-light { animation: none; }
+  .cprx-agent .agent-banner { animation: none; }
+  .cprx-agent .agent-watch-cell.on { animation: none; }
+}
+
+/* The banner drops once only: on later redraws it stays still, otherwise
+   every entry the postman archived made it fall again. */
+.cprx-agent .agent-shell button.agent-banner.stop { animation: none; }
+

@@ -1,0 +1,86 @@
+  {{#if viewConversation}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="openApp" data-app="messages">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if canWrite}}
+      {{!-- In a group there is no number to call or to save in contacts:
+            you leave, and that is all. --}}
+      {{#if group}}
+      <button type="button" class="agent-only-icon" data-action="groupCall"
+              title="{{localize 'CPRX.GroupCall'}}">
+        <i class="fa-solid fa-phone"></i>
+      </button>
+      <button type="button" class="agent-only-icon" data-action="groupLeave"
+              title="{{localize 'CPRX.GroupLeave'}}">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+      </button>
+      {{else}}
+      <button type="button" class="agent-only-icon" data-action="call" data-number="{{numberOther}}"
+              title="{{localize 'CPRX.Call'}}"><i class="fa-solid fa-phone"></i></button>
+      {{!-- A hidden number is not saved: in contacts it would be written out. --}}
+      {{#unless hidden}}
+      {{#unless inContacts}}
+      <button type="button" class="agent-only-icon" data-action="saveContact" data-number="{{numberOther}}"
+              title="{{localize 'CPRX.SaveContact'}}"><i class="fa-solid fa-user-plus"></i></button>
+      {{/unless}}
+      {{/unless}}
+      {{/if}}
+      <button type="button" class="agent-only-icon" data-action="deleteChat"
+              data-number="{{keyThread}}" title="{{localize 'CPRX.DeleteChat'}}">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+      {{/if}}
+    </header>
+
+    {{#if group}}
+    <p class="agent-group-members">
+      <i class="fa-solid fa-users"></i>
+      <span>{{membersText}}</span>
+    </p>
+    {{/if}}
+
+    {{#if hidden}}
+    <p class="agent-empty">{{localize "CPRX.ConversationHidden"}}</p>
+    {{/if}}
+
+    {{#unless reachable}}
+    <p class="agent-empty">{{localize "CPRX.NumberOff"}}</p>
+    {{/unless}}
+
+    <ul class="agent-thread">
+      {{#each entries}}
+      <li class="agent-bubble {{#if this.outgoing}}mine{{/if}} {{#if this.call}}ring{{/if}}">
+        {{#if this.sender}}
+        <span class="agent-bubble-sender">{{this.sender}}</span>
+        {{/if}}
+        {{#if this.image}}
+        <img class="agent-bubble-image" src="{{this.image}}" alt="" />
+        {{/if}}
+        {{#if this.text}}<span class="agent-bubble-text">{{this.text}}</span>{{/if}}
+        {{#if this.request}}
+        {{#if this.request.open}}
+        {{#if ../canWrite}}
+        <button type="button" class="agent-pill active agent-bubble-pay" data-action="bankPayRequest"
+                data-request="{{this.request.id}}">{{localize "CPRX.BankPayHowMuch" howMuch=this.request.amount}}</button>
+        {{/if}}
+        {{else}}
+        <span class="agent-bubble-closed">{{localize "CPRX.BankRequestClosed"}}</span>
+        {{/if}}
+        {{/if}}
+        <span class="agent-bubble-time">{{this.time}}</span>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if canWrite}}
+    <div class="agent-write">
+      <textarea name="text" rows="2" placeholder="{{localize 'CPRX.WriteMessage'}}"></textarea>
+      <button type="button" class="agent-primary agent-only-icon" data-action="sendSms"
+              title="{{localize 'CPRX.Send'}}"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,159 @@
+  {{#if viewGarden}}
+  {{!-- Garden has the shape of a real social network: the column feed with
+        the avatar on the left, name and @handle on the same line, the
+        action bar below; a post opens in a screen of its own with the
+        replies, and you write in a separate screen with the 280-character
+        counter. --}}
+  <div class="agent-screen agent-x">
+    <header class="agent-header">
+      {{#if gardenOpen}}
+      <button type="button" class="agent-back agent-only-icon" data-action="gardenOpen" data-id=""
+              title="{{localize 'CPRX.Back'}}"><i class="fa-solid fa-arrow-left"></i></button>
+      <h3>{{localize "CPRX.GardenPost"}}</h3>
+      {{else if gardenWrite}}
+      <button type="button" class="agent-back agent-only-icon" data-action="gardenWrite" data-close="1"
+              title="{{localize 'CPRX.Cancel'}}"><i class="fa-solid fa-xmark"></i></button>
+      <h3>{{localize "CPRX.GardenNewPost"}}</h3>
+      {{else}}
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{/if}}
+    </header>
+
+    {{!-- -------------------------- the composer ------------------------- --}}
+    {{#if gardenWrite}}
+    <div class="agent-x-write">
+      <span class="agent-x-avatar" style="--avatar: {{gardenMe.tint}}">{{gardenMe.initial}}</span>
+      <div class="agent-x-write-body">
+        <span class="agent-x-who"><b>{{gardenMe.name}}</b> <span>{{gardenMe.handle}}</span></span>
+        <textarea name="text" rows="6" maxlength="{{gardenChars}}" data-count-chars="garden"
+                  placeholder="{{localize 'CPRX.GardenWrite'}}"></textarea>
+      </div>
+    </div>
+    <div class="agent-x-write-foot">
+      <span class="agent-x-counter" data-counter="garden">{{gardenChars}}</span>
+      <button type="button" class="agent-x-publish" data-action="gardenPublish" data-needs-text="garden" disabled>
+        {{localize "CPRX.GardenPublish"}}
+      </button>
+    </div>
+    {{/if}}
+
+    {{!-- --------------------------- the open post ----------------------- --}}
+    {{#if gardenOpen}}
+    <article class="agent-x-open">
+      <header class="agent-x-head">
+        <span class="agent-x-avatar" style="--avatar: {{gardenPost.tint}}">{{gardenPost.initial}}</span>
+        <span class="agent-x-who column"><b>{{gardenPost.author}}</b> <span>{{gardenPost.handle}}</span></span>
+        {{#if gardenPost.mine}}{{#if gardenCanWrite}}
+        <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenDelete"
+                data-id="{{gardenPost.id}}" title="{{localize 'CPRX.GardenDelete'}}"
+                aria-label="{{localize 'CPRX.GardenDelete'}}"><i class="fa-solid fa-trash"></i></button>
+        {{/if}}{{/if}}
+      </header>
+      <p class="agent-x-text big">{{gardenPost.text}}</p>
+      <p class="agent-x-date">{{gardenPost.data}}</p>
+      <p class="agent-x-numbers">
+        <span><b>{{gardenPost.replies}}</b> {{localize "CPRX.GardenReplies"}}</span>
+        <span><b>{{gardenPost.hearts}}</b> {{localize "CPRX.GardenMeLike"}}</span>
+      </p>
+      <div class="agent-x-actions larga">
+        <span class="agent-x-action"><i class="fa-regular fa-comment"></i></span>
+        <button type="button" class="agent-x-action heart {{#if gardenPost.on}}on{{/if}}"
+                data-action="gardenHeart" data-id="{{gardenPost.id}}" {{#unless gardenCanWrite}}disabled{{/unless}}
+                title="{{localize 'CPRX.GardenMeLike'}}">
+          <i class="{{#if gardenPost.on}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i>
+        </button>
+      </div>
+    </article>
+
+    {{#if gardenHasReplies}}
+    <ol class="agent-x-feed">
+      {{#each gardenReplies}}
+      <li class="agent-x-post">
+        <span class="agent-x-avatar small" style="--avatar: {{this.tint}}">{{this.initial}}</span>
+        <div class="agent-x-body">
+          <span class="agent-x-who"><b>{{this.author}}</b> <span>{{this.handle}} · {{this.when}}</span>
+            {{#if this.mine}}{{#if ../gardenCanWrite}}
+            <button type="button" class="agent-only-icon agent-x-remove" data-action="gardenDeleteComment"
+                    data-id="{{../gardenPost.id}}" data-comment="{{this.id}}"
+                    title="{{localize 'CPRX.GardenDeleteComment'}}"
+                    aria-label="{{localize 'CPRX.GardenDeleteComment'}}"><i class="fa-solid fa-xmark"></i></button>
+            {{/if}}{{/if}}
+          </span>
+          <span class="agent-x-in-reply-to">{{localize "CPRX.GardenInAnswer"}} <b>{{../gardenPost.handle}}</b></span>
+          <p class="agent-x-text">{{this.text}}</p>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.GardenNoAnswer"}}</p>
+    {{/if}}
+
+    {{#if gardenCanWrite}}
+    <div class="agent-x-answer">
+      <input type="text" name="gardenComment" maxlength="{{gardenChars}}" data-count-chars="answer"
+             placeholder="{{localize 'CPRX.GardenCommentWrite'}}" />
+      <button type="button" class="agent-x-publish" data-action="gardenComment" data-id="{{gardenPost.id}}"
+              data-needs-text="answer" disabled>{{localize "CPRX.GardenAnswer"}}</button>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{!-- ------------------------------ the feed --------------------------- --}}
+    {{#if gardenFeed}}
+    <nav class="agent-x-sheets">
+      {{#each gardenSheets}}
+      <button type="button" class="agent-x-sheet {{#if this.active}}active{{/if}}"
+              data-action="gardenFeed" data-feed="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </nav>
+
+    {{#if gardenEmpty}}
+    <p class="agent-empty">{{gardenEmptyText}}</p>
+    {{else}}
+    <ol class="agent-x-feed">
+      {{#each gardenEntries}}
+      <li class="agent-x-post">
+        <span class="agent-x-avatar" style="--avatar: {{this.tint}}">{{this.initial}}</span>
+        <div class="agent-x-body">
+          <span class="agent-x-who"><b>{{this.author}}</b> <span>{{this.handle}} · {{this.when}}</span></span>
+          {{!-- The text opens the post: that is where the replies are. --}}
+          <button type="button" class="agent-x-opener" data-action="gardenOpen" data-id="{{this.id}}">
+            <p class="agent-x-text">{{this.text}}</p>
+          </button>
+          <div class="agent-x-actions">
+            <button type="button" class="agent-x-action" data-action="gardenOpen" data-id="{{this.id}}"
+                    title="{{localize 'CPRX.GardenAnswer'}}">
+              <i class="fa-regular fa-comment"></i> <span>{{#if this.replies}}{{this.replies}}{{/if}}</span>
+            </button>
+            <button type="button" class="agent-x-action heart {{#if this.on}}on{{/if}}"
+                    data-action="gardenHeart" data-id="{{this.id}}" {{#unless ../gardenCanWrite}}disabled{{/unless}}
+                    title="{{localize 'CPRX.GardenMeLike'}}">
+              <i class="{{#if this.on}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i> <span>{{#if this.hearts}}{{this.hearts}}{{/if}}</span>
+            </button>
+            {{#if this.mine}}{{#if ../gardenCanWrite}}
+            <button type="button" class="agent-x-action remove" data-action="gardenDelete"
+                    data-id="{{this.id}}" title="{{localize 'CPRX.GardenDelete'}}"
+                    aria-label="{{localize 'CPRX.GardenDelete'}}"><i class="fa-regular fa-trash-can"></i></button>
+            {{/if}}{{/if}}
+          </div>
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+    {{/if}}
+
+    {{#if gardenCanWrite}}
+    {{!-- The compose button floats bottom right, as on social networks: it
+          sits above the feed, which stays the thing to look at. --}}
+    <button type="button" class="agent-x-fab" data-action="gardenWrite"
+            title="{{localize 'CPRX.GardenNewPost'}}" aria-label="{{localize 'CPRX.GardenNewPost'}}">
+      <i class="fa-solid fa-feather-pointed"></i>
+    </button>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

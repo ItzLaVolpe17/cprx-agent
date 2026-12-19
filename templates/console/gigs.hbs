@@ -1,0 +1,94 @@
+  {{#if viewMasterGigs}}
+  <div class="agent-screen">
+    {{#if sheet}}
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="fileCancel">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Cancel"}}
+      </button>
+      <span class="agent-mail-title">{{#if sheet.new}}{{localize "CPRX.GigNew"}}{{else}}{{sheet.title}}{{/if}}</span>
+    </div>
+
+    <p class="agent-mail-step"><span>1</span> {{localize "CPRX.GigStepForWho"}}</p>
+    <select name="gigFor">
+      <option value="*" {{#if sheet.forAll}}selected{{/if}}>{{localize "CPRX.GigForAllChoice"}}</option>
+      {{#each sheet.people}}
+      <option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{localize "CPRX.GigOnlyFor"}} {{this.name}}</option>
+      {{/each}}
+    </select>
+    <p class="agent-note">{{localize "CPRX.GigForWhoNote"}}</p>
+
+    <p class="agent-mail-step"><span>2</span> {{localize "CPRX.GigStepWhat"}}</p>
+    <input type="text" name="gigTitle" value="{{sheet.title}}"
+           placeholder="{{localize 'CPRX.GigTitlePlaceholder'}}" />
+    <input type="text" name="gigClient" value="{{sheet.client}}"
+           placeholder="{{localize 'CPRX.GigClientPlaceholder'}}" />
+    <textarea name="gigDetails" rows="4"
+              placeholder="{{localize 'CPRX.GigDetailsPlaceholder'}}">{{sheet.details}}</textarea>
+
+    <p class="agent-mail-step"><span>3</span> {{localize "CPRX.GigStepPay"}}</p>
+    <div class="agent-gig-pay-row">
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.FieldReward"}}</span>
+        <input type="number" name="gigReward" min="0" step="50" value="{{sheet.reward}}" placeholder="0" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.FieldStatus"}}</span>
+        <select name="gigStatus">
+          {{#each sheet.states}}
+          <option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+      </label>
+    </div>
+
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="gigSave">
+        <i class="fa-solid {{#if sheet.new}}fa-paper-plane{{else}}fa-floppy-disk{{/if}}"></i>
+        {{#if sheet.new}}{{localize "CPRX.GigAssign"}}{{else}}{{localize "CPRX.Save"}}{{/if}}
+      </button>
+      {{#unless sheet.new}}
+      <button type="button" data-action="gigRemove" data-id="{{sheet.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
+      </button>
+      {{/unless}}
+    </div>
+    {{else}}
+
+    <button type="button" class="agent-primary agent-mail-compose" data-action="fileNew">
+      <i class="fa-solid fa-plus"></i> {{localize "CPRX.GigNew"}}
+    </button>
+    {{#if tableEmpty}}
+    <p class="agent-note">{{localize "CPRX.GigTableEmpty"}}</p>
+    {{/if}}
+
+    <div class="agent-pills">
+      {{#each gigFilters}}
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="gigFilter" data-filter="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    {{#if hasGigs}}
+    <ul class="agent-list agent-gig-console">
+      {{#each gigs}}
+      <li class="agent-entry status-{{this.status}}">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">
+            <i class="fa-solid {{#if this.forAll}}fa-users{{else}}fa-user{{/if}}"></i> {{this.forName}}{{#if this.client}} · {{this.client}}{{/if}}{{#if this.reward}} · {{this.reward}}{{/if}}
+          </span>
+        </button>
+        <select class="agent-gig-status-choice" data-gig-status="{{this.id}}" title="{{localize 'CPRX.FieldStatus'}}">
+          {{#each this.states}}
+          <option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.GigConsoleEmpty"}}</p>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

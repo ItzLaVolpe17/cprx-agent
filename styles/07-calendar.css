@@ -1,0 +1,375 @@
+/* =====================================================================
+   Calendar and downtime
+
+   The Calendar's tint is in «App identity» (06-apps.css), like every
+   other app. Here is only the shape: the month grid, which no other view
+   has.
+   ===================================================================== */
+
+.cprx-agent .agent-cal-today {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.2rem 0.9rem;
+}
+
+.cprx-agent .agent-cal-today-date {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--agent-text);
+  text-transform: capitalize;
+}
+
+.cprx-agent .agent-cal-today-time {
+  font-size: 2.1rem;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-cal-today-week {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-cal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.cprx-agent .agent-cal-month {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--agent-faint);
+}
+
+/* Seven equal columns. `minmax(0, 1fr)` and not `1fr`: without the zero
+   minimum a cell holding a wide number widens its column and the grid
+   stops being regular. */
+.cprx-agent .agent-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cprx-agent .agent-cal-initial {
+  text-align: center;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  color: var(--agent-faint);
+  padding-bottom: 0.2rem;
+}
+
+/* The cell is a button: the shell's generic button rule would give it
+   padding and border, so everything is reset here and starts over. */
+.cprx-agent .agent-shell .agent-cal-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--agent-panel);
+  color: var(--agent-text);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-cal-cell.outside {
+  background: transparent;
+  color: var(--agent-faint);
+  opacity: 0.35;
+}
+
+.cprx-agent .agent-shell .agent-cal-cell.today {
+  border-color: var(--agent-accent);
+  color: var(--agent-accent);
+  font-weight: 600;
+}
+
+.cprx-agent .agent-shell .agent-cal-cell.chosen {
+  background: var(--agent-accent);
+  color: var(--agent-on-accent);
+  border-color: var(--agent-accent);
+}
+
+/* The dot says «something is here» without taking room from the number. */
+.cprx-agent .agent-cal-dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--agent-accent);
+}
+
+.cprx-agent .agent-cal-cell.chosen .agent-cal-dot { background: var(--agent-on-accent); }
+
+/* Date and time side by side: two narrow fields fit on one line, and
+   `min-width: 0` stops them breaking the column with their natural width,
+   which for an `input[type=date]` is not small. */
+.cprx-agent .agent-time-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.cprx-agent .agent-time-row .agent-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The date in the console: it is a line of text, not a figure, so it
+   cannot keep the huge size of `.agent-account-figure`. */
+.cprx-agent .agent-cal-figure {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  text-transform: capitalize;
+}
+
+/* --- calendar deadlines ----------------------------------------------- */
+
+/* The date on the left, in a column: in a list of deadlines it is the
+   first thing you look at, not the title. */
+.cprx-agent .agent-cal-when {
+  flex: 0 0 auto;
+  min-width: 3.2rem;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-cal-expiry .agent-entry-figure {
+  color: var(--agent-critical);
+}
+
+/* --- the Headquarters ------------------------------------------------- */
+
+/* Building-site ochre: the HQ is what the crew builds for itself, and next
+   to House's blue it must not look like the same app. */
+.cprx-agent .agent-shell.app-hq,
+.cprx-agent .agent-icon.app-hq,
+.cprx-agent .agent-entry.app-hq {
+  --app-tint: #e8a33d;
+  --app-on-tint: #1a1004;
+}
+
+/* An upgrade: the fold with the name and what it does on the left, the
+   button on the right. The fold opens on the boost, which is the line you
+   read once. */
+.cprx-agent .agent-hq-entry { align-items: flex-start; }
+.cprx-agent .agent-hq-entry.built {
+  box-shadow: inset 3px 0 0 var(--agent-accent);
+}
+.cprx-agent .agent-hq-fold { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-hq-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.cprx-agent .agent-hq-fold > summary::-webkit-details-marker { display: none; }
+.cprx-agent .agent-hq-fold > .agent-note { margin: 0.4rem 0 0; }
+.cprx-agent .agent-hq-entry .agent-entry-title .agent-tag {
+  margin-left: 0.4rem;
+  color: var(--agent-accent);
+}
+.cprx-agent .agent-hq-action {
+  flex: 0 0 auto;
+  align-self: center;
+}
+.cprx-agent .agent-shell .agent-hq-action button { width: auto; white-space: nowrap; }
+.cprx-agent .agent-hq-morale {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--agent-faint);
+}
+.cprx-agent .agent-hq-morale b {
+  display: inline-block;
+  min-width: 1.4rem;
+  color: var(--agent-accent);
+  font-family: var(--agent-mono);
+}
+.cprx-agent .agent-hq-text { white-space: pre-line; }
+
+/* In the console upgrades carry three labelled buttons: they go under the
+   name, not beside it, or the name shrinks to one word per line. */
+.cprx-agent .agent-hq-console .agent-entry,
+.cprx-agent .agent-console .agent-hq-console > li {
+  flex-wrap: wrap;
+}
+.cprx-agent .agent-hq-console .agent-entry-text { flex: 1 1 14rem; }
+
+/* --- Corp Link -------------------------------------------------------- */
+
+/* The badge. It is the only panel in the module that takes its colour from
+   data and not from the stylesheet: `--corp-tint` comes from the template
+   with the Corporation's colour, and by default falls back to the app's
+   tint. A badge with no colour would have been a grey badge, which is not
+   a badge. */
+.cprx-agent .agent-corp-badge {
+  --corp-tint: var(--app-tint);
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--corp-tint) 26%, transparent),
+    var(--agent-panel) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corp-tint) 40%, transparent);
+}
+
+.cprx-agent .agent-corp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* The Corporation's glyph: a character, not an icon. The rulebook's
+   companies have a sign of their own, and drawing ten in SVG would have
+   been ten times the work for the same line of text. */
+.cprx-agent .agent-corp-glyph {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--corp-tint) 22%, transparent);
+  color: var(--corp-tint);
+  font-size: 1rem;
+}
+
+.cprx-agent .agent-corp-glyph.big {
+  width: 2.8rem;
+  height: 2.8rem;
+  font-size: 1.3rem;
+}
+
+.cprx-agent .agent-corp-suspended {
+  color: var(--agent-critical);
+}
+
+/* Open and closed are read from the line on the left, like a job's status:
+   `box-shadow` and not `border-left`, otherwise the rows with the line
+   indent and the list looks crooked. */
+.cprx-agent .agent-corp-access.open {
+  box-shadow: inset 3px 0 0 var(--agent-ok);
+}
+
+.cprx-agent .agent-corp-access.closed {
+  box-shadow: inset 3px 0 0 var(--agent-critical);
+}
+
+.cprx-agent .agent-corp-access.closed .agent-entry-title,
+.cprx-agent .agent-corp-benefit:not(.enabled) .agent-entry-title {
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-corp-benefit.enabled .agent-tag {
+  color: var(--agent-ok);
+}
+
+/* --- the reputation ladder -------------------------------------------- */
+
+/* It reads from the bottom, like a signal meter: the step you are on is
+   lit, the others stay behind. */
+.cprx-agent .agent-rep-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0.6rem 0;
+}
+
+.cprx-agent .agent-rep-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border-left: 3px solid transparent;
+  background: var(--agent-panel);
+  color: var(--agent-faint);
+  font-size: 0.78rem;
+}
+
+.cprx-agent .agent-rep-step.here {
+  border-left-color: var(--agent-accent);
+  color: var(--agent-text);
+  font-weight: 600;
+}
+
+.cprx-agent .agent-rep-threshold {
+  min-width: 2.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-rep-step.here .agent-rep-threshold { color: var(--agent-accent); }
+
+/* --- downtime --------------------------------------------------------- */
+
+.cprx-agent .agent-dt-entry,
+.cprx-agent .agent-dt-row {
+  border: 1px solid var(--agent-border);
+  border-left: 3px solid var(--agent-accent);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+  margin-bottom: 0.6rem;
+  background: var(--agent-panel);
+}
+
+.cprx-agent .agent-dt-entry.closed { border-left-color: var(--agent-ok); }
+
+.cprx-agent .agent-dt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.cprx-agent .agent-dt-name {
+  font-weight: 600;
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-dt-status {
+  margin-left: auto;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-dt-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  color: var(--agent-faint);
+  white-space: pre-wrap;
+}
+
+.cprx-agent .agent-dt-outcome {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--agent-text);
+  white-space: pre-wrap;
+}
+
+.cprx-agent .agent-dt-outcome span {
+  display: block;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--agent-ok);
+}
+

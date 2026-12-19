@@ -1,0 +1,345 @@
+/* =====================================================================
+   Braindance Player
+   ===================================================================== */
+
+/* The wave: decorative bars, height from the shard's seed. */
+.cprx-agent .agent-bd-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 2.4rem;
+  margin-top: 0.7rem;
+}
+
+.cprx-agent .agent-bd-wave i {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--agent-accent) 55%, transparent);
+}
+
+.cprx-agent .agent-bd-times {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-family: var(--agent-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--agent-weak);
+}
+
+.cprx-agent .agent-bd-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 0.7rem;
+}
+
+/* The player's full button. Foundry makes buttons full width, and in a
+   flex container that width becomes the basis: without `width: auto` the
+   three commands end up one under the other. */
+.cprx-agent .agent-shell button.agent-bd-play {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--agent-accent);
+  color: var(--agent-on-accent);
+  font-size: 1rem;
+}
+
+.cprx-agent .agent-bd-notice {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--agent-radius);
+  background: var(--agent-panel);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-bd-notice i {
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
+  font-size: 0.625rem;
+  color: var(--agent-ok);
+}
+
+.cprx-agent .agent-bd-notice.raw i { color: var(--agent-accent); }
+.cprx-agent .agent-bd-notice.illegal i { color: var(--agent-critical); }
+.cprx-agent .agent-bd-notice.illegal { color: var(--agent-text); }
+
+/* The coloured line of a library row tells the kind. A real border would
+   indent the content only on the rows that have one. */
+.cprx-agent .agent-bd-row.raw { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .agent-bd-row.illegal { box-shadow: inset 3px 0 0 var(--agent-critical); }
+.cprx-agent .agent-bd-row.current .agent-entry-title { color: var(--agent-accent); }
+
+/* =====================================================================
+   The DLC apps filled in: WatchBox, HusTool, 4Tify, Alex, Big IAAA
+   No new rule: data the module already has and framing texts.
+   ===================================================================== */
+
+/* WatchBox: the room map. It is drawing (thirty-six cells, one lit by the
+   last alarm) and not a measurement. */
+.cprx-agent .agent-watch-map {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  flex: 0 0 auto;
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  aspect-ratio: 1 / 1;
+  max-width: 11rem;
+  width: 100%;
+  align-self: center;
+  background: var(--agent-glass);
+  box-shadow: var(--agent-rim-panel);
+}
+
+.cprx-agent .agent-watch-cell {
+  border: 1px dashed color-mix(in srgb, var(--agent-accent) 35%, transparent);
+}
+
+.cprx-agent .agent-watch-cell.on {
+  border-style: solid;
+  border-color: var(--agent-critical);
+  background: color-mix(in srgb, var(--agent-critical) 45%, transparent);
+  animation: cprx-watch-flash 1.6s ease-in-out infinite;
+}
+
+@keyframes cprx-watch-flash { 50% { opacity: 0.35; } }
+
+.cprx-agent .agent-watch-alarm { box-shadow: inset 3px 0 0 var(--agent-critical); }
+.cprx-agent .agent-watch-alarm .agent-entry-title i { color: var(--agent-critical); }
+
+/* The note field next to «Trigger», in the console. */
+.cprx-agent .agent-watch-note { min-width: 10rem; }
+
+/* HusTool: the last gig's outcome, and the three offers. */
+.cprx-agent .agent-hus-outcome.bad { --app-tint: var(--agent-critical); }
+.cprx-agent .agent-hus-outcome.trouble { box-shadow: inset 3px 0 0 var(--agent-critical); }
+
+.cprx-agent .agent-hus-phrase {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-shell button.agent-hus-take {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--agent-accent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--agent-accent) 14%, transparent);
+  color: var(--agent-accent);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-shell button.agent-hus-take:hover {
+  background: var(--agent-accent);
+  color: var(--app-on-tint, #000);
+}
+
+/* 4Tify: the mark and the rulebook's covers. */
+.cprx-agent .agent-fortify-hp {
+  font-family: var(--agent-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-fortify-covers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  margin-top: 0.5rem;
+}
+
+.cprx-agent .agent-shell button.agent-fortify-cover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: auto;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--agent-glass);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--agent-accent) 45%, transparent);
+  color: var(--agent-text);
+  text-align: left;
+  line-height: 1.2;
+}
+
+.cprx-agent .agent-shell button.agent-fortify-cover:hover,
+.cprx-agent .agent-shell button.agent-fortify-cover.choice {
+  background: color-mix(in srgb, var(--agent-accent) 16%, var(--agent-glass));
+  box-shadow: inset 2px 0 0 var(--agent-accent);
+}
+
+.cprx-agent .agent-fortify-cover-name {
+  font-family: var(--agent-titles, inherit);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-fortify-cover-hp {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-accent);
+}
+
+/* Alex: where each result comes from, the recent searches, and the
+   rulebook's DV ladder next to the last roll. */
+.cprx-agent .agent-alex-source {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--agent-accent);
+}
+
+/* Foundry centres button content (trap 43): a list row must be anchored
+   to the left by hand. */
+.cprx-agent .agent-shell button.agent-alex-recent {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.cprx-agent .agent-alex-recent .agent-entry-title i {
+  margin-right: 0.35rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-alex-thresholds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
+}
+
+.cprx-agent .agent-alex-threshold {
+  padding: 0.2rem 0.45rem;
+  border: 1px dashed var(--agent-separator);
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-alex-threshold b { color: var(--agent-text); }
+
+.cprx-agent .agent-alex-threshold.passed {
+  border-style: solid;
+  border-color: var(--agent-accent);
+  color: var(--agent-accent);
+}
+
+/* Big IAAA: the log of what leaves for the Ziggurat. */
+.cprx-agent .agent-iaaa-log .agent-entry-title i {
+  width: 1.1rem;
+  margin-right: 0.3rem;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-iaaa-arrow {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-iaaa-log .agent-entry.off { opacity: 0.55; }
+.cprx-agent .agent-iaaa-log .agent-entry.off .agent-iaaa-arrow { visibility: hidden; }
+
+/* Settings: a list of sections, like a real phone. Every row has its
+   tinted tile, the name, the value and the arrow. */
+.cprx-agent .agent-shell button.agent-set-profile {
+  justify-content: flex-start;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  line-height: normal;
+}
+
+.cprx-agent .agent-set-profile .agent-identity-text { flex: 1 1 auto; min-width: 0; }
+
+.cprx-agent .agent-set-arrow {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-shell button.agent-set-entry,
+.cprx-agent .agent-shell button.agent-set-toggle {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.65rem;
+  border-bottom: 1px dashed var(--agent-separator);
+}
+
+.cprx-agent .agent-set-entry .agent-row-name { flex: 1 1 auto; }
+
+.cprx-agent .agent-set-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  background: color-mix(in srgb, var(--agent-accent) 16%, transparent);
+  color: var(--agent-accent);
+  font-size: 0.85rem;
+  clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
+}
+
+.cprx-agent .agent-set-value {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-set-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cprx-agent .agent-set-toggle-note {
+  font-size: 0.75rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-set-bar { flex: 0 0 auto; }
+

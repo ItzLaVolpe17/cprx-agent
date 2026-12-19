@@ -1,0 +1,121 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+
+
+
+
+
+
+  <div class="agent-screen">
+
+    <button type="button" class="agent-primary agent-mail-compose" data-action="fileNew">
+      <i class="fa-solid fa-plus"></i> Nuovo incarico
+    </button>
+
+    <div class="agent-pills">
+      <button type="button" class="agent-pill active"
+              data-action="gigFilter" data-filter="open">Attivi</button>
+    </div>
+
+    <ul class="agent-list agent-gig-console">
+      <li class="agent-entry status-progress">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="g1">
+          <span class="agent-entry-title">La retata</span>
+          <span class="agent-entry-under">
+            <i class="fa-solid fa-users"></i> Tutto il tavolo · Rogue · 500 eb
+          </span>
+        </button>
+        <select class="agent-gig-status-choice" data-gig-status="g1" title="Stato">
+          <option value="proposed" >Proposto</option>
+          <option value="progress" selected>In corso</option>
+        </select>
+      </li>
+      <li class="agent-entry status-proposed">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="g2">
+          <span class="agent-entry-title">Il debito</span>
+          <span class="agent-entry-under">
+            <i class="fa-solid fa-user"></i> Kiwi
+          </span>
+        </button>
+        <select class="agent-gig-status-choice" data-gig-status="g2" title="Stato">
+        </select>
+      </li>
+    </ul>
+  </div>
+
+
+
+
+
+
+  </section>
+</div>

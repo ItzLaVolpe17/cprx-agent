@@ -1,0 +1,131 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+
+
+
+
+
+
+  <div class="agent-screen">
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="fileCancel">
+        <i class="fa-solid fa-arrow-left"></i> Annulla
+      </button>
+      <span class="agent-mail-title">Il debito</span>
+    </div>
+
+    <p class="agent-mail-step"><span>1</span> Per chi è</p>
+    <select name="gigFor">
+      <option value="*" >Tutto il tavolo — lo vedono tutti</option>
+      <option value="a1" selected>Solo per Kiwi</option>
+    </select>
+    <p class="agent-note">Un incarico personale compare solo sul telefono di quel personaggio: gli altri non sanno nemmeno che esiste.</p>
+
+    <p class="agent-mail-step"><span>2</span> Cosa c&#x27;è da fare</p>
+    <input type="text" name="gigTitle" value="Il debito"
+           placeholder="Titolo — es. Recupera lo shard da Lizzie&#x27;s" />
+    <input type="text" name="gigClient" value=""
+           placeholder="Chi lo commissiona (facoltativo)" />
+    <textarea name="gigDetails" rows="4"
+              placeholder="Dettagli, indizi, scadenze…"></textarea>
+
+    <p class="agent-mail-step"><span>3</span> Paga e stato</p>
+    <div class="agent-gig-pay-row">
+      <label class="agent-field">
+        <span class="agent-field-name">Ricompensa (eb)</span>
+        <input type="number" name="gigReward" min="0" step="50" value="200" placeholder="0" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Stato</span>
+        <select name="gigStatus">
+        </select>
+      </label>
+    </div>
+
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="gigSave">
+        <i class="fa-solid fa-floppy-disk"></i>
+        Salva
+      </button>
+      <button type="button" data-action="gigRemove" data-id="g2">
+        <i class="fa-solid fa-trash"></i> Elimina
+      </button>
+    </div>
+  </div>
+
+
+
+
+
+
+  </section>
+</div>

@@ -1,0 +1,281 @@
+/* ------------------------------------------------------------------ */
+/* Garden: a real social network                                              */
+/* ------------------------------------------------------------------ */
+/* The shape of a column social feed: avatar on the left, bold name and
+   faint @handle on the same line, the text, the action bar with the
+   figures next to the icons. No panels: rows are separated by a line, and
+   the feed runs edge to edge. */
+.cprx-agent .agent-x { --x-thread: color-mix(in srgb, var(--agent-text) 12%, transparent); --x-heart: #f91880; }
+
+.cprx-agent .agent-x-sheets {
+  display: flex;
+  margin: -0.4rem -0.75rem 0;
+  border-bottom: 1px solid var(--x-thread);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet {
+  flex: 1 1 0;
+  width: auto;
+  padding: 0.75rem 0 0.65rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--agent-titles, inherit);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--agent-faint);
+  position: relative;
+}
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.active { color: var(--agent-text); background: transparent; }
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 3.2rem;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: var(--agent-accent);
+}
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet:hover {
+  background: color-mix(in srgb, var(--agent-text) 5%, transparent);
+}
+
+.cprx-agent .agent-x-feed {
+  list-style: none;
+  margin: 0 -0.75rem;
+  padding: 0;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-post {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.65rem;
+  padding: 0.75rem 0.75rem 0.4rem;
+  border-bottom: 1px solid var(--x-thread);
+}
+.cprx-agent .agent-x-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--avatar, var(--agent-accent)) 28%, var(--agent-panel));
+  color: var(--avatar, var(--agent-accent));
+  font-family: var(--agent-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.cprx-agent .agent-x-avatar.small { width: 2.1rem; height: 2.1rem; font-size: 0.75rem; }
+.cprx-agent .agent-x-body { display: flex; flex-direction: column; min-width: 0; }
+.cprx-agent .agent-x-who {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+  font-family: var(--agent-titles, inherit);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.cprx-agent .agent-x-who > b { color: var(--agent-text); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.cprx-agent .agent-x-who > span { color: var(--agent-faint); overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-x-who.column { flex-direction: column; gap: 0; align-items: flex-start; flex: 1 1 auto; }
+.cprx-agent .agent-x-text {
+  margin: 0.15rem 0 0;
+  font-family: var(--agent-titles, inherit);
+  font-size: 0.98rem;
+  line-height: 1.38;
+  color: var(--agent-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.cprx-agent .agent-x-text.big { font-size: 1.2rem; line-height: 1.4; margin: 0.7rem 0 0.5rem; }
+.cprx-agent .agent-shell button.agent-x-opener,
+.cprx-agent .agent-shell button.agent-x-opener:hover {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: inherit;
+}
+
+.cprx-agent .agent-x-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 0.3rem 0 0 -0.45rem;
+}
+.cprx-agent .agent-x-actions.larga {
+  justify-content: space-around;
+  margin: 0;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--x-thread);
+  border-bottom: 1px solid var(--x-thread);
+}
+.cprx-agent .agent-shell button.agent-x-action,
+.cprx-agent .agent-x-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 2rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--agent-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  color: var(--agent-faint);
+  line-height: 1;
+}
+.cprx-agent .agent-shell button.agent-x-action:hover {
+  background: color-mix(in srgb, var(--agent-accent) 14%, transparent);
+  color: var(--agent-accent);
+}
+.cprx-agent .agent-shell button.agent-x-action.heart:hover,
+.cprx-agent .agent-shell button.agent-x-action.heart.on {
+  background: transparent;
+  color: var(--x-heart);
+}
+.cprx-agent .agent-shell button.agent-x-action.heart:hover { background: color-mix(in srgb, var(--x-heart) 14%, transparent); }
+.cprx-agent .agent-shell button.agent-x-action.remove { margin-left: auto; }
+.cprx-agent .agent-shell button.agent-x-action.remove:hover { color: var(--agent-critical, #ff4d5e); background: transparent; }
+.cprx-agent .agent-shell button.agent-x-action:disabled { opacity: 1; cursor: default; }
+
+.cprx-agent .agent-x-open {
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem 0 0;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-head { display: flex; align-items: center; gap: 0.65rem; }
+.cprx-agent .agent-shell button.agent-x-remove {
+  margin-left: auto;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--agent-faint);
+}
+.cprx-agent .agent-x-who .agent-x-remove { width: 1.4rem; height: 1.4rem; font-size: 0.75rem; }
+.cprx-agent .agent-x-date { margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--agent-faint); }
+.cprx-agent .agent-x-numbers {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--x-thread);
+  font-size: 0.88rem;
+  color: var(--agent-faint);
+}
+.cprx-agent .agent-x-numbers b { color: var(--agent-text); }
+.cprx-agent .agent-x-in-reply-to { font-size: 0.82rem; color: var(--agent-faint); }
+.cprx-agent .agent-x-in-reply-to b { font-weight: 400; color: var(--agent-accent); }
+
+/* The compose button: it floats bottom right. Sticky inside the scrolling
+   screen, so it stays there while the feed passes underneath. */
+.cprx-agent .agent-shell button.agent-x-fab {
+  position: sticky;
+  bottom: 0.2rem;
+  align-self: flex-end;
+  margin-top: auto;
+  width: 3.3rem;
+  height: 3.3rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-accent);
+  color: var(--app-on-tint, #0b0d12);
+  font-size: 1.2rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+.cprx-agent .agent-shell button.agent-x-fab:hover { filter: brightness(1.1); }
+
+.cprx-agent .agent-x-write {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.65rem;
+  padding-top: 0.4rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-write-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.cprx-agent .agent-x-write-body textarea,
+.cprx-agent .agent-x-write-body textarea:focus {
+  min-height: 9rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  font-family: var(--agent-titles, inherit);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--agent-text);
+}
+.cprx-agent .agent-x-write-foot,
+.cprx-agent .agent-x-answer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--x-thread);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-x-answer {
+  position: sticky;
+  bottom: -0.85rem;
+  margin: auto -0.75rem -0.85rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--agent-bg);
+  z-index: 2;
+}
+.cprx-agent .agent-x-answer input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 0.9rem; }
+/* The counter: a ring that fills, and the figure of how many are left. */
+.cprx-agent .agent-x-counter {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--agent-bg) 58%, transparent 60%),
+    conic-gradient(var(--agent-accent) var(--full, 0%), color-mix(in srgb, var(--agent-text) 15%, transparent) 0);
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  color: var(--agent-faint);
+}
+.cprx-agent .agent-x-counter.little { color: var(--agent-critical, #ff4d5e); }
+.cprx-agent .agent-shell button.agent-x-publish {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--agent-accent);
+  color: var(--app-on-tint, #0b0d12);
+  font-family: var(--agent-titles, inherit);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.1;
+}
+.cprx-agent .agent-shell button.agent-x-publish:disabled { opacity: 0.45; cursor: default; }
+

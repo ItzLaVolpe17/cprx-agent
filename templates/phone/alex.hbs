@@ -1,0 +1,104 @@
+  {{#if viewAlex}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon"
+              data-action="{{#if alexSearched}}alexClear{{else}}home{{/if}}">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    <div class="agent-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" value="{{search}}"
+             placeholder="{{localize 'CPRX.AlexSearch'}}" />
+      <button type="button" class="agent-only-icon" data-action="alexSearch"
+              title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    {{#if alexSearched}}
+    <div class="agent-hero">
+      <span class="agent-label on">{{localize "CPRX.AlexSummary"}}</span>
+      <span class="agent-hero-title">
+        {{#if alexCategoryName}}{{alexCategoryName}}{{else}}{{localize "CPRX.AlexFound"}}{{/if}} · {{alexHowMany}}
+      </span>
+      {{#if alexSources}}<span class="agent-label">{{alexSources}}</span>{{/if}}
+    </div>
+
+    {{#if alexResults}}
+    <ul class="agent-list">
+      {{#each alexResults}}
+      <li class="agent-entry agent-alex-result">
+        <div class="agent-entry-text">
+          <span class="agent-alex-source"><i class="{{this.icon}}"></i> {{this.source}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
+          {{#if this.text}}<span class="agent-entry-body">{{this.text}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.AlexNothing"}}</p>
+    {{/if}}
+    {{#if alexTooMany}}<p class="agent-note">{{localize "CPRX.TooManyResults"}}</p>{{/if}}
+
+    {{else}}
+    {{!-- Before searching: what is inside, and what you searched last time.
+          An empty field alone does not say it. --}}
+    {{#if alexCategories.length}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.AlexCategories"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-pills">
+      {{#each alexCategories}}
+      <button type="button" class="agent-pill" data-action="alexShortcut" data-category="{{this.key}}">
+        {{this.name}} · {{this.account}}
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{#if alexRecent.length}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.AlexRecent"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each alexRecent}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-text agent-alex-recent" data-action="alexShortcut" data-text="{{this.text}}">
+          <span class="agent-entry-title"><i class="fa-solid fa-clock-rotate-left"></i> {{this.text}}</span>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{#unless alexHasDb}}
+    <p class="agent-empty">{{localize "CPRX.AlexDbEmpty"}}</p>
+    {{/unless}}
+    {{/if}}
+
+    {{#if alexLast}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.AlexLastRoll"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label on">{{alexLast.total}}</span>
+    </div>
+    <p class="agent-note">{{#if alexLast.search}}«{{alexLast.search}}» · {{/if}}{{alexLast.detail}} · {{alexLast.when}}</p>
+    <div class="agent-alex-thresholds">
+      {{#each alexLast.thresholds}}
+      <span class="agent-alex-threshold {{#if this.passed}}passed{{/if}}">
+        <b>{{this.dv}}</b> {{this.name}}
+      </span>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if canWrite}}
+    <button type="button" class="agent-cta" data-action="alexRoll">
+      {{localize "CPRX.AlexRoll"}} · +{{alexBonus}}
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}

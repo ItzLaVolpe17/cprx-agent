@@ -1,0 +1,55 @@
+  {{#if viewForm}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="cancel">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3>{{labelApp}}</h3>
+    </header>
+
+    <div class="agent-form">
+      {{#each fields}}
+      {{#if this.isCheck}}
+      <label class="agent-row agent-switch">
+        <input type="checkbox" name="{{this.key}}" {{#if this.on}}checked{{/if}}
+               {{#unless ../canWrite}}disabled{{/unless}} />
+        <span>{{this.label}}</span>
+      </label>
+      {{else}}
+      <label class="agent-field">
+        <span class="agent-field-name">{{this.label}}{{#if this.requested}} *{{/if}}</span>
+
+        {{#if this.isText}}
+        <input type="text" name="{{this.key}}" value="{{this.value}}" {{#unless ../canWrite}}disabled{{/unless}} />
+        {{/if}}
+        {{#if this.isNumber}}
+        <input type="number" name="{{this.key}}" value="{{this.value}}" {{#unless ../canWrite}}disabled{{/unless}} />
+        {{/if}}
+        {{#if this.isArea}}
+        <textarea name="{{this.key}}" rows="{{this.rows}}" {{#unless ../canWrite}}disabled{{/unless}}>{{this.value}}</textarea>
+        {{#if this.help}}<small class="agent-field-help">{{this.help}}</small>{{/if}}
+        {{/if}}
+        {{#if this.isSelect}}
+        <select name="{{this.key}}" {{#unless ../canWrite}}disabled{{/unless}}>
+          {{#each this.options}}
+          <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+        {{/if}}
+      </label>
+      {{/if}}
+      {{/each}}
+
+      {{#if canWrite}}
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="save">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
+        </button>
+        <button type="button" data-action="cancel">{{localize "CPRX.Cancel"}}</button>
+      </div>
+      {{else}}
+      <p class="agent-empty">{{localize "CPRX.OnlyReading"}}</p>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}

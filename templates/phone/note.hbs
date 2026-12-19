@@ -1,0 +1,40 @@
+  {{#if viewNote}}
+  {{!-- An open note: the whole formatted text. The HTML comes from
+        `formatNote()`, which escapes everything the player wrote before
+        adding its own tags: that is why this is the only place where the
+        triple brace is allowed on a player's text. --}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="notesClose">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    <article class="agent-note-open">
+      <header>
+        <h4 class="agent-note-title">
+          {{note.title}}
+          {{#if note.fromMaster}}<i class="fa-solid fa-tower-broadcast agent-fromMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
+        </h4>
+        <span class="agent-label">{{note.when}}{{#if note.checks}} · <i class="fa-solid fa-list-check"></i> {{note.checks.done}}/{{note.checks.totals}}{{/if}}</span>
+      </header>
+      {{#if note.empty}}
+      <p class="agent-empty">{{localize "CPRX.NoteEmpty"}}</p>
+      {{else}}
+      <div class="agent-note-body">{{{note.html}}}</div>
+      {{/if}}
+    </article>
+
+    {{#if canWrite}}
+    <div class="agent-note-controls">
+      <button type="button" class="agent-cta" data-action="edit" data-id="{{note.id}}">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.Edit"}}
+      </button>
+      <button type="button" class="agent-button-long" data-action="remove" data-id="{{note.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
+      </button>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}

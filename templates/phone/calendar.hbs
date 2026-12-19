@@ -1,0 +1,205 @@
+  {{#if viewCalendar}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    <div class="agent-cal-today">
+      <span class="agent-cal-today-date">{{todayLong}}</span>
+      <span class="agent-cal-today-time">{{todayTime}}</span>
+      <span class="agent-cal-today-week">
+        {{localize "CPRX.CalWeek"}} {{weekNumber}}
+      </span>
+    </div>
+
+    {{!-- The month grid. The cells are buttons: touching one opens its day
+          below. --}}
+    <div class="agent-cal-bar">
+      <button type="button" class="agent-only-icon" data-action="calMonth"
+              data-month="{{previous}}" title="{{localize 'CPRX.CalPrevious'}}">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <span class="agent-cal-month">{{headerMonth}}</span>
+      <button type="button" class="agent-only-icon" data-action="calMonth"
+              data-month="{{following}}" title="{{localize 'CPRX.CalFollowing'}}">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="agent-cal-grid">
+      {{#each initials}}
+      <span class="agent-cal-initial" aria-hidden="true">{{this}}</span>
+      {{/each}}
+
+      {{#each cells}}
+      {{#if this.outside}}
+      <span class="agent-cal-cell outside">{{this.number}}</span>
+      {{else}}
+      <button type="button" data-action="calDay" data-day="{{this.key}}"
+              class="agent-cal-cell{{#if this.today}} today{{/if}}{{#if this.chosen}} chosen{{/if}}">
+        {{this.number}}
+        {{#if this.dot}}<span class="agent-cal-dot"></span>{{/if}}
+      </button>
+      {{/if}}
+      {{/each}}
+    </div>
+
+    {{#if backToday}}
+    <button type="button" class="agent-confirm" data-action="calMonth" data-month="0">
+      <i class="fa-solid fa-rotate-left"></i> {{localize "CPRX.CalBackToday"}}
+    </button>
+    {{/if}}
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{dayLong}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if hasEvents}}
+    <ul class="agent-list">
+      {{#each events}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.title}}</span>
+          {{#if this.text}}<span class="agent-entry-under">{{this.text}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.CalNothingThatDay"}}</p>
+    {{/if}}
+
+    {{#if hasNext}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.CalInProgram"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each next}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">
+            {{#if this.today}}{{localize "CPRX.CalToday"}}{{else}}{{this.when}}{{/if}}
+          </span>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{!-- The deadlines: what you will be charged, and when. It is not a
+          stored list: House knows the rent, the app that has one knows the
+          subscription, and here they are read. --}}
+    {{#if hasDueDates}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.CalDueDates"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-list">
+      {{#each dueDates}}
+      <div class="agent-entry agent-cal-expiry">
+        <span class="agent-cal-when">{{this.when}}</span>
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">{{this.note}}</span>
+        </span>
+        <span class="agent-entry-figure">{{this.amount}}</span>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{!-- ---------------------- downtime ---------------------- --}}
+    <div class="agent-section-row">
+      <span class="agent-label">
+        {{localize "CPRX.DtTitle"}} · {{localize "CPRX.CalWeek"}} {{dtWeek}}
+      </span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if dtForm}}
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.DtWhatDo"}}</span>
+        <select name="dtActivity">
+          {{#each dtActivity}}
+          <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.DtNote"}}</span>
+        <textarea name="dtNote" rows="3" placeholder="{{localize 'CPRX.DtNoteExample'}}">{{dtEntry.note}}</textarea>
+      </label>
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="dtSave">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
+        </button>
+        <button type="button" data-action="dtCancel">{{localize "CPRX.Cancel"}}</button>
+      </div>
+    </div>
+
+    {{else if dtEntry}}
+    <div class="agent-dt-entry{{#if dtEntry.closed}} closed{{/if}}">
+      <div class="agent-dt-head">
+        <i class="{{dtEntry.icon}}"></i>
+        <span class="agent-dt-name">{{dtEntry.label}}</span>
+        <span class="agent-dt-status">
+          {{#if dtEntry.closed}}{{localize "CPRX.DtClosed"}}{{else}}{{localize "CPRX.DtInWaiting"}}{{/if}}
+        </span>
+      </div>
+      {{#if dtEntry.note}}<p class="agent-dt-note">{{dtEntry.note}}</p>{{/if}}
+      {{#if dtEntry.outcome}}
+      <p class="agent-dt-outcome"><span>{{localize "CPRX.DtOutcome"}}</span> {{dtEntry.outcome}}</p>
+      {{/if}}
+    </div>
+
+    {{#if dtEditable}}
+    {{#if canWrite}}
+    <div class="agent-form-actions">
+      <button type="button" data-action="dtOpen">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.DtChange"}}
+      </button>
+      <button type="button" class="agent-red" data-action="dtWithdraw">
+        <i class="fa-solid fa-xmark"></i> {{localize "CPRX.DtWithdraw"}}
+      </button>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.DtNothingDeclared"}}</p>
+    {{#if canWrite}}
+    <button type="button" class="agent-primary agent-confirm" data-action="dtOpen">
+      <i class="fa-solid fa-calendar-check"></i> {{localize "CPRX.DtDeclare"}}
+    </button>
+    {{/if}}
+    {{/if}}
+
+    {{#if dtHasHistory}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.DtPast"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each dtHistory}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">
+            <i class="{{this.icon}}"></i> {{this.label}}
+          </span>
+          <span class="agent-entry-under">
+            {{localize "CPRX.CalWeek"}} {{this.week}}{{#if this.outcome}} · {{this.outcome}}{{/if}}
+          </span>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

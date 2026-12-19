@@ -1,8 +1,8 @@
 {
   "id": "cprx-agent",
   "title": "Agent — Cyberpunk RED",
-  "description": "Un Agent giocabile dentro Foundry: contatti, lavori e note salvati sul personaggio, un numero di rete per ogni Agent, messaggi e chiamate fra personaggi, e App di Black Chrome che fanno davvero qualcosa. Il giocatore proprietario e il GM possono scrivere.",
-  "version": "0.20.0",
+  "description": "A playable Agent inside Foundry: contacts, jobs and notes saved on the character, a network number for every Agent, messages and calls between characters, and Black Chrome Apps that really do something. The owning player and the GM can write.",
+  "version": "0.21.0",
   "authors": [
     {
       "name": "Volpe"
@@ -26,7 +26,24 @@
     "scripts/agent.js"
   ],
   "styles": [
-    "styles/agent.css"
+    "styles/01-base.css",
+    "styles/02-network.css",
+    "styles/03-outside.css",
+    "styles/04-home.css",
+    "styles/05-device.css",
+    "styles/06-apps.css",
+    "styles/07-calendar.css",
+    "styles/08-banner.css",
+    "styles/09-dlc.css",
+    "styles/10-accessibility.css",
+    "styles/11-roach.css",
+    "styles/12-console.css",
+    "styles/13-steps.css",
+    "styles/14-elflines.css",
+    "styles/15-garden.css",
+    "styles/16-patchpro.css",
+    "styles/17-shop.css",
+    "styles/18-session.css"
   ],
   "languages": [
     {
@@ -44,5 +61,5 @@
   "url": "https://github.com/ItzLaVolpe17/cprx-agent",
   "bugs": "https://github.com/ItzLaVolpe17/cprx-agent/issues",
   "manifest": "https://github.com/ItzLaVolpe17/cprx-agent/releases/latest/download/module.json",
-  "download": "https://github.com/ItzLaVolpe17/cprx-agent/releases/download/v0.20.0/module.zip"
+  "download": "https://github.com/ItzLaVolpe17/cprx-agent/releases/download/v0.21.0/module.zip"
 }

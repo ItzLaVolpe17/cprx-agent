@@ -1,0 +1,145 @@
+/* =====================================================================
+   Device card, bank, GM console
+   ===================================================================== */
+
+/* The dashboard's three figures: contacts, open jobs, street cred. They are three
+   cells joined with a line in between — what in the design project
+   sits under the identity block. */
+.cprx-agent .agent-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 0.7rem;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-line);
+}
+
+.cprx-agent .agent-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.7rem 0.3rem;
+  background: var(--agent-panel);
+  text-align: center;
+}
+
+.cprx-agent .agent-figure-value {
+  font-family: var(--agent-mono);
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--agent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-figure .agent-label { letter-spacing: 0.16em; }
+
+/* --- bank ------------------------------------------------------------ */
+
+.cprx-agent .agent-movement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--agent-line);
+  border-left: 2px solid var(--agent-alarm);
+  background: var(--agent-panel);
+}
+
+.cprx-agent .agent-movement.income { border-left-color: var(--agent-secondary); }
+
+.cprx-agent .agent-movement-figure {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.95rem;
+  color: var(--agent-alarm);
+}
+
+.cprx-agent .agent-movement.income .agent-movement-figure { color: var(--agent-secondary); }
+
+.cprx-agent .agent-account-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-panel);
+}
+
+.cprx-agent .agent-account-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* An effect already expired but still written on the sheet: you can see it is
+   dead, and it is switched off with the same button. */
+.cprx-agent .agent-entry.expired {
+  opacity: 0.62;
+  box-shadow: inset 3px 0 0 var(--agent-faint);
+}
+
+/* --- the dock --------------------------------------------------------- */
+
+/* Four fixed tiles under the screen. It sits above the home bar, so
+   room is left at the bottom: without it, the home bar ends up on top. */
+/* The dock follows the screen: bevelled corners like the shell, no grey
+   grid between the tiles and no strip underneath — those were the two things that
+   made it look like a rectangle set down there. The room at the bottom is for
+   the home bar, and has the same background as the screen. */
+.cprx-agent .agent-dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: 0.75rem;
+  background: var(--agent-bg);
+  border-top: 1px solid color-mix(in srgb, var(--agent-line) 60%, transparent);
+  border-radius: 0 0 1.6rem 1.6rem;
+  flex: 0 0 auto;
+  z-index: 8;
+}
+
+.cprx-agent .agent-shell button.agent-dock-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.2rem 0.3rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: transparent;
+  color: var(--agent-faint);
+  line-height: normal;
+}
+
+.cprx-agent .agent-shell button.agent-dock-tile:hover {
+  background: var(--agent-relief);
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-shell button.agent-dock-tile.active { color: var(--agent-accent); }
+
+.cprx-agent .agent-dock-tile i { font-size: 1rem; }
+
+.cprx-agent .agent-dock-tile span {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.cprx-agent .agent-dock-tile .agent-count {
+  position: absolute;
+  top: 0.2rem;
+  right: 20%;
+}
+
+/* --- GM console: see at the bottom, «The two-column console» --------- */
+
+.cprx-agent .agent-gps { color: var(--agent-accent); flex: 0 0 auto; }
+

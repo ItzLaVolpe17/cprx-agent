@@ -1,0 +1,31 @@
+/* --- The Shop while it reads the catalogues ---------------------------- */
+
+.cprx-agent .agent-shop-waiting {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-shop-waiting > i { font-size: 1.6rem; color: var(--agent-accent); }
+.cprx-agent .agent-shop-waiting > p { margin: 0; }
+
+.cprx-agent .agent-shop-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--agent-relief);
+  overflow: hidden;
+}
+
+.cprx-agent .agent-shop-bar > span {
+  display: block;
+  width: var(--full, 0%);
+  height: 100%;
+  background: var(--agent-accent);
+  transition: width 200ms linear;
+}
+

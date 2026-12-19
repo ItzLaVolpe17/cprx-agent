@@ -11,5 +11,5 @@ desktop.ini
 node_modules/
 
 # Le rese del banco di prova: pagine, screenshot correnti e differenze.
-# I riferimenti stanno in test/visivo/ e quelli si versionano.
-test/banco/resa/
+# I riferimenti stanno in test/visual/ e quelli si versionano.
+test/bench/output/

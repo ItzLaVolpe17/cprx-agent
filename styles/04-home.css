@@ -1,0 +1,816 @@
+/* =====================================================================
+   The glass and the main screen
+   From the "Agent Phone Cyberpunk" project. The window has no Foundry
+   frame: the phone is drawn here — shell, notch, side buttons —
+   because two frames one inside the other were the reason the body had never
+   been carried over. With it come the rest — glass, monospace
+   typography, hairlines, scrolling pages.
+   ===================================================================== */
+
+/* Scanlines always present, bright sweep optional.
+   Neither catches the mouse. */
+.cprx-agent .agent-glass,
+.cprx-agent .agent-sweep {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.cprx-agent .agent-glass {
+  inset: 0;
+  background: repeating-linear-gradient(180deg,
+    rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+}
+
+.cprx-agent .agent-sweep {
+  left: 0;
+  right: 0;
+  height: 160px;
+  background: linear-gradient(180deg, transparent,
+    color-mix(in srgb, var(--agent-accent) 6%, transparent) 55%, transparent);
+  animation: agent-sweep 7s linear infinite;
+}
+
+@keyframes agent-sweep {
+  0%   { transform: translateY(-20%) }
+  100% { transform: translateY(120%) }
+}
+
+/* The light theme cannot carry the scanlines: on a pale background
+   they become dirt instead of glass. */
+.cprx-agent.theme-light .agent-glass,
+.cprx-agent.theme-light .agent-sweep { display: none; }
+
+/* --- the home layout -------------------------------------------------- */
+
+.cprx-agent .agent-home {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Window onto the pages: it never scrolls here, neither up nor sideways. */
+.cprx-agent .agent-glass-pane {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.cprx-agent .agent-track {
+  display: flex;
+  width: 300%;
+  height: 100%;
+  transition: transform 0.38s cubic-bezier(0.22, 0.9, 0.28, 1);
+  cursor: grab;
+}
+
+.cprx-agent .agent-track:active { cursor: grabbing; }
+
+/* Each page scrolls by itself. The width is a third of the
+   track, not of the window. */
+.cprx-agent .agent-page {
+  width: 33.3333%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.55rem 0.8rem 0.7rem;
+  background-size: cover;
+  background-position: center;
+}
+
+/* The dashboard does not scroll: it is a lock screen, not a list. What
+   does not fit is cut away — the notifications at the bottom disappear
+   instead of lengthening the page. */
+.cprx-agent .agent-page.dashboard {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The list takes the space left over and hides the rest. `min-height:0`
+   is needed: without it, a flex child does not shrink below its own content and
+   the page grows anyway. */
+.cprx-agent .agent-page.dashboard .agent-notices {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A row cut in half is worse than one row fewer: the last
+   visible one fades instead of being chopped. */
+.cprx-agent .agent-page.dashboard .agent-notices::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--agent-bg));
+}
+
+.cprx-agent .agent-page.dashboard .agent-notices { position: relative; }
+
+.cprx-agent .agent-page::-webkit-scrollbar { width: 0; height: 0; }
+.cprx-agent .agent-page { scrollbar-width: none; }
+
+/* --- labels and rules ----------------------------------------------- */
+
+.cprx-agent .agent-label {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-label.on { color: var(--agent-accent); }
+
+.cprx-agent .agent-section-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.15rem 0 0.55rem;
+}
+
+/* The prototype's square brackets. **Only** the label that opens
+   a section row gets them — the one with the hairline next to it: loose labels
+   inside an App (SENSORY FILTERS, LIBRARY) do not have them in the prototype, and
+   putting them on all of them would have made everything look like a title. They live in the CSS and
+   not in the text because they are not a word: they are the shape of the title, and in the
+   language files they would have ended up inside two hundred keys. */
+.cprx-agent .agent-section-row > .agent-label:first-child::before { content: "[ "; }
+.cprx-agent .agent-section-row > .agent-label:first-child::after { content: " ]"; }
+
+/* The hairline takes the App's tint, as in the prototype: on a dark background a
+   one-pixel grey cannot be seen, and it was the reason the row looked like
+   a floating label instead of a section title. */
+.cprx-agent .agent-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--agent-accent) 40%, transparent), transparent 70%);
+}
+
+/* --- page 0: dashboard ---------------------------------------------- */
+
+.cprx-agent .agent-date {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.3em;
+  color: var(--agent-faint);
+  margin: 0.35rem 0 0.1rem;
+}
+
+.cprx-agent .agent-big-clock {
+  font-size: 3.4rem;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--agent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-lock {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--agent-line);
+  background: linear-gradient(105deg,
+    color-mix(in srgb, var(--agent-accent) 9%, transparent),
+    transparent 65%);
+}
+
+/* The two corner brackets of the portrait: they are the project's
+   mark, and they cost two pseudo-elements. */
+.cprx-agent .agent-portrait-frame {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.cprx-agent .agent-portrait-frame::before,
+.cprx-agent .agent-portrait-frame::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  z-index: 1;
+}
+
+.cprx-agent .agent-portrait-frame::before {
+  left: 0;
+  top: 0;
+  border-left: 2px solid var(--agent-accent);
+  border-top: 2px solid var(--agent-accent);
+}
+
+.cprx-agent .agent-portrait-frame::after {
+  right: 0;
+  bottom: 0;
+  border-right: 2px solid var(--agent-accent);
+  border-bottom: 2px solid var(--agent-accent);
+}
+
+.cprx-agent .agent-portrait-frame .agent-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+  display: block;
+}
+
+.cprx-agent .agent-lock-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.cprx-agent .agent-lock-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-lock-real,
+.cprx-agent .agent-lock-row {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-lock-row {
+  letter-spacing: 0.2em;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-lock-row::before { content: "● "; }
+
+/* The count: the figure is the only big thing on the page. */
+.cprx-agent .agent-account {
+  margin-top: 0.7rem;
+  padding: 0.95rem 0.85rem;
+  border-radius: var(--agent-radius);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--app-tint, var(--agent-accent)) 12%, transparent), transparent 70%),
+    var(--agent-panel);
+}
+
+.cprx-agent .agent-account-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cprx-agent .agent-account-number-row {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  color: var(--agent-secondary);
+}
+
+.cprx-agent .agent-account-figure {
+  font-family: var(--agent-mono);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--agent-accent);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--agent-accent) 35%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Three cells separated by a single line: it is the background showing through. */
+.cprx-agent .agent-cells {
+  display: flex;
+  gap: 1px;
+  margin-top: 0.6rem;
+  background: var(--agent-line);
+}
+
+.cprx-agent .agent-cell {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.25rem;
+  text-align: center;
+  background: var(--agent-panel);
+}
+
+.cprx-agent .agent-cell-value {
+  display: block;
+  font-family: var(--agent-mono);
+  font-size: 0.95rem;
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-cell-name {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- notices (the recents, in the project's shape) -------------------- */
+
+.cprx-agent .agent-notices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cprx-agent .agent-shell .agent-notice {
+  display: flex;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem;
+  text-align: left;
+  border: 1px solid var(--agent-line);
+  border-left: 2px solid var(--agent-faint);
+  border-radius: 0;
+  background: var(--agent-panel);
+  color: inherit;
+  line-height: normal;
+}
+
+.cprx-agent .agent-shell .agent-notice:hover {
+  background: var(--agent-relief);
+  border-left-color: var(--agent-accent);
+}
+
+/* The left border says what kind of notification it is, without writing it:
+   yellow for correspondence, cyan for incoming money and the GM, red for
+   what went wrong. */
+.cprx-agent .agent-notice.genre-sms,
+.cprx-agent .agent-notice.genre-group,
+.cprx-agent .agent-notice.genre-mail,
+.cprx-agent .agent-notice.genre-call { border-left-color: var(--agent-accent); }
+.cprx-agent .agent-notice.genre-income,
+.cprx-agent .agent-notice.genre-master { border-left-color: var(--agent-secondary); }
+.cprx-agent .agent-notice.genre-missed,
+.cprx-agent .agent-notice.genre-challenge { border-left-color: var(--agent-critical); }
+.cprx-agent .agent-notice.genre-outgoing { border-left-color: var(--agent-faint); }
+
+.cprx-agent .agent-notice.genre-income .agent-notice-icon,
+.cprx-agent .agent-notice.genre-master .agent-notice-icon { color: var(--agent-secondary); }
+.cprx-agent .agent-notice.genre-missed .agent-notice-icon,
+.cprx-agent .agent-notice.genre-challenge .agent-notice-icon { color: var(--agent-critical); }
+.cprx-agent .agent-notice.genre-outgoing .agent-notice-icon { color: var(--agent-faint); }
+
+/* Unread: the title weighs more and an accent dot marks it. */
+.cprx-agent .agent-notice.new .agent-notice-title { color: var(--agent-accent); }
+
+.cprx-agent .agent-notice.new .agent-notice-title::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 0.35rem;
+  border-radius: 50%;
+  background: var(--agent-accent);
+  vertical-align: middle;
+}
+
+.cprx-agent .agent-notice-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--agent-line);
+  color: var(--agent-accent);
+  font-size: 0.7rem;
+}
+
+.cprx-agent .agent-notice-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cprx-agent .agent-notice-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cprx-agent .agent-notice-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--agent-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-notice-time {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-notice-row {
+  font-size: 0.78rem;
+  color: var(--agent-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- page 2: network and system ------------------------------------- */
+
+.cprx-agent .agent-squares {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.cprx-agent .agent-square {
+  padding: 0.75rem;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-panel);
+  min-width: 0;
+}
+
+.cprx-agent .agent-square-value {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--agent-mono);
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: var(--agent-accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cprx-agent .agent-square-value.second { color: var(--agent-secondary); }
+.cprx-agent .agent-square-value.critical { color: var(--agent-critical); }
+
+.cprx-agent .agent-square-note {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-bar {
+  display: block;
+  height: 3px;
+  margin-top: 0.35rem;
+  background: var(--agent-line);
+}
+
+.cprx-agent .agent-bar i {
+  display: block;
+  height: 100%;
+  background: var(--agent-secondary);
+}
+
+/* The spec rows are the same panel as the lists: accent bar
+   on the left, hairline around, dashes in between. */
+.cprx-agent .agent-rows {
+  margin-top: 0.5rem;
+  border: 0;
+  background: var(--agent-glass);
+  box-shadow: var(--agent-rim-panel);
+  overflow: hidden;
+}
+
+.cprx-agent .agent-row-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.72rem 0.85rem;
+  border-bottom: 1px dashed var(--agent-separator);
+}
+
+.cprx-agent .agent-row-status:last-child { border-bottom: 0; }
+
+.cprx-agent .agent-row-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-row-value {
+  font-family: var(--agent-mono);
+  font-size: 0.85rem;
+  color: var(--agent-accent);
+}
+
+/* The system-page rows that are buttons: they are pressed and
+   toggle straight away, with no confirm button. */
+.cprx-agent .agent-shell button.agent-row-status {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--agent-line);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  line-height: normal;
+}
+
+.cprx-agent .agent-shell button.agent-row-status:hover { background: var(--agent-relief); }
+.cprx-agent .agent-shell button.agent-row-status:disabled { cursor: default; opacity: 0.6; }
+.cprx-agent .agent-rows > :last-child { border-bottom: 0; }
+
+/* A row that leads somewhere else, not a switch: the arrow on the
+   right is the only thing that sets them apart, and that is enough. */
+.cprx-agent .agent-row-go > i {
+  flex: 0 0 auto;
+  color: var(--agent-faint);
+  font-size: 0.625rem;
+}
+
+.cprx-agent .agent-shell button.agent-row-go:hover > i { color: var(--agent-accent); }
+
+.cprx-agent .agent-log {
+  padding: 0.7rem;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-panel);
+  font-family: var(--agent-mono);
+  font-size: 0.68rem;
+  line-height: 2;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-log span { color: var(--agent-accent); }
+.cprx-agent .agent-log span.alarm { color: var(--agent-critical); }
+
+/* --- dots and bottom bar -------------------------------------------- */
+
+.cprx-agent .agent-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0 0.45rem;
+  flex: 0 0 auto;
+}
+
+/* The click target is as tall as a finger, the visible line is
+   thin: it lives in the child, not in the button. */
+.cprx-agent .agent-shell .agent-dot-page {
+  width: 26px;
+  height: 14px;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  line-height: normal;
+}
+
+.cprx-agent .agent-shell .agent-dot-page span {
+  display: block;
+  width: 10px;
+  height: 3px;
+  background: var(--agent-line);
+  transition: width 0.2s, background-color 0.2s;
+}
+
+.cprx-agent .agent-shell .agent-dot-page:hover span { background: var(--agent-faint); }
+
+.cprx-agent .agent-shell .agent-dot-page.enabled span {
+  width: 22px;
+  background: var(--agent-accent);
+}
+
+/* =====================================================================
+   First power-on
+
+   It is not an App and has no header: it is the screen that comes before
+   everything, and that is why it takes the theme's accent — like the home and the lock
+   glass, and for the same reason. Here the Agent has no brand yet.
+   ===================================================================== */
+
+.cprx-agent .agent-setup {
+  position: relative;
+  z-index: 2;
+  gap: 0.15rem;
+}
+
+/* The step dots: where you are, not how much is left. A «3 of 5» would have been
+   a number to read on a screen where nothing is read. */
+.cprx-agent .agent-setup-steps {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0 0.9rem;
+}
+
+.cprx-agent .agent-setup-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--agent-line);
+  transition: background 0.18s, width 0.18s;
+}
+
+.cprx-agent .agent-setup-dot.done {
+  width: 16px;
+  border-radius: 999px;
+  background: var(--agent-accent);
+}
+
+.cprx-agent .agent-setup-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1.6rem 1rem 1.4rem;
+  text-align: center;
+}
+
+.cprx-agent .agent-setup-hero > i {
+  font-size: 2.4rem;
+  color: var(--agent-accent);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--agent-accent) 45%, transparent));
+}
+
+.cprx-agent .agent-setup-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-setup-under {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+
+/* The sentence you will see at power-on, while you choose it. Without it, «greeting by
+   name» is a switch whose effect cannot be understood. */
+.cprx-agent .agent-setup-preview {
+  margin: 0.7rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--agent-radius);
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--agent-accent) 16%, transparent),
+    var(--agent-panel));
+  color: var(--agent-text);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* The two buttons at the bottom. `margin-top: auto` keeps them down even when the
+   step is short: a setup screen with the button halfway up the screen
+   looks badly loaded.
+   And they stay **stuck** to the bottom, because the look step is
+   taller than the screen: without it, «next» ends up below the fold and to leave
+   setup you have to guess that it scrolls. The veil underneath is not
+   decoration — they are buttons over scrolling content.
+   `bottom: -0.85rem` cancels `.agent-screen`'s bottom padding: it is the
+   same measure as the tab bar, and if that padding changes
+   this changes too. */
+.cprx-agent .agent-setup-bottom {
+  position: sticky;
+  bottom: -0.85rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: auto;
+  padding: 1rem 0 0.85rem;
+  background: linear-gradient(180deg, transparent, var(--agent-bg) 22%);
+}
+
+/* =====================================================================
+   Lock screen
+   ===================================================================== */
+
+.cprx-agent .agent-lock-glass {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.2rem 1.2rem 1.4rem;
+  text-align: center;
+}
+
+.cprx-agent .agent-lock-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cprx-agent .agent-lock-date {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+  margin-top: 0.2rem;
+}
+
+.cprx-agent .agent-lock-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin-top: 1.4rem;
+}
+
+.cprx-agent .agent-lock-notice {
+  margin-top: 0.9rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--agent-line);
+  border-left: 2px solid var(--agent-accent);
+  background: var(--agent-panel);
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-lock-notice i { color: var(--agent-accent); }
+
+/* The fingerprint sits at the bottom, where the finger is. The automatic margin
+   pushes it down without needing to position it. */
+.cprx-agent .agent-shell button.agent-fingerprint {
+  margin-top: auto;
+  width: 74px;
+  height: 74px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--agent-line);
+  border-radius: 50%;
+  background: var(--agent-panel);
+  color: var(--agent-faint);
+  font-size: 2.1rem;
+  transition: color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.cprx-agent .agent-shell button.agent-fingerprint:hover {
+  color: var(--agent-accent);
+  border-color: var(--agent-accent);
+  box-shadow: 0 0 30px -6px color-mix(in srgb, var(--agent-accent) 55%, transparent);
+}
+
+.cprx-agent .agent-lock-invite {
+  margin-top: 0.55rem;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+
+/* A flash of accent when the fingerprint takes: it lasts less than half a second
+   and leaves nothing behind. */
+.cprx-agent.in-unlock .agent-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--agent-accent);
+  animation: agent-unlock 0.4s ease-out forwards;
+}
+
+@keyframes agent-unlock {
+  0%   { opacity: 0.22 }
+  100% { opacity: 0 }
+}
+

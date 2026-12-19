@@ -1,0 +1,176 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+  <div class="agent-screen">
+
+    <div class="agent-section-row">
+      <span class="agent-label">Pagamenti</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <p class="agent-empty">Nessun personaggio in rubrica.</p>
+
+    <details class="agent-console-fold">
+    <summary>Alloggi e vitto</summary>
+    <p class="agent-note">Le righe del manuale si possono riprezzare, e sotto si aggiungono le proprie. Valgono per tutto il tavolo.</p>
+
+    <h4 class="agent-section">Alloggio</h4>
+    <ul class="agent-list">
+      <li class="agent-entry" data-row>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Conapt</span>
+          <span class="agent-entry-under">di serie 1000 eb</span>
+        </div>
+        <div class="agent-row">
+          <input type="number" name="cost" min="0" step="1" value="1200" />
+          <button type="button" class="agent-primary agent-only-icon" data-action="homeSaveEntry"
+                  data-key="conapt" data-list="lodgings"
+                  title="Salva">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+          <button type="button" class="agent-only-icon" data-action="homeRemoveEntry"
+                  data-key="conapt" data-list="lodgings"
+                  title="Rimetti com&#x27;era">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-entry" data-row>
+        <div class="agent-entry-text">
+          <input type="text" name="name" value="Hotel capsula" />
+        </div>
+        <div class="agent-row">
+          <input type="number" name="cost" min="0" step="1" value="80" />
+          <button type="button" class="agent-primary agent-only-icon" data-action="homeSaveEntry"
+                  data-key="x-capsule" data-list="lodgings"
+                  title="Salva">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+          <button type="button" class="agent-only-icon" data-action="homeRemoveEntry"
+                  data-key="x-capsule" data-list="lodgings"
+                  title="Rimetti com&#x27;era">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-entry" data-row>
+        <div class="agent-row">
+          <input type="text" name="nameNew" placeholder="Nuovo alloggio" />
+          <input type="number" name="costNew" min="0" step="1" placeholder="0" />
+          <button type="button" class="agent-only-icon" data-action="homeAdd"
+                  data-list="lodgings" title="Aggiungi">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+    <h4 class="agent-section">Vitto</h4>
+    <ul class="agent-list">
+      <li class="agent-entry" data-row>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Kibble</span>
+        </div>
+        <div class="agent-row">
+          <input type="number" name="cost" min="0" step="1" value="100" />
+          <button type="button" class="agent-primary agent-only-icon" data-action="homeSaveEntry"
+                  data-key="kibble" data-list="foods"
+                  title="Salva">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+        </div>
+      </li>
+      <li class="agent-entry" data-row>
+        <div class="agent-row">
+          <input type="text" name="nameNew" placeholder="Nuovo vitto" />
+          <input type="number" name="costNew" min="0" step="1" placeholder="0" />
+          <button type="button" class="agent-only-icon" data-action="homeAdd"
+                  data-list="foods" title="Aggiungi">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+    </details>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

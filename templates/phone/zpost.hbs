@@ -1,0 +1,102 @@
+  {{#if viewZpost}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon"
+              data-action="{{#if zpostOpen}}zpostClose{{else}}{{#if zpostWrite}}zpostClose{{else}}home{{/if}}{{/if}}">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{#if zpostWrite}}
+    {{!-- Composing has its own screen. In a reply the recipient is just a
+          name: the number sits in no field, because it could be hidden. --}}
+    <p class="agent-step-title">{{#if zpostAnswer}}{{localize "CPRX.ZpostAnswer"}}{{else}}{{localize "CPRX.ZpostWrite"}}{{/if}}</p>
+    <div class="agent-form agent-zpost-form">
+      <p class="agent-step {{#if zpostAnswer}}done{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
+      {{#if zpostAnswer}}
+      <p class="agent-zpost-to">{{zpostAnswer.name}}</p>
+      {{else}}
+      {{#if hasContacts}}
+      <select name="zpostContacts">
+        <option value="">{{localize "CPRX.ZpostFromContacts"}}</option>
+        {{#each zpostContacts}}
+        <option value="{{this.number}}">{{this.name}}</option>
+        {{/each}}
+      </select>
+      {{/if}}
+      <input type="text" name="composto" value="" placeholder="{{#if hasContacts}}{{localize 'CPRX.StepOtherNumber'}}{{else}}{{localize 'CPRX.Number'}}{{/if}}" />
+      {{/if}}
+      <p class="agent-step"><span>2</span> {{localize "CPRX.StepWhatWrite"}}</p>
+      <input type="text" name="subject" value="{{zpostSubject}}" placeholder="{{localize 'CPRX.ZpostSubject'}}" />
+      <textarea name="text" rows="9" placeholder="{{localize 'CPRX.ZpostText'}}">{{zpostText}}</textarea>
+      <button type="button" class="agent-cta" data-action="zpostSend">
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Send"}}
+      </button>
+    </div>
+    {{else}}
+    {{#if zpostOpen}}
+    <div class="agent-hero">
+      <span class="agent-label on">{{localize "CPRX.ZpostFrom"}} {{zpostOpen.sender}}</span>
+      <span class="agent-hero-title">{{zpostOpen.subject}}</span>
+      <span class="agent-label">{{localize "CPRX.ZpostTo"}} {{zpostOpen.recipient}} · {{zpostOpen.when}}</span>
+    </div>
+
+    <p class="agent-letter">{{zpostOpen.text}}</p>
+
+    {{#if canWrite}}
+    <div class="agent-pills agent-zpost-actions">
+      {{#unless zpostOpen.outgoing}}
+      <button type="button" class="agent-pill" data-action="zpostAnswer">
+        <i class="fa-solid fa-reply"></i> {{localize "CPRX.ZpostAnswer"}}
+      </button>
+      {{/unless}}
+      <button type="button" class="agent-pill" data-action="zpostForward">
+        <i class="fa-solid fa-share"></i> {{localize "CPRX.ZpostForward"}}
+      </button>
+      <button type="button" class="agent-pill" data-action="zpostDelete">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostDeleteShort"}}
+      </button>
+    </div>
+    {{/if}}
+    {{else}}
+
+    <div class="agent-pills">
+      {{#each zpostTabs}}
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="zpostTab" data-sheet="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    {{#if zpostEmpty}}
+    <p class="agent-empty">{{localize "CPRX.ZpostEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each zpostList}}
+      <li class="agent-entry agent-thread-row">
+        <span class="agent-round-initials">{{this.initial}}</span>
+        <button type="button" class="agent-entry-open" data-action="zpostOpen" data-id="{{this.idEntry}}">
+          <span class="agent-thread-header">
+            <span class="agent-entry-title">{{this.who}}</span>
+            <span class="agent-thread-when">{{this.when}}</span>
+          </span>
+          <span class="agent-thread-queue">
+            <span class="agent-entry-under">{{this.subject}}</span>
+            {{#if this.new}}<i class="agent-dot"></i>{{/if}}
+          </span>
+          <span class="agent-entry-body">{{this.preview}}</span>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if canWrite}}
+    <button type="button" class="agent-button-long" data-action="zpostNew">
+      {{localize "CPRX.ZpostNew"}}
+    </button>
+    {{/if}}
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

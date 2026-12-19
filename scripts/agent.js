@@ -1,889 +1,924 @@
 /**
  * Agent — Cyberpunk RED
- * Foundry VTT v12, sistema cyberpunk-red-core.
+ * Foundry VTT v12, cyberpunk-red-core system.
  *
- * Il punto d'ingresso del modulo, l'unico file nel manifest: impostazioni,
- * hook, il tasto, l'API. Il resto sta nei pezzi che importa, vedi
- * «Struttura» in CLAUDE.md.
+ * The module's entry point, the only file in the manifest: settings,
+ * hooks, the button, the API. The rest lives in the pieces it imports, see
+ * "Structure" in CLAUDE.md.
  */
 
 import {
-  APP, APP_ACQUISTABILI, MODULO, SUONO_CHIAMATA, SUONO_MESSAGGIO, TEMI,
-  TIPO, accredita, suona, trovaEddies, adesso, inCoda
-} from "./comune.js";
+  APP, APP_PURCHASABLE, MODULE, SOUND_CALL, SOUND_MESSAGE, THEMES, TYPE,
+  credit, now, loadPartials, inQueue, play, findEddies
+} from "./common.js";
 import {
-  aggiungiIdentitaMaster, annuncia, applicaAccredito, applicaRemoto,
-  applicanteDi, assegnaNumero, attivaIdentitaMaster, attorePerNumero,
-  consegna, consegnaArretrati, conversazioni, elencoGiocatori, salvaBustaCancellata,
-  eliminaIdentitaMaster, esitoAutentico, filo, giacenza, identitaMaster, migraFilo,
-  identitaMasterTutte, identitaPerNumero, invia, messaggiNonLetti,
-  movimenti, normalizzaNumero, numeriCoperti, numeroDi, schedario,
-  scriviElencoGiocatori, scriviIdentitaMaster, scriviSchedario,
-  sonoIlPostino, toccaAMe, traffico, vedoInChiaro, voceDiIdentita
-} from "./rete.js";
+  applicantOf, assignNumber, actorForNumber, listPlayers,
+  normalizeNumber, numberOf, writeListPlayers, fallsToMe
+} from "./network.js";
 import {
-  NOMI_AGENT, agentDistrutto, avvisiDi, haAgentInterno, haOggettoAgent,
-  identita, migraQgVecchio, muoviReputazione, puoAvereAgent,
-  sessioneAutomatica, tempoAvanzato, trovaReputazione
-} from "./personaggio.js";
+  addIdentityMaster, activeIdentityMaster, removeIdentityMaster,
+  identityMaster, identityMasterAll, identityForNumber,
+  writeIdentityMaster, entryOfIdentity
+} from "./npcs.js";
 import {
-  appInstallate, appPossedute, avvisaCorsaRoach, bruciaAgent, guaiHustool, leggiVoci,
-  precaricaCatalogo, scriviVoci, svuotaCatalogo
-} from "./meccaniche.js";
+  movements
+} from "./bank.js";
+import {
+  numbersHidden, seeInClear
+} from "./hiding.js";
+import {
+  thread, migrateThread
+} from "./archive.js";
+import {
+  applyCredit, applyRemote, deliver, deliverArrears,
+  outcomeAuthentic, saveEnvelopeDeleted, amThePostman
+} from "./postman.js";
+import {
+  announce, conversations, pending, send, messagesNotRead, traffic
+} from "./traffic.js";
+import {
+  records, writeRecords
+} from "./ncpd.js";
+import {
+  identity
+} from "./character.js";
+import {
+  NAMES_AGENT, agentDestroyed, hasAgentInternal, hasItemAgent, canHaveAgent
+} from "./item.js";
+import {
+  migrateHqOld
+} from "./hq.js";
+import {
+  moveReputation, findReputation
+} from "./reputation.js";
+import {
+  noticesOf, timeAdvanced
+} from "./time.js";
+import {
+  sessionAutomatic
+} from "./session.js";
+import {
+  burnAgent
+} from "./effects.js";
+import {
+  troubleHustool
+} from "./dlc.js";
+import {
+  notifyRaceRoach
+} from "./roach.js";
+import {
+  preloadCatalog, emptyCatalog
+} from "./catalog.js";
+import {
+  appInstalled, appOwned, readEntries, writeEntries
+} from "./data.js";
 import {
   Agent
-} from "./finestra.js";
+} from "./phone.js";
 import {
   AgentMaster
-} from "./master.js";
+} from "./console.js";
+import {
+  messageRendered, buttonBar, buttonSheet, entryContactsActors
+} from "./compat.js";
 /* ------------------------------------------------------------------ */
-/* Impostazioni                                                         */
+/* Settings                                                         */
 /* ------------------------------------------------------------------ */
 
-export function ridisegnaTutte() {
-  for (const finestra of Agent.istanze.values()) finestra.aggiorna();
-  AgentMaster.istanza?.aggiorna();
+export function redrawAll() {
+  for (const win of Agent.instances.values()) win.refresh();
+  AgentMaster.instance?.refresh();
 }
 
 Hooks.once("init", () => {
-  game.settings.register(MODULO, "tema", {
-    name: "CPRX.ImpostazioneTema", hint: "CPRX.ImpostazioneTemaNota",
-    scope: "client", config: true, type: String, choices: TEMI,
-    default: "notte", onChange: () => ridisegnaTutte()
+  // The view partials: they load right away, the windows wait for them.
+  loadPartials();
+  game.settings.register(MODULE, "theme", {
+    name: "CPRX.SettingTheme", hint: "CPRX.SettingThemeNote",
+    scope: "client", config: true, type: String, choices: THEMES,
+    default: "night", onChange: () => redrawAll()
   });
 
-  game.settings.register(MODULO, "accento", {
-    name: "CPRX.ImpostazioneAccento", hint: "CPRX.ImpostazioneAccentoNota",
+  game.settings.register(MODULE, "accent", {
+    name: "CPRX.SettingAccent", hint: "CPRX.SettingAccentNote",
     scope: "client", config: true, type: String, default: "",
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  game.settings.register(MODULO, "percorsoEddies", {
-    name: "CPRX.ImpostazionePercorsoEddies", hint: "CPRX.ImpostazionePercorsoEddiesNota",
+  game.settings.register(MODULE, "pathEddies", {
+    name: "CPRX.SettingPathEddies", hint: "CPRX.SettingPathEddiesNote",
     scope: "world", config: true, type: String, default: "",
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  game.settings.register(MODULO, "compendiNegozio", {
-    name: "CPRX.ImpostazioneCompendi", hint: "CPRX.ImpostazioneCompendiNota",
+  game.settings.register(MODULE, "compendiumsShop", {
+    name: "CPRX.SettingCompendiums", hint: "CPRX.SettingCompendiumsNote",
     scope: "world", config: true, type: String, default: "",
-    onChange: () => { svuotaCatalogo(); ridisegnaTutte(); }
+    onChange: () => { emptyCatalog(); redrawAll(); }
   });
 
-  game.settings.register(MODULO, "posizioneTasto", {
-    name: "CPRX.ImpostazionePosizione", hint: "CPRX.ImpostazionePosizioneNota",
+  game.settings.register(MODULE, "positionButton", {
+    name: "CPRX.SettingPosition", hint: "CPRX.SettingPositionNote",
     scope: "client", config: true, type: String,
-    // Di serie il tasto e' una bolla che si trascina dove da' meno
-    // fastidio: una barra di scene piena o uno schermo piccolo non sono
-    // posti dove decidere noi dove metterlo.
+    // By default the button is a bubble you drag where it bothers least:
+    // a full scene bar or a small screen are not places where we should
+    // decide where it goes.
     choices: {
-      flottante: "CPRX.PosizioneFlottante",
-      navigazione: "CPRX.PosizioneNavigazione",
-      nessuno: "CPRX.PosizioneNessuno"
+      floating: "CPRX.PositionFloating",
+      navigation: "CPRX.PositionNavigation",
+      none: "CPRX.PositionNone"
     },
-    default: "flottante", onChange: () => inserisciTasto()
+    default: "floating", onChange: () => insertButton()
   });
 
-  // Dove l'utente ha lasciato la bolla, in frazioni dello schermo e non in
-  // pixel: chi passa dal portatile al monitor grande la ritrova nello
-  // stesso angolo, non fuori dai bordi.
-  game.settings.register(MODULO, "puntoTasto", {
+  // Where the user left the bubble, in fractions of the screen and not in
+  // pixels: whoever moves from the laptop to the big monitor finds it in
+  // the same corner, not off the edges.
+  game.settings.register(MODULE, "buttonSpot", {
     scope: "client", config: false, type: Object, default: {}
   });
 
-  game.settings.register(MODULO, "tastoBarra", {
-    name: "CPRX.ImpostazioneTastoBarra", hint: "CPRX.ImpostazioneTastoBarraNota",
+  game.settings.register(MODULE, "buttonBar", {
+    name: "CPRX.SettingButtonBar", hint: "CPRX.SettingButtonBarNote",
     scope: "client", config: true, type: Boolean, default: false
   });
 
-  // La Vetrina legge sessanta compendi la prima volta che si apre: con la
-  // precarica lo fa in sottofondo poco dopo l'avvio. Chi ha una macchina
-  // lenta, o la Vetrina non la usa mai, la spegne.
-  game.settings.register(MODULO, "precaricaVetrina", {
-    name: "CPRX.ImpostazionePrecarica", hint: "CPRX.ImpostazionePrecaricaNota",
+  // The Shop reads sixty compendia the first time it opens: with preloading
+  // it does so in the background shortly after startup. Whoever has a slow
+  // machine, or never uses the Shop, turns it off.
+  game.settings.register(MODULE, "preloadShop", {
+    name: "CPRX.SettingPreload", hint: "CPRX.SettingPreloadNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  // Le righe di scansione e la spazzata luminosa sul vetro. Chi le trova
-  // fastidiose le spegne; con `prefers-reduced-motion` la spazzata si ferma
-  // da sola, senza toccare niente.
-  game.settings.register(MODULO, "scanlines", {
-    name: "CPRX.ImpostazioneScanlines", hint: "CPRX.ImpostazioneScanlinesNota",
+  // The scan lines and the bright sweep on the glass. Whoever finds them
+  // annoying turns them off; with `prefers-reduced-motion` the sweep stops
+  // by itself, without touching anything.
+  game.settings.register(MODULE, "scanlines", {
+    name: "CPRX.SettingScanlines", hint: "CPRX.SettingScanlinesNote",
     scope: "client", config: true, type: Boolean, default: true,
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // L'Agent e' un oggetto: di serie serve averlo in inventario per aprirlo.
-  // Chi lo da' per scontato a tutti spegne questa e il vincolo sparisce.
-  game.settings.register(MODULO, "richiediOggetto", {
-    name: "CPRX.ImpostazioneRichiediOggetto", hint: "CPRX.ImpostazioneRichiediOggettoNota",
+  // The Agent is an item: by default you need it in your inventory to open it.
+  // Tables that take it for granted for everyone turn this off and the constraint goes.
+  game.settings.register(MODULE, "requireItem", {
+    name: "CPRX.SettingRequireItem", hint: "CPRX.SettingRequireItemNote",
     scope: "world", config: true, type: Boolean, default: true,
-    onChange: () => { inserisciTasto(); ridisegnaTutte(); }
+    onChange: () => { insertButton(); redrawAll(); }
   });
 
-  game.settings.register(MODULO, "avvisaModifiche", {
-    name: "CPRX.ImpostazioneAvvisa", hint: "CPRX.ImpostazioneAvvisaNota",
+  game.settings.register(MODULE, "notifyChanges", {
+    name: "CPRX.SettingNotify", hint: "CPRX.SettingNotifyNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  /* --- rete --- */
+  /* --- network --- */
 
-  game.settings.register(MODULO, "prefissoNumeri", {
-    name: "CPRX.ImpostazionePrefisso", hint: "CPRX.ImpostazionePrefissoNota",
+  game.settings.register(MODULE, "prefixNumbers", {
+    name: "CPRX.SettingPrefix", hint: "CPRX.SettingPrefixNote",
     scope: "world", config: true, type: String, default: "555"
   });
 
-  game.settings.register(MODULO, "prezzoAgent", {
-    name: "CPRX.ImpostazionePrezzoAgent", hint: "CPRX.ImpostazionePrezzoAgentNota",
+  game.settings.register(MODULE, "priceAgent", {
+    name: "CPRX.SettingPriceAgent", hint: "CPRX.SettingPriceAgentNote",
     scope: "world", config: true, type: Number, default: 100
   });
 
-  game.settings.register(MODULO, "avanzaTempo", {
-    name: "CPRX.ImpostazioneAvanzaTempo", hint: "CPRX.ImpostazioneAvanzaTempoNota",
+  game.settings.register(MODULE, "advanceTime", {
+    name: "CPRX.SettingAdvanceTime", hint: "CPRX.SettingAdvanceTimeNote",
     scope: "world", config: true, type: Boolean, default: true
   });
 
-  game.settings.register(MODULO, "suoni", {
-    name: "CPRX.ImpostazioneSuoni", hint: "CPRX.ImpostazioneSuoniNota",
+  game.settings.register(MODULE, "sounds", {
+    name: "CPRX.SettingSounds", hint: "CPRX.SettingSoundsNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  game.settings.register(MODULO, "apriSuChiamata", {
-    name: "CPRX.ImpostazioneApriSuChiamata", hint: "CPRX.ImpostazioneApriSuChiamataNota",
+  game.settings.register(MODULE, "openOnCall", {
+    name: "CPRX.SettingOpenOnCall", hint: "CPRX.SettingOpenOnCallNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  // Di serie spenta: coperto vuol dire coperto per tutti, GM compreso. Chi
-  // vuole tenere il tavolo sotto controllo la accende e vede i numeri veri.
-  game.settings.register(MODULO, "gmVedeCoperti", {
-    name: "CPRX.ImpostazioneGmCoperti", hint: "CPRX.ImpostazioneGmCopertiNota",
+  // Off by default: hidden means hidden for everyone, GM included. Whoever
+  // wants to keep the table under control turns it on and sees the real numbers.
+  game.settings.register(MODULE, "gmSeesHidden", {
+    name: "CPRX.SettingGmHidden", hint: "CPRX.SettingGmHiddenNote",
     scope: "world", config: true, type: Boolean, default: false,
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  game.settings.register(MODULO, "limiteFilo", {
-    name: "CPRX.ImpostazioneLimiteFilo", hint: "CPRX.ImpostazioneLimiteFiloNota",
+  game.settings.register(MODULE, "limitThread", {
+    name: "CPRX.SettingLimitThread", hint: "CPRX.SettingLimitThreadNote",
     scope: "world", config: true, type: Number, default: 300
   });
 
-  // Il casellario dell'NCPD. Scrive solo il GM, dall'App stessa.
-  game.settings.register(MODULO, "ncpdSchedario", {
-    scope: "world", config: false, type: Object, default: { voci: [] },
-    onChange: () => ridisegnaTutte()
+  // The NCPD records. Only the GM writes them, from the console.
+  game.settings.register(MODULE, "ncpdRecords", {
+    scope: "world", config: false, type: Object, default: { entries: [] },
+    onChange: () => redrawAll()
   });
 
-  // Oltre questa reputazione il nome gira da solo: non serve conoscerti
-  // per sapere chi sei. La tabella dei livelli sta in codice — e' il
-  // manuale — ma dove cade il confine della fama lo decide il tavolo.
-  game.settings.register(MODULO, "repPubblica", {
-    name: "CPRX.ImpostazioneRepPubblica", hint: "CPRX.ImpostazioneRepPubblicaNota",
+  // Beyond this reputation the name travels by itself: nobody needs to know
+  // you to know who you are. The level table lives in code — it is the
+  // rulebook — but where the edge of fame falls is the table's call.
+  game.settings.register(MODULE, "repPublic", {
+    name: "CPRX.SettingRepPublic", hint: "CPRX.SettingRepPublicNote",
     scope: "world", config: true, type: Number, default: 5,
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // Il giorno su cui cade `worldTime` zero: da qui il modulo ricava la data
-  // vera. Di serie il 2045, l'anno in cui comincia Cyberpunk RED.
-  game.settings.register(MODULO, "dataZero", {
-    name: "CPRX.ImpostazioneDataZero", hint: "CPRX.ImpostazioneDataZeroNota",
+  // The day `worldTime` zero falls on: from here the module works out the
+  // real date. By default 2045, the year Cyberpunk RED begins.
+  game.settings.register(MODULE, "dateZero", {
+    name: "CPRX.SettingDateZero", hint: "CPRX.SettingDateZeroNote",
     scope: "world", config: true, type: String, default: "2045-01-01",
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // L'archivio aziendale di Corp Link: avvisi, accessi e incarichi. Terzo
-  // archivio condiviso dopo il casellario NCPD e il Database Urbano, e per
-  // la stessa ragione: quello che dice una Corporazione non e' di nessun
-  // personaggio.
-  game.settings.register(MODULO, "corpArchivio", {
+  // The Corp Link company archive: notices, accesses and assignments. The
+  // third shared archive after the NCPD records and the City Database, and
+  // for the same reason: what a Corporation says belongs to no
+  // character.
+  game.settings.register(MODULE, "corpArchive", {
     scope: "world", config: false, type: Array, default: [],
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // La libreria degli shard braindance. Quarto archivio condiviso: quello
-  // che c'e' dentro una registrazione lo decide il master, non il telefono
-  // di chi se la mette in testa.
-  game.settings.register(MODULO, "bdArchivio", {
+  // The braindance shard library. The fourth shared archive: what is inside
+  // a recording is the master's call, not the phone of whoever puts it on
+  // their head.
+  game.settings.register(MODULE, "bdArchive", {
     scope: "world", config: false, type: Array, default: [],
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // Gli incarichi del master: per tutto il tavolo o per un personaggio.
-  // Li scrive solo la console; l'App Incarichi li legge accanto a quelli
-  // che ogni giocatore si scrive da solo.
-  // Il Quartier Generale della squadra: PMQG, migliorie, chi lo ha. Lo
-  // scrive solo il master; i giocatori propongono dalle loro schede.
-  game.settings.register(MODULO, "qg", {
+  // The master's gigs: for the whole table or for one character.
+  // Only the console writes them; the Gigs App reads them next to the ones
+  // each player writes for themselves.
+  // The team's Headquarters: HQ points, upgrades, who has it. Only the
+  // master writes it; the players propose from their sheets.
+  game.settings.register(MODULE, "hq", {
     scope: "world", config: false, type: Object, default: {},
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  game.settings.register(MODULO, "incarichi", {
+  game.settings.register(MODULE, "gigs", {
     scope: "world", config: false, type: Array, default: [],
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // Il calendario condiviso: lo compila il master dalla console.
-  game.settings.register(MODULO, "calendario", {
-    scope: "world", config: false, type: Object, default: { voci: [] },
-    onChange: () => ridisegnaTutte()
+  // The shared calendar: the master fills it in from the console.
+  game.settings.register(MODULE, "calendar", {
+    scope: "world", config: false, type: Object, default: { entries: [] },
+    onChange: () => redrawAll()
   });
 
-  // Il canone che scatta col calendario. Prima il mese lo faceva partire
-  // solo il tasto del master, di proposito: un automatismo appeso
-  // all'orologio del mondo non succede mai, se il tempo non avanza. Adesso
-  // il tempo lo fa avanzare la console, quindi l'automatismo ha senso — ma
-  // il tasto resta, e questo interruttore lo spegne.
-  game.settings.register(MODULO, "mesiAuto", {
-    name: "CPRX.ImpostazioneMesiAuto", hint: "CPRX.ImpostazioneMesiAutoNota",
+  // The rent that triggers with the calendar. The month used to start only
+  // from the master's button, on purpose: an automation hung on the world
+  // clock never happens if time does not move. Now the console moves time,
+  // so the automation makes sense — but the button stays, and this switch
+  // turns the automation off.
+  game.settings.register(MODULE, "monthsAuto", {
+    name: "CPRX.SettingMonthsAuto", hint: "CPRX.SettingMonthsAutoNote",
     scope: "world", config: true, type: Boolean, default: true,
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // Alloggi e vitto homebrew, piu' i canoni del manuale cambiati dal master.
-  game.settings.register(MODULO, "casaExtra", {
+  // Homebrew housing and food, plus the rulebook rents changed by the master.
+  game.settings.register(MODULE, "housingExtra", {
     scope: "world", config: false, type: Object,
-    default: { alloggi: [], vitti: [], canoni: {} },
-    onChange: () => ridisegnaTutte()
+    default: { lodgings: [], foods: [], fees: {} },
+    onChange: () => redrawAll()
   });
 
-  // Il Corporativo ha casa e vitto pagati dall'azienda: si riconosce dal
-  // ruolo sulla scheda. Chi non vuole l'automatismo la spegne e assegna la
-  // casa a mano dalla spunta sull'Agent.
-  game.settings.register(MODULO, "corpGratis", {
-    name: "CPRX.ImpostazioneCorpGratis", hint: "CPRX.ImpostazioneCorpGratisNota",
+  // The Corporate has housing and food paid by the company: recognized by the
+  // role on the sheet. Whoever does not want the automation turns it off and
+  // assigns housing by hand from the tick on the Agent.
+  game.settings.register(MODULE, "corpFree", {
+    name: "CPRX.SettingCorpFree", hint: "CPRX.SettingCorpFreeNote",
     scope: "world", config: true, type: Boolean, default: true,
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // Il danno di un colpo in arena. Non e' l'arma vera del gladiatore: e'
-  // la taratura dello scontro, e si cambia se i duelli durano troppo.
-  game.settings.register(MODULO, "dannoArena", {
-    name: "CPRX.ImpostazioneDannoArena", hint: "CPRX.ImpostazioneDannoArenaNota",
+  // The damage of one hit in the arena. It is not the gladiator's real weapon:
+  // it is the tuning of the fight, and it is changed if duels last too long.
+  game.settings.register(MODULE, "damageArena", {
+    name: "CPRX.SettingDamageArena", hint: "CPRX.SettingDamageArenaNote",
     scope: "world", config: true, type: String, default: "2d6"
   });
 
-  // Il Database Urbano di Ziggurat. Ci scrive il master, dalla console.
-  game.settings.register(MODULO, "zigguratDb", {
-    scope: "world", config: false, type: Object, default: { voci: [] },
-    onChange: () => ridisegnaTutte()
+  // Ziggurat's City Database. The master writes it, from the console.
+  game.settings.register(MODULE, "zigguratDb", {
+    scope: "world", config: false, type: Object, default: { entries: [] },
+    onChange: () => redrawAll()
   });
 
-  // La bacheca di Garden: il Data Pool locale del tavolo. E' l'unico
-  // archivio condiviso su cui scrivono anche i giocatori — ma non
-  // direttamente: i post passano dalla busta e li deposita il postino.
-  game.settings.register(MODULO, "gardenPatch", {
-    scope: "world", config: false, type: Object, default: { voci: [] },
-    onChange: () => ridisegnaTutte()
+  // The Garden board: the table's local Data Pool. It is the only shared
+  // archive the players write too — but not directly: the posts travel in
+  // an envelope and the postman files them.
+  game.settings.register(MODULE, "gardenPatch", {
+    scope: "world", config: false, type: Object, default: { entries: [] },
+    onChange: () => redrawAll()
   });
 
-  // Le corse di Roach Race: aperte, puntate e corse. Le scrive il postino,
-  // come la bacheca di Garden, e ne tiene poche — servono l'ultima e quella
-  // in corso, il resto e' storia che sta gia' nelle statistiche di ognuno.
-  game.settings.register(MODULO, "roachCorse", {
-    scope: "world", config: false, type: Object, default: { corse: [] },
-    onChange: () => ridisegnaTutte()
+  // The Roach Race races: open, bets and runs. The postman writes them, like
+  // the Garden board, and keeps few — the last one and the one running are
+  // needed, the rest is history already in everyone's statistics.
+  game.settings.register(MODULE, "roachRaces", {
+    scope: "world", config: false, type: Object, default: { races: [] },
+    onChange: () => redrawAll()
   });
 
-  // La rubrica di lavoro del master: gli attori che gestisce sempre.
-  game.settings.register(MODULO, "elencoGiocatori", {
+  // The master's working list: the actors at the table.
+  game.settings.register(MODULE, "listPlayers", {
     scope: "world", config: false, type: Object, default: { ids: [] },
-    onChange: () => ridisegnaTutte()
+    onChange: () => redrawAll()
   });
 
-  // La sessione: quando e' cominciata, e soldi e REP del tavolo in quel
-  // momento. La legge solo il riepilogo della console.
-  game.settings.register(MODULO, "sessione", {
+  // The session: when it started, and the table's money and REP at that
+  // moment. Only the console summary reads it.
+  game.settings.register(MODULE, "session", {
     scope: "world", config: false, type: Object, default: {},
-    onChange: () => AgentMaster.istanza?.aggiorna()
+    onChange: () => AgentMaster.instance?.refresh()
   });
 
-  // L'identita' libera del master, per scrivere da un numero senza scheda.
-  // I PNG del master: nomi e numeri senza scheda dietro, ognuno col suo
-  // archivio. `{ identita: [...], attiva }` — vedi `datiMaster()`.
-  game.settings.register(MODULO, "identitaMaster", {
+  // The master's free identity, to write from a number with no sheet.
+  // The master's NPCs: names and numbers with no sheet behind them, each with
+  // its own archive. `{ identity: [...], active }` — see `dataMaster()`.
+  game.settings.register(MODULE, "identityMaster", {
     scope: "world", config: false, type: Object,
-    default: { identita: [], attiva: null },
-    onChange: () => ridisegnaTutte()
+    default: { identity: [], active: null },
+    onChange: () => redrawAll()
   });
 
-  game.modules.get(MODULO).api = {
-    Agent, AgentMaster, APP, APP_ACQUISTABILI, TEMI, TIPO,
-    elencoGiocatori, scriviElencoGiocatori, identitaMaster, scriviIdentitaMaster,
-    identitaMasterTutte, aggiungiIdentitaMaster, attivaIdentitaMaster, eliminaIdentitaMaster,
-    movimenti, accredita,
-    leggiVoci, scriviVoci, trovaEddies, svuotaCatalogo, diagnostica,
-    trovaReputazione, muoviReputazione,
-    numeroDi, assegnaNumero, assegnaNumeri, attorePerNumero, normalizzaNumero,
-    invia, traffico, conversazioni, filo,
-    schedario, scriviSchedario, consegnaArretrati,
-    // La bolla persa da qualche parte torna nel suo angolo di serie.
-    rimettiTasto: async () => {
-      await game.settings.set(MODULO, "puntoTasto", {});
-      inserisciTasto();
+  game.modules.get(MODULE).api = {
+    Agent, AgentMaster, APP, APP_PURCHASABLE, THEMES, TYPE,
+    listPlayers, writeListPlayers, identityMaster, writeIdentityMaster,
+    identityMasterAll, addIdentityMaster, activeIdentityMaster, removeIdentityMaster,
+    movements, credit,
+    readEntries, writeEntries, findEddies, emptyCatalog, diagnostics,
+    findReputation, moveReputation,
+    numberOf, assignNumber, assignNumbers, actorForNumber, normalizeNumber,
+    send, traffic, conversations, thread,
+    records, writeRecords, deliverArrears,
+    // A bubble lost somewhere goes back to its default corner.
+    restoreButton: async () => {
+      await game.settings.set(MODULE, "buttonSpot", {});
+      insertButton();
     }
   };
 });
 
-/** Da macro, per dare un numero a tutti gli attori che non ce l'hanno. */
-async function assegnaNumeri({ soloPersonaggi = false } = {}) {
-  const assegnati = [];
-  for (const attore of game.actors) {
-    if (numeroDi(attore)) continue;
-    if (!attore.isOwner) continue;
-    if (soloPersonaggi && attore.type !== "character") continue;
-    const numero = await assegnaNumero(attore);
-    if (numero) assegnati.push(`${attore.name}: ${numero}`);
+/** From a macro, to give a number to every actor that has none. */
+async function assignNumbers({ onlyCharacters = false } = {}) {
+  const assigned = [];
+  for (const actor of game.actors) {
+    if (numberOf(actor)) continue;
+    if (!actor.isOwner) continue;
+    if (onlyCharacters && actor.type !== "character") continue;
+    const number = await assignNumber(actor);
+    if (number) assigned.push(`${actor.name}: ${number}`);
   }
-  console.log("cprx-agent | numeri assegnati:", assegnati);
-  ui.notifications.info(game.i18n.format("CPRX.NumeriAssegnati", { quanti: assegnati.length }));
-  return assegnati;
+  console.log("cprx-agent | numeri assegnati:", assigned);
+  ui.notifications.info(game.i18n.format("CPRX.NumbersAssigned", { howMany: assigned.length }));
+  return assigned;
 }
 
 
-/** Da lanciare in console quando qualcosa non torna. */
-function diagnostica(attore) {
-  attore = attore ?? attoreCorrente();
-  if (!attore) return console.warn("Nessun attore selezionato.");
-  const esito = trovaEddies(attore);
+/** To run in the console when something does not add up. */
+function diagnostics(actor) {
+  actor = actor ?? actorCurrent();
+  if (!actor) return console.warn("Nessun attore selezionato.");
+  const outcome = findEddies(actor);
   console.log("--- Agent, diagnostica ---");
-  console.log("Attore:", attore.name);
-  console.log("Eddies:", esito.valore, "| origine:", esito.origine ?? "nessuna");
-  console.log("Numero:", numeroDi(attore) || "nessuno");
-  console.log("App possedute:", appPossedute(attore));
-  console.log("App installate:", appInstallate(attore));
-  console.log("Agent distrutto:", agentDistrutto(attore), "| interno:", haAgentInterno(attore));
-  console.log("Agent in inventario:", haOggettoAgent(attore),
-    "| puo' aprirlo:", puoAvereAgent(attore));
-  console.log("Numeri coperti:", [...numeriCoperti(attore)].length);
-  console.log("Voci archiviate:", filo(attore).length,
-    "| in giacenza:", giacenza(attore).length,
-    "| non letti:", messaggiNonLetti(attore));
-  console.log("Applicante eletto:", game.users.get(applicanteDi(attore))?.name ?? "nessuno");
-  console.log("Sono il postino:", sonoIlPostino());
-  console.log("Schedario NCPD:", schedario().length, "voci");
-  return esito;
+  console.log("Attore:", actor.name);
+  console.log("Eddies:", outcome.value, "| origine:", outcome.origin ?? "no");
+  console.log("Numero:", numberOf(actor) || "nobody");
+  console.log("App possedute:", appOwned(actor));
+  console.log("App installate:", appInstalled(actor));
+  console.log("Agent distrutto:", agentDestroyed(actor), "| interno:", hasAgentInternal(actor));
+  console.log("Agent in inventario:", hasItemAgent(actor),
+    "| puo' aprirlo:", canHaveAgent(actor));
+  console.log("Numeri coperti:", [...numbersHidden(actor)].length);
+  console.log("Voci archiviate:", thread(actor).length,
+    "| in giacenza:", pending(actor).length,
+    "| non letti:", messagesNotRead(actor));
+  console.log("Applicante eletto:", game.users.get(applicantOf(actor))?.name ?? "nobody");
+  console.log("Sono il postino:", amThePostman());
+  console.log("Schedario NCPD:", records().length, "entries");
+  return outcome;
 }
 
 /* ------------------------------------------------------------------ */
-/* Punti di accesso                                                     */
+/* Entry points                                                         */
 /* ------------------------------------------------------------------ */
 
-function attoreCorrente() {
+function actorCurrent() {
   return canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null;
 }
 
 /**
- * Il master senza token selezionato non ha un Agent personale da aprire:
- * gli si apre la console. Un giocatore in quella condizione riceve l'avviso
- * di sempre, perche' per lui non c'e' niente da aprire.
+ * The master with no token selected has no personal Agent to open: the
+ * console opens instead. A player in the same situation gets the usual
+ * notice, because for them there is nothing to open.
  */
-function apriAgentGiusto() {
-  const attore = attoreCorrente();
-  if (attore) return Agent.apri(attore);
-  if (game.user.isGM) return AgentMaster.apri();
-  return Agent.apri(null);
+function openProperAgent() {
+  const actor = actorCurrent();
+  if (actor) return Agent.open(actor);
+  if (game.user.isGM) return AgentMaster.open();
+  return Agent.open(null);
 }
 
-function inserisciTasto() {
-  document.getElementById("cprx-agent-tasto")?.remove();
+function insertButton() {
+  document.getElementById("cprx-agent-button")?.remove();
 
-  const modo = game.settings.get(MODULO, "posizioneTasto");
-  if (modo === "nessuno") return;
+  const mode = game.settings.get(MODULE, "positionButton");
+  if (mode === "none") return;
 
-  // Niente Agent in tasca, niente tasto. Il master lo vede sempre: senza
-  // token selezionato gli apre la console, che non e' di nessun attore.
-  if (!game.user.isGM && !puoAvereAgent(attoreCorrente())) return;
+  // No Agent in the pocket, no button. The master always sees it: with no
+  // token selected it opens the console, which belongs to no actor.
+  if (!game.user.isGM && !canHaveAgent(actorCurrent())) return;
 
-  const tasto = document.createElement("button");
-  tasto.id = "cprx-agent-tasto";
-  tasto.type = "button";
-  tasto.className = `cprx-tasto cprx-tasto--${modo}`;
+  const button = document.createElement("button");
+  button.id = "cprx-agent-button";
+  button.type = "button";
+  button.className = `cprx-button cprx-button--${mode}`;
 
-  if (modo === "navigazione") {
-    tasto.title = game.i18n.localize("CPRX.ApriAgent");
-    tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i><span>AGENT</span>`;
-    tasto.addEventListener("click", () => apriAgentGiusto());
-    const alto = document.getElementById("ui-top");
-    (alto ?? document.body).appendChild(tasto);
+  if (mode === "navigation") {
+    button.title = game.i18n.localize("CPRX.OpenAgent");
+    button.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i><span>AGENT</span>`;
+    button.addEventListener("click", () => openProperAgent());
+    const top = document.getElementById("ui-top");
+    (top ?? document.body).appendChild(button);
     return;
   }
 
-  // La bolla. Il titolo dice anche che si sposta: un tasto che si trascina
-  // e non lo dice, non lo trascina nessuno.
-  tasto.title = `${game.i18n.localize("CPRX.ApriAgent")} — ${game.i18n.localize("CPRX.TastoSposta")}`;
-  tasto.setAttribute("aria-label", game.i18n.localize("CPRX.ApriAgent"));
-  tasto.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i>`;
-  document.body.appendChild(tasto);
-  piazzaTasto(tasto);
-  agganciaBolla(tasto);
+  // The bubble. The title also says it moves: a button that can be dragged
+  // and does not say so, nobody drags.
+  button.title = `${game.i18n.localize("CPRX.OpenAgent")} — ${game.i18n.localize("CPRX.ButtonMove")}`;
+  button.setAttribute("aria-label", game.i18n.localize("CPRX.OpenAgent"));
+  button.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i>`;
+  document.body.appendChild(button);
+  placeButton(button);
+  hookBubble(button);
 }
 
-/** Dove va la bolla: quella salvata, o in basso a destra accanto alla chat. */
-function piazzaTasto(tasto, punto = game.settings.get(MODULO, "puntoTasto")) {
-  const lato = tasto.offsetWidth || 48;
-  const largo = window.innerWidth;
-  const alto = window.innerHeight;
-  const x = Number.isFinite(punto?.x) ? punto.x * largo : largo - 330 - lato;
-  const y = Number.isFinite(punto?.y) ? punto.y * alto : alto - 110 - lato;
-  // Mai fuori dallo schermo: una finestra rimpicciolita non deve perdere
-  // la bolla oltre il bordo, dove non la ritrova piu' nessuno.
-  tasto.style.left = `${Math.round(Math.min(Math.max(4, x), largo - lato - 4))}px`;
-  tasto.style.top = `${Math.round(Math.min(Math.max(4, y), alto - lato - 4))}px`;
+/** Where the bubble goes: the saved spot, or bottom right next to the chat. */
+function placeButton(button, dot = game.settings.get(MODULE, "buttonSpot")) {
+  const side = button.offsetWidth || 48;
+  const wide = window.innerWidth;
+  const top = window.innerHeight;
+  const x = Number.isFinite(dot?.x) ? dot.x * wide : wide - 330 - side;
+  const y = Number.isFinite(dot?.y) ? dot.y * top : top - 110 - side;
+  // Never off screen: a shrunken window must not lose the bubble past the
+  // edge, where nobody finds it again.
+  button.style.left = `${Math.round(Math.min(Math.max(4, x), wide - side - 4))}px`;
+  button.style.top = `${Math.round(Math.min(Math.max(4, y), top - side - 4))}px`;
 }
 
 /**
- * Trascinare e premere sono lo stesso gesto fino a quando il dito non si
- * sposta: sotto i cinque pixel e' un clic e apre l'Agent, oltre e' uno
- * spostamento e non apre niente. Il punto si salva al rilascio, non a ogni
- * movimento — un'impostazione scritta sessanta volte al secondo e' un
- * rumore che nessuno vuole.
+ * Dragging and pressing are the same gesture until the pointer moves:
+ * under five pixels it is a click and opens the Agent, beyond that it is a
+ * move and opens nothing. The point is saved on release, not on every
+ * movement — a setting written sixty times a second is noise nobody
+ * wants.
  */
-function agganciaBolla(tasto) {
-  let partenza = null;
-  let spostato = false;
+function hookBubble(button) {
+  let start = null;
+  let moved = false;
 
-  tasto.addEventListener("pointerdown", (evento) => {
-    if (evento.button !== 0) return;
-    partenza = {
-      x: evento.clientX, y: evento.clientY,
-      left: tasto.offsetLeft, top: tasto.offsetTop
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    start = {
+      x: event.clientX, y: event.clientY,
+      left: button.offsetLeft, top: button.offsetTop
     };
-    spostato = false;
-    tasto.setPointerCapture(evento.pointerId);
+    moved = false;
+    button.setPointerCapture(event.pointerId);
   });
 
-  tasto.addEventListener("pointermove", (evento) => {
-    if (!partenza) return;
-    const dx = evento.clientX - partenza.x;
-    const dy = evento.clientY - partenza.y;
-    if (!spostato && Math.hypot(dx, dy) < 5) return;
-    spostato = true;
-    tasto.classList.add("in-trascinamento");
-    const lato = tasto.offsetWidth;
-    tasto.style.left = `${Math.min(Math.max(4, partenza.left + dx), window.innerWidth - lato - 4)}px`;
-    tasto.style.top = `${Math.min(Math.max(4, partenza.top + dy), window.innerHeight - lato - 4)}px`;
+  button.addEventListener("pointermove", (event) => {
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    moved = true;
+    button.classList.add("in-drag");
+    const side = button.offsetWidth;
+    button.style.left = `${Math.min(Math.max(4, start.left + dx), window.innerWidth - side - 4)}px`;
+    button.style.top = `${Math.min(Math.max(4, start.top + dy), window.innerHeight - side - 4)}px`;
   });
 
-  tasto.addEventListener("pointerup", async () => {
-    if (!partenza) return;
-    partenza = null;
-    tasto.classList.remove("in-trascinamento");
-    if (!spostato) {
-      apriAgentGiusto();
+  button.addEventListener("pointerup", async () => {
+    if (!start) return;
+    start = null;
+    button.classList.remove("in-drag");
+    if (!moved) {
+      openProperAgent();
       return;
     }
-    await game.settings.set(MODULO, "puntoTasto", {
-      x: tasto.offsetLeft / window.innerWidth,
-      y: tasto.offsetTop / window.innerHeight
+    await game.settings.set(MODULE, "buttonSpot", {
+      x: button.offsetLeft / window.innerWidth,
+      y: button.offsetTop / window.innerHeight
     });
   });
 
-  tasto.addEventListener("pointercancel", () => {
-    partenza = null;
-    tasto.classList.remove("in-trascinamento");
+  button.addEventListener("pointercancel", () => {
+    start = null;
+    button.classList.remove("in-drag");
   });
 
-  // Da tastiera si apre e basta: il trascinamento e' un gesto del mouse.
-  tasto.addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter" || evento.key === " ") {
-      evento.preventDefault();
-      apriAgentGiusto();
+  // From the keyboard it just opens: dragging is a mouse gesture.
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openProperAgent();
     }
   });
 }
 
-// Lo schermo cambia misura: la bolla resta nel suo angolo e dentro i bordi.
+// The screen changes size: the bubble stays in its corner and inside the edges.
 window.addEventListener("resize", () => {
-  const tasto = document.getElementById("cprx-agent-tasto");
-  if (tasto?.classList.contains("cprx-tasto--flottante")) piazzaTasto(tasto);
+  const button = document.getElementById("cprx-agent-button");
+  if (button?.classList.contains("cprx-button--floating")) placeButton(button);
 });
 
 Hooks.once("ready", async () => {
-  inserisciTasto();
+  insertButton();
 
-  // Il personaggio assegnato all'utente deve essere raggiungibile anche se
-  // non ha ancora aperto l'Agent. Gli altri prendono il numero all'apertura.
-  const mio = game.user?.character;
-  if (mio?.isOwner && !numeroDi(mio)) await assegnaNumero(mio);
+  // The character assigned to the user must be reachable even if they have
+  // not opened the Agent yet. The others get their number on opening.
+  const myNumber = game.user?.character;
+  if (myNumber?.isOwner && !numberOf(myNumber)) await assignNumber(myNumber);
 
-  // Il QG della prima versione stava sulle schede: un GM solo lo raccoglie
-  // nel conto della squadra, una volta.
-  if (game.user.isGM && sonoIlPostino()) await migraQgVecchio();
+  // The first version's HQ lived on the sheets: one GM gathers it into the
+  // team's account, once.
+  if (game.user.isGM && amThePostman()) await migrateHqOld();
 
-  // L'archivio della posta prima della 0.19.3 era un elenco: il postino lo
-  // converte su tutte le schede, una volta (vedi `migraFilo()`).
-  if (game.user.isGM && sonoIlPostino()) {
-    for (const attore of game.actors) {
-      try { await migraFilo(attore); } catch (errore) { console.warn("cprx-agent | archivio non convertito:", attore.name, errore); }
+  // Before 0.19.3 the mail archive was a list: the postman converts it on
+  // every sheet, once (see `migrateThread()`).
+  if (game.user.isGM && amThePostman()) {
+    for (const actor of game.actors) {
+      try { await migrateThread(actor); } catch (error) { console.warn("cprx-agent | archivio non convertito:", actor.name, error); }
     }
   }
 
-  // Una sessione nuova, se l'ultima e' di un'altra sera.
-  await sessioneAutomatica();
+  // A new session, if the last one belongs to another evening.
+  await sessionAutomatic();
 
-  // Chi apre per primo fra i GM svuota la giacenza: la posta arrivata mentre
-  // non c'era nessun postino viene archiviata adesso.
-  await consegnaArretrati();
+  // The first GM to open empties the held mail: what arrived while there
+  // was no postman gets archived now.
+  await deliverArrears();
 
-  // La Vetrina si prepara in sottofondo, dopo che il mondo ha finito di
-  // caricare: nei primi secondi Foundry ha di meglio da fare. Solo per chi
-  // la Vetrina la puo' aprire.
-  if (game.settings.get(MODULO, "precaricaVetrina")) {
-    const serve = game.user.isGM || game.actors.some(a => a.isOwner && puoAvereAgent(a));
-    if (serve) window.setTimeout(() => precaricaCatalogo(), 5000);
+  // The Shop gets ready in the background, after the world has finished
+  // loading: in the first seconds Foundry has better things to do. Only for
+  // whoever can open the Shop.
+  if (game.settings.get(MODULE, "preloadShop")) {
+    const needs = game.user.isGM || game.actors.some(a => a.isOwner && canHaveAgent(a));
+    if (needs) window.setTimeout(() => preloadCatalog(), 5000);
   }
 });
 
-/** Se il postino si scollega, il prossimo GM eredita la giacenza. */
+/** If the postman disconnects, the next GM inherits the held mail. */
 Hooks.on("userConnected", () => {
-  if (game.user.isGM) consegnaArretrati();
+  if (game.user.isGM) deliverArrears();
 });
-Hooks.on("renderSceneNavigation", () => inserisciTasto());
+Hooks.on("renderSceneNavigation", () => insertButton());
 
-Hooks.on("getSceneControlButtons", (controls) => {
-  if (!game.settings.get(MODULO, "tastoBarra")) return;
-  const gruppo = controls.find(c => c.name === "token");
-  if (!gruppo) return;
-
-  gruppo.tools.push({
-    name: "cprx-agent", title: "CPRX.ApriAgent",
+buttonBar(() => {
+  if (!game.settings.get(MODULE, "buttonBar")) return null;
+  return {
+    name: "cprx-agent", title: "CPRX.OpenAgent",
     icon: "fa-solid fa-mobile-screen-button", button: true,
-    onClick: () => apriAgentGiusto()
-  });
+    onClick: () => openProperAgent()
+  };
 });
 
 /**
- * Il tasto dipende da chi hai selezionato e da cosa ha in tasca: va
- * rifatto quando cambia l'uno o l'altro. Senza questo resta appeso allo
- * stato di quando e' comparso — visibile su un personaggio che l'Agent non
- * ce l'ha, o assente su uno che l'ha appena comprato.
+ * The button depends on who you selected and what they carry: it must be
+ * redone when either changes. Without this it stays stuck on the state of
+ * when it appeared — visible on a character who has no Agent, or missing
+ * on one who has just bought it.
  */
-Hooks.on("controlToken", () => inserisciTasto());
+Hooks.on("controlToken", () => insertButton());
 
-for (const evento of ["createItem", "deleteItem"]) {
-  Hooks.on(evento, (oggetto) => {
-    if (!NOMI_AGENT.test(oggetto?.name ?? "")) return;
-    if (oggetto.parent?.id !== attoreCorrente()?.id) return;
-    inserisciTasto();
+for (const event of ["createItem", "deleteItem"]) {
+  Hooks.on(event, (subject) => {
+    if (!NAMES_AGENT.test(subject?.name ?? "")) return;
+    if (subject.parent?.id !== actorCurrent()?.id) return;
+    insertButton();
   });
 }
 
-Hooks.on("getActorSheetHeaderButtons", (scheda, bottoni) => {
-  const attore = scheda.document ?? scheda.actor;
-  if (!attore?.isOwner) return;
-  if (!puoAvereAgent(attore)) return;
-
-  bottoni.unshift({
-    label: "Agent", class: "cprx-agent-scheda",
+buttonSheet((actor) => {
+  if (!actor?.isOwner) return null;
+  if (!canHaveAgent(actor)) return null;
+  return {
+    label: "Agent", class: "cprx-agent-sheet",
     icon: "fa-solid fa-mobile-screen-button",
-    onclick: () => Agent.apri(attore)
-  });
+    action: () => Agent.open(actor)
+  };
 });
 
 /**
- * Quali avvisi ha gia' suonato questo client. Parte dall'ora di avvio: chi
- * apre Foundry non deve sentire venti avvisi vecchi tutti insieme, quelli
- * li trova scritti nel quadro.
+ * Which notices this client has already rung. It starts from the start
+ * time: whoever opens Foundry must not hear twenty old notices at once,
+ * they find those written on the dashboard.
  */
-const AVVIO_CLIENT = adesso();
-const avvisiSuonati = new Map();
+const BOOT_CLIENT = now();
+const noticesPlayed = new Map();
 
-function suonaAvvisi(attore) {
-  const dopo = avvisiSuonati.get(attore.id) ?? AVVIO_CLIENT;
-  const nuovi = avvisiDi(attore).filter(a => a.squilla && a.quando > dopo);
-  if (!nuovi.length) return;
-  avvisiSuonati.set(attore.id, Math.max(...nuovi.map(a => a.quando)));
-  suona(SUONO_MESSAGGIO);
-  for (const a of nuovi) {
-    ui.notifications.info(a.testo ? `${a.titolo} — ${a.testo}` : a.titolo);
+function playNotices(actor) {
+  const after = noticesPlayed.get(actor.id) ?? BOOT_CLIENT;
+  const added = noticesOf(actor).filter(a => a.ring && a.when > after);
+  if (!added.length) return;
+  noticesPlayed.set(actor.id, Math.max(...added.map(a => a.when)));
+  play(SOUND_MESSAGE);
+  for (const a of added) {
+    ui.notifications.info(a.text ? `${a.title} — ${a.text}` : a.title);
   }
 }
 
-/** Quante proposte per il QG aveva ogni scheda l'ultima volta che l'abbiamo vista. */
-const PROPOSTE_VISTE = new Map();
+/** How many HQ proposals each sheet had the last time we saw it. */
+const PROPOSALS_SEEN = new Map();
 
 /**
- * I guai di HusTool gia' annunciati al master, per id. Si parte da quelli
- * che ci sono all'avvio: un guaio di ieri non e' una notizia, sta nella
- * scheda «effetti attivi» finche' il master non lo segna fatto.
+ * The HusTool trouble already announced to the master, by id. It starts
+ * from what exists at startup: yesterday's trouble is not news, it stays in
+ * the "active effects" tab until the master marks it done.
  */
-const GUAI_VISTI = new Set();
+const TROUBLE_SEEN = new Set();
 Hooks.once("ready", () => {
-  for (const attore of game.actors) for (const v of guaiHustool(attore)) GUAI_VISTI.add(v.id);
+  for (const actor of game.actors) for (const v of troubleHustool(actor)) TROUBLE_SEEN.add(v.id);
 });
 
-/** Le chiavi che la console non mostra: cambiarle non la ridisegna. */
-const SOLO_TELEFONO = new Set(["bannerVisto", "chiamateViste", "zpostLette", "letti", "sfondo"]);
+/** The keys the console does not show: changing them does not redraw it. */
+const ONLY_PHONE = new Set(["bannerSeen", "callsSeen", "zpostRead", "readMarks", "wallpaper"]);
 
-Hooks.on("updateActor", (attore, cambi, opzioni, idUtente) => {
-  const nostri = foundry.utils.getProperty(cambi, `flags.${MODULO}`);
-  if (!nostri) {
-    // Soldi e reputazione stanno sulla scheda, non nei flag: il master che
-    // li cambia a mano dalla scheda deve vederli anche nella Banca, in
-    // StreetWire e nella console, senza riaprire niente.
-    if (foundry.utils.hasProperty(cambi, "system.wealth") || foundry.utils.hasProperty(cambi, "system.reputation")) {
-      Agent.istanze.get(attore.id)?.aggiorna();
-      AgentMaster.istanza?.aggiorna();
+Hooks.on("updateActor", (actor, changes, options, idUser) => {
+  const our = foundry.utils.getProperty(changes, `flags.${MODULE}`);
+  if (!our) {
+    // Money and reputation live on the sheet, not in the flags: a master who
+    // changes them by hand on the sheet must see them in the Bank, in
+    // StreetWire and in the console too, without reopening anything.
+    if (foundry.utils.hasProperty(changes, "system.wealth") || foundry.utils.hasProperty(changes, "system.reputation")) {
+      Agent.instances.get(actor.id)?.refresh();
+      AgentMaster.instance?.refresh();
     }
     return;
   }
 
-  Agent.istanze.get(attore.id)?.aggiorna();
-  // Il saldo di un giocatore cambia sotto gli occhi del master. I segni di
-  // «gia' visto» e lo sfondo invece stanno solo dentro il telefono, e la
-  // console non ne mostra nessuno: ridisegnarla per quelli era lavoro a vuoto.
-  if (Object.keys(nostri).some(chiave => !SOLO_TELEFONO.has(chiave))) AgentMaster.istanza?.aggiorna();
+  Agent.instances.get(actor.id)?.refresh();
+  // A player's balance changes in front of the master. The "already seen"
+  // marks and the wallpaper live only inside the phone, and the console
+  // shows none of them: redrawing it for those was wasted work.
+  if (Object.keys(our).some(key => !ONLY_PHONE.has(key))) AgentMaster.instance?.refresh();
 
-  // Una proposta per il QG la vede tutto il tavolo, non solo chi l'ha fatta;
-  // e al master arriva un avviso, perche' tocca a lui approvarla.
-  if ("qgProposte" in nostri) {
-    for (const finestra of Agent.istanze.values()) finestra.aggiorna();
-    // Solo quando crescono: ritirare una proposta non e' una notizia.
-    const nuove = (nostri.qgProposte ?? []).length;
-    const prima = PROPOSTE_VISTE.get(attore.id) ?? 0;
-    PROPOSTE_VISTE.set(attore.id, nuove);
-    if (game.user.isGM && idUtente !== game.user.id && nuove > prima && sonoIlPostino()) {
-      ui.notifications.info(game.i18n.format("CPRX.QgAvvisoMaster", { chi: identita(attore).handle }));
+  // An HQ proposal is seen by the whole table, not only by whoever made it;
+  // and the master gets a notice, because it is theirs to approve.
+  if ("hqProposals" in our) {
+    for (const win of Agent.instances.values()) win.refresh();
+    // Only when they grow: withdrawing a proposal is not news.
+    const added = (our.hqProposals ?? []).length;
+    const first = PROPOSALS_SEEN.get(actor.id) ?? 0;
+    PROPOSALS_SEEN.set(actor.id, added);
+    if (game.user.isGM && idUser !== game.user.id && added > first && amThePostman()) {
+      ui.notifications.info(game.i18n.format("CPRX.HqNoticeMaster", { who: identity(actor).handle }));
     }
   }
 
-  // Un lavoretto di HusTool finito nei guai: con un 10 il manuale manda il
-  // master alla tabella degli incontri, e la carta in chat da sola si perde.
-  if ("hustool" in nostri && game.user.isGM && sonoIlPostino()) {
-    for (const v of guaiHustool(attore)) {
-      if (GUAI_VISTI.has(v.id)) continue;
-      GUAI_VISTI.add(v.id);
-      ui.notifications.warn(game.i18n.format("CPRX.HusGuaiMaster", { chi: identita(attore).handle }));
+  // A HusTool gig that ended in trouble: on a 10 the rulebook sends the
+  // master to the encounter table, and the chat card alone gets lost.
+  if ("hustool" in our && game.user.isGM && amThePostman()) {
+    for (const v of troubleHustool(actor)) {
+      if (TROUBLE_SEEN.has(v.id)) continue;
+      TROUBLE_SEEN.add(v.id);
+      ui.notifications.warn(game.i18n.format("CPRX.HusTroubleMaster", { who: identity(actor).handle }));
     }
   }
 
-  if (idUtente === game.user.id) return;
-  if (!attore.isOwner) return;
+  if (idUser === game.user.id) return;
+  if (!actor.isOwner) return;
 
-  // Gli avvisi che squillano: suono e finestrella per chi gioca quella
-  // scheda — non per il GM, che li ha scritti o li vede dalla console.
-  if (nostri.calendario?.avvisi && !game.user.isGM) suonaAvvisi(attore);
+  // The notices that ring: sound and popup for whoever plays that sheet —
+  // not for the GM, who wrote them or sees them from the console.
+  if (our.calendar?.notices && !game.user.isGM) playNotices(actor);
 
-  if (!game.settings.get(MODULO, "avvisaModifiche")) return;
+  if (!game.settings.get(MODULE, "notifyChanges")) return;
 
-  // Il postino riscrive il filo a ogni messaggio: per quello l'avviso c'e'
-  // gia', ed e' quello del messaggio. La banca ha il suo avviso quando
-  // arrivano i soldi. Qui interessano solo le modifiche a mano, tipo un
-  // lavoro aggiunto dal master.
+  // The postman rewrites the thread on every message: for that there is a
+  // notice already, the message's own. The bank has its notice when the
+  // money arrives. Here only the changes by hand matter, like a gig added
+  // by the master.
   //
-  // `calendario` e `casa` sono zitte per lo stesso motivo: quando il tempo
-  // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
-  // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
-  // scatta seppellisce il tavolo di finestrelle.
-  const zitte = new Set(["filo", "posta", "letti", "zpostLette", "richiesteChiuse", "banca", "calendario", "casa", "bannerVisto", "roachrace", "qgProposte",
-    "hustool", "watchbox", "alex", "fortifyStorico"]);
-  const chiavi = Object.keys(nostri);
-  if (chiavi.length && chiavi.every(c => zitte.has(c))) return;
+  // `calendar` and `housing` are quiet for the same reason: when time
+  // moves the module writes on every sheet of the table at once, and the
+  // notice inside the Agent already said it. Without this, a month that
+  // ticks over buries the table in popups.
+  const quiet = new Set(["thread", "mail", "readMarks", "zpostRead", "requestsClosed", "bank", "calendar", "housing", "bannerSeen", "roachrace", "hqProposals",
+    "hustool", "watchbox", "alex", "fortifyHistory"]);
+  const keys = Object.keys(our);
+  if (keys.length && keys.every(c => quiet.has(c))) return;
 
-  ui.notifications.info(game.i18n.format("CPRX.AvvisoAggiornamento", { nome: attore.name }));
+  ui.notifications.info(game.i18n.format("CPRX.NoticeUpdate", { name: actor.name }));
 });
 
 /**
- * L'orologio del mondo si e' mosso. Le conseguenze stanno qui e non nei
- * tasti della console di proposito: cosi' scattano anche se a muovere il
- * tempo e' qualcos'altro — la barra di Foundry, una macro, un altro modulo
- * di calendario. `tempoAvanzato()` fa passare un GM solo.
+ * The world clock moved. The consequences live here and not in the
+ * console's buttons on purpose: so they trigger even if something else
+ * moves time — Foundry's bar, a macro, another calendar module.
+ * `timeAdvanced()` lets one GM only through.
  */
-Hooks.on("updateWorldTime", async (nuovo, delta, opzioni) => {
+Hooks.on("updateWorldTime", async (fresh, delta, options) => {
   try {
-    await tempoAvanzato(nuovo, delta, opzioni);
-  } catch (errore) {
-    console.error("cprx-agent | conseguenze del tempo non applicate:", errore);
+    await timeAdvanced(fresh, delta, options);
+  } catch (error) {
+    console.error("cprx-agent | conseguenze del tempo non applicate:", error);
   }
-  AgentMaster.istanza?.aggiorna();
-  for (const finestra of Agent.istanze.values()) finestra.aggiorna();
+  AgentMaster.instance?.refresh();
+  for (const win of Agent.instances.values()) win.refresh();
 });
 
 /**
- * La busta arriva a tutti i client. Ognuno fa la sua parte e una sola:
- * il postino la archivia e la cancella, l'applicante scrive le conseguenze
- * sulla scheda che le subisce, il destinatario suona e avvisa.
+ * The envelope reaches every client. Each does its part, and one only:
+ * the postman archives and deletes it, the applier writes the consequences
+ * on the sheet that suffers them, the recipient rings and notifies.
  */
-Hooks.on("createChatMessage", async (messaggio) => {
-  const f = messaggio.flags?.[MODULO];
-  if (!f?.tipo) return;
+Hooks.on("createChatMessage", async (message) => {
+  const f = message.flags?.[MODULE];
+  if (!f?.type) return;
 
-  // Duello perso: il perdente si brucia l'Agent da solo.
-  if (f.perdente) {
-    const perdente = game.actors.get(f.perdente);
-    if (perdente && toccaAMe(perdente) && esitoAutentico(messaggio, f)) {
-      const conseguenze = await bruciaAgent(perdente);
-      if (conseguenze.length) {
-        await annuncia(perdente, APP_ACQUISTABILI.gladiator.icona,
-          APP_ACQUISTABILI.gladiator.nome, conseguenze.join(" "));
+  // Duel lost: the loser burns their own Agent.
+  if (f.loser) {
+    const loser = game.actors.get(f.loser);
+    if (loser && fallsToMe(loser) && outcomeAuthentic(message, f)) {
+      const consequences = await burnAgent(loser);
+      if (consequences.length) {
+        await announce(loser, APP_PURCHASABLE.gladiator.icon,
+          APP_PURCHASABLE.gladiator.name, consequences.join(" "));
       }
     }
   }
 
-  // Accredito in banca: soldi sulla scheda piu' una riga di registro, e
-  // tutti e due li scrive il client eletto per quella scheda.
-  if (f.accredito?.su) {
-    const beneficiario = game.actors.get(f.accredito.su);
-    if (beneficiario && toccaAMe(beneficiario)) await applicaAccredito(f);
+  // Bank credit: money on the sheet plus a log row, and the client elected
+  // for that sheet writes both.
+  if (f.credit?.target) {
+    const beneficiary = game.actors.get(f.credit.target);
+    if (beneficiary && fallsToMe(beneficiary)) await applyCredit(f);
   }
 
-  // Effetti che vanno scritti su una scheda che il mittente non possiede.
-  if (f.applica?.su) {
-    const bersaglio = game.actors.get(f.applica.su);
-    if (bersaglio && toccaAMe(bersaglio)) await applicaRemoto(f);
+  // Effects that must be written on a sheet the sender does not own.
+  if (f.apply?.target) {
+    const target = game.actors.get(f.apply.target);
+    if (target && fallsToMe(target)) await applyRemote(f);
   }
 
-  // Gli ordini su Garden (cuori, commenti, cancellazioni) li esegue
-  // `consegna()`, che chiama solo il postino: un GM solo, e anche per le
-  // buste rimaste in giacenza.
+  // Garden orders (hearts, comments, deletions) are run by `deliver()`,
+  // which only the postman calls: one GM only, also for envelopes left
+  // in storage.
 
-  const autore = messaggio.author?.id ?? messaggio.user?.id;
+  const author = message.author?.id ?? message.user?.id;
 
-  if (f.tipo === TIPO.ROACH) {
-    if (f.corsa && autore !== game.user.id) avvisaCorsaRoach(f);
-    for (const finestra of Agent.istanze.values()) {
-      if (finestra.stato?.app === "roachrace") finestra.aggiorna();
+  if (f.type === TYPE.ROACH) {
+    if (f.race && author !== game.user.id) notifyRaceRoach(f);
+    for (const win of Agent.instances.values()) {
+      if (win.status?.app === "roachrace") win.refresh();
     }
   }
 
-  if (autore !== game.user.id) avvisaDestinatario(f);
+  if (author !== game.user.id) notifyRecipient(f);
 
-  // Il numero libero del master: la console si aggiorna subito, senza
-  // aspettare che il postino archivi, e il GM sente arrivare la posta.
-  if (f.aMaster || f.daMaster) {
-    if (autore !== game.user.id) avvisaMaster(f);
-    AgentMaster.istanza?.aggiorna();
+  // The master's NPC number: the console updates at once, without waiting
+  // for the postman to archive, and the GM hears the mail arrive.
+  if (f.toMaster || f.fromMaster) {
+    if (author !== game.user.id) notifyMaster(f);
+    AgentMaster.instance?.refresh();
   }
 
-  // Per ultimo, cosi' chi doveva leggerla l'ha gia' letta. Una busta per
-  // volta: due consegne sovrapposte leggevano tutte e due l'archivio di
-  // prima, e l'ultima a scrivere cancellava l'altra.
-  if (sonoIlPostino()) await inCoda("postino", () => consegna(messaggio));
-  else for (const id of [f.daAttore, f.aAttore]) {
-    if (id) Agent.istanze.get(id)?.aggiorna();
+  // Last, so whoever had to read it has already read it. One envelope at a
+  // time: two overlapping deliveries both read the archive from before,
+  // and the last to write wiped out the other.
+  if (amThePostman()) await inQueue("postman", () => deliver(message));
+  else for (const id of [f.fromActor, f.toActor]) {
+    if (id) Agent.instances.get(id)?.refresh();
   }
 });
 
 /**
- * Una busta cancellata prima della consegna — «Svuota chat», un modulo che
- * pota la chat — la consegna lo stesso il postino. Vedi
- * `salvaBustaCancellata()`.
+ * An envelope deleted before delivery — "Clear chat", a module that prunes
+ * the chat — is delivered by the postman all the same. See
+ * `saveEnvelopeDeleted()`.
  */
-Hooks.on("deleteChatMessage", (messaggio) => {
-  if (messaggio.flags?.[MODULO]?.tipo) salvaBustaCancellata(messaggio);
+Hooks.on("deleteChatMessage", (message) => {
+  if (message.flags?.[MODULE]?.type) saveEnvelopeDeleted(message);
 });
 
 /**
- * Quello che arriva al numero libero. Prima non suonava niente: un
- * giocatore scriveva al «fixer» e il master se ne accorgeva solo aprendo la
- * console. Una chiamata apre la console da sola — squilla adesso, e fra 45
- * secondi non squilla piu'.
+ * What reaches an NPC's number. It used to ring nothing: a player wrote to
+ * the "fixer" and the master noticed only by opening the console. A call
+ * opens the console by itself — it rings now, and in 45 seconds it no
+ * longer rings.
  */
-function avvisaMaster(f) {
-  if (!game.user.isGM || !f.aMaster) return;
-  // Un PNG che scrive a un altro PNG non e' posta in arrivo: e' il master
-  // che parla da solo.
-  if (identitaPerNumero(f.da)) return;
-  const nome = attorePerNumero(f.da)?.name || f.daNome || f.da || "—";
-  // A quale PNG: con piu' identita' «messaggio da Kiwi» non dice chi deve
-  // rispondere.
-  const destinatario = identitaMasterTutte().find(i => voceDiIdentita(f, i));
-  const png = destinatario?.nome || destinatario?.numero || "—";
-  switch (f.tipo) {
-    case TIPO.SMS:
-      suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMessaggio", { nome, png }));
+function notifyMaster(f) {
+  if (!game.user.isGM || !f.toMaster) return;
+  // An NPC writing to another NPC is not incoming mail: it is the master
+  // talking to themselves.
+  if (identityForNumber(f.from)) return;
+  const name = actorForNumber(f.from)?.name || f.fromName || f.from || "—";
+  // To which NPC: with several identities "message from Kiwi" does not say
+  // who must answer.
+  const recipient = identityMasterAll().find(i => entryOfIdentity(f, i));
+  const npc = recipient?.name || recipient?.number || "—";
+  switch (f.type) {
+    case TYPE.SMS:
+      play(SOUND_MESSAGE);
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMessage", { name, npc: npc }));
       break;
-    case TIPO.EMAIL:
-      suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoMail",
-        { nome, png, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
+    case TYPE.EMAIL:
+      play(SOUND_MESSAGE);
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMail",
+        { name, npc: npc, subject: f.subject || game.i18n.localize("CPRX.ZpostWithoutSubject") }));
       break;
-    case TIPO.CHIAMATA:
-      if (f.stato !== "squilla") break;
-      suona(SUONO_CHIAMATA);
-      ui.notifications.info(game.i18n.format("CPRX.MasterAvvisoChiamata", { nome, png }));
-      AgentMaster.apri();
+    case TYPE.CALL:
+      if (f.status !== "ring") break;
+      play(SOUND_CALL);
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeCall", { name, npc: npc }));
+      AgentMaster.open();
       break;
   }
 }
 
-/** Suono e notifica per chi riceve, con il numero coperto se e' coperto. */
-function avvisaDestinatario(f) {
-  const destinatario = f.aAttore ? game.actors.get(f.aAttore) : null;
-  if (!destinatario || !toccaAMe(destinatario)) return;
-  if (agentDistrutto(destinatario)) return;
+/** Sound and notification for the recipient, with the number hidden if it is hidden. */
+function notifyRecipient(f) {
+  const recipient = f.toActor ? game.actors.get(f.toActor) : null;
+  if (!recipient || !fallsToMe(recipient)) return;
+  if (agentDestroyed(recipient)) return;
 
-  const nome = (f.anonimo && !vedoInChiaro())
-    ? game.i18n.localize("CPRX.Sconosciuto")
-    : (f.daNome || f.da);
+  const name = (f.anonymous && !seeInClear())
+    ? game.i18n.localize("CPRX.Unknown")
+    : (f.fromName || f.from);
 
-  switch (f.tipo) {
-    case TIPO.SMS:
-      suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoMessaggio", { nome }));
+  switch (f.type) {
+    case TYPE.SMS:
+      play(SOUND_MESSAGE);
+      ui.notifications.info(game.i18n.format("CPRX.NoticeMessage", { name }));
       break;
 
-    // Una mail arriva come un messaggio: stesso suono, e l'avviso dice
-    // l'oggetto, che e' la cosa che fa decidere se aprirla adesso.
-    case TIPO.EMAIL:
-      suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoMail",
-        { nome, oggetto: f.oggetto || game.i18n.localize("CPRX.ZpostSenzaOggetto") }));
+    // A mail arrives like a message: same sound, and the notice gives the
+    // subject, which is what decides whether to open it now.
+    case TYPE.EMAIL:
+      play(SOUND_MESSAGE);
+      ui.notifications.info(game.i18n.format("CPRX.NoticeMail",
+        { name, subject: f.subject || game.i18n.localize("CPRX.ZpostWithoutSubject") }));
       break;
 
-    case TIPO.CHIAMATA:
-      if (f.stato !== "squilla") break;
-      suona(SUONO_CHIAMATA);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoChiamata", { nome }));
-      if (game.settings.get(MODULO, "apriSuChiamata")) Agent.apri(destinatario);
+    case TYPE.CALL:
+      if (f.status !== "ring") break;
+      play(SOUND_CALL);
+      ui.notifications.info(game.i18n.format("CPRX.NoticeCall", { name }));
+      if (game.settings.get(MODULE, "openOnCall")) Agent.open(recipient);
       break;
 
-    case TIPO.SFIDA:
-      if (f.stato !== "invito") break;
-      suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoSfida", { nome }));
+    case TYPE.CHALLENGE:
+      if (f.status !== "invite") break;
+      play(SOUND_MESSAGE);
+      ui.notifications.info(game.i18n.format("CPRX.NoticeChallenge", { name }));
       break;
 
-    case TIPO.SERVIZIO:
-      suona(SUONO_MESSAGGIO);
-      ui.notifications.info(game.i18n.format("CPRX.AvvisoRisposta", { titolo: f.titolo ?? "" }));
+    case TYPE.SERVICE:
+      play(SOUND_MESSAGE);
+      ui.notifications.info(game.i18n.format("CPRX.NoticeAnswer", { title: f.title ?? "" }));
       break;
   }
 }
 
 /**
- * Le buste non si vedono mai in chat, nemmeno per un istante e nemmeno dal
- * GM: la corrispondenza sta nell'Agent. Quelle che restano in giacenza sono
- * comunque nascoste, quindi il log resta pulito anche senza un postino.
+ * Envelopes never show in chat, not even for an instant and not even to
+ * the GM: correspondence lives in the Agent. Those left in storage are
+ * hidden anyway, so the log stays clean even without a postman.
  */
-Hooks.on("renderChatMessage", (messaggio, html) => {
-  if (!messaggio.flags?.[MODULO]?.tipo) return;
+messageRendered((message, element) => {
+  if (!message.flags?.[MODULE]?.type) return;
+  if (!element?.style) return;
 
-  const elemento = html?.[0] ?? html;
-  if (!elemento?.style) return;
-
-  elemento.style.display = "none";
+  element.style.display = "none";
 });
 
-Hooks.on("getActorDirectoryEntryContext", (html, voci) => {
-  voci.push({
-    name: game.i18n.localize("CPRX.ApriAgent"),
-    icon: '<i class="fa-solid fa-mobile-screen-button"></i>',
-    condition: (li) => {
-      const attore = game.actors.get(li.data("documentId"));
-      return !!attore?.isOwner && puoAvereAgent(attore);
-    },
-    callback: (li) => Agent.apri(game.actors.get(li.data("documentId")))
-  });
+entryContactsActors({
+  name: () => game.i18n.localize("CPRX.OpenAgent"),
+  icon: '<i class="fa-solid fa-mobile-screen-button"></i>',
+  condition: (actor) => !!actor?.isOwner && canHaveAgent(actor),
+  action: (actor) => Agent.open(actor)
 });
 
 /* ------------------------------------------------------------------ */
-/* Uso da macro                                                        */
+/* Use from a macro                                                    */
 /*                                                                     */
 /*   const api = game.modules.get("cprx-agent").api;                   */
-/*   api.Agent.apri(game.actors.getName("Zero"));                      */
+/*   api.Agent.open(game.actors.getName("Zero"));                      */
 /*                                                                     */
-/* Regalare un'App senza farla pagare:                                 */
+/* Giving an App without charging for it:                              */
 /*   const a = game.actors.getName("Zero");                            */
 /*   await a.setFlag("cprx-agent", "appPossedute", ["ncpd"]);          */
 /*   await a.setFlag("cprx-agent", "appInstallate", ["ncpd"]);         */

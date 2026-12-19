@@ -1,0 +1,62 @@
+  {{#if viewList}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    <div class="agent-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" value="{{search}}"
+             placeholder="{{localize 'CPRX.Search'}}" />
+    </div>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.ListEmpty"}}</p>
+    {{else}}
+    {{!-- Separate cards, not rows: a note reads from the list, and three
+          lines of text say much more than a title. --}}
+    <div class="agent-notes">
+      {{#each entries}}
+      <article class="agent-note-sheet{{#if ../formatted}} openable{{/if}}"
+               {{#if ../formatted}}data-action="notesOpen" data-id="{{this.id}}"{{/if}}>
+        <header>
+          <span class="agent-note-title">
+            {{this.title}}
+            {{#if this.fromMaster}}<i class="fa-solid fa-tower-broadcast agent-fromMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
+          </span>
+          {{#if this.when}}<span class="agent-label">{{this.when}}</span>{{/if}}
+        </header>
+        {{#if this.body}}<p class="agent-note-text">{{this.body}}</p>{{/if}}
+        {{#if this.checks.totals}}
+        <span class="agent-note-account"><i class="fa-solid fa-list-check"></i> {{this.checks.done}}/{{this.checks.totals}}</span>
+        {{/if}}
+
+        <div class="agent-gig-actions">
+          {{#unless this.hidden}}
+          <button type="button" class="agent-only-icon agent-round-small" data-action="edit"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          {{/unless}}
+          {{#if ../canWrite}}
+          <button type="button" class="agent-only-icon agent-round-small" data-action="remove"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          {{/if}}
+        </div>
+      </article>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{!-- The add button sits at the bottom, where reading ends, and is no
+          longer a plus in a corner of the header. --}}
+    {{#if canWrite}}
+    <button type="button" class="agent-button-long" data-action="new">{{labelNew}}</button>
+    {{/if}}
+  </div>
+  {{/if}}

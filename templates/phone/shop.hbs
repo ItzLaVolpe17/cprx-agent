@@ -1,0 +1,128 @@
+  {{#if viewShop}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
+    </header>
+
+    {{!-- The search is always at the top and works without choosing a
+          category: before, you had to open a menu to do anything at all. --}}
+    <div class="agent-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" value="{{search}}" placeholder="{{localize 'CPRX.Search'}}" />
+      <button type="button" class="agent-only-icon" data-action="search" title="{{localize 'CPRX.Search'}}">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    {{#if loading}}
+    {{!-- The catalogue is still being built: the Shop says how far along it
+          is and redraws by itself when done. A timer updates the numbers on
+          the DOM, not a redraw. --}}
+    <div class="agent-shop-waiting">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <p>{{localize "CPRX.IndexingCatalogs"}}</p>
+      <div class="agent-shop-bar" data-catalog-bar style="--full: 0%"><span></span></div>
+      <span class="agent-label">
+        <span data-catalog-done>{{loading.done}}</span> / <span data-catalog-totals>{{loading.totals}}</span>
+        {{localize "CPRX.ShopCompendiums"}}
+      </span>
+    </div>
+    {{else}}
+
+    {{#if eddiesKnown}}
+    <div class="agent-pills">
+      <button type="button" class="agent-pill {{#unless onlyAffordable}}active{{/unless}}"
+              data-action="affordable" data-all="1">{{localize "CPRX.FilterAll"}}</button>
+      <button type="button" class="agent-pill {{#if onlyAffordable}}active{{/if}}"
+              data-action="affordable">{{localize "CPRX.OnlyAffordable"}}</button>
+    </div>
+    {{/if}}
+
+    {{#if atCounter}}
+    {{!-- Counter: the categories as tiles, not as thirty tabs. --}}
+    <div class="agent-bench">
+      {{#each categories}}
+      <button type="button" class="agent-department" data-action="chooseCategory" data-type="{{this.type}}">
+        <span class="agent-department-name">{{this.label}}</span>
+        <span class="agent-department-count">{{this.count}}</span>
+      </button>
+      {{/each}}
+    </div>
+    {{else}}
+
+    {{!-- Breadcrumb: where you are and how to go back. --}}
+    <div class="agent-crumb">
+      <button type="button" class="agent-crumb-on" data-action="chooseCategory" data-type="">
+        <i class="fa-solid fa-chevron-left"></i>
+        <span>{{localize "CPRX.AllTheCategories"}}</span>
+      </button>
+      {{#if categoryOpen}}
+      <span class="agent-crumb-here">{{categoryOpen}}</span>
+      {{/if}}
+      {{#if underOpen}}
+      <button type="button" class="agent-crumb-filter" data-action="chooseSubcategory" data-under="">
+        {{underOpen}} <i class="fa-solid fa-xmark"></i>
+      </button>
+      {{/if}}
+    </div>
+
+    {{#if hasUnder}}
+    <div class="agent-packs agent-under">
+      {{#each subcategories}}
+      <button type="button" class="agent-tab {{#if this.active}}active{{/if}}"
+              data-action="chooseSubcategory" data-under="{{this.value}}">{{this.label}} <b>{{this.count}}</b></button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
+    {{else}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{howManyShown}} / {{total}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    {{/if}}
+
+    {{!-- One row per item inside a single panel: the image box on the left,
+          price and availability in a column on the right. Availability sits
+          under the price because they are the same question: how much it
+          costs and whether you can find it. --}}
+    <ul class="agent-list agent-shop">
+      {{#each articles}}
+      <li class="agent-entry agent-article {{#if this.tooMuchExpensive}}expensive{{/if}}">
+        <span class="agent-article-photo">
+          {{#if this.image}}<img src="{{this.image}}" alt="" />{{else}}IMG{{/if}}
+        </span>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.labelType}} · {{this.source}}</span>
+        </div>
+        <span class="agent-article-account">
+          <span class="agent-article-price">{{this.priceText}}</span>
+          {{#if this.availability}}
+          <span class="agent-article-stock">{{this.availability}}</span>
+          {{/if}}
+        </span>
+        {{#if ../canWrite}}
+        <button type="button" class="agent-only-icon agent-round-small" data-action="buy" data-uuid="{{this.uuid}}"
+                title="{{localize 'CPRX.Buy'}}"
+                {{#unless this.purchasable}}disabled{{/unless}}{{#if this.tooMuchExpensive}} disabled{{/if}}>
+          <i class="fa-solid fa-cart-plus"></i>
+        </button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if truncated}}
+    <p class="agent-empty">{{localize "CPRX.TooManyResults"}}</p>
+    {{/if}}
+    {{/if}}
+    {{/if}}{{!-- loading --}}
+  </div>
+  {{/if}}

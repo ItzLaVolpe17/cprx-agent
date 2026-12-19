@@ -1,0 +1,164 @@
+  {{#if viewCorp}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{#if corpWithoutBadge}}
+    {{!-- No badge: nothing to show and nothing to do. The master reads
+          where it is assigned, the player reads that it is not their
+          business. --}}
+    <div class="agent-hero agent-corp-badge">
+      <div class="agent-corp-head">
+        <span class="agent-corp-glyph big">?</span>
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{localize "CPRX.CorpWithoutBadge"}}</span>
+          <span class="agent-entry-under">{{localize "CPRX.CorpWithoutBadgeNote"}}</span>
+        </span>
+      </div>
+    </div>
+    {{#if userIsGm}}
+    <p class="agent-note">{{localize "CPRX.CorpAssignFromConsole"}}</p>
+    {{/if}}
+    {{else}}
+
+    {{!-- The badge. The Corporation carries the tint, not the theme: two
+          employees of two different companies do not have the same card. --}}
+    <div class="agent-hero agent-corp-badge" style="--corp-tint: {{corp.color}}">
+      <div class="agent-corp-head">
+        <span class="agent-corp-glyph big">{{corp.glyph}}</span>
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{corp.name}}</span>
+          <span class="agent-entry-under">{{corp.sector}}</span>
+        </span>
+      </div>
+      <div class="agent-cells">
+        <div class="agent-cell">
+          <span class="agent-cell-value">{{corp.level}}</span>
+          <span class="agent-cell-name">{{localize "CPRX.CorpLevel"}}</span>
+        </div>
+        <div class="agent-cell">
+          <span class="agent-cell-value">{{corp.badge}}</span>
+          <span class="agent-cell-name">{{localize "CPRX.CorpBadge"}}</span>
+        </div>
+        <div class="agent-cell">
+          <span class="agent-cell-value {{#unless corp.enabled}}agent-corp-suspended{{/unless}}">{{corpStatus}}</span>
+          <span class="agent-cell-name">{{localize "CPRX.CorpAccess"}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-pills">
+      {{#each corpSheets}}
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="corpSheet" data-sheet="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    {{#if corpBoardOpen}}
+    {{#if hasNotices}}
+    <div class="agent-list">
+      {{#each notices}}
+      <div class="agent-entry agent-corp-notice">
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">{{this.text}}</span>
+          <span class="agent-label">{{this.when}}</span>
+        </span>
+        {{#if this.tag}}<span class="agent-tag">{{this.tag}}</span>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.CorpBoardEmpty"}}</p>
+    {{/if}}
+    {{/if}}
+
+    {{#if corpAccessesOpen}}
+    <div class="agent-list">
+      {{#each accesses}}
+      <div class="agent-entry agent-corp-access {{#if this.open}}open{{else}}closed{{/if}}">
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.note}}</span>
+        </span>
+        <span class="agent-tag">
+          {{localize "CPRX.CorpLevel"}} {{this.level}} ·
+          {{#if this.open}}{{localize "CPRX.CorpOpen"}}{{else}}{{localize "CPRX.CorpClosed"}}{{/if}}
+        </span>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{!-- The company sets the gigs, like the notices: here they are only
+          read. Whoever wants to follow one writes it in their Gigs app,
+          which is another thing and lives on their phone. --}}
+    {{#if corpGigsOpen}}
+    {{#if hasGigs}}
+    <div class="agent-list">
+      {{#each gigs}}
+      <div class="agent-entry agent-corp-gig">
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">{{this.text}}</span>
+          {{#if this.tag}}<span class="agent-label">{{this.tag}}</span>{{/if}}
+        </span>
+        {{#if this.amount}}<span class="agent-entry-figure">{{this.amount}} eb</span>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.CorpGigsEmpty"}}</p>
+    {{/if}}
+    {{/if}}
+
+    {{#if corpBenefitOpen}}
+    <div class="agent-list">
+      {{#each benefit}}
+      <div class="agent-entry agent-corp-benefit {{#if this.enabled}}enabled{{/if}}">
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.note}}</span>
+        </span>
+        <span class="agent-tag">
+          {{#if this.enabled}}{{localize "CPRX.CorpIncluded"}}{{else}}{{localize "CPRX.CorpNotIncluded"}}{{/if}}
+        </span>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if corpHasSheet}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.CorpSheet"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-list">
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.CorpHq"}}</span>
+        <span class="agent-row-value">{{corp.hq}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.CorpExecutive"}}</span>
+        <span class="agent-row-value">{{corp.executive}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.CorpEmployees"}}</span>
+        <span class="agent-row-value">{{corp.employees}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.CorpOffices"}}</span>
+        <span class="agent-row-value">{{corp.offices}}</span>
+      </div>
+    </div>
+    <p class="agent-note">{{corp.notes}}</p>
+    {{/if}}
+
+    <p class="agent-note">{{localize "CPRX.CorpTracked"}}</p>
+    {{/if}}
+  </div>
+  {{/if}}

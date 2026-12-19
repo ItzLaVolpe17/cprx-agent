@@ -1,0 +1,169 @@
+/* ------------------------------------------------------------------ */
+/* Numbered steps inside the Agent                                     */
+/* ------------------------------------------------------------------ */
+/* The same scheme as the master's mail: a form reads like a sentence in
+   three pieces (to whom, how much, confirm) and the next piece appears
+   only once you have done the one before. The round number takes the
+   app's tint; full when the step is done, dimmed when it is not its turn. */
+.cprx-agent .agent-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.65rem 0 0.1rem;
+  font-family: var(--agent-titles, inherit);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--agent-text);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-step > span {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--agent-accent);
+  color: var(--agent-accent);
+  font-family: var(--agent-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+.cprx-agent .agent-step.done > span {
+  background: var(--agent-accent);
+  color: var(--app-on-tint, #0b0d12);
+}
+.cprx-agent .agent-step.off { opacity: 0.38; }
+.cprx-agent .agent-step-title {
+  margin: 0;
+  font-family: var(--agent-titles, inherit);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--agent-text);
+  flex: 0 0 auto;
+}
+
+/* A done step folds into one line: who you chose, and «Change». */
+.cprx-agent .agent-step-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--agent-glass, rgba(255, 255, 255, 0.03));
+  box-shadow: inset 3px 0 0 var(--agent-accent);
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-step-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cprx-agent .agent-shell .agent-step-choice button.agent-button-long,
+.cprx-agent .agent-shell .agent-step-head button.agent-button-long {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+
+/* A contact row to touch: round initials, name, arrow. */
+.cprx-agent .agent-shell button.agent-entry-open.agent-step-row,
+.cprx-agent .agent-shell button.agent-entry-open.agent-step-row:hover {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.1rem 0;
+}
+.cprx-agent .agent-step-row .agent-entry-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--agent-titles, inherit);
+}
+.cprx-agent .agent-step-row > i { color: var(--agent-accent); opacity: 0.7; }
+
+.cprx-agent .agent-step-number { flex: 0 0 auto; }
+.cprx-agent .agent-step-number input { flex: 1 1 auto; min-width: 0; }
+
+/* The head of a step screen inside an app: goes back, and says what you
+   are doing. */
+.cprx-agent .agent-step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-note.critical { color: var(--agent-critical, #ff4d5e); }
+
+/* MedScan: a price-list entry is now a button to choose. The shell's
+   button rule would turn it monospace and centred. */
+.cprx-agent .agent-shell button.agent-pricelist-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.7rem;
+  text-align: left;
+  font-family: var(--agent-titles, inherit);
+  background: var(--agent-panel);
+}
+.cprx-agent .agent-shell button.agent-pricelist-entry.chosen {
+  border-color: var(--agent-accent);
+  box-shadow: inset 3px 0 0 var(--agent-accent);
+  background: color-mix(in srgb, var(--agent-accent) 10%, var(--agent-panel));
+  color: var(--agent-text);
+}
+
+/* --- Gigs: the ones the master gives ---------------------------------- */
+/* A tag under the title says whom it is given to. The crew's takes the
+   app's tint, the personal one stays faint: the first belongs to everyone,
+   the second is a secret between you and the master. */
+.cprx-agent .agent-gig-for {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--agent-faint) 60%, transparent);
+  border-radius: 999px;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+.cprx-agent .agent-gig-for.team {
+  border-color: color-mix(in srgb, var(--agent-accent) 55%, transparent);
+  color: var(--agent-accent);
+}
+
+/* The console: one row per gig, and on the right the status dropdown that
+   writes as soon as it changes. The line on the left shows the status at
+   a glance. */
+.cprx-agent .agent-gig-console > .agent-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.cprx-agent .agent-gig-console > .agent-entry > .agent-entry-open { flex: 1 1 auto; min-width: 0; }
+.cprx-agent .agent-shell .agent-gig-console select.agent-gig-status-choice {
+  flex: 0 0 8.5rem;
+  width: 8.5rem;
+}
+.cprx-agent .agent-gig-console > .status-proposed { box-shadow: inset 3px 0 0 var(--agent-faint); }
+.cprx-agent .agent-gig-console > .status-progress { box-shadow: inset 3px 0 0 #ffc93a; }
+.cprx-agent .agent-gig-console > .status-done { box-shadow: inset 3px 0 0 #5ef2a0; }
+.cprx-agent .agent-gig-console > .status-failed { box-shadow: inset 3px 0 0 #ff4d5e; }
+.cprx-agent .agent-gig-console .agent-entry-under i { opacity: 0.7; margin-right: 0.2rem; }
+.cprx-agent .agent-gig-pay-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+

@@ -1,0 +1,100 @@
+  {{#if viewMedscan}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
+    </header>
+
+    {{#if subscriber}}
+    <p class="agent-note agent-subscriber">
+      <i class="fa-solid fa-star"></i> {{localize "CPRX.MedscanSubscriber"}}
+    </p>
+    {{/if}}
+
+    {{!-- The consultation in progress says what it is for, not only how long
+          it lasts: a timer alone helps nobody at the table. --}}
+    {{#if consult}}
+    <div class="agent-consult">
+      <div class="agent-consult-top">
+        <span class="agent-label">{{localize "CPRX.MedscanInProgress"}}</span>
+        <span class="agent-consult-time">{{consult.left}} min</span>
+      </div>
+      <span class="agent-consult-name">{{consult.label}}</span>
+      <span class="agent-consult-bonus">+{{consult.bonus}}</span>
+      <p class="agent-consult-uses">{{consult.uses}}</p>
+      {{#if consult.for}}
+      <span class="agent-label">{{localize "CPRX.MedscanPaidFrom"}} {{consult.for}}</span>
+      {{/if}}
+    </div>
+    {{/if}}
+
+    {{#if canWrite}}
+    <p class="agent-step {{#if medChoice}}done{{/if}}"><span>1</span> {{localize "CPRX.StepWhatNeeds"}}</p>
+    <div class="agent-pricelist">
+      {{#each levels}}
+      <button type="button" class="agent-pricelist-entry {{#if this.chosen}}chosen{{/if}}"
+              data-action="medscanLevel" data-level="{{this.key}}" {{#if this.tooMuchExpensive}}disabled{{/if}}>
+        <span class="agent-pricelist-head">
+          <span class="agent-pricelist-name">{{this.label}}</span>
+          <span class="agent-pricelist-price">
+            {{#if this.price}}{{this.price}} eb{{else}}{{localize "CPRX.MedscanFree"}}{{/if}}
+          </span>
+        </span>
+        <span class="agent-pricelist-uses">{{this.uses}}</span>
+        <span class="agent-label">+{{this.bonus}} · {{this.hours}} h{{#if this.tooMuchExpensive}} · {{localize "CPRX.MoneyInsufficient"}}{{/if}}</span>
+      </button>
+      {{/each}}
+    </div>
+
+    {{#if medChoice}}
+    <p class="agent-step {{#if medReady}}done{{/if}}"><span>2</span> {{localize "CPRX.StepForWho"}}</p>
+    <div class="agent-pills">
+      <button type="button" class="agent-pill {{#unless medForOther}}active{{/unless}}"
+              data-action="medscanFor" data-for="me">{{localize "CPRX.MedscanForMe"}}</button>
+      <button type="button" class="agent-pill {{#if medForOther}}active{{/if}}"
+              data-action="medscanFor" data-for="other">{{localize "CPRX.MedscanForOther"}}</button>
+    </div>
+    {{#if medForOther}}
+    {{#if transfer.chosen}}
+    <div class="agent-step-choice">
+      <span class="agent-round-initials">{{transfer.chosen.initial}}</span>
+      <span class="agent-step-name">{{transfer.chosen.name}}</span>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-number="">{{localize "CPRX.StepChange"}}</button>
+    </div>
+    {{else}}
+    {{#unless transfer.empty}}
+    <ul class="agent-list">
+      {{#each transfer.recipients}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="{{this.number}}">
+          <span class="agent-round-initials">{{this.initial}}</span>
+          <span class="agent-entry-text">
+            <span class="agent-entry-title">{{this.name}}</span>
+            {{#if this.under}}<span class="agent-entry-under">{{this.under}}</span>{{/if}}
+          </span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/unless}}
+    <div class="agent-row agent-step-number">
+      <input type="text" name="transferNumber" value="" placeholder="{{#if transfer.empty}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
+      <button type="button" class="agent-button-text" data-action="transferNumber">{{localize "CPRX.StepUse"}}</button>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    <button type="button" class="agent-cta {{#unless medReady}}download{{/unless}}"
+            data-action="medscanRequest" data-level="{{medChoice}}">
+      <i class="fa-solid fa-kit-medical"></i> {{medLabel}}
+    </button>
+    {{else}}
+    <p class="agent-step off"><span>2</span> {{localize "CPRX.StepForWho"}}</p>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

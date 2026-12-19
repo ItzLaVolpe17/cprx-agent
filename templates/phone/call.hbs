@@ -1,0 +1,78 @@
+  {{#if viewCall}}
+  <div class="agent-screen agent-call">
+    <span class="agent-call-status">{{call.labelStatus}}</span>
+
+    <div class="agent-call-round" aria-hidden="true">
+      {{#if call.group}}<i class="fa-solid fa-users"></i>
+      {{else}}<span>{{call.initials}}</span>{{/if}}
+    </div>
+
+    <span class="agent-call-name">{{call.name}}</span>
+    <span class="agent-call-number">{{call.labelNumber}}</span>
+    <span class="agent-call-duration" data-duration>{{call.durationText}}</span>
+
+    {{!-- In a group you see who is in and who is still ringing. --}}
+    {{#if call.group}}
+    <ul class="agent-call-people">
+      {{#each call.participants}}
+      <li class="{{#if this.inLine}}in-line{{/if}}">
+        <i class="fa-solid {{#if this.inLine}}fa-phone{{else}}fa-signal{{/if}}"></i>
+        <span>{{this.name}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if invite}}
+    <div class="agent-call-invite">
+      {{#if hasInvitable}}
+      <ul class="agent-list agent-choices">
+        {{#each invitable}}
+        <li class="agent-entry">
+          <label class="agent-choice">
+            <input type="checkbox" name="invite-{{this.number}}" />
+            <span class="agent-entry-title">{{this.name}}</span>
+          </label>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+      <div class="agent-row">
+        <input type="text" name="inviteNumbers" placeholder="{{localize 'CPRX.GroupOthersNumbers'}}" />
+        <button type="button" class="agent-primary agent-only-icon" data-action="callInvite"
+                title="{{localize 'CPRX.CallInvite'}}"><i class="fa-solid fa-user-plus"></i></button>
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- The secondary commands sit in a grid above the red button, as in
+          the design project. They are **only the real ones**: mute,
+          speaker and recording would not exist here, and a button that does
+          nothing is worse than a missing one. --}}
+    {{#if canAdd}}
+    <div class="agent-call-controls">
+      <button type="button" class="agent-call-control" data-action="callAdd">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>{{localize "CPRX.CallAdd"}}</span>
+      </button>
+      <button type="button" class="agent-call-control" data-action="callToBackground">
+        <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
+        <span>{{localize "CPRX.CallBackground"}}</span>
+      </button>
+    </div>
+    {{/if}}
+
+    <div class="agent-call-buttons">
+      {{#if call.fromReply}}
+      <button type="button" class="agent-round agent-round-green" data-action="answerCall"
+              title="{{localize 'CPRX.Answer'}}" aria-label="{{localize 'CPRX.Answer'}}">
+        <i class="fa-solid fa-phone"></i>
+      </button>
+      {{/if}}
+      <button type="button" class="agent-round agent-round-red" data-action="closeCall"
+              title="{{call.labelClose}}" aria-label="{{call.labelClose}}">
+        <i class="fa-solid fa-phone-slash"></i>
+      </button>
+    </div>
+  </div>
+  {{/if}}

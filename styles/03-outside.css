@@ -1,0 +1,170 @@
+/* =====================================================================
+   The chat cards
+   No correspondence goes through here: messages and calls stay in the Agent,
+   and the envelopes carrying them are always hidden. Only the Apps'
+   public cards remain — a roll, a duel, a scan — which
+   live outside the Agent window and so do not see the
+   theme variables: they bring them along.
+   ===================================================================== */
+
+/* The envelope is a means of transport, not something to read. The
+   renderChatMessage hook already hides it; this rule keeps it from
+   flashing in the instant between rendering and the hook. */
+.chat-message:has(.cprx-envelope) { display: none; }
+
+/* The card brings its own background and text, it does not inherit them: outside here the
+   text color is decided by Foundry's theme, and in dark it ended up as dark text
+   on a dark background. A panel that paints itself is readable in
+   both themes, and looks even more like the Agent's screen. */
+.cprx-card {
+  --card-bg: #14141b;
+  --card-line: #2e2e3c;
+  --card-accent: #f5d90a;
+  --card-text: #e8e6f0;
+  --card-faint: #9a97ab;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.15rem 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--card-bg);
+  color: var(--card-text);
+  border: 1px solid var(--card-line);
+  border-left: 3px solid var(--card-accent);
+  font-family: "Roboto Condensed", "Signika", "Arial Narrow", sans-serif;
+}
+
+/* Foundry colors the chat's descendants: in here the card wins. */
+.cprx-card,
+.cprx-card p,
+.cprx-card span { color: var(--card-text); }
+
+.cprx-card--call { border-left-color: #4fb477; }
+.cprx-card--challenge,
+.cprx-card--outcome { border-left-color: #e5262c; }
+.cprx-card--service { border-left-color: #b46cf0; }
+
+.cprx-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cprx-card-header i { color: var(--card-accent); font-size: 0.75rem; }
+
+.cprx-card-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-card .cprx-card-row {
+  flex: 0 0 auto;
+  font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: var(--card-faint);
+}
+
+.cprx-card .cprx-card-header i { color: var(--card-accent); }
+
+.cprx-card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cprx-card .cprx-card-note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--card-faint);
+}
+
+/* =====================================================================
+   The button outside the window
+   ===================================================================== */
+
+/* The id is there to beat Foundry's rules on #ui-top, which would otherwise
+   widen the button to the whole bar. */
+/* v12-weight */
+#cprx-agent-button.cprx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 140px;
+  height: 24px;
+  padding: 0 0.55rem;
+  flex: 0 0 auto;
+  background: #101014;
+  border: 1px solid #f5d90a;
+  border-radius: 0;
+  color: #f5d90a;
+  font-family: ui-monospace, "SFMono-Regular", "Consolas", monospace;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: none;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+/* v12-weight */
+#cprx-agent-button.cprx-button:hover { background: #f5d90a; color: #101014; }
+
+/* v12-weight */
+#cprx-agent-button.cprx-button--navigation {
+  align-self: flex-start;
+  margin: 0.25rem auto 0 0.5rem;
+}
+
+/* The bubble: round, as big as a finger, and dragged wherever it is least
+   in the way. The code writes the position in `left`/`top`; here there is
+   only the shape. `touch-action: none` is for dragging on tablets:
+   without it, the browser takes the gesture to scroll the page. */
+/* v12-weight */
+#cprx-agent-button.cprx-button--floating {
+  position: fixed;
+  z-index: 70;
+  width: 48px;
+  max-width: none;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 217, 10, 0.55);
+  background: rgba(16, 16, 20, 0.88);
+  color: #f5d90a;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+/* v12-weight */
+#cprx-agent-button.cprx-button--floating:hover { transform: scale(1.06); }
+/* v12-weight */
+#cprx-agent-button.cprx-button--floating.in-drag {
+  cursor: grabbing;
+  transform: scale(1.1);
+  transition: none;
+  opacity: 0.85;
+}
+/* v12-weight */
+#cprx-agent-button.cprx-button--floating:focus-visible {
+  outline: 2px solid #f5d90a;
+  outline-offset: 2px;
+}
+

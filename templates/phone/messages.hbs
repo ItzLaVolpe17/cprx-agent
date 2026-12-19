@@ -1,0 +1,82 @@
+  {{#if viewMessages}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      <span class="agent-balance">{{numberMy}}</span>
+    </header>
+
+    <div class="agent-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" value="{{search}}"
+             placeholder="{{localize 'CPRX.Search'}}" />
+    </div>
+
+    <div class="agent-pills">
+      {{#each filtersMsg}}
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="filterMsg" data-filter="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.NoConversation"}}</p>
+    {{else}}
+    {{!-- Unread is a dot, not a counter: how many rows you have not read
+          changes nothing, that there are some does. --}}
+    <ul class="agent-list">
+      {{#each conversations}}
+      <li class="agent-entry agent-thread-row {{#if this.notRead}}new{{/if}} {{#if this.group}}of-group{{/if}}">
+        <span class="agent-round-initials">
+          {{#if this.group}}<i class="fa-solid fa-users"></i>
+          {{else if this.withoutName}}<i class="fa-solid fa-user"></i>
+          {{else}}{{this.initial}}{{/if}}
+        </span>
+        <button type="button" class="agent-entry-open" data-action="openConversation"
+                data-number="{{this.number}}">
+          <span class="agent-thread-header">
+            <span class="agent-entry-title">{{this.name}}</span>
+            <span class="agent-thread-when">{{this.when}}</span>
+          </span>
+          <span class="agent-thread-queue">
+            <span class="agent-entry-under">{{this.preview}}</span>
+            {{#if this.notRead}}<i class="agent-dot"></i>{{/if}}
+          </span>
+        </button>
+        {{#if ../canWrite}}
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="deleteChat"
+                  data-number="{{this.number}}" title="{{localize 'CPRX.DeleteChat'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{!-- Opening a new thread sits at the bottom, not the top: what you do
+          entering messages is read the ones there. The number is written
+          when needed (you usually write to someone who already wrote to
+          you) and the always-open field was a form row in the middle of a
+          list. --}}
+    {{#if canWrite}}
+    {{#if composer}}
+    <div class="agent-row">
+      <input type="text" name="composto" value="" placeholder="{{localize 'CPRX.NewNumber'}}" />
+      <button type="button" class="agent-only-icon" data-action="openConversation"
+              title="{{localize 'CPRX.Write'}}"><i class="fa-solid fa-pen-to-square"></i></button>
+      <button type="button" class="agent-only-icon" data-action="groupNew"
+              title="{{localize 'CPRX.GroupNew'}}"><i class="fa-solid fa-users"></i></button>
+    </div>
+    {{/if}}
+    <button type="button" class="agent-button-long {{#if composer}}enabled{{/if}}"
+            data-action="composer">
+      {{#if composer}}{{localize "CPRX.Cancel"}}{{else}}{{localize "CPRX.NewMessage"}}{{/if}}
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}

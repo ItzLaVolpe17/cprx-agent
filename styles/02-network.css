@@ -1,0 +1,917 @@
+/* =====================================================================
+   Rete: messaggi, chiamate, guasto
+   ===================================================================== */
+
+/* --- Agent burnt ----------------------------------------------------- */
+
+.cprx-agent .agent-broken {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.cprx-agent .agent-broken-icon {
+  font-size: 2.6rem;
+  color: var(--agent-alarm);
+}
+
+.cprx-agent .agent-broken-title {
+  font-family: var(--agent-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: var(--agent-alarm);
+}
+
+.cprx-agent .agent-broken .agent-installed-text { text-align: center; }
+.cprx-agent .agent-broken button { padding: 0.42rem 0.9rem; font-size: 0.72rem; }
+
+/* --- call screen ------------------------------------------------------ */
+
+.cprx-agent .agent-call {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.cprx-agent .agent-call-status {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-call-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cprx-agent .agent-call-number {
+  font-family: var(--agent-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-call-duration {
+  font-family: var(--agent-mono);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  color: var(--agent-faint);
+  margin-top: 0.4rem;
+}
+
+.cprx-agent .agent-call-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+/* The call's secondary controls: a grid of tiles above the
+   red button. The project has six of them — mute, speaker, record —
+   but only the ones that really do something go here. */
+.cprx-agent .agent-call-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.cprx-agent .agent-shell button.agent-call-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.3rem;
+  border: 1px solid var(--agent-line);
+  border-radius: var(--agent-radius-small);
+  background: var(--agent-panel);
+  color: var(--agent-faint);
+  line-height: normal;
+}
+
+.cprx-agent .agent-shell button.agent-call-control:hover {
+  border-color: #5ef2a0;
+  background: color-mix(in srgb, #5ef2a0 12%, transparent);
+  color: #5ef2a0;
+}
+
+.cprx-agent .agent-call-control i { font-size: 0.95rem; }
+
+.cprx-agent .agent-call-control span {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* The circle with the initials: there are no pictures here, and an empty circle
+   would be worse than two letters. */
+.cprx-agent .agent-call-round {
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 50%;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-panel);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--agent-accent);
+  box-shadow: 0 0 32px -12px var(--agent-accent);
+}
+
+/* Who is in a group call, and who is still ringing. */
+.cprx-agent .agent-call-people {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-call-people li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cprx-agent .agent-call-people li i { font-size: 0.625rem; }
+.cprx-agent .agent-call-people li.in-line { color: var(--agent-text); }
+.cprx-agent .agent-call-people li.in-line i { color: var(--agent-ok, #2fbf6b); }
+
+.cprx-agent .agent-call-invite {
+  width: 100%;
+  margin-top: 0.6rem;
+  text-align: left;
+}
+
+/* The banner of the background call: it sits above everything, below the
+   status bar, and takes you back in with one tap. */
+.cprx-agent .agent-shell button.agent-call-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--agent-line);
+  background: color-mix(in srgb, var(--agent-ok, #2fbf6b) 22%, var(--agent-bg));
+  color: var(--agent-text);
+  font-size: 0.72rem;
+  flex: 0 0 auto;
+  z-index: 8;
+}
+
+.cprx-agent .agent-call-banner i { color: var(--agent-ok, #2fbf6b); }
+.cprx-agent .agent-call-banner-name { flex: 1; text-align: left; }
+
+.cprx-agent .agent-call-banner-duration {
+  font-family: var(--agent-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.cprx-agent .agent-shell button.agent-red {
+  border-color: var(--agent-alarm);
+  color: var(--agent-alarm);
+}
+
+.cprx-agent .agent-shell button.agent-red:hover {
+  background: var(--agent-alarm);
+  color: #fff;
+}
+
+/* --- conversation list ---------------------------------------------- */
+
+/* An unread thread is no longer marked by the left border — that place
+   is now inside the panel and a job's status uses it. It is marked
+   where a phone marks it: the name brighter and the dot on the right. */
+.cprx-agent .agent-entry.new .agent-entry-title { color: var(--agent-text); }
+.cprx-agent .agent-entry:not(.new) .agent-entry-title { color: color-mix(in srgb, var(--agent-text) 78%, var(--agent-bg)); }
+
+/* The button takes the whole row: the entry already gives the outline. */
+.cprx-agent .agent-shell button.agent-entry-open,
+.cprx-agent .agent-shell button.agent-entry-open:hover {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--agent-text);
+  text-align: left;
+}
+
+.cprx-agent .agent-entry-open:hover .agent-entry-title { color: var(--agent-accent); }
+.cprx-agent .agent-entry-open .agent-entry-title,
+.cprx-agent .agent-entry-open .agent-entry-under {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cprx-agent .agent-count {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--agent-pill);
+  background: var(--agent-alarm);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--agent-alarm) 60%, transparent);
+  color: #fff;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* --- message thread --------------------------------------------------- */
+
+.cprx-agent .agent-thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* The bubble is the only thing in the project that stays fully rounded, with
+   the corner on the speaker's side squared — that is what makes the tail.
+   The rest of the App is square, but a message thread with
+   sharp-cornered bubbles no longer looks like a conversation. */
+.cprx-agent .agent-bubble {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 80%;
+  padding: 0.62rem 0.8rem;
+  border: 0;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--agent-veil);
+  box-shadow: var(--agent-veil-rim);
+}
+
+/* Mine sit on the right and carry the accent color. */
+.cprx-agent .agent-bubble.mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: color-mix(in srgb, var(--agent-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-accent) 32%, transparent);
+}
+
+.cprx-agent .agent-bubble.ring {
+  align-self: center;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+.cprx-agent .agent-bubble-text {
+  font-family: var(--agent-titles);
+  font-size: 0.94rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cprx-agent .agent-bubble-time {
+  align-self: flex-end;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  color: var(--agent-faint);
+}
+
+/* In a group each bubble says who spoke: without it, six different threads
+   inside the same thread and you cannot tell who is writing to you. */
+.cprx-agent .agent-bubble-sender {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--agent-accent);
+  margin-bottom: 0.12rem;
+}
+
+/* The members line under a group's header. */
+.cprx-agent .agent-group-members {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--agent-line);
+  font-size: 0.68rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-group-members i { font-size: 0.625rem; }
+.cprx-agent .agent-group-members span { overflow-wrap: anywhere; }
+
+/* A list of checkboxes: the tick on the left, the name next to it.
+   WARNING: the generic rule further down **hides** every checkbox
+   (`opacity: 0`, `position: absolute`, zero width) because by default
+   checkboxes in here become toggles with an `.agent-toggle` next to them. A
+   list to tick is not a row of switches, so here the checkbox
+   becomes visible again — and `position` and `opacity` must be reset **too**, not
+   only the sizes. */
+.cprx-agent .agent-choices .agent-entry { padding: 0.4rem 0.6rem; }
+
+.cprx-agent .agent-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  cursor: pointer;
+}
+
+.cprx-agent .agent-choice input[type="checkbox"] {
+  flex: 0 0 auto;
+  position: static;
+  opacity: 1;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-panel);
+}
+
+.cprx-agent .agent-choice input[type="checkbox"]:checked {
+  border-color: var(--agent-accent);
+  background: var(--agent-accent);
+  box-shadow: inset 0 0 0 2px var(--agent-panel);
+}
+
+.cprx-agent .agent-choice input[type="checkbox"]:focus-visible {
+  outline: 1px solid var(--agent-accent);
+  outline-offset: 1px;
+}
+
+.cprx-agent .agent-entry.of-group .agent-entry-title i {
+  font-size: 0.7rem;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-bubble.ring .agent-bubble-text {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cprx-agent .agent-write {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+  position: sticky;
+  bottom: 0;
+  padding-top: 0.35rem;
+  background: var(--agent-bg);
+}
+
+/* The prototype's compose bar: the field is a borderless pill
+   and send is a solid circle in the App's tint. A rectangle with
+   an arrow inside, at the bottom of a thread of round bubbles, was the only
+   sharp corner left on screen. */
+.cprx-agent .agent-write textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--agent-panel);
+  padding: 0.6rem 0.9rem;
+}
+
+.cprx-agent .agent-shell .agent-write button.agent-primary {
+  flex: 0 0 auto;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-accent);
+  color: var(--agent-on-accent);
+  box-shadow: 0 0 26px -10px var(--agent-accent);
+}
+
+.cprx-agent .agent-shell .agent-write button.agent-primary:hover {
+  background: var(--agent-accent);
+  filter: brightness(1.1);
+}
+
+/* --- keypad ---------------------------------------------------------- */
+
+/* --- Phone: display, keypad, bottom tabs ------------------------------ */
+
+/* The dialled number sits large and centred: it is a phone's display,
+   not a form field. */
+.cprx-agent .agent-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 3.4rem;
+  margin: 0.2rem 0 0.7rem;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-display input,
+.cprx-agent .agent-display input:focus {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  text-align: center;
+  font-family: var(--agent-mono);
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: var(--agent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-display-note {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--app-tint, var(--agent-accent));
+}
+
+/* The width must be written: with automatic margins inside the screen's flex
+   column the grid shrinks to its content, and the twelve
+   keys became 28-pixel dots piled up in the middle. */
+.cprx-agent .agent-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+  width: 100%;
+  max-width: 14.5rem;
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-shell button.agent-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-panel);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cprx-agent .agent-shell button.agent-button:hover {
+  background: var(--agent-relief);
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-button-figure { font-size: 1.45rem; line-height: 1; }
+
+.cprx-agent .agent-button-letters {
+  font-family: var(--agent-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  color: var(--agent-faint);
+  min-height: 0.6em;
+}
+
+/* Green in the middle, delete on the right, and on the left a gap of the
+   same size: without it, the call button slides off axis. */
+/* The green button's row is the same grid as the keypad: three equal
+   columns, as wide as the ones above. Green sits in the middle column and
+   centres there, under the 0, whatever size the button next to it takes.
+   It used to be a flex row with a gap on the left as wide as the
+   delete key: it was enough for a rule to give the delete key
+   six more pixels to move the green one by three. */
+.cprx-agent .agent-call-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.9rem;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  max-width: 14.5rem;
+  margin: 0 auto;
+  padding: 1.1rem 0 0.3rem;
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-call-empty { grid-column: 1; }
+.cprx-agent .agent-shell .agent-call-row button.agent-round-green { grid-column: 2; }
+.cprx-agent .agent-shell .agent-call-row button.agent-round-bare { grid-column: 3; }
+
+/* On the keypad the green button is as big as a key: it is the key. */
+.cprx-agent .agent-shell .agent-call-row button.agent-round-green {
+  width: 3.8rem;
+  height: 3.8rem;
+  font-size: 1.3rem;
+}
+
+.cprx-agent .agent-shell button.agent-round-bare,
+.cprx-agent .agent-shell button.agent-round-bare:hover {
+  width: 2.7rem;
+  height: 2.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--agent-faint);
+  font-size: 1rem;
+}
+
+.cprx-agent .agent-shell button.agent-round-bare:hover {
+  background: var(--agent-panel);
+  color: var(--agent-text);
+}
+
+/* The call button is round and green in every theme: it is the only command
+   on this screen, and on a phone that button is always that button. */
+.cprx-agent .agent-shell button.agent-round {
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.cprx-agent .agent-shell button.agent-round-green {
+  border-color: #5ef2a0;
+  background: #5ef2a0;
+  color: #04120a;
+  box-shadow: 0 0 34px -8px #5ef2a0;
+}
+
+.cprx-agent .agent-shell button.agent-round-green:hover {
+  background: #7cf7b4;
+  border-color: #7cf7b4;
+}
+
+.cprx-agent .agent-shell button.agent-round-red {
+  border-color: #ff2e6e;
+  background: #ff2e6e;
+  color: #0b0d12;
+  box-shadow: 0 0 32px -6px rgba(255, 46, 110, 0.8);
+}
+
+.cprx-agent .agent-shell button.agent-round-red:hover {
+  background: #ff5185;
+  border-color: #ff5185;
+}
+
+/* The little round button at the end of a row: call, open the card. It is not a
+   square button with an outline — inside a panel that outline
+   would become a grid of boxes. */
+.cprx-agent .agent-shell button.agent-round-small {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--agent-relief);
+  color: var(--agent-faint);
+  font-size: 0.68rem;
+}
+
+.cprx-agent .agent-shell button.agent-round-small.on {
+  background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 14%, transparent);
+  color: var(--app-tint, var(--agent-accent));
+}
+
+.cprx-agent .agent-shell button.agent-round-small:hover {
+  background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 26%, transparent);
+  color: var(--app-tint, var(--agent-accent));
+}
+
+/* --- a contact's card ------------------------------------------------- */
+
+.cprx-agent .agent-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+.cprx-agent .agent-contact > .agent-list,
+.cprx-agent .agent-contact > .agent-section-row,
+.cprx-agent .agent-contact > .agent-row,
+.cprx-agent .agent-contact > .agent-note { align-self: stretch; }
+
+.cprx-agent .agent-contact > .agent-section-row { margin-top: 0.6rem; }
+
+.cprx-agent .agent-round-initials.big {
+  width: 5.2rem;
+  height: 5.2rem;
+  font-size: 2rem;
+  box-shadow:
+    0 0 0 1px var(--agent-line),
+    0 0 40px -14px var(--app-tint, var(--agent-accent));
+}
+
+.cprx-agent .agent-contact-name {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cprx-agent .agent-contact-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.cprx-agent .agent-shell button.agent-control-round {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cprx-agent .agent-shell button.agent-control-round:hover { background: transparent; }
+
+.cprx-agent .agent-control-circle {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 12%, transparent);
+  color: var(--app-tint, var(--agent-accent));
+  font-size: 1rem;
+  transition: background 150ms ease;
+}
+
+.cprx-agent .agent-control-circle.second {
+  background: color-mix(in srgb, var(--agent-secondary) 12%, transparent);
+  color: var(--agent-secondary);
+}
+
+/* The star is off until you turn it on: it is the only command in this
+   row that has a state, and you see from here whether the contact is a favorite. */
+.cprx-agent .agent-control-circle.stella {
+  background: var(--agent-panel);
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-control-circle.stella.on {
+  background: color-mix(in srgb, #ffc93a 14%, transparent);
+  color: #ffc93a;
+}
+
+.cprx-agent .agent-control-round:hover .agent-control-circle {
+  background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 26%, transparent);
+}
+
+/* A missed call is recognized by the red, as on a real phone. */
+.cprx-agent .agent-recent-icon { flex: 0 0 auto; color: var(--agent-faint); }
+.cprx-agent .agent-entry.missed .agent-recent-icon,
+.cprx-agent .agent-entry.missed .agent-entry-title { color: var(--agent-alarm); }
+
+/* The tabs at the bottom of the App. They are not a grid of boxes: they are
+   four round tiles on a single background, like the dock — and the lit
+   tab fills instead of getting an underline. */
+.cprx-agent .agent-tabs-bottom {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.15rem;
+  /* The negative margins cancel `.agent-screen`'s padding, which at the
+     bottom is 0.85rem and not 1.15rem: with -1.15rem the bar stuck out by
+     five pixels past the screen and the scrollbar appeared. */
+  margin: auto -0.75rem -0.85rem;
+  padding: 0.3rem 0.4rem 0.5rem;
+  border-top: 1px dashed var(--agent-separator);
+  background: var(--agent-bg);
+  flex: 0 0 auto;
+}
+
+.cprx-agent .agent-shell button.agent-tab-bottom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.45rem 0.2rem;
+  border: 0;
+  /* The tab tile stays rounded: in the project it is the only
+     rectangle with a real radius, and it serves to set the lit one apart from the
+     square bar that contains it. */
+  border-radius: 12px;
+  background: transparent;
+  color: var(--agent-faint);
+  line-height: normal;
+}
+
+.cprx-agent .agent-shell button.agent-tab-bottom:hover {
+  background: var(--agent-panel);
+  color: var(--agent-text);
+}
+
+.cprx-agent .agent-shell button.agent-tab-bottom.active {
+  background: color-mix(in srgb, var(--agent-accent) 12%, transparent);
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-tab-bottom i { font-size: 0.85rem; }
+
+.cprx-agent .agent-tab-bottom span {
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cprx-agent .agent-tab-bottom .agent-count {
+  position: absolute;
+  top: 0.25rem;
+  right: 22%;
+}
+
+/* --- App status box --------------------------------------------------- */
+
+/* An App's status box is the same opening card as
+   `.agent-hero`, centred: it carries the App's tint and no frame. */
+.cprx-agent .agent-challenge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.95rem 0.8rem;
+  border-radius: var(--agent-radius);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--app-tint, var(--agent-accent)) 14%, transparent), transparent 70%),
+    var(--agent-panel);
+  text-align: center;
+}
+
+.cprx-agent .agent-challenge .agent-form-actions { width: 100%; }
+
+.cprx-agent .agent-alarm-row {
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  border-left: 3px solid var(--agent-alarm);
+  background: color-mix(in srgb, var(--agent-alarm) 12%, transparent);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.cprx-agent .agent-alarm-row i { color: var(--agent-alarm); margin-right: 0.3rem; }
+
+/* The generic input rule gives border, background and padding to ANY
+   input, checkboxes included — which already have their own box. They were
+   two nested boxes, and the padding off-centred the inner one. Checkboxes
+   are taken out of that rule and become a real toggle. */
+.cprx-agent input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  position: absolute;
+  opacity: 0;
+}
+
+.cprx-agent .agent-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 0.3rem 0;
+}
+
+.cprx-agent .agent-switch-name { min-width: 0; }
+
+/* The toggle: a track and a knob, the same as the system page. */
+.cprx-agent .agent-toggle {
+  width: 36px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2px;
+  border: 1px solid var(--agent-line);
+  background: var(--agent-bg);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.cprx-agent .agent-toggle::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  display: block;
+  background: var(--agent-faint);
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.cprx-agent input[type="checkbox"]:checked + .agent-toggle,
+.cprx-agent .agent-toggle.on {
+  justify-content: flex-end;
+  border-color: var(--agent-accent);
+  background: color-mix(in srgb, var(--agent-accent) 12%, transparent);
+}
+
+.cprx-agent input[type="checkbox"]:checked + .agent-toggle::after,
+.cprx-agent .agent-toggle.on::after {
+  background: var(--agent-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--agent-accent) 70%, transparent);
+}
+
+.cprx-agent input[type="checkbox"]:focus-visible + .agent-toggle {
+  outline: 2px solid var(--agent-accent);
+  outline-offset: 1px;
+}
+
+.cprx-agent input[type="checkbox"]:disabled + .agent-toggle { opacity: 0.5; }
+
+/* --- NCPD file ------------------------------------------------------- */
+
+.cprx-agent .agent-file {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid var(--agent-line);
+  border-left: 3px solid var(--agent-alarm);
+}
+
+.cprx-agent .agent-file-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cprx-agent .agent-file-alias {
+  font-family: var(--agent-mono);
+  font-size: 0.7rem;
+  color: var(--agent-faint);
+}
+
+.cprx-agent .agent-file-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--agent-line);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.cprx-agent .agent-file-cut {
+  font-family: var(--agent-mono);
+  font-weight: 700;
+  color: var(--agent-accent);
+}
+
+.cprx-agent .agent-note {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--agent-faint);
+}
+

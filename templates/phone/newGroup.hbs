@@ -1,0 +1,45 @@
+  {{#if viewNewGroup}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="groupCancel">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{!-- Three steps, like the other forms: who, what it is called, what you
+          write. The name is optional: without one, the group is called by
+          the names of the people in it. --}}
+    <p class="agent-step"><span>1</span> {{localize "CPRX.StepWhoInside"}}</p>
+    {{#if hasCandidates}}
+    <ul class="agent-list agent-choices">
+      {{#each candidates}}
+      <li class="agent-entry">
+        <label class="agent-choice">
+          <input type="checkbox" name="groupM-{{this.number}}" />
+          <span class="agent-entry-title">{{this.name}}</span>
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.GroupContactsEmpty"}}</p>
+    {{/if}}
+    <input type="text" name="groupNumbers" value=""
+           placeholder="{{#if hasCandidates}}{{localize 'CPRX.StepOthersNumbers'}}{{else}}555-0142, 555-9917{{/if}}" />
+    {{#if hasExcluded}}
+    <p class="agent-note">{{localize "CPRX.GroupNothingHidden"}}</p>
+    {{/if}}
+
+    <p class="agent-step"><span>2</span> {{localize "CPRX.StepNameGroup"}}</p>
+    <input type="text" name="groupName" value=""
+           placeholder="{{localize 'CPRX.GroupNameExample'}}" />
+
+    <p class="agent-step"><span>3</span> {{localize "CPRX.StepWhatWrite"}}</p>
+    <textarea name="groupText" rows="3"
+              placeholder="{{localize 'CPRX.GroupFirstMessage'}}"></textarea>
+    <button type="button" class="agent-cta" data-action="groupCreate">
+      <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GroupCreate"}}
+    </button>
+  </div>
+  {{/if}}

@@ -1,0 +1,98 @@
+  {{#if viewBraindance}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{#if bdHasShard}}
+    <div class="agent-hero agent-bd-player">
+      <span class="agent-label on">{{bdGenre}}</span>
+      <span class="agent-hero-title">{{bdTitle}}</span>
+      <span class="agent-label">{{bdAuthor}}</span>
+
+      {{!-- The wave is born from the shard's id: the same recording always
+            has the same shape. Declared decoration. --}}
+      <div class="agent-bd-wave" aria-hidden="true">
+        {{#each bdWave}}<i style="height: {{this}}%"></i>{{/each}}
+      </div>
+
+      <div class="agent-bd-times">
+        <span>{{bdHalf}}</span>
+        <span>{{bdDuration}}</span>
+      </div>
+
+      <div class="agent-bd-controls">
+        <button type="button" class="agent-only-icon agent-round-small"
+                data-action="bdSkip" data-toward="back"
+                title="{{localize 'CPRX.BdPrevious'}}"
+                {{#unless bdCanWrite}}disabled{{/unless}}>
+          <i class="fa-solid fa-backward-step"></i>
+        </button>
+        <button type="button" class="agent-only-icon agent-bd-play"
+                data-action="bdPlay" title="{{localize 'CPRX.BdPlay'}}"
+                {{#unless bdCanWrite}}disabled{{/unless}}>
+          <i class="fa-solid fa-play"></i>
+        </button>
+        <button type="button" class="agent-only-icon agent-round-small"
+                data-action="bdSkip" data-toward="next"
+                title="{{localize 'CPRX.BdNext'}}"
+                {{#unless bdCanWrite}}disabled{{/unless}}>
+          <i class="fa-solid fa-forward-step"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BdFilters"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <div class="agent-pills">
+      {{#each bdFilters}}
+      <button type="button" class="agent-pill {{#if this.on}}active{{/if}}"
+              data-action="bdFilter" data-filter="{{this.key}}"
+              {{#unless ../bdCanWrite}}disabled{{/unless}}>{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    <div class="agent-bd-notice {{bdGenreKey}}">
+      <i class="fa-solid fa-circle"></i>
+      <span>{{bdNotice}}</span>
+    </div>
+
+    {{#if bdDv}}
+    <div class="agent-rows">
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.BdTestRequest"}}</span>
+        <span class="agent-row-value">VD {{bdDv}}</span>
+      </div>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BdLibrary"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if bdEmpty}}
+    <p class="agent-empty">{{localize "CPRX.BdLibraryEmpty"}}</p>
+    <p class="agent-note">{{localize "CPRX.BdOnlyMaster"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each bdLibrary}}
+      <li class="agent-entry agent-bd-row {{this.genre}} {{#if this.current}}current{{/if}}">
+        <button type="button" class="agent-entry-open" data-action="bdChoose" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">{{this.meta}}</span>
+        </button>
+        {{#unless this.seen}}<span class="agent-dot" aria-hidden="true"></span>{{/unless}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,225 @@
+  {{#if viewPhone}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      <span class="agent-balance">{{numberMy}}</span>
+    </header>
+
+    {{!-- ------------------------- keypad ----------------------------- --}}
+    {{!-- The display is a field, not a label: the number is dialled with
+          the keypad but can also be typed, and the keypad reads it again
+          before adding a digit (trap 11). --}}
+    {{#if sheetKeypad}}
+    <div class="agent-display">
+      <input type="text" name="composto" value="{{dialled}}" placeholder="— — —" />
+      <span class="agent-display-note">{{numberInfo}}</span>
+    </div>
+
+    <div class="agent-keypad">
+      {{#each buttons}}
+      <button type="button" class="agent-button" data-action="digit" data-figure="{{this.figure}}">
+        <span class="agent-button-figure">{{this.figure}}</span>
+        <span class="agent-button-letters">{{this.letters}}</span>
+      </button>
+      {{/each}}
+    </div>
+
+    {{!-- Green in the middle, delete beside it: the empty slot on the left
+          keeps it centred, it is not a hole. --}}
+    <div class="agent-call-row">
+      <span class="agent-call-empty" aria-hidden="true"></span>
+      {{#if canWrite}}
+      <button type="button" class="agent-round agent-round-green" data-action="call"
+              title="{{localize 'CPRX.Call'}}" aria-label="{{localize 'CPRX.Call'}}">
+        <i class="fa-solid fa-phone"></i>
+      </button>
+      {{/if}}
+      <button type="button" class="agent-round agent-round-bare" data-action="deleteDigit"
+              title="{{localize 'CPRX.Delete'}}" aria-label="{{localize 'CPRX.Delete'}}">
+        <i class="fa-solid fa-delete-left"></i>
+      </button>
+    </div>
+    {{/if}}
+
+    {{!-- -------------------------- recents --------------------------- --}}
+    {{#if sheetRecent}}
+    {{#if hasRecent}}
+    <ul class="agent-list">
+      {{#each recent}}
+      <li class="agent-entry {{#if this.missed}}missed{{/if}}">
+        <i class="agent-recent-icon {{this.icon}}"></i>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">
+            {{this.when}}{{#if this.labelNumber}} · {{this.labelNumber}}{{/if}}
+          </span>
+        </div>
+        {{#unless this.group}}
+        <button type="button" class="agent-only-icon agent-round-small" data-action="openContact"
+                data-number="{{this.number}}" title="{{localize 'CPRX.SheetContact'}}">
+          <i class="fa-solid fa-circle-info"></i>
+        </button>
+        {{#if ../canWrite}}
+        <button type="button" class="agent-only-icon agent-round-small on" data-action="call"
+                data-number="{{this.number}}" title="{{localize 'CPRX.Call'}}">
+          <i class="fa-solid fa-phone"></i>
+        </button>
+        {{/if}}
+        {{/unless}}
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.NoCall"}}</p>
+    {{/if}}
+    {{/if}}
+
+    {{!-- -------------------- contacts and favourites -------------------
+          One list for two tabs: favourites are filtered contacts, not
+          another thing. --}}
+    {{#if showContacts}}
+    {{#if canWrite}}
+    {{#unless onlyFavorites}}
+    <div class="agent-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" value="{{search}}"
+             placeholder="{{localize 'CPRX.Search'}}" />
+    </div>
+    {{/unless}}
+    {{/if}}
+
+    {{#if hasContacts}}
+    <ul class="agent-list">
+      {{#each contacts}}
+      <li class="agent-entry">
+        <span class="agent-round-initials">{{this.initial}}</span>
+        <button type="button" class="agent-entry-open" data-action="openContact"
+                data-number="{{this.number}}">
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.under}}<span class="agent-entry-under">{{this.under}}</span>{{/if}}
+        </button>
+        {{#if this.callable}}
+        {{#if ../canWrite}}
+        <button type="button" class="agent-only-icon agent-round-small on" data-action="call"
+                data-number="{{this.number}}" title="{{localize 'CPRX.Call'}}">
+          <i class="fa-solid fa-phone"></i>
+        </button>
+        {{/if}}
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{emptyContacts}}</p>
+    {{/if}}
+
+    {{#if canWrite}}
+    {{#unless onlyFavorites}}
+    <button type="button" class="agent-cta download" data-action="new" data-app="contacts">
+      <i class="fa-solid fa-user-plus"></i> {{localize "CPRX.New"}}
+    </button>
+    {{/unless}}
+    {{/if}}
+    {{/if}}
+
+    {{!-- ----------------------- a contact's card ---------------------- --}}
+    {{#if sheetContact}}
+    <div class="agent-contact">
+      <span class="agent-round-initials big">{{contact.initial}}</span>
+      <span class="agent-contact-name">{{contact.name}}</span>
+      {{#if contact.under}}<span class="agent-label">{{contact.under}}</span>{{/if}}
+
+      <div class="agent-contact-controls">
+        {{#if canWrite}}
+        {{!-- Calling and writing work on a hidden number too: the link goes
+              through `data-number`, which is not displayed. --}}
+        <button type="button" class="agent-control-round" data-action="call"
+                data-number="{{contact.number}}">
+          <span class="agent-control-circle"><i class="fa-solid fa-phone"></i></span>
+          <span class="agent-label">{{localize "CPRX.Call"}}</span>
+        </button>
+        <button type="button" class="agent-control-round" data-action="openConversation"
+                data-number="{{contact.number}}">
+          <span class="agent-control-circle second"><i class="fa-solid fa-comment-sms"></i></span>
+          <span class="agent-label">{{localize "CPRX.Write"}}</span>
+        </button>
+        {{/if}}
+        {{#if contact.inContacts}}
+        <button type="button" class="agent-control-round" data-action="contactFavorite"
+                data-number="{{contact.number}}">
+          <span class="agent-control-circle stella {{#if contact.favorite}}on{{/if}}">
+            <i class="fa-solid fa-star"></i>
+          </span>
+          <span class="agent-label">{{localize "CPRX.Favorite"}}</span>
+        </button>
+        {{/if}}
+      </div>
+
+      {{#if contact.rows}}
+      <ul class="agent-list">
+        {{#each contact.rows}}
+        <li class="agent-entry">
+          <span class="agent-label">{{this.label}}</span>
+          <span class="agent-row-value">{{this.value}}</span>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+
+      {{#if contact.notes}}
+      <p class="agent-note">{{contact.notes}}</p>
+      {{/if}}
+
+      {{#if contact.hasHistory}}
+      <div class="agent-section-row">
+        <span class="agent-label">{{localize "CPRX.ContactHistory"}}</span>
+        <span class="agent-rule"></span>
+      </div>
+      <ul class="agent-list">
+        {{#each contact.history}}
+        <li class="agent-entry {{#if this.missed}}missed{{/if}}">
+          <i class="agent-recent-icon {{this.icon}}"></i>
+          <div class="agent-entry-text">
+            <span class="agent-entry-title">{{this.label}}</span>
+          </div>
+          <span class="agent-entry-under">{{this.when}}</span>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+
+      <div class="agent-row">
+        <button type="button" class="agent-cta download" data-action="closeContact">
+          {{localize "CPRX.Back"}}
+        </button>
+        {{#if canWrite}}
+        {{#unless contact.hidden}}
+        {{#if contact.inContacts}}
+        <button type="button" class="agent-cta" data-action="edit"
+                data-app="contacts" data-id="{{contact.id}}">{{localize "CPRX.Edit"}}</button>
+        {{else}}
+        <button type="button" class="agent-cta" data-action="saveContact"
+                data-number="{{contact.number}}">{{localize "CPRX.SaveContact"}}</button>
+        {{/if}}
+        {{/unless}}
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{!-- The four bottom tabs, as on a phone. --}}
+    <nav class="agent-tabs-bottom">
+      {{#each phoneSheets}}
+      <button type="button" class="agent-tab-bottom {{#if this.active}}active{{/if}}"
+              data-action="phoneSheet" data-sheet="{{this.key}}">
+        <i class="{{this.icon}}"></i>
+        <span>{{this.label}}</span>
+        {{#if this.count}}<b class="agent-count">{{this.count}}</b>{{/if}}
+      </button>
+      {{/each}}
+    </nav>
+  </div>
+  {{/if}}

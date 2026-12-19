@@ -1,0 +1,354 @@
+  {{#if viewMasterMail}}
+  <div class="agent-screen agent-mail">
+    {{!-- Who speaks from here: the master's NPCs, one card each, with the
+          dot if something arrived for them. Each has their own mail;
+          changing NPC changes everything below. --}}
+    {{#if hasNpc}}
+    <div class="agent-npc">
+      <span class="agent-npc-title">{{localize "CPRX.NpcSpeakHow"}}</span>
+      <div class="agent-npc-list">
+        {{#each npcs}}
+        <button type="button" class="agent-npc-entry {{#if this.active}}choice{{/if}}"
+                data-action="identityChoose" data-id="{{this.id}}">
+          <span class="agent-round-initials">{{this.initial}}</span>
+          <span class="agent-npc-text">
+            <b>{{this.name}}</b>
+            <small>{{#if this.ring}}<i class="fa-solid fa-phone-volume"></i> {{/if}}{{this.number}}</small>
+          </span>
+          {{#if this.new}}<span class="agent-dot"></span>{{/if}}
+        </button>
+        {{/each}}
+        <button type="button" class="agent-npc-entry agent-npc-new" data-action="identityNew">
+          <i class="fa-solid fa-plus"></i> {{localize "CPRX.NpcNew"}}
+        </button>
+      </div>
+      {{#unless identityForm}}
+      <button type="button" class="agent-button-text agent-npc-edit" data-action="identityOpen">
+        <i class="fa-solid fa-pen"></i> {{localize "CPRX.NpcEdit"}} {{name}}
+      </button>
+      {{/unless}}
+    </div>
+    {{/if}}
+
+    {{#if identityForm}}
+    <div class="agent-mail-identity open">
+      <p class="agent-mail-title">
+        {{#if identityForm.new}}{{localize "CPRX.NpcNewTitle"}}{{else}}{{localize "CPRX.NpcEditTitle"}}{{/if}}
+      </p>
+      <p class="agent-note">{{localize "CPRX.IdentityFreeNote"}}</p>
+      <div class="agent-row">
+        <input type="text" name="nameFree" value="{{identityForm.name}}"
+               placeholder="{{localize 'CPRX.IdentityName'}}" />
+        <input type="text" name="numberFree" value="{{identityForm.number}}"
+               placeholder="{{localize 'CPRX.Number'}}" />
+      </div>
+      <div class="agent-actions-row">
+        <button type="button" class="agent-primary" data-action="saveIdentity">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
+        </button>
+        <button type="button" data-action="regenerateIdentity">
+          <i class="fa-solid fa-dice"></i> {{localize "CPRX.NpcDraw"}}
+        </button>
+        {{#unless identityForm.new}}
+        <button type="button" data-action="identityRemove">
+          <i class="fa-solid fa-trash"></i> {{localize "CPRX.NpcRemove"}}
+        </button>
+        {{/unless}}
+        {{#if identityForm.cancelable}}
+        <button type="button" data-action="{{#if identityForm.new}}identityNew{{else}}identityOpen{{/if}}">{{localize "CPRX.Cancel"}}</button>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if configured}}
+    {{!-- Messages and mail: two separate archives on the recipient's phone
+          too, and two tabs here. --}}
+    <div class="agent-pills agent-console-modes">
+      <button type="button" class="agent-pill {{#unless modeMail}}active{{/unless}}"
+              data-action="mailMode" data-mode="sms">
+        <i class="fa-solid fa-comment-sms"></i> {{localize "CPRX.MailModeSms"}}{{#if smsNew}} · {{smsNew}}{{/if}}
+      </button>
+      <button type="button" class="agent-pill {{#if modeMail}}active{{/if}}"
+              data-action="mailMode" data-mode="mail">
+        <i class="fa-solid fa-envelope"></i> {{localize "CPRX.MailModeMail"}}{{#if mailUnread}} · {{mailUnread}}{{/if}}
+      </button>
+    </div>
+
+    {{#if modeMail}}
+    {{!-- ============================ MAIL ============================= --}}
+    {{#if mailOpen}}
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="mailClose">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.MailBack"}}
+      </button>
+    </div>
+    <div class="agent-mail-mail">
+      <p class="agent-mail-title">{{mailOpen.subject}}</p>
+      <p class="agent-note">
+        {{localize "CPRX.ZpostFrom"}} <b>{{mailOpen.from}}</b> ·
+        {{localize "CPRX.ZpostTo"}} <b>{{mailOpen.to}}</b> · {{mailOpen.when}}
+      </p>
+      <p class="agent-letter">{{mailOpen.text}}</p>
+    </div>
+    <div class="agent-actions-row">
+      {{#unless mailOpen.outgoing}}
+      <button type="button" class="agent-primary" data-action="mailAnswer">
+        <i class="fa-solid fa-reply"></i> {{localize "CPRX.ZpostAnswer"}}
+      </button>
+      {{/unless}}
+      <button type="button" data-action="mailDelete" data-id="{{mailOpen.idEntry}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.ZpostDeleteShort"}}
+      </button>
+    </div>
+    {{else}}
+    {{#if mailWrite}}
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="mailClose">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Cancel"}}
+      </button>
+      <span class="agent-mail-title">{{#if mailAnswer}}{{localize "CPRX.ZpostAnswer"}}{{else}}{{localize "CPRX.ZpostWrite"}}{{/if}}</span>
+    </div>
+    {{#if mailAnswer}}
+    <p class="agent-mail-step"><span>1</span> {{localize "CPRX.MailStepToWhom"}}: <b>{{mailAnswer.name}}</b></p>
+    {{else}}
+    <p class="agent-mail-step"><span>1</span> {{localize "CPRX.MailStepToWhom"}}</p>
+    {{#if hasRecipients}}
+    <ul class="agent-list agent-choices">
+      {{#each recipients}}
+      <li class="agent-entry">
+        <label class="agent-choice">
+          <input type="checkbox" name="mdest-{{this.number}}" />
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.number}}</span>
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-note">{{localize "CPRX.MailNoPlayer"}}</p>
+    {{/if}}
+    <input type="text" name="target" value=""
+           placeholder="{{localize 'CPRX.MailOthersNumbers'}}" />
+    {{/if}}
+    <p class="agent-mail-step"><span>2</span> {{localize "CPRX.MailStepWhat"}}</p>
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.MailSignature"}}</span>
+      <input type="text" name="mailSignature" value="{{mailSignature}}" placeholder="{{name}}" />
+    </label>
+    <p class="agent-note">{{localize "CPRX.MailSignatureNote"}}</p>
+    <input type="text" name="mailSubject" value="{{mailSubject}}"
+           placeholder="{{localize 'CPRX.ZpostSubject'}}" />
+    <textarea name="mailText" rows="8" placeholder="{{localize 'CPRX.ZpostText'}}"></textarea>
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="mailSend">
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.MailSend"}}
+      </button>
+    </div>
+    {{#unless mailAnswer}}
+    <p class="agent-note">{{localize "CPRX.MailSendNote"}}</p>
+    {{/unless}}
+    {{else}}
+    <button type="button" class="agent-primary agent-mail-compose" data-action="mailNew">
+      <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.ZpostNewMaster"}}
+    </button>
+    {{#if hasMail}}
+    <ul class="agent-list agent-mail-list">
+      {{#each mailList}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open" data-action="mailOpen" data-id="{{this.idEntry}}">
+          <span class="agent-entry-title">
+            <i class="fa-solid {{#if this.outgoing}}fa-share{{else}}fa-inbox{{/if}}"
+               title="{{#if this.outgoing}}{{localize 'CPRX.ZpostSent'}}{{else}}{{localize 'CPRX.ZpostReceived'}}{{/if}}"></i>
+            {{#if this.outgoing}}{{localize "CPRX.ZpostTo"}} {{/if}}{{this.who}}
+            {{#if this.new}}<i class="agent-dot"></i>{{/if}}
+          </span>
+          <span class="agent-entry-under">{{this.subject}} · {{this.when}}</span>
+        </button>
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="mailDelete"
+                  data-id="{{this.idEntry}}" title="{{localize 'CPRX.ZpostDelete'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.MailEmptyMaster"}}</p>
+    {{/if}}
+    {{/if}}
+    {{/if}}
+
+    {{else}}
+    {{!-- ========================== MESSAGES =========================== --}}
+    {{#if mailThread}}
+    {{!-- An open conversation: you read and reply, nothing else. --}}
+    <div class="agent-mail-bar" data-thread-open="{{conversation.key}}">
+      <button type="button" class="agent-button-text" data-action="mailList">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.MailBackConsole"}}
+      </button>
+      <span class="agent-mail-title">
+        {{#if conversation.group}}<i class="fa-solid fa-users"></i> {{/if}}{{conversation.name}}
+      </span>
+      {{#if conversation.callable}}
+      <button type="button" class="agent-button-text" data-action="masterCall"
+              data-number="{{conversation.number}}">
+        <i class="fa-solid fa-phone"></i> {{localize "CPRX.Call"}}
+      </button>
+      {{/if}}
+      <button type="button" class="agent-button-text" data-action="consoleMailDelete"
+              data-key="{{conversation.key}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.MailDeleteShort"}}
+      </button>
+    </div>
+    {{#if conversation.group}}
+    <p class="agent-group-members">
+      <i class="fa-solid fa-users"></i>
+      <span>{{conversation.membersText}}</span>
+    </p>
+    {{/if}}
+    {{#if conversation.empty}}
+    <p class="agent-empty">{{localize "CPRX.MailThreadInTrip"}}</p>
+    {{else}}
+    <ul class="agent-thread">
+      {{#each conversation.entries}}
+      <li class="agent-bubble {{#if this.outgoing}}mine{{/if}}{{#if this.call}} agent-bubble-call{{/if}}">
+        {{#if this.sender}}
+        <span class="agent-bubble-sender">{{this.sender}}</span>
+        {{/if}}
+        {{#if this.image}}<img class="agent-bubble-image" src="{{this.image}}" alt="" />{{/if}}
+        <span class="agent-bubble-text">{{#if this.call}}<i class="fa-solid fa-phone"></i> {{/if}}{{this.text}}</span>
+        {{#if this.request}}
+        {{#if this.request.open}}
+        <span class="agent-bubble-request">
+          <button type="button" class="agent-primary" data-action="requestPay" data-request="{{this.request.id}}">
+            <i class="fa-solid fa-check"></i> {{localize "CPRX.BankPayHowMuch" howMuch=this.request.amount}}
+          </button>
+          <button type="button" data-action="requestDecline" data-request="{{this.request.id}}">
+            {{localize "CPRX.RequestDecline"}}
+          </button>
+        </span>
+        {{else}}
+        <span class="agent-bubble-closed">{{localize "CPRX.BankRequestClosed"}}</span>
+        {{/if}}
+        {{/if}}
+        <span class="agent-bubble-time">{{this.time}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-mail-answer">
+      {{#if image}}
+      <div class="agent-attachment">
+        <img src="{{image}}" alt="" />
+        <button type="button" class="agent-only-icon" data-action="removeImage"
+                title="{{localize 'CPRX.ImageRemove'}}"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      {{/if}}
+      <textarea name="textFree" rows="3"
+                placeholder="{{localize 'CPRX.MailAnswerTo'}} {{conversation.name}}…"></textarea>
+      <div class="agent-actions-row">
+        <button type="button" class="agent-primary" data-action="consoleMailSend">
+          <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Send"}}
+        </button>
+        <button type="button" data-action="sendImage">
+          <i class="fa-solid fa-image"></i> {{localize "CPRX.ImageAttach"}}
+        </button>
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if mailComposeView}}
+    {{!-- A new message, in three written steps: to whom, how, what. --}}
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="mailList">
+        <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Cancel"}}
+      </button>
+      <span class="agent-mail-title">{{localize "CPRX.MailNew"}}</span>
+    </div>
+
+    <p class="agent-mail-step"><span>1</span> {{localize "CPRX.MailStepToWhom"}}</p>
+    {{#if hasRecipients}}
+    <ul class="agent-list agent-choices">
+      {{#each recipients}}
+      <li class="agent-entry">
+        <label class="agent-choice">
+          <input type="checkbox" name="mdest-{{this.number}}" />
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.number}}</span>
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-note">{{localize "CPRX.MailNoPlayer"}}</p>
+    {{/if}}
+    <input type="text" name="target" value=""
+           placeholder="{{localize 'CPRX.MailOthersNumbers'}}" />
+
+    <p class="agent-mail-step"><span>2</span> {{localize "CPRX.MailStepHow"}}</p>
+    <select name="mailHowSend">
+      <option value="private">{{localize "CPRX.MailHowPrivate"}}</option>
+      <option value="group">{{localize "CPRX.MailHowGroupChoice"}}</option>
+    </select>
+    <p class="agent-note">{{localize "CPRX.MailHowNote"}}</p>
+    <input type="text" name="groupNameMaster" value=""
+           placeholder="{{localize 'CPRX.MailNameGroupOptional'}}" />
+
+    <p class="agent-mail-step"><span>3</span> {{localize "CPRX.MailStepWhat"}}</p>
+    {{#if image}}
+    <div class="agent-attachment">
+      <img src="{{image}}" alt="" />
+      <button type="button" class="agent-only-icon" data-action="removeImage"
+              title="{{localize 'CPRX.ImageRemove'}}"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    {{/if}}
+    <textarea name="textFree" rows="4"
+              placeholder="{{localize 'CPRX.MailTextMaster'}}"></textarea>
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="mailNewSend">
+        <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.Send"}}
+      </button>
+      <button type="button" data-action="sendImage">
+        <i class="fa-solid fa-image"></i> {{localize "CPRX.ImageAttach"}}
+      </button>
+    </div>
+    {{/if}}
+
+    {{#if mailListView}}
+    {{!-- The list: who wrote to you and whom you wrote to, newest first.
+          The button for a new message sits above, where it is seen. --}}
+    <button type="button" class="agent-primary agent-mail-compose" data-action="consoleMailNew">
+      <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.MailNew"}}
+    </button>
+    {{#if hasThreads}}
+    <ul class="agent-list agent-mail-list">
+      {{#each threads}}
+      <li class="agent-entry{{#if this.new}} agent-mail-new{{/if}}">
+        <button type="button" class="agent-entry-open agent-mail-row" data-action="openThread" data-key="{{this.key}}">
+          <span class="agent-round-initials">{{#if this.group}}<i class="fa-solid fa-users"></i>{{else}}{{this.initial}}{{/if}}</span>
+          <span class="agent-mail-row-text">
+            <span class="agent-entry-title">{{this.name}}{{#if this.new}} <i class="agent-dot"></i>{{/if}}</span>
+            <span class="agent-entry-under">{{this.preview}}</span>
+          </span>
+          <span class="agent-mail-when">{{this.when}}</span>
+        </button>
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="consoleMailDelete"
+                  data-key="{{this.key}}" title="{{localize 'CPRX.MailDelete'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.MailEmptyConsole"}}</p>
+    {{/if}}
+    {{/if}}
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

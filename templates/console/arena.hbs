@@ -1,0 +1,39 @@
+  {{#if viewMasterArena}}
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.ArenaTitle"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label">{{damage}}</span>
+    </div>
+    <p class="agent-note">{{localize "CPRX.ArenaConsoleNote"}}</p>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each rows}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">
+            {{#if this.hasGladiator}}{{this.gladiator}}{{else}}{{localize "CPRX.ArenaNobody"}}{{/if}}
+            · {{this.won}}/{{this.duels}}
+          </span>
+        </div>
+        <div class="agent-entry-actions">
+          {{#if this.destroyed}}
+          <button type="button" class="agent-primary" data-action="repairFromConsole" data-id="{{this.id}}">
+            <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.ConsoleRepair"}}
+          </button>
+          {{/if}}
+          <button type="button" data-action="impersonate" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Impersonate'}}">
+            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleOpenAgent"}}
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

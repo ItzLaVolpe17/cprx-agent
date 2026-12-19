@@ -1,0 +1,95 @@
+  {{#if viewSentinel}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    <div class="agent-hero">
+      <span class="agent-label on">
+        {{#if sentClean}}{{localize "CPRX.SentClean"}}{{else}}{{localize "CPRX.SentExposed"}}{{/if}}
+      </span>
+      <span class="agent-hero-title">
+        {{#if sentClean}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentExposed}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
+      </span>
+      <span class="agent-label">{{localize "CPRX.SentNetwork"}}</span>
+    </div>
+
+    {{#if canWrite}}
+    <button type="button" class="agent-cta" data-action="sentScan">
+      {{localize "CPRX.SentScan"}}
+    </button>
+    {{/if}}
+
+    {{!-- The device quality sets the rulebook's two DVs: one for whoever
+          hacks you from a distance with the Breacher, one for whoever has
+          the Agent in hand. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentQuality"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <div class="agent-pills">
+      {{#each sentQualityChoices}}
+      <button type="button" class="agent-pill {{#if this.choice}}active{{/if}}"
+              data-action="sentQuality" data-quality="{{this.key}}"
+              {{#unless ../canWrite}}disabled{{/unless}}>{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    <div class="agent-rows">
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.SentDvRemote"}}</span>
+        <span class="agent-row-value">VD {{sentDvRemote}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.SentDvDirect"}}</span>
+        <span class="agent-row-value">VD {{sentDvDirect}}</span>
+      </div>
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentNodes"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <ul class="agent-list">
+      {{#each sentNodes}}
+      <li class="agent-entry {{#unless this.safe}}missed{{/unless}}">
+        <i class="fa-solid fa-circle agent-recent-icon"></i>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.meta}}</span>
+        </div>
+        <span class="agent-label">{{this.status}}</span>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if sentHasLog}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentLog"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-log">
+      {{#each sentLog}}
+      <div><span class="{{#unless this.good}}alarm{{/unless}}">{{this.when}}</span> {{this.text}}</div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if canWrite}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SentReboot"}}</span>
+      <span class="agent-rule"></span>
+      {{#if sentReboot}}<span class="agent-label">{{sentReboot}}</span>{{/if}}
+    </div>
+    <p class="agent-note">{{localize "CPRX.SentRebootNote"}}</p>
+    <button type="button" class="agent-cta download" data-action="sentReboot">
+      {{localize "CPRX.SentRebootNow"}} · {{sentMinutes}}′
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}

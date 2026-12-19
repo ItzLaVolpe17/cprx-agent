@@ -1,0 +1,151 @@
+  {{#if viewSetup}}
+  <div class="agent-screen agent-setup">
+
+    <div class="agent-setup-steps" aria-hidden="true">
+      {{#each setupPoints}}
+      <i class="agent-setup-dot {{#if this.done}}done{{/if}}"></i>
+      {{/each}}
+    </div>
+
+    {{#if setupBoot}}
+    <div class="agent-setup-hero">
+      <i class="fa-solid fa-mobile-screen-button"></i>
+      <span class="agent-setup-title">{{localize "CPRX.SetupTitle"}}</span>
+      <span class="agent-setup-under">{{localize "CPRX.SetupUnder"}}</span>
+    </div>
+    <div class="agent-list">
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.Device"}}</span>
+        <span class="agent-row-value">{{template}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.NumberDefault"}}</span>
+        <span class="agent-row-value">{{serial}}</span>
+      </div>
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.NumberAgent"}}</span>
+        <span class="agent-row-value">{{number}}</span>
+      </div>
+    </div>
+    <p class="agent-note">{{localize "CPRX.SetupNote"}}</p>
+    {{/if}}
+
+    {{#if setupIdentity}}
+    <h4 class="agent-section">{{localize "CPRX.SetupHowCallYou"}}</h4>
+    <p class="agent-note">{{localize "CPRX.SetupIdentityNote"}}</p>
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.FieldHandle"}}</span>
+      <input type="text" name="handle" value="{{handle}}" placeholder="{{nameActor}}" />
+    </label>
+
+    {{!-- Six street names to pick from, always the same for this character.
+          They fill the field and that is all: the real name is written
+          anyway, and the step still does the saving. --}}
+    <p class="agent-note">{{localize "CPRX.SetupOrChoose"}}</p>
+    <div class="agent-pills">
+      {{#each handleChoices}}
+      <button type="button" class="agent-pill" data-action="setupHandle"
+              data-handle="{{this}}">{{this}}</button>
+      {{/each}}
+    </div>
+
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.FieldNameReal"}}</span>
+      <input type="text" name="nameReal" value="{{nameReal}}" placeholder="{{nameActor}}" />
+    </label>
+    <label class="agent-switch">
+      <input type="checkbox" name="greeting" {{#unless greetingHandle}}checked{{/unless}} />
+      <span class="agent-toggle"></span>
+      <span class="agent-switch-name">{{localize "CPRX.GreetingWithName"}}</span>
+    </label>
+    <p class="agent-setup-preview">{{greetingPreview}}</p>
+    {{/if}}
+
+    {{#if setupLook}}
+    <h4 class="agent-section">{{localize "CPRX.Theme"}}</h4>
+    <div class="agent-themes">
+      {{#each themes}}
+      <button type="button" class="agent-theme swatch-{{this.key}} {{#if this.enabled}}enabled{{/if}}"
+              data-action="chooseTheme" data-theme="{{this.key}}">
+        <span class="agent-theme-swatch"></span>
+        <span class="agent-theme-name">{{this.label}}</span>
+      </button>
+      {{/each}}
+    </div>
+
+    <h4 class="agent-section">{{localize "CPRX.Wallpaper"}}</h4>
+    <div class="agent-wallpapers">
+      {{#each wallpapers}}
+      <button type="button" class="agent-wallpaper-choice {{#if this.chosen}}chosen{{/if}} {{#unless this.url}}empty{{/unless}}"
+              data-action="wallpaper" data-wallpaper="{{this.key}}"
+              title="{{this.label}}" aria-label="{{this.label}}"
+              {{#if this.url}}style="background-image: url('{{this.url}}')"{{/if}}>
+        <span class="agent-wallpaper-name">{{this.label}}</span>
+        {{#if this.chosen}}<i class="fa-solid fa-check agent-wallpaper-check"></i>{{/if}}
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if setupHousing}}
+    <h4 class="agent-section">{{localize "CPRX.SetupWhereLive"}}</h4>
+    {{#if corporate}}
+    <p class="agent-note agent-subscriber">
+      <i class="fa-solid fa-building"></i> {{localize "CPRX.HomeCorporate"}}
+    </p>
+    {{else}}
+    <p class="agent-note">{{localize "CPRX.SetupHomeNote"}}</p>
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.HomeLodging"}}</span>
+      <select name="lodging">
+        {{#each lodgings}}
+        <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>
+          {{this.label}} — {{this.fee}} eb
+        </option>
+        {{/each}}
+      </select>
+    </label>
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.HomeFood"}}</span>
+      <select name="food">
+        {{#each foods}}
+        <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>
+          {{this.label}} — {{this.cost}} eb
+        </option>
+        {{/each}}
+      </select>
+    </label>
+    <div class="agent-row-status">
+      <span class="agent-row-name">{{localize "CPRX.HomeFeeMonthly"}}</span>
+      <span class="agent-row-value">{{total}} eb</span>
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{#if setupDevice}}
+    <h4 class="agent-section">{{localize "CPRX.SetupDevice"}}</h4>
+    <label class="agent-switch">
+      <input type="checkbox" name="agentInternal" {{#if agentInternal}}checked{{/if}} />
+      <span class="agent-toggle"></span>
+      <span class="agent-switch-name">{{localize "CPRX.AgentInternal"}}</span>
+    </label>
+    <label class="agent-switch">
+      <input type="checkbox" name="gps" {{#if gps}}checked{{/if}} />
+      <span class="agent-toggle"></span>
+      <span class="agent-switch-name">{{localize "CPRX.TrackingGps"}}</span>
+    </label>
+    <p class="agent-note">{{localize "CPRX.SetupDeviceNote"}}</p>
+    {{/if}}
+
+    <div class="agent-setup-bottom">
+      {{#unless setupFirst}}
+      <button type="button" class="agent-button-long" data-action="setupBack">
+        {{localize "CPRX.Back"}}
+      </button>
+      {{/unless}}
+      <button type="button" class="agent-cta" data-action="setupNext">
+        {{#if setupLast}}{{localize "CPRX.SetupActivate"}}{{else}}{{localize "CPRX.Next"}}{{/if}}
+      </button>
+    </div>
+  </div>
+  {{/if}}

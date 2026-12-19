@@ -1,0 +1,61 @@
+  {{#if viewNcpd}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{!-- A lookup terminal, and nothing else. The records are filled in from
+          the master console: from a character's Agent nobody gets booked,
+          not even if the master is the one holding it. --}}
+    {{#if sheet}}
+    <div class="agent-form">
+      <div class="agent-file">
+        <span class="agent-file-name">{{sheet.name}}</span>
+        {{#if sheet.alias}}<span class="agent-file-alias">«{{sheet.alias}}»</span>{{/if}}
+
+        {{#if sheet.cut}}
+        <div class="agent-file-row">
+          <span class="agent-field-name">{{localize "CPRX.NcpdCut"}}</span>
+          <span class="agent-file-cut">{{sheet.cut}} eb</span>
+        </div>
+        {{/if}}
+        {{#if sheet.sent}}
+        <div class="agent-file-row">
+          <span class="agent-field-name">{{localize "CPRX.NcpdSent"}}</span>
+          <span>{{sheet.sent}}</span>
+        </div>
+        {{/if}}
+        {{#if sheet.previous}}
+        <div class="agent-file-row">
+          <span class="agent-field-name">{{localize "CPRX.NcpdPrevious"}}</span>
+          <span>{{sheet.previous}}</span>
+        </div>
+        {{/if}}
+      </div>
+
+      <button type="button" data-action="sheetCancel">
+        <i class="fa-solid fa-chevron-left"></i> {{localize "CPRX.Cancel"}}
+      </button>
+    </div>
+    {{else}}
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.NcpdRecordsEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each entries}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open" data-action="sheetOpen" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

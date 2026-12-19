@@ -1,0 +1,82 @@
+  {{#if viewMasterTable}}
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.Table"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <p class="agent-note">{{localize "CPRX.TableNote"}}</p>
+
+    <div class="agent-row">
+      <select name="candidate">
+        {{#each candidates}}
+        <option value="{{this.id}}">{{this.name}} — {{this.number}}</option>
+        {{/each}}
+      </select>
+      <button type="button" class="agent-primary" data-action="addPlayer">
+        <i class="fa-solid fa-plus"></i> {{localize "CPRX.ConsoleAdd"}}
+      </button>
+    </div>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each players}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.number}}</span>
+        </div>
+        <div class="agent-entry-actions">
+          <button type="button" data-action="impersonate" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Impersonate'}}">
+            <i class="fa-solid fa-mobile-screen-button"></i> {{localize "CPRX.ConsoleOpenAgent"}}
+          </button>
+          <button type="button" class="agent-only-icon" data-action="removePlayer"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.ConsoleRemoveTable'}}">
+            <i class="fa-solid fa-user-minus"></i>
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{!-- Reputation: one row per person. The reason is written, and ends
+          up in the system's ledger with the number. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.RepTitle"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <p class="agent-note">{{localize "CPRX.RepConsoleNote"}}</p>
+
+    {{#each players}}
+    <div class="agent-dt-row">
+      <div class="agent-dt-head">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span class="agent-dt-name">{{this.name}}</span>
+        <span class="agent-dt-status">
+          {{#if this.repNote}}{{this.rep}} · {{this.repLevel}}{{else}}{{localize "CPRX.RepNotRead"}}{{/if}}
+        </span>
+      </div>
+      {{#if this.repNote}}
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.RepReason"}}</span>
+        <input type="text" name="repReason-{{this.id}}"
+               placeholder="{{localize 'CPRX.RepReasonExample'}}" />
+      </label>
+      <div class="agent-form-actions">
+        <button type="button" data-action="repMove" data-id="{{this.id}}" data-how-much="-1">−1</button>
+        {{!-- Three identical buttons: taking and giving REP are the same
+              decision, and a full +1 next to an empty −1 suggested which
+              to press. --}}
+        <button type="button" data-action="repMove"
+                data-id="{{this.id}}" data-how-much="1">+1</button>
+        <button type="button" data-action="repMove"
+                data-id="{{this.id}}" data-how-much="2">+2</button>
+      </div>
+      {{/if}}
+    </div>
+    {{/each}}
+    {{/if}}
+  </div>
+  {{/if}}

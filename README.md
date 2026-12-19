@@ -1,59 +1,56 @@
 # cprx-agent
 
-Modulo Foundry VTT che aggiunge un Agent giocabile al sistema Cyberpunk RED:
-rubrica, messaggi, chiamate e mail fra personaggi, la banca, incarichi e note,
-una vetrina per comprare oggetti dai compendi, un App Store con le App di
-Black Chrome e del DLC «Tutto sugli Agent», il Quartier Generale della
-squadra — e una console per il master.
+A Foundry VTT module that adds a playable Agent to the Cyberpunk RED system:
+contacts, messages, calls and mail between characters, the bank, gigs and
+notes, a shop to buy items from the compendiums, an App Store with the Apps of
+Black Chrome and of the DLC "All About Agents", the crew's Headquarters, and a
+console for the master.
 
-- Foundry VTT **v12** (`compatibility.maximum` è fissato a 12 di proposito)
-- Sistema `cyberpunk-red-core`
+- Foundry VTT **v12** (`compatibility.maximum` is pinned to 12 on purpose)
+- System `cyberpunk-red-core`
+- Interface in Italian and English
 
-Le note di progetto — com'è fatto, perché è fatto così, e le trappole già
-pagate — stanno in [CLAUDE.md](CLAUDE.md). È il posto da leggere prima di
-toccare qualcosa.
+The project notes (how it is built, why it is built that way, and the traps
+already paid for) live in [CLAUDE.md](CLAUDE.md) and in
+[docs/architecture/](docs/architecture/). Read them before touching anything.
 
-## Installarlo
+## Installing
 
-Dentro Foundry, **Moduli aggiuntivi → Installa modulo**, e in fondo alla
-finestra si incolla il manifest:
+Inside Foundry, **Add-on Modules → Install Module**, and paste the manifest at
+the bottom of the window:
 
 ```
 https://github.com/ItzLaVolpe17/cprx-agent/releases/latest/download/module.json
 ```
 
-L'indirizzo non cambia fra una versione e l'altra: gli aggiornamenti arrivano
-dallo stesso posto. Poi si attiva dalle impostazioni del mondo. Non c'è niente
-da compilare e nessuna dipendenza da installare.
+The address does not change between versions: updates come from the same
+place. Then enable it from the world's settings. There is nothing to build and
+no dependency to install.
 
-Per lavorarci sopra, si clona il repository nella cartella dei moduli, con il
-nome della cartella uguale all'`id` del manifest:
+To work on it, clone the repository into the modules folder, with the folder
+named like the manifest's `id`:
 
 ```bash
 cd <Foundry Data>/Data/modules
-git clone <url del repository> cprx-agent
+git clone <repository url> cprx-agent
 ```
 
-## Verifiche prima di consegnare una modifica
-
-L'elenco completo, e cosa prova ognuna, sta in CLAUDE.md alla sezione
-«Verifiche prima di consegnare una modifica». Lo stesso giro lo fa il
-workflow di release: una versione che non passa non esce.
-
-`verifica.cjs` ha bisogno di Handlebars e `verifica-import.cjs` di ESLint.
-Nessuno dei due sta nel repository: si installano fuori
-(`npm install --prefix <cartella> handlebars@4.7.8 eslint@9.17.0`) e si
-passano con `NODE_PATH=<cartella>/node_modules`. Su Windows Handlebars lo
-prende anche dall'installazione di Foundry.
-
-I due file di lingua devono avere le stesse chiavi:
+## Checks before handing in a change
 
 ```bash
-node -e "const f=require('fs'),a=Object.keys(JSON.parse(f.readFileSync('lang/it.json'))),b=Object.keys(JSON.parse(f.readFileSync('lang/en.json')));console.log(a.length,b.length,a.filter(k=>!b.includes(k)))"
+npm install
 ```
 
-## Diagnostica dentro Foundry
+```bash
+npm test
+```
+
+The full list, and what each check proves, is in CLAUDE.md under "Checks
+before handing in a change" and in `docs/architecture/testing.md`. The release
+workflow runs the same round: a version that does not pass does not ship.
+
+## Diagnostics inside Foundry
 
 ```js
-game.modules.get("cprx-agent").api.diagnostica()
+game.modules.get("cprx-agent").api.diagnostics()
 ```
