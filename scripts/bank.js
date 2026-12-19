@@ -32,7 +32,7 @@ import {
   appInstalled
 } from "./data.js";
 
-/* --- banca ------------------------------------------------------------ */
+/* --- bank ------------------------------------------------------------- */
 
 /**
  * The money stays where it has always been: `system.wealth.value` on the

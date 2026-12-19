@@ -144,7 +144,7 @@ export const methods = {
 
 export const actions = {
 
-  /* --- tempo, calendario, downtime --- */
+  /* --- time, calendar, downtime ------ */
 
   /**
    * Moves world time on. It calls `game.time.advance` and nothing else: the

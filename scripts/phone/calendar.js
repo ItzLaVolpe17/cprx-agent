@@ -114,13 +114,13 @@ export const methods = {
       dueDates,
       hasDueDates: dueDates.length > 0,
 
-      /* --- oggi --- */
+      /* --- today --- */
       todayLong: formatDate(today),
       todayTime: instant().toLocaleTimeString(game.i18n.lang,
         { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
       weekNumber: weekOfYear(),
 
-      /* --- la griglia --- */
+      /* --- the grid ----- */
       headerMonth: formatDate(first, { month: "long", year: "numeric" }).toUpperCase(),
       initials: DAYS_INITIALS.map(k => game.i18n.localize(k)),
       cells,
@@ -192,7 +192,7 @@ export const methods = {
 
 export const actions = {
 
-  /* --- calendario e downtime --- */
+  /* --- calendar and downtime --- */
 
   /**
    * Browses the months. The offset lives in `status`, not a date: see the context.

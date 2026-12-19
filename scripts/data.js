@@ -8,7 +8,7 @@ import {
 } from "./common.js";
 
 /* ------------------------------------------------------------------ */
-/* Accesso ai dati sull'attore                                          */
+/* Access to the actor's data                                          */
 /* ------------------------------------------------------------------ */
 
 export function readEntries(actor, app) {

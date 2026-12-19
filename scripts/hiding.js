@@ -17,7 +17,7 @@ import {
   readEntries
 } from "./data.js";
 
-/* --- numero coperto --------------------------------------------------- */
+/* --- hidden number ---------------------------------------------------- */
 
 /**
  * The number is hidden per contact, not wholesale: the tick sits on the

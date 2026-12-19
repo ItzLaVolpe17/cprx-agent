@@ -97,7 +97,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* La console, sobria                                                  */
+/* The console, plain                                                  */
 /* ------------------------------------------------------------------ */
 
 /* One colour: a barely warm white. Full buttons, the lit entry and the
@@ -179,13 +179,13 @@
    was centred, the drawing was not: that is why measuring the boxes said
    «centred». The icon now covers the whole bubble and the glyph is centred
    inside it with a grid, with no spacing. */
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--floating {
   letter-spacing: 0;
   gap: 0;
   font-weight: normal;
 }
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--floating > i {
   position: absolute;
   inset: 0;
@@ -201,7 +201,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* La console a due colonne                                            */
+/* The two-column console                                            */
 /* ------------------------------------------------------------------ */
 
 /* On the left the written entries, on the right the work. And the font is

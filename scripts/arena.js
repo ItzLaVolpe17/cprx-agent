@@ -10,7 +10,7 @@ import {
   stat, rollCpr
 } from "./character.js";
 
-/* --- Digital Gladiator: la scheda e l'arena --------------------------- */
+/* --- Digital Gladiator: the sheet and the arena ----------------------- */
 
 /**
  * The gladiator is a real actor of the world — a Grade 4 Solo built with

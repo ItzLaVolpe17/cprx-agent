@@ -57,7 +57,7 @@ export const methods = {
       eloRequirements: t("CPRX.EloRequirements")
     };
 
-    // ---- creazione -------------------------------------------------------
+    // ---- creation --------------------------------------------------------
     if (!valid) {
       if (!this.status.eloCreate) return base;
       // By default the STATs are already all spent (6 6 6 6 6 5 5 5 5 = 50): whoever
@@ -110,7 +110,7 @@ export const methods = {
       };
     }
 
-    // ---- la scheda ------------------------------------------------------
+    // ---- the sheet ------------------------------------------------------
     const rank = eloRank(status);
     const statTime = eloStatCurrent(status);
     const skillTime = eloSkillCurrent(status);

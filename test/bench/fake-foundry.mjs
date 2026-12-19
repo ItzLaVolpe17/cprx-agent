@@ -125,7 +125,7 @@ export function installFoundry({ root, language = "en" }) {
       has: (key) => key in texts
     },
     settings: {
-      // Come in Foundry: le definizioni registrate, per chiave completa.
+      // As in Foundry: the registered definitions, by full key.
       settings: new Map(),
       register(form, key, definition) {
         settings.set(`${form}.${key}`, { definition, value: definition.default });

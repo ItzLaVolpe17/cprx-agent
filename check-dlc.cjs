@@ -102,7 +102,7 @@ test("il guaio aperto resta nello storico", history.some(v => v.id === "g1"));
 test("il guaio gia' sistemato cade come gli altri", !history.some(v => v.id === "g2"));
 test("il guaio aperto non allunga lo storico di piu' di se stesso", history.length === HUSTOOL_HISTORY + 1);
 
-/* --- Alex: la CitiNet locale --------------------------------------------- */
+/* --- Alex: the local CitiNet --------------------------------------------- */
 
 const db = [
   { name: "Afterlife", text: "Il bar dei solitari", category: "venues", zone: "Watson" },
@@ -128,7 +128,7 @@ test("categoria e testo insieme",
 test("Alex non cerca nel numero di chi ha scritto su Garden",
   searchCitinet({ text: "555-0001", garden }).length === 0);
 
-/* --- Alex: le ricerche recenti ------------------------------------------- */
+/* --- Alex: recent searches ----------------------------------------------- */
 
 let rec = addRecent([], "afterlife", 10);
 rec = addRecent(rec, "kabuki", 20);

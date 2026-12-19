@@ -94,7 +94,7 @@
 
 /* The id is there to beat Foundry's rules on #ui-top, which would otherwise
    widen the button to the whole bar. */
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button {
   display: inline-flex;
   align-items: center;
@@ -121,10 +121,10 @@
   transition: background 120ms ease, color 120ms ease;
 }
 
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button:hover { background: #f5d90a; color: #101014; }
 
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--navigation {
   align-self: flex-start;
   margin: 0.25rem auto 0 0.5rem;
@@ -134,7 +134,7 @@
    in the way. The code writes the position in `left`/`top`; here there is
    only the shape. `touch-action: none` is for dragging on tablets:
    without it, the browser takes the gesture to scroll the page. */
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--floating {
   position: fixed;
   z-index: 70;
@@ -153,16 +153,16 @@
   user-select: none;
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--floating:hover { transform: scale(1.06); }
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--floating.in-drag {
   cursor: grabbing;
   transform: scale(1.1);
   transition: none;
   opacity: 0.85;
 }
-/* v12-peso */
+/* v12-weight */
 #cprx-agent-button.cprx-button--floating:focus-visible {
   outline: 2px solid #f5d90a;
   outline-offset: 2px;

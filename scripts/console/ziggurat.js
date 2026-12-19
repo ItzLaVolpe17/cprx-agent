@@ -50,7 +50,7 @@ export const methods = {
 
 export const actions = {
 
-  /* --- Database Urbano e arena ------------------------------------- */
+  /* --- City Database and arena ------------------------------------- */
 
   async _onZigSave() {
     const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();

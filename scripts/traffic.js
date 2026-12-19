@@ -29,7 +29,7 @@ import {
   cardChat
 } from "./cards.js";
 
-/* --- invio e lettura ------------------------------------------------- */
+/* --- sending and reading --------------------------------------------- */
 
 export async function send(data) {
   const fromActor = data.fromActor ?? null;

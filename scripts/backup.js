@@ -10,7 +10,7 @@ import {
   mailFromEntries, entriesThread
 } from "./archive.js";
 
-/* --- esportare e importare un Agent ----------------------------------- */
+/* --- exporting and importing an Agent --------------------------------- */
 
 /**
  * An Agent can be carried away in a JSON file: for a character changing

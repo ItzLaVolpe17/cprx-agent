@@ -290,7 +290,7 @@
   color: var(--agent-faint);
 }
 
-.cprx-agent .agent-card-basso {
+.cprx-agent .agent-card-bottom {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -705,7 +705,7 @@
   overflow: hidden;
 }
 
-/* --- Le note formattate ------------------------------------------------ */
+/* --- Formatted notes --------------------------------------------------- */
 
 /* A note opens on touch: the preview keeps line breaks (a shopping list
    on one line cannot be read) and `textNote()` removes the marks. */
@@ -948,7 +948,7 @@
   --app-on-tint: #190405;
 }
 
-/* --- la testata diventa l'insegna dell'App ---------------------------- */
+/* --- the header becomes the App's sign -------------------------------- */
 
 /* The header reaches the edges: the negative margins cancel the padding of
    `.agent-screen` (1.15rem on top, 0.75rem on the sides).
@@ -1122,7 +1122,7 @@
   background: var(--agent-panel);
 }
 
-/* --- Digital Gladiator: un'arena ------------------------------------- */
+/* --- Digital Gladiator: an arena ------------------------------------- */
 
 .cprx-agent .agent-shell.app-gladiator .agent-screen {
   background:
@@ -1142,7 +1142,7 @@
   letter-spacing: 0.06em;
 }
 
-/* --- 4Tify: strumento tattico ---------------------------------------- */
+/* --- 4Tify: tactical tool -------------------------------------------- */
 
 .cprx-agent .agent-shell.app-fortify .agent-screen {
   background:
@@ -1160,7 +1160,7 @@
       color-mix(in srgb, var(--app-tint) 8%, transparent));
 }
 
-/* --- Negozio e App Store: vetrine ------------------------------------ */
+/* --- Shop and App Store: shop windows -------------------------------- */
 
 .cprx-agent .agent-shell.app-shop .agent-article {
   border-radius: 0;
@@ -1257,7 +1257,7 @@
   color: var(--agent-faint);
 }
 
-/* --- Ziggurat: schede dello sportello -------------------------------- */
+/* --- Ziggurat: the desk's cards -------------------------------------- */
 
 .cprx-agent .agent-entry-zig {
   display: flex;
@@ -1381,7 +1381,7 @@
 
 .cprx-agent .agent-arena-row.won .agent-arena-outcome { color: var(--app-tint); }
 
-/* --- Vetrina: banco e briciola --------------------------------------- */
+/* --- Shop: counter and breadcrumb ------------------------------------ */
 
 .cprx-agent .agent-bench {
   display: grid;
@@ -1474,7 +1474,7 @@
   text-transform: uppercase;
 }
 
-/* --- allegato immagine ------------------------------------------------ */
+/* --- image attachment ------------------------------------------------- */
 
 .cprx-agent .agent-attachment {
   position: relative;

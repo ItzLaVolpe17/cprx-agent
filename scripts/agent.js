@@ -82,7 +82,7 @@ import {
   messageRendered, buttonBar, buttonSheet, entryContactsActors
 } from "./compat.js";
 /* ------------------------------------------------------------------ */
-/* Impostazioni                                                         */
+/* Settings                                                         */
 /* ------------------------------------------------------------------ */
 
 export function redrawAll() {
@@ -173,7 +173,7 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  /* --- rete --- */
+  /* --- network --- */
 
   game.settings.register(MODULE, "prefixNumbers", {
     name: "CPRX.SettingPrefix", hint: "CPRX.SettingPrefixNote",
@@ -916,7 +916,7 @@ entryContactsActors({
 /* Use from a macro                                                    */
 /*                                                                     */
 /*   const api = game.modules.get("cprx-agent").api;                   */
-/*   api.Agent.apri(game.actors.getName("Zero"));                      */
+/*   api.Agent.open(game.actors.getName("Zero"));                      */
 /*                                                                     */
 /* Giving an App without charging for it:                              */
 /*   const a = game.actors.getName("Zero");                            */

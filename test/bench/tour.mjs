@@ -60,7 +60,7 @@ require("../partials.cjs").registerPartials(Handlebars, ROOT);
 const templateAgent = Handlebars.compile(read("phone.hbs"));
 const templateMaster = Handlebars.compile(read("console.hbs"));
 
-/* --- le viste ------------------------------------------------------------ */
+/* --- the views ----------------------------------------------------------- */
 
 const player = game.users.find(u => !u.isGM);
 const master = game.users.find(u => u.isGM);
@@ -106,7 +106,7 @@ const VIEWS = [
 const SHEETS_MASTER = ["bank", "ncpd", "mail", "table", "ziggurat", "arena", "time",
   "states", "corp", "braindance", "garden", "gigs", "hq", "session"];
 
-/* --- la resa ------------------------------------------------------------- */
+/* --- the render ---------------------------------------------------------- */
 
 function prepareTable(actor = {}) {
   const zero = createZero(actor);

@@ -1314,7 +1314,7 @@ const views = {
       { key: "herbs", name: "Erbe Sacre", cpr: "Speedheal", price: "50", howMany: 0, canBuy: false }
     ]
   },
-  /* La magia sintonizzata, in modo «evolvi»: un «tieni» per incantesimo. */
+  /* Attuned magic, in «evolve» mode: one «keep» per spell. */
   viewElflinesMagic: {
     appCurrent: "elflines",
     _with: ["Zazzowavinfizz", 'data-action="eloEvolve" data-key="miasmaWave"', "upgraded",

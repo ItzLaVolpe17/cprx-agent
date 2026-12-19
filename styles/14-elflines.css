@@ -76,7 +76,7 @@
   font-size: 0.85rem;
 }
 
-/* --- la creazione --- */
+/* --- creation ------- */
 .cprx-agent .agent-elo-create { display: flex; flex-direction: column; gap: 0.55rem; flex: 0 0 auto; }
 .cprx-agent .agent-elo-create .agent-step { display: flex; align-items: center; gap: 0.45rem; }
 .cprx-agent .agent-elo-count {
@@ -127,7 +127,7 @@
 .cprx-agent .agent-elo-skill-form select { padding: 0.15rem 0.3rem; }
 .cprx-agent .agent-elo-skill-form select:disabled { opacity: 0.35; }
 
-/* --- la scheda --- */
+/* --- the sheet --- */
 .cprx-agent .agent-elo-notice {
   display: flex;
   align-items: center;

@@ -87,7 +87,7 @@ export const methods = {
       candidates,
       hasCandidates: candidates.length > 0,
 
-      /* --- classifica --- */
+      /* --- ranking ------ */
       balance,
       hasHistory: balance.duels > 0,
       history: [...arenaHistory(this.actor)].reverse().slice(0, 6).map(v => ({
@@ -138,7 +138,7 @@ export const methods = {
 export const actions = {
 
   /* ---------------------------------------------------------------- */
-  /* Agent bruciato                                                    */
+  /* Agent burnt                                                    */
   /* ---------------------------------------------------------------- */
 
   async _onRepairAgent() {

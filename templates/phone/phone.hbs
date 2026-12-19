@@ -8,7 +8,7 @@
       <span class="agent-balance">{{numberMy}}</span>
     </header>
 
-    {{!-- ------------------------- tastierino ------------------------- --}}
+    {{!-- ------------------------- keypad ----------------------------- --}}
     {{!-- The display is a field, not a label: the number is dialled with
           the keypad but can also be typed, and the keypad reads it again
           before adding a digit (trap 11). --}}
@@ -44,7 +44,7 @@
     </div>
     {{/if}}
 
-    {{!-- -------------------------- recenti --------------------------- --}}
+    {{!-- -------------------------- recents --------------------------- --}}
     {{#if sheetRecent}}
     {{#if hasRecent}}
     <ul class="agent-list">
@@ -210,10 +210,10 @@
     </div>
     {{/if}}
 
-    {{!-- Le quattro linguette in basso, come su un telefono. --}}
-    <nav class="agent-tabs-basso">
+    {{!-- The four bottom tabs, as on a phone. --}}
+    <nav class="agent-tabs-bottom">
       {{#each phoneSheets}}
-      <button type="button" class="agent-tab-basso {{#if this.active}}active{{/if}}"
+      <button type="button" class="agent-tab-bottom {{#if this.active}}active{{/if}}"
               data-action="phoneSheet" data-sheet="{{this.key}}">
         <i class="{{this.icon}}"></i>
         <span>{{this.label}}</span>

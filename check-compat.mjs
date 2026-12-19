@@ -53,7 +53,7 @@ function test(name, real) {
     v13.tokens.tools["cprx-agent"]?.name === "cprx-agent");
 }
 
-// --- i messaggi in chat ---------------------------------------------------
+// --- chat messages --------------------------------------------------------
 {
   const seen = [];
   compat.messageRendered((message, element) => seen.push([message, element]));

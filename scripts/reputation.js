@@ -7,7 +7,7 @@ import {
   MODULE
 } from "./common.js";
 
-/* --- reputazione ------------------------------------------------------ */
+/* --- reputation ------------------------------------------------------- */
 
 /**
  * Reputation lives on the sheet, and the system already keeps it **ready-made**:

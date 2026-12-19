@@ -14,7 +14,7 @@ import {
 import {
   readEntries
 } from "./data.js";
-/* --- numeri --------------------------------------------------------- */
+/* --- numbers -------------------------------------------------------- */
 
 export function prefixNumbers() {
   const raw = (game.settings.get(MODULE, "prefixNumbers") ?? "").replace(/\D/g, "");

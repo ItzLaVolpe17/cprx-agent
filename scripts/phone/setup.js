@@ -28,7 +28,7 @@ import {
 export const methods = {
 
   /* ---------------------------------------------------------------- */
-  /* Rete: messaggi, chiamate, guasto                                  */
+  /* Network: messages, calls, fault                                  */
   /* ---------------------------------------------------------------- */
 
   /**
@@ -88,7 +88,7 @@ export const methods = {
       // seeing it while choosing is the only way to understand what you are choosing.
       greetingPreview: game.i18n.format("CPRX.WelcomeBack", { name: this.epithet }),
 
-      /* --- aspetto --- */
+      /* --- look ------ */
       themes: Object.entries(THEMES).map(([key, label]) => ({
         key,
         label: game.i18n.localize(label),
@@ -109,7 +109,7 @@ export const methods = {
         }))
       ],
 
-      /* --- casa --- */
+      /* --- housing --- */
       corporate: status.corporate,
       lodgings: Object.entries(lodgings()).map(([key, def]) => ({
         key,
@@ -125,7 +125,7 @@ export const methods = {
       })),
       total: status.total,
 
-      /* --- dispositivo --- */
+      /* --- device -------- */
       agentInternal: !!this.actor.getFlag(MODULE, "agentInternal"),
       gps: !!this.actor.getFlag(MODULE, "gps")
     };

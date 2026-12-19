@@ -229,7 +229,7 @@ export function labelType(type) {
   return translated === key ? type : translated;
 }
 
-/** Rende leggibile un valore come "cyberEye" o "medium_pistol". */
+/** Makes a value like "cyberEye" or "medium_pistol" readable. */
 export function readable(raw) {
   return String(raw)
     .replace(/[_-]+/g, " ")

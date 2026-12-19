@@ -14,7 +14,7 @@
       <h3><i class="fa-solid fa-gear"></i> {{setTitle}}</h3>
     </header>
 
-    {{!-- ======================== L'ELENCO ========================== --}}
+    {{!-- ======================== THE LIST ========================== --}}
     {{#if setList}}
     {{!-- Who you are, at the top: it is the first row of any phone's
           settings. Touch it to change the names. --}}
@@ -49,7 +49,7 @@
     </button>
     {{/if}}
 
-    {{!-- ======================== PROFILO =========================== --}}
+    {{!-- ======================== PROFILE =========================== --}}
     {{!-- Handle and real name. The greeting uses one or the other: there is
           no third name to invent. --}}
     {{#if set_profile}}
@@ -83,7 +83,7 @@
     {{/if}}
     {{/if}}
 
-    {{!-- ======================== ASPETTO =========================== --}}
+    {{!-- ======================== LOOK ============================== --}}
     {{#if set_look}}
     <h4 class="agent-section">{{localize "CPRX.Theme"}}</h4>
     <div class="agent-themes">
@@ -133,7 +133,7 @@
     <p class="agent-note">{{localize "CPRX.SetNoteClient"}}</p>
     {{/if}}
 
-    {{!-- ==================== SUONI E NOTIFICHE ====================== --}}
+    {{!-- ==================== SOUNDS AND NOTIFICATIONS =============== --}}
     {{#if set_sounds}}
     <div class="agent-rows">
       {{#each setToggles}}
@@ -149,7 +149,7 @@
     <p class="agent-note">{{localize "CPRX.SetNoteClient"}}</p>
     {{/if}}
 
-    {{!-- ===================== NUMERO E PRIVACY ====================== --}}
+    {{!-- ===================== NUMBER AND PRIVACY ==================== --}}
     {{#if set_privacy}}
     <h4 class="agent-section">{{localize "CPRX.NumberAgent"}}</h4>
     <div class="agent-row">
@@ -222,7 +222,7 @@
     </button>
     {{/if}}
 
-    {{!-- ====================== DISPOSITIVO ========================== --}}
+    {{!-- ====================== DEVICE =============================== --}}
     {{#if set_device}}
     <div class="agent-rows">
       {{#each setInfo}}
@@ -242,7 +242,7 @@
     </div>
     {{/if}}
 
-    {{!-- ==================== BACKUP E RIPRISTINO ==================== --}}
+    {{!-- ==================== BACKUP AND RESET ======================= --}}
     {{!-- The phone into a file, and a file into the phone. What travels and
           who imports it is decided by `prepareBackup()`: here are only the
           buttons. The reset takes the phone back to first boot and touches

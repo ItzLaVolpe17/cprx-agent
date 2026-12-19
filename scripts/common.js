@@ -688,7 +688,7 @@ function formatInLine(escaped) {
 export function formatNote(text, { checkable = false, id = "" } = {}) {
   const rows = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
   const pieces = [];
-  let list = null;        // "ul" | "ol" | "spunte"
+  let list = null;        // "ul" | "ol" | "checks"
   let paragraph = [];
 
   const closeParagraph = () => {

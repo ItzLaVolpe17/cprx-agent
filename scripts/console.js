@@ -65,7 +65,7 @@ const VIEWS = [
 /* archive is a world setting.                                          */
 /* ------------------------------------------------------------------ */
 
-/** «2 h 15 min»: quanto dura la serata finora. */
+/** «2 h 15 min»: how long the evening has lasted so far. */
 export function durationSession(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
   const hours = Math.floor(minutes / 60);
@@ -167,7 +167,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       gardenMComment: AgentMaster._onGardenMComment,
       gardenMDelete: AgentMaster._onGardenMDelete,
       gardenMDeleteComment: AgentMaster._onGardenMDeleteComment,
-      // Tempo, calendario e downtime
+      // Time, calendar and downtime
       timeAdvance: AgentMaster._onTimeAdvance,
       timeMonth: AgentMaster._onTimeMonth,
       timeSet: AgentMaster._onTimeSet,

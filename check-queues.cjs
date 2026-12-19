@@ -76,7 +76,7 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
     context.game = undefined;
   });
 
-  /* --- le code --------------------------------------------------------- */
+  /* --- the queues ------------------------------------------------------ */
 
   // A fake archive: the write answers after 30 ms, like the server.
   const archive = { entries: [] };
@@ -294,7 +294,7 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
   });
   context.game = undefined;
 
-  /* --- le finestre divise: mescola() e i parziali -------------------------- */
+  /* --- the split windows: mix() and the partials --------------------------- */
 
   const mounting = { Promise, foundry: undefined, globalThis: {} };
   vm.createContext(mounting);

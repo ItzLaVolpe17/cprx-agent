@@ -4,7 +4,7 @@
     <div class="agent-glass-pane">
       <div class="agent-track" data-track style="transform: {{track}}">
 
-        {{!-- ---------------------- pagina 0: quadro ---------------------- --}}
+        {{!-- ---------------------- page 0: dashboard --------------------- --}}
         <div class="agent-page dashboard {{#if pageDashboard}}active{{/if}}">
 
           <div class="agent-date">{{dateLong}}</div>
@@ -64,7 +64,7 @@
           {{/if}}
         </div>
 
-        {{!-- ------------------- pagina 1: applicazioni ------------------- --}}
+        {{!-- ------------------- page 1: apps ----------------------------- --}}
         <div class="agent-page {{#if pageApp}}active{{/if}}" data-page-index="1">
           <div class="agent-section-row">
             <span class="agent-label">{{localize "CPRX.Apps"}}</span>
@@ -96,7 +96,7 @@
           </div>
         </div>
 
-        {{!-- ---------------- pagina 2: rete e sistema -------------------- --}}
+        {{!-- ---------------- page 2: network and system ------------------ --}}
         <div class="agent-page {{#if pageSystem}}active{{/if}}" data-page-index="2">
           <div class="agent-section-row">
             <span class="agent-label">{{localize "CPRX.NetworkSystem"}}</span>

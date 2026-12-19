@@ -139,7 +139,7 @@
 
 .cprx-agent .agent-roach-lane.mine .agent-roach-bug { font-size: 1.15rem; }
 
-/* L'ordine d'arrivo. */
+/* The finishing order. */
 .cprx-agent .agent-roach-incoming {
   display: flex;
   align-items: center;

@@ -71,7 +71,7 @@ require("../partials.cjs").registerPartials(Handlebars, ROOT);
 const template = Handlebars.compile(
   fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8"));
 
-/* --- le scene ------------------------------------------------------------ */
+/* --- the scenes ---------------------------------------------------------- */
 
 async function renderScene(scene) {
   const zero = createZero(scene.actor ?? {});
@@ -169,7 +169,7 @@ async function compareScreenshot(name, shot) {
   }
 }
 
-/* --- giro ---------------------------------------------------------------- */
+/* --- tour ---------------------------------------------------------------- */
 
 fs.mkdirSync(REFERENCES, { recursive: true });
 fs.mkdirSync(RENDER, { recursive: true });

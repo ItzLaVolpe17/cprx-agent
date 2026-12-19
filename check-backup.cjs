@@ -94,7 +94,7 @@ const gladiator = { ...bed, data: { ...bed.data, gladiator: "actorCheNotCe" } };
 test("un gladiatore che in questo mondo non c'e' si salta",
   prepareBackup(gladiator, { master: true, gladiatorValid: () => false }).skipped.includes("gladiator"));
 
-/* --- i file storti ------------------------------------------------------- */
+/* --- malformed files ----------------------------------------------------- */
 
 // HusTool and the 4Tify history are lists: the shape used to expect
 // an object, and the gig history was always thrown away.

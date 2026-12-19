@@ -13,7 +13,7 @@
    ===================================================================== */
 
 .cprx-agent {
-  /* Default theme: notte. The others override it further down. */
+  /* Default theme: night. The others override it further down. */
   --agent-bg: #0c0c11;
   --agent-panel: #17171f;
   --agent-relief: #20202b;
@@ -93,7 +93,7 @@
     inset 0 0 0 1px var(--agent-hairline);
 }
 
-/* --- temi ----------------------------------------------------------- */
+/* --- themes --------------------------------------------------------- */
 
 .cprx-agent.theme-blood {
   --agent-bg: #100a0c;
@@ -248,11 +248,11 @@
   background: linear-gradient(180deg, var(--agent-relief), var(--agent-bg));
 }
 
-.cprx-agent .agent-button-side.sinistra { left: -3px; border-radius: 3px 0 0 3px; }
-.cprx-agent .agent-button-side.sinistra.top { top: 5.2rem; height: 2.6rem; }
-.cprx-agent .agent-button-side.sinistra.basso { top: 8.6rem; height: 1.7rem; }
+.cprx-agent .agent-button-side.left { left: -3px; border-radius: 3px 0 0 3px; }
+.cprx-agent .agent-button-side.left.top { top: 5.2rem; height: 2.6rem; }
+.cprx-agent .agent-button-side.left.bottom { top: 8.6rem; height: 1.7rem; }
 
-.cprx-agent .agent-button-side.destra {
+.cprx-agent .agent-button-side.right {
   right: -3px;
   top: 6rem;
   height: 3.6rem;
@@ -307,7 +307,7 @@
   pointer-events: none;
 }
 
-/* --- scocca --------------------------------------------------------- */
+/* --- shell ---------------------------------------------------------- */
 
 .cprx-agent .window-content {
   padding: 0;
@@ -435,7 +435,7 @@
   background: var(--agent-accent);
 }
 
-/* --- impostazioni interne ------------------------------------------- */
+/* --- in-app settings ------------------------------------------------ */
 
 .cprx-agent .agent-themes {
   display: grid;
@@ -535,7 +535,7 @@
 @keyframes agent-charge { to { width: 100%; } }
 @keyframes agent-leave { 0%, 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 
-/* --- corpo ---------------------------------------------------------- */
+/* --- body ----------------------------------------------------------- */
 
 .cprx-agent .agent-screen {
   flex: 1 1 auto;
@@ -628,7 +628,7 @@
   color: var(--agent-faint);
 }
 
-/* --- sfondo ---------------------------------------------------------- */
+/* --- wallpaper ------------------------------------------------------- */
 
 /* It sits behind everything and does not catch the mouse. The veil over it is not
    decoration: the photos are real images, and without a veil white
@@ -731,7 +731,7 @@
   font-size: 0.625rem;
 }
 
-/* --- griglia app ---------------------------------------------------- */
+/* --- app grid ------------------------------------------------------- */
 
 .cprx-agent .agent-grid {
   display: grid;
@@ -873,7 +873,7 @@
 /* Clickables are transparent with an outline. The grey fill
    came from Foundry's stylesheet, which wins at equal weight:
    a higher specificity is needed, so the rules go through the shell. */
-/* v12-peso */
+/* v12-weight */
 .cprx-agent .agent-shell button,
 .cprx-agent .window-content button {
   background: transparent;
@@ -936,7 +936,7 @@
   color: var(--agent-accent);
 }
 
-/* --- elenchi -------------------------------------------------------- */
+/* --- lists ---------------------------------------------------------- */
 
 /* A list is **one panel**, not a stack of boxes: one shape
    outside, rows separated by a line inside. It is the shape the design
@@ -1414,7 +1414,7 @@
   filter: none;
 }
 
-/* --- negozio -------------------------------------------------------- */
+/* --- shop ----------------------------------------------------------- */
 
 .cprx-agent .agent-balance {
   font-family: var(--agent-mono);
@@ -1566,7 +1566,7 @@
   font-size: 1.9rem;
 }
 
-/* --- App installata ------------------------------------------------- */
+/* --- Installed app -------------------------------------------------- */
 
 .cprx-agent .agent-installed {
   display: flex;
@@ -1586,7 +1586,7 @@
 .cprx-agent .agent-installed button { padding: 0.35rem 0.9rem; font-size: 0.7rem; }
 .cprx-agent .agent-installed-text { align-self: stretch; }
 
-/* --- moduli --------------------------------------------------------- */
+/* --- forms ---------------------------------------------------------- */
 
 .cprx-agent .agent-form { display: flex; flex-direction: column; gap: 0.5rem; }
 

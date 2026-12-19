@@ -89,7 +89,7 @@ const VIEWS = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* La finestra                                                          */
+/* The window                                                          */
 /* ------------------------------------------------------------------ */
 
 /** The fields an outside redraw must not touch: they hold no text. */
@@ -181,14 +181,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       hqPropose: Agent._onHqPropose,
       hqWithdraw: Agent._onHqWithdraw,
       hqLiveIn: Agent._onHqLiveIn,
-      // Calendario e downtime
+      // Calendar and downtime
       calMonth: Agent._onCalMonth,
       calDay: Agent._onCalDay,
       dtOpen: Agent._onDtOpen,
       dtSave: Agent._onDtSave,
       dtCancel: Agent._onDtCancel,
       dtWithdraw: Agent._onDtWithdraw,
-      // Vetrina
+      // Shop
       chooseCategory: Agent._onChooseCategory,
       chooseSubcategory: Agent._onChooseSubcategory,
       search: Agent._onSearch,
@@ -198,7 +198,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       buyApp: Agent._onBuyApp,
       installApp: Agent._onInstallApp,
       uninstallApp: Agent._onUninstallApp,
-      // Rete
+      // Network
       openConversation: Agent._onOpenConversation,
       sendSms: Agent._onSendSms,
       digit: Agent._onDigit,
@@ -229,12 +229,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       openContact: Agent._onOpenContact,
       closeContact: Agent._onCloseContact,
       contactFavorite: Agent._onFavorite,
-      // Gruppi
+      // Groups
       groupNew: Agent._onGroupNew,
       groupCreate: Agent._onGroupCreate,
       groupCancel: Agent._onGroupCancel,
       groupLeave: Agent._onGroupLeave,
-      // Agent distrutto
+      // Agent destroyed
       repairAgent: Agent._onRepairAgent,
       // Digital Gladiator
       challenge: Agent._onChallenge,
@@ -390,7 +390,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /* ---------------------------------------------------------------- */
-  /* Contesto                                                          */
+  /* Context                                                          */
   /* ---------------------------------------------------------------- */
 
   async _prepareContext(options) {
@@ -487,7 +487,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         return { ...base, ...this._contextCalendar() };
     }
 
-    // App acquistata e installata.
+    // App bought and installed.
     if (APP_PURCHASABLE[this.status.app]) {
       const view = APP_PURCHASABLE[this.status.app].view;
       const builders = {
@@ -944,7 +944,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /* ---------------------------------------------------------------- */
-  /* Navigazione                                                       */
+  /* Navigation                                                       */
   /* ---------------------------------------------------------------- */
 
   _go(app, extra = {}) {

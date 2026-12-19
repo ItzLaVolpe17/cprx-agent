@@ -4414,7 +4414,13 @@
     "MIO": "MY_NUMBER",
     "QUI": "HERE",
     "dai": "give",
-    "_mio": "_mine"
+    "_mio": "_mine",
+    "sinistra": "left",
+    "destra": "right",
+    "basso": "bottom",
+    "agent-card-basso": "agent-card-bottom",
+    "agent-tabs-basso": "agent-tabs-bottom",
+    "agent-tab-basso": "agent-tab-bottom"
   },
   "tailFiles": {
     "uno": [
@@ -4425,9 +4431,30 @@
     ],
     "PNG": [
       "check.cjs"
+    ],
+    "sinistra": [
+      "styles/01-base.css",
+      "templates/phone.hbs",
+      "test/"
+    ],
+    "destra": [
+      "styles/01-base.css",
+      "templates/phone.hbs",
+      "test/"
+    ],
+    "basso": [
+      "styles/01-base.css",
+      "templates/phone.hbs",
+      "test/"
     ]
   },
   "tailClasses": [
-    "qui"
+    "qui",
+    "sinistra",
+    "destra",
+    "basso",
+    "agent-card-basso",
+    "agent-tabs-basso",
+    "agent-tab-basso"
   ]
 }

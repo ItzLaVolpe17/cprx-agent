@@ -84,7 +84,7 @@ test("sei in pista", a.scarafaggi.length === R.ROACH_IN_TRACK);
 test("nessuno scarafaggio due volte",
   new Set(a.scarafaggi.map(s => s.name)).size === a.scarafaggi.length);
 
-/* --- la gara ------------------------------------------------------------ */
+/* --- the race ----------------------------------------------------------- */
 
 let max = 0;
 let min = Infinity;
@@ -134,7 +134,7 @@ const withMe = R.countBetsRoach(waiting, [{ actorId: "A", roach: 2, when: 1 }], 
 test("un giocatore si somma alla rete", withMe[2] === fine0[2] + 1);
 test("vincono scarafaggi diversi", winners.size >= 8, `${winners.size} nomi`);
 
-/* --- le fasi e le posizioni --------------------------------------------- */
+/* --- phases and positions ----------------------------------------------- */
 
 const race = { id: "c1", seed: "seed-one", created: 1000, start: 61000, bets: [] };
 const end = R.endRaceRoach(race);
@@ -152,13 +152,13 @@ const three = a.frames[3];
 test("fra due passi si interpola",
   half.every((x, k) => Math.abs(x - (due[k] + three[k]) / 2) < 1e-9));
 
-/* --- le puntate ------------------------------------------------------------ */
+/* --- the bets -------------------------------------------------------------- */
 
 const bets = R.betsRoach(race, [
   { actorId: "A", roach: 1, when: 2000 },
-  { actorId: "A", roach: 3, when: 50000 },           // ha cambiato idea
+  { actorId: "A", roach: 3, when: 50000 },           // changed their mind
   { actorId: "B", roach: 2, when: 61000 + 2999 },    // at the edge of the tolerance
-  { actorId: "C", roach: 0, when: 61000 + 3000 },    // troppo tardi
+  { actorId: "C", roach: 0, when: 61000 + 3000 },    // too late
   { roach: 4, when: 3000 }                             // no actor: thrown away
 ]);
 test("una puntata per attore", bets.length === 2, JSON.stringify(bets));

@@ -2,7 +2,7 @@
    Rete: messaggi, chiamate, guasto
    ===================================================================== */
 
-/* --- Agent bruciato -------------------------------------------------- */
+/* --- Agent burnt ----------------------------------------------------- */
 
 .cprx-agent .agent-broken {
   align-items: center;
@@ -196,7 +196,7 @@
   color: #fff;
 }
 
-/* --- elenco conversazioni ------------------------------------------- */
+/* --- conversation list ---------------------------------------------- */
 
 /* An unread thread is no longer marked by the left border — that place
    is now inside the panel and a job's status uses it. It is marked
@@ -424,9 +424,9 @@
   filter: brightness(1.1);
 }
 
-/* --- tastierino ------------------------------------------------------ */
+/* --- keypad ---------------------------------------------------------- */
 
-/* --- Phone: display, tastierino, linguette in basso ------------------- */
+/* --- Phone: display, keypad, bottom tabs ------------------------------ */
 
 /* The dialled number sits large and centred: it is a phone's display,
    not a form field. */
@@ -711,7 +711,7 @@
 /* The tabs at the bottom of the App. They are not a grid of boxes: they are
    four round tiles on a single background, like the dock — and the lit
    tab fills instead of getting an underline. */
-.cprx-agent .agent-tabs-basso {
+.cprx-agent .agent-tabs-bottom {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -726,7 +726,7 @@
   flex: 0 0 auto;
 }
 
-.cprx-agent .agent-shell button.agent-tab-basso {
+.cprx-agent .agent-shell button.agent-tab-bottom {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -743,26 +743,26 @@
   line-height: normal;
 }
 
-.cprx-agent .agent-shell button.agent-tab-basso:hover {
+.cprx-agent .agent-shell button.agent-tab-bottom:hover {
   background: var(--agent-panel);
   color: var(--agent-text);
 }
 
-.cprx-agent .agent-shell button.agent-tab-basso.active {
+.cprx-agent .agent-shell button.agent-tab-bottom.active {
   background: color-mix(in srgb, var(--agent-accent) 12%, transparent);
   color: var(--agent-accent);
 }
 
-.cprx-agent .agent-tab-basso i { font-size: 0.85rem; }
+.cprx-agent .agent-tab-bottom i { font-size: 0.85rem; }
 
-.cprx-agent .agent-tab-basso span {
+.cprx-agent .agent-tab-bottom span {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.cprx-agent .agent-tab-basso .agent-count {
+.cprx-agent .agent-tab-bottom .agent-count {
   position: absolute;
   top: 0.25rem;
   right: 22%;
@@ -869,7 +869,7 @@
 
 .cprx-agent input[type="checkbox"]:disabled + .agent-toggle { opacity: 0.5; }
 
-/* --- fascicolo NCPD -------------------------------------------------- */
+/* --- NCPD file ------------------------------------------------------- */
 
 .cprx-agent .agent-file {
   display: flex;

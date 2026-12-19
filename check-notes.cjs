@@ -71,7 +71,7 @@ test("nessun a capo nell'HTML: la scheda non e' pre-wrap", !all.includes("\n"));
 test("un asterisco solo non apre un corsivo", !formatNote("5 * 3 = 15").includes("<em>"));
 test("una nota vuota non fa niente", formatNote("") === "" && formatNote(null) === "");
 
-/* --- le caselle ---------------------------------------------------------- */
+/* --- the checkboxes ------------------------------------------------------ */
 
 const expense = "Spesa\n- [ ] kibble\n- [x] munizioni\n- [ ] kibble\n* [X] batterie";
 const html = formatNote(expense, { checkable: true, id: "n1" });
@@ -93,7 +93,7 @@ test("due volte torna com'era", checkNote(checkNote(expense, 1), 1) === expense)
 test("una riga che non e' una casella non cambia", checkNote(expense, 0) === expense);
 test("una riga che non c'e' non cambia", checkNote(expense, 40) === expense);
 
-/* --- l'anteprima --------------------------------------------------------- */
+/* --- the preview --------------------------------------------------------- */
 
 const raw = textNote("# Titolo\n**forte** e *piano*\n- [ ] da fare\n- [x] fatto\n- punto\n---\nfine");
 test("l'anteprima perde i segni", !/[*#`]|\[[ x]\]/.test(raw));

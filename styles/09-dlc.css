@@ -124,7 +124,7 @@
 /* The note field next to «Trigger», in the console. */
 .cprx-agent .agent-watch-note { min-width: 10rem; }
 
-/* HusTool: l'esito dell'ultimo lavoretto, e le tre offerte. */
+/* HusTool: the last gig's outcome, and the three offers. */
 .cprx-agent .agent-hus-outcome.bad { --app-tint: var(--agent-critical); }
 .cprx-agent .agent-hus-outcome.trouble { box-shadow: inset 3px 0 0 var(--agent-critical); }
 

@@ -57,7 +57,7 @@ export const methods = {
 
     const myNumber = corp.key || "*";
 
-    /* --- bacheca --- */
+    /* --- notice board --- */
     const notices = corpArchive(myNumber, "notice").map(v => ({
       id: v.id,
       title: v.title || "—",

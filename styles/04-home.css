@@ -119,7 +119,7 @@
 .cprx-agent .agent-page::-webkit-scrollbar { width: 0; height: 0; }
 .cprx-agent .agent-page { scrollbar-width: none; }
 
-/* --- etichette e filetti -------------------------------------------- */
+/* --- labels and rules ----------------------------------------------- */
 
 .cprx-agent .agent-label {
   font-family: var(--agent-mono);
@@ -158,7 +158,7 @@
     color-mix(in srgb, var(--agent-accent) 40%, transparent), transparent 70%);
 }
 
-/* --- pagina 0: quadro ----------------------------------------------- */
+/* --- page 0: dashboard ---------------------------------------------- */
 
 .cprx-agent .agent-date {
   font-family: var(--agent-mono);
@@ -445,7 +445,7 @@
   white-space: nowrap;
 }
 
-/* --- pagina 2: rete e sistema --------------------------------------- */
+/* --- page 2: network and system ------------------------------------- */
 
 .cprx-agent .agent-squares {
   display: grid;
@@ -569,7 +569,7 @@
 .cprx-agent .agent-log span { color: var(--agent-accent); }
 .cprx-agent .agent-log span.alarm { color: var(--agent-critical); }
 
-/* --- pallini e barra in basso --------------------------------------- */
+/* --- dots and bottom bar -------------------------------------------- */
 
 .cprx-agent .agent-dots {
   display: flex;

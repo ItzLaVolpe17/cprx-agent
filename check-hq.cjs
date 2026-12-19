@@ -56,7 +56,7 @@ test("dodici migliorie", Object.keys(HQ_UPGRADES).length === 12);
 test("costano 40", HQ_COST === 40);
 test("l'orto della prima versione non c'e' piu'", !HQ_UPGRADES.orto);
 
-/* --- i punti ----------------------------------------------------------- */
+/* --- the points -------------------------------------------------------- */
 
 let hq = cleanHq({});
 test("un QG nuovo parte acceso, con accesso, senza punti",
@@ -67,7 +67,7 @@ test("i punti non scendono sotto zero",
   opHq(hq, { action: "points", delta: -100, time }).hq.hqPoints === 0);
 test("zero punti non e' un ordine", opHq(hq, { action: "points", delta: 0 }).error === "nothing");
 
-/* --- comprare e potenziare --------------------------------------------- */
+/* --- buying and boosting ----------------------------------------------- */
 
 let r = opHq(hq, { action: "buy", key: "garage", time });
 test("si compra una miglioria", !r.error && "garage" in r.hq.upgrades && r.hq.hqPoints === 0);
@@ -84,7 +84,7 @@ test("di solito un potenziamento solo",
   opHq(hq, { action: "upgrade", key: "garage" }).error === "max");
 test("una chiave inventata non passa", opHq(hq, { action: "buy", key: "orto" }).error === "key");
 
-/* --- Sostegno Morale e Riduzione --------------------------------------- */
+/* --- Morale Support and Rent Reduction --------------------------------- */
 
 let rich = cleanHq({ hqPoints: 2000, beds: 2 });
 rich = opHq(rich, { action: "buy", key: "morale", time }).hq;

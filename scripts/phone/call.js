@@ -256,7 +256,7 @@ export const actions = {
     this.render();
   },
 
-  /* --- chiamate: aggiungere gente e mandarle in secondo piano --- */
+  /* --- calls: adding people and sending them to the background --- */
 
   _onCallAdd() {
     this.status.callAdd = !this.status.callAdd;

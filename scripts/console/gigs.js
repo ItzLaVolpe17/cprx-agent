@@ -102,7 +102,7 @@ export const methods = {
 
 export const actions = {
 
-  /* --- Incarichi ---------------------------------------------------- */
+  /* --- Gigs --------------------------------------------------------- */
 
   /**
    * Notifies whoever has the gig: the whole table or the sheet it is given

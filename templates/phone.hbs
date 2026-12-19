@@ -17,9 +17,9 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
-    <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
-    <i class="agent-button-side destra" aria-hidden="true"></i>
+    <i class="agent-button-side left top" aria-hidden="true"></i>
+    <i class="agent-button-side left bottom" aria-hidden="true"></i>
+    <i class="agent-button-side right" aria-hidden="true"></i>
 
 {{!-- The app's key sits on the shell: from there the stylesheet gives
       every app its own tint and header, without every block having to
@@ -121,13 +121,13 @@
         The container never scrolls vertically: the page does. --}}
 {{> "modules/cprx-agent/templates/phone/home.hbs"}}
 
-  {{!-- ============================= BANCA =========================== --}}
+  {{!-- ============================= BANK ============================ --}}
 {{> "modules/cprx-agent/templates/phone/bank.hbs"}}
 
-  {{!-- ============================= CASA ============================ --}}
+  {{!-- ============================= HOUSING ========================= --}}
 {{> "modules/cprx-agent/templates/phone/housing.hbs"}}
 
-  {{!-- =============================== QG ============================== --}}
+  {{!-- =============================== HQ ============================== --}}
   {{!-- The crew's Headquarters, from the DLC «Non c'è Posto Come Casa».
         The HQIP balance belongs to the crew and the master keeps it: from
         here you propose a purchase, and say whether you live there. --}}
@@ -141,34 +141,34 @@
         derived from where they already live. --}}
 {{> "modules/cprx-agent/templates/phone/corp.hbs"}}
 
-  {{!-- ========================= REPUTAZIONE ========================= --}}
+  {{!-- ========================= REPUTATION ========================== --}}
 {{> "modules/cprx-agent/templates/phone/reputation.hbs"}}
 
-  {{!-- ========================== CALENDARIO ========================= --}}
+  {{!-- ========================== CALENDAR =========================== --}}
 {{> "modules/cprx-agent/templates/phone/calendar.hbs"}}
 
   {{!-- ========================== APP STORE ========================= --}}
 {{> "modules/cprx-agent/templates/phone/appStore.hbs"}}
 
-  {{!-- ====================== APP INSTALLATA ======================== --}}
+  {{!-- ====================== INSTALLED APP ========================= --}}
 {{> "modules/cprx-agent/templates/phone/installed.hbs"}}
 
-  {{!-- ========================== AGENT BRUCIATO ===================== --}}
+  {{!-- ========================== AGENT BURNT ======================== --}}
 {{> "modules/cprx-agent/templates/phone/destroyed.hbs"}}
 
-  {{!-- ============================ CHIAMATA ========================= --}}
+  {{!-- ============================ CALL ============================= --}}
 {{> "modules/cprx-agent/templates/phone/call.hbs"}}
 
-  {{!-- ============================ MESSAGGI ========================= --}}
+  {{!-- ============================ MESSAGES ========================= --}}
 {{> "modules/cprx-agent/templates/phone/messages.hbs"}}
 
-  {{!-- ========================== CONVERSAZIONE ====================== --}}
+  {{!-- ========================== CONVERSATION ======================= --}}
 {{> "modules/cprx-agent/templates/phone/conversation.hbs"}}
 
   {{!-- ========================== NEW GROUP ========================= --}}
 {{> "modules/cprx-agent/templates/phone/newGroup.hbs"}}
 
-  {{!-- ============================ TELEFONO ========================= --}}
+  {{!-- ============================ PHONE ============================ --}}
 {{> "modules/cprx-agent/templates/phone/phone.hbs"}}
 
   {{!-- ======================== DIGITAL GLADIATOR ==================== --}}
@@ -186,13 +186,13 @@
   {{!-- ============================ ZIGGURAT ======================== --}}
 {{> "modules/cprx-agent/templates/phone/ziggurat.hbs"}}
 
-  {{!-- ============================ VETRINA ========================= --}}
+  {{!-- ============================ SHOP ============================ --}}
 {{> "modules/cprx-agent/templates/phone/shop.hbs"}}
 
-  {{!-- ========================= IMPOSTAZIONI ======================= --}}
+  {{!-- ========================= SETTINGS =========================== --}}
 {{> "modules/cprx-agent/templates/phone/settings.hbs"}}
 
-  {{!-- ===================== ELENCHI E MODULI ======================= --}}
+  {{!-- ===================== LISTS AND FORMS ======================== --}}
   {{!-- ==================== ASK ALEX ANYTHING ======================= --}}
 {{> "modules/cprx-agent/templates/phone/alex.hbs"}}
 
@@ -239,7 +239,7 @@
         mean is for the table to decide. --}}
 {{> "modules/cprx-agent/templates/phone/braindance.hbs"}}
 
-  {{!-- =========================== INCARICHI ======================== --}}
+  {{!-- =========================== GIGS ============================= --}}
 {{> "modules/cprx-agent/templates/phone/jobs.hbs"}}
 
 {{> "modules/cprx-agent/templates/phone/list.hbs"}}

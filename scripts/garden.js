@@ -26,7 +26,7 @@ const GARDEN_MAX = 120;
 
 /* --- Ziggurat Patch Pro ---------------------------------------------- */
 
-/** Le quattro linguette dello studio. */
+/** The studio's four tabs. */
 export const PATCHPRO_SHEETS = ["drafts", "published", "top", "replies"];
 
 export function draftsPatch(actor) {
@@ -135,7 +135,7 @@ function opGarden(entries, op) {
   }
 }
 
-/** Quanti caratteri ha un post, come su un social vero. */
+/** How many characters a post has, as on a real social network. */
 export const GARDEN_CHARS = 280;
 
 /**

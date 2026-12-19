@@ -19,7 +19,7 @@ import {
   appInstalled
 } from "./data.js";
 
-/* --- Roach Race: la corsa -------------------------------------------- */
+/* --- Roach Race: the race -------------------------------------------- */
 
 /**
  * Roach Race was a platformer, and a platformer does not fit inside a Foundry
@@ -51,7 +51,7 @@ const ROACH_STABLE = [
   { name: "Night Crawler", color: "#9b6cff" }
 ];
 
-/** Quanti scarafaggi corrono. */
+/** How many roaches run. */
 const ROACH_IN_TRACK = 6;
 /** How long the race stays open for choosing, in milliseconds. */
 export const ROACH_WAITING = 60000;
@@ -228,7 +228,7 @@ export function raceRoachActive(races, time) {
     .find(c => phaseRaceRoach(c, time) !== "finished") ?? null;
 }
 
-/** L'ultima corsa arrivata in fondo. */
+/** The last race that reached the finish. */
 export function lastRaceRoach(races, time) {
   return [...races].sort((a, b) => b.start - a.start)
     .find(c => phaseRaceRoach(c, time) === "finished") ?? null;

@@ -94,7 +94,7 @@ const eq = (name, had, expected) => {
     : ` — avuto ${JSON.stringify(had)}, atteso ${JSON.stringify(expected)}`}`);
 };
 
-/* --- le costanti --- */
+/* --- the constants --- */
 eq("un'ora e' 3600", HOUR, 3600);
 eq("un giorno e' 86400", DAY, 86400);
 eq("una settimana e' sette giorni", WEEK, 7 * DAY);

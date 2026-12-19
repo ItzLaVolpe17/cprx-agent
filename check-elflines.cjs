@@ -56,7 +56,7 @@ function test(name, condition) {
   console.error(`FALLITO  ${name}`);
 }
 
-/* --- le tabelle ------------------------------------------------------- */
+/* --- the tables ------------------------------------------------------- */
 
 test("nove STAT, niente FORTUNA", E.ELO_STAT.length === 9 && !E.ELO_STAT.includes("luck"));
 test("ventidue abilita' del manuale piu' la Magia", E.ELO_SKILL.length === 23);
@@ -170,7 +170,7 @@ test("con la sintonia la Magia si offre",
   E.eloChoicesRankUp({ stat: base, progress: [{ stat: "int" }, { stat: "int" }, { stat: "ref" }],
                       magic: { attunement: { spells: [] } } }).single.includes("magic"));
 
-/* --- la Pietra incantata ---------------------------------------------- */
+/* --- the Enchanted Stone ---------------------------------------------- */
 
 test("l'esempio del manuale: Zazzowavifizz",
   E.eloNameStone(["dazzlingStars", "miasmaWave", "zazzoliteAura"]) === "Zazzowavifizz");

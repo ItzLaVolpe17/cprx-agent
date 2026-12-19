@@ -178,7 +178,7 @@ export const actions = {
     this.render();
   },
 
-  /* --- alloggi e vitto: manuale e homebrew --- */
+  /* --- lodgings and food: rulebook and homebrew --- */
 
   /**
    * Changes a row's price. For a rulebook entry it writes an override in

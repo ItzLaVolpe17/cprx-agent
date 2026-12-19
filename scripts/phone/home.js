@@ -154,7 +154,7 @@ export const methods = {
       ...this._contextNotifications(time),
       notRead: messagesNotRead(this.actor),
 
-      /* --- pagina 1: applicazioni --- */
+      /* --- page 1: apps ------------- */
       // An App with `inside` has no tile of its own: it is reached from another.
       app: Object.entries(APP).filter(([key, def]) => appOfDefaultVisible(key, def)).map(([key, def]) => ({
         key,
@@ -173,7 +173,7 @@ export const methods = {
       installed,
       howManyApp: Object.keys(APP).filter(c => appOfDefaultVisible(c, APP[c])).length + installed.length,
 
-      /* --- pagina 2: rete e sistema --- */
+      /* --- page 2: network and system --- */
       ...this._contextSystem(time)
     };
   },

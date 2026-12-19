@@ -131,7 +131,7 @@ export const methods = {
 
 export const actions = {
 
-  /* --- Corp Link: archivio aziendale e badge --- */
+  /* --- Corp Link: company archive and badges --- */
 
   async _onCorpNoticeSave() {
     const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();

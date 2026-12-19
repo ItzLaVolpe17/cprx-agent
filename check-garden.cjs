@@ -46,7 +46,7 @@ function test(name, condition) {
 const A = "555-0001";
 const B = "555-0002";
 
-/* --- pubblicare -------------------------------------------------------- */
+/* --- posting ----------------------------------------------------------- */
 
 let entries = opGarden([], { action: "publish", id: "p1", author: "EZ", number: A, text: "hello" });
 test("si pubblica", entries?.length === 1 && entries[0].number === A);

@@ -200,7 +200,7 @@ export const actions = {
   },
 
   /* ---------------------------------------------------------------- */
-  /* Aspetto e preferenze                                              */
+  /* Look and preferences                                              */
   /* ---------------------------------------------------------------- */
 
   async _onChooseTheme(event, target) {

@@ -343,7 +343,7 @@ export function callsRecent(actor, howMany = 40) {
     .map(r => ({
       ...r,
       group: r.members.length > 2,
-      // Tre esiti, come su un telefono: fatta, ricevuta, persa.
+      // Three outcomes, as on a phone: made, received, missed.
       outcome: r.outgoing ? "done" : (r.answer ? "received" : "missed")
     }));
 }

@@ -7,7 +7,7 @@ import {
   normalizeNumber
 } from "./network.js";
 
-/* --- i gruppi -------------------------------------------------------- */
+/* --- groups ---------------------------------------------------------- */
 
 /**
  * A group **has no register**. It exists in the entries: every group SMS

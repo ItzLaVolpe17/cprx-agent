@@ -11,7 +11,7 @@ import {
   HQ_DISCOUNT_MORALE, feeReduced, hqInForce, statusHq
 } from "./hq.js";
 
-/* --- casa e vitto ----------------------------------------------------- */
+/* --- housing and food ------------------------------------------------- */
 
 /**
  * The rulebook's lodgings, with the monthly fee. The Corporate does not pay:
