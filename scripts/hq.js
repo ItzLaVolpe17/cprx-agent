@@ -167,7 +167,7 @@ export function opHq(hqData, order) {
         } else {
           hq.workstationMissed = false;
           notice = "workstation";
-          write({ type: "workstationAway" });
+          write({ type: "workstationLeft" });
         }
       }
       hq.hqPoints -= HQ_COST;
@@ -193,7 +193,7 @@ export function opHq(hqData, order) {
       // and the rule stops weighing.
       if (!hq.workstationMissed) return { error: "nothing" };
       hq.workstationMissed = false;
-      write({ type: "workstationAway" });
+      write({ type: "workstationLeft" });
       return { hq: hq };
     }
     case "data": {
@@ -258,7 +258,7 @@ export function textLogHq(r) {
     case "upgrade": return game.i18n.format("CPRX.HqLogUpgrade", { name, n: r.level }) + who;
     case "remove": return game.i18n.format("CPRX.HqLogRemove", { name });
     case "downgrade": return game.i18n.format("CPRX.HqLogDowngrade", { name });
-    case "workstationAway": return game.i18n.localize("CPRX.HqLogWorkstationAway");
+    case "workstationLeft": return game.i18n.localize("CPRX.HqLogWorkstationLeft");
     case "accessLost": return game.i18n.localize("CPRX.HqLogAccessLost");
     case "accessBack": return game.i18n.localize("CPRX.HqLogAccessBack");
   }

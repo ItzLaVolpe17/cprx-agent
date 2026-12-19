@@ -37,7 +37,10 @@ import {
  * reset. The bank log travels, and it is only history.
  */
 export const FORMAT_BACKUP = "cprx-agent";
-export const VERSION_BACKUP = 1;
+// 2 from 0.21.0: the keys were translated to English. A version-1 file holds
+// only Italian keys, and importing it would remove every key and write none.
+export const VERSION_BACKUP = 2;
+const VERSION_BACKUP_MIN = 2;
 
 const KEYS_BACKUP_PERSONAL = [
   "setup", "handle", "nameReal", "greeting", "gps", "agentInternal", "wallpaper",
@@ -107,6 +110,9 @@ export function prepareBackup(file, { master = false, limitThread = 0, gladiator
   }
   if (!Number.isInteger(file.version) || file.version > VERSION_BACKUP) {
     return { error: "CPRX.BackupTooMuchNew" };
+  }
+  if (file.version < VERSION_BACKUP_MIN) {
+    return { error: "CPRX.BackupTooOld" };
   }
   const data = file.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) {

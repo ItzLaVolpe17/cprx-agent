@@ -39,7 +39,7 @@ export function hasItemAgent(actor) {
 /**
  * Who can open this actor's Agent. The GM always passes: they need to be
  * able to look inside anyone's phone, even an NPC's they never put the item
- * in the pocket of. The world setting `requestSubject` removes the
+ * in the pocket of. The world setting `requireItem` removes the
  * constraint entirely for tables that take the Agent for granted.
  */
 export function canHaveAgent(actor) {

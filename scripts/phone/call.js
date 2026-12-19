@@ -314,7 +314,7 @@ export const actions = {
 
   /**
    * The call goes to the background: it stays open, but the phone is usable
-   * again. It lives on the instance and not in `status` because `_vai()`
+   * again. It lives on the instance and not in `status` because `_go()`
    * resets `status`, and moving between Apps must not bring back the
    * full-screen view.
    *

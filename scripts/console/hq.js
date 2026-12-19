@@ -109,7 +109,7 @@ export const methods = {
       return outcome;
     }
     await writeHq(outcome.hq);
-    if (outcome.notice === "workstation") ui.notifications.warn(game.i18n.localize("CPRX.HqLogWorkstationAway"));
+    if (outcome.notice === "workstation") ui.notifications.warn(game.i18n.localize("CPRX.HqLogWorkstationLeft"));
 
     let title = null;
     if (order.action === "points" && order.delta > 0) {

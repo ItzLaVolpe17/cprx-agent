@@ -123,7 +123,7 @@ test("persa la Postazione, il QG lo sa", corp.workstationMissed);
 r = opHq(corp, { action: "buy", key: "studio", time });
 test("spendere in altro si puo', ma il membro se ne va",
   !r.error && r.notice === "workstation" && !r.hq.workstationMissed
-  && r.hq.log.some(x => x.type === "workstationAway"));
+  && r.hq.log.some(x => x.type === "workstationLeft"));
 r = opHq(corp, { action: "buy", key: "workstation", time });
 test("ricostruirla chiude la questione senza avviso", !r.error && !r.notice && !r.hq.workstationMissed);
 

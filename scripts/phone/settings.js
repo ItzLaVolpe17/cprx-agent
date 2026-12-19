@@ -43,7 +43,7 @@ export const methods = {
   /**
    * Settings as on a real phone: who you are at the top, below a
    * list of sections, and each section a screen of its own
-   * (`status.settingsSection`). It used to be all in one column — theme, wallpaper,
+   * (`status.setSection`). It used to be all in one column — theme, wallpaper,
    * number, names, accent, backup — and it looked like a form to fill in.
    *
    * No fake toggles: every row is data or a setting the module really

@@ -35,7 +35,7 @@ export const BD_GENRES = {
  * here. The module only writes in the chat card which senses were on,
  * which is exactly what the table needs to judge.
  */
-export const BD_FILTERS = ["view", "hearing", "smell", "touch", "emotions"];
+export const BD_FILTERS = ["sight", "hearing", "smell", "touch", "emotions"];
 
 /** What Resist Torture/Drugs is called on the sheet, in every language. */
 export const NAMES_RESIST = /tortur|folter/i;

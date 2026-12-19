@@ -66,6 +66,30 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
   }
 }
 
+// Names the translation must not touch: files on disk and other packages'
+// ids. A wallpaper whose file was renamed is a 404 in Foundry, and a
+// module id that was translated never matches the real module.
+{
+  const text = fs.readFileSync(path.join(ROOT, "scripts/common.js"), "utf8");
+  const list = /export const WALLPAPERS = \[([\s\S]*?)\];/.exec(text);
+  const files = list ? [...list[1].matchAll(/file: "([^"]+)"/g)].map(m => m[1]) : [];
+  if (!files.length) {
+    console.log("ROTTA WALLPAPERS non si legge in common.js");
+    partialsWrong = true;
+  }
+  for (const f of files) {
+    if (!fs.existsSync(path.join(ROOT, "assets/wallpapers", f))) {
+      console.log(`ROTTA lo sfondo ${f} non c'e' in assets/wallpapers/`);
+      partialsWrong = true;
+    }
+  }
+  const catalog = fs.readFileSync(path.join(ROOT, "scripts/catalog.js"), "utf8");
+  if (!/const COMPENDIUMS_EXTRA = "cprx-compendi";/.test(catalog)) {
+    console.log("ROTTA l'id del modulo Compendi Extra non e' piu' \"cprx-compendi\"");
+    partialsWrong = true;
+  }
+}
+
 const template = Handlebars.compile(source);
 
 const base = {
@@ -1082,13 +1106,13 @@ const views = {
   },
 
   viewHustool: {
-    appCurrent: "hustool", _with: ["app-hustool", 'data-action="husJob"', 'data-work="row"',
+    appCurrent: "hustool", _with: ["app-hustool", 'data-action="husJob"', 'data-work="permitLine"',
       "agent-hus-outcome", "agent-hus-phrase"],
     viewHustool: true, husPay: 10, husMinutes: 30, husEmpty: false, husTotal: 20,
     husOffers: [
-      { key: "row", name: "Fare la fila all'ufficio permessi" },
+      { key: "permitLine", name: "Fare la fila all'ufficio permessi" },
       { key: "dog", name: "Portare fuori un cane cyber" },
-      { key: "expense", name: "Fare la spesa per un anziano" }
+      { key: "groceries", name: "Fare la spesa per un anziano" }
     ],
     husLast: { name: "Portare fuori un cane cyber", outcome: "Lavoretto concluso",
       phrase: "Fatto e pagato.", payText: "+10 eb", bad: false, trouble: false, when: "08/08 11:04" },
@@ -1110,7 +1134,7 @@ const views = {
     appCurrent: "hustool", viewHustool: true, husPay: 10, husMinutes: 30,
     _with: ['data-action="husJob"'], _without: ["agent-hus-outcome"],
     husEmpty: true, husTotal: 0, husHistory: [], husLast: null,
-    husOffers: [{ key: "row", name: "Fila" }]
+    husOffers: [{ key: "permitLine", name: "Fila" }]
   },
   viewRoachWaiting: {
     appCurrent: "roachrace", _with: ["app-roachrace", 'data-action="roachBet"', "data-roach-account", 'data-roach-how-many="0"', "data-roach-tot"],
@@ -1453,7 +1477,7 @@ const views = {
     bdHalf: "REGISTRAZIONE AUTORIZZATA", bdGenre: "Legale", bdGenreKey: "legal",
     bdIllegal: false, bdDuration: "4:00", bdWave: [40, 72, 55], bdDv: 0,
     bdNotice: "Registrazione autorizzata.", bdSeen: true,
-    bdFilters: [{ key: "view", label: "Vista", on: true },
+    bdFilters: [{ key: "sight", label: "Vista", on: true },
                { key: "emotions", label: "Emozioni", on: false }],
     bdLibrary: [
       { id: "1", title: "Notte all'Atlantis", author: "EZ-8", meta: "Legale · 4′",

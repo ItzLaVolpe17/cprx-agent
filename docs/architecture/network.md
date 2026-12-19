@@ -203,7 +203,7 @@ thread is unreadable.
 ## Hidden number
 
 Hiding is **per contact**, not wholesale: the mark lives on the address-book
-entry (`hidden`) and holds only towards that person. `hideWith()` reads it
+entry (`concealed`) and holds only towards that person. `hideWith()` reads it
 at send time and marks `anonymous: true` on the envelope. Whoever is not in
 the book gets the number in clear.
 

@@ -43,7 +43,7 @@ export function findReputation(actor) {
  * The thresholds are here and not in a setting because they are the table, not
  * a preference: whoever plays with different numbers changes this line. The
  * boundary beyond which «they know you in the city» instead is a setting
- * (`repPublish`), because that is the point where a table decides
+ * (`repPublic`), because that is the point where a table decides
  * how much fame weighs, and it changes from campaign to campaign.
  */
 export const LEVELS_REP = [

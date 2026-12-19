@@ -304,7 +304,7 @@ installed Apps; Device: info, backup and reset) and the lock at the bottom.
   section says so. Anyone can change them, even without owning the sheet.
 - **Number and privacy** gathers, with a switch each, the contacts towards
   whom the number goes out hidden. The mark stays on the contact entry
-  (`hidden`): not a new list.
+  (`concealed`): not a new list.
 - **Installed Apps** are the bought ones, with «Uninstall»; built-in ones are
   not there, and an employee cannot remove Corp Link.
 - **Device info** says only true things: model, serial, number, archive

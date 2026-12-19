@@ -102,7 +102,7 @@ export function priceOf(entry) {
  * system's are left out; whoever wants another selection writes the
  * compendia by hand in the setting, and that always wins.
  */
-const COMPENDIUMS_EXTRA = "cprx-compendiums";
+const COMPENDIUMS_EXTRA = "cprx-compendi";
 
 function redoneByCompendiExtra(pack) {
   if (!game.modules.get(COMPENDIUMS_EXTRA)?.active) return false;

@@ -30,7 +30,7 @@ no flag key, setting key or entry shape changes without migration code.
 | `fortifyHistory` | `[{ id, target, hp, when, world, outcome, die }]`, the last twenty 4Tify marks |
 | `alex` | `{ recent: [{ text, world }], last: { … } }`, Alex's searches and the last roll |
 | `watchbox`, `brainwasher`, `bigiaaa` | DLC App state; `watchbox.alarms` is the room log, written by the master |
-| `hustool` | gig history (`{ id, outcome, pay, job, handled }`; `handled` is set by the master on trouble) |
+| `hustool` | gig history (`{ id, outcome, pay, work, handled }`; `work` is a `HUSTOOL_JOBS` key, `handled` is set by the master on trouble) |
 | `elflines` | the elf account (`version: 2`); see `apps.md` |
 | `roachrace` | `{ races, won, counted }`, the races you bet on |
 | `downtime` | the declared weeks, with the outcome written by the master |
@@ -45,7 +45,7 @@ no flag key, setting key or entry shape changes without migration code.
 | `gladiator`, `arena` | the linked gladiator actor's id; the duel record |
 | `corporate`, `traumaExec` | written by hand by the master, no screen: the first treats the character as a Corporate even without the role and with `corpFree` off; the second makes them a Trauma Team Executive subscriber (free MedScan) without the item |
 
-A contact entry also carries `hidden`: towards that person, and only that
+A contact entry also carries `concealed`: towards that person, and only that
 person, your own number goes out hidden.
 
 ActiveEffects the module creates carry the flag `origin` (`medscan`,

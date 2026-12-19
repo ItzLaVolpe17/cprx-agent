@@ -30,7 +30,7 @@ function constant(name) {
 const context = {};
 vm.runInNewContext(
   [
-    ...["FORMAT_BACKUP", "VERSION_BACKUP", "KEYS_BACKUP_PERSONAL", "KEYS_BACKUP_MASTER",
+    ...["FORMAT_BACKUP", "VERSION_BACKUP", "VERSION_BACKUP_MIN", "KEYS_BACKUP_PERSONAL", "KEYS_BACKUP_MASTER",
       "SHAPE_BACKUP"].map(constant),
     ...["shapeBackupValid", "dataBackup", "prepareBackup",
       "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive"].map(extract)
@@ -113,6 +113,12 @@ test("un file che non e' un Agent", prepareBackup({ to: 1 }).error === "CPRX.Bac
 test("niente file", prepareBackup(null).error === "CPRX.BackupNotValid");
 test("un file di una versione futura",
   prepareBackup({ ...bed, version: VERSION_BACKUP + 1 }).error === "CPRX.BackupTooMuchNew");
+// A file exported before the keys were translated (version 1) holds only
+// Italian keys: importing it would remove every current key and write none.
+test("un file di prima della traduzione si rifiuta",
+  prepareBackup({ format: "cprx-agent", version: 1, data: { handle: "Zero", rubrica: [], filo: [] } }).error
+    === "CPRX.BackupTooOld");
+test("la versione del file e' almeno 2", VERSION_BACKUP >= 2);
 test("dati che non sono un oggetto", prepareBackup({ ...bed, data: [1] }).error === "CPRX.BackupNotValid");
 
 const crooked = prepareBackup({ ...bed, data: {

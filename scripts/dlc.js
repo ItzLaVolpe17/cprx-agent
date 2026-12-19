@@ -59,8 +59,8 @@ export const HUSTOOL_PAY = 10;
  * button, not to change its maths. Language keys `CPRX.HusJob_<key>`.
  */
 export const HUSTOOL_JOBS = [
-  "row", "moving", "parcel", "dog", "flyers", "shop",
-  "queue", "cleaning", "furniture", "expense", "tutoring", "driver",
+  "permitLine", "moving", "parcel", "dog", "flyers", "window",
+  "gigLine", "cleaning", "furniture", "groceries", "tutoring", "driver",
   "plants", "inventory", "extra", "survey"
 ];
 export const HUSTOOL_OFFERS = 3;

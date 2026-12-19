@@ -126,7 +126,7 @@ Hooks.once("init", () => {
     choices: {
       floating: "CPRX.PositionFloating",
       navigation: "CPRX.PositionNavigation",
-      nobody: "CPRX.PositionNobody"
+      none: "CPRX.PositionNone"
     },
     default: "floating", onChange: () => insertButton()
   });
@@ -434,7 +434,7 @@ function insertButton() {
   document.getElementById("cprx-agent-button")?.remove();
 
   const mode = game.settings.get(MODULE, "positionButton");
-  if (mode === "nobody") return;
+  if (mode === "none") return;
 
   // No Agent in the pocket, no button. The master always sees it: with no
   // token selected it opens the console, which belongs to no actor.
