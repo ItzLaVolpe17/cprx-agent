@@ -236,7 +236,7 @@ function scanJs(file, text) {
     } else if (n.type === "TemplateLiteral" && n.quasis[0].value.raw.startsWith("CPRX.")) {
       /* `CPRX.Hq_${k}_Note`: every piece is part of a lang key */
       for (const q of n.quasis) { langKey(q.value.raw, q.start, out); q.done = true; }
-    } else if (n.type === "TemplateElement" && !n.done && !file.startsWith("scripts/") && /\b(const|let|return|function)\b|=>|\(\{/.test(n.value.raw)) {
+    } else if (n.type === "TemplateElement" && !n.done && !file.startsWith("scripts/") && /\b(const|let|return|function|this)\b|=>|\(\{|=\s*\{/.test(n.value.raw)) {
       /* code that a check runs in a vm: `const MODULO = ...; ({ ${NOMI} })` */
       pieces(n.value.raw.replace(/"[^"\n]*"/g, (q) => " ".repeat(q.length)), n.start, out, "str");
     } else if (n.type === "TemplateElement" && !n.done) {
