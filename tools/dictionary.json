@@ -3859,5 +3859,22 @@
     "hbs: entrate, entrata -> income",
     "hbs: prossimo, prossimi -> next",
     "hbs: attiva, attivo, attivi -> active"
-  ]
+  ],
+  "nameShort": {
+    "qg": "hq",
+    "png": "npc",
+    "pf": "hp",
+    "vd": "dv",
+    "a": "to",
+    "da": "from",
+    "chi": "who",
+    "per": "for",
+    "mio": "mine",
+    "mia": "mine",
+    "su": "target",
+    "ore": "hours",
+    "usi": "uses",
+    "oro": "gold",
+    "pot": "boost"
+  }
 }

@@ -58,6 +58,10 @@ const BIND = Object.assign(Object.create(null), dict.nameBindOverrides ?? {});
 const BYFILE = dict.nameFileOverrides ?? {};
 /* one token, one name, whatever its words say */
 const EXACT = Object.assign(Object.create(null), dict.nameExact ?? {});
+/* a name of three letters or fewer is never translated as a local (`a`, `i`,
+   `qg` in a loop), but these are keys and values in the data and are: */
+const SHORT = Object.assign(Object.create(null), dict.nameShort ?? {});
+const SHORT_NOT_STRING = new Set(["a", "da"]); /* "a" is also the anchor tag */
 /* the handlers follow the actions renamed in step 4: _onPostaInvia -> _onConsoleMailSend */
 const ACTIONS = Object.assign(Object.create(null), Object.fromEntries(
   Object.entries(dict.actions ?? {}).map(([a, b]) => ["_on" + a.charAt(0).toUpperCase() + a.slice(1), "_on" + b.charAt(0).toUpperCase() + b.slice(1)])));
@@ -132,8 +136,9 @@ function isPath(value) {
 
 const NAME = /[A-Za-z_$#][A-Za-z0-9_$-]*/g;
 const WORDLIKE = /^[A-Z][a-z]+$/; /* "Notte", "Paga": a word shown to the player, not a name */
+const EXTENSION = /^(png|jpe?g|webp|svg|hbs|m?js|cjs|css|json|html|ogg|mp3|wav)$/;
 function pieces(text, offset, out, role) {
-  for (const m of text.matchAll(NAME)) if (!WORDLIKE.test(m[0])) out.push({ start: offset + m.index, end: offset + m.index + m[0].length, text: m[0], role });
+  for (const m of text.matchAll(NAME)) if (!WORDLIKE.test(m[0]) && !(text[m.index - 1] === "." && EXTENSION.test(m[0]))) out.push({ start: offset + m.index, end: offset + m.index + m[0].length, text: m[0], role });
 }
 
 /* the data words that runtime-built keys carry capitalised: CPRX.State${cap(s)} */
@@ -238,6 +243,7 @@ function scanTags(text, offset, out, role) {
       if (name.startsWith("data-")) out.push({ start: nameAt, end: nameAt + name.length, text: name, role: "attr" });
       if (!a[2]) continue;
       if (/^(title|placeholder|aria-label|alt|style|href|src|content)$/.test(name)) continue;
+      if (/\s/.test(a[3]) && name !== "class") continue; /* prose in a value */
       let v = a[3];
       let vAt = nameAt + a[0].length - v.length;
       if (/^["']/.test(v)) { v = v.slice(1, -1); vAt += 1; }
@@ -411,8 +417,9 @@ for (const [f, p] of found) {
   const file = path.join(ROOT, f);
   let text = fs.readFileSync(file, "utf8");
   const local = Object.assign(Object.create(null), BYFILE[f] ?? {});
-  const target = (e) => local[e.text] ?? (e.role === "bind" ? BIND[e.text] : undefined) ?? map[e.text] ?? e.text;
-  const edits = p.filter(x => x.text in map || x.text in local || (x.role === "bind" && x.text in BIND)).sort((a, b) => b.start - a.start || (a.role === "prop" ? -1 : 1));
+  const target = (e) => local[e.text] ?? (e.role === "bind" ? BIND[e.text] : undefined) ?? short(e) ?? map[e.text] ?? e.text;
+  const short = (e) => e.role !== "bind" && e.text in SHORT && !(SHORT_NOT_STRING.has(e.text) && !["prop", "hbs"].includes(e.role)) ? SHORT[e.text] : undefined;
+  const edits = p.filter(x => x.text in map || x.text in local || (x.role === "bind" && x.text in BIND) || short(x)).sort((a, b) => b.start - a.start || (a.role === "prop" ? -1 : 1));
   let last = Infinity;
   for (let i = 0; i < edits.length; i++) {
     const e = edits[i];
