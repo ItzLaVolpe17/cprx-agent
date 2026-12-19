@@ -1,11 +1,11 @@
 /**
- * Registra in Handlebars i parziali dei template, con il nome che hanno in
- * Foundry (`modules/cprx-agent/templates/phone/bank.hbs`): le viste stanno
- * in sottocartelle di templates/, e agent.hbs e master.hbs le chiamano con
- * `{{> "..."}}`. Lo usano check.cjs, il banco e il giro.
+ * Registers the template partials in Handlebars, with the name they have
+ * in Foundry (`modules/cprx-agent/templates/phone/bank.hbs`): the views
+ * live in subfolders of templates/, and phone.hbs and console.hbs call
+ * them with `{{> "..."}}`. Used by check.cjs, the bench and the tour.
  *
- * Torna l'elenco dei nomi registrati, che deve essere uguale a PARZIALI in
- * comune.js: e' quello che Foundry carica davvero.
+ * Returns the list of registered names, which must equal PARTIALS in
+ * common.js: that is what Foundry really loads.
  */
 const fs = require("fs");
 const path = require("path");

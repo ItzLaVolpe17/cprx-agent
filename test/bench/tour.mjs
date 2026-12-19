@@ -1,20 +1,20 @@
 /**
- * Il giro di tutte le viste: il contesto di ogni schermata, costruito dal
- * vero codice del modulo e reso col vero template.
+ * The tour of every view: the context of each screen, built by the
+ * module's real code and rendered with the real template.
  *
- * Il banco visivo (`bench.mjs`) fotografa quattordici scene scelte, con gli
- * screenshot. Questo giro non fa screenshot ma passa da **tutte**: ogni App
- * dell'Agent, i moduli delle App con elenco, le linguette di Phone, le viste
- * che coprono lo schermo (guasto, setup, blocco), e ogni linguetta della
- * console del master. Serve a spostare il codice delle finestre: un metodo
- * spostato male in una vista che il banco non fotografa lo prende questo
- * giro, con un errore o con un HTML diverso.
+ * The visual bench (`bench.mjs`) snapshots fourteen chosen scenes, with
+ * screenshots. This tour takes no screenshots but goes through **all** of
+ * them: every Agent app, the forms of the list apps, Phone's tabs, the
+ * views that cover the screen (broken, setup, lock), and every tab of the
+ * master console. It exists for moving the windows' code: a method moved
+ * badly in a view the bench does not snapshot is caught by this tour, with
+ * an error or with different HTML.
  *
- *   node test/bench/tour.mjs              confronta con test/visual/tour/
- *   node test/bench/tour.mjs --fotografa  riscrive i riferimenti
+ *   node test/bench/tour.mjs              compares with test/visual/tour/
+ *   node test/bench/tour.mjs --snapshot   rewrites the references
  *
- * Una vista che oggi si rompe non si nasconde: il riferimento registra
- * l'errore, e lo spostamento deve romperla allo stesso modo.
+ * A view that breaks today is not hidden: the reference records the error,
+ * and a move must break it the same way.
  */
 process.env.TZ = "UTC";
 
@@ -39,9 +39,9 @@ await game.settings.set("cprx-agent", "dateZero", "1970-01-01");
 
 const { Agent, AgentMaster, APP, APP_PURCHASABLE } = game.modules.get("cprx-agent").api;
 
-// Le azioni nominano metodi che stanno nei file delle viste e si montano
-// sulla classe: un'azione che punta a un nome non montato e' `undefined`, e
-// il tasto non fa niente senza dire niente. Qui si ferma tutto.
+// Actions name methods that live in the view files and are mounted on
+// the class: an action pointing at a name that is not mounted is
+// `undefined`, and the button silently does nothing. Here everything stops.
 for (const Kind of [Agent, AgentMaster]) {
   for (const [name, action] of Object.entries(Kind.DEFAULT_OPTIONS.actions)) {
     if (typeof (action?.handler ?? action) !== "function") {
@@ -65,7 +65,7 @@ const templateMaster = Handlebars.compile(read("console.hbs"));
 const player = game.users.find(u => !u.isGM);
 const master = game.users.find(u => u.isGM);
 
-/** Una vista dell'Agent: lo stato da mettere sulla finestra e il personaggio. */
+/** An Agent view: the state to put on the window and the character. */
 function viewAgent(key, prepare, { actor = {}, unlocked = true, user = player } = {}) {
   return { key: `agent-${key}`, prepare, actor, unlocked, user, template: templateAgent };
 }
@@ -82,11 +82,11 @@ const VIEWS = [
   viewAgent("call-in-incoming", () => {}, { actor: { callInIncoming: true } }),
   viewAgent("call-in-progress", () => {}, { actor: { callInProgress: true } }),
   viewAgent("call-wallpaper", (w) => { w._callWallpaper = "cBench"; }, { actor: { callInProgress: true } }),
-  // Le App che hanno un ramo loro in `_prepareContext`.
+  // The apps that have a branch of their own in `_prepareContext`.
   ...["settings", "shop", "appstore", "messages", "bank", "housing", "hq", "calendar"]
     .map(name => viewAgent(name, app(name))),
-  // Ogni sezione delle impostazioni: il contesto accende la sua con una
-  // chiave composta (`set_<sezione>`), che i casi scritti a mano non provano.
+  // Every settings section: the context lights its own with a composed
+  // key (`set_<section>`), which the hand-written cases do not test.
   ...["profile", "look", "sounds", "privacy", "app", "device", "backup"]
     .map(section => viewAgent(`settings-${section}`, app("settings", { setSection: section }))),
   viewAgent("messages-thread", app("messages", { conversation: "555-0001" })),
@@ -94,12 +94,12 @@ const VIEWS = [
   ...["favorites", "recent", "contacts", "keypad"]
     .map(sheet => viewAgent(`phone-${sheet}`, app("phone", { phoneSheet: sheet }))),
   viewAgent("phone-contact", app("phone", { contactNumber: "555-0001" })),
-  // Le App con elenco (quelle che hanno dei campi), e il loro modulo vuoto.
+  // The list apps (the ones with fields), and their empty form.
   ...Object.keys(APP).filter(name => APP[name].fields).flatMap(name => [
     viewAgent(`list-${name}`, app(name)),
     viewAgent(`form-${name}`, app(name, { edit: "new" }))
   ]),
-  // Ogni App comprabile: quelle con una schermata loro e quelle senza.
+  // Every purchasable app: those with a screen of their own and those without.
   ...Object.keys(APP_PURCHASABLE).map(name => viewAgent(`app-${name}`, app(name))),
 ];
 
@@ -110,8 +110,8 @@ const SHEETS_MASTER = ["bank", "ncpd", "mail", "table", "ziggurat", "arena", "ti
 
 function prepareTable(actor = {}) {
   const zero = createZero(actor);
-  // Un telefono nuovo: niente setup e nessun segno di vita, altrimenti
-  // l'Agent lo prende per uno gia' in uso e salta la prima accensione.
+  // A new phone: no setup and no sign of life, otherwise the Agent
+  // takes it for one already in use and skips the first boot.
   if (actor.withoutSetup) {
     for (const k of ["setup", "handle", "nameReal"]) delete zero.flags["cprx-agent"][k];
   }
@@ -139,7 +139,7 @@ async function renderMaster(sheet) {
   return templateMaster(await win._prepareContext({}));
 }
 
-/** L'HTML, o l'errore: anche una vista rotta ha un riferimento. */
+/** The HTML, or the error: a broken view has a reference too. */
 async function render(work) {
   try {
     return await work();
@@ -179,7 +179,7 @@ for (const [key, work] of jobs) {
   errors.push(`${key}: diverso alla riga ${row + 1}\n    prima: ${(a[row] ?? "").trim()}\n    ora:   ${(b[row] ?? "").trim()}`);
 }
 
-// Un riferimento che nessuna vista produce piu' e' una vista persa per strada.
+// A reference no view produces any more is a view lost along the way.
 if (!SNAPSHOT) {
   for (const file of fs.readdirSync(REFERENCES)) {
     if (!keys.has(file.replace(/\.html$/, ""))) errors.push(`${file}: riferimento senza vista`);

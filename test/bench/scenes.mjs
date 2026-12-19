@@ -1,11 +1,11 @@
 /**
- * Le scene del banco: un tavolo finto con dati che somigliano a una partita
- * vera, e per ogni schermata principale lo stato in cui mettere la finestra.
+ * The bench scenes: a fake table with data that looks like a real game,
+ * and for every main screen the state to put the window in.
  *
- * I dati sono **voluti**: una rubrica di otto voci, un filo con bolle mie e
- * altrui, chiamate perse e rifiutate, notifiche di ogni genere. Con i dati
- * minimi di `check.cjs` le schermate escono vuote, e una schermata vuota
- * non dice niente su come sta il CSS.
+ * The data is **deliberate**: an eight-entry contact list, a thread with
+ * my bubbles and others', missed and rejected calls, notifications of every
+ * kind. With `check.cjs`'s minimal data the screens come out empty, and an
+ * empty screen says nothing about the state of the CSS.
  */
 import { NOW, ActorFake } from "./fake-foundry.mjs";
 
@@ -13,7 +13,7 @@ const MINUTE = 60_000;
 const ORA = 60 * MINUTE;
 const DAY = 24 * ORA;
 
-/** Gli altri capi della rete: hanno un numero, quindi un nome a schermo. */
+/** The network's other ends: they have a number, so a name on screen. */
 const OTHERS = [
   { id: "actorRogue", name: "Rogue", number: "555-0001" },
   { id: "actorKiwi", name: "Kiwi", number: "555-0002" },
@@ -30,7 +30,7 @@ const MIO = "555-2467";
 let progressive = 0;
 const id = (prefix) => `${prefix}${String(++progressive).padStart(4, "0")}`;
 
-/** Una riga di SMS fra me e un altro capo. */
+/** An SMS line between me and another end. */
 function sms(other, text, minutesFa, { mine: mio = false } = {}) {
   return {
     type: "sms", idEntry: id("v"), when: NOW - minutesFa * MINUTE,
@@ -41,7 +41,7 @@ function sms(other, text, minutesFa, { mine: mio = false } = {}) {
   };
 }
 
-/** Una catena di chiamata: squillo, poi l'esito. */
+/** A call chain: ring, then the outcome. */
 function call(other, minutesFa, outcome, { outgoing = false } = {}) {
   const idCall = id("c");
   const da = outgoing ? MIO : other.number;
@@ -68,10 +68,10 @@ function call(other, minutesFa, outcome, { outgoing = false } = {}) {
 const [rogue, kiwi, hunter, blue, judy, river, wakako, dex] = OTHERS;
 
 /**
- * Il filo. I tempi sono scelti perche' le otto notifiche del quadro
- * contengano un genere di ognuno: SMS, chiamata persa, soldi in entrata e in
- * uscita, voce del master, avviso del calendario. Il filo con Rogue e' lungo
- * apposta: piu' di uno schermo, cosi' lo scorrimento si vede.
+ * The thread. The times are chosen so that the dashboard's eight
+ * notifications hold one of each kind: SMS, missed call, money in and out,
+ * master entry, calendar notice. The thread with Rogue is long on purpose:
+ * more than a screen, so the scrolling shows.
  */
 function threadFull() {
   const long = [
@@ -128,7 +128,7 @@ function logBank() {
 function jobs() {
   return [
     { id: id("l"), created: NOW - 3 * DAY, title: "Recupero dati", client: "Mr. Blue", reward: 2400, status: "progress", details: "" },
-    // Messo dal master sulla scheda: e' la voce `daMaster` delle notifiche.
+    // Put on the sheet by the master: it is the notifications' `fromMaster` entry.
     { id: id("l"), created: NOW - 40 * MINUTE, fromMaster: true, title: "Scorta al porto", client: "Wakako Okada", reward: 1800, status: "proposed", details: "" },
     { id: id("l"), created: NOW - 9 * DAY, title: "Furto alla Militech", client: "Dexter DeShawn", reward: 5000, status: "done", details: "" }
   ];
@@ -136,7 +136,7 @@ function jobs() {
 
 const APP_BOUGHT = ["gladiator", "fortify", "medscan", "ziggurat", "reputation", "watchbox", "brainwasher"];
 
-/** Il personaggio di cui si guarda il telefono, nello stato voluto. */
+/** The character whose phone is being looked at, in the wanted state. */
 export function createZero({ empty = false, callInIncoming = false, callInProgress = false } = {}) {
   progressive = 0;
   let thread = empty ? [] : threadFull();
@@ -176,7 +176,7 @@ export function createZero({ empty = false, callInIncoming = false, callInProgre
       bank: empty ? [] : logBank(),
       thread,
       readMarks: empty ? {} : { [blue.number]: NOW, [judy.number]: NOW, [kiwi.number]: NOW },
-      // Un avviso del calendario: la sesta sorgente delle notifiche.
+      // A calendar notice: the fourth source of notifications.
       calendar: empty ? {} : { notices: [{
         id: "noticeWeek", when: NOW - 100 * MINUTE, genre: "week",
         title: "New week", text: "Week 13 begins: Monday, March 29"
@@ -188,12 +188,12 @@ export function createZero({ empty = false, callInIncoming = false, callInProgre
 }
 
 /**
- * Ogni voce porta due tempi: `quando` e' l'ora vera, `mondo` il `worldTime`
- * del momento in cui e' nata, ed e' quello che il telefono mostra. Senza,
- * l'Agent scrive un trattino al posto dell'ora. Nel banco il calendario parte
- * dal 1970 (`dataZero`) e `worldTime` vale `ADESSO`, quindi i due tempi
- * coincidono: qui si ricava `mondo` da `quando` (o da `creato`) su ogni voce
- * che non ce l'ha gia'.
+ * Every entry carries two times: `when` is the real time, `world` the
+ * `worldTime` of the moment it was born, and it is what the phone shows.
+ * Without it the Agent writes a dash in place of the time. In the bench the
+ * calendar starts from 1970 (`dateZero`) and `worldTime` equals `NOW`, so
+ * the two times coincide: here `world` is derived from `when` (or from
+ * `created`) on every entry that does not have it already.
  */
 function withTimeOfWorld(value) {
   if (Array.isArray(value)) return value.map(withTimeOfWorld);
@@ -205,7 +205,7 @@ function withTimeOfWorld(value) {
   return copy;
 }
 
-/** Gli altri attori del mondo: servono a risolvere un numero in un nome. */
+/** The world's other actors: they turn a number into a name. */
 export function createOthers() {
   return OTHERS.map(a => new ActorFake({
     id: a.id, name: a.name,
@@ -215,16 +215,16 @@ export function createOthers() {
 }
 
 /**
- * Le scene: il personaggio da usare e cosa fare alla finestra prima di
- * chiederle il contesto. `chiave` diventa il nome del file.
+ * The scenes: the character to use and what to do to the window before
+ * asking it for the context. `key` becomes the file name.
  */
 export const SCENE = [
-  // La striscia ha la sua scena; nelle altre e' chiusa, come dopo averla
-  // scartata col dito: coprirebbe la testata di ogni App.
+  // The banner has its own scene; in the others it is closed, as after
+  // swiping it away: it would cover every app's header.
   { key: "banner", banner: true, prepare: (w) => { w.status.app = "bank"; } },
   { key: "lock", prepare: (w) => { w._unlocked = false; } },
-  // `contiene`: pezzi che la resa deve avere. Se i dati si impoveriscono,
-  // il banco lo dice invece di fotografare una schermata piu' povera.
+  // `contains`: pieces the render must have. If the data gets poorer,
+  // the bench says so instead of snapshotting a poorer screen.
   { key: "home-dashboard", prepare: (w) => { w._page = 0; },
     contains: ["genre-sms", "genre-missed", "genre-income", "genre-outgoing", "genre-master"] },
   { key: "home-app", prepare: (w) => { w._page = 1; } },
@@ -241,5 +241,5 @@ export const SCENE = [
   { key: "appstore", prepare: (w) => { w.status.app = "appstore"; } }
 ];
 
-/** Le scene che si fotografano anche negli altri cinque temi. */
+/** The scenes also snapshotted in the other five themes. */
 export const SCENE_IN_EACH_THEME = ["home-dashboard", "conversation", "bank"];
