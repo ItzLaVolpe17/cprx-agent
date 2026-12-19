@@ -24,7 +24,7 @@
 {{!-- The app's key sits on the shell: from there the stylesheet gives
       every app its own tint and header, without every block having to
       mark itself. --}}
-<div class="agent-shell app-{{appCurrent}}">
+<div class="agent-shell app-{{appCurrent}}"{{#if appBrand}} style="--app-brand: {{appBrand}}"{{/if}}>
 
   <div class="agent-notch" aria-hidden="true">
     <i class="agent-notch-capsule"></i>

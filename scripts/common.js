@@ -128,7 +128,6 @@ export const APP = {
 
 export const APP_PURCHASABLE = {
   gladiator: {
-    name: "Digital Gladiator",
     maker: "Segotari",
     price: 20,
     availability: "CPRX.AvailCommon",
@@ -138,7 +137,6 @@ export const APP_PURCHASABLE = {
     twoPeople: true
   },
   fortify: {
-    name: "4Tify",
     maker: "SecSystems",
     price: 100,
     availability: "CPRX.AvailPremium",
@@ -147,7 +145,6 @@ export const APP_PURCHASABLE = {
     view: "fortify"
   },
   ncpd: {
-    name: "NCPD Database Criminale",
     maker: "NCPD",
     price: 500,
     availability: "CPRX.AvailCostly",
@@ -157,7 +154,6 @@ export const APP_PURCHASABLE = {
     twoPeople: true
   },
   medscan: {
-    name: "Trauma Team MedScan",
     maker: "Trauma Team",
     price: 20,
     availability: "CPRX.AvailCommon",
@@ -167,7 +163,6 @@ export const APP_PURCHASABLE = {
     twoPeople: true
   },
   ziggurat: {
-    name: "Ziggurat Database Urbano",
     maker: "Ziggurat",
     price: 100,
     availability: "CPRX.AvailPremium",
@@ -176,7 +171,6 @@ export const APP_PURCHASABLE = {
     view: "ziggurat"
   },
   reputation: {
-    name: "StreetWire",
     maker: "Night City Wire",
     price: 50,
     availability: "CPRX.AvailCommon",
@@ -190,7 +184,6 @@ export const APP_PURCHASABLE = {
   /* There is no BabelChat: it is the Messages App, which the Agent has. */
 
   alex: {
-    name: "Ask Alex Anything",
     maker: "Ziggurat",
     price: 0,
     availability: "CPRX.AvailFree",
@@ -200,7 +193,6 @@ export const APP_PURCHASABLE = {
     ofDefault: true
   },
   zpost: {
-    name: "ZPost",
     maker: "Ziggurat",
     price: 0,
     availability: "CPRX.AvailFree",
@@ -211,7 +203,6 @@ export const APP_PURCHASABLE = {
     ofDefault: true
   },
   garden: {
-    name: "Garden",
     maker: "Ziggurat",
     price: 0,
     availability: "CPRX.AvailFree",
@@ -222,7 +213,6 @@ export const APP_PURCHASABLE = {
     ofDefault: true
   },
   bangme: {
-    name: "BangMe!",
     maker: "Eurobank",
     price: 10,
     availability: "CPRX.AvailCheap",
@@ -232,7 +222,6 @@ export const APP_PURCHASABLE = {
     twoPeople: true
   },
   hustool: {
-    name: "HusTool",
     maker: "No/Brainer",
     price: 20,
     availability: "CPRX.AvailCommon",
@@ -241,7 +230,6 @@ export const APP_PURCHASABLE = {
     view: "hustool"
   },
   roachrace: {
-    name: "Roach Race",
     maker: "CD Projekt",
     price: 20,
     availability: "CPRX.AvailCommon",
@@ -250,7 +238,6 @@ export const APP_PURCHASABLE = {
     view: "roachrace"
   },
   watchbox: {
-    name: "WatchBox",
     maker: "No/Brainer",
     price: 50,
     availability: "CPRX.AvailExpensive",
@@ -259,7 +246,6 @@ export const APP_PURCHASABLE = {
     view: "watchbox"
   },
   brainwasher: {
-    name: "Brainwasher",
     maker: "No/Brainer",
     price: 50,
     availability: "CPRX.AvailExpensive",
@@ -270,7 +256,6 @@ export const APP_PURCHASABLE = {
     view: "brainwasher"
   },
   elflines: {
-    name: "Elflines Online Elftracker",
     maker: "Segotari",
     price: 50,
     availability: "CPRX.AvailExpensive",
@@ -279,7 +264,6 @@ export const APP_PURCHASABLE = {
     view: "elflines"
   },
   bigiaaa: {
-    name: "Big IAAA",
     maker: "Ziggurat",
     price: 100,
     availability: "CPRX.AvailPremium",
@@ -297,7 +281,6 @@ export const APP_PURCHASABLE = {
   /* stuff on their head rolls Resist Torture/Drugs.                    */
 
   sentinel: {
-    name: "Netwatch Sentinel",
     maker: "Netwatch",
     price: 500,
     availability: "CPRX.AvailCostly",
@@ -306,7 +289,6 @@ export const APP_PURCHASABLE = {
     view: "sentinel"
   },
   patchpro: {
-    name: "Ziggurat Patch Pro",
     maker: "Ziggurat",
     price: 100,
     availability: "CPRX.AvailPremium",
@@ -315,7 +297,6 @@ export const APP_PURCHASABLE = {
     view: "patchpro"
   },
   braindance: {
-    name: "Braindance Player",
     maker: "Zetatech",
     price: 100,
     availability: "CPRX.AvailPremium",
@@ -329,7 +310,6 @@ export const APP_PURCHASABLE = {
      download button — at the table the employer is the master. A player
      does not hire themselves at Arasaka. */
   corp: {
-    name: "Corp Link",
     maker: "Corporate",
     price: 0,
     availability: "CPRX.AvailCompany",
@@ -339,6 +319,26 @@ export const APP_PURCHASABLE = {
     onlyMaster: true
   }
 };
+
+/* The App names live in the language files (`CPRX.AppName_<key>`), read
+   when asked: two of them were Italian words inside the English screens. */
+for (const key of Object.keys(APP_PURCHASABLE)) {
+  Object.defineProperty(APP_PURCHASABLE[key], "name", {
+    enumerable: true,
+    get: () => game.i18n.localize(`CPRX.AppName_${key}`)
+  });
+}
+
+/** The apps with a brand line under the header title (`CPRX.Brand_<key>`). */
+export const APP_BRANDS = ["bank", "phone", "messages", "jobs", "notes", "settings", "contacts", "ncpd", "medscan", "gladiator", "fortify", "ziggurat", "shop", "housing", "appstore", "reputation", "braindance", "alex", "zpost", "garden", "bangme", "hustool", "roachrace", "watchbox", "brainwasher", "elflines", "bigiaaa", "sentinel", "patchpro", "calendar", "corp", "hq"];
+
+/**
+ * The brand of an app as a CSS string, for the shell's `--app-brand`: the
+ * header shows it in generated content. Empty for an app without one.
+ */
+export function brandCss(key) {
+  return APP_BRANDS.includes(key) ? JSON.stringify(game.i18n.localize(`CPRX.Brand_${key}`)) : "";
+}
 
 /* ------------------------------------------------------------------ */
 /* Wallpapers                                                           */

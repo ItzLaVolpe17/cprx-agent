@@ -70,7 +70,6 @@
 .cprx-agent .agent-entry.app-console {
   --app-tint: #ff3b52;
   --app-on-tint: #160407;
-  --app-brand: "NIGHT CITY CONTROL · GM";
 }
 
 .cprx-agent .agent-shell.app-bank,
@@ -78,7 +77,6 @@
 .cprx-agent .agent-entry.app-bank {
   --app-tint: #d9f43a;
   --app-on-tint: #12140a;
-  --app-brand: "NIGHT CITY TRUST";
 }
 
 /* The five system apps. They have a colour in the Design project too, and
@@ -89,7 +87,6 @@
 .cprx-agent .agent-entry.app-phone {
   --app-tint: #5ef2a0;
   --app-on-tint: #041209;
-  --app-brand: "LINEA VOCALE";
 }
 
 .cprx-agent .agent-shell.app-messages,
@@ -97,7 +94,6 @@
 .cprx-agent .agent-entry.app-messages {
   --app-tint: #35d0e0;
   --app-on-tint: #041215;
-  --app-brand: "CANALE CIFRATO";
 }
 
 .cprx-agent .agent-shell.app-jobs,
@@ -105,7 +101,6 @@
 .cprx-agent .agent-entry.app-jobs {
   --app-tint: #ffc93a;
   --app-on-tint: #150f02;
-  --app-brand: "GIG BOARD";
 }
 
 .cprx-agent .agent-shell.app-notes,
@@ -113,7 +108,6 @@
 .cprx-agent .agent-entry.app-notes {
   --app-tint: #e0e6f0;
   --app-on-tint: #0a0d12;
-  --app-brand: "ARCHIVIO LOCALE";
 }
 
 .cprx-agent .agent-shell.app-settings,
@@ -121,7 +115,6 @@
 .cprx-agent .agent-entry.app-settings {
   --app-tint: #c9d1de;
   --app-on-tint: #0a0d12;
-  --app-brand: "CONFIGURAZIONE DISPOSITIVO";
 }
 
 .cprx-agent .agent-shell.app-contacts,
@@ -129,7 +122,6 @@
 .cprx-agent .agent-entry.app-contacts {
   --app-tint: #5ef2a0;
   --app-on-tint: #041209;
-  --app-brand: "RUBRICA";
 }
 
 .cprx-agent .agent-shell.app-ncpd,
@@ -137,7 +129,6 @@
 .cprx-agent .agent-entry.app-ncpd {
   --app-tint: #2e8bff;
   --app-on-tint: #050b18;
-  --app-brand: "NCPD · RECORDS DIVISION";
 }
 
 .cprx-agent .agent-shell.app-medscan,
@@ -145,7 +136,6 @@
 .cprx-agent .agent-entry.app-medscan {
   --app-tint: #ff2e6e;
   --app-on-tint: #16040b;
-  --app-brand: "TRAUMA TEAM · TRIAGE";
 }
 
 .cprx-agent .agent-shell.app-gladiator,
@@ -153,7 +143,6 @@
 .cprx-agent .agent-entry.app-gladiator {
   --app-tint: #ff7a1a;
   --app-on-tint: #140a02;
-  --app-brand: "SEGOTARI ARENA";
 }
 
 .cprx-agent .agent-shell.app-fortify,
@@ -161,7 +150,6 @@
 .cprx-agent .agent-entry.app-fortify {
   --app-tint: #4ad9b5;
   --app-on-tint: #04120e;
-  --app-brand: "SECSYSTEMS 4TIFY";
 }
 
 .cprx-agent .agent-shell.app-ziggurat,
@@ -169,7 +157,6 @@
 .cprx-agent .agent-entry.app-ziggurat {
   --app-tint: #8fa8c8;
   --app-on-tint: #04101f;
-  --app-brand: "ZIGGURAT · CITY GRID";
 }
 
 .cprx-agent .agent-shell.app-shop,
@@ -177,7 +164,6 @@
 .cprx-agent .agent-entry.app-shop {
   --app-tint: #e04ba0;
   --app-on-tint: #16040e;
-  --app-brand: "STREETWARE";
 }
 
 .cprx-agent .agent-shell.app-housing,
@@ -185,7 +171,6 @@
 .cprx-agent .agent-entry.app-housing {
   --app-tint: #8ec5ff;
   --app-on-tint: #05101c;
-  --app-brand: "ALLOGGIO E SPESE";
 }
 
 .cprx-agent .agent-shell.app-appstore,
@@ -193,7 +178,6 @@
 .cprx-agent .agent-entry.app-appstore {
   --app-tint: #9b6cff;
   --app-on-tint: #0d0518;
-  --app-brand: "BLACK CHROME";
 }
 
 .cprx-agent .agent-shell.app-reputation,
@@ -201,7 +185,6 @@
 .cprx-agent .agent-entry.app-reputation {
   --app-tint: #ff4f9a;
   --app-on-tint: #17040c;
-  --app-brand: "NIGHT CITY WIRE";
 }
 
 .cprx-agent .agent-shell.app-braindance,
@@ -209,7 +192,6 @@
 .cprx-agent .agent-entry.app-braindance {
   --app-tint: #b06cff;
   --app-on-tint: #100519;
-  --app-brand: "ZETATECH · RIPRODUTTORE BD";
 }
 
 /* --- shapes only the DLC apps need ------------------------------------ */
@@ -867,7 +849,6 @@
 .cprx-agent .agent-entry.app-alex {
   --app-tint: #5ad1ff;
   --app-on-tint: #041018;
-  --app-brand: "ZIGGURAT · NETCRAWLER";
 }
 
 .cprx-agent .agent-shell.app-zpost,
@@ -875,7 +856,6 @@
 .cprx-agent .agent-entry.app-zpost {
   --app-tint: #c98cff;
   --app-on-tint: #0f0618;
-  --app-brand: "ZIGGURAT · POSTA";
 }
 
 .cprx-agent .agent-shell.app-garden,
@@ -883,7 +863,6 @@
 .cprx-agent .agent-entry.app-garden {
   --app-tint: #6ee7a8;
   --app-on-tint: #04150c;
-  --app-brand: "ZIGGURAT · DATA POOL";
 }
 
 .cprx-agent .agent-shell.app-bangme,
@@ -891,7 +870,6 @@
 .cprx-agent .agent-entry.app-bangme {
   --app-tint: #ffb02e;
   --app-on-tint: #180f02;
-  --app-brand: "EUROBANK · TRASFERIMENTI";
 }
 
 .cprx-agent .agent-shell.app-hustool,
@@ -899,7 +877,6 @@
 .cprx-agent .agent-entry.app-hustool {
   --app-tint: #ff8a3d;
   --app-on-tint: #180a03;
-  --app-brand: "NO/BRAINER · LAVORETTI";
 }
 
 .cprx-agent .agent-shell.app-roachrace,
@@ -907,7 +884,6 @@
 .cprx-agent .agent-entry.app-roachrace {
   --app-tint: #ff5f9e;
   --app-on-tint: #180510;
-  --app-brand: "CDPS · GIOCO";
 }
 
 .cprx-agent .agent-shell.app-watchbox,
@@ -915,7 +891,6 @@
 .cprx-agent .agent-entry.app-watchbox {
   --app-tint: #4ad9b5;
   --app-on-tint: #04150f;
-  --app-brand: "NO/BRAINER · SORVEGLIANZA";
 }
 
 .cprx-agent .agent-shell.app-brainwasher,
@@ -923,7 +898,6 @@
 .cprx-agent .agent-entry.app-brainwasher {
   --app-tint: #a0b6ff;
   --app-on-tint: #05091a;
-  --app-brand: "NO/BRAINER · TERAPIA";
 }
 
 .cprx-agent .agent-shell.app-elflines,
@@ -931,7 +905,6 @@
 .cprx-agent .agent-entry.app-elflines {
   --app-tint: #8ef0d0;
   --app-on-tint: #04160f;
-  --app-brand: "SEGOTARI · ACCOUNT";
 }
 
 .cprx-agent .agent-shell.app-bigiaaa,
@@ -939,7 +912,6 @@
 .cprx-agent .agent-entry.app-bigiaaa {
   --app-tint: #ffe45e;
   --app-on-tint: #161303;
-  --app-brand: "ZIGGURAT · POTENZIAMENTO";
 }
 
 .cprx-agent .agent-shell.app-sentinel,
@@ -947,7 +919,6 @@
 .cprx-agent .agent-entry.app-sentinel {
   --app-tint: #9b6cff;
   --app-on-tint: #0b0518;
-  --app-brand: "NETWATCH · DIFESA DI RETE";
 }
 
 .cprx-agent .agent-shell.app-patchpro,
@@ -955,7 +926,6 @@
 .cprx-agent .agent-entry.app-patchpro {
   --app-tint: #6ee7a8;
   --app-on-tint: #04150c;
-  --app-brand: "ZIGGURAT · STUDIO CREATORI";
 }
 
 /* Calendar. It is not a Black Chrome app, it is a module mechanic like
@@ -966,7 +936,6 @@
 .cprx-agent .agent-entry.app-calendar {
   --app-tint: #ff6b6b;
   --app-on-tint: #1a0505;
-  --app-brand: "AGENDA E SCADENZE";
 }
 
 /* Corp Link. The default tint is the prototype's corporate red, but it is
@@ -977,7 +946,6 @@
 .cprx-agent .agent-entry.app-corp {
   --app-tint: #e03b3b;
   --app-on-tint: #190405;
-  --app-brand: "PORTALE DIPENDENTI";
 }
 
 /* --- la testata diventa l'insegna dell'App ---------------------------- */
@@ -1024,10 +992,11 @@
   pointer-events: none;
 }
 
-/* The brand under the title: it lives in generated content, so it does
-   not touch the template and does not end up in the render of apps
-   without a brand. It starts after the back button, so it sits under the
-   title and not under the arrow. */
+/* The brand under the title, in generated content. The text comes from
+   the language files (`CPRX.Brand_<key>`): the shell carries it as
+   `--app-brand` (see `brandCss()`), so apps without a brand render
+   nothing. It starts after the back button, so it sits under the title
+   and not under the arrow. */
 .cprx-agent .agent-screen > .agent-header::after {
   content: var(--app-brand);
   position: absolute;

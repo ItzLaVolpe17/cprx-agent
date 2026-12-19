@@ -7,7 +7,7 @@
 import {
   APP, APP_PURCHASABLE, ApplicationV2, HandlebarsApplicationMixin, MODULE,
   PAGES_HOME, loadPartials, front, mix, pathWallpaper,
-  protectActions, redrawBatched, wallpaperOf
+  brandCss, protectActions, redrawBatched, wallpaperOf
 } from "./common.js";
 import {
   applyThemeTo, assignNumber, normalizeNumber, numberOf
@@ -407,6 +407,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Marks the shell with the open App: it is the hook each App takes
       // its own tint from.
       appCurrent: this.status.app ?? "home",
+      // The open app's brand line, from the language files: the shell
+      // carries it as `--app-brand` and the header shows it.
+      appBrand: brandCss(this.status.app ?? "home"),
       welcomeBack: game.i18n.format("CPRX.WelcomeBack", { name: this.epithet }),
       // On the label, where Foundry's frame would have put the title.
       nameActor: this.actor?.name ?? "",
