@@ -52,7 +52,7 @@ export const methods = {
   _contextBanner() {
     const myNumber = this.actor.id;
     const readMarks = this.actor.getFlag(MODULE, "readMarks") ?? {};
-    const views = Number(this.actor.getFlag(MODULE, "callsViews")) || 0;
+    const views = Number(this.actor.getFlag(MODULE, "callsSeen")) || 0;
     // A banner already seen does not come back: neither on reopening the Agent
     // nor at every redraw. The mark lives on the sheet (`bannerSeen`) — on the
     // instance it died with the window, and the same notification fell again at every opening.
@@ -137,11 +137,11 @@ export const methods = {
     this._timerBannerFor = banner.when;
     this._timerBanner = window.setTimeout(() => {
       this._timerBanner = null;
-      this._markBannerView(banner.when);
+      this._markBannerSeen(banner.when);
     }, BANNER_DURATION);
   },
 
-  async _markBannerView(when, { redraw = true } = {}) {
+  async _markBannerSeen(when, { redraw = true } = {}) {
     this._bannerClosed = Math.max(Number(this._bannerClosed) || 0, when);
     const already = Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0;
     // Whoever owns the sheet writes it. The GM looking inside a player's
@@ -165,7 +165,7 @@ export const actions = {
    * rule as the dashboard notifications, and goes through the same two handlers.
    */
   async _onBannerOpen(event, target) {
-    await this._markBannerView(Number(target.dataset.when) || now(), { redraw: false });
+    await this._markBannerSeen(Number(target.dataset.when) || now(), { redraw: false });
 
     if (target.dataset.email) {
       this._go("zpost", { email: target.dataset.email });
@@ -183,7 +183,7 @@ export const actions = {
     }
 
     this._go("phone", { phoneSheet: "recent" });
-    this._markCallsViews();
+    this._markCallsSeen();
   },
 
   /**
@@ -193,6 +193,6 @@ export const actions = {
    */
   async _onBannerClose(event, target) {
     event.stopPropagation();
-    await this._markBannerView(Number(target.dataset.when) || now());
+    await this._markBannerSeen(Number(target.dataset.when) || now());
   },
 };

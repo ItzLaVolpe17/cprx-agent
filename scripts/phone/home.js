@@ -43,7 +43,7 @@ import {
   hasAgentInternal
 } from "../item.js";
 import {
-  appOfDefaultVisible, proposalsHq
+  appBuiltInVisible, proposalsHq
 } from "../hq.js";
 import {
   nameAppFor
@@ -156,7 +156,7 @@ export const methods = {
 
       /* --- page 1: apps ------------- */
       // An App with `inside` has no tile of its own: it is reached from another.
-      app: Object.entries(APP).filter(([key, def]) => appOfDefaultVisible(key, def)).map(([key, def]) => ({
+      app: Object.entries(APP).filter(([key, def]) => appBuiltInVisible(key, def)).map(([key, def]) => ({
         key,
         icon: def.icon,
         label: game.i18n.localize(def.label),
@@ -171,7 +171,7 @@ export const methods = {
                       : (def.special ? 0 : readEntries(this.actor, key).length))))
       })),
       installed,
-      howManyApp: Object.keys(APP).filter(c => appOfDefaultVisible(c, APP[c])).length + installed.length,
+      howManyApp: Object.keys(APP).filter(c => appBuiltInVisible(c, APP[c])).length + installed.length,
 
       /* --- page 2: network and system --- */
       ...this._contextSystem(time)
@@ -267,7 +267,7 @@ export const methods = {
           // A call opens in the phone, under «recents»: in messages
           // there is nothing left to see.
           app: "phone", sheet: "recent",
-          new: !answer && v.when > (Number(this.actor.getFlag(MODULE, "callsViews")) || 0)
+          new: !answer && v.when > (Number(this.actor.getFlag(MODULE, "callsSeen")) || 0)
         });
       } else if (v.type === TYPE.EMAIL) {
         // A mail opens itself, not the inbox: the notification carries the subject,

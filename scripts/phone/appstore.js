@@ -16,7 +16,7 @@ import {
   timeWorld
 } from "../clock.js";
 import {
-  APP_OF_DEFAULT, appInstalled, appOwned
+  APP_BUILT_IN, appInstalled, appOwned
 } from "../data.js";
 import {
   Agent
@@ -53,7 +53,7 @@ export const methods = {
         installed: installed.includes(key),
         // A built-in App is in the catalogue — that is where you read what it does —
         // but has no buttons: there is nothing to buy and nothing to remove.
-        ofDefault: !!def.ofDefault,
+        builtIn: !!def.builtIn,
         // An App the GM installs stays in the catalogue for the same
         // reason, but only the GM sees the buttons.
         onlyMaster: !!def.onlyMaster && !game.user.isGM,
@@ -213,7 +213,7 @@ export const actions = {
     const key = target.dataset.key;
     // A built-in App cannot be removed: the button is not there, but a macro
     // gets here anyway, and the cleaned-up flag would change nothing.
-    if (APP_OF_DEFAULT.includes(key)) return;
+    if (APP_BUILT_IN.includes(key)) return;
     // And the one the employer installs cannot be removed by the employee.
     if (APP_PURCHASABLE[key]?.onlyMaster && !game.user.isGM) return;
 

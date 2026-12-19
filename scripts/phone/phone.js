@@ -231,9 +231,9 @@ export const methods = {
   },
 
   /** Opening the recents turns off the missed-calls dot. */
-  async _markCallsViews() {
+  async _markCallsSeen() {
     if (!markForAccount(this.actor)) return;
-    await this.actor.setFlag(MODULE, "callsViews", now());
+    await this.actor.setFlag(MODULE, "callsSeen", now());
   },
 };
 
@@ -246,7 +246,7 @@ export const actions = {
     // «recents» lights up at the bottom would mean nothing.
     this.status.contactNumber = null;
     this._scroll = 0;
-    if (this.status.phoneSheet === "recent") this._markCallsViews();
+    if (this.status.phoneSheet === "recent") this._markCallsSeen();
     this.render();
   },
 

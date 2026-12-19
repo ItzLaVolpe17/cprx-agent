@@ -217,7 +217,7 @@ export function opHq(hqData, order) {
 }
 
 /** A built-in App sits on the grid if it does not live inside another — and the HQ only if the table uses it. */
-export function appOfDefaultVisible(key, def) {
+export function appBuiltInVisible(key, def) {
   if (def?.inside) return false;
   if (key === "hq") return statusHq().enabled;
   return true;

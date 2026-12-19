@@ -14,7 +14,7 @@ import {
 } from "../network.js";
 import {
   addIdentityMaster, activeIdentityMaster, removeIdentityMaster,
-  identityMaster, identityMasterAll, numbersMaster, numberMasterFree,
+  identityMaster, identityMasterAll, numbersMaster, numberMasterAvailable,
   numberMasterProposed, writeIdentityMaster
 } from "../npcs.js";
 import {
@@ -338,7 +338,7 @@ export const actions = {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
-    if (!numberMasterFree(number, fresh ? null : active.id)) {
+    if (!numberMasterAvailable(number, fresh ? null : active.id)) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberAlreadyTaken"));
       return;
     }
@@ -424,7 +424,7 @@ export const actions = {
   async _onConsoleMailSend() {
     if (!this.status.conversation) return;
     await AgentMaster._onWriteFree.call(this);
-    await AgentMaster._markThreadBed(this.status.conversation);
+    await AgentMaster._markThreadRead(this.status.conversation);
   },
 
   /**
@@ -477,7 +477,7 @@ export const actions = {
   },
 
   /** A thread's messages read from the console: it turns off the dot in the list. */
-  async _markThreadBed(key) {
+  async _markThreadRead(key) {
     if (!key) return;
     const master = identityMaster();
     await writeIdentityMaster({ readMarks: { ...master.readMarks, [key]: now() } });
@@ -708,7 +708,7 @@ export const actions = {
     this.status.mailView = null;
     this.status.image = "";
     this.render();
-    await AgentMaster._markThreadBed(this.status.conversation);
+    await AgentMaster._markThreadRead(this.status.conversation);
   },
 
   /**

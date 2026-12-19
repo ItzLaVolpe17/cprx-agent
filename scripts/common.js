@@ -190,7 +190,7 @@ export const APP_PURCHASABLE = {
     icon: "fa-solid fa-magnifying-glass-chart",
     description: "CPRX.DescAlex",
     view: "alex",
-    ofDefault: true
+    builtIn: true
   },
   zpost: {
     maker: "Ziggurat",
@@ -200,7 +200,7 @@ export const APP_PURCHASABLE = {
     description: "CPRX.DescZpost",
     view: "zpost",
     twoPeople: true,
-    ofDefault: true
+    builtIn: true
   },
   garden: {
     maker: "Ziggurat",
@@ -210,7 +210,7 @@ export const APP_PURCHASABLE = {
     description: "CPRX.DescGarden",
     view: "garden",
     twoPeople: true,
-    ofDefault: true
+    builtIn: true
   },
   bangme: {
     maker: "Eurobank",

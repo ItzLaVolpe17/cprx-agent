@@ -89,7 +89,7 @@ export function setupDone(actor) {
  */
 const KEYS_RESET = [
   "setup", "handle", "nameReal", "greeting", "gps", "agentInternal", "wallpaper",
-  "contacts", "notes", "jobs", "bank", "thread", "mail", "readMarks", "callsViews", "zpostRead",
+  "contacts", "notes", "jobs", "bank", "thread", "mail", "readMarks", "callsSeen", "zpostRead",
   "requestsClosed", "housing", "corp", "calendar", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",

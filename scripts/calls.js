@@ -16,7 +16,7 @@ import {
   entryOfIdentity
 } from "./npcs.js";
 import {
-  labelHidden, numbersHidden, seeInLight
+  labelHidden, numbersHidden, seeInClear
 } from "./hiding.js";
 import {
   keyGroup, membersOf, nameGroupDefault
@@ -189,7 +189,7 @@ function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = tru
   // Hidden if it rings anonymously, but also if I am calling back a hidden
   // thread: I do not know the number, and the display must not teach it to
   // me. In a group nothing is hidden: joining means showing yourself.
-  const hidden = covers && !group && !seeInLight()
+  const hidden = covers && !group && !seeInClear()
     && ((!outgoing && !!opening.anonymous) || hiddenNumbers.has(number));
 
   return {
@@ -350,7 +350,7 @@ export function callsRecent(actor, howMany = 40) {
 
 /** How many missed calls not yet seen: the dot on the Phone icon. */
 export function callsMissed(actor) {
-  const seen = Number(actor?.getFlag(MODULE, "callsViews")) || 0;
+  const seen = Number(actor?.getFlag(MODULE, "callsSeen")) || 0;
   return callsRecent(actor)
     .filter(r => r.outcome === "missed" && r.when > seen)
     .length;

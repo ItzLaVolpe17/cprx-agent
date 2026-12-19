@@ -36,8 +36,8 @@
           <span class="agent-entry-under">{{this.maker}} · {{this.availability}}</span>
           <span class="agent-entry-body">{{this.description}}</span>
         </div>
-        {{#if this.ofDefault}}
-        <span class="agent-store-default">{{localize "CPRX.StoreOfDefault"}}</span>
+        {{#if this.builtIn}}
+        <span class="agent-store-default">{{localize "CPRX.StoreBuiltIn"}}</span>
         {{else if this.onlyMaster}}
         {{!-- The employer installs it, and at the table that is the master: the
               catalogue says what it does, but the button is theirs. --}}

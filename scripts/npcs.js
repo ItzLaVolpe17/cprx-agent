@@ -174,7 +174,7 @@ export async function removeIdentityMaster(id) {
  * already another NPC's. `except` is the identity being edited: its number
  * is already its own.
  */
-export function numberMasterFree(number, except = null) {
+export function numberMasterAvailable(number, except = null) {
   const n = normalizeNumber(number);
   if (!n) return false;
   if (actorForNumber(n)) return false;
@@ -186,7 +186,7 @@ export function numberMasterProposed() {
   const prefix = prefixNumbers();
   for (let step = 0; step < 10000; step++) {
     const candidate = `${prefix}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
-    if (numberMasterFree(candidate)) return candidate;
+    if (numberMasterAvailable(candidate)) return candidate;
   }
   return "";
 }

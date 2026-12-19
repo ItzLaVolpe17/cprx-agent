@@ -61,14 +61,14 @@ const FUNCTIONS = [
   "renewSubscriptions", "timeWorld",
   // The Elflines subscription goes through the same monthly round.
   // Who may write what on someone else's sheet.
-  "remoteAllowed", "labelFrom", "outcomeAuthentic", "thread", "entriesThread", "keyEntry",
+  "remoteAllowed", "writtenBy", "outcomeAuthentic", "thread", "entriesThread", "keyEntry",
   "integerIn", "statusElflines", "eloSubscriptionIncluded", "housingExtra", "tableHousing", "foods",
   // The Bank's due dates read the same bill before it arrives.
   "dueDatesOfMonth",
   // Who is a GM: the postman, the elected client, the "already seen" marks.
-  "amThePostman", "applicantOf", "touchToMe", "markForAccount"
+  "amThePostman", "applicantOf", "fallsToMe", "markForAccount"
 ];
-const CONSTANTS = ["CODE_JOBS", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE", "APP_OF_DEFAULT",
+const CONSTANTS = ["CODE_JOBS", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE", "APP_BUILT_IN",
   "TYPE", "MEDSCAN_LEVELS",
   "FOOD", "ELO_STAT", "ELO_CREATION", "ELO_RANK_MAX", "ELO_CAP", "ELO_SUBSCRIPTION",
   "ELO_SKILL", "ELO_TITLES", "ELO_ARMORY", "ELO_SPELLS", "ELO_PLACES"];

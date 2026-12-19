@@ -140,7 +140,7 @@ export const methods = {
     const statesOpen = this._contextStates().rows.flatMap(r => r.states);
     const expired = statesOpen.filter(s => s.expired && s.flag !== "hustool").length;
     const trouble = statesOpen.filter(s => s.flag === "hustool").length;
-    const fromDo = [
+    const toDo = [
       { sheet: "bank", icon: APP.bank.icon, account: requestsToMaster().length, key: "CPRX.SessionRequests" },
       { sheet: "hq", icon: APP.hq.icon, account: proposalsHq().length, key: "CPRX.SessionProposals" },
       { sheet: "time", icon: APP.calendar.icon, account: declarations, key: "CPRX.SessionDowntime" },
@@ -167,7 +167,7 @@ export const methods = {
       people: people.map(({ _summary, ...rest }) => rest),
       active: people.filter(p => p.enabled).length,
       npc: npc, hasNpc: npc.length > 0,
-      fromDo, hasFromDo: fromDo.length > 0,
+      toDo, hasToDo: toDo.length > 0,
       newGigs, post
     };
     this._textSession = textSession(context, people);

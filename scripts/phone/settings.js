@@ -56,7 +56,7 @@ export const methods = {
     const section = this.status.setSection ?? null;
     const contacts = readEntries(this.actor, "contacts");
     const hiddenNumbers = contacts.filter(c => c.concealed).length;
-    const bought = appInstalled(this.actor).filter(k => APP_PURCHASABLE[k] && !APP_PURCHASABLE[k].ofDefault);
+    const bought = appInstalled(this.actor).filter(k => APP_PURCHASABLE[k] && !APP_PURCHASABLE[k].builtIn);
     const limit = Math.max(1, Number(game.settings.get(MODULE, "limitThread")) || 300);
     const archive = thread(this.actor).length;
     const toggle = (key) => !!game.settings.get(MODULE, key);

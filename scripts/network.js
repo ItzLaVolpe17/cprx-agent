@@ -134,7 +134,7 @@ export function applicantOf(actor) {
   return master[0]?.id ?? null;
 }
 
-export function touchToMe(actor) {
+export function fallsToMe(actor) {
   return applicantOf(actor) === game.user.id;
 }
 

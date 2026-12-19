@@ -36,7 +36,7 @@ const FUNCTIONS = [
   "cleanIdentity", "dataMaster", "writeDataMaster", "editDataMaster", "inQueue",
   "identityMasterAll", "identityMaster",
   "identityForNumber", "numbersMaster", "writeIdentityMaster", "addIdentityMaster",
-  "activeIdentityMaster", "removeIdentityMaster", "numberMasterFree", "numberMasterProposed",
+  "activeIdentityMaster", "removeIdentityMaster", "numberMasterAvailable", "numberMasterProposed",
   "entryOfIdentity", "trafficMaster", "newMaster", "isRequest", "requestsToMaster",
   "closeRequestMaster", "keyGroup"
 ];
@@ -132,13 +132,13 @@ const sms = (idEntry, fromNumber, a, extra = {}) =>
   });
 
   await test("un numero e' libero solo se non e' di un attore ne' di un altro PNG", async () => {
-    equal(f.numberMasterFree("555-0142"), false, "di Zero");
-    equal(f.numberMasterFree("555-9000"), false, "del Fixer");
-    equal(f.numberMasterFree("555-9000", "free"), true, "del Fixer, per il Fixer");
-    equal(f.numberMasterFree("555-7777"), true, "free");
-    equal(f.numberMasterFree(""), false, "empty");
+    equal(f.numberMasterAvailable("555-0142"), false, "di Zero");
+    equal(f.numberMasterAvailable("555-9000"), false, "del Fixer");
+    equal(f.numberMasterAvailable("555-9000", "free"), true, "del Fixer, per il Fixer");
+    equal(f.numberMasterAvailable("555-7777"), true, "free");
+    equal(f.numberMasterAvailable(""), false, "empty");
     const proposed = f.numberMasterProposed();
-    equal(f.numberMasterFree(proposed), true, "il numero proposto");
+    equal(f.numberMasterAvailable(proposed), true, "il numero proposto");
   });
 
   await test("ogni voce va al PNG che tocca, e a nessun altro", async () => {

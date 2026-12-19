@@ -41,7 +41,7 @@ export const VERSION_BACKUP = 1;
 
 const KEYS_BACKUP_PERSONAL = [
   "setup", "handle", "nameReal", "greeting", "gps", "agentInternal", "wallpaper",
-  "contacts", "notes", "jobs", "bank", "thread", "readMarks", "callsViews",
+  "contacts", "notes", "jobs", "bank", "thread", "readMarks", "callsSeen",
   "zpostRead", "requestsClosed", "calendar", "bannerSeen",
   "roachrace", "hustool", "patchpro", "braindance", "alex", "fortifyHistory"
 ];
@@ -61,10 +61,10 @@ const SHAPE_BACKUP = {
     "requestsClosed", "appOwned", "appInstalled", "hustool", "fortifyHistory"]),
   text: new Set(["handle", "nameReal", "greeting", "wallpaper", "gladiator"]),
   real: new Set(["gps", "agentInternal", "agentDestroyed", "corporate", "traumaExec"]),
-  number: new Set(["callsViews", "bannerSeen"])
+  number: new Set(["callsSeen", "bannerSeen"])
 };
 
-function shapeBackupRight(key, value) {
+function shapeBackupValid(key, value) {
   if (SHAPE_BACKUP.list.has(key)) return Array.isArray(value);
   if (SHAPE_BACKUP.text.has(key)) return typeof value === "string";
   if (SHAPE_BACKUP.real.has(key)) return typeof value === "boolean";
@@ -123,7 +123,7 @@ export function prepareBackup(file, { master = false, limitThread = 0, gladiator
   for (const key of allowed) {
     if (!(key in data)) { remove.push(key); continue; }
     let value = data[key];
-    if (!shapeBackupRight(key, value)) { skipped.push(key); continue; }
+    if (!shapeBackupValid(key, value)) { skipped.push(key); continue; }
     if (key === "gladiator" && !gladiatorValid(value)) { skipped.push(key); continue; }
     if (key === "thread" && limitThread > 0 && value.length > limitThread) value = value.slice(-limitThread);
     write[key] = value;

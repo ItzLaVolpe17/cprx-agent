@@ -4420,7 +4420,31 @@
     "basso": "bottom",
     "agent-card-basso": "agent-card-bottom",
     "agent-tabs-basso": "agent-tabs-bottom",
-    "agent-tab-basso": "agent-tab-bottom"
+    "agent-tab-basso": "agent-tab-bottom",
+    "seeInLight": "seeInClear",
+    "inLight": "inClear",
+    "touchToMe": "fallsToMe",
+    "openAgentRight": "openProperAgent",
+    "labelFrom": "writtenBy",
+    "shapeBackupRight": "shapeBackupValid",
+    "redoneGiveCompendiumsExtra": "redoneByCompendiExtra",
+    "numberMasterFree": "numberMasterAvailable",
+    "ofDefault": "builtIn",
+    "appOfDefaultVisible": "appBuiltInVisible",
+    "APP_OF_DEFAULT": "APP_BUILT_IN",
+    "_markThreadBed": "_markThreadRead",
+    "fromDo": "toDo",
+    "hasFromDo": "hasToDo",
+    "SessionFromDo": "SessionToDo",
+    "BwFromDo": "BwToDo",
+    "HomeOfDefault": "HomeBuiltIn",
+    "StoreOfDefault": "StoreBuiltIn",
+    "PROPOSALS_VIEWS": "PROPOSALS_SEEN",
+    "_markCallsViews": "_markCallsSeen",
+    "callsViews": "callsSeen",
+    "_markBannerView": "_markBannerSeen",
+    "dotButton": "buttonSpot",
+    "viewLockBed": "viewLockAllRead"
   },
   "tailFiles": {
     "uno": [
@@ -4446,6 +4470,9 @@
       "styles/01-base.css",
       "templates/phone.hbs",
       "test/"
+    ],
+    "inLight": [
+      "scripts/traffic.js"
     ]
   },
   "tailClasses": [

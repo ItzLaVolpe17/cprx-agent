@@ -104,7 +104,7 @@ export function priceOf(entry) {
  */
 const COMPENDIUMS_EXTRA = "cprx-compendiums";
 
-function redoneGiveCompendiumsExtra(pack) {
+function redoneByCompendiExtra(pack) {
   if (!game.modules.get(COMPENDIUMS_EXTRA)?.active) return false;
   return pack.metadata.packageType === "system"
     && pack.metadata.packageName === game.system.id;
@@ -123,7 +123,7 @@ async function buildCatalog() {
 
   const packs = game.packs.filter(p =>
     p.documentName === "Item" && (filter.length === 0
-      ? !redoneGiveCompendiumsExtra(p)
+      ? !redoneByCompendiExtra(p)
       : filter.includes(p.metadata.id)));
 
   const articles = [];

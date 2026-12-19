@@ -99,9 +99,9 @@ export function textSession(context, people) {
       rows.push(`  ${p.name}: ${t("CPRX.SessionCorrespondence", { sms: p.messages, mail: p.mail, calls: p.calls })}`);
     }
   }
-  if (context.fromDo.length) {
-    rows.push("", `# ${t("CPRX.SessionFromDo")}`);
-    for (const v of context.fromDo) rows.push(`  - ${v.text}`);
+  if (context.toDo.length) {
+    rows.push("", `# ${t("CPRX.SessionToDo")}`);
+    for (const v of context.toDo) rows.push(`  - ${v.text}`);
   }
   return rows.join("\n");
 }

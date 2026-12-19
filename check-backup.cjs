@@ -32,7 +32,7 @@ vm.runInNewContext(
   [
     ...["FORMAT_BACKUP", "VERSION_BACKUP", "KEYS_BACKUP_PERSONAL", "KEYS_BACKUP_MASTER",
       "SHAPE_BACKUP"].map(constant),
-    ...["shapeBackupRight", "dataBackup", "prepareBackup",
+    ...["shapeBackupValid", "dataBackup", "prepareBackup",
       "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive"].map(extract)
   ].join("\n") + "\nthis.export = { dataBackup, prepareBackup, VERSION_BACKUP, keyEntry, entriesThread, mailFromEntries, changesForArchive };",
   context);
@@ -116,10 +116,10 @@ test("un file di una versione futura",
 test("dati che non sono un oggetto", prepareBackup({ ...bed, data: [1] }).error === "CPRX.BackupNotValid");
 
 const crooked = prepareBackup({ ...bed, data: {
-  contacts: "non una lista", handle: 42, gps: "yes", housing: [1], callsViews: "yesterday", notes: []
+  contacts: "non una lista", handle: 42, gps: "yes", housing: [1], callsSeen: "yesterday", notes: []
 } }, { master: true });
 test("una chiave con la forma sbagliata si salta",
-  ["contacts", "handle", "gps", "housing", "callsViews"].every(k => crooked.skipped.includes(k) && !(k in crooked.write)));
+  ["contacts", "handle", "gps", "housing", "callsSeen"].every(k => crooked.skipped.includes(k) && !(k in crooked.write)));
 test("e quelle giuste passano", Array.isArray(crooked.write.notes));
 test("una chiave saltata per forma non si toglie", !crooked.remove.includes("contacts"));
 

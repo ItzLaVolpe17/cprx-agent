@@ -115,7 +115,7 @@ export async function deliver(message) {
     // what `outcomeAuthentic()` checks before burning an Agent.
     // The postman sets the value, never the envelope.
     delete entry.authentic;
-    if (f.type === TYPE.CHALLENGE) entry.authentic = labelFrom(message, f.fromActor);
+    if (f.type === TYPE.CHALLENGE) entry.authentic = writtenBy(message, f.fromActor);
 
     // In a group there are more than two ends: `toActors` carries all the other
     // recipients, and the copy must be written on each one's sheet.
@@ -257,7 +257,7 @@ function remoteAllowed(apply) {
 }
 
 /** Did an owner of that actor really write the envelope? */
-function labelFrom(message, idActor) {
+function writtenBy(message, idActor) {
   const author = message?.author ?? message?.user;
   const actor = game.actors.get(idActor);
   return !!(author && actor?.testUserPermission(author, "OWNER"));
@@ -275,14 +275,14 @@ function labelFrom(message, idActor) {
  * burn anyone's Agent.
  */
 export function outcomeAuthentic(message, f) {
-  if (!f?.loser || !labelFrom(message, f.fromActor)) return false;
+  if (!f?.loser || !writtenBy(message, f.fromActor)) return false;
   if (f.loser === f.fromActor) return true;
   if (f.loser !== f.toActor || !f.idChallenge) return false;
 
   const right = (v) => v?.type === TYPE.CHALLENGE && v.idChallenge === f.idChallenge
     && v.mode === "ranked" && v.fromActor === f.loser && v.toActor === f.fromActor;
   for (const m of game.messages) {
-    if (right(m.flags?.[MODULE]) && labelFrom(m, f.loser)) return true;
+    if (right(m.flags?.[MODULE]) && writtenBy(m, f.loser)) return true;
   }
   return thread(game.actors.get(f.loser)).some(v => right(v) && v.authentic === true);
 }

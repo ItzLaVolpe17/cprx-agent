@@ -14,7 +14,7 @@ import {
   identityForNumber, numbersMaster
 } from "./npcs.js";
 import {
-  labelHidden, hideWith, seeInLight, entryPresents
+  labelHidden, hideWith, seeInClear, entryPresents
 } from "./hiding.js";
 import {
   timeWorld
@@ -209,7 +209,7 @@ export function conversations(actor) {
     const group = groups.get(key)
       ?? { key, number, group: ofGroup, idGroup: entry.idGroup ?? null,
            members: [], nameGroup: "",
-           entries: [], last: 0, notRead: 0, presentations: 0, inLight: 0 };
+           entries: [], last: 0, notRead: 0, presentations: 0, inClear: 0 };
 
     // The member list and the name are those of the last entry that arrived:
     // whoever joins or leaves does so by writing a new line with the changed list.
@@ -227,7 +227,7 @@ export function conversations(actor) {
     // inside, and the hiding count is not even done here.
     if (!ofGroup && !outgoing && entryPresents(entry)) {
       group.presentations += 1;
-      if (!entry.anonymous) group.inLight += 1;
+      if (!entry.anonymous) group.inClear += 1;
     }
 
     // A call is made of several messages (ring, answer, hang-up) but
@@ -257,7 +257,7 @@ export function conversations(actor) {
 
     // Hidden until someone has introduced themselves in clear: one's own answers
     // reveal nothing, a line in clear from the other does.
-    group.hidden = group.presentations > 0 && group.inLight === 0 && !seeInLight();
+    group.hidden = group.presentations > 0 && group.inClear === 0 && !seeInClear();
     group.name = group.hidden
       ? labelHidden()
       : (nameForNumber(actor, group.number) || group.number);

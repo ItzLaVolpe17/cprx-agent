@@ -42,7 +42,7 @@ export function hideWith(actor, number) {
  * opens the console finds it. It is there to play "unknown number", not to
  * hold up against a player who wants to cheat.
  */
-export function seeInLight() {
+export function seeInClear() {
   if (!game.user?.isGM) return false;
   try {
     return game.settings.get(MODULE, "gmSeesHidden") === true;

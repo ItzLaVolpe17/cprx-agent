@@ -175,7 +175,7 @@ const views = {
     _without: ["agent-dock"],
     dateLong: "venerdi' 08 agosto", nameLock: "Zero", notRead: 0, numberMy: "555-0142"
   },
-  viewLockBed: {
+  viewLockAllRead: {
     viewLock: true,
     dateLong: "venerdi' 08 agosto", nameLock: "Zero", notRead: 0, numberMy: "555-0142"
   },
@@ -1634,7 +1634,7 @@ const views = {
                  availability: "D", description: "d", owned: true, installed: false, tooMuchExpensive: false },
                { key: "garden", name: "Garden", maker: "Ziggurat", icon: "i", price: 0,
                  availability: "D", description: "d", owned: true, installed: true,
-                 ofDefault: true, free: true, tooMuchExpensive: false },
+                 builtIn: true, free: true, tooMuchExpensive: false },
                // Corp Link stays in the catalog — that is where you read what it does —
                // but only the master has the button to download it.
                { key: "corp", name: "Corp Link", maker: "Corporate", icon: "i", price: 0,
@@ -1856,7 +1856,7 @@ const viewsMaster = {
         mail: { sent: 0, received: 0 }, calls: 0, movements: [] }
     ],
     npc: [{ name: "Fixer", messages: 2, mail: 0, calls: 1 }], hasNpc: true,
-    fromDo: [{ sheet: "bank", icon: "i", text: "1 richieste di soldi ai PNG" }], hasFromDo: true
+    toDo: [{ sheet: "bank", icon: "i", text: "1 richieste di soldi ai PNG" }], hasToDo: true
   },
   viewMasterSessionEmpty: {
     viewMasterSession: true, withoutSession: true, groups: sheets("session"),

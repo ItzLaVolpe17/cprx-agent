@@ -13,7 +13,7 @@ import {
   applyThemeTo, assignNumber, normalizeNumber, numberOf
 } from "./network.js";
 import {
-  numbersHidden, seeInLight
+  numbersHidden, seeInClear
 } from "./hiding.js";
 import {
   markMailRead
@@ -557,7 +557,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * piece.
    */
   _hidden(number, anonymous = false) {
-    if (seeInLight()) return false;
+    if (seeInClear()) return false;
     if (anonymous) return true;
     const searched = normalizeNumber(number);
     return !!searched && numbersHidden(this.actor).has(searched);
@@ -961,7 +961,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // A mail notification opens the mail, not the inbox.
     if (target.dataset.email) extra.email = target.dataset.email;
     this._go(target.dataset.app, extra);
-    if (extra.phoneSheet === "recent") this._markCallsViews();
+    if (extra.phoneSheet === "recent") this._markCallsSeen();
     if (extra.email) markMailRead(this.actor, extra.email);
   }
 

@@ -31,17 +31,17 @@ export async function writeEntries(actor, app, entries) {
  * return them, so the home grid, the dock and the Store see them without
  * knowing anything about this.
  */
-export const APP_OF_DEFAULT = Object.entries(APP_PURCHASABLE)
-  .filter(([, def]) => def.ofDefault)
+export const APP_BUILT_IN = Object.entries(APP_PURCHASABLE)
+  .filter(([, def]) => def.builtIn)
   .map(([key]) => key);
 
 export function appOwned(actor) {
   const d = actor.getFlag(MODULE, "appOwned");
-  return [...new Set([...APP_OF_DEFAULT, ...(Array.isArray(d) ? d : [])])];
+  return [...new Set([...APP_BUILT_IN, ...(Array.isArray(d) ? d : [])])];
 }
 
 export function appInstalled(actor) {
   const d = actor.getFlag(MODULE, "appInstalled");
-  return [...new Set([...APP_OF_DEFAULT, ...(Array.isArray(d) ? d : [])])];
+  return [...new Set([...APP_BUILT_IN, ...(Array.isArray(d) ? d : [])])];
 }
 

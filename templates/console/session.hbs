@@ -31,13 +31,13 @@
       {{/if}}
     </ul>
 
-    {{#if hasFromDo}}
+    {{#if hasToDo}}
     <div class="agent-section-row">
-      <span class="agent-label">{{localize "CPRX.SessionFromDo"}}</span>
+      <span class="agent-label">{{localize "CPRX.SessionToDo"}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each fromDo}}
+      {{#each toDo}}
       <li class="agent-entry">
         <div class="agent-entry-text">
           <span class="agent-entry-title"><i class="{{this.icon}}"></i> {{this.text}}</span>

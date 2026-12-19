@@ -13,7 +13,7 @@ import {
 } from "./common.js";
 import {
   applicantOf, assignNumber, actorForNumber, listPlayers,
-  normalizeNumber, numberOf, writeListPlayers, touchToMe
+  normalizeNumber, numberOf, writeListPlayers, fallsToMe
 } from "./network.js";
 import {
   addIdentityMaster, activeIdentityMaster, removeIdentityMaster,
@@ -24,7 +24,7 @@ import {
   movements
 } from "./bank.js";
 import {
-  numbersHidden, seeInLight
+  numbersHidden, seeInClear
 } from "./hiding.js";
 import {
   thread, migrateThread
@@ -134,7 +134,7 @@ Hooks.once("init", () => {
   // Where the user left the bubble, in fractions of the screen and not in
   // pixels: whoever moves from the laptop to the big monitor finds it in
   // the same corner, not off the edges.
-  game.settings.register(MODULE, "dotButton", {
+  game.settings.register(MODULE, "buttonSpot", {
     scope: "client", config: false, type: Object, default: {}
   });
 
@@ -364,7 +364,7 @@ Hooks.once("init", () => {
     records, writeRecords, deliverArrears,
     // A bubble lost somewhere goes back to its default corner.
     restoreButton: async () => {
-      await game.settings.set(MODULE, "dotButton", {});
+      await game.settings.set(MODULE, "buttonSpot", {});
       insertButton();
     }
   };
@@ -423,7 +423,7 @@ function actorCurrent() {
  * console opens instead. A player in the same situation gets the usual
  * notice, because for them there is nothing to open.
  */
-function openAgentRight() {
+function openProperAgent() {
   const actor = actorCurrent();
   if (actor) return Agent.open(actor);
   if (game.user.isGM) return AgentMaster.open();
@@ -448,7 +448,7 @@ function insertButton() {
   if (mode === "navigation") {
     button.title = game.i18n.localize("CPRX.OpenAgent");
     button.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i><span>AGENT</span>`;
-    button.addEventListener("click", () => openAgentRight());
+    button.addEventListener("click", () => openProperAgent());
     const top = document.getElementById("ui-top");
     (top ?? document.body).appendChild(button);
     return;
@@ -465,7 +465,7 @@ function insertButton() {
 }
 
 /** Where the bubble goes: the saved spot, or bottom right next to the chat. */
-function placeButton(button, dot = game.settings.get(MODULE, "dotButton")) {
+function placeButton(button, dot = game.settings.get(MODULE, "buttonSpot")) {
   const side = button.offsetWidth || 48;
   const wide = window.innerWidth;
   const top = window.innerHeight;
@@ -515,10 +515,10 @@ function hookBubble(button) {
     start = null;
     button.classList.remove("in-drag");
     if (!moved) {
-      openAgentRight();
+      openProperAgent();
       return;
     }
-    await game.settings.set(MODULE, "dotButton", {
+    await game.settings.set(MODULE, "buttonSpot", {
       x: button.offsetLeft / window.innerWidth,
       y: button.offsetTop / window.innerHeight
     });
@@ -533,7 +533,7 @@ function hookBubble(button) {
   button.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      openAgentRight();
+      openProperAgent();
     }
   });
 }
@@ -591,7 +591,7 @@ buttonBar(() => {
   return {
     name: "cprx-agent", title: "CPRX.OpenAgent",
     icon: "fa-solid fa-mobile-screen-button", button: true,
-    onClick: () => openAgentRight()
+    onClick: () => openProperAgent()
   };
 });
 
@@ -641,7 +641,7 @@ function playNotices(actor) {
 }
 
 /** How many HQ proposals each sheet had the last time we saw it. */
-const PROPOSALS_VIEWS = new Map();
+const PROPOSALS_SEEN = new Map();
 
 /**
  * The HusTool trouble already announced to the master, by id. It starts
@@ -654,7 +654,7 @@ Hooks.once("ready", () => {
 });
 
 /** The keys the console does not show: changing them does not redraw it. */
-const ONLY_PHONE = new Set(["bannerSeen", "callsViews", "zpostRead", "readMarks", "wallpaper"]);
+const ONLY_PHONE = new Set(["bannerSeen", "callsSeen", "zpostRead", "readMarks", "wallpaper"]);
 
 Hooks.on("updateActor", (actor, changes, options, idUser) => {
   const our = foundry.utils.getProperty(changes, `flags.${MODULE}`);
@@ -681,8 +681,8 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
     for (const win of Agent.instances.values()) win.refresh();
     // Only when they grow: withdrawing a proposal is not news.
     const added = (our.hqProposals ?? []).length;
-    const first = PROPOSALS_VIEWS.get(actor.id) ?? 0;
-    PROPOSALS_VIEWS.set(actor.id, added);
+    const first = PROPOSALS_SEEN.get(actor.id) ?? 0;
+    PROPOSALS_SEEN.set(actor.id, added);
     if (game.user.isGM && idUser !== game.user.id && added > first && amThePostman()) {
       ui.notifications.info(game.i18n.format("CPRX.HqNoticeMaster", { who: identity(actor).handle }));
     }
@@ -752,7 +752,7 @@ Hooks.on("createChatMessage", async (message) => {
   // Duel lost: the loser burns their own Agent.
   if (f.loser) {
     const loser = game.actors.get(f.loser);
-    if (loser && touchToMe(loser) && outcomeAuthentic(message, f)) {
+    if (loser && fallsToMe(loser) && outcomeAuthentic(message, f)) {
       const consequences = await burnAgent(loser);
       if (consequences.length) {
         await announce(loser, APP_PURCHASABLE.gladiator.icon,
@@ -765,13 +765,13 @@ Hooks.on("createChatMessage", async (message) => {
   // for that sheet writes both.
   if (f.credit?.target) {
     const beneficiary = game.actors.get(f.credit.target);
-    if (beneficiary && touchToMe(beneficiary)) await applyCredit(f);
+    if (beneficiary && fallsToMe(beneficiary)) await applyCredit(f);
   }
 
   // Effects that must be written on a sheet the sender does not own.
   if (f.apply?.target) {
     const target = game.actors.get(f.apply.target);
-    if (target && touchToMe(target)) await applyRemote(f);
+    if (target && fallsToMe(target)) await applyRemote(f);
   }
 
   // Garden orders (hearts, comments, deletions) are run by `deliver()`,
@@ -852,10 +852,10 @@ function notifyMaster(f) {
 /** Sound and notification for the recipient, with the number hidden if it is hidden. */
 function notifyRecipient(f) {
   const recipient = f.toActor ? game.actors.get(f.toActor) : null;
-  if (!recipient || !touchToMe(recipient)) return;
+  if (!recipient || !fallsToMe(recipient)) return;
   if (agentDestroyed(recipient)) return;
 
-  const name = (f.anonymous && !seeInLight())
+  const name = (f.anonymous && !seeInClear())
     ? game.i18n.localize("CPRX.Unknown")
     : (f.fromName || f.from);
 
