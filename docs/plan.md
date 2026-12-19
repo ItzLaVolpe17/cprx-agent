@@ -568,6 +568,7 @@ purpose.
 | "00:00" while ringing | incoming call screen | certain |
 | Name repeated in the identity block | home overview | certain |
 | `ready` hook stopped at `sessionAutomatic()` (0.21.0) | its default argument `now = now()` shadowed the imported `now()` after the 1b rename and threw at every start-up: held mail was not delivered on the GM's login and the Shop was not preloaded. **Fixed in 1c**, with a test in `check-session.cjs`; the 1c lint adds `no-shadow` so a rename cannot do it again | certain |
+| An unanswered ring never expired on the receiver's phone | the caller counts as on the line from the first ring, so `statusCall()`'s 45-second expiry never applied to the receiver: if the caller let it time out instead of cancelling, the receiver's Agent rang for ever, and answering later connected a caller who had given up. Older than 1b. **Fixed in 1c** (found by `check-calls.cjs`) | certain |
 | Compose bar floats over a long thread, bubbles continue underneath | thread longer than one screen (bench, `conversazione`). May be only the bench not running `_onRender` (no scroll to bottom): verify in Foundry | to verify |
 | Two-digit counter badge covers the dock icon | dock, Messages with 13 unread (bench). With one digit it does not | to verify |
 

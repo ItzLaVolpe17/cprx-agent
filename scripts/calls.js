@@ -174,8 +174,13 @@ function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = tru
   // Nobody on the line and nobody ringing any more: the call is over.
   if (!inLine.length && !ring.length) return null;
 
+  // Until somebody answers the call rings, on every phone: the caller counts
+  // as on the line from the first ring, so `inLine` alone never let the
+  // receiver's ring expire. After DURATION_RING it is over everywhere with
+  // no message needed — the caller may have closed the browser (trap 10).
   const answer = events.find(v => v.status === "answer");
-  const expired = !inLine.length && now() - opening.when > DURATION_RING;
+  const ringing = !inLine.length || !answer;
+  const expired = ringing && now() - opening.when > DURATION_RING;
   if (expired) return null;
   if (answer && now() - answer.when > DURATION_MAX_CALL) return null;
 
@@ -227,7 +232,7 @@ function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = tru
     nameGroup: opening.nameGroup ?? "",
     fromWhen: opening.when,
     answerWhen: answer?.when ?? null,
-    expiresIn: inLine.length ? 0 : Math.max(0, DURATION_RING - (now() - opening.when))
+    expiresIn: ringing ? Math.max(0, DURATION_RING - (now() - opening.when)) : 0
   };
 }
 

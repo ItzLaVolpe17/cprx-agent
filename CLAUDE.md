@@ -528,6 +528,7 @@ node check-backup.cjs
 node check-session.cjs
 node check-dlc.cjs
 node check-queues.cjs
+node check-calls.cjs
 node check-compat.mjs
 node test/bench/bench.mjs --only-html
 node test/bench/tour.mjs
