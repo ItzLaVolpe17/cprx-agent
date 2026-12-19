@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phases 0, 1a and 1b done and released (`0.21.0`, manual round passed); Phase 1c done in code, versioned `0.21.1`, manual round pending. Written 2026-12-18 at the end of a design interview
+Status: Phases 0, 1a, 1b and 1c done and released (`0.21.1`, manual round passed); Phase 2 next. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -343,7 +343,8 @@ change"**, both bugs found by the new checks and listed in section 9: the
 `ready` hook stopping at `sessionAutomatic()` (a 1b regression, in `0.21.0`)
 and an unanswered ring that never expired on the receiver's phone (older).
 The manual round must include a call left unanswered until it expires, and a
-GM login with mail held while no GM was connected.
+GM login with mail held while no GM was connected. *Update:* released as
+`0.21.1`; manual round passed, those checks and the group ring included.
 
 ### Phase 2 — Rendering and motion
 
