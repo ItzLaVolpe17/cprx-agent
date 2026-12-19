@@ -38,7 +38,7 @@
 /* Il genere codifica il filo a sinistra come nelle notifiche del quadro:
    giallo la corrispondenza, rosso quello che e' andato storto. */
 .cprx-agent .agent-shell button.agent-banner.sms { box-shadow: inset 3px 0 0 var(--agent-accent), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
-.cprx-agent .agent-shell button.agent-banner.persa { box-shadow: inset 3px 0 0 var(--agent-critical), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
+.cprx-agent .agent-shell button.agent-banner.missed { box-shadow: inset 3px 0 0 var(--agent-critical), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
 
 .cprx-agent .agent-banner-icon {
   flex: 0 0 auto;

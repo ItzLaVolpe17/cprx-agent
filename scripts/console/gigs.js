@@ -7,26 +7,26 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, adesso
+  APP, now
 } from "../common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "../network.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  segnaAvviso
+  markNotice
 } from "../time.js";
 import {
-  INCARICO_STATI, destinatariIncarico, etichettaStatoIncarico, incarichiVoci,
-  scriviIncarichi
+  GIG_STATES, recipientsGig, labelStatusGig, gigsEntries,
+  writeGigs
 } from "../gigs.js";
 import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Gli incarichi del tavolo. Elenco (aperti o chiusi), e il modulo a tre
@@ -34,73 +34,73 @@ export const metodi = {
    * con una tendina che scrive appena cambia — e' la cosa che il master
    * tocca a ogni sessione, e aprire il modulo per quello era un giro.
    */
-  _contestoIncarichi() {
-    const chiusi = this.stato.gigFiltro === "chiusi";
-    const nomePer = (per) => per === "*"
+  _contextGigs() {
+    const closed = this.status.gigFilter === "closed";
+    const nameFor = (per) => per === "*"
       ? game.i18n.localize("CPRX.GigForAll")
       : (game.actors.get(per)?.name ?? game.i18n.localize("CPRX.GigForNobody"));
-    const opzioniStato = (stato) => INCARICO_STATI.map(s => ({
-      valore: s, etichetta: etichettaStatoIncarico(s), scelto: s === (stato ?? "proposto")
+    const optionsStatus = (status) => GIG_STATES.map(s => ({
+      value: s, label: labelStatusGig(s), chosen: s === (status ?? "proposed")
     }));
 
-    const righe = incarichiVoci()
+    const rows = gigsEntries()
       .filter(v => {
-        const finito = v.stato === "concluso" || v.stato === "fallito";
-        return chiusi ? finito : !finito;
+        const finished = v.status === "done" || v.status === "failed";
+        return closed ? finished : !finished;
       })
-      .sort((a, b) => (b.creato ?? 0) - (a.creato ?? 0))
+      .sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
       .map(v => ({
         id: v.id,
-        titolo: v.titolo || "—",
-        committente: v.committente ?? "",
-        ricompensa: v.ricompensa ? `${v.ricompensa} eb` : "",
-        dettagli: v.dettagli ?? "",
-        stato: v.stato ?? "proposto",
-        perTutti: v.per === "*",
-        perNome: nomePer(v.per),
-        stati: opzioniStato(v.stato)
+        title: v.title || "—",
+        client: v.client ?? "",
+        reward: v.reward ? `${v.reward} eb` : "",
+        details: v.details ?? "",
+        status: v.status ?? "proposed",
+        forAll: v.for === "*",
+        forName: nameFor(v.for),
+        states: optionsStatus(v.status)
       }));
 
-    let scheda = null;
-    if (this.stato.fascicolo) {
-      const nuova = this.stato.fascicolo === "nuovo";
-      const voce = nuova ? {} : incarichiVoci().find(v => v.id === this.stato.fascicolo) ?? {};
-      const per = voce.per ?? "*";
+    let sheet = null;
+    if (this.status.file) {
+      const fresh = this.status.file === "new";
+      const entry = fresh ? {} : gigsEntries().find(v => v.id === this.status.file) ?? {};
+      const per = entry.for ?? "*";
       // Per chi: tutto il tavolo, o uno dei personaggi del tavolo. Se
       // l'incarico e' di qualcuno che dal tavolo e' stato tolto, la sua
       // voce resta nella tendina: aprire il modulo non deve riassegnarlo.
-      const persone = elencoGiocatori().map(a => ({ valore: a.id, nome: a.name }));
-      if (per !== "*" && !persone.some(p => p.valore === per) && game.actors.get(per)) {
-        persone.push({ valore: per, nome: game.actors.get(per).name });
+      const people = listPlayers().map(a => ({ value: a.id, name: a.name }));
+      if (per !== "*" && !people.some(p => p.value === per) && game.actors.get(per)) {
+        people.push({ value: per, name: game.actors.get(per).name });
       }
-      scheda = {
-        nuova,
-        id: voce.id ?? "",
-        titolo: voce.titolo ?? "",
-        committente: voce.committente ?? "",
-        ricompensa: voce.ricompensa || "",
-        dettagli: voce.dettagli ?? "",
-        perTutti: per === "*",
-        persone: persone.map(p => ({ ...p, scelto: p.valore === per })),
-        stati: opzioniStato(voce.stato)
+      sheet = {
+        new: fresh,
+        id: entry.id ?? "",
+        title: entry.title ?? "",
+        client: entry.client ?? "",
+        reward: entry.reward || "",
+        details: entry.details ?? "",
+        forAll: per === "*",
+        people: people.map(p => ({ ...p, chosen: p.value === per })),
+        states: optionsStatus(entry.status)
       };
     }
 
     return {
-      vistaMasterIncarichi: true,
-      scheda,
-      gigFiltri: [
-        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigActive"), attiva: !chiusi },
-        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompleted"), attiva: chiusi }
+      viewMasterGigs: true,
+      sheet,
+      gigFilters: [
+        { key: "open", label: game.i18n.localize("CPRX.GigActive"), active: !closed },
+        { key: "closed", label: game.i18n.localize("CPRX.GigCompleted"), active: closed }
       ],
-      incarichi: righe,
-      haIncarichi: righe.length > 0,
-      tavoloVuoto: elencoGiocatori().length === 0
+      gigs: rows,
+      haGigs: rows.length > 0,
+      tableEmpty: listPlayers().length === 0
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Incarichi ---------------------------------------------------- */
 
@@ -109,91 +109,91 @@ export const azioni = {
    * Un incarico nuovo squilla; un cambio di stato lascia solo la riga nel
    * quadro — chi gioca lo deve sapere, ma non serve suonargli il telefono.
    */
-  async _avvisaIncarico(voce, chiave, { squilla = false, persone = null } = {}) {
-    const titolo = game.i18n.format(chiave, {
-      titolo: voce.titolo, stato: etichettaStatoIncarico(voce.stato)
+  async _notifyGig(entry, key, { ring = false, people = null } = {}) {
+    const title = game.i18n.format(key, {
+      title: entry.title, status: labelStatusGig(entry.status)
     });
-    for (const attore of persone ?? destinatariIncarico(voce)) {
-      await segnaAvviso(attore, {
-        app: "lavori", icona: APP.lavori.icona, squilla,
-        titolo, testo: voce.committente ?? ""
+    for (const actor of people ?? recipientsGig(entry)) {
+      await markNotice(actor, {
+        app: "jobs", icon: APP.jobs.icon, ring,
+        title, text: entry.client ?? ""
       });
     }
   },
 
-  async _onGigSalva() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const titolo = leggi("gigTitolo");
-    if (!titolo) {
+  async _onGigSave() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const title = read("gigTitle");
+    if (!title) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
-    const per = leggi("gigPer") || "*";
-    const stato = INCARICO_STATI.includes(leggi("gigStato")) ? leggi("gigStato") : "proposto";
-    const dati = {
-      titolo, per, stato,
-      committente: leggi("gigCommittente"),
-      ricompensa: Math.max(0, Number(leggi("gigRicompensa")) || 0),
-      dettagli: leggi("gigDettagli")
+    const per = read("gigFor") || "*";
+    const status = GIG_STATES.includes(read("gigStatus")) ? read("gigStatus") : "proposed";
+    const data = {
+      title, for: per, status,
+      client: read("gigClient"),
+      reward: Math.max(0, Number(read("gigReward")) || 0),
+      details: read("gigDetails")
     };
 
-    const voci = incarichiVoci();
-    if (this.stato.fascicolo === "nuovo") {
-      const voce = { id: foundry.utils.randomID(), creato: adesso(), mondo: oraMondo(), ...dati };
-      voci.push(voce);
-      await scriviIncarichi(voci);
-      await AgentMaster._avvisaIncarico(voce, "CPRX.GigNoticeNew", { squilla: true });
+    const entries = gigsEntries();
+    if (this.status.file === "new") {
+      const entry = { id: foundry.utils.randomID(), created: now(), world: timeWorld(), ...data };
+      entries.push(entry);
+      await writeGigs(entries);
+      await AgentMaster._notifyGig(entry, "CPRX.GigNoticeNew", { ring: true });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice < 0) return;
-      const prima = voci[indice];
-      const voce = { ...prima, ...dati };
-      voci[indice] = voce;
-      await scriviIncarichi(voci);
+      const index = entries.findIndex(v => v.id === this.status.file);
+      if (index < 0) return;
+      const first = entries[index];
+      const entry = { ...first, ...data };
+      entries[index] = entry;
+      await writeGigs(entries);
 
       // Chi lo riceve adesso e prima non l'aveva lo sente come nuovo; chi
       // l'aveva gia' sente solo il cambio di stato, se c'e' stato.
-      const primaIds = new Set(destinatariIncarico(prima).map(a => a.id));
-      const nuovi = destinatariIncarico(voce).filter(a => !primaIds.has(a.id));
-      if (nuovi.length) {
-        await AgentMaster._avvisaIncarico(voce, "CPRX.GigNoticeNew", { squilla: true, persone: nuovi });
+      const firstIds = new Set(recipientsGig(first).map(a => a.id));
+      const added = recipientsGig(entry).filter(a => !firstIds.has(a.id));
+      if (added.length) {
+        await AgentMaster._notifyGig(entry, "CPRX.GigNoticeNew", { ring: true, people: added });
       }
-      if ((prima.stato ?? "proposto") !== stato) {
-        const vecchi = destinatariIncarico(voce).filter(a => primaIds.has(a.id));
-        await AgentMaster._avvisaIncarico(voce, "CPRX.GigNoticeStatus", { persone: vecchi });
+      if ((first.status ?? "proposed") !== status) {
+        const old = recipientsGig(entry).filter(a => firstIds.has(a.id));
+        await AgentMaster._notifyGig(entry, "CPRX.GigNoticeStatus", { people: old });
       }
     }
-    this.stato.fascicolo = null;
+    this.status.file = null;
     this.render();
   },
 
   /** La tendina dello stato su una riga: scrive appena cambia. */
-  async _gigStato(tendina) {
-    const stato = tendina.value;
-    if (!INCARICO_STATI.includes(stato)) return;
-    const voci = incarichiVoci();
-    const indice = voci.findIndex(v => v.id === tendina.dataset.gigStato);
-    if (indice < 0 || (voci[indice].stato ?? "proposto") === stato) return;
-    voci[indice] = { ...voci[indice], stato };
-    await scriviIncarichi(voci);
-    await AgentMaster._avvisaIncarico(voci[indice], "CPRX.GigNoticeStatus");
+  async _gigStatus(dropdown) {
+    const status = dropdown.value;
+    if (!GIG_STATES.includes(status)) return;
+    const entries = gigsEntries();
+    const index = entries.findIndex(v => v.id === dropdown.dataset.gigStatus);
+    if (index < 0 || (entries[index].status ?? "proposed") === status) return;
+    entries[index] = { ...entries[index], status };
+    await writeGigs(entries);
+    await AgentMaster._notifyGig(entries[index], "CPRX.GigNoticeStatus");
     this.render();
   },
 
-  async _onGigElimina(event, target) {
-    const conferma = await AgentMaster._chiediConferma(
+  async _onGigRemove(event, target) {
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.Remove"),
       game.i18n.localize("CPRX.ConfirmRemoveText")
     );
-    if (!conferma) return;
-    await scriviIncarichi(incarichiVoci().filter(v => v.id !== target.dataset.id));
-    this.stato.fascicolo = null;
+    if (!confirm) return;
+    await writeGigs(gigsEntries().filter(v => v.id !== target.dataset.id));
+    this.status.file = null;
     this.render();
   },
 
-  _onGigFiltro(event, target) {
-    this.stato.gigFiltro = target.dataset.filtro;
-    this.stato.fascicolo = null;
+  _onGigFilter(event, target) {
+    this.status.gigFilter = target.dataset.filter;
+    this.status.file = null;
     this.render();
   },
 };

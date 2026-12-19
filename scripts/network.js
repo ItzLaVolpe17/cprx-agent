@@ -6,53 +6,53 @@
  */
 
 import {
-  MODULO, TEMI
+  MODULE, THEMES
 } from "./common.js";
 import {
-  numeriMaster
+  numbersMaster
 } from "./npcs.js";
 import {
-  leggiVoci
+  readEntries
 } from "./data.js";
 /* --- numeri --------------------------------------------------------- */
 
-export function prefissoNumeri() {
-  const grezzo = (game.settings.get(MODULO, "prefissoNumeri") ?? "").replace(/\D/g, "");
-  return grezzo || "555";
+export function prefixNumbers() {
+  const raw = (game.settings.get(MODULE, "prefixNumbers") ?? "").replace(/\D/g, "");
+  return raw || "555";
 }
 
 /** "5550142", "555 0142", "0142" diventano tutti "555-0142". */
-export function normalizzaNumero(grezzo) {
-  const cifre = String(grezzo ?? "").replace(/\D/g, "");
-  if (!cifre) return "";
-  if (cifre.length <= 4) return `${prefissoNumeri()}-${cifre.padStart(4, "0")}`;
-  return `${cifre.slice(0, -4)}-${cifre.slice(-4)}`;
+export function normalizeNumber(raw) {
+  const figures = String(raw ?? "").replace(/\D/g, "");
+  if (!figures) return "";
+  if (figures.length <= 4) return `${prefixNumbers()}-${figures.padStart(4, "0")}`;
+  return `${figures.slice(0, -4)}-${figures.slice(-4)}`;
 }
 
-export function numeroDi(attore) {
-  return attore?.getFlag(MODULO, "numero") ?? "";
+export function numberOf(actor) {
+  return actor?.getFlag(MODULE, "number") ?? "";
 }
 
-function rubricaNumeri() {
-  const mappa = new Map();
-  for (const attore of game.actors) {
-    const numero = attore.getFlag(MODULO, "numero");
-    if (numero) mappa.set(numero, attore);
+function contactsNumbers() {
+  const map = new Map();
+  for (const actor of game.actors) {
+    const number = actor.getFlag(MODULE, "number");
+    if (number) map.set(number, actor);
   }
-  return mappa;
+  return map;
 }
 
-export function attorePerNumero(grezzo) {
-  const numero = normalizzaNumero(grezzo);
-  return numero ? (rubricaNumeri().get(numero) ?? null) : null;
+export function actorForNumber(raw) {
+  const number = normalizeNumber(raw);
+  return number ? (contactsNumbers().get(number) ?? null) : null;
 }
 
 /** Il nome da mostrare accanto a un numero: prima la rubrica, poi il mondo. */
-export function nomePerNumero(attore, numero) {
-  const contatto = leggiVoci(attore, "contatti")
-    .find(v => v.numero && normalizzaNumero(v.numero) === numero);
-  if (contatto?.nome) return contatto.nome;
-  return attorePerNumero(numero)?.name ?? "";
+export function nameForNumber(actor, number) {
+  const contact = readEntries(actor, "contacts")
+    .find(v => v.number && normalizeNumber(v.number) === number);
+  if (contact?.name) return contact.name;
+  return actorForNumber(number)?.name ?? "";
 }
 
 /**
@@ -60,26 +60,26 @@ export function nomePerNumero(attore, numero) {
  * lo stesso, a meno che nel frattempo qualcuno non se lo sia preso. Con
  * `forza` si pesca a caso, per cambiare numero dopo che ti hanno scoperto.
  */
-export async function assegnaNumero(attore, { forza = false } = {}) {
-  if (!attore?.isOwner) return numeroDi(attore);
-  if (!forza && numeroDi(attore)) return numeroDi(attore);
+export async function assignNumber(actor, { forza = false } = {}) {
+  if (!actor?.isOwner) return numberOf(actor);
+  if (!forza && numberOf(actor)) return numberOf(actor);
 
-  const usati = rubricaNumeri();
-  usati.delete(numeroDi(attore));
+  const usati = contactsNumbers();
+  usati.delete(numberOf(actor));
   // I numeri dei PNG del master non hanno una scheda, ma sono presi lo
   // stesso: due capi con un numero solo vorrebbero dire posta a caso.
-  for (const n of numeriMaster()) usati.set(n, null);
+  for (const n of numbersMaster()) usati.set(n, null);
 
-  let seme = 0;
-  for (const carattere of attore.id) seme = (seme * 31 + carattere.charCodeAt(0)) % 10000;
-  if (forza) seme = Math.floor(Math.random() * 10000);
+  let seed = 0;
+  for (const char of actor.id) seed = (seed * 31 + char.charCodeAt(0)) % 10000;
+  if (forza) seed = Math.floor(Math.random() * 10000);
 
-  const prefisso = prefissoNumeri();
-  for (let passo = 0; passo < 10000; passo++) {
-    const candidato = `${prefisso}-${String((seme + passo) % 10000).padStart(4, "0")}`;
-    if (usati.has(candidato)) continue;
-    await attore.setFlag(MODULO, "numero", candidato);
-    return candidato;
+  const prefix = prefixNumbers();
+  for (let step = 0; step < 10000; step++) {
+    const candidate = `${prefix}-${String((seed + step) % 10000).padStart(4, "0")}`;
+    if (usati.has(candidate)) continue;
+    await actor.setFlag(MODULE, "number", candidate);
+    return candidate;
   }
 
   ui.notifications.error(game.i18n.localize("CPRX.NumbersExhausted"));
@@ -96,26 +96,26 @@ export async function assegnaNumero(attore, { forza = false } = {}) {
  * e un banco del master col tema di serie mentre il tavolo gioca in verde
  * acido si vedeva subito che era un'altra cosa.
  */
-export function applicaTemaA(elemento) {
-  if (!elemento) return;
+export function applyThemeTo(element) {
+  if (!element) return;
 
-  for (const classe of [...elemento.classList]) {
-    if (classe.startsWith("tema-")) elemento.classList.remove(classe);
+  for (const classe of [...element.classList]) {
+    if (classe.startsWith("theme-")) element.classList.remove(classe);
   }
-  const tema = game.settings.get(MODULO, "tema");
-  elemento.classList.add(`tema-${TEMI[tema] ? tema : "notte"}`);
+  const theme = game.settings.get(MODULE, "theme");
+  element.classList.add(`theme-${THEMES[theme] ? theme : "night"}`);
 
-  const accento = (game.settings.get(MODULO, "accento") ?? "").trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(accento)) elemento.style.setProperty("--agent-accent", accento);
-  else elemento.style.removeProperty("--agent-accent");
+  const accent = (game.settings.get(MODULE, "accent") ?? "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(accent)) element.style.setProperty("--agent-accent", accent);
+  else element.style.removeProperty("--agent-accent");
 }
 
 /** Utenti che devono vedere il messaggio: i GM piu' i proprietari coinvolti. */
-export function ascoltatori(...attori) {
+export function ascoltatori(...actors) {
   const ids = new Set();
-  for (const utente of game.users) {
-    if (utente.isGM) { ids.add(utente.id); continue; }
-    if (attori.some(a => a?.testUserPermission(utente, "OWNER"))) ids.add(utente.id);
+  for (const user of game.users) {
+    if (user.isGm) { ids.add(user.id); continue; }
+    if (actors.some(a => a?.testUserPermission(user, "OWNER"))) ids.add(user.id);
   }
   return [...ids];
 }
@@ -125,17 +125,17 @@ export function ascoltatori(...attori) {
  * un suo proprietario puo' farlo. Il messaggio arriva a tutti i client, quindi
  * serve eleggerne uno: il primo giocatore collegato, altrimenti il primo GM.
  */
-export function applicanteDi(attore) {
-  if (!attore) return null;
-  const attivi = game.users.filter(u => u.active && attore.testUserPermission(u, "OWNER"));
-  const giocatori = attivi.filter(u => !u.isGM).sort((a, b) => a.id.localeCompare(b.id));
-  if (giocatori.length) return giocatori[0].id;
-  const master = attivi.filter(u => u.isGM).sort((a, b) => a.id.localeCompare(b.id));
+export function applicantOf(actor) {
+  if (!actor) return null;
+  const active = game.users.filter(u => u.active && actor.testUserPermission(u, "OWNER"));
+  const players = active.filter(u => !u.isGm).sort((a, b) => a.id.localeCompare(b.id));
+  if (players.length) return players[0].id;
+  const master = active.filter(u => u.isGm).sort((a, b) => a.id.localeCompare(b.id));
   return master[0]?.id ?? null;
 }
 
-export function toccaAMe(attore) {
-  return applicanteDi(attore) === game.user.id;
+export function touchToMe(actor) {
+  return applicantOf(actor) === game.user.id;
 }
 
 /* --- la rubrica di lavoro del master ---------------------------------- */
@@ -145,12 +145,12 @@ export function toccaAMe(attore) {
  * destinatari degli avvisi. E' un'impostazione di mondo perche' non
  * appartiene a nessun personaggio — la compila il master una volta.
  */
-export function elencoGiocatori() {
-  const dati = game.settings.get(MODULO, "elencoGiocatori");
-  const ids = Array.isArray(dati?.ids) ? dati.ids : [];
+export function listPlayers() {
+  const data = game.settings.get(MODULE, "listPlayers");
+  const ids = Array.isArray(data?.ids) ? data.ids : [];
   return ids.map(id => game.actors.get(id)).filter(Boolean);
 }
 
-export async function scriviElencoGiocatori(ids) {
-  return game.settings.set(MODULO, "elencoGiocatori", { ids });
+export async function writeListPlayers(ids) {
+  return game.settings.set(MODULE, "listPlayers", { ids });
 }

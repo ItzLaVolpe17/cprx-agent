@@ -7,52 +7,52 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, APP_ACQUISTABILI, TIPO, adesso, trovaEddies
+  APP, APP_PURCHASABLE, TYPE, now, findEddies
 } from "../common.js";
 import {
-  elencoGiocatori, normalizzaNumero
+  listPlayers, normalizeNumber
 } from "../network.js";
 import {
-  identitaMasterTutte
+  identityMasterAll
 } from "../npcs.js";
 import {
-  movimenti, richiesteAlMaster
+  movements, requestsToMaster
 } from "../bank.js";
 import {
-  iniziali
+  initials
 } from "../hiding.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  filo
+  thread
 } from "../archive.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  proposteQg
+  proposalsHq
 } from "../hq.js";
 import {
-  trovaReputazione
+  findReputation
 } from "../reputation.js";
 import {
-  GIORNO, ORA, downtimeDi, formattaData, istante
+  DAY, ORA, downtimeOf, formatDate, instant
 } from "../time.js";
 import {
-  incarichiVoci
+  gigsEntries
 } from "../gigs.js";
 import {
-  nuovaSessione, riassuntoSessione, sessioneCorrente
+  newSession, summarySession, sessionCurrent
 } from "../session.js";
 import {
   gardenPatch
 } from "../garden.js";
 import {
-  AgentMaster, durataSessione, testoSessione
+  AgentMaster, durationSession, textSession
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Gli effetti accesi sui personaggi del tavolo, e il tasto per spegnerli.
@@ -77,126 +77,126 @@ export const metodi = {
    * registri che ci sono gia'; qui si mettono insieme le righe, i PNG e le
    * cose rimaste da sistemare — ognuna col tasto che porta alla sua scheda.
    */
-  _contestoSessione() {
-    const sessione = sessioneCorrente();
-    if (!sessione) return { vistaMasterSessione: true, senzaSessione: true };
+  _contextSession() {
+    const session = sessionCurrent();
+    if (!session) return { viewMasterSession: true, withoutSession: true };
 
-    const inizio = sessione.inizio;
-    const segno = (n) => (n > 0 ? `+${n}` : String(n));
-    const persone = elencoGiocatori().map(attore => {
-      const r = riassuntoSessione({
-        id: attore.id,
-        banca: movimenti(attore),
-        filo: filo(attore),
-        eddies: { inizio: sessione.eddies?.[attore.id], ora: trovaEddies(attore).valore },
-        rep: { inizio: sessione.rep?.[attore.id], ora: trovaReputazione(attore).valore }
-      }, inizio);
+    const start = session.start;
+    const mark = (n) => (n > 0 ? `+${n}` : String(n));
+    const people = listPlayers().map(actor => {
+      const r = summarySession({
+        id: actor.id,
+        bank: movements(actor),
+        thread: thread(actor),
+        eddies: { start: session.eddies?.[actor.id], ora: findEddies(actor).value },
+        rep: { start: session.rep?.[actor.id], ora: findReputation(actor).value }
+      }, start);
       return {
-        id: attore.id,
-        nome: identita(attore).handle,
-        iniziale: iniziali(identita(attore).handle),
-        aperta: this.stato.contiAperti?.has(`s-${attore.id}`) ?? false,
-        attivo: r.attivo,
+        id: actor.id,
+        name: identity(actor).handle,
+        initial: initials(identity(actor).handle),
+        open: this.status.accountsOpen?.has(`s-${actor.id}`) ?? false,
+        enabled: r.enabled,
         // Zero non si scrive: «0 eb» accanto a chi ha solo mandato messaggi
         // sembra un conto, ed e' rumore.
-        deltaEddies: r.deltaEddies ? segno(r.deltaEddies) : null,
-        eddiesSu: r.deltaEddies > 0,
-        eddiesGiu: r.deltaEddies < 0,
-        deltaRep: r.deltaRep ? segno(r.deltaRep) : null,
-        entrate: r.entrate,
-        uscite: r.uscite,
-        movimenti: r.movimenti.slice(-8).map(m => ({
-          importo: segno(m.importo), entrata: m.importo > 0,
-          causale: m.causale || m.controparte || "—"
+        deltaEddies: r.deltaEddies ? mark(r.deltaEddies) : null,
+        eddiesOn: r.deltaEddies > 0,
+        eddiesDown: r.deltaEddies < 0,
+        deltaRep: r.deltaRep ? mark(r.deltaRep) : null,
+        income: r.income,
+        outgoing: r.outgoing,
+        movements: r.movements.slice(-8).map(m => ({
+          amount: mark(m.amount), income: m.amount > 0,
+          reason: m.reason || m.counterpart || "—"
         })),
-        altriMovimenti: Math.max(0, r.movimenti.length - 8),
-        sms: r.sms, mail: r.mail, chiamate: r.chiamate,
-        _riassunto: r
+        othersMovements: Math.max(0, r.movements.length - 8),
+        sms: r.sms, mail: r.mail, calls: r.calls,
+        _summary: r
       };
     });
 
     // La posta arrivata ai PNG: e' la corrispondenza a cui il master deve
     // ancora pensare, e senza questa riga starebbe solo nella scheda Posta.
-    const png = identitaMasterTutte().map(i => {
-      const arrivate = (Array.isArray(i.filo) ? i.filo : []).filter(v =>
-        Number.isFinite(v.quando) && v.quando >= inizio
-        && normalizzaNumero(v.da) !== normalizzaNumero(i.numero)
-        && (v.tipo === TIPO.SMS || v.tipo === TIPO.EMAIL || v.tipo === TIPO.CHIAMATA));
+    const png = identityMasterAll().map(i => {
+      const arrived = (Array.isArray(i.thread) ? i.thread : []).filter(v =>
+        Number.isFinite(v.when) && v.when >= start
+        && normalizeNumber(v.from) !== normalizeNumber(i.number)
+        && (v.type === TYPE.SMS || v.type === TYPE.EMAIL || v.type === TYPE.CALL));
       return {
-        nome: i.nome || i.numero,
-        messaggi: arrivate.filter(v => v.tipo === TIPO.SMS).length,
-        mail: arrivate.filter(v => v.tipo === TIPO.EMAIL).length,
-        chiamate: new Set(arrivate.filter(v => v.tipo === TIPO.CHIAMATA).map(v => v.idChiamata)).size
+        name: i.name || i.number,
+        messages: arrived.filter(v => v.type === TYPE.SMS).length,
+        mail: arrived.filter(v => v.type === TYPE.EMAIL).length,
+        calls: new Set(arrived.filter(v => v.type === TYPE.CALL).map(v => v.idCall)).size
       };
-    }).filter(p => p.messaggi + p.mail + p.chiamate > 0);
+    }).filter(p => p.messages + p.mail + p.calls > 0);
 
     // Quello che resta aperto, di qualunque sessione: e' la lista di cosa
     // fare prima di chiudere la serata.
-    let dichiarazioni = 0;
-    for (const attore of game.actors) {
-      dichiarazioni += downtimeDi(attore).filter(v => v.stato !== "chiuso").length;
+    let declarations = 0;
+    for (const actor of game.actors) {
+      declarations += downtimeOf(actor).filter(v => v.status !== "closed").length;
     }
     // I guai di HusTool si contano a parte: non sono effetti scaduti, sono
     // una tabella degli incontri da tirare.
-    const statiAperti = this._contestoStati().righe.flatMap(r => r.stati);
-    const scaduti = statiAperti.filter(s => s.scaduto && s.flag !== "hustool").length;
-    const guai = statiAperti.filter(s => s.flag === "hustool").length;
-    const daFare = [
-      { scheda: "banca", icona: APP.banca.icona, conto: richiesteAlMaster().length, chiave: "CPRX.SessionRequests" },
-      { scheda: "qg", icona: APP.qg.icona, conto: proposteQg().length, chiave: "CPRX.SessionProposals" },
-      { scheda: "tempo", icona: APP.calendario.icona, conto: dichiarazioni, chiave: "CPRX.SessionDowntime" },
-      { scheda: "stati", icona: "fa-solid fa-wand-magic-sparkles", conto: scaduti, chiave: "CPRX.SessionExpired" },
-      { scheda: "stati", icona: APP_ACQUISTABILI.hustool.icona, conto: guai, chiave: "CPRX.SessionTrouble" }
-    ].filter(v => v.conto > 0)
-      .map(v => ({ ...v, testo: game.i18n.format(v.chiave, { n: v.conto }) }));
+    const statesOpen = this._contextStates().rows.flatMap(r => r.states);
+    const expired = statesOpen.filter(s => s.expired && s.flag !== "hustool").length;
+    const trouble = statesOpen.filter(s => s.flag === "hustool").length;
+    const fromDo = [
+      { sheet: "bank", icon: APP.bank.icon, account: requestsToMaster().length, key: "CPRX.SessionRequests" },
+      { sheet: "hq", icon: APP.hq.icon, account: proposalsHq().length, key: "CPRX.SessionProposals" },
+      { sheet: "time", icon: APP.calendar.icon, account: declarations, key: "CPRX.SessionDowntime" },
+      { sheet: "states", icon: "fa-solid fa-wand-magic-sparkles", account: expired, key: "CPRX.SessionExpired" },
+      { sheet: "states", icon: APP_PURCHASABLE.hustool.icon, account: trouble, key: "CPRX.SessionTrouble" }
+    ].filter(v => v.account > 0)
+      .map(v => ({ ...v, text: game.i18n.format(v.key, { n: v.account }) }));
 
-    const secondi = Math.max(0, oraMondo() - (Number(sessione.mondo) || 0));
-    const giorni = Math.floor(secondi / GIORNO);
-    const nuoviIncarichi = incarichiVoci().filter(v => (v.creato ?? 0) >= inizio).length;
-    const post = gardenPatch().filter(v => (v.quando ?? 0) >= inizio).length;
+    const seconds = Math.max(0, timeWorld() - (Number(session.world) || 0));
+    const days = Math.floor(seconds / DAY);
+    const newGigs = gigsEntries().filter(v => (v.created ?? 0) >= start).length;
+    const post = gardenPatch().filter(v => (v.when ?? 0) >= start).length;
 
-    const contesto = {
-      vistaMasterSessione: true,
-      inizio: new Date(inizio).toLocaleString(game.i18n.lang,
+    const context = {
+      viewMasterSession: true,
+      start: new Date(start).toLocaleString(game.i18n.lang,
         { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
-      durata: durataSessione(adesso() - inizio),
-      giocoDa: formattaData(istante(Number(sessione.mondo) || 0), { day: "numeric", month: "short", year: "numeric" }),
-      giocoA: formattaData(istante(), { day: "numeric", month: "short", year: "numeric" }),
-      tempoPassato: giorni > 0
-        ? game.i18n.format("CPRX.SessionDays", { n: giorni })
-        : game.i18n.format("CPRX.SessionHours", { n: Math.floor(secondi / ORA) }),
-      persone: persone.map(({ _riassunto, ...resto }) => resto),
-      attivi: persone.filter(p => p.attivo).length,
-      png, haPng: png.length > 0,
-      daFare, haDaFare: daFare.length > 0,
-      nuoviIncarichi, post
+      duration: durationSession(now() - start),
+      gameFrom: formatDate(instant(Number(session.world) || 0), { day: "numeric", month: "short", year: "numeric" }),
+      gameTo: formatDate(instant(), { day: "numeric", month: "short", year: "numeric" }),
+      timePast: days > 0
+        ? game.i18n.format("CPRX.SessionDays", { n: days })
+        : game.i18n.format("CPRX.SessionHours", { n: Math.floor(seconds / ORA) }),
+      people: people.map(({ _summary, ...rest }) => rest),
+      active: people.filter(p => p.enabled).length,
+      npc: png, haNpc: png.length > 0,
+      fromDo, haFromDo: fromDo.length > 0,
+      newGigs, post
     };
-    this._testoSessione = testoSessione(contesto, persone);
-    return contesto;
+    this._textSession = textSession(context, people);
+    return context;
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /** Comincia una sessione nuova adesso, dopo una conferma. */
-  async _onSessioneNuova() {
-    const ok = await AgentMaster._chiediConferma(
+  async _onSessionNew() {
+    const ok = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.SessionNew"), game.i18n.localize("CPRX.SessionNewConfirm"));
     if (!ok) return;
-    await nuovaSessione();
+    await newSession();
     this.render();
   },
 
   /** Il riepilogo in testo semplice, per gli appunti del master. */
-  async _onSessioneCopia() {
-    const testo = this._testoSessione ?? "";
-    if (!testo) return;
+  async _onSessionCopy() {
+    const text = this._textSession ?? "";
+    if (!text) return;
     try {
-      if (game.clipboard?.copyPlainText) await game.clipboard.copyPlainText(testo);
-      else await navigator.clipboard.writeText(testo);
+      if (game.clipboard?.copyPlainText) await game.clipboard.copyPlainText(text);
+      else await navigator.clipboard.writeText(text);
       ui.notifications.info(game.i18n.localize("CPRX.SessionCopied"));
-    } catch (errore) {
-      console.warn("cprx-agent | appunti non raggiungibili:", errore);
+    } catch (error) {
+      console.warn("cprx-agent | appunti non raggiungibili:", error);
       ui.notifications.warn(game.i18n.localize("CPRX.SessionNotCopied"));
     }
   },

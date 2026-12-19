@@ -1,31 +1,31 @@
-  {{#if vistaMasterNcpd}}
+  {{#if viewMasterNcpd}}
   <div class="agent-screen">
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.NcpdShared"}}</span>
       <span class="agent-rule"></span>
     </div>
 
-    {{#if scheda}}
+    {{#if sheet}}
     <div class="agent-form">
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.FieldName"}} *</span>
-        <input type="text" name="schedaNome" value="{{scheda.nome}}" />
+        <input type="text" name="sheetName" value="{{sheet.name}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.NcpdAlias"}}</span>
-        <input type="text" name="schedaAlias" value="{{scheda.alias}}" />
+        <input type="text" name="sheetAlias" value="{{sheet.alias}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.NcpdCut"}}</span>
-        <input type="text" name="schedaTaglia" value="{{scheda.taglia}}" />
+        <input type="text" name="sheetCut" value="{{sheet.cut}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.NcpdSent"}}</span>
-        <input type="text" name="schedaMandati" value="{{scheda.mandati}}" />
+        <input type="text" name="sheetSent" value="{{sheet.sent}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.NcpdPrevious"}}</span>
-        <textarea name="schedaPrecedenti" rows="3">{{scheda.precedenti}}</textarea>
+        <textarea name="sheetPrevious" rows="3">{{sheet.previous}}</textarea>
       </label>
 
       <div class="agent-form-actions">
@@ -35,9 +35,9 @@
         <button type="button" data-action="fileCancel">{{localize "CPRX.Cancel"}}</button>
       </div>
 
-      {{#unless scheda.nuova}}
+      {{#unless sheet.new}}
       <button type="button" class="agent-red agent-confirm" data-action="fileRemove"
-              data-id="{{scheda.id}}">
+              data-id="{{sheet.id}}">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
       {{/unless}}
@@ -50,15 +50,15 @@
       <i class="fa-solid fa-user-plus"></i> {{localize "CPRX.NcpdNewSheet"}}
     </button>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.NcpdRecordsEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each voci}}
+      {{#each entries}}
       <li class="agent-entry">
         <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
         </button>
         <div class="agent-entry-actions">
           <button type="button" class="agent-only-icon" data-action="fileRemove" data-id="{{this.id}}"

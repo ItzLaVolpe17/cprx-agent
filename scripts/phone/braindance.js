@@ -7,26 +7,26 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO
+  APP_PURCHASABLE, MODULE
 } from "../common.js";
 import {
-  numeroDi
+  numberOf
 } from "../network.js";
 import {
-  annuncia
+  announce
 } from "../traffic.js";
 import {
-  statistica, tiroCpr
+  stat, rollCpr
 } from "../character.js";
 import {
-  avanzaTempo
+  advanceTime
 } from "../time.js";
 import {
-  BD_FILTRI, BD_GENERI, NOMI_RESISTERE, bdArchivio, genereBd, ondaBd,
-  statoBraindance, vdBd
+  BD_FILTERS, BD_GENRES, NAMES_RESIST, bdArchive, genreBd, waveBd,
+  statusBraindance, dvBd
 } from "../braindance.js";
 
-export const metodi = {
+export const methods = {
 
   /* --- Braindance Player -------------------------------------------- */
 
@@ -42,63 +42,63 @@ export const metodi = {
    * decidere cosa vuol dire aver guardato un BD nero a sensi aperti. E' la
    * stessa scelta del tempo morto — etichette, non meccaniche.
    */
-  _contestoBraindance() {
-    const mio = numeroDi(this.attore);
-    const stato = statoBraindance(this.attore);
-    const libreria = bdArchivio(mio);
+  _contextBraindance() {
+    const mio = numberOf(this.actor);
+    const status = statusBraindance(this.actor);
+    const library = bdArchive(mio);
 
     // Lo shard scelto, con il ripiego sul primo della libreria: aprire il
     // riproduttore su un lettore vuoto quando hai quattro registrazioni in
     // tasca non dice niente a nessuno.
-    const corrente = libreria.find(v => v.id === stato.shard) ?? libreria[0] ?? null;
-    const genere = corrente ? genereBd(corrente) : null;
+    const current = library.find(v => v.id === status.shard) ?? library[0] ?? null;
+    const genre = current ? genreBd(current) : null;
 
-    const minuti = (v) => Math.max(1, Math.floor(Number(v?.durata) || 1));
-    const durata = (v) => `${minuti(v)}:00`;
+    const minutes = (v) => Math.max(1, Math.floor(Number(v?.duration) || 1));
+    const duration = (v) => `${minutes(v)}:00`;
 
     return {
-      vistaBraindance: true,
-      bdVuota: libreria.length === 0,
-      bdHaShard: !!corrente,
-      bdPuoScrivere: this.puoScrivere,
-      bdTitolo: corrente?.titolo ?? "",
-      bdAutore: corrente?.autore ?? "",
-      bdMeta: corrente?.meta ?? "",
-      bdGenere: genere ? game.i18n.localize(BD_GENERI[genere].etichetta) : "",
-      bdGenereChiave: genere,
-      bdIllegale: genere === "illegale",
-      bdDurata: corrente ? durata(corrente) : "0:00",
-      bdOnda: corrente ? ondaBd(corrente.id) : [],
-      bdVd: corrente ? vdBd(corrente) : 0,
-      bdAvviso: corrente ? game.i18n.localize(BD_GENERI[genere].avviso) : "",
-      bdVisto: !!corrente && stato.visti.includes(corrente.id),
-      bdFiltri: BD_FILTRI.map(chiave => ({
-        chiave,
-        etichetta: game.i18n.localize(`CPRX.BdFilter${chiave.charAt(0).toUpperCase()}${chiave.slice(1)}`),
-        acceso: stato.filtri[chiave]
+      viewBraindance: true,
+      bdEmpty: library.length === 0,
+      bdHaShard: !!current,
+      bdCanWrite: this.canWrite,
+      bdTitle: current?.title ?? "",
+      bdAuthor: current?.author ?? "",
+      bdHalf: current?.meta ?? "",
+      bdGenre: genre ? game.i18n.localize(BD_GENRES[genre].label) : "",
+      bdGenreKey: genre,
+      bdIllegal: genre === "illegal",
+      bdDuration: current ? duration(current) : "0:00",
+      bdWave: current ? waveBd(current.id) : [],
+      bdDv: current ? dvBd(current) : 0,
+      bdNotice: current ? game.i18n.localize(BD_GENRES[genre].notice) : "",
+      bdSeen: !!current && status.seen.includes(current.id),
+      bdFilters: BD_FILTERS.map(key => ({
+        key,
+        label: game.i18n.localize(`CPRX.BdFilter${key.charAt(0).toUpperCase()}${key.slice(1)}`),
+        on: status.filters[key]
       })),
-      bdLibreria: libreria.map(v => ({
+      bdLibrary: library.map(v => ({
         id: v.id,
-        titolo: v.titolo || "—",
-        autore: v.autore || "",
-        meta: [game.i18n.localize(BD_GENERI[genereBd(v)].etichetta),
-               `${minuti(v)}′`, v.meta].filter(Boolean).join(" · "),
-        genere: genereBd(v),
-        corrente: v.id === corrente?.id,
-        visto: stato.visti.includes(v.id)
+        title: v.title || "—",
+        author: v.author || "",
+        meta: [game.i18n.localize(BD_GENRES[genreBd(v)].label),
+               `${minutes(v)}′`, v.meta].filter(Boolean).join(" · "),
+        genre: genreBd(v),
+        current: v.id === current?.id,
+        seen: status.seen.includes(v.id)
       }))
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Braindance Player -------------------------------------------- */
 
-  async _onBdScegli(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoBraindance(this.attore);
-    await this.attore.setFlag(MODULO, "braindance", { ...stato, shard: target.dataset.id });
+  async _onBdChoose(event, target) {
+    if (!this.canWrite) return;
+    const status = statusBraindance(this.actor);
+    await this.actor.setFlag(MODULE, "braindance", { ...status, shard: target.dataset.id });
     this.render();
   },
 
@@ -107,31 +107,31 @@ export const azioni = {
    * prototipo, ma qui non c'e' niente da mandare avanti dentro una
    * registrazione: quello che si cambia e' lo shard.
    */
-  async _onBdSalta(event, target) {
-    if (!this.puoScrivere) return;
+  async _onBdSkip(event, target) {
+    if (!this.canWrite) return;
 
-    const libreria = bdArchivio(numeroDi(this.attore));
-    if (!libreria.length) return;
+    const library = bdArchive(numberOf(this.actor));
+    if (!library.length) return;
 
-    const stato = statoBraindance(this.attore);
-    const dove = Math.max(0, libreria.findIndex(v => v.id === stato.shard));
-    const passo = target.dataset.verso === "indietro" ? -1 : 1;
-    const prossimo = libreria[(dove + passo + libreria.length) % libreria.length];
+    const status = statusBraindance(this.actor);
+    const where = Math.max(0, library.findIndex(v => v.id === status.shard));
+    const step = target.dataset.toward === "back" ? -1 : 1;
+    const next = library[(where + step + library.length) % library.length];
 
-    await this.attore.setFlag(MODULO, "braindance", { ...stato, shard: prossimo.id });
+    await this.actor.setFlag(MODULE, "braindance", { ...status, shard: next.id });
     this.render();
   },
 
-  async _onBdFiltro(event, target) {
-    if (!this.puoScrivere) return;
+  async _onBdFilter(event, target) {
+    if (!this.canWrite) return;
 
-    const chiave = target.dataset.filtro;
-    if (!BD_FILTRI.includes(chiave)) return;
+    const key = target.dataset.filter;
+    if (!BD_FILTERS.includes(key)) return;
 
-    const stato = statoBraindance(this.attore);
-    await this.attore.setFlag(MODULO, "braindance", {
-      ...stato,
-      filtri: { ...stato.filtri, [chiave]: !stato.filtri[chiave] }
+    const status = statusBraindance(this.actor);
+    await this.actor.setFlag(MODULE, "braindance", {
+      ...status,
+      filters: { ...status.filters, [key]: !status.filters[key] }
     });
     this.render();
   },
@@ -149,51 +149,51 @@ export const azioni = {
    * Il tiro non decide niente da solo: mette il totale accanto al VD e li
    * lascia al tavolo, esattamente come la controscansione di Sentinel.
    */
-  async _onBdRiproduci() {
-    if (!this.puoScrivere) return;
+  async _onBdPlay() {
+    if (!this.canWrite) return;
 
-    const stato = statoBraindance(this.attore);
-    const libreria = bdArchivio(numeroDi(this.attore));
-    const shard = libreria.find(v => v.id === stato.shard) ?? libreria[0];
+    const status = statusBraindance(this.actor);
+    const library = bdArchive(numberOf(this.actor));
+    const shard = library.find(v => v.id === status.shard) ?? library[0];
     if (!shard) return;
 
-    const minuti = Math.max(1, Math.floor(Number(shard.durata) || 1));
-    const avanzato = await avanzaTempo(minuti * 60);
+    const minutes = Math.max(1, Math.floor(Number(shard.duration) || 1));
+    const advanced = await advanceTime(minutes * 60);
 
-    const accesi = BD_FILTRI.filter(c => stato.filtri[c])
+    const accesi = BD_FILTERS.filter(c => status.filters[c])
       .map(c => game.i18n.localize(`CPRX.BdFilter${c.charAt(0).toUpperCase()}${c.slice(1)}`));
 
-    const righe = [
-      shard.testo || game.i18n.localize("CPRX.BdWithoutText"),
+    const rows = [
+      shard.text || game.i18n.localize("CPRX.BdWithoutText"),
       game.i18n.format("CPRX.BdSenses", {
-        sensi: accesi.length ? accesi.join(", ") : game.i18n.localize("CPRX.BdNoSense")
+        senses: accesi.length ? accesi.join(", ") : game.i18n.localize("CPRX.BdNoSense")
       })
     ];
 
-    const vd = vdBd(shard);
+    const vd = dvBd(shard);
     if (vd > 0) {
-      const abilita = (this.attore.items ?? []).find(i =>
-        /skill/i.test(i.type ?? "") && NOMI_RESISTERE.test(i.name ?? ""));
-      const livello = Number(abilita?.system?.level ?? 0) || 0;
-      const base = statistica(this.attore, abilita?.system?.stat ?? "will");
+      const skill = (this.actor.items ?? []).find(i =>
+        /skill/i.test(i.type ?? "") && NAMES_RESIST.test(i.name ?? ""));
+      const level = Number(skill?.system?.level ?? 0) || 0;
+      const base = stat(this.actor, skill?.system?.stat ?? "will");
 
-      const tiro = await tiroCpr(base + livello);
-      righe.push(game.i18n.format("CPRX.BdTest", {
-        totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore, vd
+      const roll = await rollCpr(base + level);
+      rows.push(game.i18n.format("CPRX.BdTest", {
+        total: roll.total, die: roll.die, modifier: roll.modifier, dv: vd
       }));
-      righe.push(game.i18n.localize(tiro.totale >= vd ? "CPRX.BdHeldOut" : "CPRX.BdGaveIn"));
+      rows.push(game.i18n.localize(roll.total >= vd ? "CPRX.BdHeldOut" : "CPRX.BdGaveIn"));
     }
 
-    if (avanzato) righe.push(game.i18n.localize("CPRX.TimeAdvanced"));
+    if (advanced) rows.push(game.i18n.localize("CPRX.TimeAdvanced"));
 
-    await this.attore.setFlag(MODULO, "braindance", {
-      ...stato,
+    await this.actor.setFlag(MODULE, "braindance", {
+      ...status,
       shard: shard.id,
-      visti: [...new Set([...stato.visti, shard.id])].slice(-100)
+      seen: [...new Set([...status.seen, shard.id])].slice(-100)
     });
 
-    await annuncia(this.attore, APP_ACQUISTABILI.braindance.icona,
-      `${APP_ACQUISTABILI.braindance.nome} · ${shard.titolo}`, righe.join(" "));
+    await announce(this.actor, APP_PURCHASABLE.braindance.icon,
+      `${APP_PURCHASABLE.braindance.name} · ${shard.title}`, rows.join(" "));
 
     this.render();
   },

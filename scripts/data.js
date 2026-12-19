@@ -4,20 +4,20 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO
+  APP_PURCHASABLE, MODULE
 } from "./common.js";
 
 /* ------------------------------------------------------------------ */
 /* Accesso ai dati sull'attore                                          */
 /* ------------------------------------------------------------------ */
 
-export function leggiVoci(attore, app) {
-  const dati = attore.getFlag(MODULO, app);
-  return Array.isArray(dati) ? dati : [];
+export function readEntries(actor, app) {
+  const data = actor.getFlag(MODULE, app);
+  return Array.isArray(data) ? data : [];
 }
 
-export async function scriviVoci(attore, app, voci) {
-  return attore.setFlag(MODULO, app, voci);
+export async function writeEntries(actor, app, entries) {
+  return actor.setFlag(MODULE, app, entries);
 }
 
 /**
@@ -30,17 +30,17 @@ export async function scriviVoci(attore, app, voci) {
  * riportano sempre, quindi la griglia della home, il dock e lo Store le
  * vedono senza sapere niente di tutto questo.
  */
-export const APP_DI_SERIE = Object.entries(APP_ACQUISTABILI)
-  .filter(([, def]) => def.diSerie)
-  .map(([chiave]) => chiave);
+export const APP_OF_DEFAULT = Object.entries(APP_PURCHASABLE)
+  .filter(([, def]) => def.ofDefault)
+  .map(([key]) => key);
 
-export function appPossedute(attore) {
-  const d = attore.getFlag(MODULO, "appPossedute");
-  return [...new Set([...APP_DI_SERIE, ...(Array.isArray(d) ? d : [])])];
+export function appOwned(actor) {
+  const d = actor.getFlag(MODULE, "appOwned");
+  return [...new Set([...APP_OF_DEFAULT, ...(Array.isArray(d) ? d : [])])];
 }
 
-export function appInstallate(attore) {
-  const d = attore.getFlag(MODULO, "appInstallate");
-  return [...new Set([...APP_DI_SERIE, ...(Array.isArray(d) ? d : [])])];
+export function appInstalled(actor) {
+  const d = actor.getFlag(MODULE, "appInstalled");
+  return [...new Set([...APP_OF_DEFAULT, ...(Array.isArray(d) ? d : [])])];
 }
 

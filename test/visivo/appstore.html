@@ -1,6 +1,6 @@
 <div class="agent-phone">
 
-  <div class="agent-plate" data-manico>
+  <div class="agent-plate" data-grip>
     <i class="fa-solid fa-mobile-screen-button"></i>
     <span class="agent-plate-name">Zero</span>
     <button type="button" class="agent-plate-close" data-action="close"
@@ -10,7 +10,7 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
@@ -26,13 +26,13 @@
   <div class="agent-sweep" aria-hidden="true"></div>
 
   <div class="agent-status">
-    <span class="agent-time" data-orologio>--:--</span>
+    <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-network">CITINET</span>
     <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
     <span class="agent-strip" aria-hidden="true">5G</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-battery" aria-hidden="true"><b></b></span>
@@ -70,12 +70,12 @@
     </div>
 
     <div class="agent-pills">
-      <button type="button" class="agent-pill attiva"
-              data-action="bandStore" data-fascia="tutte">All</button>
+      <button type="button" class="agent-pill active"
+              data-action="bandStore" data-band="all">All</button>
       <button type="button" class="agent-pill "
-              data-action="bandStore" data-fascia="gratis">Free</button>
+              data-action="bandStore" data-band="free">Free</button>
       <button type="button" class="agent-pill "
-              data-action="bandStore" data-fascia="pagamento">Paid</button>
+              data-action="bandStore" data-band="payment">Paid</button>
     </div>
 
     <ul class="agent-list">
@@ -87,7 +87,7 @@
           <span class="agent-entry-body">Links two Agents for a virtual gladiator duel. The loser&#x27;s Agent is destroyed, and an internal one takes the wearer&#x27;s head with it.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="gladiator">Uninstall</button>
+                  data-key="gladiator">Uninstall</button>
       </li>
       <li class="agent-entry app-fortify">
         <span class="agent-store-icon"><i class="fa-solid fa-shield-halved"></i></span>
@@ -97,7 +97,7 @@
           <span class="agent-entry-body">Built to find the weak spots in your home. Five minutes spent scanning a cover from within a metre earns an extra die of damage on the first attack against it.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="fortify">Uninstall</button>
+                  data-key="fortify">Uninstall</button>
       </li>
       <li class="agent-entry app-ncpd">
         <span class="agent-store-icon"><i class="fa-solid fa-fingerprint"></i></span>
@@ -107,7 +107,7 @@
           <span class="agent-entry-body">Upload a photo and the app checks it against public police records: bounties, warrants, priors. Takes an hour and city network access. The police keep your photo and its metadata.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="ncpd" >
+                data-key="ncpd" >
           500 eb
         </button>
       </li>
@@ -119,7 +119,7 @@
           <span class="agent-entry-body">Puts you through to a remote specialist, for a fee. A hundred eurodollars buys an hour of first aid support, five hundred buys four hours covering surgery and medical tech.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="medscan">Uninstall</button>
+                  data-key="medscan">Uninstall</button>
       </li>
       <li class="agent-entry app-ziggurat">
         <span class="agent-store-icon"><i class="fa-solid fa-city"></i></span>
@@ -129,9 +129,9 @@
           <span class="agent-entry-body">City guide: venues, gigs, services. Covers one city only, and grants an edge on local knowledge checks while you are there.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="ziggurat">Uninstall</button>
+                  data-key="ziggurat">Uninstall</button>
       </li>
-      <li class="agent-entry app-reputazione">
+      <li class="agent-entry app-reputation">
         <span class="agent-store-icon"><i class="fa-solid fa-tower-broadcast"></i></span>
         <div class="agent-entry-text">
           <span class="agent-entry-title">StreetWire</span>
@@ -139,7 +139,7 @@
           <span class="agent-entry-body">Night City&#x27;s rumour net. It does not tell you what you are worth: it tells you what is said about you, and how far your name travels. The number is the real one from your sheet, and so is the ledger — StreetWire keeps no copy, it reads.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="reputazione">Uninstall</button>
+                  data-key="reputation">Uninstall</button>
       </li>
       <li class="agent-entry app-alex">
         <span class="agent-store-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
@@ -176,7 +176,7 @@
           <span class="agent-entry-body">Eurobank transfers between two Agents. Preset amounts and contacts from your address book.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="bangme" >
+                data-key="bangme" >
           10 eb
         </button>
       </li>
@@ -188,7 +188,7 @@
           <span class="agent-entry-body">Half-hour side jobs for ten eurodollars. On a 1 it goes wrong, on a 10 it ends in trouble.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="hustool" >
+                data-key="hustool" >
           20 eb
         </button>
       </li>
@@ -200,7 +200,7 @@
           <span class="agent-entry-body">Glitched cockroach races. Open a race, the table gets a minute to bet, and the net fills in for whoever&#x27;s missing.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="roachrace" >
+                data-key="roachrace" >
           20 eb
         </button>
       </li>
@@ -212,7 +212,7 @@
           <span class="agent-entry-body">Leave the Agent in the middle of a room and it watches it. Does not work with an internal Agent.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="watchbox">Uninstall</button>
+                  data-key="watchbox">Uninstall</button>
       </li>
       <li class="agent-entry app-brainwasher">
         <span class="agent-store-icon"><i class="fa-solid fa-head-side-virus"></i></span>
@@ -222,7 +222,7 @@
           <span class="agent-entry-body">An hour a day for a week before therapy. Then 1d10 decides whether it takes a day less or a day more.</span>
         </div>
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="brainwasher">Uninstall</button>
+                  data-key="brainwasher">Uninstall</button>
       </li>
       <li class="agent-entry app-elflines">
         <span class="agent-store-icon"><i class="fa-solid fa-dungeon"></i></span>
@@ -232,7 +232,7 @@
           <span class="agent-entry-body">Elflines Online by the book: build the elf with 50 STAT points and 60 skill points, rank up to 10, track gp, pack, hit points and the Magic Returns Spellstone. The game subscription is billed separately.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="elflines" >
+                data-key="elflines" >
           50 eb
         </button>
       </li>
@@ -244,7 +244,7 @@
           <span class="agent-entry-body">Raises the Agent&#x27;s Library Search bonus from +2 to +3. And sends your data to Ziggurat.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="bigiaaa" >
+                data-key="bigiaaa" >
           100 eb
         </button>
       </li>
@@ -256,7 +256,7 @@
           <span class="agent-entry-body">The Agent&#x27;s defence: how hard it is to hack, what of yours talks outward, and the reboot that throws everyone off.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="sentinel" >
+                data-key="sentinel" >
           500 eb
         </button>
       </li>
@@ -268,7 +268,7 @@
           <span class="agent-entry-body">The studio behind your Patch: drafts, published posts, hearts received and a couple of numbers on how it is going.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="patchpro" >
+                data-key="patchpro" >
           100 eb
         </button>
       </li>
@@ -280,7 +280,7 @@
           <span class="agent-entry-body">The braindance shard player: the library that reached you, the five sensory filters, and the check for anyone who puts raw footage in their head.</span>
         </div>
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="braindance" >
+                data-key="braindance" >
           100 eb
         </button>
       </li>
@@ -329,7 +329,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="telefono"
+            data-action="openApp" data-app="phone"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -337,7 +337,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="messaggi"
+            data-action="openApp" data-app="messages"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -345,7 +345,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="banca"
+            data-action="openApp" data-app="bank"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -353,7 +353,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="lavori"
+            data-action="openApp" data-app="jobs"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

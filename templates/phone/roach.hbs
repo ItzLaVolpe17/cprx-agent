@@ -1,41 +1,41 @@
-  {{#if vistaRoach}}
+  {{#if viewRoach}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     {{!-- La corsa aperta: un minuto per scegliere. --}}
-    {{#if roachAttesa}}
+    {{#if roachWaiting}}
     <div class="agent-hero agent-hero-center">
-      <span class="agent-label acceso">{{localize "CPRX.RoachAway"}}</span>
-      <span class="agent-account-figure" data-roach-conto>{{roachSecondi}}</span>
-      <span class="agent-label">{{localize "CPRX.RoachOpenFrom" nome=roachApertoDa}}</span>
+      <span class="agent-label on">{{localize "CPRX.RoachAway"}}</span>
+      <span class="agent-account-figure" data-roach-account>{{roachSeconds}}</span>
+      <span class="agent-label">{{localize "CPRX.RoachOpenFrom" name=roachOpenFrom}}</span>
     </div>
     <p class="agent-roach-note">
-      {{#if roachHoPuntato}}{{localize "CPRX.RoachChosenYou" nome=roachMia}}{{else}}{{localize "CPRX.RoachChoose"}}{{/if}}
+      {{#if roachHavePuntato}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachChoose"}}{{/if}}
     </p>
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.RoachInRace"}}</span>
       <span class="agent-rule"></span>
       <span class="agent-label">{{roachTot}}</span>
     </div>
-    <p class="agent-roach-accounts"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachBetsTotals" giocatori=roachGiocatori}}</p>
+    <p class="agent-roach-accounts"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachBetsTotals" players=roachPlayers}}</p>
     <ul class="agent-list agent-roach-stable">
-      {{#each roachRighe}}
+      {{#each roachRows}}
       <li>
-        <button type="button" class="agent-roach-choice {{#if this.mio}}mio{{/if}}"
-                style="--roach-color: {{this.colore}}"
-                data-action="roachBet" data-indice="{{this.indice}}"
-                {{#unless ../roachPuoPuntare}}disabled{{/unless}}>
+        <button type="button" class="agent-roach-choice {{#if this.mine}}mine{{/if}}"
+                style="--roach-color: {{this.color}}"
+                data-action="roachBet" data-index="{{this.index}}"
+                {{#unless ../roachCanPuntare}}disabled{{/unless}}>
           <span class="agent-roach-swatch"><i class="fa-solid fa-bug"></i></span>
           <span class="agent-roach-text">
-            <span class="agent-roach-name">{{this.nome}}</span>
-            <span class="agent-roach-people"><span data-roach-quanti="{{this.indice}}">{{this.quanti}}</span> {{#if this.mio}}{{localize "CPRX.RoachPeopleYou"}}{{else}}{{localize "CPRX.RoachPeople"}}{{/if}}</span>
+            <span class="agent-roach-name">{{this.name}}</span>
+            <span class="agent-roach-people"><span data-roach-howMany="{{this.index}}">{{this.howMany}}</span> {{#if this.mine}}{{localize "CPRX.RoachPeopleYou"}}{{else}}{{localize "CPRX.RoachPeople"}}{{/if}}</span>
           </span>
-          {{#if this.mio}}<i class="fa-solid fa-check agent-roach-check"></i>{{/if}}
+          {{#if this.mine}}<i class="fa-solid fa-check agent-roach-check"></i>{{/if}}
         </button>
       </li>
       {{/each}}
@@ -43,16 +43,16 @@
     {{/if}}
 
     {{!-- La gara: le corsie si muovono dal timer, senza ridisegnare. --}}
-    {{#if roachGara}}
+    {{#if roachRace}}
     <div class="agent-roach-note">
-      {{#if roachHoPuntato}}{{localize "CPRX.RoachChosenYou" nome=roachMia}}{{else}}{{localize "CPRX.RoachWatch"}}{{/if}}
+      {{#if roachHavePuntato}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachWatch"}}{{/if}}
     </div>
     <div class="agent-roach-track">
-      {{#each roachRighe}}
-      <div class="agent-roach-lane {{#if this.mio}}mio{{/if}}" style="--roach-color: {{this.colore}}">
-        <span class="agent-roach-name">{{this.nome}}{{#if this.mio}} <i class="fa-solid fa-check agent-roach-check"></i>{{/if}}</span>
+      {{#each roachRows}}
+      <div class="agent-roach-lane {{#if this.mine}}mine{{/if}}" style="--roach-color: {{this.color}}">
+        <span class="agent-roach-name">{{this.name}}{{#if this.mine}} <i class="fa-solid fa-check agent-roach-check"></i>{{/if}}</span>
         <div class="agent-roach-rail">
-          <span class="agent-roach-bug" data-corsia="{{this.indice}}" style="--roach-pos: {{this.pos}}">
+          <span class="agent-roach-bug" data-lane="{{this.index}}" style="--roach-pos: {{this.pos}}">
             <i class="fa-solid fa-bug"></i>
           </span>
         </div>
@@ -62,66 +62,66 @@
     {{/if}}
 
     {{!-- L'ultima corsa: chi e' arrivato e chi ha vinto. --}}
-    {{#if roachFinita}}
-    <div class="agent-hero agent-hero-center agent-roach-outcome {{#if roachHoVinto}}vinto{{/if}}">
-      <span class="agent-label acceso">{{localize "CPRX.RoachLastRace"}}</span>
-      <span class="agent-roach-first">{{roachPrimo}}</span>
+    {{#if roachFinished}}
+    <div class="agent-hero agent-hero-center agent-roach-outcome {{#if roachHaveWon}}won{{/if}}">
+      <span class="agent-label on">{{localize "CPRX.RoachLastRace"}}</span>
+      <span class="agent-roach-first">{{roachFirst}}</span>
       <span class="agent-label">
-        {{#if roachHoVinto}}{{localize "CPRX.RoachWon"}}{{else}}{{#if roachHoPuntato}}{{localize "CPRX.RoachLost" nome=roachMia posto=roachMioPosto}}{{else}}{{localize "CPRX.RoachSpectator"}}{{/if}}{{/if}}
+        {{#if roachHaveWon}}{{localize "CPRX.RoachWon"}}{{else}}{{#if roachHavePuntato}}{{localize "CPRX.RoachLost" name=roachMy spot=roachMySpot}}{{else}}{{localize "CPRX.RoachSpectator"}}{{/if}}{{/if}}
       </span>
     </div>
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.RoachIncoming"}}</span>
       <span class="agent-rule"></span>
     </div>
-    <p class="agent-roach-accounts"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachBetsTotals" giocatori=roachGiocatori}}</p>
+    <p class="agent-roach-accounts"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachBetsTotals" players=roachPlayers}}</p>
     <ol class="agent-list agent-roach-arrivals">
-      {{#each roachArrivi}}
-      <li class="agent-roach-incoming {{#if this.mio}}mio{{/if}}" style="--roach-color: {{this.colore}}">
-        <span class="agent-roach-seat">{{this.posto}}</span>
+      {{#each roachArrivals}}
+      <li class="agent-roach-incoming {{#if this.mine}}mine{{/if}}" style="--roach-color: {{this.color}}">
+        <span class="agent-roach-seat">{{this.spot}}</span>
         <span class="agent-roach-text">
-          <span class="agent-roach-name">{{this.nome}}</span>
-          <span class="agent-roach-people">{{this.quanti}} {{#if this.mio}}{{localize "CPRX.RoachPeopleYou"}}{{else}}{{localize "CPRX.RoachPeople"}}{{/if}}</span>
+          <span class="agent-roach-name">{{this.name}}</span>
+          <span class="agent-roach-people">{{this.howMany}} {{#if this.mine}}{{localize "CPRX.RoachPeopleYou"}}{{else}}{{localize "CPRX.RoachPeople"}}{{/if}}</span>
         </span>
       </li>
       {{/each}}
     </ol>
     {{/if}}
 
-    {{#if roachNessuna}}
+    {{#if roachNo}}
     <p class="agent-empty">{{localize "CPRX.RoachNo"}}</p>
     {{/if}}
 
-    {{#unless roachAttesa}}{{#unless roachGara}}{{#if puoScrivere}}
+    {{#unless roachWaiting}}{{#unless roachRace}}{{#if canWrite}}
     <button type="button" class="agent-cta" data-action="roachOpen">
-      {{#if roachFinita}}{{localize "CPRX.RoachNew"}}{{else}}{{localize "CPRX.RoachOpen"}}{{/if}}
+      {{#if roachFinished}}{{localize "CPRX.RoachNew"}}{{else}}{{localize "CPRX.RoachOpen"}}{{/if}}
     </button>
     {{/if}}{{/unless}}{{/unless}}
 
     <div class="agent-rows">
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.RoachRaces"}}</span>
-        <span class="agent-row-value">{{roachCorse}}</span>
+        <span class="agent-row-value">{{roachRaces}}</span>
       </div>
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.RoachWins"}}</span>
-        <span class="agent-row-value">{{roachVinte}}</span>
+        <span class="agent-row-value">{{roachWon}}</span>
       </div>
     </div>
 
-    {{#if roachHaClassifica}}
+    {{#if roachHaRanking}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.RoachRanking"}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each roachClassifica}}
-      <li class="agent-entry {{#if this.io}}scelto{{/if}}">
+      {{#each roachRanking}}
+      <li class="agent-entry {{#if this.io}}chosen{{/if}}">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          <span class="agent-entry-under">{{localize "CPRX.RoachOnRaces" corse=this.corse}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{localize "CPRX.RoachOnRaces" races=this.races}}</span>
         </div>
-        <span class="agent-movement-figure">{{this.vinte}}</span>
+        <span class="agent-movement-figure">{{this.won}}</span>
       </li>
       {{/each}}
     </ul>

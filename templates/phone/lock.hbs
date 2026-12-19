@@ -1,19 +1,19 @@
-  {{#if vistaBlocco}}
+  {{#if viewLock}}
   <div class="agent-screen agent-lock-glass">
     <div class="agent-lock-time">
-      <span class="agent-big-clock" data-orologio>--:--</span>
-      <span class="agent-lock-date">{{dataLunga}}</span>
+      <span class="agent-big-clock" data-clock>--:--</span>
+      <span class="agent-lock-date">{{dateLong}}</span>
     </div>
 
     <div class="agent-lock-who">
-      <span class="agent-lock-name">{{nomeBlocco}}</span>
-      <span class="agent-lock-row">{{numeroMio}}</span>
+      <span class="agent-lock-name">{{nameLock}}</span>
+      <span class="agent-lock-row">{{numberMy}}</span>
     </div>
 
-    {{#if nonLetti}}
+    {{#if notRead}}
     <div class="agent-lock-notice">
       <i class="fa-solid fa-comment-sms"></i>
-      {{localize "CPRX.MessagesNotRead"}} · {{nonLetti}}
+      {{localize "CPRX.MessagesNotRead"}} · {{notRead}}
     </div>
     {{/if}}
 

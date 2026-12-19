@@ -5,7 +5,7 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 
 /**
@@ -22,18 +22,18 @@ import {
  * tutti i tavoli che giocano in italiano. Vale anche per l'Agent interno,
  * che e' un Agent a tutti gli effetti.
  */
-export const NOMI_AGENT = /agent/i;
+export const NAMES_AGENT = /agent/i;
 // Oggetti che hanno "Agent" nel nome ma non sono un Agent: il «Gioco
 // Segotari Agent» dei Compendi Extra e' una cartuccia da 20 E$, e con la sola
 // regola larga bastava averla in tasca per avere il telefono.
-const NOMI_NON_AGENT = /\b(gioc[oh]i?|games?)\b/i;
+const NAMES_NOT_AGENT = /\b(gioc[oh]i?|games?)\b/i;
 
-function eOggettoAgent(nome) {
-  return NOMI_AGENT.test(nome ?? "") && !NOMI_NON_AGENT.test(nome ?? "");
+function eSubjectAgent(name) {
+  return NAMES_AGENT.test(name ?? "") && !NAMES_NOT_AGENT.test(name ?? "");
 }
 
-export function haOggettoAgent(attore) {
-  return (attore?.items ?? []).some(i => eOggettoAgent(i.name));
+export function haSubjectAgent(actor) {
+  return (actor?.items ?? []).some(i => eSubjectAgent(i.name));
 }
 
 /**
@@ -43,44 +43,44 @@ export function haOggettoAgent(attore) {
  * `richiediOggetto` toglie del tutto il vincolo per i tavoli che l'Agent
  * lo danno per scontato.
  */
-export function puoAvereAgent(attore) {
-  if (!attore) return false;
-  if (game.user.isGM) return true;
-  if (!game.settings.get(MODULO, "richiediOggetto")) return true;
-  return haOggettoAgent(attore);
+export function canHaveAgent(actor) {
+  if (!actor) return false;
+  if (game.user.isGm) return true;
+  if (!game.settings.get(MODULE, "requestSubject")) return true;
+  return haSubjectAgent(actor);
 }
 
-export function haAgentInterno(attore) {
-  if (attore.getFlag(MODULO, "agentInterno")) return true;
-  return (attore.items ?? []).some(i =>
-    NOMI_AGENT.test(i.name ?? "") && /intern|impiant|wewn/i.test(i.name ?? ""));
+export function haAgentInternal(actor) {
+  if (actor.getFlag(MODULE, "agentInternal")) return true;
+  return (actor.items ?? []).some(i =>
+    NAMES_AGENT.test(i.name ?? "") && /intern|impiant|wewn/i.test(i.name ?? ""));
 }
 
-export function agentDistrutto(attore) {
-  return attore?.getFlag(MODULO, "agentDistrutto") === true;
+export function agentDestroyed(actor) {
+  return actor?.getFlag(MODULE, "agentDestroyed") === true;
 }
 
-const NOMI_COMMOZIONE = /commozione|concussion/i;
+const NAMES_CONCUSSION = /commozione|concussion/i;
 
 /** Pesca la ferita critica dai compendi. Se non c'e', restituisce null. */
-export async function applicaCommozione(attore) {
-  for (const pacchetto of game.packs.filter(p => p.documentName === "Item")) {
-    let indice;
+export async function applyConcussion(actor) {
+  for (const pack of game.packs.filter(p => p.documentName === "Item")) {
+    let index;
     try {
-      indice = await pacchetto.getIndex();
-    } catch (errore) {
+      index = await pack.getIndex();
+    } catch (error) {
       continue;
     }
-    const voce = indice.contents.find(v =>
-      /critical/i.test(v.type ?? "") && NOMI_COMMOZIONE.test(v.name ?? ""));
-    if (!voce) continue;
+    const entry = index.contents.find(v =>
+      /critical/i.test(v.type ?? "") && NAMES_CONCUSSION.test(v.name ?? ""));
+    if (!entry) continue;
 
     try {
-      const documento = await pacchetto.getDocument(voce._id);
-      await attore.createEmbeddedDocuments("Item", [documento.toObject()]);
+      const documento = await pack.getDocument(entry._id);
+      await actor.createEmbeddedDocuments("Item", [documento.toObject()]);
       return documento.name;
-    } catch (errore) {
-      console.warn("cprx-agent | ferita critica non applicabile:", errore);
+    } catch (error) {
+      console.warn("cprx-agent | ferita critica non applicabile:", error);
       return null;
     }
   }

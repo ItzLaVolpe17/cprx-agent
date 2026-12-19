@@ -7,134 +7,134 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, TIPO, adesso
+  APP, TYPE, now
 } from "../common.js";
 import {
-  assegnaNumero, attorePerNumero, nomePerNumero, normalizzaNumero, numeroDi
+  assignNumber, actorForNumber, nameForNumber, normalizeNumber, numberOf
 } from "../network.js";
 import {
-  identitaPerNumero
+  identityForNumber
 } from "../npcs.js";
 import {
-  eRichiesta, richiesteChiuse
+  eRequest, requestsClosed
 } from "../bank.js";
 import {
-  etichettaCoperta, iniziali, nascondoCon
+  labelHidden, initials, nascondoWith
 } from "../hiding.js";
 import {
-  etichettaQuando, momento, oraDi, oraMondo
+  labelWhen, moment, timeOf, timeWorld
 } from "../clock.js";
 import {
-  chiaveGruppo, eChiaveGruppo, idGruppoDa
+  keyGroup, eKeyGroup, idGroupFrom
 } from "../groups.js";
 import {
-  togliDalFilo
+  removeFromThread
 } from "../archive.js";
 import {
-  conversazioni, conversazioniSms, invia, segnaLetta, spedisciAlGruppo
+  conversations, conversationsSms, send, markRead, sendToGroup
 } from "../traffic.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  leggiVoci, scriviVoci
+  readEntries, writeEntries
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
-  _contestoMessaggi() {
+  _contextMessages() {
     // Solo SMS: lo storico delle chiamate sta in Phone, sotto «recenti».
-    const soloNuovi = this.stato.filtroMsg === "nuovi";
-    const cerca = (this.stato.ricerca ?? "").trim().toLowerCase();
+    const onlyNew = this.status.filterMsg === "new";
+    const search = (this.status.ricerca ?? "").trim().toLowerCase();
 
-    const elenco = conversazioniSms(this.attore)
-      .filter(c => !soloNuovi || c.nonLetti)
+    const list = conversationsSms(this.actor)
+      .filter(c => !onlyNew || c.notRead)
       // Si cerca nel nome del filo, non nel numero: un numero coperto non
       // si scrive, e cercarlo lo farebbe emergere da chi resta in elenco.
-      .filter(c => !cerca || (c.nome ?? "").toLowerCase().includes(cerca));
+      .filter(c => !search || (c.name ?? "").toLowerCase().includes(search));
 
     return {
-      vistaMessaggi: true,
-      etichettaApp: game.i18n.localize("CPRX.AppMessages"),
-      iconaApp: APP.messaggi.icona,
-      vuoto: elenco.length === 0,
+      viewMessages: true,
+      labelApp: game.i18n.localize("CPRX.AppMessages"),
+      iconApp: APP.messages.icon,
+      empty: list.length === 0,
       // Il campo per il numero nuovo si apre col tasto in fondo, e sta
       // sull'istanza come `_pagina`: entrare in un filo e tornare indietro
       // non deve lasciarlo aperto.
-      compositore: !!this._compositore,
-      ricerca: this.stato.ricerca ?? "",
-      filtriMsg: [
-        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.FilterAll"), attiva: !soloNuovi },
-        { chiave: "nuovi", etichetta: game.i18n.localize("CPRX.FilterNotRead"), attiva: soloNuovi }
+      composer: !!this._composer,
+      ricerca: this.status.ricerca ?? "",
+      filtersMsg: [
+        { key: "all", label: game.i18n.localize("CPRX.FilterAll"), active: !onlyNew },
+        { key: "new", label: game.i18n.localize("CPRX.FilterNotRead"), active: onlyNew }
       ],
-      conversazioni: elenco.map(c => {
-        const ultima = c.voci[c.voci.length - 1];
-        const testo = (ultima.testo ?? "").slice(0, 60);
+      conversations: list.map(c => {
+        const last = c.entries[c.entries.length - 1];
+        const text = (last.text ?? "").slice(0, 60);
         return {
           // `numero` resta il nome del campo che il template usa per
           // instradare: per un gruppo ci va la sua chiave.
-          numero: c.chiave,
-          gruppo: !!c.gruppo,
-          nome: c.nome,
-          iniziale: iniziali(c.nome),
+          number: c.key,
+          group: !!c.group,
+          name: c.name,
+          initial: initials(c.name),
           // Le iniziali di un numero sono due cifre a caso: chi non e' in
           // rubrica prende la sagoma, non «50».
-          senzaNome: !c.gruppo && !/\p{L}/u.test(c.nome ?? ""),
-          nonLetti: c.nonLetti,
+          withoutName: !c.group && !/\p{L}/u.test(c.name ?? ""),
+          notRead: c.notRead,
           // In un gruppo l'anteprima dice anche chi ha parlato, altrimenti
           // sei nel filo di sei persone e non sai chi ti ha scritto.
-          anteprima: c.gruppo && !ultima.uscente
-            ? `${this._nomeDaNumero(ultima.da, ultima.daNome)}: ${testo}`
-            : testo,
-          uscente: ultima.uscente,
+          preview: c.group && !last.outgoing
+            ? `${this._nameFromNumber(last.from, last.fromName)}: ${text}`
+            : text,
+          outgoing: last.outgoing,
           // L'ora dell'ultima riga sta a destra del nome, come su un
           // telefono: oggi l'orario, prima di oggi la data corta.
-          quando: etichettaQuando(ultima)
+          when: labelWhen(last)
         };
       })
     };
   },
 
   /** Come si chiama, per me, il numero che ha scritto questa riga. */
-  _nomeDaNumero(numero, ripiego = "") {
-    return nomePerNumero(this.attore, numero) || ripiego || numero || "—";
+  _nameFromNumber(number, fallback = "") {
+    return nameForNumber(this.actor, number) || fallback || number || "—";
   },
 
-  _contestoConversazione(chiave) {
-    if (eChiaveGruppo(chiave)) return this._contestoGruppo(chiave);
+  _contextConversation(key) {
+    if (eKeyGroup(key)) return this._contextGroup(key);
 
-    const numero = chiave;
-    const conversazione = conversazioni(this.attore).find(c => c.chiave === numero);
+    const number = key;
+    const conversation = conversations(this.actor).find(c => c.key === number);
     // Il numero libero del master risponde anche se non e' un attore.
-    const png = identitaPerNumero(numero);
-    const attore = attorePerNumero(numero) ?? (png ? { name: png.nome || png.numero } : null);
-    const coperto = !!conversazione?.coperto;
-    const chiuse = richiesteChiuse(this.attore);
+    const png = identityForNumber(number);
+    const actor = actorForNumber(number) ?? (png ? { name: png.name || png.number } : null);
+    const hidden = !!conversation?.hidden;
+    const closed = requestsClosed(this.actor);
 
     return {
-      vistaConversazione: true,
-      etichettaApp: conversazione?.nome ?? (nomePerNumero(this.attore, numero) || numero),
-      iconaApp: APP.messaggi.icona,
-      numeroAltro: numero,
-      chiaveFilo: numero,
-      coperto,
-      raggiungibile: !!attore,
-      inRubrica: leggiVoci(this.attore, "contatti")
-        .some(v => v.numero && normalizzaNumero(v.numero) === numero),
-      vuoto: !conversazione,
-      voci: (conversazione?.voci ?? []).map(v => ({
-        uscente: v.uscente,
-        chiamata: v.tipo === TIPO.CHIAMATA,
-        immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
-        testo: v.tipo === TIPO.CHIAMATA ? this._testoChiamata(v, numero, coperto) : v.testo,
-        ora: oraDi(momento(v)),
+      viewConversation: true,
+      labelApp: conversation?.name ?? (nameForNumber(this.actor, number) || number),
+      iconApp: APP.messages.icon,
+      numberOther: number,
+      keyThread: number,
+      hidden,
+      reachable: !!actor,
+      inContacts: readEntries(this.actor, "contacts")
+        .some(v => v.number && normalizeNumber(v.number) === number),
+      empty: !conversation,
+      entries: (conversation?.entries ?? []).map(v => ({
+        outgoing: v.outgoing,
+        call: v.type === TYPE.CALL,
+        image: v.type === TYPE.SMS ? (v.image ?? "") : "",
+        text: v.type === TYPE.CALL ? this._textCall(v, number, hidden) : v.text,
+        ora: timeOf(moment(v)),
         // Una richiesta di soldi ricevuta porta il suo tasto «Paga» finche'
         // e' aperta; chiusa, una riga che lo dice.
-        richiesta: !v.uscente && eRichiesta(v)
-          ? { id: v.idVoce, importo: Math.floor(Number(v.richiesta.importo)), aperta: !chiuse.has(v.idVoce) }
+        request: !v.outgoing && eRequest(v)
+          ? { id: v.idEntry, amount: Math.floor(Number(v.request.amount)), open: !closed.has(v.idEntry) }
           : null
       }))
     };
@@ -146,36 +146,36 @@ export const metodi = {
    * un elenco. Ogni bolla porta il nome di chi ha parlato — senza, un filo
    * a sei voci e' illeggibile.
    */
-  _contestoGruppo(chiave) {
-    const conversazione = conversazioni(this.attore).find(c => c.chiave === chiave);
-    const mio = numeroDi(this.attore);
-    const membri = conversazione?.membri ?? [];
+  _contextGroup(key) {
+    const conversation = conversations(this.actor).find(c => c.key === key);
+    const mio = numberOf(this.actor);
+    const members = conversation?.members ?? [];
 
     return {
-      vistaConversazione: true,
-      gruppo: true,
-      etichettaApp: conversazione?.nome ?? game.i18n.localize("CPRX.GroupTitle"),
-      iconaApp: "fa-solid fa-users",
-      chiaveFilo: chiave,
-      coperto: false,
-      raggiungibile: membri.some(n => n !== mio && !!attorePerNumero(n)),
-      vuoto: !conversazione,
-      membri: membri.map(n => ({
-        numero: n,
+      viewConversation: true,
+      group: true,
+      labelApp: conversation?.name ?? game.i18n.localize("CPRX.GroupTitle"),
+      iconApp: "fa-solid fa-users",
+      keyThread: key,
+      hidden: false,
+      reachable: members.some(n => n !== mio && !!actorForNumber(n)),
+      empty: !conversation,
+      members: members.map(n => ({
+        number: n,
         io: n === mio,
-        nome: n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nomeDaNumero(n)
+        name: n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nameFromNumber(n)
       })),
-      membriTesto: membri
-        .map(n => (n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nomeDaNumero(n)))
+      membersText: members
+        .map(n => (n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nameFromNumber(n)))
         .join(", "),
-      quantiMembri: membri.length,
-      voci: (conversazione?.voci ?? []).map(v => ({
-        uscente: v.uscente,
-        chiamata: false,
-        mittente: v.uscente ? "" : this._nomeDaNumero(v.da, v.daNome),
-        immagine: v.immagine ?? "",
-        testo: v.testo,
-        ora: oraDi(momento(v))
+      howManyMembers: members.length,
+      entries: (conversation?.entries ?? []).map(v => ({
+        outgoing: v.outgoing,
+        call: false,
+        sender: v.outgoing ? "" : this._nameFromNumber(v.from, v.fromName),
+        image: v.image ?? "",
+        text: v.text,
+        ora: timeOf(moment(v))
       }))
     };
   },
@@ -189,26 +189,26 @@ export const metodi = {
    * gruppo: dentro, il numero si vede. Meglio dirlo prima che scoprirlo
    * dopo averlo mandato.
    */
-  _contestoNuovoGruppo() {
-    const mio = numeroDi(this.attore);
-    const candidati = leggiVoci(this.attore, "contatti")
-      .filter(v => v.numero && normalizzaNumero(v.numero) !== mio)
+  _contextNewGroup() {
+    const mio = numberOf(this.actor);
+    const candidates = readEntries(this.actor, "contacts")
+      .filter(v => v.number && normalizeNumber(v.number) !== mio)
       .map(v => ({
-        numero: normalizzaNumero(v.numero),
-        nome: v.nome || normalizzaNumero(v.numero),
-        nascosto: !!v.nascosto
+        number: normalizeNumber(v.number),
+        name: v.name || normalizeNumber(v.number),
+        concealed: !!v.concealed
       }))
-      .filter(v => !this._coperto(v.numero));
+      .filter(v => !this._hidden(v.number));
 
     return {
-      vistaNuovoGruppo: true,
-      etichettaApp: game.i18n.localize("CPRX.GroupNew"),
-      iconaApp: "fa-solid fa-users",
-      candidati: candidati.filter(v => !v.nascosto),
-      haCandidati: candidati.some(v => !v.nascosto),
+      viewNewGroup: true,
+      labelApp: game.i18n.localize("CPRX.GroupNew"),
+      iconApp: "fa-solid fa-users",
+      candidates: candidates.filter(v => !v.concealed),
+      haCandidates: candidates.some(v => !v.concealed),
       // Verso questi il numero lo nascondo: nel gruppo non ci possono stare.
-      esclusi: candidati.filter(v => v.nascosto).map(v => v.nome),
-      haEsclusi: candidati.some(v => v.nascosto)
+      excluded: candidates.filter(v => v.concealed).map(v => v.name),
+      haExcluded: candidates.some(v => v.concealed)
     };
   },
 
@@ -218,24 +218,24 @@ export const metodi = {
    * io — ma dal numero del filo: cosi' con la copertura accesa non ci finisce
    * ne' il nome ne' il numero dell'altro.
    */
-  _testoChiamata(voce, numero, coperto) {
-    const chiavi = {
-      squilla: "CPRX.CardCallRing",
-      risposta: "CPRX.CardCallAnswer",
-      rifiuto: "CPRX.CardCallDeclined",
-      chiusa: "CPRX.CardCallClosed",
-      persa: "CPRX.CardCallMissed"
+  _textCall(entry, number, hidden) {
+    const keys = {
+      ring: "CPRX.CardCallRing",
+      answer: "CPRX.CardCallAnswer",
+      declined: "CPRX.CardCallDeclined",
+      closed: "CPRX.CardCallClosed",
+      missed: "CPRX.CardCallMissed"
     };
 
-    const io = this.attore.name || numeroDi(this.attore);
-    const altro = coperto
-      ? etichettaCoperta()
-      : (nomePerNumero(this.attore, numero) || numero);
+    const io = this.actor.name || numberOf(this.actor);
+    const other = hidden
+      ? labelHidden()
+      : (nameForNumber(this.actor, number) || number);
 
-    return game.i18n.format(chiavi[voce.stato] ?? chiavi.squilla, {
-      da: voce.uscente ? io : altro,
-      a: voce.uscente ? altro : io,
-      durata: voce.durata ?? "—"
+    return game.i18n.format(keys[entry.status] ?? keys.ring, {
+      from: entry.outgoing ? io : other,
+      to: entry.outgoing ? other : io,
+      duration: entry.duration ?? "—"
     });
   },
 
@@ -247,35 +247,35 @@ export const metodi = {
    * Controlli comuni a tutto cio' che esce dall'Agent: chi scrive, da quale
    * numero, verso quale numero. Restituisce null e avvisa se qualcosa manca.
    */
-  async _rotta(numeroAltro) {
-    if (!this.puoScrivere) return null;
+  async _route(numberOther) {
+    if (!this.canWrite) return null;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return null;
 
-    const altro = normalizzaNumero(numeroAltro);
-    if (!altro) {
+    const other = normalizeNumber(numberOther);
+    if (!other) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return null;
     }
-    if (altro === mio) {
+    if (other === mio) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberYour"));
       return null;
     }
 
     // Il numero libero del master non ha una scheda dietro: la sua posta la
     // archivia il postino nell'impostazione di mondo, non su un attore.
-    if (identitaPerNumero(altro)) {
-      return { mio, altro, attoreAltro: null, aMaster: true };
+    if (identityForNumber(other)) {
+      return { mine: mio, other, actorOther: null, toMaster: true };
     }
 
-    const attoreAltro = attorePerNumero(altro);
-    if (!attoreAltro) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero: altro }));
+    const actorOther = actorForNumber(other);
+    if (!actorOther) {
+      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { number: other }));
       return null;
     }
 
-    return { mio, altro, attoreAltro };
+    return { mine: mio, other, actorOther };
   },
 
   /* ---------------------------------------------------------------- */
@@ -287,105 +287,105 @@ export const metodi = {
    * scheda di ognuno. Mandare N buste separate avrebbe fatto N fili, che e'
    * l'altra cosa — quella la fa il master con «manda a ognuno».
    */
-  async _scriviAlGruppo(chiave, testo) {
-    if (!this.puoScrivere) return false;
+  async _writeToGroup(key, text) {
+    if (!this.canWrite) return false;
 
-    const conversazione = conversazioni(this.attore).find(c => c.chiave === chiave);
-    if (!conversazione?.gruppo) return false;
+    const conversation = conversations(this.actor).find(c => c.key === key);
+    if (!conversation?.group) return false;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return false;
 
-    return spedisciAlGruppo({
-      idGruppo: conversazione.idGruppo,
-      nomeGruppo: conversazione.nomeGruppo,
-      membri: conversazione.membri,
-      testo,
-      da: mio,
-      daAttore: this.attore
+    return sendToGroup({
+      idGroup: conversation.idGroup,
+      nameGroup: conversation.nameGroup,
+      members: conversation.members,
+      text,
+      from: mio,
+      fromActor: this.actor
     });
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /** Le due pillole sopra l'elenco dei messaggi: tutte, o solo le nuove. */
-  _onFiltroMsg(event, target) {
-    this.stato = { ...this.stato, filtroMsg: target.dataset.filtro };
-    this._scorrimento = 0;
+  _onFilterMsg(event, target) {
+    this.status = { ...this.status, filterMsg: target.dataset.filter };
+    this._scroll = 0;
     this.render();
   },
 
   /** Il tasto in fondo ai messaggi: apre e chiude il campo del numero nuovo. */
-  _onCompositore() {
-    this._compositore = !this._compositore;
+  _onComposer() {
+    this._composer = !this._composer;
     this.render();
   },
 
-  async _onApriConversazione(event, target) {
-    const grezzo = target.dataset.numero || "";
+  async _onOpenConversation(event, target) {
+    const raw = target.dataset.number || "";
 
     // Un gruppo si indirizza con la sua chiave, che numero non e' e da
     // normalizzare non c'e' niente.
-    if (eChiaveGruppo(grezzo)) {
-      this.stato = { app: "messaggi", modifica: null, conversazione: grezzo };
-      this._scorrimento = 0;
-      await segnaLetta(this.attore, grezzo);
+    if (eKeyGroup(raw)) {
+      this.status = { app: "messages", edit: null, conversation: raw };
+      this._scroll = 0;
+      await markRead(this.actor, raw);
       this.render();
       return;
     }
 
     const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const numero = normalizzaNumero(grezzo || digitato || "");
-    if (!numero) {
+    const number = normalizeNumber(raw || digitato || "");
+    if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
 
-    this.stato = { app: "messaggi", modifica: null, conversazione: numero };
-    this._scorrimento = 0;
-    await segnaLetta(this.attore, numero);
+    this.status = { app: "messages", edit: null, conversation: number };
+    this._scroll = 0;
+    await markRead(this.actor, number);
     this.render();
   },
 
-  async _onInviaSms() {
-    const campo = this.element.querySelector('[name="testo"]');
-    const testo = (campo?.value ?? "").trim();
-    if (!testo) return;
+  async _onSendSms() {
+    const field = this.element.querySelector('[name="text"]');
+    const text = (field?.value ?? "").trim();
+    if (!text) return;
 
-    if (eChiaveGruppo(this.stato.conversazione)) {
-      if (!(await this._scriviAlGruppo(this.stato.conversazione, testo))) return;
-      campo.value = "";
+    if (eKeyGroup(this.status.conversation)) {
+      if (!(await this._writeToGroup(this.status.conversation, text))) return;
+      field.value = "";
       this.render();
       return;
     }
 
-    const rotta = await this._rotta(this.stato.conversazione);
-    if (!rotta) return;
+    const route = await this._route(this.status.conversation);
+    if (!route) return;
 
-    campo.value = "";
-    await invia({
-      tipo: TIPO.SMS,
-      testo,
-      da: rotta.mio,
-      a: rotta.altro,
-      daAttore: this.attore,
-      aAttore: rotta.attoreAltro,
-      aMaster: !!rotta.aMaster
+    field.value = "";
+    await send({
+      type: TYPE.SMS,
+      text,
+      from: route.mine,
+      to: route.other,
+      fromActor: this.actor,
+      toActor: route.actorOther,
+      toMaster: !!route.toMaster
     });
     this.render();
   },
 
-  _onGruppoNuovo() {
-    if (!this.puoScrivere) return;
-    this.stato = { app: "messaggi", modifica: null, conversazione: null, nuovoGruppo: true };
-    this._scorrimento = 0;
+  _onGroupNew() {
+    if (!this.canWrite) return;
+    this.status = { app: "messages", edit: null, conversation: null, newGroup: true };
+    this._scroll = 0;
     this.render();
   },
 
-  _onGruppoAnnulla() {
-    this.stato = { app: "messaggi", modifica: null, conversazione: null };
-    this._scorrimento = 0;
+  _onGroupCancel() {
+    this.status = { app: "messages", edit: null, conversation: null };
+    this._scroll = 0;
     this.render();
   },
 
@@ -394,54 +394,54 @@ export const azioni = {
    * insieme perche' un gruppo senza messaggi non esiste: non c'e' nessun
    * registro dei gruppi, ci sono le voci che li nominano.
    */
-  async _onGruppoCrea() {
-    if (!this.puoScrivere) return;
+  async _onGroupCreate() {
+    if (!this.canWrite) return;
 
-    const nome = (this.element.querySelector('[name="gruppoNome"]')?.value ?? "").trim();
-    const testo = (this.element.querySelector('[name="gruppoTesto"]')?.value ?? "").trim();
-    if (!testo) {
+    const name = (this.element.querySelector('[name="groupName"]')?.value ?? "").trim();
+    const text = (this.element.querySelector('[name="groupText"]')?.value ?? "").trim();
+    if (!text) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupWithoutText"));
       return;
     }
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    const scelti = [...this.element.querySelectorAll('[name^="gruppoM-"]')]
+    const scelti = [...this.element.querySelectorAll('[name^="groupM-"]')]
       .filter(c => c.checked)
-      .map(c => normalizzaNumero(c.name.slice("gruppoM-".length)));
+      .map(c => normalizeNumber(c.name.slice("groupM-".length)));
 
-    const sciolti = (this.element.querySelector('[name="gruppoNumeri"]')?.value ?? "")
+    const loose = (this.element.querySelector('[name="groupNumbers"]')?.value ?? "")
       .split(/[,;\s]+/)
-      .map(n => normalizzaNumero(n))
+      .map(n => normalizeNumber(n))
       .filter(Boolean);
 
-    const altri = [...new Set([...scelti, ...sciolti])].filter(n => n && n !== mio);
-    if (altri.length < 2) {
+    const others = [...new Set([...scelti, ...loose])].filter(n => n && n !== mio);
+    if (others.length < 2) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 
     // Verso qualcuno di questi nascondo il numero: nel gruppo si vedrebbe.
-    const nascosti = altri.filter(n => nascondoCon(this.attore, n));
+    const nascosti = others.filter(n => nascondoWith(this.actor, n));
     if (nascosti.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
     }
 
-    const idGruppo = foundry.utils.randomID();
-    const fatto = await spedisciAlGruppo({
-      idGruppo,
-      nomeGruppo: nome,
-      membri: [mio, ...altri],
-      testo,
-      da: mio,
-      daAttore: this.attore
+    const idGroup = foundry.utils.randomID();
+    const done = await sendToGroup({
+      idGroup,
+      nameGroup: name,
+      members: [mio, ...others],
+      text,
+      from: mio,
+      fromActor: this.actor
     });
-    if (!fatto) return;
+    if (!done) return;
 
-    this.stato = { app: "messaggi", modifica: null, conversazione: chiaveGruppo(idGruppo) };
-    this._scorrimento = 0;
+    this.status = { app: "messages", edit: null, conversation: keyGroup(idGroup) };
+    this._scroll = 0;
     this.render();
   },
 
@@ -451,58 +451,58 @@ export const azioni = {
    * vecchie restano sulla tua scheda, come in un telefono vero — per
    * toglierle c'e' «cancella chat».
    */
-  async _onGruppoEsci() {
-    if (!this.puoScrivere) return;
+  async _onGroupLeave() {
+    if (!this.canWrite) return;
 
-    const chiave = this.stato.conversazione;
-    const conversazione = conversazioni(this.attore).find(c => c.chiave === chiave);
-    if (!conversazione?.gruppo) return;
+    const key = this.status.conversation;
+    const conversation = conversations(this.actor).find(c => c.key === key);
+    if (!conversation?.group) return;
 
-    const conferma = await Agent._chiediConferma(
+    const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.GroupLeave"),
       game.i18n.localize("CPRX.GroupLeaveText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    const mio = numeroDi(this.attore);
-    const restano = conversazione.membri.filter(n => n !== mio);
+    const mio = numberOf(this.actor);
+    const left = conversation.members.filter(n => n !== mio);
 
-    await spedisciAlGruppo({
-      idGruppo: conversazione.idGruppo,
-      nomeGruppo: conversazione.nomeGruppo,
-      membri: restano,
-      testo: game.i18n.format("CPRX.GroupLeft", { nome: identita(this.attore).handle }),
-      da: mio,
-      daAttore: this.attore
+    await sendToGroup({
+      idGroup: conversation.idGroup,
+      nameGroup: conversation.nameGroup,
+      members: left,
+      text: game.i18n.format("CPRX.GroupLeft", { name: identity(this.actor).handle }),
+      from: mio,
+      fromActor: this.actor
     });
 
-    this._vai("messaggi");
+    this._vai("messages");
   },
 
-  async _onSalvaContatto(event, target) {
-    if (!this.puoScrivere) return;
+  async _onSaveContact(event, target) {
+    if (!this.canWrite) return;
 
-    const numero = normalizzaNumero(target.dataset.numero);
-    if (!numero) return;
+    const number = normalizeNumber(target.dataset.number);
+    if (!number) return;
 
     // Un numero che non hai mai letto non lo puoi salvare: in rubrica
     // finirebbe scritto per esteso, ed e' esattamente quello che la
     // copertura deve impedire.
-    if (this._coperto(numero)) {
+    if (this._hidden(number)) {
       ui.notifications.warn(game.i18n.localize("CPRX.ContactHidden"));
       return;
     }
 
-    const voci = leggiVoci(this.attore, "contatti");
-    if (voci.some(v => v.numero && normalizzaNumero(v.numero) === numero)) return;
+    const entries = readEntries(this.actor, "contacts");
+    if (entries.some(v => v.number && normalizeNumber(v.number) === number)) return;
 
-    voci.push({
+    entries.push({
       id: foundry.utils.randomID(),
-      creato: adesso(), mondo: oraMondo(),
-      nome: attorePerNumero(numero)?.name || numero,
-      numero
+      created: now(), world: timeWorld(),
+      name: actorForNumber(number)?.name || number,
+      number
     });
-    await scriviVoci(this.attore, "contatti", voci);
+    await writeEntries(this.actor, "contacts", entries);
     this.render();
   },
 
@@ -510,28 +510,28 @@ export const azioni = {
    * Cancella un filo. Sparisce solo dalla propria scheda: la copia dell'altro
    * resta dov'e', come in un telefono vero.
    */
-  async _onCancellaChat(event, target) {
-    if (!this.puoScrivere) return;
+  async _onDeleteChat(event, target) {
+    if (!this.canWrite) return;
 
-    const chiave = target.dataset.numero || this.stato.conversazione;
-    if (!chiave) return;
+    const key = target.dataset.number || this.status.conversation;
+    if (!key) return;
 
-    const conferma = await Agent._chiediConferma(
+    const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.DeleteChat"),
       game.i18n.localize("CPRX.DeleteChatText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    const idGruppo = idGruppoDa(chiave);
-    await togliDalFilo(this.attore, (voce) => {
-      if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) return false;
-      if (idGruppo) return voce.idGruppo === idGruppo;
-      if (voce.idGruppo) return false;
-      const altro = voce.daAttore === this.attore.id ? voce.a : voce.da;
-      return altro === chiave;
+    const idGroup = idGroupFrom(key);
+    await removeFromThread(this.actor, (entry) => {
+      if (entry.type !== TYPE.SMS && entry.type !== TYPE.CALL) return false;
+      if (idGroup) return entry.idGroup === idGroup;
+      if (entry.idGroup) return false;
+      const other = entry.fromActor === this.actor.id ? entry.to : entry.from;
+      return other === key;
     });
 
-    if (this.stato.conversazione === chiave) this._vai("messaggi");
+    if (this.status.conversation === key) this._vai("messages");
     else this.render();
   },
 };

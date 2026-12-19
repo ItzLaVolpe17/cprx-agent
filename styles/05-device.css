@@ -47,7 +47,7 @@
   background: var(--agent-panel);
 }
 
-.cprx-agent .agent-movement.entrata { border-left-color: var(--agent-secondary); }
+.cprx-agent .agent-movement.income { border-left-color: var(--agent-secondary); }
 
 .cprx-agent .agent-movement-figure {
   flex: 0 0 auto;
@@ -56,7 +56,7 @@
   color: var(--agent-alarm);
 }
 
-.cprx-agent .agent-movement.entrata .agent-movement-figure { color: var(--agent-secondary); }
+.cprx-agent .agent-movement.income .agent-movement-figure { color: var(--agent-secondary); }
 
 .cprx-agent .agent-account-row {
   display: flex;
@@ -75,7 +75,7 @@
 
 /* Un effetto gia' scaduto ma ancora scritto sulla scheda: si vede che e'
    morto, e si spegne con lo stesso tasto. */
-.cprx-agent .agent-entry.scaduto {
+.cprx-agent .agent-entry.expired {
   opacity: 0.62;
   box-shadow: inset 3px 0 0 var(--agent-faint);
 }
@@ -118,7 +118,7 @@
   color: var(--agent-text);
 }
 
-.cprx-agent .agent-shell button.agent-dock-tile.attiva { color: var(--agent-accent); }
+.cprx-agent .agent-shell button.agent-dock-tile.active { color: var(--agent-accent); }
 
 .cprx-agent .agent-dock-tile i { font-size: 1rem; }
 

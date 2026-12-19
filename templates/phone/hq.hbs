@@ -1,36 +1,36 @@
-  {{#if vistaQg}}
+  {{#if viewHq}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
-    {{#if qgAttivo}}
+    {{#if hqEnabled}}
     <div class="agent-account">
       <div class="agent-account-top">
         <span class="agent-label">{{localize "CPRX.HqPoints"}}</span>
-        <span class="agent-account-number-row">{{qgNome}}</span>
+        <span class="agent-account-number-row">{{hqName}}</span>
       </div>
       <div class="agent-account-figure">{{pmqg}}</div>
       <div class="agent-cells">
         <div class="agent-cell">
-          <span class="agent-cell-value">{{quanteCostruite}}</span>
+          <span class="agent-cell-value">{{howManyBuilt}}</span>
           <span class="agent-cell-name">{{localize "CPRX.HqBuilt"}}</span>
         </div>
         <div class="agent-cell">
-          <span class="agent-cell-value">{{costo}}</span>
+          <span class="agent-cell-value">{{cost}}</span>
           <span class="agent-cell-name">{{localize "CPRX.HqCostA"}}</span>
         </div>
       </div>
-      {{#if qgLuogo}}<p class="agent-note">{{qgLuogo}}</p>{{/if}}
+      {{#if hqPlace}}<p class="agent-note">{{hqPlace}}</p>{{/if}}
     </div>
 
-    {{#unless qgAccesso}}
+    {{#unless hqAccess}}
     <p class="agent-note agent-arena-notice">{{localize "CPRX.HqWithoutAccess"}}</p>
     {{/unless}}
-    {{#if postazionePersa}}
+    {{#if workstationMissed}}
     <p class="agent-note agent-arena-notice">{{localize "CPRX.HqWorkstationMissed"}}</p>
     {{/if}}
 
@@ -38,25 +38,25 @@
 
     {{!-- Vivere nel QG: e' quello che fa valere la Riduzione dell'Affitto. --}}
     <div class="agent-pills">
-      <button type="button" class="agent-pill {{#if nelQg}}attiva{{/if}}" data-action="hqLiveIn"
-              {{#unless puoScrivere}}disabled{{/unless}}>
-        <i class="fa-solid fa-bed"></i> {{#if nelQg}}{{localize "CPRX.HqUsAlive"}}{{else}}{{localize "CPRX.HqNotUsAlive"}}{{/if}}
+      <button type="button" class="agent-pill {{#if inHq}}active{{/if}}" data-action="hqLiveIn"
+              {{#unless canWrite}}disabled{{/unless}}>
+        <i class="fa-solid fa-bed"></i> {{#if inHq}}{{localize "CPRX.HqUsAlive"}}{{else}}{{localize "CPRX.HqNotUsAlive"}}{{/if}}
       </button>
     </div>
 
-    {{#if haProposte}}
+    {{#if haProposals}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqProposals"}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each proposte}}
+      {{#each proposals}}
       <li class="agent-entry agent-hq-proposal">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.cosa}}</span>
-          <span class="agent-entry-under">{{localize "CPRX.HqProposalFrom" chi=this.chi}}</span>
+          <span class="agent-entry-title">{{this.what}}</span>
+          <span class="agent-entry-under">{{localize "CPRX.HqProposalFrom" who=this.who}}</span>
         </div>
-        {{#if this.mia}}
+        {{#if this.mine}}
         <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.id}}">
           {{localize "CPRX.HqWithdraw"}}
         </button>
@@ -66,38 +66,38 @@
     </ul>
     {{/if}}
 
-    {{#if costruite.length}}
+    {{#if built.length}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqInHq"}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each costruite}}
-      <li class="agent-entry agent-hq-entry costruita">
+      {{#each built}}
+      <li class="agent-entry agent-hq-entry built">
         <details class="agent-hq-fold">
           <summary class="agent-entry-text">
-            <span class="agent-entry-title">{{this.nome}}
-              {{#if this.livello}}<span class="agent-tag">{{localize "CPRX.HqLevel" n=this.livello max=this.massimo}}</span>{{/if}}
+            <span class="agent-entry-title">{{this.name}}
+              {{#if this.level}}<span class="agent-tag">{{localize "CPRX.HqLevel" n=this.level max=this.max}}</span>{{/if}}
             </span>
-            <span class="agent-entry-under">{{this.nota}}</span>
+            <span class="agent-entry-under">{{this.note}}</span>
           </summary>
-          <p class="agent-note"><b>{{localize "CPRX.HqUpgrade"}}</b> · {{this.pot}}</p>
-          {{#if this.sostegno.length}}
+          <p class="agent-note"><b>{{localize "CPRX.HqUpgrade"}}</b> · {{this.boost}}</p>
+          {{#if this.morale.length}}
           <ul class="agent-hq-morale">
-            {{#each this.sostegno}}<li><b>{{this.n}}</b> {{this.testo}}</li>{{/each}}
+            {{#each this.morale}}<li><b>{{this.n}}</b> {{this.text}}</li>{{/each}}
           </ul>
           {{/if}}
         </details>
         {{#unless this.completa}}
         <div class="agent-hq-action">
-          {{#if this.propostaMia}}
-          <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.propostaMia}}">{{localize "CPRX.HqWithdraw"}}</button>
-          {{else if this.propostaDi}}
-          <span class="agent-tag">{{localize "CPRX.HqProposalFrom" chi=this.propostaDi}}</span>
+          {{#if this.proposalMy}}
+          <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.proposalMy}}">{{localize "CPRX.HqWithdraw"}}</button>
+          {{else if this.proposalOf}}
+          <span class="agent-tag">{{localize "CPRX.HqProposalFrom" who=this.proposalOf}}</span>
           {{else}}
-          <button type="button" class="agent-button-text" data-action="hqPropose" data-chiave="{{this.chiave}}" data-tipo="potenzia"
-                  {{#unless ../puoScrivere}}disabled{{/unless}} {{#unless this.abbordabile}}disabled{{/unless}}>
-            {{localize "CPRX.HqProposeUpgrade" costo=../costo}}
+          <button type="button" class="agent-button-text" data-action="hqPropose" data-key="{{this.key}}" data-type="upgrade"
+                  {{#unless ../canWrite}}disabled{{/unless}} {{#unless this.affordable}}disabled{{/unless}}>
+            {{localize "CPRX.HqProposeUpgrade" cost=../cost}}
           </button>
           {{/if}}
         </div>
@@ -112,24 +112,24 @@
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each disponibili}}
+      {{#each available}}
       <li class="agent-entry agent-hq-entry">
         <details class="agent-hq-fold">
           <summary class="agent-entry-text">
-            <span class="agent-entry-title">{{this.nome}}</span>
-            <span class="agent-entry-under">{{this.nota}}</span>
+            <span class="agent-entry-title">{{this.name}}</span>
+            <span class="agent-entry-under">{{this.note}}</span>
           </summary>
-          <p class="agent-note"><b>{{localize "CPRX.HqUpgrade"}}</b> · {{this.pot}}</p>
+          <p class="agent-note"><b>{{localize "CPRX.HqUpgrade"}}</b> · {{this.boost}}</p>
         </details>
         <div class="agent-hq-action">
-          {{#if this.propostaMia}}
-          <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.propostaMia}}">{{localize "CPRX.HqWithdraw"}}</button>
-          {{else if this.propostaDi}}
-          <span class="agent-tag">{{localize "CPRX.HqProposalFrom" chi=this.propostaDi}}</span>
+          {{#if this.proposalMy}}
+          <button type="button" class="agent-button-text" data-action="hqWithdraw" data-id="{{this.proposalMy}}">{{localize "CPRX.HqWithdraw"}}</button>
+          {{else if this.proposalOf}}
+          <span class="agent-tag">{{localize "CPRX.HqProposalFrom" who=this.proposalOf}}</span>
           {{else}}
-          <button type="button" class="agent-button-text" data-action="hqPropose" data-chiave="{{this.chiave}}" data-tipo="compra"
-                  {{#unless ../puoScrivere}}disabled{{/unless}} {{#unless this.abbordabile}}disabled{{/unless}}>
-            {{localize "CPRX.HqPropose" costo=../costo}}
+          <button type="button" class="agent-button-text" data-action="hqPropose" data-key="{{this.key}}" data-type="buy"
+                  {{#unless ../canWrite}}disabled{{/unless}} {{#unless this.affordable}}disabled{{/unless}}>
+            {{localize "CPRX.HqPropose" cost=../cost}}
           </button>
           {{/if}}
         </div>
@@ -137,27 +137,27 @@
       {{/each}}
     </ul>
 
-    {{#if qgDescrizione}}
+    {{#if hqDescription}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqDescription"}}</span>
       <span class="agent-rule"></span>
     </div>
-    <p class="agent-note agent-hq-text">{{qgDescrizione}}</p>
+    <p class="agent-note agent-hq-text">{{hqDescription}}</p>
     {{/if}}
-    {{#if qgNote}}
-    <p class="agent-note agent-hq-text">{{qgNote}}</p>
+    {{#if hqNotes}}
+    <p class="agent-note agent-hq-text">{{hqNotes}}</p>
     {{/if}}
 
-    {{#if haRegistro}}
+    {{#if haLog}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqLog"}}</span>
       <span class="agent-rule"></span>
     </div>
     <div class="agent-rows">
-      {{#each registro}}
+      {{#each log}}
       <div class="agent-row-status">
-        <span class="agent-row-name">{{this.testo}}</span>
-        <span class="agent-row-value">{{this.quando}}</span>
+        <span class="agent-row-name">{{this.text}}</span>
+        <span class="agent-row-value">{{this.when}}</span>
       </div>
       {{/each}}
     </div>

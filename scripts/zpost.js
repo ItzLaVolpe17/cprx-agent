@@ -4,13 +4,13 @@
  */
 
 import {
-  MODULO, TIPO
+  MODULE, TYPE
 } from "./common.js";
 import {
-  togliDalFilo
+  removeFromThread
 } from "./archive.js";
 import {
-  segnoPerConto, traffico
+  markForAccount, traffic
 } from "./traffic.js";
 
 /* --- la posta di ZPost: cosa e' gia' stato letto ---------------------- */
@@ -23,38 +23,38 @@ import {
  * quelli che l'archivio ha ancora: una mail caduta oltre `limiteFilo` non
  * ha bisogno di restare segnata.
  */
-export function postaLette(attore) {
-  return new Set(attore?.getFlag(MODULO, "zpostLette") ?? []);
+export function mailRead(actor) {
+  return new Set(actor?.getFlag(MODULE, "zpostRead") ?? []);
 }
 
 /** Le mail in arrivo non ancora aperte, dalla piu' vecchia. */
-export function postaNonLetta(attore) {
-  if (!attore) return [];
-  const lette = postaLette(attore);
-  return traffico(attore).filter(v =>
-    v.tipo === TIPO.EMAIL && v.daAttore !== attore.id && !lette.has(v.idVoce));
+export function mailNotRead(actor) {
+  if (!actor) return [];
+  const read = mailRead(actor);
+  return traffic(actor).filter(v =>
+    v.type === TYPE.EMAIL && v.fromActor !== actor.id && !read.has(v.idEntry));
 }
 
-export async function segnaPostaLetta(attore, idVoce) {
-  if (!segnoPerConto(attore) || !idVoce) return;
-  const lette = postaLette(attore);
-  if (lette.has(idVoce)) return;
-  const vive = new Set(traffico(attore)
-    .filter(v => v.tipo === TIPO.EMAIL)
-    .map(v => v.idVoce));
-  const resta = [...lette].filter(id => vive.has(id));
-  resta.push(idVoce);
-  await attore.setFlag(MODULO, "zpostLette", resta);
+export async function markMailRead(actor, idEntry) {
+  if (!markForAccount(actor) || !idEntry) return;
+  const read = mailRead(actor);
+  if (read.has(idEntry)) return;
+  const lives = new Set(traffic(actor)
+    .filter(v => v.type === TYPE.EMAIL)
+    .map(v => v.idEntry));
+  const stays = [...read].filter(id => lives.has(id));
+  stays.push(idEntry);
+  await actor.setFlag(MODULE, "zpostRead", stays);
 }
 
 /** Toglie una mail sola dalla propria scheda: la copia dell'altro resta. */
-export async function cancellaMail(attore, idVoce) {
-  if (!attore?.isOwner || !idVoce) return;
-  await togliDalFilo(attore, v => v.idVoce === idVoce);
+export async function deleteMail(actor, idEntry) {
+  if (!actor?.isOwner || !idEntry) return;
+  await removeFromThread(actor, v => v.idEntry === idEntry);
 }
 
 /** «Re: » una volta sola, anche dopo dieci risposte. */
-export function oggettoRisposta(oggetto) {
-  const pulito = String(oggetto ?? "").replace(/^\s*((re|r|ri)\s*:\s*)+/i, "").trim();
-  return pulito ? `Re: ${pulito}` : "";
+export function subjectAnswer(subject) {
+  const clean = String(subject ?? "").replace(/^\s*((re|r|ri)\s*:\s*)+/i, "").trim();
+  return clean ? `Re: ${clean}` : "";
 }

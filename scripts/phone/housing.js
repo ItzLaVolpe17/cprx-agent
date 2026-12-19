@@ -7,23 +7,23 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, MODULO, accredita, adesso, trovaEddies
+  APP, MODULE, credit, now, findEddies
 } from "../common.js";
 import {
-  movimenti, segnaMovimento
+  movements, markMovement
 } from "../bank.js";
 import {
-  etichettaQuando, giornoDi, momento, oraMondo
+  labelWhen, dayOf, moment, timeWorld
 } from "../clock.js";
 import {
-  alloggi, eCorporativo, etichettaCasa, statoCasa, vitti
+  lodgings, eCorporate, labelHousing, statusHousing, foods
 } from "../housing.js";
 import {
-  QG_COSTO, QG_MIGLIORIE, QG_PROPOSTE_MASSIME, bonusSostegno, opQg,
-  potenziamentiMassimi, proposteQg, statoQg, testoRegistroQg
+  HQ_COST, HQ_UPGRADES, HQ_PROPOSALS_MASSIME, bonusMorale, opHq,
+  boostsMax, proposalsHq, statusHq, textLogHq
 } from "../hq.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * House: dove vivi, quanto ti costa starci, e com'e' messo il Quartier
@@ -43,158 +43,158 @@ export const metodi = {
    * giocatore **propone** — la spesa e' una decisione della squadra — e
    * dice se ci vive, che e' l'unica cosa sua.
    */
-  _contestoQg() {
-    const qg = statoQg();
-    const proposte = proposteQg();
-    const mie = proposte.filter(p => p.attoreId === this.attore.id);
-    const proposta = (chiave, tipo) => proposte.find(p => p.chiave === chiave && p.tipo === tipo);
+  _contextHq() {
+    const qg = statusHq();
+    const proposals = proposalsHq();
+    const mie = proposals.filter(p => p.actorId === this.actor.id);
+    const proposal = (key, type) => proposals.find(p => p.key === key && p.type === type);
 
-    const voci = Object.keys(QG_MIGLIORIE).map(chiave => {
-      const costruita = chiave in qg.migliorie;
-      const livello = qg.migliorie[chiave] ?? 0;
-      const massimo = potenziamentiMassimi(qg, chiave);
-      const tipo = costruita ? "potenzia" : "compra";
-      const aperta = costruita && livello >= massimo ? null : proposta(chiave, tipo);
+    const entries = Object.keys(HQ_UPGRADES).map(key => {
+      const built = key in qg.upgrades;
+      const level = qg.upgrades[key] ?? 0;
+      const max = boostsMax(qg, key);
+      const type = built ? "upgrade" : "buy";
+      const open = built && level >= max ? null : proposal(key, type);
       return {
-        chiave,
-        nome: game.i18n.localize(`CPRX.Hq_${chiave}`),
-        nota: game.i18n.localize(`CPRX.Hq_${chiave}_Note`),
-        pot: game.i18n.localize(`CPRX.Hq_${chiave}_Upgrade`),
-        costruita,
-        livello,
-        massimo,
-        multiplo: massimo > 1,
-        completa: costruita && livello >= massimo,
-        tipo,
+        key,
+        name: game.i18n.localize(`CPRX.Hq_${key}`),
+        note: game.i18n.localize(`CPRX.Hq_${key}_Note`),
+        boost: game.i18n.localize(`CPRX.Hq_${key}_Upgrade`),
+        built,
+        level,
+        max,
+        multiplo: max > 1,
+        completa: built && level >= max,
+        type,
         // Il tasto dice cosa fai: proporre di costruire, di potenziare, o
         // che la proposta c'e' gia' (di chi).
-        propostaDi: aperta?.chi ?? "",
-        propostaMia: aperta?.attoreId === this.attore.id ? aperta.id : "",
-        abbordabile: qg.pmqg >= QG_COSTO,
-        sostegno: chiave === "sostegno" && costruita
-          ? bonusSostegno(livello).map(n => ({ n, testo: game.i18n.localize(`CPRX.HqMorale_${n}`) }))
+        proposalOf: open?.who ?? "",
+        proposalMy: open?.actorId === this.actor.id ? open.id : "",
+        affordable: qg.pmqg >= HQ_COST,
+        morale: key === "morale" && built
+          ? bonusMorale(level).map(n => ({ n, text: game.i18n.localize(`CPRX.HqMorale_${n}`) }))
           : []
       };
     });
 
-    const registro = qg.registro.slice(-6).reverse().map(r => ({
-      testo: testoRegistroQg(r),
-      quando: etichettaQuando(r)
+    const log = qg.log.slice(-6).reverse().map(r => ({
+      text: textLogHq(r),
+      when: labelWhen(r)
     }));
 
     return {
-      vistaQg: true,
-      etichettaApp: game.i18n.localize("CPRX.AppHq"),
-      iconaApp: APP.qg.icona,
-      qgAttivo: qg.attivo,
-      qgAccesso: qg.accesso,
-      qgNome: qg.nome || game.i18n.localize("CPRX.HqWithoutName"),
-      qgLuogo: qg.luogo,
-      qgDescrizione: qg.descrizione,
-      qgNote: qg.note,
+      viewHq: true,
+      labelApp: game.i18n.localize("CPRX.AppHq"),
+      iconApp: APP.hq.icon,
+      hqEnabled: qg.enabled,
+      hqAccess: qg.access,
+      hqName: qg.name || game.i18n.localize("CPRX.HqWithoutName"),
+      hqPlace: qg.place,
+      hqDescription: qg.description,
+      hqNotes: qg.notes,
       pmqg: qg.pmqg,
-      quanteCostruite: voci.filter(v => v.costruita).length,
-      costruite: voci.filter(v => v.costruita),
-      disponibili: voci.filter(v => !v.costruita),
-      costo: QG_COSTO,
-      postazionePersa: qg.postazionePersa,
-      nelQg: statoCasa(this.attore).nelQg,
-      haRiduzione: "riduzione" in qg.migliorie,
-      proposte: proposte.map(p => ({
-        id: p.id, chi: p.chi, mia: p.attoreId === this.attore.id,
-        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
-          { nome: game.i18n.localize(`CPRX.Hq_${p.chiave}`) })
+      howManyBuilt: entries.filter(v => v.built).length,
+      built: entries.filter(v => v.built),
+      available: entries.filter(v => !v.built),
+      cost: HQ_COST,
+      workstationMissed: qg.workstationMissed,
+      inHq: statusHousing(this.actor).inHq,
+      haReduction: "reduction" in qg.upgrades,
+      proposals: proposals.map(p => ({
+        id: p.id, who: p.who, mine: p.actorId === this.actor.id,
+        what: game.i18n.format(p.type === "upgrade" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
+          { name: game.i18n.localize(`CPRX.Hq_${p.key}`) })
       })),
-      haProposte: proposte.length > 0,
-      troppeProposte: mie.length >= QG_PROPOSTE_MASSIME,
-      registro,
-      haRegistro: registro.length > 0
+      haProposals: proposals.length > 0,
+      tooManyProposals: mie.length >= HQ_PROPOSALS_MASSIME,
+      log,
+      haLog: log.length > 0
     };
   },
 
-  _contestoCasa() {
-    const stato = statoCasa(this.attore);
-    const eddies = trovaEddies(this.attore);
+  _contextHousing() {
+    const status = statusHousing(this.actor);
+    const eddies = findEddies(this.actor);
 
     // Lo storico non e' un secondo registro: sono le righe della banca che
     // portano la causale del canone. Tenerne una copia qui darebbe due
     // verita' destinate a divergere — la stessa ragione per cui la Banca non
     // tiene un saldo suo.
-    const causale = game.i18n.localize("CPRX.HomeReason");
-    const storico = movimenti(this.attore)
-      .filter(m => m.causale === causale)
+    const reason = game.i18n.localize("CPRX.HomeReason");
+    const history = movements(this.actor)
+      .filter(m => m.reason === reason)
       .slice()
-      .sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0))
+      .sort((a, b) => (b.when ?? 0) - (a.when ?? 0))
       .slice(0, 6)
       .map(m => ({
-        quando: etichettaQuando(m),
-        importo: m.importo,
-        controparte: m.controparte ?? ""
+        when: labelWhen(m),
+        amount: m.amount,
+        counterpart: m.counterpart ?? ""
       }));
 
     return {
-      vistaCasa: true,
-      etichettaApp: game.i18n.localize("CPRX.AppHome"),
-      iconaApp: APP.casa.icona,
-      ...stato,
+      viewHousing: true,
+      labelApp: game.i18n.localize("CPRX.AppHome"),
+      iconApp: APP.housing.icon,
+      ...status,
 
-      haSconto: stato.sconto > 0,
+      haDiscount: status.discount > 0,
 
       /* --- lo storico, che viene dalla banca --- */
-      storico,
-      haStorico: storico.length > 0,
+      history,
+      haHistory: history.length > 0,
 
       // Il mese si paga anche a mano: con l'automatismo spento e' l'unico
       // modo, e con l'automatismo acceso serve a saldare un arretrato.
-      puoPagare: this.puoScrivere && !stato.corporativo && stato.totale > 0
-        && (eddies.valore ?? 0) >= stato.totale,
+      canPagare: this.canWrite && !status.corporate && status.total > 0
+        && (eddies.value ?? 0) >= status.total,
       // Il canone puo' non scattare da solo: se il tavolo ha spento
       // l'automatismo va detto qui, altrimenti uno guarda il totale e si
       // aspetta di vederselo sparire dal conto il primo del mese.
-      mesiAuto: game.settings.get(MODULO, "mesiAuto") !== false,
-      etichettaAlloggio: etichettaCasa(alloggi()[stato.alloggio]),
-      etichettaVitto: etichettaCasa(vitti()[stato.vitto]),
-      alloggi: Object.entries(alloggi()).map(([chiave, def]) => ({
-        chiave,
-        etichetta: etichettaCasa(def),
-        canone: def.canone,
-        scelto: chiave === stato.alloggio
+      monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
+      labelLodging: labelHousing(lodgings()[status.lodging]),
+      labelFood: labelHousing(foods()[status.food]),
+      lodgings: Object.entries(lodgings()).map(([key, def]) => ({
+        key,
+        label: labelHousing(def),
+        fee: def.fee,
+        chosen: key === status.lodging
       })),
-      vitti: Object.entries(vitti()).map(([chiave, def]) => ({
-        chiave,
-        etichetta: etichettaCasa(def),
-        costo: def.costo,
-        scelto: chiave === stato.vitto
+      foods: Object.entries(foods()).map(([key, def]) => ({
+        key,
+        label: labelHousing(def),
+        cost: def.cost,
+        chosen: key === status.food
       })),
-      eddies: eddies.valore,
-      eddiesNoti: eddies.valore !== null,
-      scoperto: eddies.valore !== null && stato.totale > eddies.valore,
-      haArretrati: stato.arretrati > 0,
-      ultimoTesto: stato.ultimoPagamento
-        ? giornoDi(momento({ mondo: stato.ultimoPagamentoMondo }),
+      eddies: eddies.value,
+      eddiesKnown: eddies.value !== null,
+      scoperto: eddies.value !== null && status.total > eddies.value,
+      haArrears: status.arrears > 0,
+      lastText: status.lastPayment
+        ? dayOf(moment({ world: status.lastPaymentWorld }),
             { day: "2-digit", month: "2-digit", year: "numeric" })
         : game.i18n.localize("CPRX.HomeNeverPaid")
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
 
   /**
    * Alloggio e vitto si premono, non si salvano: sono pillole, e una pillola
    * che chiede conferma non e' una pillola. La stessa strada dei temi.
    */
-  async _onCasaScegli(event, target) {
-    if (!this.puoScrivere || eCorporativo(this.attore)) return;
+  async _onHomeChoose(event, target) {
+    if (!this.canWrite || eCorporate(this.actor)) return;
 
-    const campo = target.dataset.campo;
-    const valore = target.dataset.valore;
-    const tabella = campo === "alloggio" ? alloggi() : vitti();
-    if (!["alloggio", "vitto"].includes(campo) || !tabella[valore]) return;
+    const field = target.dataset.field;
+    const value = target.dataset.value;
+    const table = field === "lodging" ? lodgings() : foods();
+    if (!["lodging", "food"].includes(field) || !table[value]) return;
 
-    const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
-    await this.attore.setFlag(MODULO, "casa", { ...attuale, [campo]: valore });
+    const current = this.actor.getFlag(MODULE, "housing") ?? {};
+    await this.actor.setFlag(MODULE, "housing", { ...current, [field]: value });
     this.render();
   },
 
@@ -211,77 +211,77 @@ export const azioni = {
    * scheda di chi la fa — e' l'unica cosa che un giocatore puo' scrivere —
    * e la vede tutto il tavolo; il master la approva dalla console.
    */
-  async _onQgProponi(event, target) {
-    if (!this.puoScrivere) return;
-    const chiave = target.dataset.chiave;
-    const tipo = target.dataset.tipo === "potenzia" ? "potenzia" : "compra";
-    const qg = statoQg();
-    if (!qg.attivo) return;
+  async _onHqPropose(event, target) {
+    if (!this.canWrite) return;
+    const key = target.dataset.key;
+    const type = target.dataset.type === "upgrade" ? "upgrade" : "buy";
+    const qg = statusHq();
+    if (!qg.enabled) return;
 
     // La prova a secco: una proposta che il master non potrebbe approvare
     // non parte, e il giocatore sa subito perche'.
-    const prova = opQg(qg, { azione: tipo, chiave });
-    if (prova.errore) {
-      ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${prova.errore}`));
+    const test = opHq(qg, { action: type, key });
+    if (test.error) {
+      ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${test.error}`));
       return;
     }
-    if (proposteQg().some(p => p.chiave === chiave && p.tipo === tipo)) return;
+    if (proposalsHq().some(p => p.key === key && p.type === type)) return;
 
-    const attuali = this.attore.getFlag(MODULO, "qgProposte") ?? [];
-    if (attuali.length >= QG_PROPOSTE_MASSIME) {
+    const current = this.actor.getFlag(MODULE, "hqProposals") ?? [];
+    if (current.length >= HQ_PROPOSALS_MASSIME) {
       ui.notifications.warn(game.i18n.localize("CPRX.HqTooManyProposals"));
       return;
     }
-    await this.attore.setFlag(MODULO, "qgProposte", [...attuali, {
-      id: foundry.utils.randomID(), chiave, tipo, quando: adesso(), mondo: oraMondo()
+    await this.actor.setFlag(MODULE, "hqProposals", [...current, {
+      id: foundry.utils.randomID(), key, type, when: now(), world: timeWorld()
     }]);
     ui.notifications.info(game.i18n.localize("CPRX.HqProposalSent"));
     this.render();
   },
 
-  async _onQgRitira(event, target) {
-    if (!this.puoScrivere) return;
-    const attuali = this.attore.getFlag(MODULO, "qgProposte") ?? [];
-    await this.attore.setFlag(MODULO, "qgProposte", attuali.filter(p => p.id !== target.dataset.id));
+  async _onHqWithdraw(event, target) {
+    if (!this.canWrite) return;
+    const current = this.actor.getFlag(MODULE, "hqProposals") ?? [];
+    await this.actor.setFlag(MODULE, "hqProposals", current.filter(p => p.id !== target.dataset.id));
     this.render();
   },
 
   /** Vivere nel QG: e' cio' che fa valere la Riduzione dell'Affitto. */
-  async _onQgNelQg() {
-    if (!this.puoScrivere) return;
-    const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
-    await this.attore.setFlag(MODULO, "casa", { ...attuale, nelQg: !attuale.nelQg });
+  async _onHqLiveIn() {
+    if (!this.canWrite) return;
+    const current = this.actor.getFlag(MODULE, "housing") ?? {};
+    await this.actor.setFlag(MODULE, "housing", { ...current, inHq: !current.inHq });
     this.render();
   },
 
-  async _onCasaPaga() {
-    if (!this.puoScrivere) return;
+  async _onHomePay() {
+    if (!this.canWrite) return;
 
-    const stato = statoCasa(this.attore);
-    if (stato.corporativo || stato.totale <= 0) return;
+    const status = statusHousing(this.actor);
+    if (status.corporate || status.total <= 0) return;
 
-    const eddies = trovaEddies(this.attore);
-    if ((eddies.valore ?? 0) < stato.totale) {
+    const eddies = findEddies(this.actor);
+    if ((eddies.value ?? 0) < status.total) {
       ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return;
     }
 
-    if (!await accredita(this.attore, -stato.totale, game.i18n.localize("CPRX.HomeReason"))) return;
+    if (!await credit(this.actor, -status.total, game.i18n.localize("CPRX.HomeReason"))) return;
 
-    await segnaMovimento(this.attore, {
+    await markMovement(this.actor, {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      importo: -stato.totale,
-      causale: game.i18n.localize("CPRX.HomeReason"),
-      controparte: game.i18n.localize("CPRX.HomeLandlord")
+      when: now(), world: timeWorld(),
+      amount: -status.total,
+      reason: game.i18n.localize("CPRX.HomeReason"),
+      counterpart: game.i18n.localize("CPRX.HomeLandlord")
     });
 
-    const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
-    await this.attore.setFlag(MODULO, "casa", {
-      ...attuale,
-      arretrati: Math.max(0, (Number(attuale.arretrati) || 0) - 1),
-      ultimoPagamento: adesso(),
-      ultimoPagamentoMondo: oraMondo()
+    const current = this.actor.getFlag(MODULE, "housing") ?? {};
+    await this.actor.setFlag(MODULE, "housing", {
+      ...current,
+      arrears: Math.max(0, (Number(current.arrears) || 0) - 1),
+      lastPayment: now(),
+      lastPaymentWorld: timeWorld()
     });
 
     ui.notifications.info(game.i18n.localize("CPRX.HomePaid"));

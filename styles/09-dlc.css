@@ -73,15 +73,15 @@
   color: var(--agent-ok);
 }
 
-.cprx-agent .agent-bd-notice.grezza i { color: var(--agent-accent); }
-.cprx-agent .agent-bd-notice.illegale i { color: var(--agent-critical); }
-.cprx-agent .agent-bd-notice.illegale { color: var(--agent-text); }
+.cprx-agent .agent-bd-notice.raw i { color: var(--agent-accent); }
+.cprx-agent .agent-bd-notice.illegal i { color: var(--agent-critical); }
+.cprx-agent .agent-bd-notice.illegal { color: var(--agent-text); }
 
 /* Il filo colorato di una riga della libreria dice il genere. Un bordo vero
    rientrerebbe il contenuto solo sulle righe che ce l'hanno. */
-.cprx-agent .agent-bd-row.grezza { box-shadow: inset 3px 0 0 var(--agent-accent); }
-.cprx-agent .agent-bd-row.illegale { box-shadow: inset 3px 0 0 var(--agent-critical); }
-.cprx-agent .agent-bd-row.corrente .agent-entry-title { color: var(--agent-accent); }
+.cprx-agent .agent-bd-row.raw { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .agent-bd-row.illegal { box-shadow: inset 3px 0 0 var(--agent-critical); }
+.cprx-agent .agent-bd-row.current .agent-entry-title { color: var(--agent-accent); }
 
 /* =====================================================================
    Le App del DLC riempite: WatchBox, HusTool, 4Tify, Alex, Big IAAA
@@ -109,7 +109,7 @@
   border: 1px dashed color-mix(in srgb, var(--agent-accent) 35%, transparent);
 }
 
-.cprx-agent .agent-watch-cell.accesa {
+.cprx-agent .agent-watch-cell.on {
   border-style: solid;
   border-color: var(--agent-critical);
   background: color-mix(in srgb, var(--agent-critical) 45%, transparent);
@@ -125,8 +125,8 @@
 .cprx-agent .agent-watch-note { min-width: 10rem; }
 
 /* HusTool: l'esito dell'ultimo lavoretto, e le tre offerte. */
-.cprx-agent .agent-hus-outcome.male { --app-tint: var(--agent-critical); }
-.cprx-agent .agent-hus-outcome.guai { box-shadow: inset 3px 0 0 var(--agent-critical); }
+.cprx-agent .agent-hus-outcome.bad { --app-tint: var(--agent-critical); }
+.cprx-agent .agent-hus-outcome.trouble { box-shadow: inset 3px 0 0 var(--agent-critical); }
 
 .cprx-agent .agent-hus-phrase {
   font-size: 0.88rem;
@@ -185,7 +185,7 @@
 }
 
 .cprx-agent .agent-shell button.agent-fortify-cover:hover,
-.cprx-agent .agent-shell button.agent-fortify-cover.scelta {
+.cprx-agent .agent-shell button.agent-fortify-cover.choice {
   background: color-mix(in srgb, var(--agent-accent) 16%, var(--agent-glass));
   box-shadow: inset 2px 0 0 var(--agent-accent);
 }
@@ -271,8 +271,8 @@
   color: var(--agent-accent);
 }
 
-.cprx-agent .agent-iaaa-log .agent-entry.spento { opacity: 0.55; }
-.cprx-agent .agent-iaaa-log .agent-entry.spento .agent-iaaa-arrow { visibility: hidden; }
+.cprx-agent .agent-iaaa-log .agent-entry.off { opacity: 0.55; }
+.cprx-agent .agent-iaaa-log .agent-entry.off .agent-iaaa-arrow { visibility: hidden; }
 
 /* Le impostazioni: un elenco di sezioni, come un telefono vero. Ogni riga
    ha la sua tessera tinta, il nome, il valore e la freccia. */

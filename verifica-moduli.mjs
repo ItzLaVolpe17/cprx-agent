@@ -21,14 +21,14 @@
 const agganciati = [];
 
 /** Un oggetto che risponde a qualunque proprieta' e chiamata, senza fare niente. */
-const finto = (nome) => new Proxy(function () {}, {
+const finto = (name) => new Proxy(function () {}, {
   get: (_, k) => {
     if (k === "then") return undefined;
     if (k === Symbol.toPrimitive) return () => "";
-    return finto(`${nome}.${String(k)}`);
+    return finto(`${name}.${String(k)}`);
   },
-  apply: () => finto(`${nome}()`),
-  construct: () => finto(`new ${nome}`)
+  apply: () => finto(`${name}()`),
+  construct: () => finto(`new ${name}`)
 });
 
 class ApplicationV2 {}
@@ -37,8 +37,8 @@ globalThis.foundry = new Proxy({ applications: { api } }, {
   get: (t, k) => (k in t ? t[k] : finto(`foundry.${String(k)}`))
 });
 globalThis.Hooks = {
-  on: (nome) => agganciati.push(nome),
-  once: (nome) => agganciati.push(nome),
+  on: (name) => agganciati.push(name),
+  once: (name) => agganciati.push(name),
   call() {},
   callAll() {}
 };
@@ -55,9 +55,9 @@ const NECESSARI = ["init", "ready", "updateActor", "updateWorldTime", "createCha
 
 try {
   await import("./scripts/agent.js");
-} catch (errore) {
+} catch (error) {
   console.error("verifica-moduli: il modulo non si carica");
-  console.error(errore.stack.split("\n").slice(0, 6).join("\n"));
+  console.error(error.stack.split("\n").slice(0, 6).join("\n"));
   process.exit(1);
 }
 

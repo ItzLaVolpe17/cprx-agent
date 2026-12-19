@@ -4,10 +4,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  statistica, tiroCpr
+  stat, rollCpr
 } from "./character.js";
 
 /* --- Digital Gladiator: la scheda e l'arena --------------------------- */
@@ -19,23 +19,23 @@ import {
  * valida: quelli sono conti da scheda, e la scheda del sistema li fa gia'.
  * Qui si tiene solo il collegamento.
  */
-export function gladiatoreDi(attore) {
-  const id = attore?.getFlag(MODULO, "gladiatore");
+export function gladiatorOf(actor) {
+  const id = actor?.getFlag(MODULE, "gladiator");
   return id ? (game.actors.get(id) ?? null) : null;
 }
 
 /** Il curriculum del gladiatore: una riga per duello, vinto o perso. */
-export function arenaStorico(attore) {
-  const dati = attore?.getFlag(MODULO, "arena");
-  return Array.isArray(dati) ? dati : [];
+export function arenaHistory(actor) {
+  const data = actor?.getFlag(MODULE, "arena");
+  return Array.isArray(data) ? data : [];
 }
 
-export function arenaBilancio(attore) {
-  const voci = arenaStorico(attore);
+export function arenaBalance(actor) {
+  const entries = arenaHistory(actor);
   return {
-    duelli: voci.length,
-    vinti: voci.filter(v => v.vinto).length,
-    persi: voci.filter(v => !v.vinto).length
+    duels: entries.length,
+    won: entries.filter(v => v.won).length,
+    lost: entries.filter(v => !v.won).length
   };
 }
 
@@ -44,29 +44,29 @@ export function arenaBilancio(attore) {
  * codice: si prova un elenco di candidati e si ripiega. Stessa idea di
  * `trovaEddies()`, e stesso motivo — `template.json` non li dichiara.
  */
-function trovaNumero(attore, percorsi, ripiego) {
-  for (const percorso of percorsi) {
-    const valore = Number(foundry.utils.getProperty(attore?.system ?? {}, percorso));
-    if (Number.isFinite(valore) && valore > 0) return valore;
+function findNumber(actor, paths, fallback) {
+  for (const keyPath of paths) {
+    const value = Number(foundry.utils.getProperty(actor?.system ?? {}, keyPath));
+    if (Number.isFinite(value) && value > 0) return value;
   }
-  return ripiego;
+  return fallback;
 }
 
-const PERCORSI_FERITE = [
+const PATHS_WOUNDS = [
   "derivedStats.hp.max", "derivedStats.hp.value", "hp.max", "health.max"
 ];
-const PERCORSI_ARMATURA = [
+const PATHS_ARMOR = [
   "externalData.currentArmorBody.value", "armor.body.sp", "derivedStats.armor.body", "armor.sp"
 ];
 
-export function schedaArena(attore) {
+export function sheetArena(actor) {
   return {
-    attore,
-    nome: attore.name,
-    ferite: trovaNumero(attore, PERCORSI_FERITE, 40),
-    armatura: trovaNumero(attore, PERCORSI_ARMATURA, 11),
-    ref: statistica(attore, "ref"),
-    corpo: statistica(attore, "body") || 8
+    actor,
+    name: actor.name,
+    wounds: findNumber(actor, PATHS_WOUNDS, 40),
+    armor: findNumber(actor, PATHS_ARMOR, 11),
+    ref: stat(actor, "ref"),
+    body: stat(actor, "body") || 8
   };
 }
 
@@ -83,76 +83,76 @@ export function schedaArena(attore) {
  * verosimile, non una simulazione. Chi vuole il combattimento vero fa
  * combattere i due gladiatori al tavolo e usa la modalita' arbitrata.
  */
-const ARENA_ROUND_MASSIMI = 20;
+const ARENA_ROUND_MAX = 20;
 
-export async function risolviDuello(sfidante, sfidato, { danno = "2d6" } = {}) {
-  const uno = schedaArena(sfidante);
-  const due = schedaArena(sfidato);
+export async function resolveDuel(challenger, challenged, { damage = "2d6" } = {}) {
+  const uno = sheetArena(challenger);
+  const due = sheetArena(challenged);
 
-  const iniziativa = [
-    { g: uno, tiro: (await tiroCpr(uno.ref)).totale },
-    { g: due, tiro: (await tiroCpr(due.ref)).totale }
-  ].sort((a, b) => b.tiro - a.tiro);
+  const initiative = [
+    { g: uno, roll: (await rollCpr(uno.ref)).total },
+    { g: due, roll: (await rollCpr(due.ref)).total }
+  ].sort((a, b) => b.roll - a.roll);
 
-  const vite = new Map([[uno.attore.id, uno.ferite], [due.attore.id, due.ferite]]);
-  const righe = [];
-  righe.push(game.i18n.format("CPRX.ArenaInitiative", {
-    primo: iniziativa[0].g.nome, secondo: iniziativa[1].g.nome
+  const lives = new Map([[uno.actor.id, uno.wounds], [due.actor.id, due.wounds]]);
+  const rows = [];
+  rows.push(game.i18n.format("CPRX.ArenaInitiative", {
+    first: initiative[0].g.name, second: initiative[1].g.name
   }));
 
   let round = 0;
-  let caduto = null;
+  let fallen = null;
 
-  while (!caduto && round < ARENA_ROUND_MASSIMI) {
+  while (!fallen && round < ARENA_ROUND_MAX) {
     round += 1;
-    for (const { g } of iniziativa) {
-      const bersaglio = g === uno ? due : uno;
-      if (vite.get(g.attore.id) <= 0) continue;
+    for (const { g } of initiative) {
+      const target = g === uno ? due : uno;
+      if (lives.get(g.actor.id) <= 0) continue;
 
-      const colpo = await tiroCpr(g.ref);
-      const scarto = await tiroCpr(bersaglio.ref);
+      const hit = await rollCpr(g.ref);
+      const margin = await rollCpr(target.ref);
 
-      if (colpo.totale <= scarto.totale) {
-        righe.push(game.i18n.format("CPRX.ArenaMiss", {
-          round, chi: g.nome, altro: bersaglio.nome,
-          colpo: colpo.totale, schivata: scarto.totale
+      if (hit.total <= margin.total) {
+        rows.push(game.i18n.format("CPRX.ArenaMiss", {
+          round, who: g.name, other: target.name,
+          hit: hit.total, dodge: margin.total
         }));
         continue;
       }
 
-      const tiro = await new Roll(danno).evaluate();
-      const passa = Math.max(1, tiro.total - bersaglio.armatura);
-      const restano = Math.max(0, vite.get(bersaglio.attore.id) - passa);
-      vite.set(bersaglio.attore.id, restano);
+      const roll = await new Roll(damage).evaluate();
+      const passes = Math.max(1, roll.total - target.armor);
+      const left = Math.max(0, lives.get(target.actor.id) - passes);
+      lives.set(target.actor.id, left);
 
-      righe.push(game.i18n.format("CPRX.ArenaHit", {
-        round, chi: g.nome, altro: bersaglio.nome,
-        danno: passa, restano
+      rows.push(game.i18n.format("CPRX.ArenaHit", {
+        round, who: g.name, other: target.name,
+        damage: passes, left
       }));
 
-      if (restano <= 0) { caduto = bersaglio; break; }
+      if (left <= 0) { fallen = target; break; }
     }
   }
 
   // Nessuno a terra entro il tetto: vince chi sta meglio. Il tetto c'e'
   // perche' due gladiatori corazzati e sfortunati girerebbero all'infinito.
-  if (!caduto) {
-    const a = vite.get(uno.attore.id);
-    const b = vite.get(due.attore.id);
-    caduto = a === b ? (Math.random() < 0.5 ? uno : due) : (a < b ? uno : due);
-    righe.push(game.i18n.format("CPRX.ArenaTimeExpired", { round }));
+  if (!fallen) {
+    const a = lives.get(uno.actor.id);
+    const b = lives.get(due.actor.id);
+    fallen = a === b ? (Math.random() < 0.5 ? uno : due) : (a < b ? uno : due);
+    rows.push(game.i18n.format("CPRX.ArenaTimeExpired", { round }));
   }
 
-  const perdente = caduto.attore;
-  const vincitore = perdente === sfidante ? sfidato : sfidante;
+  const loser = fallen.actor;
+  const winner = loser === challenger ? challenged : challenger;
 
   return {
-    vincitore,
-    perdente,
+    winner,
+    loser,
     round,
-    resoconto: righe,
-    riassunto: game.i18n.format("CPRX.OutcomeDuelArena", {
-      vincitore: vincitore.name, perdente: perdente.name, round
+    report: rows,
+    summary: game.i18n.format("CPRX.OutcomeDuelArena", {
+      winner: winner.name, loser: loser.name, round
     })
   };
 }

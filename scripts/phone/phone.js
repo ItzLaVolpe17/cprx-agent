@@ -7,31 +7,31 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, MODULO, adesso
+  APP, MODULE, now
 } from "../common.js";
 import {
-  attorePerNumero, nomePerNumero, normalizzaNumero
+  actorForNumber, nameForNumber, normalizeNumber
 } from "../network.js";
 import {
-  etichettaCoperta, iniziali, numeriCoperti
+  labelHidden, initials, numbersHidden
 } from "../hiding.js";
 import {
-  giornoDi, momento, oraDi
+  dayOf, moment, timeOf
 } from "../clock.js";
 import {
-  nomeGruppoPredefinito
+  nameGroupDefault
 } from "../groups.js";
 import {
-  segnoPerConto
+  markForAccount
 } from "../traffic.js";
 import {
-  ESITO_CHIAMATA, chiamatePerse, chiamateRecenti
+  OUTCOME_CALL, callsMissed, callsRecent
 } from "../calls.js";
 import {
-  leggiVoci, scriviVoci
+  readEntries, writeEntries
 } from "../data.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Phone: una sola App, quattro linguette in basso — preferiti, recenti,
@@ -46,89 +46,89 @@ export const metodi = {
    * lo schermo e nasconde le liste, come su un telefono vero — la barra
    * delle linguette resta, e toccarne una chiude la scheda.
    */
-  _contestoTelefono() {
-    const scheda = ["preferiti", "recenti", "contatti"].includes(this.stato.telefonoScheda)
-      ? this.stato.telefonoScheda
-      : "tastierino";
+  _contextPhone() {
+    const sheet = ["favorites", "recent", "contacts"].includes(this.status.phoneSheet)
+      ? this.status.phoneSheet
+      : "keypad";
 
-    const apertoContatto = !!this.stato.contattoNumero;
+    const openContact = !!this.status.contactNumber;
 
     const base = {
-      vistaTelefono: true,
-      etichettaApp: game.i18n.localize("CPRX.AppPhone"),
-      iconaApp: APP.telefono.icona,
-      telefonoScheda: scheda,
-      schedaContatto: apertoContatto,
-      schedaTastierino: !apertoContatto && scheda === "tastierino",
-      schedaRecenti: !apertoContatto && scheda === "recenti",
-      schedaContatti: !apertoContatto && scheda === "contatti",
-      schedaPreferiti: !apertoContatto && scheda === "preferiti",
-      telefonoSchede: [
-        { chiave: "preferiti", icona: "fa-solid fa-star", etichetta: game.i18n.localize("CPRX.PhoneFavorites"), attiva: !apertoContatto && scheda === "preferiti" },
-        { chiave: "recenti", icona: "fa-solid fa-clock-rotate-left", etichetta: game.i18n.localize("CPRX.Recent"), attiva: !apertoContatto && scheda === "recenti", conteggio: chiamatePerse(this.attore) },
-        { chiave: "contatti", icona: APP.contatti.icona, etichetta: game.i18n.localize("CPRX.AppContacts"), attiva: !apertoContatto && scheda === "contatti" },
-        { chiave: "tastierino", icona: "fa-solid fa-grip", etichetta: game.i18n.localize("CPRX.PhoneKeypad"), attiva: !apertoContatto && scheda === "tastierino" }
+      viewPhone: true,
+      labelApp: game.i18n.localize("CPRX.AppPhone"),
+      iconApp: APP.phone.icon,
+      phoneSheet: sheet,
+      sheetContact: openContact,
+      sheetKeypad: !openContact && sheet === "keypad",
+      sheetRecent: !openContact && sheet === "recent",
+      sheetContacts: !openContact && sheet === "contacts",
+      sheetFavorites: !openContact && sheet === "favorites",
+      phoneSheets: [
+        { key: "favorites", icon: "fa-solid fa-star", label: game.i18n.localize("CPRX.PhoneFavorites"), active: !openContact && sheet === "favorites" },
+        { key: "recent", icon: "fa-solid fa-clock-rotate-left", label: game.i18n.localize("CPRX.Recent"), active: !openContact && sheet === "recent", conteggio: callsMissed(this.actor) },
+        { key: "contacts", icon: APP.contacts.icon, label: game.i18n.localize("CPRX.AppContacts"), active: !openContact && sheet === "contacts" },
+        { key: "keypad", icon: "fa-solid fa-grip", label: game.i18n.localize("CPRX.PhoneKeypad"), active: !openContact && sheet === "keypad" }
       ]
     };
 
-    if (apertoContatto) return { ...base, ...this._contestoContatto() };
-    if (scheda === "recenti") return { ...base, ...this._contestoRecenti() };
-    if (scheda === "contatti" || scheda === "preferiti") {
-      return { ...base, ...this._contestoRubrica(scheda === "preferiti") };
+    if (openContact) return { ...base, ...this._contextContact() };
+    if (sheet === "recent") return { ...base, ...this._contextRecent() };
+    if (sheet === "contacts" || sheet === "favorites") {
+      return { ...base, ...this._contextContacts(sheet === "favorites") };
     }
 
-    const composto = this.stato.composto ?? "";
+    const composto = this.status.composto ?? "";
 
     return {
       ...base,
       composto,
       // La riga sotto il display dice a che punto sei: e' la sola cosa che
       // il telefono sa di un numero mentre lo stai ancora scrivendo.
-      numeroInfo: game.i18n.localize(composto
-        ? (attorePerNumero(normalizzaNumero(composto))
+      numberInfo: game.i18n.localize(composto
+        ? (actorForNumber(normalizeNumber(composto))
             ? "CPRX.NumberReachable"
             : "CPRX.NumberInDialing")
         : "CPRX.DialNumber"),
       // Le lettere sotto le cifre: su un tastierino ci sono, e senza si vede
       // subito che non e' un telefono.
-      tasti: [
-        { cifra: "1", lettere: "" }, { cifra: "2", lettere: "ABC" }, { cifra: "3", lettere: "DEF" },
-        { cifra: "4", lettere: "GHI" }, { cifra: "5", lettere: "JKL" }, { cifra: "6", lettere: "MNO" },
-        { cifra: "7", lettere: "PQRS" }, { cifra: "8", lettere: "TUV" }, { cifra: "9", lettere: "WXYZ" },
-        { cifra: "*", lettere: "" }, { cifra: "0", lettere: "+" }, { cifra: "#", lettere: "" }
+      buttons: [
+        { figure: "1", letters: "" }, { figure: "2", letters: "ABC" }, { figure: "3", letters: "DEF" },
+        { figure: "4", letters: "GHI" }, { figure: "5", letters: "JKL" }, { figure: "6", letters: "MNO" },
+        { figure: "7", letters: "PQRS" }, { figure: "8", letters: "TUV" }, { figure: "9", letters: "WXYZ" },
+        { figure: "*", letters: "" }, { figure: "0", letters: "+" }, { figure: "#", letters: "" }
       ]
     };
   },
 
   /** Lo storico: una riga per telefonata, con l'esito e l'ora. */
-  _contestoRecenti() {
-    const ora = (voce) => oraDi(momento(voce));
-    const giorno = (voce) => giornoDi(momento(voce));
+  _contextRecent() {
+    const ora = (entry) => timeOf(moment(entry));
+    const day = (entry) => dayOf(moment(entry));
 
-    const righe = chiamateRecenti(this.attore).map(r => {
-      const coperto = this._coperto(r.numero, r.anonimo);
+    const rows = callsRecent(this.actor).map(r => {
+      const hidden = this._hidden(r.number, r.anonymous);
       return {
-        idChiamata: r.idChiamata,
-        numero: r.numero,
-        coperto,
-        gruppo: r.gruppo,
-        nome: r.gruppo
-          ? (r.nomeGruppo || nomeGruppoPredefinito(r.membri))
-          : (coperto ? etichettaCoperta() : (nomePerNumero(this.attore, r.numero) || r.nome || r.numero)),
+        idCall: r.idCall,
+        number: r.number,
+        hidden,
+        group: r.group,
+        name: r.group
+          ? (r.nameGroup || nameGroupDefault(r.members))
+          : (hidden ? labelHidden() : (nameForNumber(this.actor, r.number) || r.name || r.number)),
         // Coperto vuol dire coperto anche qui: nei recenti il numero non si
         // scrive, e il tasto richiama lo stesso perche' passa da `data-numero`.
         // In un gruppo il numero non ce n'e' uno solo, quindi non se ne
         // scrive nessuno.
-        etichettaNumero: (coperto || r.gruppo) ? "" : r.numero,
-        esito: r.esito,
-        persa: r.esito === "persa",
-        icona: r.esito === "persa" ? "fa-solid fa-phone-slash"
-          : (r.esito === "fatta" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
-        quando: `${giorno(r)} · ${ora(r)}`
+        labelNumber: (hidden || r.group) ? "" : r.number,
+        outcome: r.outcome,
+        missed: r.outcome === "missed",
+        icon: r.outcome === "missed" ? "fa-solid fa-phone-slash"
+          : (r.outcome === "done" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
+        when: `${day(r)} · ${ora(r)}`
       };
     });
 
-    return { recenti: righe, haRecenti: righe.length > 0 };
+    return { recent: rows, haRecent: rows.length > 0 };
   },
 
   /**
@@ -136,41 +136,41 @@ export const metodi = {
    * `soloPreferiti` e' la stessa lista filtrata — una linguetta in meno da
    * mantenere, e i preferiti sono contatti, non un'altra cosa.
    */
-  _contestoRubrica(soloPreferiti = false) {
-    const coperti = numeriCoperti(this.attore);
-    const cerca = soloPreferiti ? "" : (this.stato.ricerca ?? "").trim().toLowerCase();
+  _contextContacts(onlyFavorites = false) {
+    const hiddenNumbers = numbersHidden(this.actor);
+    const search = onlyFavorites ? "" : (this.status.ricerca ?? "").trim().toLowerCase();
 
-    const rubrica = leggiVoci(this.attore, "contatti")
-      .filter(v => !soloPreferiti || v.preferito)
+    const contacts = readEntries(this.actor, "contacts")
+      .filter(v => !onlyFavorites || v.favorite)
       // La ricerca non guarda il numero: un numero coperto non si scrive,
       // e cercarlo lo farebbe emergere da quale riga resta in elenco.
-      .filter(v => !cerca || [v.nome, v.ruolo, v.handle]
-        .filter(Boolean).join(" ").toLowerCase().includes(cerca))
+      .filter(v => !search || [v.name, v.role, v.handle]
+        .filter(Boolean).join(" ").toLowerCase().includes(search))
       .map(v => {
-        const numero = v.numero ? normalizzaNumero(v.numero) : "";
-        const coperto = !!numero && coperti.has(numero);
+        const number = v.number ? normalizeNumber(v.number) : "";
+        const hidden = !!number && hiddenNumbers.has(number);
         return {
           id: v.id,
-          numero,
-          coperto,
-          preferito: !!v.preferito,
-          chiamabile: !!numero,
-          iniziale: iniziali(coperto ? etichettaCoperta() : (v.nome || numero || "—")),
-          nome: coperto ? etichettaCoperta() : (v.nome || numero || "—"),
-          sotto: coperto ? "" : [numero, v.ruolo, v.handle].filter(Boolean).join(" · ")
+          number,
+          hidden,
+          favorite: !!v.favorite,
+          callable: !!number,
+          initial: initials(hidden ? labelHidden() : (v.name || number || "—")),
+          name: hidden ? labelHidden() : (v.name || number || "—"),
+          under: hidden ? "" : [number, v.role, v.handle].filter(Boolean).join(" · ")
         };
       });
 
     return {
-      rubrica,
-      haRubrica: rubrica.length > 0,
-      mostraRubrica: true,
-      soloPreferiti,
-      ricerca: cerca ? (this.stato.ricerca ?? "") : "",
+      contacts,
+      haContacts: contacts.length > 0,
+      mostraContacts: true,
+      onlyFavorites,
+      ricerca: search ? (this.status.ricerca ?? "") : "",
       // Due elenchi vuoti diversi: «non hai contatti» e «non ne hai messo
       // nessuno fra i preferiti» non sono lo stesso problema.
-      vuotoRubrica: game.i18n.localize(
-        soloPreferiti ? "CPRX.NoFavorite" : "CPRX.NoContact")
+      emptyContacts: game.i18n.localize(
+        onlyFavorites ? "CPRX.NoFavorite" : "CPRX.NoContact")
     };
   },
 
@@ -182,85 +182,85 @@ export const metodi = {
    * La copertura vale qui come ovunque: di un numero coperto non si scrive
    * la cifra, non si offre di salvarlo in rubrica e non si apre in modifica.
    */
-  _contestoContatto() {
-    const numero = normalizzaNumero(this.stato.contattoNumero ?? "");
-    const voce = leggiVoci(this.attore, "contatti")
-      .find(v => v.numero && normalizzaNumero(v.numero) === numero) ?? null;
+  _contextContact() {
+    const number = normalizeNumber(this.status.contactNumber ?? "");
+    const entry = readEntries(this.actor, "contacts")
+      .find(v => v.number && normalizeNumber(v.number) === number) ?? null;
 
-    const coperto = this._coperto(numero, false);
-    const nome = coperto
-      ? etichettaCoperta()
-      : (voce?.nome || nomePerNumero(this.attore, numero) || numero);
+    const hidden = this._hidden(number, false);
+    const name = hidden
+      ? labelHidden()
+      : (entry?.name || nameForNumber(this.actor, number) || number);
 
-    const ora = (voce) => oraDi(momento(voce));
-    const giorno = (voce) => giornoDi(momento(voce));
+    const ora = (entry) => timeOf(moment(entry));
+    const day = (entry) => dayOf(moment(entry));
 
-    const storico = chiamateRecenti(this.attore)
-      .filter(r => !r.gruppo && r.numero === numero)
+    const history = callsRecent(this.actor)
+      .filter(r => !r.group && r.number === number)
       .slice(0, 6)
       .map(r => ({
-        esito: r.esito,
-        persa: r.esito === "persa",
-        icona: r.esito === "persa" ? "fa-solid fa-phone-slash"
-          : (r.esito === "fatta" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
-        etichetta: game.i18n.localize(ESITO_CHIAMATA[r.esito] ?? ESITO_CHIAMATA.fatta),
-        quando: `${giorno(r)} · ${ora(r)}`
+        outcome: r.outcome,
+        missed: r.outcome === "missed",
+        icon: r.outcome === "missed" ? "fa-solid fa-phone-slash"
+          : (r.outcome === "done" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
+        label: game.i18n.localize(OUTCOME_CALL[r.outcome] ?? OUTCOME_CALL.done),
+        when: `${day(r)} · ${ora(r)}`
       }));
 
-    const righe = [];
-    if (!coperto) righe.push({ etichetta: game.i18n.localize("CPRX.FieldNumber"), valore: numero });
-    if (voce?.ruolo) righe.push({ etichetta: game.i18n.localize("CPRX.FieldRole"), valore: voce.ruolo });
-    if (voce?.handle) righe.push({ etichetta: game.i18n.localize("CPRX.FieldHandle"), valore: voce.handle });
+    const rows = [];
+    if (!hidden) rows.push({ label: game.i18n.localize("CPRX.FieldNumber"), value: number });
+    if (entry?.role) rows.push({ label: game.i18n.localize("CPRX.FieldRole"), value: entry.role });
+    if (entry?.handle) rows.push({ label: game.i18n.localize("CPRX.FieldHandle"), value: entry.handle });
 
     return {
-      contatto: {
-        numero,
-        coperto,
-        nome,
-        iniziale: iniziali(nome),
-        sotto: voce?.ruolo || "",
-        note: coperto ? "" : (voce?.note || ""),
-        id: voce?.id ?? "",
-        inRubrica: !!voce,
-        preferito: !!voce?.preferito,
-        righe,
-        storico,
-        haStorico: storico.length > 0
+      contact: {
+        number,
+        hidden,
+        name,
+        initial: initials(name),
+        under: entry?.role || "",
+        notes: hidden ? "" : (entry?.notes || ""),
+        id: entry?.id ?? "",
+        inContacts: !!entry,
+        favorite: !!entry?.favorite,
+        rows,
+        history,
+        haHistory: history.length > 0
       }
     };
   },
 
   /** Aprire i recenti spegne il pallino delle perse. */
-  async _segnaChiamateViste() {
-    if (!segnoPerConto(this.attore)) return;
-    await this.attore.setFlag(MODULO, "chiamateViste", adesso());
+  async _markCallsViews() {
+    if (!markForAccount(this.actor)) return;
+    await this.actor.setFlag(MODULE, "callsViews", now());
   },
 };
 
-export const azioni = {
+export const actions = {
 
-  _onTelefonoScheda(event, target) {
-    this.stato.telefonoScheda = target.dataset.scheda;
+  _onPhoneSheet(event, target) {
+    this.status.phoneSheet = target.dataset.sheet;
     // Toccare una linguetta chiude la scheda di un contatto: la scheda sta
     // *sopra* le liste, non accanto, e restare aperti su un contatto mentre
     // in fondo si accende «recenti» non vorrebbe dire niente.
-    this.stato.contattoNumero = null;
-    this._scorrimento = 0;
-    if (this.stato.telefonoScheda === "recenti") this._segnaChiamateViste();
+    this.status.contactNumber = null;
+    this._scroll = 0;
+    if (this.status.phoneSheet === "recent") this._markCallsViews();
     this.render();
   },
 
-  _onApriContatto(event, target) {
-    const numero = normalizzaNumero(target.dataset.numero ?? "");
-    if (!numero) return;
-    this.stato = { ...this.stato, app: "telefono", contattoNumero: numero };
-    this._scorrimento = 0;
+  _onOpenContact(event, target) {
+    const number = normalizeNumber(target.dataset.number ?? "");
+    if (!number) return;
+    this.status = { ...this.status, app: "phone", contactNumber: number };
+    this._scroll = 0;
     this.render();
   },
 
-  _onChiudiContatto() {
-    this.stato = { ...this.stato, contattoNumero: null };
-    this._scorrimento = 0;
+  _onCloseContact() {
+    this.status = { ...this.status, contactNumber: null };
+    this._scroll = 0;
     this.render();
   },
 
@@ -268,16 +268,16 @@ export const azioni = {
    * La stella. Vale solo su chi e' gia' in rubrica: un preferito e' un
    * contatto marcato, non una seconda lista con dentro dei numeri.
    */
-  async _onPreferito(event, target) {
-    if (!this.attore?.isOwner) return;
+  async _onFavorite(event, target) {
+    if (!this.actor?.isOwner) return;
 
-    const numero = normalizzaNumero(target.dataset.numero ?? "");
-    const voci = leggiVoci(this.attore, "contatti");
-    const voce = voci.find(v => v.numero && normalizzaNumero(v.numero) === numero);
-    if (!voce) return;
+    const number = normalizeNumber(target.dataset.number ?? "");
+    const entries = readEntries(this.actor, "contacts");
+    const entry = entries.find(v => v.number && normalizeNumber(v.number) === number);
+    if (!entry) return;
 
-    await scriviVoci(this.attore, "contatti",
-      voci.map(v => (v === voce ? { ...v, preferito: !v.preferito } : v)));
+    await writeEntries(this.actor, "contacts",
+      entries.map(v => (v === entry ? { ...v, favorite: !v.favorite } : v)));
     this.render();
   },
 
@@ -286,15 +286,15 @@ export const azioni = {
    * Si rilegge sempre il campo prima, altrimenti un numero scritto a mano
    * verrebbe cancellato dal primo tasto premuto.
    */
-  _onCifra(event, target) {
-    const attuale = this.element.querySelector('[name="composto"]')?.value ?? this.stato.composto ?? "";
-    this.stato.composto = `${attuale}${target.dataset.cifra}`.slice(0, 12);
+  _onDigit(event, target) {
+    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.composto ?? "";
+    this.status.composto = `${current}${target.dataset.figure}`.slice(0, 12);
     this.render();
   },
 
-  _onCancellaCifra() {
-    const attuale = this.element.querySelector('[name="composto"]')?.value ?? this.stato.composto ?? "";
-    this.stato.composto = attuale.slice(0, -1);
+  _onDeleteDigit() {
+    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.composto ?? "";
+    this.status.composto = current.slice(0, -1);
     this.render();
   },
 };

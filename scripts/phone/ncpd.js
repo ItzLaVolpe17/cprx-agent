@@ -7,10 +7,10 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  schedario
+  records
 } from "../ncpd.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * NCPD: l'elenco degli schedati e nient'altro. Lo compila il master dalla
@@ -21,33 +21,33 @@ export const metodi = {
    * telefono di un personaggio, e da un telefono non si mette gente nel
    * casellario della polizia.
    */
-  _contestoNcpd() {
-    const voci = schedario();
-    const aperta = this.stato.scheda
-      ? voci.find(v => v.id === this.stato.scheda) ?? null
+  _contextNcpd() {
+    const entries = records();
+    const open = this.status.sheet
+      ? entries.find(v => v.id === this.status.sheet) ?? null
       : null;
 
     return {
-      vistaNcpd: true,
-      vuoto: voci.length === 0,
-      voci: voci.map(v => ({
+      viewNcpd: true,
+      empty: entries.length === 0,
+      entries: entries.map(v => ({
         id: v.id,
-        nome: v.nome,
-        riga: [v.alias, v.taglia ? `${v.taglia} eb` : ""].filter(Boolean).join(" · ")
+        name: v.name,
+        row: [v.alias, v.cut ? `${v.cut} eb` : ""].filter(Boolean).join(" · ")
       })),
-      scheda: aperta ? {
-        id: aperta.id ?? "",
-        nome: aperta.nome ?? "",
-        alias: aperta.alias ?? "",
-        taglia: aperta.taglia ?? "",
-        mandati: aperta.mandati ?? "",
-        precedenti: aperta.precedenti ?? ""
+      sheet: open ? {
+        id: open.id ?? "",
+        name: open.name ?? "",
+        alias: open.alias ?? "",
+        cut: open.cut ?? "",
+        sent: open.sent ?? "",
+        previous: open.previous ?? ""
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* ---------------------------------------------------------------- */
   /* NCPD                                                              */
@@ -60,14 +60,14 @@ export const azioni = {
    * chiude, niente altro. Chi scheda qualcuno lo fa dalla console del
    * master — anche quando a tenere in mano l'Agent e' il master stesso.
    */
-  _onSchedaApri(event, target) {
-    this.stato.scheda = target.dataset.id;
-    this._scorrimento = 0;
+  _onSheetOpen(event, target) {
+    this.status.sheet = target.dataset.id;
+    this._scroll = 0;
     this.render();
   },
 
-  _onSchedaAnnulla() {
-    this.stato.scheda = null;
+  _onSheetCancel() {
+    this.status.sheet = null;
     this.render();
   },
 };

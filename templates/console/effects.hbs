@@ -1,4 +1,4 @@
-  {{#if vistaMasterStati}}
+  {{#if viewMasterStates}}
   <div class="agent-screen">
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.StatesTitle"}}</span>
@@ -6,35 +6,35 @@
     </div>
     <p class="agent-note">{{localize "CPRX.StatesNote"}}</p>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.StatesEmpty"}}</p>
     {{else}}
-    {{#each righe}}
+    {{#each rows}}
     <div class="agent-section-row">
-      <span class="agent-label">{{this.nome}}</span>
+      <span class="agent-label">{{this.name}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each this.stati}}
-      <li class="agent-entry {{#if this.scaduto}}scaduto{{/if}}">
+      {{#each this.states}}
+      <li class="agent-entry {{#if this.expired}}expired{{/if}}">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          <span class="agent-entry-under">{{this.testo}} · {{this.nota}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.text}} · {{this.note}}</span>
         </div>
         <div class="agent-entry-actions">
-          {{#if this.scatta}}
-          <input type="text" name="watchNota-{{../id}}" class="agent-watch-note"
+          {{#if this.trigger}}
+          <input type="text" name="watchNote-{{../id}}" class="agent-watch-note"
                  placeholder="{{localize 'CPRX.WatchNotePlaceholder'}}" />
           <button type="button" data-action="watchTrigger" data-id="{{../id}}">
             <i class="fa-solid fa-bell"></i> {{localize "CPRX.WatchTrigger"}}
           </button>
           {{/if}}
-          {{#if this.fisso}}
+          {{#if this.fixed}}
           <span class="agent-label" title="{{localize 'CPRX.StatesFixedNote'}}">
             {{localize "CPRX.StatesFixed"}}
           </span>
-          {{else if this.gestisci}}
-          <button type="button" data-action="husHandled" data-id="{{../id}}" data-voce="{{this.voce}}">
+          {{else if this.handle}}
+          <button type="button" data-action="husHandled" data-id="{{../id}}" data-entry="{{this.entry}}">
             <i class="fa-solid fa-check"></i> {{localize "CPRX.StatesDone"}}
           </button>
           {{else}}

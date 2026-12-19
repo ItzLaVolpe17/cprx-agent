@@ -7,29 +7,29 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO, TIPO, adesso
+  MODULE, TYPE, now
 } from "../common.js";
 import {
-  assegnaNumero, numeroDi
+  assignNumber, numberOf
 } from "../network.js";
 import {
-  iniziali
+  initials
 } from "../hiding.js";
 import {
-  etichettaQuando, giornoDi, momento, oggiGioco, oraMondo
+  labelWhen, dayOf, moment, todayGame, timeWorld
 } from "../clock.js";
 import {
-  invia
+  send
 } from "../traffic.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  GARDEN_CARATTERI, PATCHPRO_SCHEDE, bozzePatch, gardenPatch, handleSocial,
-  tintaAvatar
+  GARDEN_CHARS, PATCHPRO_SHEETS, draftsPatch, gardenPatch, handleSocial,
+  tintAvatar
 } from "../garden.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Ziggurat Patch Pro: lo studio dietro la Patch. Non tiene un secondo
@@ -37,143 +37,143 @@ export const metodi = {
    * Gli iscritti del prototipo non ci sono: al loro posto ci sono i post e
    * i cuori veri, che sono numeri che al tavolo esistono.
    */
-  _contestoPatchpro() {
-    const scheda = PATCHPRO_SCHEDE.includes(this.stato.patchScheda)
-      ? this.stato.patchScheda
-      : "bozze";
+  _contextPatchpro() {
+    const sheet = PATCHPRO_SHEETS.includes(this.status.patchSheet)
+      ? this.status.patchSheet
+      : "drafts";
 
-    const mio = numeroDi(this.attore);
-    const miei = gardenPatch().filter(v => !!mio && v.numero === mio);
-    const bozze = bozzePatch(this.attore);
+    const mio = numberOf(this.actor);
+    const mine = gardenPatch().filter(v => !!mio && v.number === mio);
+    const drafts = draftsPatch(this.actor);
 
-    const quando = (voce) => etichettaQuando(voce);
-    const cuoriDi = (v) => (Array.isArray(v.cuori) ? v.cuori.length : 0);
+    const when = (entry) => labelWhen(entry);
+    const heartsOf = (v) => (Array.isArray(v.hearts) ? v.hearts.length : 0);
     // Le risposte che contano sono quelle degli altri: rispondersi da soli
     // non e' pubblico.
-    const risposteDi = (v) => (Array.isArray(v.commenti) ? v.commenti : [])
-      .filter(c => c.numero !== mio);
-    const coinvolgimento = (v) => cuoriDi(v) + risposteDi(v).length;
+    const repliesOf = (v) => (Array.isArray(v.comments) ? v.comments : [])
+      .filter(c => c.number !== mio);
+    const coinvolgimento = (v) => heartsOf(v) + repliesOf(v).length;
 
-    const cuoriTotali = miei.reduce((somma, v) => somma + cuoriDi(v), 0);
-    const risposteTotali = miei.reduce((somma, v) => somma + risposteDi(v).length, 0);
-    const media = miei.length ? (cuoriTotali + risposteTotali) / miei.length : 0;
+    const heartsTotals = mine.reduce((sum, v) => sum + heartsOf(v), 0);
+    const repliesTotals = mine.reduce((sum, v) => sum + repliesOf(v).length, 0);
+    const media = mine.length ? (heartsTotals + repliesTotals) / mine.length : 0;
 
     // Sette giorni, due serie vere: i post che hai pubblicato e le risposte
     // che ti sono arrivate. La colonna piu' alta fa da scala: con due post
     // la prima riempirebbe il grafico e sembrerebbe un record.
-    const giorno = 86400000;
-    const oggi = oggiGioco();
-    const dentro = (voce, inizio) => {
-      const ms = momento(voce);
-      return ms !== null && ms >= inizio && ms < inizio + giorno;
+    const day = 86400000;
+    const today = todayGame();
+    const inside = (entry, start) => {
+      const ms = moment(entry);
+      return ms !== null && ms >= start && ms < start + day;
     };
-    const tutteRisposte = miei.flatMap(v => risposteDi(v).map(c => ({ ...c, post: v })));
-    const settimana = Array.from({ length: 7 }, (_, i) => {
-      const inizio = oggi - (6 - i) * giorno;
+    const allReplies = mine.flatMap(v => repliesOf(v).map(c => ({ ...c, post: v })));
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const start = today - (6 - i) * day;
       return {
-        etichetta: giornoDi(inizio, { weekday: "narrow" }).toUpperCase(),
-        oggi: i === 6,
-        post: miei.filter(v => dentro(v, inizio)).length,
-        risposte: tutteRisposte.filter(c => dentro(c, inizio)).length
+        label: dayOf(start, { weekday: "narrow" }).toUpperCase(),
+        today: i === 6,
+        post: mine.filter(v => inside(v, start)).length,
+        replies: allReplies.filter(c => inside(c, start)).length
       };
     });
-    const massimo = Math.max(1, ...settimana.map(g => g.post + g.risposte));
+    const max = Math.max(1, ...week.map(g => g.post + g.replies));
 
-    const anteprima = (testo, n = 90) => {
-      const t = String(testo ?? "");
+    const preview = (text, n = 90) => {
+      const t = String(text ?? "");
       return t.length > n ? `${t.slice(0, n - 1)}…` : t;
     };
-    const pubblicato = (v) => ({
+    const published = (v) => ({
       id: v.id,
-      testo: v.testo ?? "",
-      quando: quando(v),
-      cuori: cuoriDi(v),
-      risposte: risposteDi(v).length
+      text: v.text ?? "",
+      when: when(v),
+      hearts: heartsOf(v),
+      replies: repliesOf(v).length
     });
 
-    const classifica = [...miei].sort((a, b) => coinvolgimento(b) - coinvolgimento(a)).slice(0, 10);
-    const migliore = Math.max(1, ...classifica.map(coinvolgimento));
+    const ranking = [...mine].sort((a, b) => coinvolgimento(b) - coinvolgimento(a)).slice(0, 10);
+    const best = Math.max(1, ...ranking.map(coinvolgimento));
 
-    const elenchi = {
-      bozze: [...bozze].reverse().map(v => ({
+    const lists = {
+      drafts: [...drafts].reverse().map(v => ({
         id: v.id,
-        testo: v.testo ?? "",
-        quando: quando(v),
-        caratteri: String(v.testo ?? "").length,
-        aperta: this.stato.patchBozza === v.id
+        text: v.text ?? "",
+        when: when(v),
+        chars: String(v.text ?? "").length,
+        open: this.status.patchDraft === v.id
       })),
-      pubblicate: [...miei].reverse().map(pubblicato),
-      top: classifica.map((v, i) => ({
-        ...pubblicato(v),
-        posto: i + 1,
-        testo: anteprima(v.testo),
-        punti: coinvolgimento(v),
-        pct: Math.round(coinvolgimento(v) / migliore * 100)
+      published: [...mine].reverse().map(published),
+      top: ranking.map((v, i) => ({
+        ...published(v),
+        spot: i + 1,
+        text: preview(v.text),
+        points: coinvolgimento(v),
+        pct: Math.round(coinvolgimento(v) / best * 100)
       })),
-      risposte: [...tutteRisposte]
-        .sort((a, b) => (momento(b) ?? b.quando ?? 0) - (momento(a) ?? a.quando ?? 0))
+      replies: [...allReplies]
+        .sort((a, b) => (moment(b) ?? b.when ?? 0) - (moment(a) ?? a.when ?? 0))
         .slice(0, 30)
         .map(c => ({
           id: c.post.id,
-          autore: c.autore || "—",
-          handle: handleSocial(c.autore),
-          iniziale: iniziali(c.autore || "—"),
-          tinta: tintaAvatar(c.autore),
-          testo: c.testo ?? "",
-          quando: quando(c),
-          suPost: anteprima(c.post.testo, 50)
+          author: c.author || "—",
+          handle: handleSocial(c.author),
+          initial: initials(c.author || "—"),
+          tint: tintAvatar(c.author),
+          text: c.text ?? "",
+          when: when(c),
+          onPost: preview(c.post.text, 50)
         }))
     };
 
     // L'editor: vuoto per una bozza nuova, pieno se ne stai riprendendo una.
-    const inModifica = bozze.find(v => v.id === this.stato.patchBozza) ?? null;
-    const io = identita(this.attore).handle;
+    const inEdit = drafts.find(v => v.id === this.status.patchDraft) ?? null;
+    const io = identity(this.actor).handle;
 
     return {
-      vistaPatchpro: true,
-      patchScheda: scheda,
-      patchSchede: PATCHPRO_SCHEDE.map(chiave => ({
-        chiave,
-        etichetta: game.i18n.localize(`CPRX.Patch${chiave.charAt(0).toUpperCase()}${chiave.slice(1)}`),
-        conta: { bozze: bozze.length, pubblicate: miei.length, top: 0, risposte: risposteTotali }[chiave] || "",
-        attiva: chiave === scheda
+      viewPatchpro: true,
+      patchSheet: sheet,
+      patchSheets: PATCHPRO_SHEETS.map(key => ({
+        key,
+        label: game.i18n.localize(`CPRX.Patch${key.charAt(0).toUpperCase()}${key.slice(1)}`),
+        count: { drafts: drafts.length, published: mine.length, top: 0, replies: repliesTotals }[key] || "",
+        active: key === sheet
       })),
-      patchIo: { nome: io, handle: handleSocial(io), iniziale: iniziali(io), tinta: tintaAvatar(io) },
-      patchNumeri: [
-        { valore: miei.length, etichetta: game.i18n.localize("CPRX.PatchKpiPost"), icona: "fa-solid fa-feather-pointed" },
-        { valore: cuoriTotali, etichetta: game.i18n.localize("CPRX.PatchKpiHearts"), icona: "fa-solid fa-heart" },
-        { valore: risposteTotali, etichetta: game.i18n.localize("CPRX.PatchKpiReplies"), icona: "fa-solid fa-comment" },
-        { valore: media.toFixed(1), etichetta: game.i18n.localize("CPRX.PatchKpiAverage"), icona: "fa-solid fa-chart-line" }
+      patchMe: { name: io, handle: handleSocial(io), initial: initials(io), tint: tintAvatar(io) },
+      patchNumbers: [
+        { value: mine.length, label: game.i18n.localize("CPRX.PatchKpiPost"), icon: "fa-solid fa-feather-pointed" },
+        { value: heartsTotals, label: game.i18n.localize("CPRX.PatchKpiHearts"), icon: "fa-solid fa-heart" },
+        { value: repliesTotals, label: game.i18n.localize("CPRX.PatchKpiReplies"), icon: "fa-solid fa-comment" },
+        { value: media.toFixed(1), label: game.i18n.localize("CPRX.PatchKpiAverage"), icon: "fa-solid fa-chart-line" }
       ],
-      patchSettimana: settimana.map(g => ({
+      patchWeek: week.map(g => ({
         ...g,
         // 85 e non 100: sopra la barra piu' alta ci sta la sua cifra.
-        altezzaPost: Math.round((g.post / massimo) * 85),
-        altezzaRisposte: Math.round((g.risposte / massimo) * 85),
-        totale: g.post + g.risposte
+        heightPost: Math.round((g.post / max) * 85),
+        heightReplies: Math.round((g.replies / max) * 85),
+        total: g.post + g.replies
       })),
-      patchCaratteri: GARDEN_CARATTERI,
-      patchTestoEditor: inModifica?.testo ?? "",
-      patchInModifica: !!inModifica,
-      patchElenco: elenchi[scheda],
-      patchVuoto: elenchi[scheda].length === 0,
-      patchVuotoTesto: game.i18n.localize(`CPRX.PatchEmpty${scheda.charAt(0).toUpperCase()}${scheda.slice(1)}`),
-      patchInBozze: scheda === "bozze",
-      patchInPubblicate: scheda === "pubblicate",
-      patchInTop: scheda === "top",
-      patchInRisposte: scheda === "risposte",
-      patchPuoScrivere: this.puoScrivere && !!mio
+      patchChars: GARDEN_CHARS,
+      patchTextEditor: inEdit?.text ?? "",
+      patchInEdit: !!inEdit,
+      patchList: lists[sheet],
+      patchEmpty: lists[sheet].length === 0,
+      patchEmptyText: game.i18n.localize(`CPRX.PatchEmpty${sheet.charAt(0).toUpperCase()}${sheet.slice(1)}`),
+      patchInDrafts: sheet === "drafts",
+      patchInPublished: sheet === "published",
+      patchInTop: sheet === "top",
+      patchInReplies: sheet === "replies",
+      patchCanWrite: this.canWrite && !!mio
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Ziggurat Patch Pro ------------------------------------------- */
 
-  _onPatchScheda(event, target) {
-    this.stato = { ...this.stato, patchScheda: target.dataset.scheda };
-    this._scorrimento = 0;
+  _onPatchSheet(event, target) {
+    this.status = { ...this.status, patchSheet: target.dataset.sheet };
+    this._scroll = 0;
     this.render();
   },
 
@@ -181,39 +181,39 @@ export const azioni = {
    * Salva l'editor nelle bozze. Se stavi riprendendo una bozza, la
    * aggiorna invece di farne una seconda.
    */
-  async _onPatchBozza() {
-    if (!this.puoScrivere) return;
+  async _onPatchDraft() {
+    if (!this.canWrite) return;
 
-    const campo = this.element.querySelector('[name="patchTesto"]');
-    const testo = (campo?.value ?? "").trim().slice(0, GARDEN_CARATTERI);
-    if (!testo) return;
+    const field = this.element.querySelector('[name="patchText"]');
+    const text = (field?.value ?? "").trim().slice(0, GARDEN_CHARS);
+    if (!text) return;
 
-    const bozze = bozzePatch(this.attore);
-    const indice = bozze.findIndex(v => v.id === this.stato.patchBozza);
-    const nuove = indice >= 0
-      ? bozze.map((v, i) => (i === indice ? { ...v, testo, mondo: oraMondo() } : v))
-      : [...bozze, { id: foundry.utils.randomID(), creato: adesso(), mondo: oraMondo(), testo }].slice(-40);
-    await this.attore.setFlag(MODULO, "patchpro", { bozze: nuove });
+    const drafts = draftsPatch(this.actor);
+    const index = drafts.findIndex(v => v.id === this.status.patchDraft);
+    const added = index >= 0
+      ? drafts.map((v, i) => (i === index ? { ...v, text, world: timeWorld() } : v))
+      : [...drafts, { id: foundry.utils.randomID(), created: now(), world: timeWorld(), text }].slice(-40);
+    await this.actor.setFlag(MODULE, "patchpro", { drafts: added });
 
-    if (campo) campo.value = "";
-    this.stato = { ...this.stato, patchBozza: null, patchScheda: "bozze" };
+    if (field) field.value = "";
+    this.status = { ...this.status, patchDraft: null, patchSheet: "drafts" };
     this.render();
   },
 
   /** Riprende una bozza nell'editor; toccandola di nuovo la lascia. */
-  _onPatchModifica(event, target) {
+  _onPatchEdit(event, target) {
     const id = target.dataset.id;
-    this.stato = { ...this.stato, patchBozza: this.stato.patchBozza === id ? null : id, patchScheda: "bozze" };
-    this._scorrimento = 0;
+    this.status = { ...this.status, patchDraft: this.status.patchDraft === id ? null : id, patchSheet: "drafts" };
+    this._scroll = 0;
     this.render();
   },
 
-  async _onPatchElimina(event, target) {
-    if (!this.puoScrivere) return;
-    await this.attore.setFlag(MODULO, "patchpro", {
-      bozze: bozzePatch(this.attore).filter(v => v.id !== target.dataset.id)
+  async _onPatchRemove(event, target) {
+    if (!this.canWrite) return;
+    await this.actor.setFlag(MODULE, "patchpro", {
+      drafts: draftsPatch(this.actor).filter(v => v.id !== target.dataset.id)
     });
-    if (this.stato.patchBozza === target.dataset.id) this.stato.patchBozza = null;
+    if (this.status.patchDraft === target.dataset.id) this.status.patchDraft = null;
     this.render();
   },
 
@@ -223,39 +223,39 @@ export const azioni = {
    * modulo evita ovunque. Si pubblica una bozza dall'elenco (`data-id`) o
    * quello che c'e' nell'editor; in tutti e due i casi la bozza se ne va.
    */
-  async _onPatchPubblica(event, target) {
-    if (!this.puoScrivere) return;
+  async _onPatchPublish(event, target) {
+    if (!this.canWrite) return;
 
-    const bozze = bozzePatch(this.attore);
-    const daElenco = target.dataset.id ? bozze.find(v => v.id === target.dataset.id) : null;
-    const campo = this.element.querySelector('[name="patchTesto"]');
-    const testo = (daElenco ? daElenco.testo : (campo?.value ?? "")).trim().slice(0, GARDEN_CARATTERI);
-    if (!testo) return;
-    const via = daElenco?.id ?? this.stato.patchBozza ?? null;
+    const drafts = draftsPatch(this.actor);
+    const fromList = target.dataset.id ? drafts.find(v => v.id === target.dataset.id) : null;
+    const field = this.element.querySelector('[name="patchText"]');
+    const text = (fromList ? fromList.text : (field?.value ?? "")).trim().slice(0, GARDEN_CHARS);
+    if (!text) return;
+    const via = fromList?.id ?? this.status.patchDraft ?? null;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    await invia({
-      tipo: TIPO.GARDEN,
-      da: mio,
-      daAttore: this.attore,
-      daNome: identita(this.attore).handle,
-      anonimo: false,
-      testo
+    await send({
+      type: TYPE.GARDEN,
+      from: mio,
+      fromActor: this.actor,
+      fromName: identity(this.actor).handle,
+      anonymous: false,
+      text
     });
 
     if (via) {
-      await this.attore.setFlag(MODULO, "patchpro", { bozze: bozze.filter(v => v.id !== via) });
+      await this.actor.setFlag(MODULE, "patchpro", { drafts: drafts.filter(v => v.id !== via) });
     }
 
     ui.notifications.info(game.i18n.localize("CPRX.GardenPublished"));
-    this.stato = { ...this.stato, patchScheda: "pubblicate", patchBozza: null };
+    this.status = { ...this.status, patchSheet: "published", patchDraft: null };
     this.render();
   },
 
   /** Un post o una risposta si apre in Garden, dov'e' la conversazione. */
-  _onPatchApriGarden(event, target) {
+  _onPatchOpenGarden(event, target) {
     this._vai("garden", { gardenPost: target.dataset.id || null });
   },
 };

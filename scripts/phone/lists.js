@@ -7,74 +7,74 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, adesso, formattaNota, spuntaNota, spunteNota, testoNota
+  APP, now, formatNote, checkNote, checksNote, textNote
 } from "../common.js";
 import {
-  normalizzaNumero
+  normalizeNumber
 } from "../network.js";
 import {
-  etichettaCoperta, iniziali, numeriCoperti
+  labelHidden, initials, numbersHidden
 } from "../hiding.js";
 import {
-  giornoDi, momento, momentoTesto, oraMondo
+  dayOf, moment, momentText, timeWorld
 } from "../clock.js";
 import {
-  etichettaStatoIncarico, incarichiPer
+  labelStatusGig, gigsFor
 } from "../gigs.js";
 import {
-  leggiVoci, scriviVoci
+  readEntries, writeEntries
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
-  _contestoElenco(def, voci) {
+  _contextList(def, entries) {
     // Un contatto che tiene il numero coperto non mostra niente: ne' nome,
     // ne' recapito, ne' numero. Resta la riga, e resta il collegamento.
-    const coperti = def.contattabile ? numeriCoperti(this.attore) : new Set();
-    const cerca = (this.stato.ricerca ?? "").trim().toLowerCase();
+    const hiddenNumbers = def.contactable ? numbersHidden(this.actor) : new Set();
+    const search = (this.status.ricerca ?? "").trim().toLowerCase();
 
-    const righe = voci.map(v => {
+    const rows = entries.map(v => {
       // I contatti con un numero si chiamano e si messaggiano dall'elenco.
-      const numero = def.contattabile?.(v) ? normalizzaNumero(v.numero) : null;
-      const coperto = !!numero && coperti.has(numero);
+      const number = def.contactable?.(v) ? normalizeNumber(v.number) : null;
+      const hidden = !!number && hiddenNumbers.has(number);
 
       return {
         id: v.id,
-        titolo: coperto ? etichettaCoperta() : def.titolo(v),
-        sottotitolo: coperto ? "" : def.sottotitolo(v),
+        title: hidden ? labelHidden() : def.title(v),
+        subtitle: hidden ? "" : def.subtitle(v),
         // Il corpo per intero, non la scia: una nota si legge dall'elenco,
         // e tre righe dicono molto piu' di sessanta caratteri. Senza i
         // segni: l'elenco taglia a tre righe, e un `**` mozzato si legge
         // peggio del testo. Formattata la si legge aprendola.
-        corpo: coperto ? "" : (def.formatta ? testoNota(v.testo) : (v.testo ?? "")),
-        spunte: def.formatta ? spunteNota(v.testo) : null,
-        quando: v.creato
-          ? giornoDi(momento(v), { day: "2-digit", month: "short" }).toUpperCase()
+        body: hidden ? "" : (def.format ? textNote(v.text) : (v.text ?? "")),
+        checks: def.format ? checksNote(v.text) : null,
+        when: v.created
+          ? dayOf(moment(v), { day: "2-digit", month: "short" }).toUpperCase()
           : "",
-        stato: v.stato ?? null,
-        daMaster: !!v.daMaster,
-        numero,
-        coperto
+        status: v.status ?? null,
+        fromMaster: !!v.fromMaster,
+        number,
+        hidden
       };
     })
       // La ricerca gira su quello che si vede gia': una riga coperta porta
       // `???` e una stringa vuota, quindi non c'e' niente da far emergere.
-      .filter(r => !cerca || `${r.titolo} ${r.sottotitolo}`.toLowerCase().includes(cerca));
+      .filter(r => !search || `${r.title} ${r.subtitle}`.toLowerCase().includes(search));
 
     return {
-      vistaLista: true,
-      formattato: !!def.formatta,
-      etichettaApp: game.i18n.localize(def.etichetta),
-      iconaApp: def.icona,
+      viewList: true,
+      formattato: !!def.format,
+      labelApp: game.i18n.localize(def.label),
+      iconApp: def.icon,
       // Il tasto in fondo dice cosa aggiunge, non «nuova voce»: in Note e'
       // una nota, in rubrica un contatto.
-      etichettaNuovo: game.i18n.localize(def.nuovo ?? "CPRX.NewEntry"),
-      ricerca: this.stato.ricerca ?? "",
-      vuoto: righe.length === 0,
-      voci: righe
+      labelNew: game.i18n.localize(def.new ?? "CPRX.NewEntry"),
+      ricerca: this.status.ricerca ?? "",
+      empty: rows.length === 0,
+      entries: rows
     };
   },
 
@@ -86,80 +86,80 @@ export const metodi = {
    * L'avanzamento non e' un campo — nessuno lo terrebbe aggiornato: viene
    * dallo stato, che e' l'unica cosa che al tavolo si cambia davvero.
    */
-  _contestoLavori(def, voci) {
-    const AVANZAMENTO = { proposto: 5, corso: 55, concluso: 100, fallito: 100 };
-    const chiusi = this.stato.filtroGig === "chiusi";
+  _contextJobs(def, entries) {
+    const PROGRESS = { proposed: 5, progress: 55, done: 100, failed: 100 };
+    const closed = this.status.filterGig === "closed";
 
     // Prima quelli del master, poi i propri. Un incarico del master non si
     // modifica da qui: lo stato lo cambia lui dalla console, e la riga lo
     // dice — «per tutta la squadra» o «solo per te».
-    const delMaster = incarichiPer(this.attore)
+    const ofMaster = gigsFor(this.actor)
       .slice()
-      .sort((a, b) => (b.creato ?? 0) - (a.creato ?? 0))
+      .sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
       .map(v => ({ ...v, _master: true }));
 
-    const righe = [...delMaster, ...voci]
+    const rows = [...ofMaster, ...entries]
       .filter(v => {
-        const finito = v.stato === "concluso" || v.stato === "fallito";
-        return chiusi ? finito : !finito;
+        const finished = v.status === "done" || v.status === "failed";
+        return closed ? finished : !finished;
       })
       .map(v => ({
         id: v.id,
-        titolo: def.titolo(v),
-        committente: v.committente ?? "",
-        iniziale: iniziali(v.committente || def.titolo(v)),
-        dettagli: v.dettagli ?? "",
-        ricompensa: v.ricompensa ? `${v.ricompensa} eb` : "",
-        stato: v.stato ?? "proposto",
-        etichettaStato: etichettaStatoIncarico(v.stato),
-        avanzamento: AVANZAMENTO[v.stato] ?? 5,
-        daMaster: !!v.daMaster || !!v._master,
-        delMaster: !!v._master,
-        etichettaPer: v._master
-          ? game.i18n.localize(v.per === "*" ? "CPRX.GigForTeam" : "CPRX.GigForYou")
+        title: def.title(v),
+        client: v.client ?? "",
+        initial: initials(v.client || def.title(v)),
+        details: v.details ?? "",
+        reward: v.reward ? `${v.reward} eb` : "",
+        status: v.status ?? "proposed",
+        labelStatus: labelStatusGig(v.status),
+        progress: PROGRESS[v.status] ?? 5,
+        fromMaster: !!v.fromMaster || !!v._master,
+        ofMaster: !!v._master,
+        labelFor: v._master
+          ? game.i18n.localize(v.for === "*" ? "CPRX.GigForTeam" : "CPRX.GigForYou")
           : "",
-        perSquadra: v._master && v.per === "*"
+        forTeam: v._master && v.for === "*"
       }));
 
     return {
-      vistaLavori: true,
-      etichettaApp: game.i18n.localize(def.etichetta),
-      iconaApp: def.icona,
-      vuoto: righe.length === 0,
-      lavori: righe,
-      filtriGig: [
-        { chiave: "aperti", etichetta: game.i18n.localize("CPRX.GigActive"), attiva: !chiusi },
-        { chiave: "chiusi", etichetta: game.i18n.localize("CPRX.GigCompleted"), attiva: chiusi }
+      viewJobs: true,
+      labelApp: game.i18n.localize(def.label),
+      iconApp: def.icon,
+      empty: rows.length === 0,
+      jobs: rows,
+      filtersGig: [
+        { key: "open", label: game.i18n.localize("CPRX.GigActive"), active: !closed },
+        { key: "closed", label: game.i18n.localize("CPRX.GigCompleted"), active: closed }
       ]
     };
   },
 
-  _contestoModulo(def, voci) {
-    const esistente = this.stato.modifica === "nuovo"
+  _contextForm(def, entries) {
+    const esistente = this.status.edit === "new"
       ? {}
-      : voci.find(v => v.id === this.stato.modifica) ?? {};
+      : entries.find(v => v.id === this.status.edit) ?? {};
 
     return {
-      vistaForm: true,
-      etichettaApp: game.i18n.localize(def.etichetta),
-      nuovo: this.stato.modifica === "nuovo",
-      campi: def.campi.map(c => ({
-        chiave: c.chiave,
-        etichetta: game.i18n.localize(c.etichetta),
-        richiesto: !!c.richiesto,
-        valore: esistente[c.chiave] ?? c.predefinito ?? "",
-        eTesto: c.tipo === "text",
-        eNumero: c.tipo === "number",
-        eArea: c.tipo === "textarea",
-        righe: c.righe ?? 4,
-        aiuto: c.aiuto ? game.i18n.localize(c.aiuto) : "",
-        eSelect: c.tipo === "select",
-        eCheck: c.tipo === "check",
-        acceso: c.tipo === "check" && !!esistente[c.chiave],
-        opzioni: (c.opzioni ?? []).map(o => ({
-          valore: o.valore,
-          etichetta: game.i18n.localize(o.etichetta),
-          selezionato: (esistente[c.chiave] ?? c.predefinito) === o.valore
+      viewForm: true,
+      labelApp: game.i18n.localize(def.label),
+      new: this.status.edit === "new",
+      fields: def.fields.map(c => ({
+        key: c.key,
+        label: game.i18n.localize(c.label),
+        requested: !!c.requested,
+        value: esistente[c.key] ?? c.default ?? "",
+        eText: c.type === "text",
+        eNumber: c.type === "number",
+        eArea: c.type === "textarea",
+        rows: c.rows ?? 4,
+        help: c.help ? game.i18n.localize(c.help) : "",
+        eSelect: c.type === "select",
+        eCheck: c.type === "check",
+        on: c.type === "check" && !!esistente[c.key],
+        options: (c.options ?? []).map(o => ({
+          value: o.value,
+          label: game.i18n.localize(o.label),
+          selezionato: (esistente[c.key] ?? c.default) === o.value
         }))
       }))
     };
@@ -170,20 +170,20 @@ export const metodi = {
    * spuntano toccandole. La matita porta al modulo, e salvando si torna
    * qui — `notaAperta` resta in `stato` mentre si modifica.
    */
-  _contestoNota(def, nota) {
-    const spunte = spunteNota(nota.testo);
+  _contextNote(def, note) {
+    const checks = checksNote(note.text);
     return {
-      vistaNota: true,
-      etichettaApp: game.i18n.localize(def.etichetta),
-      iconaApp: def.icona,
-      nota: {
-        id: nota.id,
-        titolo: def.titolo(nota),
-        quando: nota.creato ? momentoTesto(momento(nota)) : "",
-        daMaster: !!nota.daMaster,
-        html: formattaNota(nota.testo, { spuntabile: this.puoScrivere, id: nota.id }),
-        vuota: !String(nota.testo ?? "").trim(),
-        spunte: spunte.totali ? spunte : null
+      viewNote: true,
+      labelApp: game.i18n.localize(def.label),
+      iconApp: def.icon,
+      note: {
+        id: note.id,
+        title: def.title(note),
+        when: note.created ? momentText(moment(note)) : "",
+        fromMaster: !!note.fromMaster,
+        html: formatNote(note.text, { checkable: this.canWrite, id: note.id }),
+        empty: !String(note.text ?? "").trim(),
+        checks: checks.totals ? checks : null
       }
     };
   },
@@ -192,30 +192,30 @@ export const metodi = {
    * Chiudere il modulo di un'App che vive dentro un'altra riporta li', non a
    * un elenco che non esiste: la rubrica sta dentro Phone.
    */
-  _tornaDentro() {
-    const dentro = APP[this.stato.app]?.dentro;
-    if (!dentro) return false;
-    this._vai(dentro, { telefonoScheda: "contatti" });
+  _backInside() {
+    const inside = APP[this.status.app]?.inside;
+    if (!inside) return false;
+    this._vai(inside, { phoneSheet: "contacts" });
     return true;
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /** Le due pillole sopra gli incarichi: aperti, o gia' chiusi. */
-  _onFiltroGig(event, target) {
-    this.stato = { ...this.stato, filtroGig: target.dataset.filtro };
-    this._scorrimento = 0;
+  _onFilterGig(event, target) {
+    this.status = { ...this.status, filterGig: target.dataset.filter };
+    this._scroll = 0;
     this.render();
   },
 
   // `data-app` apre il modulo di un'altra App: serve alla rubrica, che vive
   // dentro Phone e non ha un elenco suo da cui partire.
-  _onNuovo(event, target) {
-    if (!this.puoScrivere) return;
+  _onNew(event, target) {
+    if (!this.canWrite) return;
     const app = target?.dataset?.app;
-    if (app && app !== this.stato.app) this.stato = { app, modifica: "nuovo" };
-    else this.stato.modifica = "nuovo";
+    if (app && app !== this.status.app) this.status = { app, edit: "new" };
+    else this.status.edit = "new";
     this.render();
   },
 
@@ -223,35 +223,35 @@ export const azioni = {
    * Il modulo mostra i campi per esteso, numero compreso: un contatto coperto
    * — quelli salvati prima che la copertura tenesse — non si apre.
    */
-  _onModifica(event, target) {
-    const app = target.dataset.app || this.stato.app;
-    const voce = leggiVoci(this.attore, app).find(v => v.id === target.dataset.id);
-    if (app === "contatti" && this._coperto(voce?.numero)) {
+  _onEdit(event, target) {
+    const app = target.dataset.app || this.status.app;
+    const entry = readEntries(this.actor, app).find(v => v.id === target.dataset.id);
+    if (app === "contacts" && this._hidden(entry?.number)) {
       ui.notifications.warn(game.i18n.localize("CPRX.ContactHidden"));
       return;
     }
 
-    if (app !== this.stato.app) this.stato = { app, modifica: target.dataset.id };
-    else this.stato.modifica = target.dataset.id;
+    if (app !== this.status.app) this.status = { app, edit: target.dataset.id };
+    else this.status.edit = target.dataset.id;
     this.render();
   },
 
-  _onAnnulla() {
-    if (this._tornaDentro()) return;
-    this.stato.modifica = null;
+  _onCancel() {
+    if (this._backInside()) return;
+    this.status.edit = null;
     this.render();
   },
 
-  _onNotaApri(event, target) {
+  _onNoteOpen(event, target) {
     // I tasti dentro la scheda (matita, cestino) hanno la loro azione:
     // ApplicationV2 prende il `data-action` piu' vicino, quindi qui ci si
     // arriva solo toccando la scheda fuori da quei tasti.
-    this.stato.notaAperta = target.dataset.id;
+    this.status.noteOpen = target.dataset.id;
     this.render();
   },
 
-  _onNotaChiudi() {
-    this.stato.notaAperta = null;
+  _onNoteClose() {
+    this.status.noteOpen = null;
     this.render();
   },
 
@@ -260,16 +260,16 @@ export const azioni = {
    * quella resa: se nel frattempo e' cambiata, `spuntaNota()` non tocca una
    * riga che non e' piu' una casella.
    */
-  async _onNotaSpunta(event, target) {
-    if (!this.puoScrivere) return;
-    const app = this.stato.app;
-    const voci = leggiVoci(this.attore, app);
-    const indice = voci.findIndex(v => v.id === target.dataset.id);
-    if (indice < 0) return;
-    const testo = spuntaNota(voci[indice].testo, Number(target.dataset.riga));
-    if (testo === voci[indice].testo) return;
-    voci[indice] = { ...voci[indice], testo };
-    await scriviVoci(this.attore, app, voci);
+  async _onNoteCheck(event, target) {
+    if (!this.canWrite) return;
+    const app = this.status.app;
+    const entries = readEntries(this.actor, app);
+    const index = entries.findIndex(v => v.id === target.dataset.id);
+    if (index < 0) return;
+    const text = checkNote(entries[index].text, Number(target.dataset.row));
+    if (text === entries[index].text) return;
+    entries[index] = { ...entries[index], text };
+    await writeEntries(this.actor, app, entries);
     this.render();
   },
 
@@ -277,61 +277,61 @@ export const azioni = {
   /* Voci di contatti, lavori, note                                    */
   /* ---------------------------------------------------------------- */
 
-  async _onElimina(event, target) {
-    if (!this.puoScrivere) return;
+  async _onRemove(event, target) {
+    if (!this.canWrite) return;
     const id = target.dataset.id;
 
-    const conferma = await Agent._chiediConferma(
+    const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.ConfirmRemoveTitle"),
       game.i18n.localize("CPRX.ConfirmRemoveText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    const voci = leggiVoci(this.attore, this.stato.app).filter(v => v.id !== id);
-    await scriviVoci(this.attore, this.stato.app, voci);
-    if (this.stato.notaAperta === id) this.stato.notaAperta = null;
-    if (this._tornaDentro()) return;
+    const entries = readEntries(this.actor, this.status.app).filter(v => v.id !== id);
+    await writeEntries(this.actor, this.status.app, entries);
+    if (this.status.noteOpen === id) this.status.noteOpen = null;
+    if (this._backInside()) return;
     this.render();
   },
 
-  async _onSalva() {
-    if (!this.puoScrivere) return;
+  async _onSave() {
+    if (!this.canWrite) return;
 
-    const def = APP[this.stato.app];
-    const voci = leggiVoci(this.attore, this.stato.app);
-    const nuovo = this.stato.modifica === "nuovo";
+    const def = APP[this.status.app];
+    const entries = readEntries(this.actor, this.status.app);
+    const fresh = this.status.edit === "new";
 
-    const dati = {};
-    for (const c of def.campi) {
-      const campo = this.element.querySelector(`[name="${c.chiave}"]`);
-      if (!campo) continue;
-      if (c.tipo === "check") dati[c.chiave] = campo.checked;
-      else if (c.tipo === "number") dati[c.chiave] = Number(campo.value) || 0;
-      else if (c.numero) dati[c.chiave] = normalizzaNumero(campo.value);
-      else dati[c.chiave] = campo.value.trim();
+    const data = {};
+    for (const c of def.fields) {
+      const field = this.element.querySelector(`[name="${c.key}"]`);
+      if (!field) continue;
+      if (c.type === "check") data[c.key] = field.checked;
+      else if (c.type === "number") data[c.key] = Number(field.value) || 0;
+      else if (c.number) data[c.key] = normalizeNumber(field.value);
+      else data[c.key] = field.value.trim();
     }
 
-    const obbligatorio = def.campi.find(c => c.richiesto);
-    if (obbligatorio && !dati[obbligatorio.chiave]) {
+    const required = def.fields.find(c => c.requested);
+    if (required && !data[required.key]) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    if (nuovo) {
-      voci.push({
+    if (fresh) {
+      entries.push({
         id: foundry.utils.randomID(),
-        creato: adesso(), mondo: oraMondo(),
-        daMaster: game.user.isGM && !this.attore.testUserPermission(game.user, "OWNER", { exact: true }),
-        ...dati
+        created: now(), world: timeWorld(),
+        fromMaster: game.user.isGm && !this.actor.testUserPermission(game.user, "OWNER", { exact: true }),
+        ...data
       });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.modifica);
-      if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
+      const index = entries.findIndex(v => v.id === this.status.edit);
+      if (index >= 0) entries[index] = { ...entries[index], ...data };
     }
 
-    await scriviVoci(this.attore, this.stato.app, voci);
-    if (this._tornaDentro()) return;
-    this.stato.modifica = null;
+    await writeEntries(this.actor, this.status.app, entries);
+    if (this._backInside()) return;
+    this.status.edit = null;
     this.render();
   },
 };

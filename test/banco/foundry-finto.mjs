@@ -12,32 +12,32 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** L'istante fisso del banco: tutte le fotografie sono scattate qui. */
-export const ADESSO = Date.UTC(2077, 2, 31, 2, 14, 0);
+export const NOW = Date.UTC(2077, 2, 31, 2, 14, 0);
 
 /**
  * `Date` con l'orologio fermo. Solo `Date.now()` e `new Date()` senza
  * argomenti cambiano: una data costruita da un numero resta quella.
  */
-function fermaOrologio() {
+function stopClock() {
   const Vera = globalThis.Date;
-  class DataFerma extends Vera {
+  class DateStop extends Vera {
     constructor(...argomenti) {
-      super(...(argomenti.length ? argomenti : [ADESSO]));
+      super(...(argomenti.length ? argomenti : [NOW]));
     }
-    static now() { return ADESSO; }
+    static now() { return NOW; }
   }
-  globalThis.Date = DataFerma;
+  globalThis.Date = DateStop;
 }
 
 /** Una Collection di Foundry, ridotta: un array con `get` e `getName`. */
 export class Raccolta extends Array {
   get(id) { return this.find(x => x.id === id); }
-  getName(nome) { return this.find(x => x.name === nome); }
+  getName(name) { return this.find(x => x.name === name); }
   get contents() { return [...this]; }
 }
 
 /** Un attore: flag in memoria, sempre posseduto da chi guarda. */
-export class AttoreFinto {
+export class ActorFinto {
   constructor({ id, name, img = "", type = "character", system = {}, items = [], flags = {} }) {
     this.id = id;
     this._id = id;
@@ -50,41 +50,41 @@ export class AttoreFinto {
     this.flags = { "cprx-agent": { ...flags } };
     this.isOwner = true;
   }
-  getFlag(ambito, chiave) { return this.flags[ambito]?.[chiave]; }
-  async setFlag(ambito, chiave, valore) {
-    (this.flags[ambito] ??= {})[chiave] = valore;
+  getFlag(ambito, key) { return this.flags[ambito]?.[key]; }
+  async setFlag(ambito, key, value) {
+    (this.flags[ambito] ??= {})[key] = value;
     return this;
   }
-  async unsetFlag(ambito, chiave) {
-    delete this.flags[ambito]?.[chiave];
+  async unsetFlag(ambito, key) {
+    delete this.flags[ambito]?.[key];
     return this;
   }
   testUserPermission() { return true; }
 }
 
 /** I file di lingua del modulo, letti come li leggerebbe Foundry. */
-function caricaLingua(radice, lingua) {
+function loadLingua(radice, lingua) {
   return JSON.parse(fs.readFileSync(path.join(radice, "lang", `${lingua}.json`), "utf8"));
 }
 
-function formatta(testo, dati = {}) {
-  return String(testo).replace(/\{(\w+)\}/g, (tutto, chiave) =>
-    chiave in dati ? String(dati[chiave]) : tutto);
+function format(text, data = {}) {
+  return String(text).replace(/\{(\w+)\}/g, (tutto, key) =>
+    key in data ? String(data[key]) : tutto);
 }
 
 /**
  * Mette in `globalThis` quello che `agent.js` si aspetta di trovare.
  * Torna gli hook di `init` registrati, da chiamare dopo l'import.
  */
-export function installaFoundry({ radice, lingua = "en" }) {
-  fermaOrologio();
-  const testi = caricaLingua(radice, lingua);
+export function installFoundry({ radice, lingua = "en" }) {
+  stopClock();
+  const testi = loadLingua(radice, lingua);
   const hookInit = [];
-  const impostazioni = new Map();
-  let contatore = 0;
+  const settings = new Map();
+  let counter = 0;
 
   class ApplicationV2 {
-    constructor(opzioni = {}) { this.options = opzioni; }
+    constructor(options = {}) { this.options = options; }
     render() { return this; }
     close() { return this; }
     setPosition() { return this; }
@@ -102,55 +102,55 @@ export function installaFoundry({ radice, lingua = "en" }) {
       }
     },
     utils: {
-      getProperty(oggetto, percorso) {
-        return String(percorso).split(".").reduce((o, k) => o?.[k], oggetto);
+      getProperty(subject, keyPath) {
+        return String(keyPath).split(".").reduce((o, k) => o?.[k], subject);
       },
       // Identificativi stabili: due giri del banco devono dare la stessa resa.
       randomID(lunghezza = 16) {
-        contatore += 1;
-        return `banco${String(contatore).padStart(lunghezza - 5, "0")}`.slice(0, lunghezza);
+        counter += 1;
+        return `bench${String(counter).padStart(lunghezza - 5, "0")}`.slice(0, lunghezza);
       }
     },
     audio: { AudioHelper: { play() {} } }
   };
 
-  const utente = { id: "utenteGiocatore", name: "Giocatore", isGM: false, active: true };
-  const master = { id: "utenteMaster", name: "Master", isGM: true, active: true };
+  const user = { id: "userPlayer", name: "Giocatore", isGm: false, active: true };
+  const master = { id: "userMaster", name: "Master", isGm: true, active: true };
 
   globalThis.game = {
     i18n: {
       lang: lingua,
-      localize: (chiave) => testi[chiave] ?? chiave,
-      format: (chiave, dati) => formatta(testi[chiave] ?? chiave, dati),
-      has: (chiave) => chiave in testi
+      localize: (key) => testi[key] ?? key,
+      format: (key, data) => format(testi[key] ?? key, data),
+      has: (key) => key in testi
     },
     settings: {
       // Come in Foundry: le definizioni registrate, per chiave completa.
       settings: new Map(),
-      register(modulo, chiave, definizione) {
-        impostazioni.set(`${modulo}.${chiave}`, { definizione, valore: definizione.default });
-        this.settings.set(`${modulo}.${chiave}`, { key: chiave, namespace: modulo, ...definizione });
+      register(form, key, definizione) {
+        settings.set(`${form}.${key}`, { definizione, value: definizione.default });
+        this.settings.set(`${form}.${key}`, { key: key, namespace: form, ...definizione });
       },
-      get(modulo, chiave) {
-        const voce = impostazioni.get(`${modulo}.${chiave}`);
-        if (!voce) throw new Error(`banco: impostazione non registrata ${modulo}.${chiave}`);
-        return voce.valore;
+      get(form, key) {
+        const entry = settings.get(`${form}.${key}`);
+        if (!entry) throw new Error(`banco: impostazione non registrata ${form}.${key}`);
+        return entry.value;
       },
-      async set(modulo, chiave, valore) {
-        const voce = impostazioni.get(`${modulo}.${chiave}`);
-        if (!voce) throw new Error(`banco: impostazione non registrata ${modulo}.${chiave}`);
-        voce.valore = valore;
-        return valore;
+      async set(form, key, value) {
+        const entry = settings.get(`${form}.${key}`);
+        if (!entry) throw new Error(`banco: impostazione non registrata ${form}.${key}`);
+        entry.value = value;
+        return value;
       }
     },
-    user: utente,
-    users: Raccolta.from([utente, master]),
+    user: user,
+    users: Raccolta.from([user, master]),
     actors: new Raccolta(),
     messages: new Raccolta(),
     packs: new Raccolta(),
     // Il contatore del mondo vale l'ora del banco in secondi: con `dataZero`
     // al 1970 (lo mette banco.mjs) la data di Night City e' quella di `ADESSO`.
-    time: { worldTime: Math.floor(ADESSO / 1000), advance: async () => {} },
+    time: { worldTime: Math.floor(NOW / 1000), advance: async () => {} },
     system: { id: "cyberpunk-red-core" },
     modules: new Map([["cprx-agent", { id: "cprx-agent", active: true }]])
   };
@@ -162,7 +162,7 @@ export function installaFoundry({ radice, lingua = "en" }) {
   };
   globalThis.Hooks = {
     on: silenzio,
-    once(nome, funzione) { if (nome === "init") hookInit.push(funzione); },
+    once(name, funzione) { if (name === "init") hookInit.push(funzione); },
     callAll: silenzio
   };
   globalThis.ChatMessage = { create: async () => null, getSpeaker: () => ({}) };

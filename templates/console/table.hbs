@@ -1,4 +1,4 @@
-  {{#if vistaMasterTavolo}}
+  {{#if viewMasterTable}}
   <div class="agent-screen">
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.Table"}}</span>
@@ -7,9 +7,9 @@
     <p class="agent-note">{{localize "CPRX.TableNote"}}</p>
 
     <div class="agent-row">
-      <select name="candidato">
-        {{#each candidati}}
-        <option value="{{this.id}}">{{this.nome}} — {{this.numero}}</option>
+      <select name="candidate">
+        {{#each candidates}}
+        <option value="{{this.id}}">{{this.name}} — {{this.number}}</option>
         {{/each}}
       </select>
       <button type="button" class="agent-primary" data-action="addPlayer">
@@ -17,15 +17,15 @@
       </button>
     </div>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each giocatori}}
+      {{#each players}}
       <li class="agent-entry">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          <span class="agent-entry-under">{{this.numero}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.number}}</span>
         </div>
         <div class="agent-entry-actions">
           <button type="button" data-action="impersonate" data-id="{{this.id}}"
@@ -49,29 +49,29 @@
     </div>
     <p class="agent-note">{{localize "CPRX.RepConsoleNote"}}</p>
 
-    {{#each giocatori}}
+    {{#each players}}
     <div class="agent-dt-row">
       <div class="agent-dt-head">
         <i class="fa-solid fa-tower-broadcast"></i>
-        <span class="agent-dt-name">{{this.nome}}</span>
+        <span class="agent-dt-name">{{this.name}}</span>
         <span class="agent-dt-status">
-          {{#if this.repNota}}{{this.rep}} · {{this.repLivello}}{{else}}{{localize "CPRX.RepNotRead"}}{{/if}}
+          {{#if this.repNote}}{{this.rep}} · {{this.repLevel}}{{else}}{{localize "CPRX.RepNotRead"}}{{/if}}
         </span>
       </div>
-      {{#if this.repNota}}
+      {{#if this.repNote}}
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.RepReason"}}</span>
-        <input type="text" name="repMotivo-{{this.id}}"
+        <input type="text" name="repReason-{{this.id}}"
                placeholder="{{localize 'CPRX.RepReasonExample'}}" />
       </label>
       <div class="agent-form-actions">
-        <button type="button" data-action="repMove" data-id="{{this.id}}" data-quanto="-1">−1</button>
+        <button type="button" data-action="repMove" data-id="{{this.id}}" data-howMuch="-1">−1</button>
         {{!-- Tre tasti uguali: togliere e dare REP sono la stessa decisione,
               e un +1 pieno accanto a un −1 vuoto suggeriva quale premere. --}}
         <button type="button" data-action="repMove"
-                data-id="{{this.id}}" data-quanto="1">+1</button>
+                data-id="{{this.id}}" data-howMuch="1">+1</button>
         <button type="button" data-action="repMove"
-                data-id="{{this.id}}" data-quanto="2">+2</button>
+                data-id="{{this.id}}" data-howMuch="2">+2</button>
       </div>
       {{/if}}
     </div>

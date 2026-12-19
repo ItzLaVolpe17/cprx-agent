@@ -1,35 +1,35 @@
-  {{#if vistaMasterCorp}}
+  {{#if viewMasterCorp}}
   <div class="agent-screen">
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.CorpArchive"}}</span>
       <span class="agent-rule"></span>
     </div>
 
-    {{#if scheda}}
+    {{#if sheet}}
     <div class="agent-form">
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CorpType"}}</span>
-        <select name="corpTipo">
-          {{#each scheda.tipi}}
-          <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.etichetta}}</option>
+        <select name="corpType">
+          {{#each sheet.types}}
+          <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>{{this.label}}</option>
           {{/each}}
         </select>
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.FieldTitle"}} *</span>
-        <input type="text" name="corpTitolo" value="{{scheda.titolo}}" />
+        <input type="text" name="corpTitle" value="{{sheet.title}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CorpRecipient"}}</span>
-        <select name="corpDestinataria">
-          {{#each scheda.corporazioni}}
-          <option value="{{this.chiave}}" {{#if this.scelta}}selected{{/if}}>{{this.nome}}</option>
+        <select name="corpRecipient">
+          {{#each sheet.corporations}}
+          <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.name}}</option>
           {{/each}}
         </select>
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CorpTag"}}</span>
-        <input type="text" name="corpTag" value="{{scheda.tag}}"
+        <input type="text" name="corpTag" value="{{sheet.tag}}"
                placeholder="{{localize 'CPRX.CorpTagNote'}}" />
       </label>
       {{!-- Le due chiavi che legge un genere solo: la soglia di un accesso e
@@ -37,15 +37,15 @@
             avrebbe voluto dire un secondo modulo per ogni genere. --}}
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CorpLevelArea"}}</span>
-        <input type="number" name="corpLivelloArea" min="1" max="5" step="1" value="{{scheda.livello}}" />
+        <input type="number" name="corpLevelArea" min="1" max="5" step="1" value="{{sheet.level}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CorpAmount"}}</span>
-        <input type="number" name="corpImporto" min="0" step="1" value="{{scheda.importo}}" />
+        <input type="number" name="corpAmount" min="0" step="1" value="{{sheet.amount}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.FieldText"}}</span>
-        <textarea name="corpTesto" rows="4">{{scheda.testo}}</textarea>
+        <textarea name="corpText" rows="4">{{sheet.text}}</textarea>
       </label>
 
       <div class="agent-form-actions">
@@ -55,9 +55,9 @@
         <button type="button" data-action="fileCancel">{{localize "CPRX.Cancel"}}</button>
       </div>
 
-      {{#unless scheda.nuova}}
+      {{#unless sheet.new}}
       <button type="button" class="agent-red agent-confirm" data-action="corpNoticeRemove"
-              data-id="{{scheda.id}}">
+              data-id="{{sheet.id}}">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
       {{/unless}}
@@ -68,15 +68,15 @@
       <i class="fa-solid fa-plus"></i> {{localize "CPRX.CorpNewEntry"}}
     </button>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.CorpArchiveEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each voci}}
+      {{#each entries}}
       <li class="agent-entry">
         <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
-          <span class="agent-entry-title">{{this.titolo}}</span>
-          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
+          <span class="agent-entry-title">{{this.title}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
         </button>
         <div class="agent-entry-actions">
           <button type="button" class="agent-only-icon" data-action="corpNoticeRemove" data-id="{{this.id}}"
@@ -97,39 +97,39 @@
     {{#if haBadge}}
     <ul class="agent-list">
       {{#each badge}}
-      <li class="agent-account-row" data-riga>
+      <li class="agent-account-row" data-row>
         <div class="agent-account-who">
-          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">
-            {{#if this.haCorp}}{{this.corp}} · {{this.numero}}{{else}}{{localize "CPRX.CorpNo"}}{{/if}}
-            {{#unless this.attivo}} · {{localize "CPRX.CorpSuspended"}}{{/unless}}
+            {{#if this.haCorp}}{{this.corp}} · {{this.number}}{{else}}{{localize "CPRX.CorpNo"}}{{/if}}
+            {{#unless this.enabled}} · {{localize "CPRX.CorpSuspended"}}{{/unless}}
           </span>
         </div>
         <div class="agent-row">
-          <select name="corpQuale" title="{{localize 'CPRX.CorpRecipient'}}">
-            {{#each this.corporazioni}}
-            <option value="{{this.chiave}}" {{#if this.scelta}}selected{{/if}}>{{this.nome}}</option>
+          <select name="corpWhich" title="{{localize 'CPRX.CorpRecipient'}}">
+            {{#each this.corporations}}
+            <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.name}}</option>
             {{/each}}
           </select>
-          <input type="text" name="corpNomeLibero" value="{{this.nomeLibero}}"
+          <input type="text" name="corpNameFree" value="{{this.nameFree}}"
                  placeholder="{{localize 'CPRX.CorpNameFreeNote'}}" />
-          <select name="corpLivelloBadge" title="{{localize 'CPRX.ConsoleLevelBadge'}}">
-            {{#each this.livelli}}
-            <option value="{{this.valore}}" {{#if this.scelto}}selected{{/if}}>{{this.valore}}</option>
+          <select name="corpLevelBadge" title="{{localize 'CPRX.ConsoleLevelBadge'}}">
+            {{#each this.levels}}
+            <option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.value}}</option>
             {{/each}}
           </select>
         </div>
         <div class="agent-actions-row">
-          <button type="button" class="agent-primary" data-action="corpAssign" data-attore="{{this.attore}}">
+          <button type="button" class="agent-primary" data-action="corpAssign" data-actor="{{this.actor}}">
             <i class="fa-solid fa-id-badge"></i> {{localize "CPRX.ConsoleAssignBadge"}}
           </button>
           {{#if this.haCorp}}
-          <button type="button" data-action="corpSuspend" data-attore="{{this.attore}}">
-            <i class="fa-solid {{#if this.attivo}}fa-ban{{else}}fa-rotate-left{{/if}}"></i>
-            {{#if this.attivo}}{{localize "CPRX.CorpSuspend"}}{{else}}{{localize "CPRX.CorpReactivate"}}{{/if}}
+          <button type="button" data-action="corpSuspend" data-actor="{{this.actor}}">
+            <i class="fa-solid {{#if this.enabled}}fa-ban{{else}}fa-rotate-left{{/if}}"></i>
+            {{#if this.enabled}}{{localize "CPRX.CorpSuspend"}}{{else}}{{localize "CPRX.CorpReactivate"}}{{/if}}
           </button>
           {{/if}}
-          <button type="button" data-action="corpApp" data-attore="{{this.attore}}">
+          <button type="button" data-action="corpApp" data-actor="{{this.actor}}">
             <i class="fa-solid {{#if this.haApp}}fa-trash{{else}}fa-cloud-arrow-down{{/if}}"></i>
             {{#if this.haApp}}{{localize "CPRX.ConsoleRemoveApp"}}{{else}}{{localize "CPRX.ConsoleGiveApp"}}{{/if}}
           </button>

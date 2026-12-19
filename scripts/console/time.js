@@ -7,20 +7,20 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, MODULO, adesso
+  APP, MODULE, now
 } from "../common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "../network.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  ATTIVITA, GIORNI_INIZIALI, GIORNO, ORA, SALTO_MANUALE, SETTIMANA,
-  calendarioVoci, chiaveGiorno, daChiaveGiorno, downtimeDi,
-  etichettaSettimana, formattaData, grigliaMese, istante, scriviCalendario,
-  scriviDowntime, secondiAlMeseProssimo, segnaAvviso, settimanaDellAnno,
-  tempoDaData
+  ACTIVITY, DAYS_INITIALS, DAY, ORA, JUMP_MANUAL, WEEK,
+  calendarEntries, keyDay, fromKeyDay, downtimeOf,
+  labelWeek, formatDate, gridMonth, instant, writeCalendar,
+  writeDowntime, secondsToMonthNext, markNotice, weekOfYear,
+  timeFromDate
 } from "../time.js";
 import {
   Agent
@@ -29,7 +29,7 @@ import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Il banco del tempo: che giorno e' nel mondo, i tasti per farlo passare,
@@ -40,109 +40,109 @@ export const metodi = {
    * c'e': le conseguenze del tempo che passa — il canone — sono gia' state
    * pagate, e riavanzando si ripagherebbero.
    */
-  _contestoTempo() {
-    const ora = istante();
-    const voci = calendarioVoci()
+  _contextTime() {
+    const ora = instant();
+    const entries = calendarEntries()
       .slice()
-      .sort((a, b) => String(a.giorno).localeCompare(String(b.giorno)));
+      .sort((a, b) => String(a.day).localeCompare(String(b.day)));
 
     // La griglia del mese, la stessa dell'App Calendario: `grigliaMese()` e'
     // una funzione pura e non sa niente di chi la mostra.
-    const chiaveOggi = chiaveGiorno(ora);
-    const scarto = Number(this.stato.mese) || 0;
-    const scelto = this.stato.giorno ?? chiaveOggi;
-    const conEventi = new Set(voci.map(v => v.giorno));
-    const { primo, celle } = grigliaMese(scarto, ora);
-    for (const c of celle) {
-      if (c.fuori) continue;
-      c.oggi = c.chiave === chiaveOggi;
-      c.scelto = c.chiave === scelto;
-      c.punto = conEventi.has(c.chiave);
+    const keyToday = keyDay(ora);
+    const margin = Number(this.status.month) || 0;
+    const chosen = this.status.day ?? keyToday;
+    const withEvents = new Set(entries.map(v => v.day));
+    const { first, cells } = gridMonth(margin, ora);
+    for (const c of cells) {
+      if (c.outside) continue;
+      c.today = c.key === keyToday;
+      c.chosen = c.key === chosen;
+      c.dot = withEvents.has(c.key);
     }
-    const eventiGiorno = voci
-      .filter(v => v.giorno === scelto)
-      .map(v => ({ id: v.id, titolo: v.titolo || "—", testo: v.testo ?? "", privato: !!v.privato }));
+    const eventsDay = entries
+      .filter(v => v.day === chosen)
+      .map(v => ({ id: v.id, title: v.title || "—", text: v.text ?? "", private: !!v.private }));
 
-    const aperta = this.stato.fascicolo
-      ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
+    const open = this.status.file
+      ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
     // La coda: ogni dichiarazione ancora aperta, di chiunque. Non solo la
     // rubrica — chi ha dichiarato ha diritto a una risposta anche se dal
     // tavolo l'hanno tolto.
-    const coda = [];
-    for (const attore of game.actors) {
-      for (const v of downtimeDi(attore)) {
-        if (v.stato === "chiuso") continue;
-        coda.push({
-          attore: attore.id,
+    const queue = [];
+    for (const actor of game.actors) {
+      for (const v of downtimeOf(actor)) {
+        if (v.status === "closed") continue;
+        queue.push({
+          actor: actor.id,
           id: v.id,
-          nome: identita(attore).handle,
+          name: identity(actor).handle,
           // La chiave ordina, il numero dell'anno si mostra: due settimane
           // di anni diversi hanno lo stesso numero mostrato.
-          chiave: v.settimana,
-          settimana: etichettaSettimana(v.settimana),
-          etichetta: game.i18n.localize(ATTIVITA[v.attivita]?.etichetta ?? "CPRX.DtBusiness"),
-          icona: ATTIVITA[v.attivita]?.icona ?? ATTIVITA.affari.icona,
-          nota: v.nota ?? ""
+          key: v.week,
+          week: labelWeek(v.week),
+          label: game.i18n.localize(ACTIVITY[v.activity]?.label ?? "CPRX.DtBusiness"),
+          icon: ACTIVITY[v.activity]?.icon ?? ACTIVITY.business.icon,
+          note: v.note ?? ""
         });
       }
     }
-    coda.sort((a, b) => a.chiave - b.chiave || a.nome.localeCompare(b.nome));
+    queue.sort((a, b) => a.key - b.key || a.name.localeCompare(b.name));
 
     return {
-      vistaMasterTempo: true,
-      dataLunga: formattaData(ora),
-      oraDelMondo: ora.toLocaleTimeString(game.i18n.lang,
-        { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
-      settimanaNumero: settimanaDellAnno(),
-      mesiAuto: game.settings.get(MODULO, "mesiAuto") !== false,
+      viewMasterTime: true,
+      dateLong: formatDate(ora),
+      timeOfWorld: ora.toLocaleTimeString(game.i18n.lang,
+        { hour: "2-digit", minute: "2-digit", timeZones: "UTC" }),
+      weekNumber: weekOfYear(),
+      monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
       // Senza nessuno in rubrica il canone non tocca nessuno e gli avvisi
       // non arrivano da nessuna parte: meglio dirlo che lasciarlo scoprire.
-      rubricaVuota: elencoGiocatori().length === 0,
+      contactsEmpty: listPlayers().length === 0,
 
       // I campi partono da dove si e' adesso: chi vuole spostare solo
       // l'anno cambia quattro cifre invece di riscrivere tutto.
-      giornoOra: chiaveGiorno(ora),
-      orarioOra: `${String(ora.getUTCHours()).padStart(2, "0")}:${
+      dayTime: keyDay(ora),
+      hourTime: `${String(ora.getUTCHours()).padStart(2, "0")}:${
         String(ora.getUTCMinutes()).padStart(2, "0")}`,
 
-      salti: [
-        { chiave: "ora", secondi: ORA, etichetta: game.i18n.localize("CPRX.TimeATime") },
-        { chiave: "giorno", secondi: GIORNO, etichetta: game.i18n.localize("CPRX.TimeADay") },
-        { chiave: "settimana", secondi: SETTIMANA, etichetta: game.i18n.localize("CPRX.TimeAWeek") }
+      jumps: [
+        { key: "ora", seconds: ORA, label: game.i18n.localize("CPRX.TimeATime") },
+        { key: "day", seconds: DAY, label: game.i18n.localize("CPRX.TimeADay") },
+        { key: "week", seconds: WEEK, label: game.i18n.localize("CPRX.TimeAWeek") }
       ],
 
-      intestazioneMese: formattaData(primo, { month: "long", year: "numeric" }).toUpperCase(),
-      iniziali: GIORNI_INIZIALI.map(k => game.i18n.localize(k)),
-      celle,
-      seguente: scarto + 1,
-      precedente: scarto - 1,
-      tornaOggi: scarto !== 0,
-      giornoLungo: formattaData(daChiaveGiorno(scelto) ?? ora,
+      headerMonth: formatDate(first, { month: "long", year: "numeric" }).toUpperCase(),
+      initials: DAYS_INITIALS.map(k => game.i18n.localize(k)),
+      cells,
+      following: margin + 1,
+      previous: margin - 1,
+      backToday: margin !== 0,
+      dayLong: formatDate(fromKeyDay(chosen) ?? ora,
         { weekday: "long", day: "numeric", month: "long" }),
-      eventiGiorno,
-      haEventiGiorno: eventiGiorno.length > 0,
+      eventsDay,
+      haEventsDay: eventsDay.length > 0,
 
       // Un evento nuovo nasce sul giorno toccato nella griglia.
-      scheda: aperta ? {
-        nuova: this.stato.fascicolo === "nuovo",
-        id: aperta.id ?? "",
-        titolo: aperta.titolo ?? "",
-        giorno: aperta.giorno ?? scelto,
-        testo: aperta.testo ?? "",
+      sheet: open ? {
+        new: this.status.file === "new",
+        id: open.id ?? "",
+        title: open.title ?? "",
+        day: open.day ?? chosen,
+        text: open.text ?? "",
         // Nuovo: privato. Uno scritto prima che la scelta esistesse: pubblico,
         // perche' i giocatori lo vedevano gia'.
-        privato: this.stato.fascicolo === "nuovo" ? true : !!aperta.privato
+        private: this.status.file === "new" ? true : !!open.private
       } : null,
 
-      coda,
-      codaVuota: coda.length === 0
+      queue,
+      queueEmpty: queue.length === 0
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- tempo, calendario, downtime --- */
 
@@ -152,28 +152,28 @@ export const azioni = {
    * `updateWorldTime`, cosi' scattano anche quando l'orologio lo muove
    * qualcun altro (un modulo di calendario, una macro, la barra di Foundry).
    */
-  async _onTempoAvanza(event, target) {
-    const secondi = Number(target.dataset.secondi);
-    if (!Number.isFinite(secondi) || secondi <= 0) return;
+  async _onTimeAdvance(event, target) {
+    const seconds = Number(target.dataset.seconds);
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
 
     try {
-      await game.time.advance(secondi);
-    } catch (errore) {
-      console.warn("cprx-agent | tempo non avanzabile:", errore);
+      await game.time.advance(seconds);
+    } catch (error) {
+      console.warn("cprx-agent | tempo non avanzabile:", error);
       return;
     }
     this.render();
   },
 
   /** Salta al primo del mese prossimo. Il conto sta in `secondiAlMeseProssimo()`. */
-  async _onTempoMese() {
-    const secondi = secondiAlMeseProssimo();
-    if (secondi <= 0) return;
+  async _onTimeMonth() {
+    const seconds = secondsToMonthNext();
+    if (seconds <= 0) return;
 
     try {
-      await game.time.advance(secondi);
-    } catch (errore) {
-      console.warn("cprx-agent | tempo non avanzabile:", errore);
+      await game.time.advance(seconds);
+    } catch (error) {
+      console.warn("cprx-agent | tempo non avanzabile:", error);
       return;
     }
     this.render();
@@ -188,75 +188,75 @@ export const azioni = {
    * niente**: nessun canone, nessun avviso. Spostare l'ambientazione di
    * trent'anni non e' trent'anni di affitto non pagato.
    */
-  async _onTempoImposta() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const quando = tempoDaData(leggi("tempoGiorno"), leggi("tempoOrario") || "00:00");
+  async _onTimeSet() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const when = timeFromDate(read("timeDay"), read("timeHour") || "00:00");
 
-    if (quando === null) {
+    if (when === null) {
       ui.notifications.warn(game.i18n.localize("CPRX.TimeDateWrong"));
       return;
     }
 
-    const delta = quando - (game.time?.worldTime ?? 0);
+    const delta = when - (game.time?.worldTime ?? 0);
     if (delta === 0) return;
 
     // Indietro si torna, ma vale la pena dirlo: quello che e' gia' successo
     // resta successo, e riavanzando il mese riscatta.
     if (delta < 0) {
-      const conferma = await AgentMaster._chiediConferma(
+      const confirm = await AgentMaster._askConfirm(
         game.i18n.localize("CPRX.TimeSet"),
         game.i18n.localize("CPRX.TimeBackText")
       );
-      if (!conferma) return;
+      if (!confirm) return;
     }
 
     try {
-      await game.time.advance(delta, { [SALTO_MANUALE]: true });
-    } catch (errore) {
-      console.warn("cprx-agent | data non impostabile:", errore);
+      await game.time.advance(delta, { [JUMP_MANUAL]: true });
+    } catch (error) {
+      console.warn("cprx-agent | data non impostabile:", error);
       return;
     }
 
     ui.notifications.info(game.i18n.format("CPRX.TimeIsSet", {
-      data: formattaData(istante())
+      data: formatDate(instant())
     }));
     this.render();
   },
 
   /** L'interruttore del canone automatico, dalla console invece che dalle impostazioni. */
-  async _onTempoAuto() {
-    await game.settings.set(MODULO, "mesiAuto",
-      !(game.settings.get(MODULO, "mesiAuto") !== false));
+  async _onTimeAuto() {
+    await game.settings.set(MODULE, "monthsAuto",
+      !(game.settings.get(MODULE, "monthsAuto") !== false));
     this.render();
   },
 
   /** Sfoglia i mesi: `data-mese` e' lo scarto da adesso, come nell'App. */
-  _onCalMese(event, target) {
-    this.stato.mese = Number(target.dataset.mese) || 0;
-    if (this.stato.mese === 0) this.stato.giorno = null;
-    this.stato.fascicolo = null;
+  _onCalMonth(event, target) {
+    this.status.month = Number(target.dataset.month) || 0;
+    if (this.status.month === 0) this.status.day = null;
+    this.status.file = null;
     this.render();
   },
 
   /** Tocca un giorno: sotto la griglia compaiono i suoi eventi. */
-  _onCalGiorno(event, target) {
-    this.stato.giorno = target.dataset.giorno;
-    this.stato.fascicolo = null;
+  _onCalDay(event, target) {
+    this.status.day = target.dataset.day;
+    this.status.file = null;
     this.render();
   },
 
-  async _onCalSalva() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const titolo = leggi("calTitolo");
-    if (!titolo) {
+  async _onCalSave() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const title = read("calTitle");
+    if (!title) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
     // Il campo e' un `input type="date"`, che parla gia' in `YYYY-MM-DD`:
     // e' la stessa chiave con cui gli eventi si agganciano ai giorni.
-    const giorno = leggi("calGiorno");
-    if (!daChiaveGiorno(giorno)) {
+    const day = read("calDay");
+    if (!fromKeyDay(day)) {
       ui.notifications.warn(game.i18n.localize("CPRX.TimeDateWrong"));
       return;
     }
@@ -264,57 +264,57 @@ export const azioni = {
     // Chi lo vede: la tendina dice le due cose per esteso. Un evento nuovo
     // nasce privato — un appunto che finisce per sbaglio sul telefono di
     // tutti e' peggio di un evento che il master deve ancora pubblicare.
-    const privato = leggi("calVisibilita") !== "tavolo";
-    const dati = { titolo, giorno, testo: leggi("calTesto"), privato };
-    const voci = calendarioVoci();
-    let eraPrivato = true;
+    const isPrivate = read("calVisibility") !== "table";
+    const data = { title, day, text: read("calText"), private: isPrivate };
+    const entries = calendarEntries();
+    let wasPrivate = true;
 
-    if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), ...dati });
+    if (this.status.file === "new") {
+      entries.push({ id: foundry.utils.randomID(), ...data });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice >= 0) {
-        eraPrivato = !!voci[indice].privato;
-        voci[indice] = { ...voci[indice], ...dati };
+      const index = entries.findIndex(v => v.id === this.status.file);
+      if (index >= 0) {
+        wasPrivate = !!entries[index].private;
+        entries[index] = { ...entries[index], ...data };
       }
     }
 
-    await scriviCalendario(voci);
+    await writeCalendar(entries);
 
     // Il tavolo lo sa quando un evento diventa suo: appena creato pubblico,
     // o quando un appunto viene reso pubblico. Una correzione a un evento
     // gia' pubblico non squilla di nuovo.
-    if (!privato && eraPrivato) {
-      const quando = formattaData(daChiaveGiorno(giorno) ?? istante(),
+    if (!isPrivate && wasPrivate) {
+      const when = formatDate(fromKeyDay(day) ?? instant(),
         { weekday: "short", day: "numeric", month: "short" });
-      for (const attore of elencoGiocatori()) {
-        await segnaAvviso(attore, {
-          app: "calendario", icona: APP.calendario.icona, squilla: true,
-          titolo: game.i18n.format("CPRX.CalNoticeNew", { titolo }),
-          testo: quando
+      for (const actor of listPlayers()) {
+        await markNotice(actor, {
+          app: "calendar", icon: APP.calendar.icon, ring: true,
+          title: game.i18n.format("CPRX.CalNoticeNew", { title }),
+          text: when
         });
       }
     }
-    this.stato.fascicolo = null;
+    this.status.file = null;
     // La griglia va dove sta l'evento appena salvato: chi lo ha spostato a
     // un altro mese lo deve vedere li', non cercarlo.
-    const data = daChiaveGiorno(giorno);
-    const ora = istante();
-    this.stato.giorno = giorno;
-    this.stato.mese = (data.getUTCFullYear() - ora.getUTCFullYear()) * 12
-      + (data.getUTCMonth() - ora.getUTCMonth());
+    const date = fromKeyDay(day);
+    const ora = instant();
+    this.status.day = day;
+    this.status.month = (date.getUTCFullYear() - ora.getUTCFullYear()) * 12
+      + (date.getUTCMonth() - ora.getUTCMonth());
     this.render();
   },
 
-  async _onCalElimina(event, target) {
-    const conferma = await AgentMaster._chiediConferma(
+  async _onCalRemove(event, target) {
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.Remove"),
       game.i18n.localize("CPRX.ConfirmRemoveText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    await scriviCalendario(calendarioVoci().filter(v => v.id !== target.dataset.id));
-    this.stato.fascicolo = null;
+    await writeCalendar(calendarEntries().filter(v => v.id !== target.dataset.id));
+    this.status.file = null;
     this.render();
   },
 
@@ -323,25 +323,25 @@ export const azioni = {
    * smette di essere modificabile dal giocatore. Scrive diretto sulla sua
    * scheda — il master la possiede — senza buste ne' client eletti.
    */
-  async _onDtChiudi(event, target) {
-    const attore = game.actors.get(target.dataset.attore);
-    if (!attore) return;
+  async _onDtClose(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    if (!actor) return;
 
-    const esito = (this.element.querySelector(
-      `[name="dtEsito-${target.dataset.id}"]`)?.value ?? "").trim();
+    const outcome = (this.element.querySelector(
+      `[name="dtOutcome-${target.dataset.id}"]`)?.value ?? "").trim();
 
-    const voci = downtimeDi(attore).map(v => v.id === target.dataset.id
-      ? { ...v, stato: "chiuso", esito, chiuso: adesso() }
+    const entries = downtimeOf(actor).map(v => v.id === target.dataset.id
+      ? { ...v, status: "closed", outcome, closed: now() }
       : v);
 
-    await scriviDowntime(attore, voci);
-    await segnaAvviso(attore, {
-      genere: "downtime",
-      titolo: game.i18n.localize("CPRX.NoticeDowntime"),
-      testo: esito || game.i18n.localize("CPRX.DtClosedWithoutOutcome")
+    await writeDowntime(actor, entries);
+    await markNotice(actor, {
+      genre: "downtime",
+      title: game.i18n.localize("CPRX.NoticeDowntime"),
+      text: outcome || game.i18n.localize("CPRX.DtClosedWithoutOutcome")
     });
 
-    Agent.istanze.get(attore.id)?.aggiorna();
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 };

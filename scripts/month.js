@@ -4,28 +4,28 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO, accredita, adesso, trovaEddies
+  APP_PURCHASABLE, MODULE, credit, now, findEddies
 } from "./common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "./network.js";
 import {
-  segnaMovimento
+  markMovement
 } from "./bank.js";
 import {
-  oraMondo
+  timeWorld
 } from "./clock.js";
 import {
-  statoCasa
+  statusHousing
 } from "./housing.js";
 import {
-  segnaAvviso
+  markNotice
 } from "./time.js";
 import {
-  ELO_ABBONAMENTO, eloAbbonamentoIncluso, statoElflines
+  ELO_SUBSCRIPTION, eloSubscriptionIncluded, statusElflines
 } from "./elflines.js";
 import {
-  appInstallate
+  appInstalled
 } from "./data.js";
 import {
   Agent
@@ -40,41 +40,41 @@ import {
  * master e il calendario, quando il tempo del mondo scavalca il primo del
  * mese. Il conto e' lo stesso in tutti e due i casi.
  */
-export async function riscuotiMese({ causale = null } = {}) {
+export async function collectMonth({ reason = null } = {}) {
   let pagati = 0;
   let morosi = 0;
 
-  for (const attore of elencoGiocatori()) {
+  for (const actor of listPlayers()) {
     // Prima degli abbonamenti, e prima del `continue`: un Corporativo la casa
     // non la paga, ma Brainwasher si'.
-    await rinnovaAbbonamenti(attore);
+    await rinnovaAbbonamenti(actor);
 
-    const stato = statoCasa(attore);
-    if (stato.totale <= 0) continue;
+    const status = statusHousing(actor);
+    if (status.total <= 0) continue;
 
-    const eddies = trovaEddies(attore);
-    const puoPagare = eddies.valore !== null && eddies.valore >= stato.totale;
-    const attuale = attore.getFlag(MODULO, "casa") ?? {};
+    const eddies = findEddies(actor);
+    const canPagare = eddies.value !== null && eddies.value >= status.total;
+    const current = actor.getFlag(MODULE, "housing") ?? {};
 
-    if (puoPagare && await accredita(attore, -stato.totale, causale ?? game.i18n.localize("CPRX.HomeReason"))) {
-      await segnaMovimento(attore, {
+    if (canPagare && await credit(actor, -status.total, reason ?? game.i18n.localize("CPRX.HomeReason"))) {
+      await markMovement(actor, {
         id: foundry.utils.randomID(),
-        quando: adesso(), mondo: oraMondo(),
-        importo: -stato.totale,
-        causale: causale ?? game.i18n.localize("CPRX.HomeReason"),
-        controparte: game.i18n.localize("CPRX.HomeLandlord")
+        when: now(), world: timeWorld(),
+        amount: -status.total,
+        reason: reason ?? game.i18n.localize("CPRX.HomeReason"),
+        counterpart: game.i18n.localize("CPRX.HomeLandlord")
       });
-      await attore.setFlag(MODULO, "casa", { ...attuale, ultimoPagamento: adesso(), ultimoPagamentoMondo: oraMondo() });
+      await actor.setFlag(MODULE, "housing", { ...current, lastPayment: now(), lastPaymentWorld: timeWorld() });
       pagati += 1;
     } else {
-      await attore.setFlag(MODULO, "casa", {
-        ...attuale,
-        arretrati: (Number(attuale.arretrati) || 0) + 1
+      await actor.setFlag(MODULE, "housing", {
+        ...current,
+        arrears: (Number(current.arrears) || 0) + 1
       });
       morosi += 1;
     }
 
-    Agent.istanze.get(attore.id)?.aggiorna();
+    Agent.instances.get(actor.id)?.refresh();
   }
 
   return { pagati, morosi };
@@ -87,56 +87,56 @@ export async function riscuotiMese({ causale = null } = {}) {
  * l'affitto: l'abbonamento decade e l'App si disinstalla. Resta comprata —
  * reinstallarla paga il mese, ed e' cosi' che si riattiva.
  */
-async function rinnovaAbbonamenti(attore) {
-  const installate = appInstallate(attore);
-  for (const chiave of installate) {
-    const def = APP_ACQUISTABILI[chiave];
-    if (!def?.mensile || !(def.prezzo > 0)) continue;
+async function rinnovaAbbonamenti(actor) {
+  const installed = appInstalled(actor);
+  for (const key of installed) {
+    const def = APP_PURCHASABLE[key];
+    if (!def?.monthly || !(def.price > 0)) continue;
 
-    const causale = game.i18n.format("CPRX.SubscriptionReason", { app: def.nome });
-    if (await accredita(attore, -def.prezzo, causale)) {
-      await segnaMovimento(attore, {
+    const reason = game.i18n.format("CPRX.SubscriptionReason", { app: def.name });
+    if (await credit(actor, -def.price, reason)) {
+      await markMovement(actor, {
         id: foundry.utils.randomID(),
-        quando: adesso(), mondo: oraMondo(),
-        importo: -def.prezzo,
-        causale,
-        controparte: def.produttore ?? ""
+        when: now(), world: timeWorld(),
+        amount: -def.price,
+        reason,
+        counterpart: def.maker ?? ""
       });
       continue;
     }
 
-    await attore.setFlag(MODULO, "appInstallate",
-      appInstallate(attore).filter(c => c !== chiave));
-    await segnaAvviso(attore, {
-      genere: "mese",
-      titolo: game.i18n.format("CPRX.SubscriptionExpired", { app: def.nome }),
-      testo: game.i18n.format("CPRX.SubscriptionExpiredText", { app: def.nome, prezzo: def.prezzo })
+    await actor.setFlag(MODULE, "appInstalled",
+      appInstalled(actor).filter(c => c !== key));
+    await markNotice(actor, {
+      genre: "month",
+      title: game.i18n.format("CPRX.SubscriptionExpired", { app: def.name }),
+      text: game.i18n.format("CPRX.SubscriptionExpiredText", { app: def.name, price: def.price })
     });
   }
 
   // L'abbonamento a Elflines Online non e' l'App: l'Elftracker si compra una
   // volta, il gioco si paga ogni mese. Solo se l'account e' attivo, e solo
   // se il vitto non lo comprende gia'.
-  const elo = statoElflines(attore);
-  if (!elo || elo.vecchio || !elo.abbonamento || eloAbbonamentoIncluso(attore)) return;
-  const causale = game.i18n.localize("CPRX.EloSubscriptionReason");
-  if (await accredita(attore, -ELO_ABBONAMENTO, causale)) {
-    await segnaMovimento(attore, {
+  const elo = statusElflines(actor);
+  if (!elo || elo.old || !elo.subscription || eloSubscriptionIncluded(actor)) return;
+  const reason = game.i18n.localize("CPRX.EloSubscriptionReason");
+  if (await credit(actor, -ELO_SUBSCRIPTION, reason)) {
+    await markMovement(actor, {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      importo: -ELO_ABBONAMENTO,
-      causale,
-      controparte: "Segotari"
+      when: now(), world: timeWorld(),
+      amount: -ELO_SUBSCRIPTION,
+      reason,
+      counterpart: "Segotari"
     });
     return;
   }
   // L'oggetto intero, non solo la chiave: non conta che `setFlag` fonda.
-  await attore.setFlag(MODULO, "elflines", { ...attore.getFlag(MODULO, "elflines"), abbonamento: false });
-  await segnaAvviso(attore, {
-    genere: "mese",
+  await actor.setFlag(MODULE, "elflines", { ...actor.getFlag(MODULE, "elflines"), subscription: false });
+  await markNotice(actor, {
+    genre: "month",
     app: "elflines",
-    icona: "fa-solid fa-dungeon",
-    titolo: game.i18n.localize("CPRX.EloSubscriptionExpired"),
-    testo: game.i18n.format("CPRX.EloSubscriptionExpiredText", { prezzo: ELO_ABBONAMENTO })
+    icon: "fa-solid fa-dungeon",
+    title: game.i18n.localize("CPRX.EloSubscriptionExpired"),
+    text: game.i18n.format("CPRX.EloSubscriptionExpiredText", { price: ELO_SUBSCRIPTION })
   });
 }

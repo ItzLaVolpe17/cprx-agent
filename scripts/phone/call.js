@@ -7,87 +7,87 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, adesso
+  APP, now
 } from "../common.js";
 import {
-  assegnaNumero, normalizzaNumero, numeroDi
+  assignNumber, normalizeNumber, numberOf
 } from "../network.js";
 import {
-  iniziali, nascondoCon
+  initials, nascondoWith
 } from "../hiding.js";
 import {
-  conversazioni
+  conversations
 } from "../traffic.js";
 import {
-  chiamataCorrente, spedisciChiamata
+  callCurrent, sendCall
 } from "../calls.js";
 import {
-  leggiVoci
+  readEntries
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
-  _contestoChiamata(chiamata) {
-    const durata = chiamata.rispostaQuando
-      ? Math.floor((adesso() - chiamata.rispostaQuando) / 1000)
+  _contextCall(call) {
+    const duration = call.answerWhen
+      ? Math.floor((now() - call.answerWhen) / 1000)
       : 0;
 
-    const inCorso = chiamata.connesso;
-    const daRispondere = chiamata.inArrivo;
+    const inProgress = call.connected;
+    const fromRispondere = call.inIncoming;
 
     // Le tre etichette si decidono qui: nel template diventerebbero tre
     // {{#if}} annidati per una parola.
-    const etichettaStato = inCorso ? "CPRX.CallConnected"
-      : (daRispondere ? "CPRX.CallInIncoming" : "CPRX.CallInOutgoing");
-    const etichettaChiudi = inCorso ? "CPRX.HangUp"
-      : (daRispondere ? "CPRX.Decline" : "CPRX.Cancel");
+    const labelStatus = inProgress ? "CPRX.CallConnected"
+      : (fromRispondere ? "CPRX.CallInIncoming" : "CPRX.CallInOutgoing");
+    const labelClose = inProgress ? "CPRX.HangUp"
+      : (fromRispondere ? "CPRX.Decline" : "CPRX.Cancel");
 
     return {
-      vistaChiamata: true,
+      viewCall: true,
       // Dentro una chiamata il dock non serve: si riaggancia, o si manda in
       // secondo piano e il dock torna con tutto il resto.
       dock: null,
       // Una chiamata e' il telefono, da qualunque App ti abbia sorpreso.
-      appCorrente: "telefono",
-      etichettaApp: game.i18n.localize("CPRX.AppPhone"),
-      iconaApp: APP.telefono.icona,
-      chiamata: {
-        ...chiamata,
-        nome: chiamata.nome || chiamata.numero,
-        inCorso,
-        daRispondere,
+      appCurrent: "phone",
+      labelApp: game.i18n.localize("CPRX.AppPhone"),
+      iconApp: APP.phone.icon,
+      call: {
+        ...call,
+        name: call.name || call.number,
+        inProgress,
+        fromRispondere,
         // Le iniziali al posto della faccia: qui non ci sono immagini, e un
         // cerchio vuoto sarebbe peggio di due lettere.
-        iniziali: iniziali(chiamata.nome || chiamata.numero),
-        etichettaStato: game.i18n.localize(etichettaStato),
-        etichettaChiudi: game.i18n.localize(etichettaChiudi),
-        durataTesto: `${String(Math.floor(durata / 60)).padStart(2, "0")}:${String(durata % 60).padStart(2, "0")}`
+        initials: initials(call.name || call.number),
+        labelStatus: game.i18n.localize(labelStatus),
+        labelClose: game.i18n.localize(labelClose),
+        durationText: `${String(Math.floor(duration / 60)).padStart(2, "0")}:${String(duration % 60).padStart(2, "0")}`
       },
       // Si aggiunge gente solo a chiamata aperta: invitare qualcuno a uno
       // squillo che non hai ancora risposto non vuol dire niente.
-      puoAggiungere: inCorso && this.puoScrivere,
-      ...(this.stato.chiamataAggiungi && inCorso ? this._contestoInvito(chiamata) : {})
+      canAdd: inProgress && this.canWrite,
+      ...(this.status.callAdd && inProgress ? this._contextInvite(call) : {})
     };
   },
 
   /** Chi si puo' tirare dentro a una chiamata in corso. */
-  _contestoInvito(chiamata) {
-    const mio = numeroDi(this.attore);
-    const dentro = new Set([...chiamata.membri, mio]);
+  _contextInvite(call) {
+    const mio = numberOf(this.actor);
+    const inside = new Set([...call.members, mio]);
 
-    const candidati = leggiVoci(this.attore, "contatti")
-      .filter(v => v.numero)
-      .map(v => ({ numero: normalizzaNumero(v.numero), nome: v.nome || v.numero }))
-      .filter(v => v.numero && !dentro.has(v.numero) && !this._coperto(v.numero)
-        && !nascondoCon(this.attore, v.numero));
+    const candidates = readEntries(this.actor, "contacts")
+      .filter(v => v.number)
+      .map(v => ({ number: normalizeNumber(v.number), name: v.name || v.number }))
+      .filter(v => v.number && !inside.has(v.number) && !this._hidden(v.number)
+        && !nascondoWith(this.actor, v.number));
 
     return {
-      invito: true,
-      invitabili: candidati,
-      haInvitabili: candidati.length > 0
+      invite: true,
+      invitable: candidates,
+      haInvitable: candidates.length > 0
     };
   },
 
@@ -95,13 +95,13 @@ export const metodi = {
    * La striscia della chiamata in secondo piano. Sta in `base` perche' si
    * rende fuori da ogni vista, come la barra di stato.
    */
-  _contestoBarraChiamata(chiamata) {
+  _contextBarCall(call) {
     return {
-      chiamataBarra: {
-        nome: chiamata.nome || chiamata.numero,
-        gruppo: chiamata.gruppo,
-        quanti: chiamata.partecipanti.filter(p => p.inLinea).length + 1,
-        durataTesto: Agent._durataTesto(chiamata.rispostaQuando)
+      callBar: {
+        name: call.name || call.number,
+        group: call.group,
+        howMany: call.participants.filter(p => p.inLine).length + 1,
+        durationText: Agent._durationText(call.answerWhen)
       }
     };
   },
@@ -111,114 +111,114 @@ export const metodi = {
    * render al secondo rileggerebbe tutto il registro dei messaggi. Uno
    * squillo, invece, si spegne da solo, quindi basta un ridisegno a scadenza.
    */
-  _avviaCronometro(chiamata) {
-    this._fermaCronometro();
-    if (!chiamata) return;
+  _startStopwatch(call) {
+    this._stopStopwatch();
+    if (!call) return;
 
-    if (chiamata.inCorso && chiamata.rispostaQuando) {
+    if (call.inProgress && call.answerWhen) {
       // I punti da scrivere sono due — la schermata di chiamata e la
       // striscia del secondo piano — e non ci sono mai tutti e due insieme.
       // `querySelectorAll` come per gli orologi: con `querySelector` la
       // striscia resterebbe ferma sul primo valore.
-      const scrivi = () => {
-        const campi = this.element?.querySelectorAll("[data-durata]");
-        if (!campi?.length) return;
-        const secondi = Math.floor((adesso() - chiamata.rispostaQuando) / 1000);
-        const testo =
-          `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
-        for (const campo of campi) campo.textContent = testo;
+      const write = () => {
+        const fields = this.element?.querySelectorAll("[data-duration]");
+        if (!fields?.length) return;
+        const seconds = Math.floor((now() - call.answerWhen) / 1000);
+        const text =
+          `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        for (const field of fields) field.textContent = text;
       };
-      scrivi();
-      this._cronometro = window.setInterval(scrivi, 1000);
+      write();
+      this._stopwatch = window.setInterval(write, 1000);
       return;
     }
 
-    if (chiamata.scadeFra > 0) {
-      this._cronometro = window.setTimeout(() => this.aggiorna(), chiamata.scadeFra + 250);
+    if (call.expiresIn > 0) {
+      this._stopwatch = window.setTimeout(() => this.refresh(), call.expiresIn + 250);
     }
   },
 
-  _fermaCronometro() {
-    if (this._cronometro) {
-      window.clearInterval(this._cronometro);
-      window.clearTimeout(this._cronometro);
+  _stopStopwatch() {
+    if (this._stopwatch) {
+      window.clearInterval(this._stopwatch);
+      window.clearTimeout(this._stopwatch);
     }
-    this._cronometro = null;
+    this._stopwatch = null;
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /** mm:ss da un istante di partenza. */
-  _durataTesto(da) {
-    const secondi = da ? Math.max(0, Math.floor((adesso() - da) / 1000)) : 0;
-    return `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
+  _durationText(da) {
+    const seconds = da ? Math.max(0, Math.floor((now() - da) / 1000)) : 0;
+    return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   },
 
-  async _onChiama(event, target) {
+  async _onCall(event, target) {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const rotta = await this._rotta(target.dataset.numero ?? digitato ?? this.stato.composto ?? "");
-    if (!rotta) return;
+    const route = await this._route(target.dataset.number ?? digitato ?? this.status.composto ?? "");
+    if (!route) return;
 
-    await spedisciChiamata({
-      idChiamata: foundry.utils.randomID(),
-      stato: "squilla",
-      membri: [rotta.mio, rotta.altro],
-      da: rotta.mio,
-      daAttore: this.attore
+    await sendCall({
+      idCall: foundry.utils.randomID(),
+      status: "ring",
+      members: [route.mine, route.other],
+      from: route.mine,
+      fromActor: this.actor
     });
 
-    this.stato.composto = "";
-    this._chiamataSfondo = null;
+    this.status.composto = "";
+    this._callWallpaper = null;
     this.render();
   },
 
   /** Chiama tutti quelli di una chat di gruppo, in un colpo solo. */
-  async _onGruppoChiama() {
-    if (!this.puoScrivere) return;
+  async _onGroupCall() {
+    if (!this.canWrite) return;
 
-    const conversazione = conversazioni(this.attore)
-      .find(c => c.chiave === this.stato.conversazione);
-    if (!conversazione?.gruppo) return;
+    const conversation = conversations(this.actor)
+      .find(c => c.key === this.status.conversation);
+    if (!conversation?.group) return;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    const fatto = await spedisciChiamata({
-      idChiamata: foundry.utils.randomID(),
-      stato: "squilla",
-      membri: conversazione.membri,
-      da: mio,
-      daAttore: this.attore,
-      idGruppo: conversazione.idGruppo,
-      nomeGruppo: conversazione.nomeGruppo
+    const done = await sendCall({
+      idCall: foundry.utils.randomID(),
+      status: "ring",
+      members: conversation.members,
+      from: mio,
+      fromActor: this.actor,
+      idGroup: conversation.idGroup,
+      nameGroup: conversation.nameGroup
     });
-    if (!fatto) {
+    if (!done) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 
-    this._chiamataSfondo = null;
+    this._callWallpaper = null;
     this.render();
   },
 
-  async _onRispondiChiamata() {
-    const chiamata = chiamataCorrente(this.attore);
-    if (!chiamata?.inArrivo) return;
+  async _onAnswerCall() {
+    const call = callCurrent(this.actor);
+    if (!call?.inIncoming) return;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    await spedisciChiamata({
-      idChiamata: chiamata.idChiamata,
-      stato: "risposta",
-      membri: chiamata.membri,
-      da: mio,
-      daAttore: this.attore,
-      idGruppo: chiamata.idGruppo,
-      nomeGruppo: chiamata.nomeGruppo
+    await sendCall({
+      idCall: call.idCall,
+      status: "answer",
+      members: call.members,
+      from: mio,
+      fromActor: this.actor,
+      idGroup: call.idGroup,
+      nameGroup: call.nameGroup
     });
-    this._chiamataSfondo = null;
+    this._callWallpaper = null;
     this.render();
   },
 
@@ -227,39 +227,39 @@ export const azioni = {
    * gruppo chiude **solo per me** — gli altri restano in linea, e la
    * chiamata finisce quando non ne resta nessuno.
    */
-  async _onChiudiChiamata() {
-    const chiamata = chiamataCorrente(this.attore);
-    if (!chiamata) return;
+  async _onCloseCall() {
+    const call = callCurrent(this.actor);
+    if (!call) return;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    const secondi = chiamata.rispostaQuando
-      ? Math.round((adesso() - chiamata.rispostaQuando) / 1000)
+    const seconds = call.answerWhen
+      ? Math.round((now() - call.answerWhen) / 1000)
       : 0;
 
-    await spedisciChiamata({
-      idChiamata: chiamata.idChiamata,
-      stato: chiamata.mioStato === "squilla"
-        ? (chiamata.inArrivo ? "rifiuto" : "persa")
-        : "chiusa",
-      membri: chiamata.membri,
-      da: mio,
-      daAttore: this.attore,
-      idGruppo: chiamata.idGruppo,
-      nomeGruppo: chiamata.nomeGruppo,
-      durata: `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`
+    await sendCall({
+      idCall: call.idCall,
+      status: call.myStatus === "ring"
+        ? (call.inIncoming ? "declined" : "missed")
+        : "closed",
+      members: call.members,
+      from: mio,
+      fromActor: this.actor,
+      idGroup: call.idGroup,
+      nameGroup: call.nameGroup,
+      duration: `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
     });
 
-    this._chiamataSfondo = null;
-    this.stato.chiamataAggiungi = false;
+    this._callWallpaper = null;
+    this.status.callAdd = false;
     this.render();
   },
 
   /* --- chiamate: aggiungere gente e mandarle in secondo piano --- */
 
-  _onChiamataAggiungi() {
-    this.stato.chiamataAggiungi = !this.stato.chiamataAggiungi;
+  _onCallAdd() {
+    this.status.callAdd = !this.status.callAdd;
     this.render();
   },
 
@@ -267,48 +267,48 @@ export const azioni = {
    * Aggiunge qualcuno a una chiamata gia' aperta: parte una voce con
    * l'elenco dei membri allargato, e da li' in poi e' quello che vale.
    */
-  async _onChiamataInvita() {
-    const chiamata = chiamataCorrente(this.attore);
-    if (!chiamata) return;
+  async _onCallInvite() {
+    const call = callCurrent(this.actor);
+    if (!call) return;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    const spuntati = [...this.element.querySelectorAll('[name^="invita-"]')]
+    const checked = [...this.element.querySelectorAll('[name^="invite-"]')]
       .filter(c => c.checked)
-      .map(c => normalizzaNumero(c.name.slice("invita-".length)));
+      .map(c => normalizeNumber(c.name.slice("invite-".length)));
 
-    const scritti = (this.element.querySelector('[name="invitaNumeri"]')?.value ?? "")
+    const scritti = (this.element.querySelector('[name="inviteNumbers"]')?.value ?? "")
       .split(/[,;\s]+/)
-      .map(n => normalizzaNumero(n))
+      .map(n => normalizeNumber(n))
       .filter(Boolean);
 
-    const nuovi = [...new Set([...spuntati, ...scritti])]
-      .filter(n => n && !chiamata.membri.includes(n));
+    const added = [...new Set([...checked, ...scritti])]
+      .filter(n => n && !call.members.includes(n));
 
-    if (!nuovi.length) {
+    if (!added.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.CallNoInvited"));
       return;
     }
 
     // Chi nasconde il numero verso qualcuno non se lo puo' portare in
     // chiamata di gruppo: li' dentro il numero si vede, come nei gruppi.
-    if (nuovi.some(n => nascondoCon(this.attore, n))) {
+    if (added.some(n => nascondoWith(this.actor, n))) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
     }
 
-    await spedisciChiamata({
-      idChiamata: chiamata.idChiamata,
-      stato: "squilla",
-      membri: [...chiamata.membri, ...nuovi],
-      da: mio,
-      daAttore: this.attore,
-      idGruppo: chiamata.idGruppo,
-      nomeGruppo: chiamata.nomeGruppo
+    await sendCall({
+      idCall: call.idCall,
+      status: "ring",
+      members: [...call.members, ...added],
+      from: mio,
+      fromActor: this.actor,
+      idGroup: call.idGroup,
+      nameGroup: call.nameGroup
     });
 
-    this.stato.chiamataAggiungi = false;
+    this.status.callAdd = false;
     this.render();
   },
 
@@ -321,17 +321,17 @@ export const azioni = {
    * Ci va **solo una chiamata a cui hai gia' risposto**: uno squillo in
    * arrivo prende sempre lo schermo, come su un telefono.
    */
-  _onChiamataSfondo() {
-    const chiamata = chiamataCorrente(this.attore);
-    if (!chiamata?.connesso) return;
+  _onCallToBackground() {
+    const call = callCurrent(this.actor);
+    if (!call?.connected) return;
 
-    this._chiamataSfondo = chiamata.idChiamata;
-    this.stato.chiamataAggiungi = false;
+    this._callWallpaper = call.idCall;
+    this.status.callAdd = false;
     this.render();
   },
 
-  _onChiamataApri() {
-    this._chiamataSfondo = null;
+  _onCallOpen() {
+    this._callWallpaper = null;
     this.render();
   },
 };

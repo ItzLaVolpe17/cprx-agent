@@ -5,31 +5,31 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO, TIPO
+  APP_PURCHASABLE, MODULE, TYPE
 } from "./common.js";
 import {
-  normalizzaNumero
+  normalizeNumber
 } from "./network.js";
 import {
-  identitaMaster, identitaMasterTutte, scriviIdentitaMaster
+  identityMaster, identityMasterAll, writeIdentityMaster
 } from "./npcs.js";
 import {
-  limiteFilo
+  limitThread
 } from "./archive.js";
 import {
-  traffico
+  traffic
 } from "./traffic.js";
 import {
-  trafficoMaster
+  trafficMaster
 } from "./calls.js";
 import {
-  statoCasa
+  statusHousing
 } from "./housing.js";
 import {
-  ELO_ABBONAMENTO, eloAbbonamentoIncluso, statoElflines
+  ELO_SUBSCRIPTION, eloSubscriptionIncluded, statusElflines
 } from "./elflines.js";
 import {
-  appInstallate
+  appInstalled
 } from "./data.js";
 
 /* --- banca ------------------------------------------------------------ */
@@ -40,9 +40,9 @@ import {
  * a divergere dalla prima. Tiene il **registro**: chi ha mosso quanto, quando
  * e perche'. Il saldo si legge sempre dalla scheda.
  */
-export function movimenti(attore) {
-  const dati = attore?.getFlag(MODULO, "banca");
-  return Array.isArray(dati) ? dati : [];
+export function movements(actor) {
+  const data = actor?.getFlag(MODULE, "bank");
+  return Array.isArray(data) ? data : [];
 }
 
 /**
@@ -50,15 +50,15 @@ export function movimenti(attore) {
  * di chi non la possiede il movimento viaggia come ordine di servizio e lo
  * scrive il client eletto, come per ogni altra conseguenza a distanza.
  */
-export async function segnaMovimento(attore, voce) {
-  if (!attore?.isOwner) return false;
+export async function markMovement(actor, entry) {
+  if (!actor?.isOwner) return false;
 
-  const voci = movimenti(attore);
-  if (voci.some(v => v.id === voce.id)) return true;
+  const entries = movements(actor);
+  if (entries.some(v => v.id === entry.id)) return true;
 
-  voci.push(voce);
-  const limite = limiteFilo();
-  await attore.setFlag(MODULO, "banca", voci.length > limite ? voci.slice(-limite) : voci);
+  entries.push(entry);
+  const limit = limitThread();
+  await actor.setFlag(MODULE, "bank", entries.length > limit ? entries.slice(-limit) : entries);
   return true;
 }
 
@@ -75,32 +75,32 @@ export async function segnaMovimento(attore, voce) {
  * elenco di `idVoce` come `zpostLette`, potato su quello che l'archivio ha
  * ancora.
  */
-export function richiesteChiuse(attore) {
-  return new Set(attore?.getFlag?.(MODULO, "richiesteChiuse") ?? []);
+export function requestsClosed(actor) {
+  return new Set(actor?.getFlag?.(MODULE, "requestsClosed") ?? []);
 }
 
-export function eRichiesta(voce) {
-  return voce?.tipo === TIPO.SMS && !voce.idGruppo
-    && Number(voce.richiesta?.importo) > 0;
+export function eRequest(entry) {
+  return entry?.type === TYPE.SMS && !entry.idGroup
+    && Number(entry.request?.amount) > 0;
 }
 
 /** Le richieste ricevute e non ancora chiuse, dalla piu' recente. */
-export function richiesteAperte(attore) {
-  if (!attore) return [];
-  const chiuse = richiesteChiuse(attore);
-  return traffico(attore)
-    .filter(v => eRichiesta(v) && v.daAttore !== attore.id && !chiuse.has(v.idVoce))
-    .sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+export function requestsOpen(actor) {
+  if (!actor) return [];
+  const closed = requestsClosed(actor);
+  return traffic(actor)
+    .filter(v => eRequest(v) && v.fromActor !== actor.id && !closed.has(v.idEntry))
+    .sort((a, b) => (b.when ?? 0) - (a.when ?? 0));
 }
 
-export async function chiudiRichiesta(attore, idVoce) {
-  if (!attore?.isOwner || !idVoce) return;
-  const chiuse = richiesteChiuse(attore);
-  if (chiuse.has(idVoce)) return;
-  const vive = new Set(traffico(attore).filter(eRichiesta).map(v => v.idVoce));
-  const resta = [...chiuse].filter(id => vive.has(id));
-  resta.push(idVoce);
-  await attore.setFlag(MODULO, "richiesteChiuse", resta);
+export async function closeRequest(actor, idEntry) {
+  if (!actor?.isOwner || !idEntry) return;
+  const closed = requestsClosed(actor);
+  if (closed.has(idEntry)) return;
+  const lives = new Set(traffic(actor).filter(eRequest).map(v => v.idEntry));
+  const stays = [...closed].filter(id => lives.has(id));
+  stays.push(idEntry);
+  await actor.setFlag(MODULE, "requestsClosed", stays);
 }
 
 /**
@@ -111,28 +111,28 @@ export async function chiudiRichiesta(attore, idVoce) {
  * mostra le richieste di ogni PNG; ogni voce porta `_identita`, l'id del
  * PNG a cui e' arrivata.
  */
-export function richiesteAlMaster(id = null) {
-  const elenco = id ? [identitaMaster(id)] : identitaMasterTutte();
-  const voci = [];
-  for (const identita of elenco) {
-    const mio = identita.numero;
+export function requestsToMaster(id = null) {
+  const list = id ? [identityMaster(id)] : identityMasterAll();
+  const entries = [];
+  for (const identity of list) {
+    const mio = identity.number;
     if (!mio) continue;
-    const chiuse = new Set(identita.richiesteChiuse);
-    for (const v of trafficoMaster(identita.id)) {
-      if (!eRichiesta(v) || normalizzaNumero(v.da) === mio || chiuse.has(v.idVoce)) continue;
-      if (normalizzaNumero(v.a) !== mio) continue;
-      voci.push({ ...v, _identita: identita.id });
+    const closed = new Set(identity.requestsClosed);
+    for (const v of trafficMaster(identity.id)) {
+      if (!eRequest(v) || normalizeNumber(v.from) === mio || closed.has(v.idEntry)) continue;
+      if (normalizeNumber(v.to) !== mio) continue;
+      entries.push({ ...v, _identity: identity.id });
     }
   }
-  return voci.sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+  return entries.sort((a, b) => (b.when ?? 0) - (a.when ?? 0));
 }
 
-export async function chiudiRichiestaMaster(idVoce, id = null) {
-  const master = identitaMaster(id);
-  if (!idVoce || !master.id || master.richiesteChiuse.includes(idVoce)) return;
-  const vive = new Set(trafficoMaster(master.id).filter(eRichiesta).map(v => v.idVoce));
-  await scriviIdentitaMaster({
-    richiesteChiuse: [...master.richiesteChiuse.filter(i => vive.has(i)), idVoce]
+export async function closeRequestMaster(idEntry, id = null) {
+  const master = identityMaster(id);
+  if (!idEntry || !master.id || master.requestsClosed.includes(idEntry)) return;
+  const lives = new Set(trafficMaster(master.id).filter(eRequest).map(v => v.idEntry));
+  await writeIdentityMaster({
+    requestsClosed: [...master.requestsClosed.filter(i => lives.has(i)), idEntry]
   }, master.id);
 }
 
@@ -142,26 +142,26 @@ export async function chiudiRichiestaMaster(idVoce, id = null) {
  * tiene niente di suo — se una di quelle due cambia, questa va cambiata con
  * loro.
  */
-export function scadenzeDelMese(attore) {
-  const voci = [];
-  const casa = statoCasa(attore);
-  voci.push({ chiave: "casa", importo: casa.corporativo ? 0 : casa.totale, gratis: casa.corporativo });
+export function dueDatesOfMonth(actor) {
+  const entries = [];
+  const housing = statusHousing(actor);
+  entries.push({ key: "housing", amount: housing.corporate ? 0 : housing.total, free: housing.corporate });
 
-  for (const chiave of appInstallate(attore)) {
-    const def = APP_ACQUISTABILI[chiave];
-    if (def?.mensile && def.prezzo > 0) voci.push({ chiave: `app:${chiave}`, nome: def.nome, importo: def.prezzo });
+  for (const key of appInstalled(actor)) {
+    const def = APP_PURCHASABLE[key];
+    if (def?.monthly && def.price > 0) entries.push({ key: `app:${key}`, name: def.name, amount: def.price });
   }
 
-  const elo = statoElflines(attore);
-  if (elo && !elo.vecchio && elo.abbonamento) {
-    const incluso = eloAbbonamentoIncluso(attore);
-    voci.push({ chiave: "elflines", importo: incluso ? 0 : ELO_ABBONAMENTO, incluso });
+  const elo = statusElflines(actor);
+  if (elo && !elo.old && elo.subscription) {
+    const included = eloSubscriptionIncluded(actor);
+    entries.push({ key: "elflines", amount: included ? 0 : ELO_SUBSCRIPTION, included });
   }
 
   return {
-    voci,
-    totale: voci.reduce((s, v) => s + v.importo, 0),
-    arretrati: casa.arretrati,
-    arretratoImporto: casa.corporativo ? 0 : casa.arretrati * casa.totale
+    entries,
+    total: entries.reduce((s, v) => s + v.amount, 0),
+    arrears: housing.arrears,
+    arrearAmount: housing.corporate ? 0 : housing.arrears * housing.total
   };
 }

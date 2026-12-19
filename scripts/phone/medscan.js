@@ -7,199 +7,199 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, TIPO, adesso, paga, trovaEddies
+  APP_PURCHASABLE, TYPE, now, pay, findEddies
 } from "../common.js";
 import {
-  attorePerNumero, normalizzaNumero, numeroDi
+  actorForNumber, normalizeNumber, numberOf
 } from "../network.js";
 import {
-  segnaMovimento
+  markMovement
 } from "../bank.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  invia
+  send
 } from "../traffic.js";
 import {
-  MEDSCAN_LIVELLI, abbonatoTrauma, statoMedscan
+  MEDSCAN_LEVELS, subscriberTrauma, statusMedscan
 } from "../blackchrome.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
-  _contestoMedscan() {
-    const stato = statoMedscan(this.attore);
-    const eddies = trovaEddies(this.attore);
-    const abbonato = abbonatoTrauma(this.attore);
-    const def = stato ? MEDSCAN_LIVELLI[stato.livello] : null;
+  _contextMedscan() {
+    const status = statusMedscan(this.actor);
+    const eddies = findEddies(this.actor);
+    const subscriber = subscriberTrauma(this.actor);
+    const def = status ? MEDSCAN_LEVELS[status.level] : null;
 
     // Due passi: cosa ti serve, per chi. Il secondo compare solo dopo il
     // primo, e il tasto in fondo dice tutta la frase. Prima c'era un campo
     // «per quale Agent» sopra il listino, e un tasto «Collega» su ogni
     // voce: non si capiva che il campo andava riempito prima.
-    const scelta = MEDSCAN_LIVELLI[this.stato.medLivello] ? this.stato.medLivello : "";
-    const perAltro = this.stato.medPer === "altro";
-    const trasf = perAltro ? this._contestoTrasferimento("invia") : null;
-    const defScelta = scelta ? MEDSCAN_LIVELLI[scelta] : null;
-    const prezzoScelta = defScelta ? (abbonato ? 0 : defScelta.prezzo) : 0;
-    const perChi = perAltro ? (trasf?.scelto?.nome ?? "") : "";
+    const choice = MEDSCAN_LEVELS[this.status.medLevel] ? this.status.medLevel : "";
+    const forOther = this.status.medFor === "other";
+    const transfer = forOther ? this._contextTransfer("send") : null;
+    const defChoice = choice ? MEDSCAN_LEVELS[choice] : null;
+    const priceChoice = defChoice ? (subscriber ? 0 : defChoice.price) : 0;
+    const forWho = forOther ? (transfer?.chosen?.name ?? "") : "";
 
     return {
-      vistaMedscan: true,
-      composto: this.stato.composto ?? "",
-      eddies: eddies.valore,
-      eddiesNoti: eddies.valore !== null,
-      abbonato,
-      livelli: Object.entries(MEDSCAN_LIVELLI).map(([chiave, l]) => ({
-        chiave,
-        etichetta: game.i18n.localize(l.etichetta),
-        usi: game.i18n.localize(l.usi),
-        prezzo: abbonato ? 0 : l.prezzo,
+      viewMedscan: true,
+      composto: this.status.composto ?? "",
+      eddies: eddies.value,
+      eddiesKnown: eddies.value !== null,
+      subscriber,
+      levels: Object.entries(MEDSCAN_LEVELS).map(([key, l]) => ({
+        key,
+        label: game.i18n.localize(l.label),
+        uses: game.i18n.localize(l.uses),
+        price: subscriber ? 0 : l.price,
         bonus: l.bonus,
-        ore: l.ore,
-        scelto: chiave === scelta,
+        hours: l.hours,
+        chosen: key === choice,
         // L'abbonato non paga: il prezzo non puo' fermarlo.
-        troppoCaro: !abbonato && eddies.valore !== null && l.prezzo > eddies.valore
+        tooMuchCaro: !subscriber && eddies.value !== null && l.price > eddies.value
       })),
-      medScelta: scelta,
-      medPerAltro: perAltro,
-      trasf,
+      medChoice: choice,
+      medForOther: forOther,
+      transfer,
       // Pronto: un livello, e — se e' per un altro — a chi.
-      medPronto: !!scelta && (!perAltro || !!trasf?.scelto),
-      medEtichetta: !scelta ? "" : game.i18n.format(
-        perAltro ? "CPRX.MedscanLinkFor" : "CPRX.MedscanLinkMe", {
-          cosa: game.i18n.localize(defScelta.etichetta),
-          chi: perChi || "…",
-          prezzo: prezzoScelta ? `${prezzoScelta} eb` : game.i18n.localize("CPRX.MedscanFree")
+      medReady: !!choice && (!forOther || !!transfer?.chosen),
+      medLabel: !choice ? "" : game.i18n.format(
+        forOther ? "CPRX.MedscanLinkFor" : "CPRX.MedscanLinkMe", {
+          what: game.i18n.localize(defChoice.label),
+          who: forWho || "…",
+          price: priceChoice ? `${priceChoice} eb` : game.i18n.localize("CPRX.MedscanFree")
         }),
-      consulto: stato && !stato.scaduto ? {
-        etichetta: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanReady"),
-        usi: game.i18n.localize(def?.usi ?? "CPRX.MedscanUsesReady"),
+      consult: status && !status.expired ? {
+        label: game.i18n.localize(def?.label ?? "CPRX.MedscanReady"),
+        uses: game.i18n.localize(def?.uses ?? "CPRX.MedscanUsesReady"),
         bonus: def?.bonus ?? 1,
-        per: stato.per ?? "",
-        restano: Math.max(0, Math.round((stato.fino - (game.time?.worldTime ?? 0)) / 60))
+        for: status.for ?? "",
+        left: Math.max(0, Math.round((status.until - (game.time?.worldTime ?? 0)) / 60))
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
 
   /* ---------------------------------------------------------------- */
   /* MedScan                                                          */
   /* ---------------------------------------------------------------- */
 
-  async _onMedscanRichiedi(event, target) {
-    if (!this.puoScrivere) return;
+  async _onMedscanRequest(event, target) {
+    if (!this.canWrite) return;
 
-    const livello = target.dataset.livello || this.stato.medLivello;
-    const def = MEDSCAN_LIVELLI[livello];
+    const level = target.dataset.level || this.status.medLevel;
+    const def = MEDSCAN_LEVELS[level];
     if (!def) return;
 
     // Il consulto si puo' pagare per se' o per un altro Agent.
-    const grezzo = this.stato.medPer === "altro" ? (this.stato.bersaglio ?? "").trim() : "";
-    if (this.stato.medPer === "altro" && !grezzo) {
+    const raw = this.status.medFor === "other" ? (this.status.target ?? "").trim() : "";
+    if (this.status.medFor === "other" && !raw) {
       ui.notifications.warn(game.i18n.localize("CPRX.MedscanChooseWho"));
       return;
     }
-    let beneficiario = this.attore;
-    if (grezzo) {
-      beneficiario = attorePerNumero(grezzo);
-      if (!beneficiario) {
+    let beneficiary = this.actor;
+    if (raw) {
+      beneficiary = actorForNumber(raw);
+      if (!beneficiary) {
         ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent",
-          { numero: normalizzaNumero(grezzo) }));
+          { number: normalizeNumber(raw) }));
         return;
       }
     }
 
     // Un abbonato Trauma Team Executive non paga: niente conto, niente
     // conferma di spesa, si collega e basta.
-    const abbonato = abbonatoTrauma(this.attore);
-    const eddies = trovaEddies(this.attore);
+    const subscriber = subscriberTrauma(this.actor);
+    const eddies = findEddies(this.actor);
 
-    if (!abbonato) {
-      if (eddies.valore === null || eddies.valore < def.prezzo) {
+    if (!subscriber) {
+      if (eddies.value === null || eddies.value < def.price) {
         ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
         return;
       }
 
-      const conferma = await Agent._chiediConferma(
+      const confirm = await Agent._askConfirm(
         game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
         game.i18n.format("CPRX.ConfirmPurchaseText", {
-          oggetto: game.i18n.localize(def.etichetta),
-          prezzo: def.prezzo,
-          residuo: eddies.valore - def.prezzo
+          subject: game.i18n.localize(def.label),
+          price: def.price,
+          residuo: eddies.value - def.price
         })
       );
-      if (!conferma) return;
+      if (!confirm) return;
 
-      if (!(await paga(this.attore, def.prezzo, game.i18n.localize(def.etichetta)))) {
+      if (!(await pay(this.actor, def.price, game.i18n.localize(def.label)))) {
         ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
         return;
       }
 
-      await segnaMovimento(this.attore, {
+      await markMovement(this.actor, {
         id: foundry.utils.randomID(),
-        quando: adesso(), mondo: oraMondo(),
-        importo: -def.prezzo,
-        causale: game.i18n.localize(def.etichetta),
-        controparte: APP_ACQUISTABILI.medscan.produttore
+        when: now(), world: timeWorld(),
+        amount: -def.price,
+        reason: game.i18n.localize(def.label),
+        counterpart: APP_PURCHASABLE.medscan.maker
       });
     }
 
-    const valore = {
-      livello,
-      fino: (game.time?.worldTime ?? 0) + def.ore * 3600,
-      per: this.attore.name,
-      gratis: abbonato
+    const value = {
+      level,
+      until: (game.time?.worldTime ?? 0) + def.hours * 3600,
+      for: this.actor.name,
+      free: subscriber
     };
 
-    await invia({
-      tipo: TIPO.SERVIZIO,
+    await send({
+      type: TYPE.SERVICE,
       app: "medscan",
-      titolo: APP_ACQUISTABILI.medscan.nome,
-      da: numeroDi(this.attore),
-      a: numeroDi(beneficiario) || null,
-      daAttore: this.attore,
-      aAttore: beneficiario === this.attore ? null : beneficiario,
-      testo: game.i18n.format("CPRX.MedscanActive", {
-        livello: game.i18n.localize(def.etichetta),
-        ore: def.ore,
-        nome: beneficiario.name
+      title: APP_PURCHASABLE.medscan.name,
+      from: numberOf(this.actor),
+      to: numberOf(beneficiary) || null,
+      fromActor: this.actor,
+      toActor: beneficiary === this.actor ? null : beneficiary,
+      text: game.i18n.format("CPRX.MedscanActive", {
+        level: game.i18n.localize(def.label),
+        hours: def.hours,
+        name: beneficiary.name
       }),
       // Se il beneficiario non e' mio, glielo scrive un suo proprietario —
       // flag e ActiveEffect insieme, dallo stesso client.
-      applica: {
-        su: beneficiario.id,
+      apply: {
+        target: beneficiary.id,
         flag: "medscan",
-        valore,
-        effetto: {
-          descrizione: game.i18n.localize(def.etichetta),
-          secondi: def.ore * 3600,
+        value,
+        effect: {
+          description: game.i18n.localize(def.label),
+          seconds: def.hours * 3600,
           // Il +1 va alle abilita' di questo livello, non a quelle dell'altro.
-          modifiche: def.modifiche
+          changes: def.changes
         }
       }
     });
 
-    this.stato = { ...this.stato, medLivello: "", medPer: "", bersaglio: "" };
+    this.status = { ...this.status, medLevel: "", medFor: "", target: "" };
     this.render();
   },
 
   /** MedScan, passo «cosa ti serve». Toccato due volte si toglie. */
-  _onMedscanLivello(event, target) {
-    const livello = target.dataset.livello;
-    this.stato = { ...this.stato, medLivello: this.stato.medLivello === livello ? "" : livello };
+  _onMedscanLevel(event, target) {
+    const level = target.dataset.level;
+    this.status = { ...this.status, medLevel: this.status.medLevel === level ? "" : level };
     this.render();
   },
 
   /** MedScan, passo «per chi»: io, o un altro Agent. */
-  _onMedscanPer(event, target) {
-    this.stato = { ...this.stato, medPer: target.dataset.per === "altro" ? "altro" : "", bersaglio: "" };
+  _onMedscanFor(event, target) {
+    this.status = { ...this.status, medFor: target.dataset.for === "other" ? "other" : "", target: "" };
     this.render();
   },
 };

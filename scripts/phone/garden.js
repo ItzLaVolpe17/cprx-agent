@@ -7,31 +7,31 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  TIPO, adesso
+  TYPE, now
 } from "../common.js";
 import {
-  assegnaNumero, numeroDi
+  assignNumber, numberOf
 } from "../network.js";
 import {
-  iniziali
+  initials
 } from "../hiding.js";
 import {
-  etichettaQuando, momento, momentoTesto, oraMondo
+  labelWhen, moment, momentText, timeWorld
 } from "../clock.js";
 import {
-  invia
+  send
 } from "../traffic.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  GARDEN_CARATTERI, gardenPatch, handleSocial, mandaGarden, tintaAvatar
+  GARDEN_CHARS, gardenPatch, handleSocial, sendGarden, tintAvatar
 } from "../garden.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Garden: il Data Pool locale. E' l'unico archivio condiviso su cui
@@ -39,92 +39,92 @@ export const metodi = {
    * deposita il postino — la stessa strada dei messaggi, per lo stesso
    * motivo (sulle impostazioni di mondo scrive solo un GM).
    */
-  _contestoGarden() {
-    const mio = numeroDi(this.attore);
-    const tutte = gardenPatch();
-    const apertoId = this.stato.gardenPost ?? null;
-    const miei = this.stato.gardenFeed === "miei";
-    const puo = this.puoScrivere && !!mio;
+  _contextGarden() {
+    const mio = numberOf(this.actor);
+    const all = gardenPatch();
+    const openId = this.status.gardenPost ?? null;
+    const mine = this.status.gardenFeed === "mine";
+    const puo = this.canWrite && !!mio;
 
-    const autore = (voce) => ({
-      autore: voce.autore || "—",
-      handle: handleSocial(voce.autore),
-      iniziale: iniziali(voce.autore || "—"),
-      tinta: tintaAvatar(voce.autore),
-      quando: etichettaQuando(voce)
+    const author = (entry) => ({
+      author: entry.author || "—",
+      handle: handleSocial(entry.author),
+      initial: initials(entry.author || "—"),
+      tint: tintAvatar(entry.author),
+      when: labelWhen(entry)
     });
     const post = (v) => {
-      const commenti = Array.isArray(v.commenti) ? v.commenti : [];
-      const cuori = Array.isArray(v.cuori) ? v.cuori : [];
+      const comments = Array.isArray(v.comments) ? v.comments : [];
+      const hearts = Array.isArray(v.hearts) ? v.hearts : [];
       return {
         id: v.id,
-        ...autore(v),
-        testo: v.testo ?? "",
-        cuori: cuori.length,
+        ...author(v),
+        text: v.text ?? "",
+        hearts: hearts.length,
         // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
         // non in un contatore che chiunque puo' far salire premendo due volte.
-        acceso: !!mio && cuori.includes(mio),
-        mio: !!mio && v.numero === mio,
-        risposte: commenti.length
+        on: !!mio && hearts.includes(mio),
+        mine: !!mio && v.number === mio,
+        replies: comments.length
       };
     };
 
     // Il post aperto: una schermata sua, con le risposte sotto e il campo
     // per rispondere in fondo, come su un social vero. Se nel frattempo e'
     // stato cancellato si torna al feed.
-    const aperto = apertoId ? tutte.find(v => v.id === apertoId) : null;
-    if (aperto) {
-      const principale = post(aperto);
-      const risposte = (Array.isArray(aperto.commenti) ? aperto.commenti : []).map(c => ({
+    const open = openId ? all.find(v => v.id === openId) : null;
+    if (open) {
+      const principale = post(open);
+      const replies = (Array.isArray(open.comments) ? open.comments : []).map(c => ({
         id: c.id,
-        ...autore(c),
-        testo: c.testo ?? "",
+        ...author(c),
+        text: c.text ?? "",
         // Si cancella solo quello che porta il proprio numero.
-        mio: !!mio && c.numero === mio
+        mine: !!mio && c.number === mio
       }));
       return {
-        vistaGarden: true,
-        gardenAperto: true,
-        gardenPost: { ...principale, data: momentoTesto(momento(aperto)) },
-        gardenRisposte: risposte,
-        gardenHaRisposte: risposte.length > 0,
-        gardenPuoScrivere: puo,
-        gardenCaratteri: GARDEN_CARATTERI
+        viewGarden: true,
+        gardenOpen: true,
+        gardenPost: { ...principale, data: momentText(moment(open)) },
+        gardenReplies: replies,
+        gardenHaReplies: replies.length > 0,
+        gardenCanWrite: puo,
+        gardenChars: GARDEN_CHARS
       };
     }
 
-    if (this.stato.gardenScrivi && puo) {
-      const io = identita(this.attore).handle;
+    if (this.status.gardenWrite && puo) {
+      const io = identity(this.actor).handle;
       return {
-        vistaGarden: true,
-        gardenScrivi: true,
-        gardenIo: { iniziale: iniziali(io), tinta: tintaAvatar(io), handle: handleSocial(io), nome: io },
-        gardenCaratteri: GARDEN_CARATTERI,
-        gardenPuoScrivere: puo
+        viewGarden: true,
+        gardenWrite: true,
+        gardenMe: { initial: initials(io), tint: tintAvatar(io), handle: handleSocial(io), name: io },
+        gardenChars: GARDEN_CHARS,
+        gardenCanWrite: puo
       };
     }
 
-    const voci = [...tutte].reverse()
-      .filter(v => !miei || (!!mio && v.numero === mio))
+    const entries = [...all].reverse()
+      .filter(v => !mine || (!!mio && v.number === mio))
       .slice(0, 60)
       .map(post);
 
     return {
-      vistaGarden: true,
+      viewGarden: true,
       gardenFeed: true,
-      gardenSchede: [
-        { chiave: "tutti", etichetta: game.i18n.localize("CPRX.GardenForYou"), attiva: !miei },
-        { chiave: "miei", etichetta: game.i18n.localize("CPRX.GardenYours"), attiva: miei }
+      gardenSheets: [
+        { key: "all", label: game.i18n.localize("CPRX.GardenForYou"), active: !mine },
+        { key: "mine", label: game.i18n.localize("CPRX.GardenYours"), active: mine }
       ],
-      gardenVuoto: voci.length === 0,
-      gardenVuotoTesto: game.i18n.localize(miei ? "CPRX.GardenEmptyMine" : "CPRX.GardenEmpty"),
-      gardenVoci: voci,
-      gardenPuoScrivere: puo
+      gardenEmpty: entries.length === 0,
+      gardenEmptyText: game.i18n.localize(mine ? "CPRX.GardenEmptyMine" : "CPRX.GardenEmpty"),
+      gardenEntries: entries,
+      gardenCanWrite: puo
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Garden ------------------------------------------------------- */
 
@@ -133,54 +133,54 @@ export const azioni = {
    * di mondo — scrive solo il postino. Senza un GM collegato il post resta
    * in giacenza e compare quando ne arriva uno.
    */
-  async _onGardenPubblica() {
-    if (!this.puoScrivere) return;
+  async _onGardenPublish() {
+    if (!this.canWrite) return;
 
-    const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim()
-      .slice(0, GARDEN_CARATTERI);
-    if (!testo) return;
+    const text = (this.element.querySelector('[name="text"]')?.value ?? "").trim()
+      .slice(0, GARDEN_CHARS);
+    if (!text) return;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    await invia({
-      tipo: TIPO.GARDEN,
-      da: mio,
-      daAttore: this.attore,
+    await send({
+      type: TYPE.GARDEN,
+      from: mio,
+      fromActor: this.actor,
       // Sulla Patch si firma con l'handle, non col nome della scheda: su
       // una bacheca pubblica ci va il nome di strada, che e' anche quello
       // che l'Agent usa dappertutto.
-      daNome: identita(this.attore).handle,
+      fromName: identity(this.actor).handle,
       // Su Garden si firma: e' una bacheca pubblica, non corrispondenza.
       // Chi vuole restare coperto non pubblica.
-      anonimo: false,
-      testo
+      anonymous: false,
+      text
     });
 
     // Pubblicato, si torna al feed: il post compare appena il postino lo
     // deposita.
-    this.stato = { ...this.stato, gardenScrivi: false, gardenPost: null, gardenFeed: "tutti" };
+    this.status = { ...this.status, gardenWrite: false, gardenPost: null, gardenFeed: "all" };
     ui.notifications.info(game.i18n.localize("CPRX.GardenPublished"));
     this.render();
   },
 
   /** Il feed: tutti i post, o solo i tuoi. */
   _onGardenFeed(event, target) {
-    this.stato = { ...this.stato, gardenFeed: target.dataset.feed, gardenPost: null };
-    this._scorrimento = 0;
+    this.status = { ...this.status, gardenFeed: target.dataset.feed, gardenPost: null };
+    this._scroll = 0;
     this.render();
   },
 
   /** Apre un post nella sua schermata, con le risposte. Senza id, torna. */
-  _onGardenApri(event, target) {
-    this.stato = { ...this.stato, gardenPost: target.dataset.id || null, gardenScrivi: false };
-    this._scorrimento = 0;
+  _onGardenOpen(event, target) {
+    this.status = { ...this.status, gardenPost: target.dataset.id || null, gardenWrite: false };
+    this._scroll = 0;
     this.render();
   },
 
   /** Il compositore: una schermata sua, come sul telefono. */
-  _onGardenScrivi(event, target) {
-    this.stato = { ...this.stato, gardenScrivi: !target.dataset.chiudi, gardenPost: null };
+  _onGardenWrite(event, target) {
+    this.status = { ...this.status, gardenWrite: !target.dataset.close, gardenPost: null };
     this.render();
   },
 
@@ -189,59 +189,59 @@ export const azioni = {
    * GM: da un client giocatore passa dalla busta, come il post. L'ordine
    * porta lo stato voluto, non «inverti»: rifatto due volte non cambia.
    */
-  async _onGardenCuore(event, target) {
-    if (!this.puoScrivere) return;
-    const mio = numeroDi(this.attore);
-    const voce = gardenPatch().find(v => v.id === target.dataset.id);
-    if (!mio || !voce) return;
+  async _onGardenHeart(event, target) {
+    if (!this.canWrite) return;
+    const mio = numberOf(this.actor);
+    const entry = gardenPatch().find(v => v.id === target.dataset.id);
+    if (!mio || !entry) return;
 
-    const acceso = !(Array.isArray(voce.cuori) && voce.cuori.includes(mio));
-    await mandaGarden(this.attore, { azione: "cuore", id: voce.id, acceso });
+    const on = !(Array.isArray(entry.hearts) && entry.hearts.includes(mio));
+    await sendGarden(this.actor, { action: "heart", id: entry.id, on });
     this.render();
   },
 
-  async _onGardenCommenta(event, target) {
-    if (!this.puoScrivere) return;
-    const campo = this.element.querySelector('[name="gardenCommento"]');
-    const testo = (campo?.value ?? "").trim().slice(0, GARDEN_CARATTERI);
-    if (!testo) return;
+  async _onGardenComment(event, target) {
+    if (!this.canWrite) return;
+    const field = this.element.querySelector('[name="gardenComment"]');
+    const text = (field?.value ?? "").trim().slice(0, GARDEN_CHARS);
+    if (!text) return;
 
-    const mio = await assegnaNumero(this.attore);
+    const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    await mandaGarden(this.attore, {
-      azione: "commenta",
+    await sendGarden(this.actor, {
+      action: "comment",
       id: target.dataset.id,
-      idCommento: foundry.utils.randomID(),
+      idComment: foundry.utils.randomID(),
       // Si firma con l'handle, come il post.
-      autore: identita(this.attore).handle,
-      testo,
-      quando: adesso(),
-      mondo: oraMondo()
+      author: identity(this.actor).handle,
+      text,
+      when: now(),
+      world: timeWorld()
     });
 
-    if (campo) campo.value = "";
+    if (field) field.value = "";
     this.render();
   },
 
   /** Il proprio post, e con lui i commenti che aveva sotto. */
-  async _onGardenCancella(event, target) {
-    if (!this.puoScrivere) return;
-    const conferma = await Agent._chiediConferma(
+  async _onGardenDelete(event, target) {
+    if (!this.canWrite) return;
+    const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.GardenDelete"),
       game.i18n.localize("CPRX.GardenDeleteText"));
-    if (!conferma) return;
+    if (!confirm) return;
 
-    await mandaGarden(this.attore, { azione: "cancella", id: target.dataset.id });
+    await sendGarden(this.actor, { action: "delete", id: target.dataset.id });
     this.render();
   },
 
-  async _onGardenCancellaCommento(event, target) {
-    if (!this.puoScrivere) return;
-    await mandaGarden(this.attore, {
-      azione: "cancellaCommento",
+  async _onGardenDeleteComment(event, target) {
+    if (!this.canWrite) return;
+    await sendGarden(this.actor, {
+      action: "deleteComment",
       id: target.dataset.id,
-      idCommento: target.dataset.commento
+      idComment: target.dataset.comment
     });
     this.render();
   },

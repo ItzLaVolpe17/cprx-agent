@@ -29,11 +29,11 @@
   font-size: 0.72rem;
   letter-spacing: 0;
 }
-.cprx-agent .agent-step.fatto > span {
+.cprx-agent .agent-step.done > span {
   background: var(--agent-accent);
   color: var(--app-on-tint, #0b0d12);
 }
-.cprx-agent .agent-step.spento { opacity: 0.38; }
+.cprx-agent .agent-step.off { opacity: 0.38; }
 .cprx-agent .agent-step-title {
   margin: 0;
   font-family: var(--agent-titles, inherit);
@@ -98,7 +98,7 @@
   flex: 0 0 auto;
 }
 
-.cprx-agent .agent-note.critico { color: var(--agent-critical, #ff4d5e); }
+.cprx-agent .agent-note.critical { color: var(--agent-critical, #ff4d5e); }
 
 /* MedScan: una voce del listino adesso e' un bottone da scegliere. Il
    bottone della scocca la porterebbe al monospaziato e al centro. */
@@ -113,7 +113,7 @@
   font-family: var(--agent-titles, inherit);
   background: var(--agent-panel);
 }
-.cprx-agent .agent-shell button.agent-pricelist-entry.scelto {
+.cprx-agent .agent-shell button.agent-pricelist-entry.chosen {
   border-color: var(--agent-accent);
   box-shadow: inset 3px 0 0 var(--agent-accent);
   background: color-mix(in srgb, var(--agent-accent) 10%, var(--agent-panel));
@@ -138,7 +138,7 @@
   text-transform: uppercase;
   color: var(--agent-faint);
 }
-.cprx-agent .agent-gig-for.squadra {
+.cprx-agent .agent-gig-for.team {
   border-color: color-mix(in srgb, var(--agent-accent) 55%, transparent);
   color: var(--agent-accent);
 }
@@ -155,10 +155,10 @@
   flex: 0 0 8.5rem;
   width: 8.5rem;
 }
-.cprx-agent .agent-gig-console > .stato-proposto { box-shadow: inset 3px 0 0 var(--agent-faint); }
-.cprx-agent .agent-gig-console > .stato-corso { box-shadow: inset 3px 0 0 #ffc93a; }
-.cprx-agent .agent-gig-console > .stato-concluso { box-shadow: inset 3px 0 0 #5ef2a0; }
-.cprx-agent .agent-gig-console > .stato-fallito { box-shadow: inset 3px 0 0 #ff4d5e; }
+.cprx-agent .agent-gig-console > .status-proposed { box-shadow: inset 3px 0 0 var(--agent-faint); }
+.cprx-agent .agent-gig-console > .status-progress { box-shadow: inset 3px 0 0 #ffc93a; }
+.cprx-agent .agent-gig-console > .status-done { box-shadow: inset 3px 0 0 #5ef2a0; }
+.cprx-agent .agent-gig-console > .status-failed { box-shadow: inset 3px 0 0 #ff4d5e; }
 .cprx-agent .agent-gig-console .agent-entry-under i { opacity: 0.7; margin-right: 0.2rem; }
 .cprx-agent .agent-gig-pay-row {
   display: grid;

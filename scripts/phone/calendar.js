@@ -7,24 +7,24 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, APP_ACQUISTABILI, adesso
+  APP, APP_PURCHASABLE, now
 } from "../common.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  alloggi, etichettaCasa, statoCasa
+  lodgings, labelHousing, statusHousing
 } from "../housing.js";
 import {
-  ATTIVITA, GIORNI_INIZIALI, calendarioPubblico, chiaveGiorno, daChiaveGiorno,
-  downtimeDi, etichettaSettimana, formattaData, grigliaMese, istante,
-  scriviDowntime, secondiAlMeseProssimo, settimanaDellAnno, settimanaDiGioco
+  ACTIVITY, DAYS_INITIALS, calendarPublic, keyDay, fromKeyDay,
+  downtimeOf, labelWeek, formatDate, gridMonth, instant,
+  writeDowntime, secondsToMonthNext, weekOfYear, weekOfGame
 } from "../time.js";
 import {
-  appInstallate
+  appInstalled
 } from "../data.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Il calendario: che giorno e' nel mondo, cosa c'e' in programma, e cosa
@@ -41,103 +41,103 @@ export const metodi = {
    * calendario non sa da solo — qual e' oggi, qual e' aperto, dove c'e'
    * qualcosa in programma.
    */
-  _contestoCalendario() {
-    const oggi = istante();
-    const chiaveOggi = chiaveGiorno(oggi);
-    const scarto = Number(this.stato.mese) || 0;
-    const scelto = this.stato.giorno ?? chiaveOggi;
+  _contextCalendar() {
+    const today = instant();
+    const keyToday = keyDay(today);
+    const margin = Number(this.status.month) || 0;
+    const chosen = this.status.day ?? keyToday;
 
-    const conEventi = new Set(calendarioPubblico().map(v => v.giorno));
-    const { primo, celle } = grigliaMese(scarto, oggi);
+    const withEvents = new Set(calendarPublic().map(v => v.day));
+    const { first, cells } = gridMonth(margin, today);
 
-    for (const c of celle) {
-      if (c.fuori) continue;
-      c.oggi = c.chiave === chiaveOggi;
-      c.scelto = c.chiave === scelto;
-      c.punto = conEventi.has(c.chiave);
+    for (const c of cells) {
+      if (c.outside) continue;
+      c.today = c.key === keyToday;
+      c.chosen = c.key === chosen;
+      c.dot = withEvents.has(c.key);
     }
 
-    const dataScelta = daChiaveGiorno(scelto);
-    const eventi = calendarioPubblico()
-      .filter(v => v.giorno === scelto)
-      .map(v => ({ id: v.id, titolo: v.titolo || "—", testo: v.testo ?? "" }));
+    const dateChoice = fromKeyDay(chosen);
+    const events = calendarPublic()
+      .filter(v => v.day === chosen)
+      .map(v => ({ id: v.id, title: v.title || "—", text: v.text ?? "" }));
 
     // Il prossimo che arriva, da oggi in avanti: un calendario che non dice
     // cosa sta per succedere non serve a niente.
-    const prossimi = calendarioPubblico()
-      .filter(v => v.giorno >= chiaveOggi)
-      .sort((a, b) => a.giorno.localeCompare(b.giorno))
+    const next = calendarPublic()
+      .filter(v => v.day >= keyToday)
+      .sort((a, b) => a.day.localeCompare(b.day))
       .slice(0, 4)
       .map(v => ({
         id: v.id,
-        titolo: v.titolo || "—",
-        quando: formattaData(daChiaveGiorno(v.giorno) ?? oggi,
+        title: v.title || "—",
+        when: formatDate(fromKeyDay(v.day) ?? today,
           { day: "numeric", month: "short" }),
-        oggi: v.giorno === chiaveOggi
+        today: v.day === keyToday
       }));
 
     // Le scadenze: quello che ti verra' addebitato, e quando. Non e' un
     // elenco archiviato — si ricava da dove i numeri stanno gia': il canone
     // dalla Casa, l'abbonamento dall'App che ce l'ha. Chi aggiunge una spesa
     // ricorrente la aggiunga qui, non in un secondo registro.
-    const casa = statoCasa(this.attore);
+    const housing = statusHousing(this.actor);
     // Il primo del mese che viene. Passa da `istante()` e non da una data
     // costruita a mano: la data del mondo e' il contatore piu' `dataZero`,
     // e un `new Date(worldTime * 1000)` finirebbe nel 1970.
-    const primoProssimo = istante(oraMondo() + secondiAlMeseProssimo(oggi));
-    const scadenze = [];
+    const firstNext = instant(timeWorld() + secondsToMonthNext(today));
+    const dueDates = [];
 
-    if (casa.totale > 0) {
-      scadenze.push({
-        chiave: "casa",
-        titolo: game.i18n.localize("CPRX.HomeReason"),
-        nota: etichettaCasa(alloggi()[casa.alloggio]),
-        quando: formattaData(primoProssimo, { day: "numeric", month: "short" }),
-        importo: -casa.totale
+    if (housing.total > 0) {
+      dueDates.push({
+        key: "housing",
+        title: game.i18n.localize("CPRX.HomeReason"),
+        note: labelHousing(lodgings()[housing.lodging]),
+        when: formatDate(firstNext, { day: "numeric", month: "short" }),
+        amount: -housing.total
       });
     }
 
-    if (appInstallate(this.attore).includes("brainwasher")) {
-      scadenze.push({
-        chiave: "brainwasher",
-        titolo: APP_ACQUISTABILI.brainwasher.nome,
-        nota: game.i18n.localize("CPRX.CalMonthly"),
-        quando: formattaData(primoProssimo, { day: "numeric", month: "short" }),
-        importo: -APP_ACQUISTABILI.brainwasher.prezzo
+    if (appInstalled(this.actor).includes("brainwasher")) {
+      dueDates.push({
+        key: "brainwasher",
+        title: APP_PURCHASABLE.brainwasher.name,
+        note: game.i18n.localize("CPRX.CalMonthly"),
+        when: formatDate(firstNext, { day: "numeric", month: "short" }),
+        amount: -APP_PURCHASABLE.brainwasher.price
       });
     }
 
     return {
-      vistaCalendario: true,
-      etichettaApp: game.i18n.localize("CPRX.AppCalendar"),
-      iconaApp: APP.calendario.icona,
-      scadenze,
-      haScadenze: scadenze.length > 0,
+      viewCalendar: true,
+      labelApp: game.i18n.localize("CPRX.AppCalendar"),
+      iconApp: APP.calendar.icon,
+      dueDates,
+      haDueDates: dueDates.length > 0,
 
       /* --- oggi --- */
-      oggiLungo: formattaData(oggi),
-      oggiOra: istante().toLocaleTimeString(game.i18n.lang,
-        { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
-      settimanaNumero: settimanaDellAnno(),
+      todayLong: formatDate(today),
+      todayTime: instant().toLocaleTimeString(game.i18n.lang,
+        { hour: "2-digit", minute: "2-digit", timeZones: "UTC" }),
+      weekNumber: weekOfYear(),
 
       /* --- la griglia --- */
-      intestazioneMese: formattaData(primo, { month: "long", year: "numeric" }).toUpperCase(),
-      iniziali: GIORNI_INIZIALI.map(k => game.i18n.localize(k)),
-      celle,
-      seguente: scarto + 1,
-      precedente: scarto - 1,
-      tornaOggi: scarto !== 0,
+      headerMonth: formatDate(first, { month: "long", year: "numeric" }).toUpperCase(),
+      initials: DAYS_INITIALS.map(k => game.i18n.localize(k)),
+      cells,
+      following: margin + 1,
+      previous: margin - 1,
+      backToday: margin !== 0,
 
       /* --- il giorno aperto --- */
-      giornoScelto: scelto,
-      giornoLungo: formattaData(dataScelta ?? oggi, { weekday: "long", day: "numeric", month: "long" }),
-      eventi,
-      haEventi: eventi.length > 0,
-      prossimi,
-      haProssimi: prossimi.length > 0,
+      dayChosen: chosen,
+      dayLong: formatDate(dateChoice ?? today, { weekday: "long", day: "numeric", month: "long" }),
+      events,
+      haEvents: events.length > 0,
+      next,
+      haNext: next.length > 0,
 
       /* --- il downtime della settimana --- */
-      ...this._contestoDowntime()
+      ...this._contextDowntime()
     };
   },
 
@@ -147,50 +147,50 @@ export const metodi = {
    * settimana, non un elenco di cose da fare dentro la settimana — e
    * finche' il master non la chiude resta modificabile.
    */
-  _contestoDowntime() {
-    const settimana = settimanaDiGioco();
-    const voci = downtimeDi(this.attore);
-    const questa = voci.find(v => v.settimana === settimana) ?? null;
-    const chiuso = questa?.stato === "chiuso";
+  _contextDowntime() {
+    const week = weekOfGame();
+    const entries = downtimeOf(this.actor);
+    const questa = entries.find(v => v.week === week) ?? null;
+    const closed = questa?.status === "closed";
 
-    const attivita = Object.entries(ATTIVITA).map(([chiave, def]) => ({
-      chiave,
-      etichetta: game.i18n.localize(def.etichetta),
-      icona: def.icona,
-      scelta: chiave === (questa?.attivita ?? "riposo")
+    const activity = Object.entries(ACTIVITY).map(([key, def]) => ({
+      key,
+      label: game.i18n.localize(def.label),
+      icon: def.icon,
+      choice: key === (questa?.activity ?? "rest")
     }));
 
     return {
       // Il numero mostrato e' quello dell'anno; `settimana` resta la chiave.
-      dtSettimana: settimanaDellAnno(),
-      dtModulo: this.stato.dichiara === true && !chiuso,
-      dtAttivita: attivita,
-      dtVoce: questa ? {
-        etichetta: game.i18n.localize(ATTIVITA[questa.attivita]?.etichetta ?? "CPRX.DtBusiness"),
-        icona: ATTIVITA[questa.attivita]?.icona ?? ATTIVITA.affari.icona,
-        nota: questa.nota ?? "",
-        chiuso,
-        esito: questa.esito ?? ""
+      dtWeek: weekOfYear(),
+      dtForm: this.status.declare === true && !closed,
+      dtActivity: activity,
+      dtEntry: questa ? {
+        label: game.i18n.localize(ACTIVITY[questa.activity]?.label ?? "CPRX.DtBusiness"),
+        icon: ACTIVITY[questa.activity]?.icon ?? ACTIVITY.business.icon,
+        note: questa.note ?? "",
+        closed,
+        outcome: questa.outcome ?? ""
       } : null,
       // Chiusa dal master non si tocca piu': l'esito e' scritto.
-      dtModificabile: !chiuso,
+      dtEditable: !closed,
       // Le settimane passate, per ricordarsi cosa si e' fatto.
-      dtStorico: voci
-        .filter(v => v.settimana !== settimana)
+      dtHistory: entries
+        .filter(v => v.week !== week)
         .slice(0, 6)
         .map(v => ({
-          settimana: etichettaSettimana(v.settimana),
-          etichetta: game.i18n.localize(ATTIVITA[v.attivita]?.etichetta ?? "CPRX.DtBusiness"),
-          icona: ATTIVITA[v.attivita]?.icona ?? ATTIVITA.affari.icona,
-          esito: v.esito ?? "",
-          chiuso: v.stato === "chiuso"
+          week: labelWeek(v.week),
+          label: game.i18n.localize(ACTIVITY[v.activity]?.label ?? "CPRX.DtBusiness"),
+          icon: ACTIVITY[v.activity]?.icon ?? ACTIVITY.business.icon,
+          outcome: v.outcome ?? "",
+          closed: v.status === "closed"
         })),
-      dtHaStorico: voci.some(v => v.settimana !== settimana)
+      dtHaHistory: entries.some(v => v.week !== week)
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- calendario e downtime --- */
 
@@ -201,30 +201,30 @@ export const azioni = {
    * apre — o a oggi, se si torna al mese corrente. Lasciarlo dov'era voleva
    * dire aprire febbraio e leggerci sotto gli eventi del 3 gennaio.
    */
-  _onCalMese(event, target) {
-    const scarto = Number(target.dataset.mese) || 0;
-    this.stato.mese = scarto;
+  _onCalMonth(event, target) {
+    const margin = Number(target.dataset.month) || 0;
+    this.status.month = margin;
 
-    const oggi = istante();
-    this.stato.giorno = scarto === 0
-      ? chiaveGiorno(oggi)
-      : chiaveGiorno(new Date(Date.UTC(oggi.getUTCFullYear(), oggi.getUTCMonth() + scarto, 1)));
+    const today = instant();
+    this.status.day = margin === 0
+      ? keyDay(today)
+      : keyDay(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + margin, 1)));
 
     this.render();
   },
 
-  _onCalGiorno(event, target) {
-    this.stato.giorno = target.dataset.giorno;
+  _onCalDay(event, target) {
+    this.status.day = target.dataset.day;
     this.render();
   },
 
-  _onDtApri() {
-    this.stato.dichiara = true;
+  _onDtOpen() {
+    this.status.declare = true;
     this.render();
   },
 
-  _onDtAnnulla() {
-    this.stato.dichiara = false;
+  _onDtCancel() {
+    this.status.declare = false;
     this.render();
   },
 
@@ -233,49 +233,49 @@ export const azioni = {
    * settimana: se c'e' gia' si riscrive, e finche' il master non l'ha
    * chiusa resta tua.
    */
-  async _onDtSalva() {
-    if (!this.puoScrivere) return;
+  async _onDtSave() {
+    if (!this.canWrite) return;
 
-    const attivita = this.element.querySelector('[name="dtAttivita"]')?.value;
-    if (!ATTIVITA[attivita]) return;
+    const activity = this.element.querySelector('[name="dtActivity"]')?.value;
+    if (!ACTIVITY[activity]) return;
 
-    const nota = (this.element.querySelector('[name="dtNota"]')?.value ?? "").trim();
-    const settimana = settimanaDiGioco();
-    const voci = downtimeDi(this.attore);
-    const questa = voci.find(v => v.settimana === settimana);
+    const note = (this.element.querySelector('[name="dtNote"]')?.value ?? "").trim();
+    const week = weekOfGame();
+    const entries = downtimeOf(this.actor);
+    const questa = entries.find(v => v.week === week);
 
     // Chiusa dal master non si tocca: l'esito e' gia' scritto.
-    if (questa?.stato === "chiuso") return;
+    if (questa?.status === "closed") return;
 
     const aggiornate = [
-      ...voci.filter(v => v.settimana !== settimana),
+      ...entries.filter(v => v.week !== week),
       {
         id: questa?.id ?? foundry.utils.randomID(),
-        creato: questa?.creato ?? adesso(),
-        mondo: questa?.mondo ?? oraMondo(),
-        settimana,
-        attivita,
-        nota,
-        stato: "attesa",
-        esito: ""
+        created: questa?.created ?? now(),
+        world: questa?.world ?? timeWorld(),
+        week,
+        activity,
+        note,
+        status: "waiting",
+        outcome: ""
       }
     ];
 
-    await scriviDowntime(this.attore, aggiornate);
-    this.stato.dichiara = false;
+    await writeDowntime(this.actor, aggiornate);
+    this.status.declare = false;
     this.render();
   },
 
   /** Ci ho ripensato: la settimana torna libera. Solo se non e' chiusa. */
-  async _onDtRitira() {
-    if (!this.puoScrivere) return;
+  async _onDtWithdraw() {
+    if (!this.canWrite) return;
 
-    const settimana = settimanaDiGioco();
-    const voci = downtimeDi(this.attore);
-    if (voci.find(v => v.settimana === settimana)?.stato === "chiuso") return;
+    const week = weekOfGame();
+    const entries = downtimeOf(this.actor);
+    if (entries.find(v => v.week === week)?.status === "closed") return;
 
-    await scriviDowntime(this.attore, voci.filter(v => v.settimana !== settimana));
-    this.stato.dichiara = false;
+    await writeDowntime(this.actor, entries.filter(v => v.week !== week));
+    this.status.declare = false;
     this.render();
   },
 };

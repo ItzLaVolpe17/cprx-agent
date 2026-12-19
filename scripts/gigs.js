@@ -4,10 +4,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "./network.js";
 
 /**
@@ -20,30 +20,30 @@ import {
  * Gli incarichi che un giocatore si scrive da solo restano nel flag
  * `lavori` della sua scheda: sono appunti suoi, e il master non li tocca.
  */
-export const INCARICO_STATI = ["proposto", "corso", "concluso", "fallito"];
+export const GIG_STATES = ["proposed", "progress", "done", "failed"];
 
-export function incarichiVoci() {
-  const dati = game.settings.get(MODULO, "incarichi");
-  return Array.isArray(dati) ? dati : [];
+export function gigsEntries() {
+  const data = game.settings.get(MODULE, "gigs");
+  return Array.isArray(data) ? data : [];
 }
 
-export function incarichiPer(attore) {
-  if (!attore) return [];
-  return incarichiVoci().filter(v => v.per === "*" || v.per === attore.id);
+export function gigsFor(actor) {
+  if (!actor) return [];
+  return gigsEntries().filter(v => v.for === "*" || v.for === actor.id);
 }
 
-export async function scriviIncarichi(voci) {
-  return game.settings.set(MODULO, "incarichi", voci);
+export async function writeGigs(entries) {
+  return game.settings.set(MODULE, "gigs", entries);
 }
 
 /** A chi arriva un incarico: tutto il tavolo, o la scheda a cui e' dato. */
-export function destinatariIncarico(voce) {
-  if (voce.per === "*") return elencoGiocatori();
-  const attore = game.actors.get(voce.per);
-  return attore ? [attore] : [];
+export function recipientsGig(entry) {
+  if (entry.for === "*") return listPlayers();
+  const actor = game.actors.get(entry.for);
+  return actor ? [actor] : [];
 }
 
-export function etichettaStatoIncarico(stato) {
-  const s = INCARICO_STATI.includes(stato) ? stato : "proposto";
+export function labelStatusGig(status) {
+  const s = GIG_STATES.includes(status) ? status : "proposed";
   return game.i18n.localize(`CPRX.Status${s.charAt(0).toUpperCase()}${s.slice(1)}`);
 }

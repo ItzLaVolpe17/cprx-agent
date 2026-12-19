@@ -15,7 +15,7 @@ const fs = require("fs");
 const path = require("path");
 
 /** L'ordine dei pezzi. Un file nuovo in scripts/ va aggiunto qui. */
-const PEZZI = [
+const PIECES = [
   "common.js", "network.js", "npcs.js", "bank.js", "hiding.js", "clock.js",
   "groups.js", "archive.js", "postman.js", "traffic.js", "zpost.js",
   "calls.js", "ncpd.js", "cards.js", "character.js", "setup.js",
@@ -28,21 +28,21 @@ const PEZZI = [
 
 const CARTELLA = path.join(__dirname, "scripts");
 
-const presenti = fs.readdirSync(CARTELLA).filter(f => f.endsWith(".js")).sort();
-const elencati = [...PEZZI].sort();
-if (JSON.stringify(presenti) !== JSON.stringify(elencati)) {
-  throw new Error(`verifica-sorgente: in scripts/ ci sono ${presenti.join(", ")}, `
+const present = fs.readdirSync(CARTELLA).filter(f => f.endsWith(".js")).sort();
+const elencati = [...PIECES].sort();
+if (JSON.stringify(present) !== JSON.stringify(elencati)) {
+  throw new Error(`verifica-sorgente: in scripts/ ci sono ${present.join(", ")}, `
     + `ma l'elenco dei pezzi e' ${elencati.join(", ")}`);
 }
 
 /** Un pezzo senza la testata e gli import, e senza `export`. */
-function corpo(file) {
-  let testo = fs.readFileSync(path.join(CARTELLA, file), "utf8");
-  const fineImport = /^\} from "\.\/[^"]+";\n/gm;
-  let ultimo = null;
-  for (let m; (m = fineImport.exec(testo));) ultimo = m;
-  if (ultimo) testo = testo.slice(ultimo.index + ultimo[0].length);
-  return testo.replace(/^export /gm, "");
+function body(file) {
+  let text = fs.readFileSync(path.join(CARTELLA, file), "utf8");
+  const endImport = /^\} from "\.\/[^"]+";\n/gm;
+  let last = null;
+  for (let m; (m = endImport.exec(text));) last = m;
+  if (last) text = text.slice(last.index + last[0].length);
+  return text.replace(/^export /gm, "");
 }
 
-module.exports = PEZZI.map(corpo).join("");
+module.exports = PIECES.map(body).join("");

@@ -1,30 +1,30 @@
-  {{#if vistaReputazione}}
+  {{#if viewReputation}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
-    {{#if repNota}}
+    {{#if repNote}}
     <div class="agent-account">
       <div class="agent-account-top">
         <span class="agent-label">{{localize "CPRX.RepYourName"}}</span>
-        <span class="agent-account-number-row">{{repLivello}}</span>
+        <span class="agent-account-number-row">{{repLevel}}</span>
       </div>
-      <div class="agent-account-figure">{{repValore}}</div>
-      <p class="agent-note{{#if repPubblica}} agent-subscriber{{/if}}">
-        <i class="fa-solid fa-tower-broadcast"></i> {{repPortata}}
+      <div class="agent-account-figure">{{repValue}}</div>
+      <p class="agent-note{{#if repPublish}} agent-subscriber{{/if}}">
+        <i class="fa-solid fa-tower-broadcast"></i> {{repRange}}
       </p>
     </div>
 
     {{!-- La scala: dove sei e quanto manca al gradino dopo. --}}
     <div class="agent-rep-scale">
-      {{#each repScala}}
+      {{#each repScale}}
       <div class="agent-rep-step{{#if this.qui}} qui{{/if}}">
-        <span class="agent-rep-threshold">{{this.da}}+</span>
-        <span class="agent-rep-name">{{this.etichetta}}</span>
+        <span class="agent-rep-threshold">{{this.from}}+</span>
+        <span class="agent-rep-name">{{this.label}}</span>
       </div>
       {{/each}}
     </div>
@@ -35,13 +35,13 @@
     </div>
     <p class="agent-note">{{localize "CPRX.RepLogNote"}}</p>
 
-    {{#if repHaRegistro}}
+    {{#if repHaLog}}
     <ul class="agent-list">
-      {{#each repRegistro}}
+      {{#each repLog}}
       <li class="agent-entry">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.testo}}</span>
-          {{#if this.motivo}}<span class="agent-entry-under">{{this.motivo}}</span>{{/if}}
+          <span class="agent-entry-title">{{this.text}}</span>
+          {{#if this.reason}}<span class="agent-entry-under">{{this.reason}}</span>{{/if}}
         </div>
       </li>
       {{/each}}

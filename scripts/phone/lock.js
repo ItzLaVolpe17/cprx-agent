@@ -7,22 +7,22 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  percorsoSfondo, sfondoDi
+  pathWallpaper, wallpaperOf
 } from "../common.js";
 import {
-  numeroDi
+  numberOf
 } from "../network.js";
 import {
-  messaggiNonLetti
+  messagesNotRead
 } from "../traffic.js";
 import {
-  identita, salutoCon
+  identity, greetingWith
 } from "../character.js";
 import {
-  formattaData, istante
+  formatDate, instant
 } from "../time.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * La schermata di blocco: ora, data, chi sei, e l'impronta in basso.
@@ -30,31 +30,31 @@ export const metodi = {
    * E' il gesto: apri la finestra e il telefono e' spento come lo avevi
    * lasciato.
    */
-  _contestoBlocco() {
-    const chi = identita(this.attore);
+  _contextLock() {
+    const chi = identity(this.actor);
     return {
-      vistaBlocco: true,
-      appCorrente: "blocco",
+      viewLock: true,
+      appCurrent: "lock",
       // Il vetro di blocco copre tutto: dock compreso.
       dock: null,
       // Lo sfondo e' la prima cosa che si vede aprendo il telefono.
-      sfondoVisibile: !!percorsoSfondo(sfondoDi(this.attore)),
-      dataLunga: formattaData(istante(),
+      wallpaperVisible: !!pathWallpaper(wallpaperOf(this.actor)),
+      dateLong: formatDate(instant(),
         { weekday: "long", day: "2-digit", month: "long" }),
-      nomeBlocco: salutoCon(this.attore) === "nome" ? chi.nome : chi.handle,
-      nonLetti: messaggiNonLetti(this.attore),
-      numeroMio: numeroDi(this.attore)
+      nameLock: greetingWith(this.actor) === "name" ? chi.name : chi.handle,
+      notRead: messagesNotRead(this.actor),
+      numberMy: numberOf(this.actor)
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /** L'impronta. Il blocco torna da solo alla chiusura della finestra. */
-  _onSblocca() {
-    this._sbloccato = true;
-    this.element?.classList.add("in-sblocco");
-    window.setTimeout(() => this.element?.classList.remove("in-sblocco"), 420);
+  _onUnlock() {
+    this._unlocked = true;
+    this.element?.classList.add("in-unlock");
+    window.setTimeout(() => this.element?.classList.remove("in-unlock"), 420);
     this.render();
   },
 
@@ -63,10 +63,10 @@ export const azioni = {
    * anche alla prima pagina: riaprendolo si riparte dal quadro, come su un
    * telefono vero.
    */
-  _onBlocca() {
-    this._sbloccato = false;
-    this._pagina = 0;
-    this.stato = { ...this.stato, app: null };
+  _onLock() {
+    this._unlocked = false;
+    this._page = 0;
+    this.status = { ...this.status, app: null };
     this.render();
   },
 };

@@ -1,20 +1,20 @@
-  {{#if vistaHustool}}
+  {{#if viewHustool}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     {{!-- L'ultimo lavoretto, letto qui: prima l'esito stava solo nella
           carta in chat. --}}
-    {{#if husUltimo}}
-    <div class="agent-hero agent-hus-outcome {{#if husUltimo.male}}male{{/if}} {{#if husUltimo.guai}}guai{{/if}}">
-      <span class="agent-label acceso">{{localize "CPRX.HusLast"}} · {{husUltimo.quando}}</span>
-      <span class="agent-hero-title">{{husUltimo.nome}}</span>
-      <span class="agent-hus-phrase">{{husUltimo.frase}}</span>
-      <span class="agent-label">{{husUltimo.esito}} · {{husUltimo.pagaTesto}}</span>
+    {{#if husLast}}
+    <div class="agent-hero agent-hus-outcome {{#if husLast.bad}}bad{{/if}} {{#if husLast.trouble}}trouble{{/if}}">
+      <span class="agent-label on">{{localize "CPRX.HusLast"}} · {{husLast.when}}</span>
+      <span class="agent-hero-title">{{husLast.name}}</span>
+      <span class="agent-hus-phrase">{{husLast.phrase}}</span>
+      <span class="agent-label">{{husLast.outcome}} · {{husLast.payText}}</span>
     </div>
     {{/if}}
 
@@ -23,17 +23,17 @@
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HusTitle"}}</span>
       <span class="agent-rule"></span>
-      <span class="agent-label">{{husMinuti}}′ · {{husPaga}} eb</span>
+      <span class="agent-label">{{husMinutes}}′ · {{husPay}} eb</span>
     </div>
     <ul class="agent-list">
-      {{#each husOfferte}}
+      {{#each husOffers}}
       <li class="agent-entry agent-hus-offer">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          <span class="agent-entry-under">{{../husMinuti}}′ · {{../husPaga}} eb</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{../husMinutes}}′ · {{../husPay}} eb</span>
         </div>
-        {{#if ../puoScrivere}}
-        <button type="button" class="agent-hus-take" data-action="husJob" data-lavoro="{{this.chiave}}">
+        {{#if ../canWrite}}
+        <button type="button" class="agent-hus-take" data-action="husJob" data-work="{{this.key}}">
           {{localize "CPRX.HusTake"}}
         </button>
         {{/if}}
@@ -45,19 +45,19 @@
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HusHistory"}}</span>
       <span class="agent-rule"></span>
-      {{#if husTotale}}<span class="agent-label acceso">{{husTotale}} eb</span>{{/if}}
+      {{#if husTotal}}<span class="agent-label on">{{husTotal}} eb</span>{{/if}}
     </div>
-    {{#if husVuoto}}
+    {{#if husEmpty}}
     <p class="agent-empty">{{localize "CPRX.HusEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each husStorico}}
-      <li class="agent-entry {{#if this.male}}persa{{/if}}">
+      {{#each husHistory}}
+      <li class="agent-entry {{#if this.bad}}missed{{/if}}">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.titolo}}</span>
-          <span class="agent-entry-under">{{#if this.sotto}}{{this.sotto}} · {{/if}}{{this.quando}}</span>
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">{{#if this.under}}{{this.under}} · {{/if}}{{this.when}}</span>
         </div>
-        <span class="agent-movement-figure">{{this.pagaTesto}}</span>
+        <span class="agent-movement-figure">{{this.payText}}</span>
       </li>
       {{/each}}
     </ul>

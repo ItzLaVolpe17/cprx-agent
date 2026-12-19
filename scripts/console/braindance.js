@@ -7,22 +7,22 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  adesso
+  now
 } from "../common.js";
 import {
-  attorePerNumero, elencoGiocatori, numeroDi
+  actorForNumber, listPlayers, numberOf
 } from "../network.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  BD_GENERI, bdArchivio, genereBd, scriviBdArchivio, vdBd
+  BD_GENRES, bdArchive, genreBd, writeBdArchive, dvBd
 } from "../braindance.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * La libreria degli shard braindance. Quarto archivio condiviso, e vale la
@@ -36,106 +36,106 @@ export const metodi = {
    * Il VD e' facoltativo: lasciato a zero vale quello del genere, e un BD
    * nero aggiunto di fretta chiede comunque la prova.
    */
-  _contestoBraindance() {
-    const voci = bdArchivio();
-    const aperta = this.stato.fascicolo
-      ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
+  _contextBraindance() {
+    const entries = bdArchive();
+    const open = this.status.file
+      ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
     // I numeri del tavolo, piu' «a chiunque» in cima: uno shard che gira per
     // la citta' e' il caso normale, non l'eccezione.
-    const destinatari = [
-      { chiave: "*", nome: game.i18n.localize("CPRX.BdAnyone"), scelta: (aperta?.a ?? "*") === "*" }
+    const recipients = [
+      { key: "*", name: game.i18n.localize("CPRX.BdAnyone"), choice: (open?.to ?? "*") === "*" }
     ];
-    for (const attore of elencoGiocatori()) {
-      const numero = numeroDi(attore);
-      if (!numero) continue;
-      destinatari.push({
-        chiave: numero,
-        nome: `${identita(attore).handle} · ${numero}`,
-        scelta: aperta?.a === numero
+    for (const actor of listPlayers()) {
+      const number = numberOf(actor);
+      if (!number) continue;
+      recipients.push({
+        key: number,
+        name: `${identity(actor).handle} · ${number}`,
+        choice: open?.to === number
       });
     }
 
-    const nomeA = (a) => a && a !== "*"
-      ? (identita(attorePerNumero(a)).handle || a)
+    const nameTo = (a) => a && a !== "*"
+      ? (identity(actorForNumber(a)).handle || a)
       : game.i18n.localize("CPRX.BdAnyone");
 
     return {
-      vistaMasterBd: true,
-      vuoto: voci.length === 0,
-      voci: voci.map(v => ({
+      viewMasterBd: true,
+      empty: entries.length === 0,
+      entries: entries.map(v => ({
         id: v.id,
-        titolo: v.titolo || "—",
+        title: v.title || "—",
         // «VD 0» su una registrazione legale non e' un dato, e' rumore: la
         // soglia si scrive solo quando c'e'.
-        riga: [game.i18n.localize(BD_GENERI[genereBd(v)].etichetta),
-               `${Math.max(1, Math.floor(Number(v.durata) || 1))}′`,
-               vdBd(v) ? `VD ${vdBd(v)}` : null,
-               nomeA(v.a), v.autore].filter(Boolean).join(" · ")
+        row: [game.i18n.localize(BD_GENRES[genreBd(v)].label),
+               `${Math.max(1, Math.floor(Number(v.duration) || 1))}′`,
+               dvBd(v) ? `VD ${dvBd(v)}` : null,
+               nameTo(v.to), v.author].filter(Boolean).join(" · ")
       })),
-      scheda: aperta ? {
-        nuova: this.stato.fascicolo === "nuovo",
-        id: aperta.id ?? "",
-        titolo: aperta.titolo ?? "",
-        autore: aperta.autore ?? "",
-        meta: aperta.meta ?? "",
-        testo: aperta.testo ?? "",
-        durata: Math.max(1, Math.floor(Number(aperta.durata) || 5)),
-        vd: Number(aperta.vd) || 0,
-        generi: Object.entries(BD_GENERI).map(([chiave, def]) => ({
-          chiave,
-          etichetta: game.i18n.localize(def.etichetta),
-          scelto: chiave === genereBd(aperta)
+      sheet: open ? {
+        new: this.status.file === "new",
+        id: open.id ?? "",
+        title: open.title ?? "",
+        author: open.author ?? "",
+        meta: open.meta ?? "",
+        text: open.text ?? "",
+        duration: Math.max(1, Math.floor(Number(open.duration) || 5)),
+        dv: Number(open.dv) || 0,
+        genres: Object.entries(BD_GENRES).map(([key, def]) => ({
+          key,
+          label: game.i18n.localize(def.label),
+          chosen: key === genreBd(open)
         })),
-        destinatari
+        recipients
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Braindance: la libreria degli shard --- */
 
-  async _onBdSalva() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const titolo = leggi("bdTitolo");
-    if (!titolo) {
+  async _onBdSave() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const title = read("bdTitle");
+    if (!title) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    const dati = {
-      titolo,
-      autore: leggi("bdAutore"),
-      meta: leggi("bdMeta"),
-      testo: leggi("bdTesto"),
-      genere: BD_GENERI[leggi("bdGenere")] ? leggi("bdGenere") : "legale",
-      durata: Math.max(1, Math.floor(Number(leggi("bdDurata")) || 5)),
+    const data = {
+      title,
+      author: read("bdAuthor"),
+      meta: read("bdHalf"),
+      text: read("bdText"),
+      genre: BD_GENRES[read("bdGenre")] ? read("bdGenre") : "legal",
+      duration: Math.max(1, Math.floor(Number(read("bdDuration")) || 5)),
       // Zero vuol dire «quello del genere»: `vdBd()` ci pensa, e un BD nero
       // aggiunto senza toccare il campo chiede comunque la prova.
-      vd: Math.max(0, Math.floor(Number(leggi("bdVd")) || 0)),
-      a: leggi("bdDestinatario") || "*"
+      dv: Math.max(0, Math.floor(Number(read("bdDv")) || 0)),
+      to: read("bdRecipient") || "*"
     };
 
-    const voci = bdArchivio();
-    if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), quando: adesso(), mondo: oraMondo(), ...dati });
+    const entries = bdArchive();
+    if (this.status.file === "new") {
+      entries.push({ id: foundry.utils.randomID(), when: now(), world: timeWorld(), ...data });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
+      const index = entries.findIndex(v => v.id === this.status.file);
+      if (index >= 0) entries[index] = { ...entries[index], ...data };
     }
 
-    await scriviBdArchivio(voci);
-    this.stato.fascicolo = null;
+    await writeBdArchive(entries);
+    this.status.file = null;
     this.render();
   },
 
-  async _onBdElimina(event, target) {
+  async _onBdRemove(event, target) {
     const id = target.dataset.id;
-    await scriviBdArchivio(bdArchivio().filter(v => v.id !== id));
-    if (this.stato.fascicolo === id) this.stato.fascicolo = null;
+    await writeBdArchive(bdArchive().filter(v => v.id !== id));
+    if (this.status.file === id) this.status.file = null;
     this.render();
   },
 };

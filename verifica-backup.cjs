@@ -11,150 +11,150 @@
 
 const vm = require("vm");
 
-const sorgente = require("./verifica-sorgente.cjs");
+const source = require("./verifica-sorgente.cjs");
 
-function estrai(nome) {
-  const m = new RegExp(`^(async )?function ${nome}\\(`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-backup: ${nome}() non c'e' piu' nel modulo`);
-  const fine = sorgente.indexOf("\n}\n", m.index);
-  if (fine < 0) throw new Error(`verifica-backup: ${nome}() non si chiude`);
-  return sorgente.slice(m.index, fine + 3);
+function estrai(name) {
+  const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
+  if (!m) throw new Error(`verifica-backup: ${name}() non c'e' piu' nel modulo`);
+  const end = source.indexOf("\n}\n", m.index);
+  if (end < 0) throw new Error(`verifica-backup: ${name}() non si chiude`);
+  return source.slice(m.index, end + 3);
 }
 
-function costante(nome) {
-  const m = new RegExp(`^const ${nome} = [^;]+;`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-backup: la costante ${nome} non c'e' piu'`);
+function costante(name) {
+  const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
+  if (!m) throw new Error(`verifica-backup: la costante ${name} non c'e' piu'`);
   return m[0];
 }
 
-const contesto = {};
+const context = {};
 vm.runInNewContext(
   [
-    ...["FORMATO_BACKUP", "VERSIONE_BACKUP", "CHIAVI_BACKUP_PERSONALI", "CHIAVI_BACKUP_MASTER",
-      "FORMA_BACKUP"].map(costante),
-    ...["formaBackupGiusta", "datiBackup", "preparaBackup",
-      "chiaveVoce", "vociFilo", "postaDaVoci", "cambiPerArchiviare"].map(estrai)
-  ].join("\n") + "\nthis.esporta = { datiBackup, preparaBackup, VERSIONE_BACKUP, chiaveVoce, vociFilo, postaDaVoci, cambiPerArchiviare };",
-  contesto);
-const { datiBackup, preparaBackup, VERSIONE_BACKUP, chiaveVoce, vociFilo, postaDaVoci, cambiPerArchiviare } = contesto.esporta;
+    ...["FORMAT_BACKUP", "VERSION_BACKUP", "KEYS_BACKUP_PERSONAL", "KEYS_BACKUP_MASTER",
+      "SHAPE_BACKUP"].map(costante),
+    ...["shapeBackupRight", "dataBackup", "prepareBackup",
+      "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive"].map(estrai)
+  ].join("\n") + "\nthis.export = { dataBackup, prepareBackup, VERSION_BACKUP, keyEntry, entriesThread, mailFromEntries, changesForArchive };",
+  context);
+const { dataBackup, prepareBackup, VERSION_BACKUP, keyEntry, entriesThread, mailFromEntries, changesForArchive } = context.export;
 
 let falliti = 0;
-let fatti = 0;
-function prova(nome, condizione) {
-  fatti += 1;
-  if (condizione) return;
+let doneCount = 0;
+function test(name, condition) {
+  doneCount += 1;
+  if (condition) return;
   falliti += 1;
-  console.error(`FALLITO  ${nome}`);
+  console.error(`FALLITO  ${name}`);
 }
 
 const flag = {
-  numero: "555-0142", handle: "Zero", gps: true, contatti: [{ id: "c1", nome: "Rogue" }],
-  note: [], filo: [1, 2, 3, 4, 5].map(n => ({ idVoce: `v${n}`, quando: n })), appPossedute: ["ncpd"], appInstallate: ["ncpd"],
-  casa: { alloggio: "conapt", arretrati: 2 }, qgProposte: [{ id: "q" }],
-  medscan: { fino: 9 }, ziggurat: { citta: "Night City" }, sconosciuta: 1
+  number: "555-0142", handle: "Zero", gps: true, contacts: [{ id: "c1", name: "Rogue" }],
+  notes: [], thread: [1, 2, 3, 4, 5].map(n => ({ idEntry: `v${n}`, when: n })), appOwned: ["ncpd"], appInstalled: ["ncpd"],
+  housing: { lodging: "conapt", arrears: 2 }, hqProposals: [{ id: "q" }],
+  medscan: { until: 9 }, ziggurat: { city: "Night City" }, sconosciuta: 1
 };
 
 /* --- il file ------------------------------------------------------------- */
 
-const file = datiBackup(flag, { nome: "Zero", versioneModulo: "0.18.0", quando: 1000 });
-prova("il file dice cos'e'", file.formato === "cprx-agent" && file.versione === VERSIONE_BACKUP);
-prova("il numero non si esporta", !("numero" in file.dati));
-prova("gli stati legati a un effetto non si esportano",
-  !("medscan" in file.dati) && !("ziggurat" in file.dati));
-prova("le proposte del QG e le chiavi sconosciute non si esportano",
-  !("qgProposte" in file.dati) && !("sconosciuta" in file.dati));
-prova("il resto si esporta", file.dati.handle === "Zero" && file.dati.casa.arretrati === 2
-  && file.dati.appPossedute[0] === "ncpd");
+const file = dataBackup(flag, { name: "Zero", moduleVersion: "0.18.0", when: 1000 });
+test("il file dice cos'e'", file.format === "cprx-agent" && file.version === VERSION_BACKUP);
+test("il numero non si esporta", !("number" in file.data));
+test("gli stati legati a un effetto non si esportano",
+  !("medscan" in file.data) && !("ziggurat" in file.data));
+test("le proposte del QG e le chiavi sconosciute non si esportano",
+  !("hqProposals" in file.data) && !("sconosciuta" in file.data));
+test("il resto si esporta", file.data.handle === "Zero" && file.data.housing.arrears === 2
+  && file.data.appOwned[0] === "ncpd");
 
 // Il file passa da JSON, come nella realta': niente riferimenti condivisi.
-const letto = JSON.parse(JSON.stringify(file));
+const bed = JSON.parse(JSON.stringify(file));
 
 /* --- il giocatore -------------------------------------------------------- */
 
-const giocatore = preparaBackup(letto, { master: false });
-prova("il giocatore rimette i dati personali",
-  giocatore.scrivi.handle === "Zero" && giocatore.scrivi.contatti.length === 1 && giocatore.scrivi.gps === true);
-prova("ma non le App comprate", !("appPossedute" in giocatore.scrivi) && giocatore.saltate.includes("appPossedute"));
-prova("ne' casa e arretrati", !("casa" in giocatore.scrivi) && giocatore.saltate.includes("casa"));
-prova("e non le toglie nemmeno", !giocatore.togli.includes("appPossedute") && !giocatore.togli.includes("casa"));
-prova("importare sostituisce: quello che il file non ha si toglie",
-  giocatore.togli.includes("lavori") && giocatore.togli.includes("nomeVero"));
+const player = prepareBackup(bed, { master: false });
+test("il giocatore rimette i dati personali",
+  player.write.handle === "Zero" && player.write.contacts.length === 1 && player.write.gps === true);
+test("ma non le App comprate", !("appOwned" in player.write) && player.skipped.includes("appOwned"));
+test("ne' casa e arretrati", !("housing" in player.write) && player.skipped.includes("housing"));
+test("e non le toglie nemmeno", !player.remove.includes("appOwned") && !player.remove.includes("housing"));
+test("importare sostituisce: quello che il file non ha si toglie",
+  player.remove.includes("jobs") && player.remove.includes("nameReal"));
 
 /* --- il master ----------------------------------------------------------- */
 
-const master = preparaBackup(letto, { master: true, limiteFilo: 3 });
-prova("il master rimette anche le App e la casa",
-  master.scrivi.appPossedute?.[0] === "ncpd" && master.scrivi.casa?.arretrati === 2);
-prova("l'archivio si taglia al limite, tenendo le piu' recenti",
-  master.scrivi.filo.map(v => v.idVoce).join() === "v3,v4,v5");
-prova("nessuno importa il numero",
-  !("numero" in preparaBackup({ ...letto, dati: { ...letto.dati, numero: "555-9999" } }, { master: true }).scrivi));
+const master = prepareBackup(bed, { master: true, limitThread: 3 });
+test("il master rimette anche le App e la casa",
+  master.write.appOwned?.[0] === "ncpd" && master.write.housing?.arrears === 2);
+test("l'archivio si taglia al limite, tenendo le piu' recenti",
+  master.write.thread.map(v => v.idEntry).join() === "v3,v4,v5");
+test("nessuno importa il numero",
+  !("number" in prepareBackup({ ...bed, data: { ...bed.data, number: "555-9999" } }, { master: true }).write));
 
-const gladiatore = { ...letto, dati: { ...letto.dati, gladiatore: "attoreCheNonCe" } };
-prova("un gladiatore che in questo mondo non c'e' si salta",
-  preparaBackup(gladiatore, { master: true, gladiatoreValido: () => false }).saltate.includes("gladiatore"));
+const gladiator = { ...bed, data: { ...bed.data, gladiator: "actorCheNotCe" } };
+test("un gladiatore che in questo mondo non c'e' si salta",
+  prepareBackup(gladiator, { master: true, gladiatorValid: () => false }).skipped.includes("gladiator"));
 
 /* --- i file storti ------------------------------------------------------- */
 
 // HusTool e lo storico di 4Tify sono liste: prima la forma si aspettava
 // un oggetto e lo storico dei lavoretti si scartava sempre.
-const liste = { ...letto, dati: { ...letto.dati,
-  hustool: [{ id: "h1", esito: "bene", paga: 10 }],
-  fortifyStorico: [{ id: "f1", bersaglio: "muretto" }],
-  alex: { recenti: [{ testo: "afterlife" }] } } };
-const conListe = preparaBackup(liste, { master: false });
-prova("lo storico di HusTool si importa", Array.isArray(conListe.scrivi.hustool) && !conListe.saltate.includes("hustool"));
-prova("lo storico di 4Tify si importa", Array.isArray(conListe.scrivi.fortifyStorico));
-prova("le ricerche di Alex si importano", !!conListe.scrivi.alex);
-prova("un HusTool scritto storto si salta",
-  preparaBackup({ ...letto, dati: { ...letto.dati, hustool: { a: 1 } } }, { master: false }).saltate.includes("hustool"));
+const liste = { ...bed, data: { ...bed.data,
+  hustool: [{ id: "h1", outcome: "good", pay: 10 }],
+  fortifyHistory: [{ id: "f1", target: "muretto" }],
+  alex: { recent: [{ text: "afterlife" }] } } };
+const withListe = prepareBackup(liste, { master: false });
+test("lo storico di HusTool si importa", Array.isArray(withListe.write.hustool) && !withListe.skipped.includes("hustool"));
+test("lo storico di 4Tify si importa", Array.isArray(withListe.write.fortifyHistory));
+test("le ricerche di Alex si importano", !!withListe.write.alex);
+test("un HusTool scritto storto si salta",
+  prepareBackup({ ...bed, data: { ...bed.data, hustool: { to: 1 } } }, { master: false }).skipped.includes("hustool"));
 
-prova("un file che non e' un Agent", preparaBackup({ a: 1 }).errore === "CPRX.BackupNotValid");
-prova("niente file", preparaBackup(null).errore === "CPRX.BackupNotValid");
-prova("un file di una versione futura",
-  preparaBackup({ ...letto, versione: VERSIONE_BACKUP + 1 }).errore === "CPRX.BackupTooMuchNew");
-prova("dati che non sono un oggetto", preparaBackup({ ...letto, dati: [1] }).errore === "CPRX.BackupNotValid");
+test("un file che non e' un Agent", prepareBackup({ to: 1 }).error === "CPRX.BackupNotValid");
+test("niente file", prepareBackup(null).error === "CPRX.BackupNotValid");
+test("un file di una versione futura",
+  prepareBackup({ ...bed, version: VERSION_BACKUP + 1 }).error === "CPRX.BackupTooMuchNew");
+test("dati che non sono un oggetto", prepareBackup({ ...bed, data: [1] }).error === "CPRX.BackupNotValid");
 
-const storto = preparaBackup({ ...letto, dati: {
-  contatti: "non una lista", handle: 42, gps: "si", casa: [1], chiamateViste: "ieri", note: []
+const storto = prepareBackup({ ...bed, data: {
+  contacts: "non una lista", handle: 42, gps: "si", housing: [1], callsViews: "ieri", notes: []
 } }, { master: true });
-prova("una chiave con la forma sbagliata si salta",
-  ["contatti", "handle", "gps", "casa", "chiamateViste"].every(k => storto.saltate.includes(k) && !(k in storto.scrivi)));
-prova("e quelle giuste passano", Array.isArray(storto.scrivi.note));
-prova("una chiave saltata per forma non si toglie", !storto.togli.includes("contatti"));
+test("una chiave con la forma sbagliata si salta",
+  ["contacts", "handle", "gps", "housing", "callsViews"].every(k => storto.skipped.includes(k) && !(k in storto.write)));
+test("e quelle giuste passano", Array.isArray(storto.write.notes));
+test("una chiave saltata per forma non si toglie", !storto.remove.includes("contacts"));
 
 /* --- l'archivio: una voce per chiave ------------------------------------ */
 
-const vecchia = (n) => ({ idVoce: `v${n}`, quando: n * 10 });
+const old = (n) => ({ idEntry: `v${n}`, when: n * 10 });
 
-prova("la forma vecchia si legge com'era",
-  vociFilo({ filo: [vecchia(2), vecchia(1)] }).map(v => v.idVoce).join() === "v1,v2");
-prova("la forma nuova si legge in ordine di tempo, non di chiave",
-  vociFilo({ posta: { z: vecchia(1), a: vecchia(3), m: vecchia(2) } }).map(v => v.idVoce).join() === "v1,v2,v3");
-prova("le due forme insieme non fanno doppioni",
-  vociFilo({ filo: [vecchia(1), vecchia(2)], posta: { v2: vecchia(2), v3: vecchia(3) } }).length === 3);
-prova("una voce rotta non entra", vociFilo({ filo: [null, 4, vecchia(1)], posta: { x: "testo" } }).length === 1);
-prova("la chiave non porta punti, che Foundry leggerebbe come percorso",
-  chiaveVoce({ idVoce: "a.b.c" }) === "abc" && chiaveVoce({ quando: 5 }, 2) === "v5_2");
+test("la forma vecchia si legge com'era",
+  entriesThread({ thread: [old(2), old(1)] }).map(v => v.idEntry).join() === "v1,v2");
+test("la forma nuova si legge in ordine di tempo, non di chiave",
+  entriesThread({ mail: { z: old(1), to: old(3), m: old(2) } }).map(v => v.idEntry).join() === "v1,v2,v3");
+test("le due forme insieme non fanno doppioni",
+  entriesThread({ thread: [old(1), old(2)], mail: { v2: old(2), v3: old(3) } }).length === 3);
+test("una voce rotta non entra", entriesThread({ thread: [null, 4, old(1)], mail: { x: "text" } }).length === 1);
+test("la chiave non porta punti, che Foundry leggerebbe come percorso",
+  keyEntry({ idEntry: "a.b.c" }) === "abc" && keyEntry({ when: 5 }, 2) === "v5_2");
 
-const posta = postaDaVoci([1, 2, 3, 4, 5].map(vecchia), 3);
-prova("convertire tiene le piu' recenti", Object.keys(posta).join() === "v3,v4,v5");
+const mail = mailFromEntries([1, 2, 3, 4, 5].map(old), 3);
+test("convertire tiene le piu' recenti", Object.keys(mail).join() === "v3,v4,v5");
 
-const cambi = cambiPerArchiviare(posta, vecchia(6), 3);
-prova("archiviare manda solo la voce nuova e toglie la piu' vecchia",
-  JSON.stringify(Object.keys(cambi).sort()) === JSON.stringify(["-=v3", "v6"]) && cambi["-=v3"] === null);
-prova("una voce gia' archiviata non si riscrive", cambiPerArchiviare(posta, vecchia(4), 3) === null);
-prova("una voce piu' vecchia di tutte, ad archivio pieno, non entra",
-  cambiPerArchiviare(posta, vecchia(0), 3) === null);
-prova("senza limite non si toglie niente",
-  Object.keys(cambiPerArchiviare(posta, vecchia(9), 0)).join() === "v9");
-prova("ad archivio vuoto si scrive e basta", Object.keys(cambiPerArchiviare(undefined, vecchia(1), 3)).join() === "v1");
+const changes = changesForArchive(mail, old(6), 3);
+test("archiviare manda solo la voce nuova e toglie la piu' vecchia",
+  JSON.stringify(Object.keys(changes).sort()) === JSON.stringify(["-=v3", "v6"]) && changes["-=v3"] === null);
+test("una voce gia' archiviata non si riscrive", changesForArchive(mail, old(4), 3) === null);
+test("una voce piu' vecchia di tutte, ad archivio pieno, non entra",
+  changesForArchive(mail, old(0), 3) === null);
+test("senza limite non si toglie niente",
+  Object.keys(changesForArchive(mail, old(9), 0)).join() === "v9");
+test("ad archivio vuoto si scrive e basta", Object.keys(changesForArchive(undefined, old(1), 3)).join() === "v1");
 
-const nuovo = datiBackup({ posta: { v2: vecchia(2), v1: vecchia(1) } });
-prova("nel file l'archivio resta un elenco, anche dalla forma nuova",
-  Array.isArray(nuovo.dati.filo) && nuovo.dati.filo.map(v => v.idVoce).join() === "v1,v2");
+const fresh = dataBackup({ mail: { v2: old(2), v1: old(1) } });
+test("nel file l'archivio resta un elenco, anche dalla forma nuova",
+  Array.isArray(fresh.data.thread) && fresh.data.thread.map(v => v.idEntry).join() === "v1,v2");
 
 console.log(falliti
-  ? `verifica-backup: ${falliti} su ${fatti} falliti`
-  : `verifica-backup: tutto a posto (${fatti})`);
+  ? `verifica-backup: ${falliti} su ${doneCount} falliti`
+  : `verifica-backup: tutto a posto (${doneCount})`);
 process.exit(falliti ? 1 : 0);

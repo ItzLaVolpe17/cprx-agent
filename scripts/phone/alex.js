@@ -7,32 +7,32 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, APP_ACQUISTABILI, MODULO, adesso
+  APP, APP_PURCHASABLE, MODULE, now
 } from "../common.js";
 import {
-  momento, momentoTesto, oraMondo
+  moment, momentText, timeWorld
 } from "../clock.js";
 import {
-  annuncia
+  announce
 } from "../traffic.js";
 import {
-  statistica, tiroCpr
+  stat, rollCpr
 } from "../character.js";
 import {
-  calendarioPubblico, daChiaveGiorno, formattaData
+  calendarPublic, fromKeyDay, formatDate
 } from "../time.js";
 import {
-  ZIGGURAT_CATEGORIE, zigguratDb
+  ZIGGURAT_CATEGORIES, zigguratDb
 } from "../blackchrome.js";
 import {
-  NOMI_ARCHIVISTICA, VD_LIVELLI, aggiungiRecente, bonusArchivistica,
-  cercaCitinet, statoBigIaaa
+  NAMES_LIBRARY_SEARCH, DV_LEVELS, addRecent, bonusLibrarySearch,
+  searchCitinet, statusBigIaaa
 } from "../dlc.js";
 import {
   gardenPatch, handleSocial
 } from "../garden.js";
 
-export const metodi = {
+export const methods = {
 
   /* ---------------------------------------------------------------- */
   /* Le App del DLC «Tutto sugli Agent»                                */
@@ -48,91 +48,91 @@ export const metodi = {
    * Il riassunto e' il conto delle fonti, non un testo generato: quello che
    * l'App sa dire e' quante voci ha trovato e in quali categorie.
    */
-  _contestoAlex() {
-    const testo = (this.stato.ricerca ?? "").trim();
-    const categoria = this.stato.alexCategoria ?? "";
+  _contextAlex() {
+    const text = (this.status.ricerca ?? "").trim();
+    const category = this.status.alexCategory ?? "";
     const db = zigguratDb();
     const garden = gardenPatch();
-    const calendario = calendarioPubblico();
-    const trovate = cercaCitinet({ testo, categoria, db, garden, calendario });
+    const calendar = calendarPublic();
+    const found = searchCitinet({ text, category, db, garden, calendar });
 
-    const NOMI_FONTE = {
+    const NAMES_SOURCE = {
       db: game.i18n.localize("CPRX.AlexSourceDb"),
       garden: game.i18n.localize("CPRX.AlexSourceGarden"),
-      calendario: game.i18n.localize("CPRX.AlexSourceCalendar")
+      calendar: game.i18n.localize("CPRX.AlexSourceCalendar")
     };
     // Le fonti che hanno prodotto qualcosa: e' tutto quello che si puo'
     // dire onestamente sulla «confidenza» di una ricerca.
-    const fonti = [...new Set(trovate.map(r => r.fonte))].map(f => NOMI_FONTE[f]);
+    const sources = [...new Set(found.map(r => r.source))].map(f => NAMES_SOURCE[f]);
 
-    const riga = ({ fonte, voce: v }) => {
-      if (fonte === "garden") return {
-        fonte: NOMI_FONTE.garden, icona: APP_ACQUISTABILI.garden.icona,
-        nome: v.autore ? handleSocial(v.autore) : "—",
-        riga: momentoTesto(momento(v)),
-        testo: v.testo ?? ""
+    const row = ({ source, entry: v }) => {
+      if (source === "garden") return {
+        source: NAMES_SOURCE.garden, icon: APP_PURCHASABLE.garden.icon,
+        name: v.author ? handleSocial(v.author) : "—",
+        row: momentText(moment(v)),
+        text: v.text ?? ""
       };
-      if (fonte === "calendario") {
-        const giorno = daChiaveGiorno(v.giorno);
+      if (source === "calendar") {
+        const day = fromKeyDay(v.day);
         return {
-          fonte: NOMI_FONTE.calendario, icona: APP.calendario.icona,
-          nome: v.titolo ?? "—",
-          riga: giorno ? formattaData(giorno, { weekday: "short", day: "numeric", month: "short" }) : "",
-          testo: v.testo ?? ""
+          source: NAMES_SOURCE.calendar, icon: APP.calendar.icon,
+          name: v.title ?? "—",
+          row: day ? formatDate(day, { weekday: "short", day: "numeric", month: "short" }) : "",
+          text: v.text ?? ""
         };
       }
       return {
-        fonte: NOMI_FONTE.db, icona: APP_ACQUISTABILI.ziggurat.icona,
-        nome: v.nome ?? "—",
-        testo: v.testo ?? "",
-        riga: [
-          game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? v.categoria ?? ""),
-          v.zona, v.citta
+        source: NAMES_SOURCE.db, icon: APP_PURCHASABLE.ziggurat.icon,
+        name: v.name ?? "—",
+        text: v.text ?? "",
+        row: [
+          game.i18n.localize(ZIGGURAT_CATEGORIES[v.category] ?? v.category ?? ""),
+          v.zone, v.city
         ].filter(Boolean).join(" · ")
       };
     };
 
     // Prima di cercare: le categorie del Database Urbano che hanno voci, e
     // le ultime ricerche. Un campo vuoto e basta non dice cosa c'e' dentro.
-    const conti = {};
-    for (const v of db) if (v.categoria) conti[v.categoria] = (conti[v.categoria] ?? 0) + 1;
-    const dati = this.attore.getFlag(MODULO, "alex") ?? {};
-    const ultimo = dati.ultimo;
+    const accounts = {};
+    for (const v of db) if (v.category) accounts[v.category] = (accounts[v.category] ?? 0) + 1;
+    const data = this.actor.getFlag(MODULE, "alex") ?? {};
+    const last = data.last;
 
     return {
-      vistaAlex: true,
-      ricerca: this.stato.ricerca ?? "",
-      alexBonus: bonusArchivistica(this.attore),
-      alexGrande: statoBigIaaa(this.attore),
-      alexHaDb: db.length + garden.length + calendario.length > 0,
-      alexCercato: !!testo || !!categoria,
-      alexCategoriaNome: categoria ? game.i18n.localize(ZIGGURAT_CATEGORIE[categoria] ?? categoria) : "",
-      alexCategorie: Object.entries(ZIGGURAT_CATEGORIE)
-        .filter(([chiave]) => conti[chiave])
-        .map(([chiave, etichetta]) => ({
-          chiave, nome: game.i18n.localize(etichetta), conto: conti[chiave], attiva: chiave === categoria
+      viewAlex: true,
+      ricerca: this.status.ricerca ?? "",
+      alexBonus: bonusLibrarySearch(this.actor),
+      alexBig: statusBigIaaa(this.actor),
+      alexHaDb: db.length + garden.length + calendar.length > 0,
+      alexSearched: !!text || !!category,
+      alexCategoryName: category ? game.i18n.localize(ZIGGURAT_CATEGORIES[category] ?? category) : "",
+      alexCategories: Object.entries(ZIGGURAT_CATEGORIES)
+        .filter(([key]) => accounts[key])
+        .map(([key, label]) => ({
+          key, name: game.i18n.localize(label), account: accounts[key], active: key === category
         })),
-      alexRecenti: (Array.isArray(dati.recenti) ? dati.recenti : []).map(r => ({ testo: r.testo })),
-      alexQuante: trovate.length,
-      alexFonti: fonti.join(" · "),
-      alexRisultati: trovate.slice(0, 30).map(riga),
-      alexTroppi: trovate.length > 30,
+      alexRecent: (Array.isArray(data.recent) ? data.recent : []).map(r => ({ text: r.text })),
+      alexHowMany: found.length,
+      alexSources: sources.join(" · "),
+      alexResults: found.slice(0, 30).map(row),
+      alexTooMany: found.length > 30,
       // L'ultimo tiro resta qui, accanto alla tabella dei VD del manuale:
       // il VD lo sceglie il master, l'App dice dove arriva il numero.
-      alexUltimo: ultimo ? {
-        totale: ultimo.totale,
-        dettaglio: `${ultimo.dado} + ${ultimo.modificatore}`,
-        cerca: ultimo.cerca,
-        quando: momentoTesto(momento(ultimo)),
-        soglie: VD_LIVELLI.map(l => ({
-          vd: l.vd, nome: game.i18n.localize(l.chiave), superata: ultimo.totale >= l.vd
+      alexLast: last ? {
+        total: last.total,
+        dettaglio: `${last.die} + ${last.modifier}`,
+        search: last.search,
+        when: momentText(moment(last)),
+        thresholds: DV_LEVELS.map(l => ({
+          dv: l.dv, name: game.i18n.localize(l.key), superata: last.total >= l.dv
         }))
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* ---------------------------------------------------------------- */
   /* Le App del DLC «Tutto sugli Agent»                                */
@@ -143,66 +143,66 @@ export const azioni = {
    * STAT + abilita' + il bonus dell'Agent — e il bonus e' +2, o +3 con Big
    * IAAA installata.
    */
-  async _onAlexCerca() {
-    this.stato.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
-    this.stato.alexCategoria = "";
-    this._scorrimento = 0;
+  async _onAlexSearch() {
+    this.status.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
+    this.status.alexCategory = "";
+    this._scroll = 0;
     // Le ricerche recenti stanno sulla scheda: si scrivono solo se e' tua.
-    if (this.puoScrivere && this.stato.ricerca.trim()) {
-      const dati = this.attore.getFlag(MODULO, "alex") ?? {};
-      await this.attore.setFlag(MODULO, "alex", {
-        ...dati, recenti: aggiungiRecente(dati.recenti, this.stato.ricerca, oraMondo())
+    if (this.canWrite && this.status.ricerca.trim()) {
+      const data = this.actor.getFlag(MODULE, "alex") ?? {};
+      await this.actor.setFlag(MODULE, "alex", {
+        ...data, recent: addRecent(data.recent, this.status.ricerca, timeWorld())
       });
     }
     this.render();
   },
 
   /** Una categoria del Database Urbano, o una ricerca recente. */
-  _onAlexScorciatoia(event, target) {
-    if (target.dataset.categoria !== undefined) {
-      const stessa = this.stato.alexCategoria === target.dataset.categoria;
-      this.stato.alexCategoria = stessa ? "" : target.dataset.categoria;
-      this.stato.ricerca = "";
+  _onAlexShortcut(event, target) {
+    if (target.dataset.category !== undefined) {
+      const stessa = this.status.alexCategory === target.dataset.category;
+      this.status.alexCategory = stessa ? "" : target.dataset.category;
+      this.status.ricerca = "";
     } else {
-      this.stato.ricerca = target.dataset.testo ?? "";
-      this.stato.alexCategoria = "";
+      this.status.ricerca = target.dataset.text ?? "";
+      this.status.alexCategory = "";
     }
-    this._scorrimento = 0;
+    this._scroll = 0;
     this.render();
   },
 
   /** Torna alla schermata d'apertura di Alex. */
-  _onAlexAzzera() {
-    this.stato.ricerca = "";
-    this.stato.alexCategoria = "";
-    this._scorrimento = 0;
+  _onAlexClear() {
+    this.status.ricerca = "";
+    this.status.alexCategory = "";
+    this._scroll = 0;
     this.render();
   },
 
-  async _onAlexTira() {
-    const abilita = (this.attore.items ?? []).find(i =>
-      /skill/i.test(i.type ?? "") && NOMI_ARCHIVISTICA.test(i.name ?? ""));
-    const livello = Number(abilita?.system?.level ?? 0) || 0;
-    const base = statistica(this.attore, abilita?.system?.stat ?? "int");
-    const bonus = bonusArchivistica(this.attore);
+  async _onAlexRoll() {
+    const skill = (this.actor.items ?? []).find(i =>
+      /skill/i.test(i.type ?? "") && NAMES_LIBRARY_SEARCH.test(i.name ?? ""));
+    const level = Number(skill?.system?.level ?? 0) || 0;
+    const base = stat(this.actor, skill?.system?.stat ?? "int");
+    const bonus = bonusLibrarySearch(this.actor);
 
-    const tiro = await tiroCpr(base + livello + bonus);
+    const roll = await rollCpr(base + level + bonus);
 
-    if (this.puoScrivere) {
-      const dati = this.attore.getFlag(MODULO, "alex") ?? {};
-      await this.attore.setFlag(MODULO, "alex", { ...dati, ultimo: {
-        totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore, bonus,
-        cerca: (this.stato.ricerca ?? "").trim(), quando: adesso(), mondo: oraMondo()
+    if (this.canWrite) {
+      const data = this.actor.getFlag(MODULE, "alex") ?? {};
+      await this.actor.setFlag(MODULE, "alex", { ...data, last: {
+        total: roll.total, die: roll.die, modifier: roll.modifier, bonus,
+        search: (this.status.ricerca ?? "").trim(), when: now(), world: timeWorld()
       } });
     }
 
-    await annuncia(this.attore, "fa-solid fa-magnifying-glass-chart",
-      APP_ACQUISTABILI.alex.nome,
+    await announce(this.actor, "fa-solid fa-magnifying-glass-chart",
+      APP_PURCHASABLE.alex.name,
       game.i18n.format("CPRX.AlexRollResult", {
-        cerca: (this.stato.ricerca ?? "").trim() || game.i18n.localize("CPRX.AlexWithoutKey"),
-        totale: tiro.totale,
-        dado: tiro.dado,
-        modificatore: tiro.modificatore,
+        search: (this.status.ricerca ?? "").trim() || game.i18n.localize("CPRX.AlexWithoutKey"),
+        total: roll.total,
+        die: roll.die,
+        modifier: roll.modifier,
         bonus
       }));
 

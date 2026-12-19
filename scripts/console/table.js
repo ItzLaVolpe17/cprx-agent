@@ -7,16 +7,16 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  elencoGiocatori, numeroDi, scriviElencoGiocatori
+  listPlayers, numberOf, writeListPlayers
 } from "../network.js";
 import {
-  livelloRep, muoviReputazione, trovaReputazione
+  levelRep, moveReputation, findReputation
 } from "../reputation.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Chi sono i giocatori, con quale scheda il master vuole parlare, e la
@@ -26,30 +26,30 @@ export const metodi = {
    * come il numero: una linguetta intera per un `+1` con un motivo sarebbe
    * stata una linguetta per niente.
    */
-  _contestoTavolo() {
-    const dentro = new Set(elencoGiocatori().map(a => a.id));
+  _contextTable() {
+    const inside = new Set(listPlayers().map(a => a.id));
     return {
-      vistaMasterTavolo: true,
-      giocatori: elencoGiocatori().map(a => {
-        const { valore } = trovaReputazione(a);
+      viewMasterTable: true,
+      players: listPlayers().map(a => {
+        const { value } = findReputation(a);
         return {
-          id: a.id, nome: a.name, numero: numeroDi(a) || "—",
-          repNota: valore !== null,
-          rep: valore,
-          repLivello: valore === null ? "" : game.i18n.localize(livelloRep(valore).etichetta)
+          id: a.id, name: a.name, number: numberOf(a) || "—",
+          repNote: value !== null,
+          rep: value,
+          repLevel: value === null ? "" : game.i18n.localize(levelRep(value).label)
         };
       }),
-      vuoto: dentro.size === 0,
+      empty: inside.size === 0,
       // Candidati: ogni attore con un numero che non e' gia' in rubrica.
-      candidati: game.actors
-        .filter(a => !dentro.has(a.id))
-        .map(a => ({ id: a.id, nome: a.name, numero: numeroDi(a) || "—" }))
-        .sort((a, b) => a.nome.localeCompare(b.nome))
+      candidates: game.actors
+        .filter(a => !inside.has(a.id))
+        .map(a => ({ id: a.id, name: a.name, number: numberOf(a) || "—" }))
+        .sort((a, b) => a.name.localeCompare(b.name))
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /**
    * Muove la reputazione di uno. Il motivo si scrive, e non e' un
@@ -59,42 +59,42 @@ export const azioni = {
    * Il master possiede ogni scheda, quindi scrive diretto — e passa da
    * `deltaLedgerProperty()`, che aggiorna valore e registro insieme.
    */
-  async _onRepMuovi(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
+  async _onRepMove(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (!actor) return;
 
-    const quanto = Number(target.dataset.quanto);
-    const motivo = (this.element.querySelector(
-      `[name="repMotivo-${target.dataset.id}"]`)?.value ?? "").trim();
+    const howMuch = Number(target.dataset.howMuch);
+    const reason = (this.element.querySelector(
+      `[name="repReason-${target.dataset.id}"]`)?.value ?? "").trim();
 
-    if (!(await muoviReputazione(attore, quanto, motivo))) {
+    if (!(await moveReputation(actor, howMuch, reason))) {
       ui.notifications.warn(game.i18n.localize("CPRX.RepNotWritable"));
       return;
     }
 
-    const campo = this.element.querySelector(`[name="repMotivo-${target.dataset.id}"]`);
-    if (campo) campo.value = "";
+    const field = this.element.querySelector(`[name="repReason-${target.dataset.id}"]`);
+    if (field) field.value = "";
 
-    Agent.istanze.get(attore.id)?.aggiorna();
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
-  async _onAggiungiGiocatore(event, target) {
-    const scelto = this.element.querySelector('[name="candidato"]')?.value || target.dataset.id;
-    if (!scelto) return;
-    const ids = [...new Set([...elencoGiocatori().map(a => a.id), scelto])];
-    await scriviElencoGiocatori(ids);
+  async _onAddPlayer(event, target) {
+    const chosen = this.element.querySelector('[name="candidate"]')?.value || target.dataset.id;
+    if (!chosen) return;
+    const ids = [...new Set([...listPlayers().map(a => a.id), chosen])];
+    await writeListPlayers(ids);
     this.render();
   },
 
-  async _onTogliGiocatore(event, target) {
-    await scriviElencoGiocatori(elencoGiocatori().map(a => a.id).filter(id => id !== target.dataset.id));
+  async _onRemovePlayer(event, target) {
+    await writeListPlayers(listPlayers().map(a => a.id).filter(id => id !== target.dataset.id));
     this.render();
   },
 
   /** Apre l'Agent vero di un attore: da li' il master scrive come lui. */
-  _onImpersona(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (attore) Agent.apri(attore);
+  _onImpersonate(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (actor) Agent.open(actor);
   },
 };

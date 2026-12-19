@@ -7,29 +7,29 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO, adesso
+  MODULE, now
 } from "../common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "../network.js";
 import {
-  etichettaQuando, oraMondo
+  labelWhen, timeWorld
 } from "../clock.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  COLORI_CORP, CORPORAZIONI, CORP_TIPI, LIVELLO_CORP_MASSIMO, corpArchivio,
-  scriviCorpArchivio, statoCorp
+  COLORS_CORP, CORPORATIONS, CORP_TYPES, LEVEL_CORP_MAX, corpArchive,
+  writeCorpArchive, statusCorp
 } from "../corp.js";
 import {
-  appInstallate, appPossedute
+  appInstalled, appOwned
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * L'archivio aziendale e i badge del tavolo. **Corp Link si governa tutta
@@ -47,130 +47,130 @@ export const metodi = {
    * Sotto, chi ha un badge — e li' si assegna: Corporazione, livello,
    * sospensione. Un giocatore non si assume in Arasaka da solo.
    */
-  _contestoCorp() {
-    const voci = corpArchivio();
-    const aperta = this.stato.fascicolo
-      ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
+  _contextCorp() {
+    const entries = corpArchive();
+    const open = this.status.file
+      ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
-    const nomeCorp = (chiave) =>
-      chiave === "*" ? game.i18n.localize("CPRX.CorpAll")
-        : (CORPORAZIONI[chiave]?.nome ?? chiave);
+    const nameCorp = (key) =>
+      key === "*" ? game.i18n.localize("CPRX.CorpAll")
+        : (CORPORATIONS[key]?.name ?? key);
 
     // L'elenco delle Corporazioni serve due volte — nel modulo dell'archivio
     // e su ogni riga di badge — e in tutte e due i casi con la voce vuota in
     // cima: li' vuol dire «nessuna», qui «a tutte».
-    const elencoCorp = (scelta, primo) => [
-      primo,
-      ...Object.entries(CORPORAZIONI).map(([chiave, def]) => ({
-        chiave, nome: def.nome, scelta: chiave === scelta
+    const listCorp = (choice, first) => [
+      first,
+      ...Object.entries(CORPORATIONS).map(([key, def]) => ({
+        key, name: def.name, choice: key === choice
       }))
     ];
 
     const badge = [];
-    for (const attore of elencoGiocatori()) {
-      const corp = statoCorp(attore);
+    for (const actor of listPlayers()) {
+      const corp = statusCorp(actor);
       badge.push({
-        attore: attore.id,
-        nome: identita(attore).handle,
-        corp: corp.scelta ? corp.nome : "",
-        haCorp: corp.scelta,
-        numero: corp.badge,
-        attivo: corp.attivo,
+        actor: actor.id,
+        name: identity(actor).handle,
+        corp: corp.choice ? corp.name : "",
+        haCorp: corp.choice,
+        number: corp.badge,
+        enabled: corp.enabled,
         // Chi ha l'App installata: senza, il badge non lo vede nessuno.
-        haApp: appInstallate(attore).includes("corp"),
-        corporazioni: elencoCorp(corp.chiave, {
-          chiave: "",
-          nome: game.i18n.localize("CPRX.CorpNo"),
-          scelta: !corp.scelta || corp.homebrew
+        haApp: appInstalled(actor).includes("corp"),
+        corporations: listCorp(corp.key, {
+          key: "",
+          name: game.i18n.localize("CPRX.CorpNo"),
+          choice: !corp.choice || corp.homebrew
         }),
-        nomeLibero: corp.homebrew ? corp.nome : "",
-        livelli: Array.from({ length: LIVELLO_CORP_MASSIMO }, (_, i) => ({
-          valore: i + 1,
-          scelto: corp.scelta && i + 1 === corp.livello
+        nameFree: corp.homebrew ? corp.name : "",
+        levels: Array.from({ length: LEVEL_CORP_MAX }, (_, i) => ({
+          value: i + 1,
+          chosen: corp.choice && i + 1 === corp.level
         }))
       });
     }
 
     return {
-      vistaMasterCorp: true,
-      vuoto: voci.length === 0,
-      voci: voci.map(v => ({
+      viewMasterCorp: true,
+      empty: entries.length === 0,
+      entries: entries.map(v => ({
         id: v.id,
-        titolo: v.titolo || "—",
-        riga: [game.i18n.localize(CORP_TIPI[v.tipo ?? "avviso"]?.etichetta ?? "CPRX.CorpBoard"),
-               nomeCorp(v.corp), v.tag, etichettaQuando(v)].filter(Boolean).join(" · ")
+        title: v.title || "—",
+        row: [game.i18n.localize(CORP_TYPES[v.type ?? "notice"]?.label ?? "CPRX.CorpBoard"),
+               nameCorp(v.corp), v.tag, labelWhen(v)].filter(Boolean).join(" · ")
       })),
       badge,
       haBadge: badge.length > 0,
-      scheda: aperta ? {
-        nuova: this.stato.fascicolo === "nuovo",
-        id: aperta.id ?? "",
-        titolo: aperta.titolo ?? "",
-        testo: aperta.testo ?? "",
-        tag: aperta.tag ?? "",
-        livello: Number(aperta.livello) || 1,
-        importo: Number(aperta.importo) || 0,
-        tipi: Object.entries(CORP_TIPI).map(([chiave, def]) => ({
-          chiave,
-          etichetta: game.i18n.localize(def.etichetta),
-          scelto: chiave === (aperta.tipo ?? "avviso")
+      sheet: open ? {
+        new: this.status.file === "new",
+        id: open.id ?? "",
+        title: open.title ?? "",
+        text: open.text ?? "",
+        tag: open.tag ?? "",
+        level: Number(open.level) || 1,
+        amount: Number(open.amount) || 0,
+        types: Object.entries(CORP_TYPES).map(([key, def]) => ({
+          key,
+          label: game.i18n.localize(def.label),
+          chosen: key === (open.type ?? "notice")
         })),
         // «Tutte» in cima: un avviso che riguarda chiunque abbia un badge e'
         // il caso piu' frequente, non un'eccezione.
-        corporazioni: elencoCorp(aperta.corp, {
-          chiave: "*",
-          nome: game.i18n.localize("CPRX.CorpAll"),
-          scelta: (aperta.corp ?? "*") === "*"
+        corporations: listCorp(open.corp, {
+          key: "*",
+          name: game.i18n.localize("CPRX.CorpAll"),
+          choice: (open.corp ?? "*") === "*"
         })
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Corp Link: archivio aziendale e badge --- */
 
-  async _onCorpAvvisoSalva() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const titolo = leggi("corpTitolo");
-    if (!titolo) {
+  async _onCorpNoticeSave() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const title = read("corpTitle");
+    if (!title) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    const tipo = CORP_TIPI[leggi("corpTipo")] ? leggi("corpTipo") : "avviso";
-    const dati = {
-      tipo,
-      titolo,
-      testo: leggi("corpTesto"),
-      tag: leggi("corpTag"),
-      corp: leggi("corpDestinataria") || "*",
+    const type = CORP_TYPES[read("corpType")] ? read("corpType") : "notice";
+    const data = {
+      type,
+      title,
+      text: read("corpText"),
+      tag: read("corpTag"),
+      corp: read("corpRecipient") || "*",
       // Un accesso porta la soglia, un incarico la paga: le due chiavi
       // restano sulla voce anche quando non le legge nessuno, e costano
       // meno di tre archivi da tenere allineati.
-      livello: Math.max(1, Math.min(LIVELLO_CORP_MASSIMO, Number(leggi("corpLivelloArea")) || 1)),
-      importo: Math.max(0, Math.floor(Number(leggi("corpImporto")) || 0))
+      level: Math.max(1, Math.min(LEVEL_CORP_MAX, Number(read("corpLevelArea")) || 1)),
+      amount: Math.max(0, Math.floor(Number(read("corpAmount")) || 0))
     };
 
-    const voci = corpArchivio();
-    if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), quando: adesso(), mondo: oraMondo(), ...dati });
+    const entries = corpArchive();
+    if (this.status.file === "new") {
+      entries.push({ id: foundry.utils.randomID(), when: now(), world: timeWorld(), ...data });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
+      const index = entries.findIndex(v => v.id === this.status.file);
+      if (index >= 0) entries[index] = { ...entries[index], ...data };
     }
 
-    await scriviCorpArchivio(voci);
-    this.stato.fascicolo = null;
+    await writeCorpArchive(entries);
+    this.status.file = null;
     this.render();
   },
 
-  async _onCorpAvvisoElimina(event, target) {
+  async _onCorpNoticeRemove(event, target) {
     const id = target.dataset.id;
-    await scriviCorpArchivio(corpArchivio().filter(v => v.id !== id));
-    if (this.stato.fascicolo === id) this.stato.fascicolo = null;
+    await writeCorpArchive(corpArchive().filter(v => v.id !== id));
+    if (this.status.file === id) this.status.file = null;
     this.render();
   },
 
@@ -184,26 +184,26 @@ export const azioni = {
    * quello che volevi. Con l'elenco su «nessuna» e il campo vuoto il badge
    * si toglie del tutto.
    */
-  async _onCorpAssegna(event, target) {
-    const attore = game.actors.get(target.dataset.attore);
-    if (!attore) return;
+  async _onCorpAssign(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    if (!actor) return;
 
-    const riga = target.closest("[data-riga]") ?? this.element;
-    const leggi = (nome) => (riga.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
+    const row = target.closest("[data-row]") ?? this.element;
+    const read = (name) => (row.querySelector(`[name="${name}"]`)?.value ?? "").trim();
 
-    const chiave = CORPORAZIONI[leggi("corpQuale")] ? leggi("corpQuale") : "";
-    const nome = leggi("corpNomeLibero");
-    const attuale = attore.getFlag(MODULO, "corp") ?? {};
+    const key = CORPORATIONS[read("corpWhich")] ? read("corpWhich") : "";
+    const name = read("corpNameFree");
+    const current = actor.getFlag(MODULE, "corp") ?? {};
 
-    await attore.setFlag(MODULO, "corp", {
-      ...attuale,
-      chiave: nome ? "" : chiave,
-      nome: nome || "",
-      colore: nome ? (attuale.colore || COLORI_CORP[0]) : "",
-      livello: Math.max(1, Math.min(LIVELLO_CORP_MASSIMO, Number(leggi("corpLivelloBadge")) || 2))
+    await actor.setFlag(MODULE, "corp", {
+      ...current,
+      key: name ? "" : key,
+      name: name || "",
+      color: name ? (current.color || COLORS_CORP[0]) : "",
+      level: Math.max(1, Math.min(LEVEL_CORP_MAX, Number(read("corpLevelBadge")) || 2))
     });
 
-    Agent.istanze.get(attore.id)?.aggiorna();
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
@@ -211,13 +211,13 @@ export const azioni = {
    * Sospende o riattiva un badge. Un badge sospeso non apre piu' niente: e'
    * il senso di sospenderlo, e lo fa l'azienda — che al tavolo e' il master.
    */
-  async _onCorpSospendi(event, target) {
-    const attore = game.actors.get(target.dataset.attore);
-    if (!attore) return;
+  async _onCorpSuspend(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    if (!actor) return;
 
-    const attuale = attore.getFlag(MODULO, "corp") ?? {};
-    await attore.setFlag(MODULO, "corp", { ...attuale, attivo: attuale.attivo === false });
-    Agent.istanze.get(attore.id)?.aggiorna();
+    const current = actor.getFlag(MODULE, "corp") ?? {};
+    await actor.setFlag(MODULE, "corp", { ...current, enabled: current.enabled === false });
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
@@ -228,21 +228,21 @@ export const azioni = {
    * dalla schermata.
    */
   async _onCorpApp(event, target) {
-    const attore = game.actors.get(target.dataset.attore);
-    if (!attore) return;
+    const actor = game.actors.get(target.dataset.actor);
+    if (!actor) return;
 
-    const installate = appInstallate(attore);
-    const ce = installate.includes("corp");
+    const installed = appInstalled(actor);
+    const ce = installed.includes("corp");
 
     if (ce) {
-      await attore.setFlag(MODULO, "appInstallate", installate.filter(c => c !== "corp"));
+      await actor.setFlag(MODULE, "appInstalled", installed.filter(c => c !== "corp"));
     } else {
-      await attore.setFlag(MODULO, "appPossedute",
-        [...new Set([...appPossedute(attore), "corp"])]);
-      await attore.setFlag(MODULO, "appInstallate", [...installate, "corp"]);
+      await actor.setFlag(MODULE, "appOwned",
+        [...new Set([...appOwned(actor), "corp"])]);
+      await actor.setFlag(MODULE, "appInstalled", [...installed, "corp"]);
     }
 
-    Agent.istanze.get(attore.id)?.aggiorna();
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 };

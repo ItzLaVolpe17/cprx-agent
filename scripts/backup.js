@@ -4,10 +4,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  postaDaVoci, vociFilo
+  mailFromEntries, entriesThread
 } from "./archive.js";
 
 /* --- esportare e importare un Agent ----------------------------------- */
@@ -36,55 +36,55 @@ import {
  * Soldi e reputazione non ci sono: stanno sulla scheda, come per il
  * ripristino. Il registro della banca viaggia, ed e' solo storia.
  */
-export const FORMATO_BACKUP = "cprx-agent";
-export const VERSIONE_BACKUP = 1;
+export const FORMAT_BACKUP = "cprx-agent";
+export const VERSION_BACKUP = 1;
 
-const CHIAVI_BACKUP_PERSONALI = [
-  "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
-  "contatti", "note", "lavori", "banca", "filo", "letti", "chiamateViste",
-  "zpostLette", "richiesteChiuse", "calendario", "bannerVisto",
-  "roachrace", "hustool", "patchpro", "braindance", "alex", "fortifyStorico"
+const KEYS_BACKUP_PERSONAL = [
+  "setup", "handle", "nameReal", "greeting", "gps", "agentInternal", "wallpaper",
+  "contacts", "notes", "jobs", "bank", "thread", "readMarks", "callsViews",
+  "zpostRead", "requestsClosed", "calendar", "bannerSeen",
+  "roachrace", "hustool", "patchpro", "braindance", "alex", "fortifyHistory"
 ];
 
-const CHIAVI_BACKUP_MASTER = [
-  "appPossedute", "appInstallate", "corp", "casa", "downtime", "watchbox",
-  "brainwasher", "elflines", "sentinel", "arena", "agentDistrutto",
-  "corporativo", "traumaExec", "gladiatore"
+const KEYS_BACKUP_MASTER = [
+  "appOwned", "appInstalled", "corp", "housing", "downtime", "watchbox",
+  "brainwasher", "elflines", "sentinel", "arena", "agentDestroyed",
+  "corporate", "traumaExec", "gladiator"
 ];
 
 // La forma che ogni chiave deve avere. Una chiave scritta storta si salta,
 // invece di finire sulla scheda e rompere la vista che la legge.
-const FORMA_BACKUP = {
+const SHAPE_BACKUP = {
   // `hustool` e' una lista da sempre: prima non stava qui, e all'import
   // lo storico dei lavoretti si scartava come «forma sbagliata».
-  lista: new Set(["contatti", "note", "lavori", "banca", "filo", "zpostLette",
-    "richiesteChiuse", "appPossedute", "appInstallate", "hustool", "fortifyStorico"]),
-  testo: new Set(["handle", "nomeVero", "saluto", "sfondo", "gladiatore"]),
-  vero: new Set(["gps", "agentInterno", "agentDistrutto", "corporativo", "traumaExec"]),
-  numero: new Set(["chiamateViste", "bannerVisto"])
+  list: new Set(["contacts", "notes", "jobs", "bank", "thread", "zpostRead",
+    "requestsClosed", "appOwned", "appInstalled", "hustool", "fortifyHistory"]),
+  text: new Set(["handle", "nameReal", "greeting", "wallpaper", "gladiator"]),
+  real: new Set(["gps", "agentInternal", "agentDestroyed", "corporate", "traumaExec"]),
+  number: new Set(["callsViews", "bannerSeen"])
 };
 
-function formaBackupGiusta(chiave, valore) {
-  if (FORMA_BACKUP.lista.has(chiave)) return Array.isArray(valore);
-  if (FORMA_BACKUP.testo.has(chiave)) return typeof valore === "string";
-  if (FORMA_BACKUP.vero.has(chiave)) return typeof valore === "boolean";
-  if (FORMA_BACKUP.numero.has(chiave)) return typeof valore === "number" && Number.isFinite(valore);
-  return !!valore && typeof valore === "object" && !Array.isArray(valore);
+function shapeBackupRight(key, value) {
+  if (SHAPE_BACKUP.list.has(key)) return Array.isArray(value);
+  if (SHAPE_BACKUP.text.has(key)) return typeof value === "string";
+  if (SHAPE_BACKUP.real.has(key)) return typeof value === "boolean";
+  if (SHAPE_BACKUP.number.has(key)) return typeof value === "number" && Number.isFinite(value);
+  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 /** Il contenuto del file: solo le chiavi che un import sa rimettere. */
-export function datiBackup(flag, { nome = "", versioneModulo = "", quando = 0 } = {}) {
-  const dati = {};
-  for (const chiave of [...CHIAVI_BACKUP_PERSONALI, ...CHIAVI_BACKUP_MASTER]) {
-    if (flag?.[chiave] !== undefined) dati[chiave] = flag[chiave];
+export function dataBackup(flag, { name = "", moduleVersion = "", when = 0 } = {}) {
+  const data = {};
+  for (const key of [...KEYS_BACKUP_PERSONAL, ...KEYS_BACKUP_MASTER]) {
+    if (flag?.[key] !== undefined) data[key] = flag[key];
   }
   // Nel file l'archivio resta un elenco, qualunque sia la forma sulla scheda:
   // un file esportato da una versione e importato in un'altra si legge
   // sempre allo stesso modo.
-  if (flag?.filo !== undefined || flag?.posta !== undefined) dati.filo = vociFilo(flag);
+  if (flag?.thread !== undefined || flag?.mail !== undefined) data.thread = entriesThread(flag);
   return {
-    formato: FORMATO_BACKUP, versione: VERSIONE_BACKUP,
-    modulo: versioneModulo, esportato: quando, nome, dati
+    format: FORMAT_BACKUP, version: VERSION_BACKUP,
+    module: moduleVersion, exported: when, name, data
   };
 }
 
@@ -101,41 +101,41 @@ export function datiBackup(flag, { nome = "", versioneModulo = "", quando = 0 } 
  *
  * Un giocatore non tocca le chiavi del master nemmeno per toglierle.
  */
-export function preparaBackup(file, { master = false, limiteFilo = 0, gladiatoreValido = () => true } = {}) {
-  if (!file || typeof file !== "object" || file.formato !== FORMATO_BACKUP) {
-    return { errore: "CPRX.BackupNotValid" };
+export function prepareBackup(file, { master = false, limitThread = 0, gladiatorValid = () => true } = {}) {
+  if (!file || typeof file !== "object" || file.format !== FORMAT_BACKUP) {
+    return { error: "CPRX.BackupNotValid" };
   }
-  if (!Number.isInteger(file.versione) || file.versione > VERSIONE_BACKUP) {
-    return { errore: "CPRX.BackupTooMuchNew" };
+  if (!Number.isInteger(file.version) || file.version > VERSION_BACKUP) {
+    return { error: "CPRX.BackupTooMuchNew" };
   }
-  const dati = file.dati;
-  if (!dati || typeof dati !== "object" || Array.isArray(dati)) {
-    return { errore: "CPRX.BackupNotValid" };
+  const data = file.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { error: "CPRX.BackupNotValid" };
   }
 
-  const permesse = master
-    ? [...CHIAVI_BACKUP_PERSONALI, ...CHIAVI_BACKUP_MASTER]
-    : [...CHIAVI_BACKUP_PERSONALI];
-  const scrivi = {};
-  const togli = [];
-  const saltate = [];
+  const allowed = master
+    ? [...KEYS_BACKUP_PERSONAL, ...KEYS_BACKUP_MASTER]
+    : [...KEYS_BACKUP_PERSONAL];
+  const write = {};
+  const remove = [];
+  const skipped = [];
 
-  for (const chiave of permesse) {
-    if (!(chiave in dati)) { togli.push(chiave); continue; }
-    let valore = dati[chiave];
-    if (!formaBackupGiusta(chiave, valore)) { saltate.push(chiave); continue; }
-    if (chiave === "gladiatore" && !gladiatoreValido(valore)) { saltate.push(chiave); continue; }
-    if (chiave === "filo" && limiteFilo > 0 && valore.length > limiteFilo) valore = valore.slice(-limiteFilo);
-    scrivi[chiave] = valore;
+  for (const key of allowed) {
+    if (!(key in data)) { remove.push(key); continue; }
+    let value = data[key];
+    if (!shapeBackupRight(key, value)) { skipped.push(key); continue; }
+    if (key === "gladiator" && !gladiatorValid(value)) { skipped.push(key); continue; }
+    if (key === "thread" && limitThread > 0 && value.length > limitThread) value = value.slice(-limitThread);
+    write[key] = value;
   }
-  for (const chiave of Object.keys(dati)) {
-    if (!permesse.includes(chiave)) saltate.push(chiave);
+  for (const key of Object.keys(data)) {
+    if (!allowed.includes(key)) skipped.push(key);
   }
 
   return {
-    scrivi, togli, saltate,
-    nome: typeof file.nome === "string" ? file.nome : "",
-    esportato: Number.isFinite(file.esportato) ? file.esportato : 0
+    write, remove, skipped,
+    name: typeof file.name === "string" ? file.name : "",
+    exported: Number.isFinite(file.exported) ? file.exported : 0
   };
 }
 
@@ -145,21 +145,21 @@ export function preparaBackup(file, { master = false, limiteFilo = 0, gladiatore
  * **fonde** gli oggetti — `casa` importata si sarebbe mescolata con quella
  * di prima, e un arretrato cancellato nel file sarebbe rimasto sulla scheda.
  */
-export async function importaAgent(attore, { scrivi = {}, togli = [] } = {}) {
-  if (!attore?.isOwner) return false;
+export async function importAgent(actor, { write = {}, remove = [] } = {}) {
+  if (!actor?.isOwner) return false;
   // L'archivio nel file e' l'elenco `filo`; sulla scheda e' `posta`, una
   // voce per chiave. Toglierlo vuol dire togliere tutte e due le forme.
-  const cancella = {};
-  for (const chiave of [...togli, ...Object.keys(scrivi)]) {
-    cancella[`flags.${MODULO}.-=${chiave}`] = null;
-    if (chiave === "filo") cancella[`flags.${MODULO}.-=posta`] = null;
+  const toDelete = {};
+  for (const key of [...remove, ...Object.keys(write)]) {
+    toDelete[`flags.${MODULE}.-=${key}`] = null;
+    if (key === "thread") toDelete[`flags.${MODULE}.-=mail`] = null;
   }
-  if (Object.keys(cancella).length) await attore.update(cancella);
-  const nuovi = {};
-  for (const [chiave, valore] of Object.entries(scrivi)) {
-    if (chiave === "filo") nuovi[`flags.${MODULO}.posta`] = postaDaVoci(valore);
-    else nuovi[`flags.${MODULO}.${chiave}`] = valore;
+  if (Object.keys(toDelete).length) await actor.update(toDelete);
+  const added = {};
+  for (const [key, value] of Object.entries(write)) {
+    if (key === "thread") added[`flags.${MODULE}.mail`] = mailFromEntries(value);
+    else added[`flags.${MODULE}.${key}`] = value;
   }
-  if (Object.keys(nuovi).length) await attore.update(nuovi);
+  if (Object.keys(added).length) await actor.update(added);
   return true;
 }

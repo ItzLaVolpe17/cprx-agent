@@ -38,8 +38,8 @@
 
 /* Il tema chiaro non regge le righe di scansione: su fondo pallido
    diventano sporcizia invece che vetro. */
-.cprx-agent.tema-chiaro .agent-glass,
-.cprx-agent.tema-chiaro .agent-sweep { display: none; }
+.cprx-agent.theme-light .agent-glass,
+.cprx-agent.theme-light .agent-sweep { display: none; }
 
 /* --- l'impianto della home ------------------------------------------ */
 
@@ -86,7 +86,7 @@
 /* Il quadro non scorre: e' una schermata di blocco, non una lista. Quello
    che non ci sta viene tagliato via — le notifiche in fondo spariscono
    invece di allungare la pagina. */
-.cprx-agent .agent-page.quadro {
+.cprx-agent .agent-page.dashboard {
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -95,7 +95,7 @@
 /* L'elenco prende lo spazio che avanza e nasconde il resto. `min-height:0`
    serve: senza, un figlio flex non si stringe sotto il proprio contenuto e
    la pagina cresce lo stesso. */
-.cprx-agent .agent-page.quadro .agent-notices {
+.cprx-agent .agent-page.dashboard .agent-notices {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -103,7 +103,7 @@
 
 /* Una riga tagliata a meta' e' peggio di una riga in meno: l'ultima
    visibile sfuma invece di essere mozzata. */
-.cprx-agent .agent-page.quadro .agent-notices::after {
+.cprx-agent .agent-page.dashboard .agent-notices::after {
   content: "";
   position: absolute;
   left: 0;
@@ -114,7 +114,7 @@
   background: linear-gradient(180deg, transparent, var(--agent-bg));
 }
 
-.cprx-agent .agent-page.quadro .agent-notices { position: relative; }
+.cprx-agent .agent-page.dashboard .agent-notices { position: relative; }
 
 .cprx-agent .agent-page::-webkit-scrollbar { width: 0; height: 0; }
 .cprx-agent .agent-page { scrollbar-width: none; }
@@ -130,7 +130,7 @@
   flex: 0 0 auto;
 }
 
-.cprx-agent .agent-label.acceso { color: var(--agent-accent); }
+.cprx-agent .agent-label.on { color: var(--agent-accent); }
 
 .cprx-agent .agent-section-row {
   display: flex;
@@ -366,26 +366,26 @@
 /* Il bordo a sinistra dice di che notifica si tratta, senza scriverlo:
    giallo la corrispondenza, cyan i soldi in entrata e il master, rosso
    quello che e' andato storto. */
-.cprx-agent .agent-notice.genere-sms,
-.cprx-agent .agent-notice.genere-gruppo,
-.cprx-agent .agent-notice.genere-posta,
-.cprx-agent .agent-notice.genere-chiamata { border-left-color: var(--agent-accent); }
-.cprx-agent .agent-notice.genere-entrata,
-.cprx-agent .agent-notice.genere-master { border-left-color: var(--agent-secondary); }
-.cprx-agent .agent-notice.genere-persa,
-.cprx-agent .agent-notice.genere-sfida { border-left-color: var(--agent-critical); }
-.cprx-agent .agent-notice.genere-uscita { border-left-color: var(--agent-faint); }
+.cprx-agent .agent-notice.genre-sms,
+.cprx-agent .agent-notice.genre-group,
+.cprx-agent .agent-notice.genre-mail,
+.cprx-agent .agent-notice.genre-call { border-left-color: var(--agent-accent); }
+.cprx-agent .agent-notice.genre-income,
+.cprx-agent .agent-notice.genre-master { border-left-color: var(--agent-secondary); }
+.cprx-agent .agent-notice.genre-missed,
+.cprx-agent .agent-notice.genre-challenge { border-left-color: var(--agent-critical); }
+.cprx-agent .agent-notice.genre-outgoing { border-left-color: var(--agent-faint); }
 
-.cprx-agent .agent-notice.genere-entrata .agent-notice-icon,
-.cprx-agent .agent-notice.genere-master .agent-notice-icon { color: var(--agent-secondary); }
-.cprx-agent .agent-notice.genere-persa .agent-notice-icon,
-.cprx-agent .agent-notice.genere-sfida .agent-notice-icon { color: var(--agent-critical); }
-.cprx-agent .agent-notice.genere-uscita .agent-notice-icon { color: var(--agent-faint); }
+.cprx-agent .agent-notice.genre-income .agent-notice-icon,
+.cprx-agent .agent-notice.genre-master .agent-notice-icon { color: var(--agent-secondary); }
+.cprx-agent .agent-notice.genre-missed .agent-notice-icon,
+.cprx-agent .agent-notice.genre-challenge .agent-notice-icon { color: var(--agent-critical); }
+.cprx-agent .agent-notice.genre-outgoing .agent-notice-icon { color: var(--agent-faint); }
 
 /* Non letta: il titolo pesa di piu' e un punto d'accento la marca. */
-.cprx-agent .agent-notice.nuovo .agent-notice-title { color: var(--agent-accent); }
+.cprx-agent .agent-notice.new .agent-notice-title { color: var(--agent-accent); }
 
-.cprx-agent .agent-notice.nuovo .agent-notice-title::after {
+.cprx-agent .agent-notice.new .agent-notice-title::after {
   content: "";
   display: inline-block;
   width: 5px;
@@ -471,8 +471,8 @@
   text-overflow: ellipsis;
 }
 
-.cprx-agent .agent-square-value.secondo { color: var(--agent-secondary); }
-.cprx-agent .agent-square-value.critico { color: var(--agent-critical); }
+.cprx-agent .agent-square-value.second { color: var(--agent-secondary); }
+.cprx-agent .agent-square-value.critical { color: var(--agent-critical); }
 
 .cprx-agent .agent-square-note {
   display: block;
@@ -567,7 +567,7 @@
 }
 
 .cprx-agent .agent-log span { color: var(--agent-accent); }
-.cprx-agent .agent-log span.allarme { color: var(--agent-critical); }
+.cprx-agent .agent-log span.alarm { color: var(--agent-critical); }
 
 /* --- pallini e barra in basso --------------------------------------- */
 
@@ -604,7 +604,7 @@
 
 .cprx-agent .agent-shell .agent-dot-page:hover span { background: var(--agent-faint); }
 
-.cprx-agent .agent-shell .agent-dot-page.attivo span {
+.cprx-agent .agent-shell .agent-dot-page.enabled span {
   width: 22px;
   background: var(--agent-accent);
 }
@@ -640,7 +640,7 @@
   transition: background 0.18s, width 0.18s;
 }
 
-.cprx-agent .agent-setup-dot.fatto {
+.cprx-agent .agent-setup-dot.done {
   width: 16px;
   border-radius: 999px;
   background: var(--agent-accent);
@@ -799,7 +799,7 @@
 
 /* Un lampo d'accento quando l'impronta prende: dura meno di mezzo secondo
    e non lascia niente attaccato. */
-.cprx-agent.in-sblocco .agent-shell::after {
+.cprx-agent.in-unlock .agent-shell::after {
   content: "";
   position: absolute;
   inset: 0;

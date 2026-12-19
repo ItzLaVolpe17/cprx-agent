@@ -28,8 +28,8 @@
   color: var(--agent-faint);
   position: relative;
 }
-.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.attiva { color: var(--agent-text); background: transparent; }
-.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.attiva::after {
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.active { color: var(--agent-text); background: transparent; }
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet.active::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -70,7 +70,7 @@
   font-weight: 700;
   letter-spacing: 0;
 }
-.cprx-agent .agent-x-avatar.piccolo { width: 2.1rem; height: 2.1rem; font-size: 0.75rem; }
+.cprx-agent .agent-x-avatar.small { width: 2.1rem; height: 2.1rem; font-size: 0.75rem; }
 .cprx-agent .agent-x-body { display: flex; flex-direction: column; min-width: 0; }
 .cprx-agent .agent-x-who {
   display: flex;
@@ -84,7 +84,7 @@
 }
 .cprx-agent .agent-x-who > b { color: var(--agent-text); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .cprx-agent .agent-x-who > span { color: var(--agent-faint); overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
-.cprx-agent .agent-x-who.colonna { flex-direction: column; gap: 0; align-items: flex-start; flex: 1 1 auto; }
+.cprx-agent .agent-x-who.column { flex-direction: column; gap: 0; align-items: flex-start; flex: 1 1 auto; }
 .cprx-agent .agent-x-text {
   margin: 0.15rem 0 0;
   font-family: var(--agent-titles, inherit);
@@ -95,7 +95,7 @@
   overflow-wrap: anywhere;
   text-align: left;
 }
-.cprx-agent .agent-x-text.grande { font-size: 1.2rem; line-height: 1.4; margin: 0.7rem 0 0.5rem; }
+.cprx-agent .agent-x-text.big { font-size: 1.2rem; line-height: 1.4; margin: 0.7rem 0 0.5rem; }
 .cprx-agent .agent-shell button.agent-x-opener,
 .cprx-agent .agent-shell button.agent-x-opener:hover {
   display: block;
@@ -144,14 +144,14 @@
   background: color-mix(in srgb, var(--agent-accent) 14%, transparent);
   color: var(--agent-accent);
 }
-.cprx-agent .agent-shell button.agent-x-action.cuore:hover,
-.cprx-agent .agent-shell button.agent-x-action.cuore.acceso {
+.cprx-agent .agent-shell button.agent-x-action.heart:hover,
+.cprx-agent .agent-shell button.agent-x-action.heart.on {
   background: transparent;
   color: var(--x-heart);
 }
-.cprx-agent .agent-shell button.agent-x-action.cuore:hover { background: color-mix(in srgb, var(--x-heart) 14%, transparent); }
-.cprx-agent .agent-shell button.agent-x-action.togli { margin-left: auto; }
-.cprx-agent .agent-shell button.agent-x-action.togli:hover { color: var(--agent-critical, #ff4d5e); background: transparent; }
+.cprx-agent .agent-shell button.agent-x-action.heart:hover { background: color-mix(in srgb, var(--x-heart) 14%, transparent); }
+.cprx-agent .agent-shell button.agent-x-action.remove { margin-left: auto; }
+.cprx-agent .agent-shell button.agent-x-action.remove:hover { color: var(--agent-critical, #ff4d5e); background: transparent; }
 .cprx-agent .agent-shell button.agent-x-action:disabled { opacity: 1; cursor: default; }
 
 .cprx-agent .agent-x-open {

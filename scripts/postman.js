@@ -5,31 +5,31 @@
  */
 
 import {
-  MODULO, TIPI_DA_ARCHIVIARE, TIPO, accredita, adesso, inCoda
+  MODULE, TYPES_FROM_ARCHIVE, TYPE, credit, now, inQueue
 } from "./common.js";
 import {
-  NON_SCRIVERE, modificaDatiMaster, pulisciIdentita, voceDiIdentita
+  NOT_WRITE, editDataMaster, cleanIdentity, entryOfIdentity
 } from "./npcs.js";
 import {
-  movimenti, segnaMovimento
+  movements, markMovement
 } from "./bank.js";
 import {
-  oraMondo
+  timeWorld
 } from "./clock.js";
 import {
-  archivia, filo, limiteFilo
+  archive, thread, limitThread
 } from "./archive.js";
 import {
-  accendiEffetto
+  turnOnEffect
 } from "./effects.js";
 import {
-  MEDSCAN_LIVELLI
+  MEDSCAN_LEVELS
 } from "./blackchrome.js";
 import {
-  depositaRoach
+  depositRoach
 } from "./roach.js";
 import {
-  eseguiGarden, gardenPatch
+  runGarden, gardenPatch
 } from "./garden.js";
 
 /* --- l'ufficio postale ----------------------------------------------- */
@@ -39,8 +39,8 @@ import {
  * id. Se non ce n'e' nessuno la posta resta in giacenza e viene consegnata
  * quando ne arriva uno.
  */
-export function sonoIlPostino() {
-  const master = game.users.filter(u => u.active && u.isGM).sort((a, b) => a.id.localeCompare(b.id));
+export function amThePostman() {
+  const master = game.users.filter(u => u.active && u.isGm).sort((a, b) => a.id.localeCompare(b.id));
   return master[0]?.id === game.user.id;
 }
 
@@ -58,33 +58,33 @@ const CONSEGNATE = new Set();
  * guardano se sono gia' fatti, e `archivia()` non scrive due volte la
  * stessa voce: se la busta era gia' passata non cambia niente.
  */
-export async function salvaBustaCancellata(messaggio) {
-  const f = messaggio.flags?.[MODULO];
-  if (!f?.tipo || !sonoIlPostino()) return false;
-  if (CONSEGNATE.delete(messaggio.id)) return false;
-  await inCoda("postino", async () => {
-    if (f.accredito?.su) await applicaAccredito(f);
-    if (f.applica?.su) await applicaRemoto(f);
-    await consegna(messaggio);
+export async function saveEnvelopeDeleted(message) {
+  const f = message.flags?.[MODULE];
+  if (!f?.type || !amThePostman()) return false;
+  if (CONSEGNATE.delete(message.id)) return false;
+  await inQueue("postman", async () => {
+    if (f.credit?.target) await applyCredit(f);
+    if (f.apply?.target) await applyRemote(f);
+    await deliver(message);
   });
   return true;
 }
 
-export async function consegna(messaggio) {
-  const f = messaggio.flags?.[MODULO];
-  if (!f?.tipo) return;
+export async function deliver(message) {
+  const f = message.flags?.[MODULE];
+  if (!f?.type) return;
 
   // Un post di Garden non ha un destinatario: va sulla bacheca del tavolo,
   // che e' un'impostazione di mondo e quindi la scrive solo il postino.
-  if (f.tipo === TIPO.GARDEN && game.user.isGM) {
-    await eseguiGarden({
-      azione: "pubblica",
-      id: f.idVoce,
-      autore: f.daNome || f.da || "—",
-      numero: f.da ?? "",
-      testo: f.testo ?? "",
-      quando: f.quando ?? adesso(),
-      mondo: f.mondo ?? oraMondo()
+  if (f.type === TYPE.GARDEN && game.user.isGm) {
+    await runGarden({
+      action: "publish",
+      id: f.idEntry,
+      author: f.fromName || f.from || "—",
+      number: f.from ?? "",
+      text: f.text ?? "",
+      when: f.when ?? now(),
+      world: f.world ?? timeWorld()
     });
   }
 
@@ -92,37 +92,37 @@ export async function consegna(messaggio) {
   // viaggiano su una busta di servizio. Il numero e' quello di chi l'ha
   // mandata, e `master` vale solo se a scriverla e' stato un GM: dalla
   // busta di un giocatore non si cancella il post di un altro.
-  if (game.user.isGM && (f.garden?.azione || f.gardenCuore?.id)) {
-    const autore = messaggio.author ?? messaggio.user;
-    const op = f.garden?.azione
+  if (game.user.isGm && (f.garden?.action || f.gardenHeart?.id)) {
+    const author = message.author ?? message.user;
+    const op = f.garden?.action
       ? { ...f.garden }
       // Le buste di prima portavano solo «inverti il cuore».
       : {
-        azione: "cuore", id: f.gardenCuore.id,
-        acceso: !(gardenPatch().find(v => v.id === f.gardenCuore.id)?.cuori ?? [])
-          .includes(f.gardenCuore.numero)
+        action: "heart", id: f.gardenHeart.id,
+        on: !(gardenPatch().find(v => v.id === f.gardenHeart.id)?.hearts ?? [])
+          .includes(f.gardenHeart.number)
       };
-    await eseguiGarden({ ...op, numero: f.da ?? op.numero, master: !!op.master && !!autore?.isGM });
+    await runGarden({ ...op, number: f.from ?? op.number, master: !!op.master && !!author?.isGm });
   }
 
-  if (f.tipo === TIPO.ROACH && game.user.isGM) await depositaRoach(f);
+  if (f.type === TYPE.ROACH && game.user.isGm) await depositRoach(f);
 
-  if (TIPI_DA_ARCHIVIARE.has(f.tipo)) {
-    const voce = { ...f };
-    delete voce.applica;
-    delete voce.accredito;
+  if (TYPES_FROM_ARCHIVE.has(f.type)) {
+    const entry = { ...f };
+    delete entry.apply;
+    delete entry.credit;
     // Una sfida archiviata ricorda se l'ha scritta davvero chi la firma: e'
     // quello che `esitoAutentico()` controlla prima di bruciare un Agent.
     // Il valore lo mette il postino, mai la busta.
-    delete voce.autentica;
-    if (f.tipo === TIPO.SFIDA) voce.autentica = scrittaDa(messaggio, f.daAttore);
+    delete entry.autentica;
+    if (f.type === TYPE.CHALLENGE) entry.autentica = labelFrom(message, f.fromActor);
 
     // In un gruppo i capi sono piu' di due: `aAttori` porta tutti gli altri
     // destinatari, e la copia va scritta sulla scheda di ognuno.
-    const coinvolti = [f.daAttore, f.aAttore, ...(Array.isArray(f.aAttori) ? f.aAttori : [])];
+    const coinvolti = [f.fromActor, f.toActor, ...(Array.isArray(f.toActors) ? f.toActors : [])];
     for (const id of new Set(coinvolti.filter(Boolean))) {
-      const attore = game.actors.get(id);
-      if (attore) await archivia(attore, voce);
+      const actor = game.actors.get(id);
+      if (actor) await archive(actor, entry);
     }
 
     // I capi senza scheda: i PNG del master. Il loro archivio e'
@@ -130,33 +130,33 @@ export async function consegna(messaggio) {
     // un GM, l'unico che possa scriverci. La copia va nell'archivio di ogni
     // PNG che la voce tocca, e solo in quello: due PNG non si leggono la
     // posta a vicenda.
-    if ((f.aMaster || f.daMaster) && game.user.isGM) {
-      const limite = limiteFilo();
-      await modificaDatiMaster((dati) => {
-        let cambiato = false;
-        dati.identita = dati.identita.map((master) => {
-          if (!voceDiIdentita(voce, master)) return master;
-          if (master.filo.some(v => v.idVoce === voce.idVoce)) return master;
-          const filoNuovo = [...master.filo, voce].sort((a, b) => a.quando - b.quando);
-          cambiato = true;
-          return pulisciIdentita({
-            ...master, filo: filoNuovo.length > limite ? filoNuovo.slice(-limite) : filoNuovo
+    if ((f.toMaster || f.fromMaster) && game.user.isGm) {
+      const limit = limitThread();
+      await editDataMaster((data) => {
+        let changed = false;
+        data.identity = data.identity.map((master) => {
+          if (!entryOfIdentity(entry, master)) return master;
+          if (master.thread.some(v => v.idEntry === entry.idEntry)) return master;
+          const threadNew = [...master.thread, entry].sort((a, b) => a.when - b.when);
+          changed = true;
+          return cleanIdentity({
+            ...master, thread: threadNew.length > limit ? threadNew.slice(-limit) : threadNew
           });
         });
-        return cambiato ? undefined : NON_SCRIVERE;
+        return changed ? undefined : NOT_WRITE;
       });
     }
   }
 
   // Una busta salvata dopo che qualcuno l'aveva gia' cancellata (vedi
   // `salvaBustaCancellata()`) non c'e' piu' da cancellare.
-  if (!game.messages.has(messaggio.id)) return;
-  CONSEGNATE.add(messaggio.id);
+  if (!game.messages.has(message.id)) return;
+  CONSEGNATE.add(message.id);
   try {
-    await messaggio.delete();
-  } catch (errore) {
-    CONSEGNATE.delete(messaggio.id);
-    console.warn("cprx-agent | busta non cancellabile:", errore);
+    await message.delete();
+  } catch (error) {
+    CONSEGNATE.delete(message.id);
+    console.warn("cprx-agent | busta non cancellabile:", error);
   }
 }
 
@@ -167,39 +167,39 @@ export async function consegna(messaggio) {
  * nata, o da un giro di arretrati precedente — e rifarlo vorrebbe dire
  * pagare due volte.
  */
-export function applicaAccredito(f) {
+export function applyCredit(f) {
   // In coda per beneficiario: l'eletto e il postino possono essere lo
   // stesso client, e due giri paralleli leggevano tutti e due un registro
   // senza la riga — l'accredito passava due volte.
-  return inCoda(`accredito:${f?.accredito?.su ?? ""}`, () => applicaAccreditoOra(f));
+  return inQueue(`credit:${f?.credit?.target ?? ""}`, () => applyCreditTime(f));
 }
 
-async function applicaAccreditoOra(f) {
-  const beneficiario = game.actors.get(f?.accredito?.su);
-  if (!beneficiario?.isOwner) return false;
+async function applyCreditTime(f) {
+  const beneficiary = game.actors.get(f?.credit?.target);
+  if (!beneficiary?.isOwner) return false;
   // Un accredito porta soldi, non li toglie. La busta la puo' scrivere
   // chiunque con una macro, e con un importo negativo il client eletto
   // svuotava il conto di un altro: chi paga si addebita da solo, prima.
-  const importo = Number(f.accredito.importo);
-  if (!Number.isFinite(importo) || importo <= 0) return false;
-  if (movimenti(beneficiario).some(v => v.id === f.idVoce)) return true;
+  const amount = Number(f.credit.amount);
+  if (!Number.isFinite(amount) || amount <= 0) return false;
+  if (movements(beneficiary).some(v => v.id === f.idEntry)) return true;
 
   try {
-    if (!(await accredita(beneficiario, f.accredito.importo, f.accredito.causale ?? ""))) {
-      console.warn("cprx-agent | accredito non scrivibile su", beneficiario.name);
+    if (!(await credit(beneficiary, f.credit.amount, f.credit.reason ?? ""))) {
+      console.warn("cprx-agent | accredito non scrivibile su", beneficiary.name);
       return false;
     }
-    await segnaMovimento(beneficiario, {
-      id: f.idVoce,
-      quando: f.quando ?? adesso(),
-      mondo: f.mondo ?? oraMondo(),
-      importo: f.accredito.importo,
-      causale: f.accredito.causale ?? "",
-      controparte: f.accredito.controparte ?? ""
+    await markMovement(beneficiary, {
+      id: f.idEntry,
+      when: f.when ?? now(),
+      world: f.world ?? timeWorld(),
+      amount: f.credit.amount,
+      reason: f.credit.reason ?? "",
+      counterpart: f.credit.counterpart ?? ""
     });
     return true;
-  } catch (errore) {
-    console.error("cprx-agent | accredito fallito:", errore);
+  } catch (error) {
+    console.error("cprx-agent | accredito fallito:", error);
     return false;
   }
 }
@@ -211,20 +211,20 @@ async function applicaAccreditoOra(f) {
  * sostituisce quello che trova — ma se il valore c'e' gia' non si tocca
  * niente, cosi' un effetto gia' acceso non riparte da capo.
  */
-export async function applicaRemoto(f) {
-  const bersaglio = game.actors.get(f?.applica?.su);
-  if (!bersaglio?.isOwner) return false;
-  const ammesso = remotoAmmesso(f.applica);
-  if (!ammesso) return false;
+export async function applyRemote(f) {
+  const target = game.actors.get(f?.apply?.target);
+  if (!target?.isOwner) return false;
+  const allowed = remoteAllowed(f.apply);
+  if (!allowed) return false;
   try {
-    const attuale = bersaglio.getFlag(MODULO, f.applica.flag);
-    if (foundry.utils.objectsEqual(attuale ?? {}, ammesso.valore)) return true;
+    const current = target.getFlag(MODULE, f.apply.flag);
+    if (foundry.utils.objectsEqual(current ?? {}, allowed.value)) return true;
 
-    await bersaglio.setFlag(MODULO, f.applica.flag, ammesso.valore);
-    await accendiEffetto(bersaglio, f.applica.flag, ammesso.effetto);
+    await target.setFlag(MODULE, f.apply.flag, allowed.value);
+    await turnOnEffect(target, f.apply.flag, allowed.effect);
     return true;
-  } catch (errore) {
-    console.error("cprx-agent | conseguenza non applicabile:", errore);
+  } catch (error) {
+    console.error("cprx-agent | conseguenza non applicabile:", error);
     return false;
   }
 }
@@ -239,28 +239,28 @@ export async function applicaRemoto(f) {
  * il nome del flag e' in un elenco chiuso, e flag ed effetto si ricostruiscono
  * qui dal livello — della busta si legge solo quale livello e fino a quando.
  */
-function remotoAmmesso(applica) {
-  if (applica?.flag !== "medscan") return null;
-  const livello = applica.valore?.livello;
-  const def = MEDSCAN_LIVELLI[livello];
+function remoteAllowed(apply) {
+  if (apply?.flag !== "medscan") return null;
+  const level = apply.value?.level;
+  const def = MEDSCAN_LEVELS[level];
   if (!def) return null;
   const ora = game.time?.worldTime ?? 0;
-  const fino = Math.min(Number(applica.valore.fino) || 0, ora + def.ore * 3600);
+  const until = Math.min(Number(apply.value.until) || 0, ora + def.hours * 3600);
   return {
-    valore: { livello, fino, per: String(applica.valore.per ?? ""), gratis: !!applica.valore.gratis },
-    effetto: {
-      descrizione: game.i18n.localize(def.etichetta),
-      secondi: def.ore * 3600,
-      modifiche: def.modifiche
+    value: { level, until, for: String(apply.value.for ?? ""), free: !!apply.value.free },
+    effect: {
+      description: game.i18n.localize(def.label),
+      seconds: def.hours * 3600,
+      changes: def.changes
     }
   };
 }
 
 /** La busta l'ha scritta davvero un proprietario di quell'attore? */
-function scrittaDa(messaggio, idAttore) {
-  const autore = messaggio?.author ?? messaggio?.user;
-  const attore = game.actors.get(idAttore);
-  return !!(autore && attore?.testUserPermission(autore, "OWNER"));
+function labelFrom(message, idActor) {
+  const author = message?.author ?? message?.user;
+  const actor = game.actors.get(idActor);
+  return !!(author && actor?.testUserPermission(author, "OWNER"));
 }
 
 /**
@@ -274,17 +274,17 @@ function scrittaDa(messaggio, idAttore) {
  * Senza questo controllo bastava una macro con `perdente: <id>` per
  * bruciare l'Agent di chiunque.
  */
-export function esitoAutentico(messaggio, f) {
-  if (!f?.perdente || !scrittaDa(messaggio, f.daAttore)) return false;
-  if (f.perdente === f.daAttore) return true;
-  if (f.perdente !== f.aAttore || !f.idSfida) return false;
+export function outcomeAuthentic(message, f) {
+  if (!f?.loser || !labelFrom(message, f.fromActor)) return false;
+  if (f.loser === f.fromActor) return true;
+  if (f.loser !== f.toActor || !f.idChallenge) return false;
 
-  const giusta = (v) => v?.tipo === TIPO.SFIDA && v.idSfida === f.idSfida
-    && v.modo === "classificata" && v.daAttore === f.perdente && v.aAttore === f.daAttore;
+  const right = (v) => v?.type === TYPE.CHALLENGE && v.idChallenge === f.idChallenge
+    && v.mode === "ranked" && v.fromActor === f.loser && v.toActor === f.fromActor;
   for (const m of game.messages) {
-    if (giusta(m.flags?.[MODULO]) && scrittaDa(m, f.perdente)) return true;
+    if (right(m.flags?.[MODULE]) && labelFrom(m, f.loser)) return true;
   }
-  return filo(game.actors.get(f.perdente)).some(v => giusta(v) && v.autentica === true);
+  return thread(game.actors.get(f.loser)).some(v => right(v) && v.autentica === true);
 }
 
 /**
@@ -296,22 +296,22 @@ export function esitoAutentico(messaggio, f) {
  * ha gia' pagato. `consegna()` la toglie dalla copia archiviata, quindi va
  * applicata adesso o non lo sara' mai: i soldi sparivano cosi'.
  */
-export async function consegnaArretrati() {
-  if (!sonoIlPostino()) return 0;
+export async function deliverArrears() {
+  if (!amThePostman()) return 0;
 
   // Nella stessa coda delle buste nuove: un GM che si collega mentre ne
   // arriva una non deve consegnarla due volte in parallelo.
-  const giacenza = game.messages.filter(m => m.flags?.[MODULO]?.tipo);
-  for (const messaggio of giacenza) {
-    await inCoda("postino", async () => {
-      if (!game.messages.has(messaggio.id)) return;
-      const f = messaggio.flags[MODULO];
-      if (f.accredito?.su) await applicaAccredito(f);
-      if (f.applica?.su) await applicaRemoto(f);
-      await consegna(messaggio);
+  const pending = game.messages.filter(m => m.flags?.[MODULE]?.type);
+  for (const message of pending) {
+    await inQueue("postman", async () => {
+      if (!game.messages.has(message.id)) return;
+      const f = message.flags[MODULE];
+      if (f.credit?.target) await applyCredit(f);
+      if (f.apply?.target) await applyRemote(f);
+      await deliver(message);
     });
   }
 
-  if (giacenza.length) console.log(`cprx-agent | consegnate ${giacenza.length} buste`);
-  return giacenza.length;
+  if (pending.length) console.log(`cprx-agent | consegnate ${pending.length} buste`);
+  return pending.length;
 }

@@ -7,9 +7,9 @@
       e' gia' un telefono. --}}
 <div class="agent-phone">
 
-  <div class="agent-plate" data-manico>
+  <div class="agent-plate" data-grip>
     <i class="fa-solid fa-mobile-screen-button"></i>
-    <span class="agent-plate-name">{{nomeAttore}}</span>
+    <span class="agent-plate-name">{{nameActor}}</span>
     <button type="button" class="agent-plate-close" data-action="close"
             title="{{localize 'CPRX.Close'}}" aria-label="{{localize 'CPRX.Close'}}">
       <i class="fa-solid fa-xmark"></i>
@@ -17,14 +17,14 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
 {{!-- La chiave dell'App sta sulla scocca: da li' il foglio di stile da' a
       ogni App la propria tinta e la propria testata, senza che ogni blocco
       debba marcarsi da solo. --}}
-<div class="agent-shell app-{{appCorrente}}">
+<div class="agent-shell app-{{appCurrent}}">
 
   <div class="agent-notch" aria-hidden="true">
     <i class="agent-notch-capsule"></i>
@@ -39,8 +39,8 @@
         conto e' rumore. Il controllo e' qui e non nel CSS perche' diverse
         App si ridisegnano il fondo dello schermo per conto loro, e ognuna
         vincerebbe su una regola generica. --}}
-  {{#if sfondoVisibile}}
-  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('{{sfondo}}')"></div>
+  {{#if wallpaperVisible}}
+  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('{{wallpaper}}')"></div>
   <div class="agent-wallpaper-veil" aria-hidden="true"></div>
   {{/if}}
 
@@ -52,13 +52,13 @@
         dichiarata: l'Agent non misura ne' segnale ne' carica, e un numero
         finto accanto a uno vero fa dubitare di tutti e due. --}}
   <div class="agent-status">
-    <span class="agent-time" data-orologio>--:--</span>
+    <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-network">CITINET</span>
     <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     {{#if gps}}<span class="agent-gps" title="{{localize 'CPRX.TrackingGps'}}"><i class="fa-solid fa-location-crosshairs"></i></span>{{/if}}
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
     <span class="agent-strip" aria-hidden="true">5G</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-battery" aria-hidden="true"><b></b></span>
@@ -67,11 +67,11 @@
   {{!-- La chiamata mandata in secondo piano: resta questa striscia, e da qui
         si torna dentro. Sta fuori da ogni vista, quindi legge dal contesto
         comune. --}}
-  {{#if chiamataBarra}}
+  {{#if callBar}}
   <button type="button" class="agent-call-banner" data-action="callOpen">
-    <i class="fa-solid {{#if chiamataBarra.gruppo}}fa-users{{else}}fa-phone{{/if}}"></i>
-    <span class="agent-call-banner-name">{{chiamataBarra.nome}}</span>
-    <span class="agent-call-banner-duration" data-durata>{{chiamataBarra.durataTesto}}</span>
+    <i class="fa-solid {{#if callBar.group}}fa-users{{else}}fa-phone{{/if}}"></i>
+    <span class="agent-call-banner-name">{{callBar.name}}</span>
+    <span class="agent-call-banner-duration" data-duration>{{callBar.durationText}}</span>
   </button>
   {{/if}}
 
@@ -80,18 +80,18 @@
         c'e' qualcosa di non letto e il telefono e' sbloccato — le viste che
         coprono tutto lo schermo escono prima. --}}
   {{#if banner}}
-  <button type="button" class="agent-banner {{banner.genere}}" data-action="bannerOpen"
-          data-numero="{{banner.numero}}" data-quando="{{banner.quando}}"
+  <button type="button" class="agent-banner {{banner.genre}}" data-action="bannerOpen"
+          data-number="{{banner.number}}" data-when="{{banner.when}}"
           {{#if banner.email}}data-email="{{banner.email}}"{{/if}}>
-    <i class="{{banner.icona}} agent-banner-icon"></i>
+    <i class="{{banner.icon}} agent-banner-icon"></i>
     <span class="agent-banner-text">
       <span class="agent-banner-row">
-        <b class="agent-banner-name">{{banner.titolo}}</b>
+        <b class="agent-banner-name">{{banner.title}}</b>
         <span class="agent-banner-app">{{banner.app}}</span>
       </span>
-      <span class="agent-banner-body">{{banner.testo}}</span>
+      <span class="agent-banner-body">{{banner.text}}</span>
     </span>
-    <span class="agent-banner-close" data-action="bannerClose" data-quando="{{banner.quando}}"
+    <span class="agent-banner-close" data-action="bannerClose" data-when="{{banner.when}}"
           title="{{localize 'CPRX.Close'}}"><i class="fa-solid fa-xmark"></i></span>
   </button>
   {{/if}}
@@ -99,7 +99,7 @@
   {{!-- Il saluto sta qui, nell'accensione: nella barra di stato veniva
         troncato dopo tre parole e non lo leggeva nessuno. --}}
   <div class="agent-boot" aria-hidden="true">
-    <span class="agent-boot-text">{{bentornato}}</span>
+    <span class="agent-boot-text">{{welcomeBack}}</span>
     <span class="agent-boot-bar"></span>
   </div>
 
@@ -254,12 +254,12 @@
   {{#if dock}}
   <nav class="agent-dock">
     {{#each dock}}
-    <button type="button" class="agent-dock-tile {{#if this.attiva}}attiva{{/if}}"
+    <button type="button" class="agent-dock-tile {{#if this.active}}active{{/if}}"
             data-action="openApp" data-app="{{this.app}}"
-            {{#if this.scheda}}data-scheda="{{this.scheda}}"{{/if}}
-            title="{{this.etichetta}}">
-      <i class="{{this.icona}}"></i>
-      <span>{{this.etichetta}}</span>
+            {{#if this.sheet}}data-sheet="{{this.sheet}}"{{/if}}
+            title="{{this.label}}">
+      <i class="{{this.icon}}"></i>
+      <span>{{this.label}}</span>
       {{#if this.conteggio}}<b class="agent-count">{{this.conteggio}}</b>{{/if}}
     </button>
     {{/each}}

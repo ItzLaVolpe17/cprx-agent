@@ -43,7 +43,7 @@
   background: color-mix(in srgb, var(--roach-color) 10%, transparent);
 }
 
-.cprx-agent .agent-shell button.agent-roach-choice.mio {
+.cprx-agent .agent-shell button.agent-roach-choice.mine {
   background: color-mix(in srgb, var(--roach-color) 16%, transparent);
   box-shadow: inset 6px 0 0 var(--roach-color);
 }
@@ -83,7 +83,7 @@
   font-size: 0.7rem;
   color: var(--agent-faint);
 }
-.cprx-agent .agent-roach-people > [data-roach-quanti],
+.cprx-agent .agent-roach-people > [data-roach-howMany],
 .cprx-agent .agent-roach-accounts > [data-roach-tot] {
   color: var(--roach-color, var(--app-tint, var(--agent-accent)));
   font-weight: 700;
@@ -113,7 +113,7 @@
 }
 
 .cprx-agent .agent-roach-lane .agent-roach-name { font-size: 0.85rem; }
-.cprx-agent .agent-roach-lane.mio .agent-roach-name { color: var(--roach-color); }
+.cprx-agent .agent-roach-lane.mine .agent-roach-name { color: var(--roach-color); }
 
 .cprx-agent .agent-roach-rail {
   position: relative;
@@ -137,7 +137,7 @@
   filter: drop-shadow(0 0 4px var(--roach-color));
 }
 
-.cprx-agent .agent-roach-lane.mio .agent-roach-bug { font-size: 1.15rem; }
+.cprx-agent .agent-roach-lane.mine .agent-roach-bug { font-size: 1.15rem; }
 
 /* L'ordine d'arrivo. */
 .cprx-agent .agent-roach-incoming {
@@ -149,7 +149,7 @@
   box-shadow: inset 3px 0 0 var(--roach-color);
 }
 .cprx-agent .agent-roach-incoming:last-child { border-bottom: 0; }
-.cprx-agent .agent-roach-incoming.mio {
+.cprx-agent .agent-roach-incoming.mine {
   background: color-mix(in srgb, var(--roach-color) 14%, transparent);
 }
 
@@ -168,7 +168,7 @@
   color: var(--app-tint, var(--agent-accent));
 }
 
-.cprx-agent .agent-roach-outcome.vinto .agent-roach-first {
+.cprx-agent .agent-roach-outcome.won .agent-roach-first {
   text-shadow: 0 0 12px var(--app-tint, var(--agent-accent));
 }
 

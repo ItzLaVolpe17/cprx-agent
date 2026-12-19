@@ -23,8 +23,8 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { installaFoundry } from "./foundry-finto.mjs";
-import { creaAltri, creaZero } from "./scene.mjs";
+import { installFoundry } from "./foundry-finto.mjs";
+import { createOthers, createZero } from "./scene.mjs";
 
 const require = createRequire(import.meta.url);
 const QUI = path.dirname(fileURLToPath(import.meta.url));
@@ -32,115 +32,115 @@ const RADICE = path.resolve(QUI, "../..");
 const RIFERIMENTI = path.join(RADICE, "test/visivo/giro");
 const FOTOGRAFA = process.argv.includes("--fotografa");
 
-const { hookInit } = installaFoundry({ radice: RADICE, lingua: "en" });
+const { hookInit } = installFoundry({ radice: RADICE, lingua: "en" });
 await import(pathToFileURL(path.join(RADICE, "scripts/agent.js")).href);
 for (const funzione of hookInit) funzione();
-await game.settings.set("cprx-agent", "dataZero", "1970-01-01");
+await game.settings.set("cprx-agent", "dateZero", "1970-01-01");
 
-const { Agent, AgentMaster, APP, APP_ACQUISTABILI } = game.modules.get("cprx-agent").api;
+const { Agent, AgentMaster, APP, APP_PURCHASABLE } = game.modules.get("cprx-agent").api;
 
 // Le azioni nominano metodi che stanno nei file delle viste e si montano
 // sulla classe: un'azione che punta a un nome non montato e' `undefined`, e
 // il tasto non fa niente senza dire niente. Qui si ferma tutto.
 for (const Classe of [Agent, AgentMaster]) {
-  for (const [nome, azione] of Object.entries(Classe.DEFAULT_OPTIONS.actions)) {
-    if (typeof (azione?.handler ?? azione) !== "function") {
-      throw new Error(`giro: l'azione ${nome} di ${Classe.name} non e' una funzione`);
+  for (const [name, action] of Object.entries(Classe.DEFAULT_OPTIONS.actions)) {
+    if (typeof (action?.handler ?? action) !== "function") {
+      throw new Error(`giro: l'azione ${name} di ${Classe.name} non e' una funzione`);
     }
   }
 }
 
 const Handlebars = require("handlebars");
-Handlebars.registerHelper("localize", (chiave, opzioni) => {
-  const dati = opzioni?.hash ?? {};
-  return Object.keys(dati).length ? game.i18n.format(chiave, dati) : game.i18n.localize(chiave);
+Handlebars.registerHelper("localize", (key, options) => {
+  const data = options?.hash ?? {};
+  return Object.keys(data).length ? game.i18n.format(key, data) : game.i18n.localize(key);
 });
-const leggi = (nome) => fs.readFileSync(path.join(RADICE, "templates", nome), "utf8");
-require("../parziali.cjs").registraParziali(Handlebars, RADICE);
-const modelloAgent = Handlebars.compile(leggi("phone.hbs"));
-const modelloMaster = Handlebars.compile(leggi("console.hbs"));
+const read = (name) => fs.readFileSync(path.join(RADICE, "templates", name), "utf8");
+require("../parziali.cjs").registraPartials(Handlebars, RADICE);
+const templateAgent = Handlebars.compile(read("phone.hbs"));
+const templateMaster = Handlebars.compile(read("console.hbs"));
 
 /* --- le viste ------------------------------------------------------------ */
 
-const giocatore = game.users.find(u => !u.isGM);
-const master = game.users.find(u => u.isGM);
+const player = game.users.find(u => !u.isGm);
+const master = game.users.find(u => u.isGm);
 
 /** Una vista dell'Agent: lo stato da mettere sulla finestra e il personaggio. */
-function vistaAgent(chiave, prepara, { attore = {}, sbloccato = true, utente = giocatore } = {}) {
-  return { chiave: `agent-${chiave}`, prepara, attore, sbloccato, utente, modello: modelloAgent };
+function viewAgent(key, prepare, { actor = {}, unlocked = true, user = player } = {}) {
+  return { key: `agent-${key}`, prepare, actor, unlocked, user, template: templateAgent };
 }
 
-const app = (nome, extra = {}) => (w) => { w.stato.app = nome; Object.assign(w.stato, extra); };
+const app = (name, extra = {}) => (w) => { w.status.app = name; Object.assign(w.status, extra); };
 
-const VISTE = [
-  vistaAgent("home", app(null)),
-  vistaAgent("home-app", (w) => { w._pagina = 1; }),
-  vistaAgent("home-sistema", (w) => { w._pagina = 2; }),
-  vistaAgent("blocco", () => {}, { sbloccato: false }),
-  vistaAgent("setup", () => {}, { attore: { vuoto: true, senzaSetup: true } }),
-  vistaAgent("distrutto", () => {}, { attore: { distrutto: true } }),
-  vistaAgent("chiamata-in-arrivo", () => {}, { attore: { chiamataInArrivo: true } }),
-  vistaAgent("chiamata-in-corso", () => {}, { attore: { chiamataInCorso: true } }),
-  vistaAgent("chiamata-sfondo", (w) => { w._chiamataSfondo = "cBanco"; }, { attore: { chiamataInCorso: true } }),
+const VIEWS = [
+  viewAgent("home", app(null)),
+  viewAgent("home-app", (w) => { w._page = 1; }),
+  viewAgent("home-system", (w) => { w._page = 2; }),
+  viewAgent("lock", () => {}, { unlocked: false }),
+  viewAgent("setup", () => {}, { actor: { empty: true, withoutSetup: true } }),
+  viewAgent("destroyed", () => {}, { actor: { destroyed: true } }),
+  viewAgent("call-in-incoming", () => {}, { actor: { callInIncoming: true } }),
+  viewAgent("call-in-progress", () => {}, { actor: { callInProgress: true } }),
+  viewAgent("call-wallpaper", (w) => { w._callWallpaper = "cBench"; }, { actor: { callInProgress: true } }),
   // Le App che hanno un ramo loro in `_prepareContext`.
-  ...["impostazioni", "negozio", "appstore", "messaggi", "banca", "casa", "qg", "calendario"]
-    .map(nome => vistaAgent(nome, app(nome))),
-  vistaAgent("messaggi-filo", app("messaggi", { conversazione: "555-0001" })),
-  vistaAgent("messaggi-gruppo-nuovo", app("messaggi", { nuovoGruppo: true })),
-  ...["preferiti", "recenti", "contatti", "tastierino"]
-    .map(scheda => vistaAgent(`telefono-${scheda}`, app("telefono", { telefonoScheda: scheda }))),
-  vistaAgent("telefono-contatto", app("telefono", { contattoNumero: "555-0001" })),
+  ...["settings", "shop", "appstore", "messages", "bank", "housing", "hq", "calendar"]
+    .map(name => viewAgent(name, app(name))),
+  viewAgent("messages-thread", app("messages", { conversation: "555-0001" })),
+  viewAgent("messages-group-new", app("messages", { newGroup: true })),
+  ...["favorites", "recent", "contacts", "keypad"]
+    .map(sheet => viewAgent(`phone-${sheet}`, app("phone", { phoneSheet: sheet }))),
+  viewAgent("phone-contact", app("phone", { contactNumber: "555-0001" })),
   // Le App con elenco (quelle che hanno dei campi), e il loro modulo vuoto.
-  ...Object.keys(APP).filter(nome => APP[nome].campi).flatMap(nome => [
-    vistaAgent(`elenco-${nome}`, app(nome)),
-    vistaAgent(`modulo-${nome}`, app(nome, { modifica: "nuovo" }))
+  ...Object.keys(APP).filter(name => APP[name].fields).flatMap(name => [
+    viewAgent(`list-${name}`, app(name)),
+    viewAgent(`form-${name}`, app(name, { edit: "new" }))
   ]),
   // Ogni App comprabile: quelle con una schermata loro e quelle senza.
-  ...Object.keys(APP_ACQUISTABILI).map(nome => vistaAgent(`app-${nome}`, app(nome))),
+  ...Object.keys(APP_PURCHASABLE).map(name => viewAgent(`app-${name}`, app(name))),
 ];
 
-const SCHEDE_MASTER = ["banca", "ncpd", "posta", "tavolo", "ziggurat", "arena", "tempo",
-  "stati", "corp", "braindance", "garden", "incarichi", "qg", "sessione"];
+const SHEETS_MASTER = ["bank", "ncpd", "mail", "table", "ziggurat", "arena", "time",
+  "states", "corp", "braindance", "garden", "gigs", "hq", "session"];
 
 /* --- la resa ------------------------------------------------------------- */
 
-function preparaTavolo(attore = {}) {
-  const zero = creaZero(attore);
+function prepareTable(actor = {}) {
+  const zero = createZero(actor);
   // Un telefono nuovo: niente setup e nessun segno di vita, altrimenti
   // l'Agent lo prende per uno gia' in uso e salta la prima accensione.
-  if (attore.senzaSetup) {
-    for (const k of ["setup", "handle", "nomeVero"]) delete zero.flags["cprx-agent"][k];
+  if (actor.withoutSetup) {
+    for (const k of ["setup", "handle", "nameReal"]) delete zero.flags["cprx-agent"][k];
   }
-  if (attore.distrutto) zero.flags["cprx-agent"].agentDistrutto = true;
+  if (actor.destroyed) zero.flags["cprx-agent"].agentDestroyed = true;
   game.actors.length = 0;
-  game.actors.push(zero, ...creaAltri());
+  game.actors.push(zero, ...createOthers());
   return zero;
 }
 
-async function rendiAgent(vista) {
-  game.user = vista.utente;
-  const zero = preparaTavolo(vista.attore);
-  const finestra = new Agent(zero);
-  finestra._sbloccato = vista.sbloccato;
-  finestra._bannerChiuso = Date.now();
-  vista.prepara(finestra);
-  return vista.modello(await finestra._prepareContext({}));
+async function rendiAgent(view) {
+  game.user = view.user;
+  const zero = prepareTable(view.actor);
+  const win = new Agent(zero);
+  win._unlocked = view.unlocked;
+  win._bannerClosed = Date.now();
+  view.prepare(win);
+  return view.template(await win._prepareContext({}));
 }
 
-async function rendiMaster(scheda) {
+async function rendiMaster(sheet) {
   game.user = master;
-  preparaTavolo();
-  const finestra = new AgentMaster();
-  finestra.stato.scheda = scheda;
-  return modelloMaster(await finestra._prepareContext({}));
+  prepareTable();
+  const win = new AgentMaster();
+  win.status.sheet = sheet;
+  return templateMaster(await win._prepareContext({}));
 }
 
 /** L'HTML, o l'errore: anche una vista rotta ha un riferimento. */
-async function resa(lavoro) {
+async function render(work) {
   try {
-    return await lavoro();
-  } catch (errore) {
-    return `ERRORE ${errore.name}: ${errore.message}\n`;
+    return await work();
+  } catch (error) {
+    return `ERRORE ${error.name}: ${error.message}\n`;
   }
 }
 
@@ -153,37 +153,37 @@ if (FOTOGRAFA) {
 
 const errori = [];
 const rotte = [];
-const lavori = [
-  ...VISTE.map(v => [v.chiave, () => rendiAgent(v)]),
-  ...SCHEDE_MASTER.map(s => [`console-${s}`, () => rendiMaster(s)])
+const jobs = [
+  ...VIEWS.map(v => [v.key, () => rendiAgent(v)]),
+  ...SHEETS_MASTER.map(s => [`console-${s}`, () => rendiMaster(s)])
 ];
 
-const chiavi = new Set();
-for (const [chiave, lavoro] of lavori) {
-  if (chiavi.has(chiave)) throw new Error(`giro: vista doppia ${chiave}`);
-  chiavi.add(chiave);
-  const html = await resa(lavoro);
-  if (html.startsWith("ERRORE ")) rotte.push(`${chiave}: ${html.trim()}`);
-  const file = path.join(RIFERIMENTI, `${chiave}.html`);
+const keys = new Set();
+for (const [key, work] of jobs) {
+  if (keys.has(key)) throw new Error(`giro: vista doppia ${key}`);
+  keys.add(key);
+  const html = await render(work);
+  if (html.startsWith("ERRORE ")) rotte.push(`${key}: ${html.trim()}`);
+  const file = path.join(RIFERIMENTI, `${key}.html`);
   if (FOTOGRAFA) { fs.writeFileSync(file, html); continue; }
-  if (!fs.existsSync(file)) { errori.push(`${chiave}: manca il riferimento (--fotografa)`); continue; }
+  if (!fs.existsSync(file)) { errori.push(`${key}: manca il riferimento (--fotografa)`); continue; }
   const atteso = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (atteso === html) continue;
   const a = atteso.split("\n"), b = html.split("\n");
-  let riga = 0;
-  while (riga < a.length && a[riga] === b[riga]) riga += 1;
-  errori.push(`${chiave}: diverso alla riga ${riga + 1}\n    prima: ${(a[riga] ?? "").trim()}\n    ora:   ${(b[riga] ?? "").trim()}`);
+  let row = 0;
+  while (row < a.length && a[row] === b[row]) row += 1;
+  errori.push(`${key}: diverso alla riga ${row + 1}\n    prima: ${(a[row] ?? "").trim()}\n    ora:   ${(b[row] ?? "").trim()}`);
 }
 
 // Un riferimento che nessuna vista produce piu' e' una vista persa per strada.
 if (!FOTOGRAFA) {
   for (const file of fs.readdirSync(RIFERIMENTI)) {
-    if (!chiavi.has(file.replace(/\.html$/, ""))) errori.push(`${file}: riferimento senza vista`);
+    if (!keys.has(file.replace(/\.html$/, ""))) errori.push(`${file}: riferimento senza vista`);
   }
 }
 
 for (const r of rotte) console.log(`vista rotta (registrata) ${r}`);
 for (const e of errori) console.log(`ROTTA ${e}`);
 if (errori.length) process.exit(1);
-console.log(`giro: ${chiavi.size} viste ${FOTOGRAFA ? "fotografate" : "a posto"}` +
+console.log(`giro: ${keys.size} viste ${FOTOGRAFA ? "fotografate" : "a posto"}` +
   (rotte.length ? `, ${rotte.length} rotte anche nel riferimento` : ""));

@@ -84,19 +84,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cprx-agent .agent-cal-cell.fuori {
+.cprx-agent .agent-cal-cell.outside {
   background: transparent;
   color: var(--agent-faint);
   opacity: 0.35;
 }
 
-.cprx-agent .agent-shell .agent-cal-cell.oggi {
+.cprx-agent .agent-shell .agent-cal-cell.today {
   border-color: var(--agent-accent);
   color: var(--agent-accent);
   font-weight: 600;
 }
 
-.cprx-agent .agent-shell .agent-cal-cell.scelto {
+.cprx-agent .agent-shell .agent-cal-cell.chosen {
   background: var(--agent-accent);
   color: var(--agent-on-accent);
   border-color: var(--agent-accent);
@@ -114,7 +114,7 @@
   background: var(--agent-accent);
 }
 
-.cprx-agent .agent-cal-cell.scelto .agent-cal-dot { background: var(--agent-on-accent); }
+.cprx-agent .agent-cal-cell.chosen .agent-cal-dot { background: var(--agent-on-accent); }
 
 /* Data e ora affiancate: due campi stretti stanno su una riga sola, e
    `min-width: 0` gli impedisce di sfondare la colonna con la loro larghezza
@@ -160,9 +160,9 @@
 
 /* Ocra da cantiere: il QG e' la cosa che la squadra si costruisce, e accanto
    all'azzurro di House non deve sembrare la stessa App. */
-.cprx-agent .agent-shell.app-qg,
-.cprx-agent .agent-icon.app-qg,
-.cprx-agent .agent-entry.app-qg {
+.cprx-agent .agent-shell.app-hq,
+.cprx-agent .agent-icon.app-hq,
+.cprx-agent .agent-entry.app-hq {
   --app-tint: #e8a33d;
   --app-on-tint: #1a1004;
   --app-brand: "QUARTIER GENERALE";
@@ -171,7 +171,7 @@
 /* Una miglioria: la piega col nome e cosa fa a sinistra, il tasto a destra.
    La piega si apre sul potenziamento, che e' la riga che si legge una volta. */
 .cprx-agent .agent-hq-entry { align-items: flex-start; }
-.cprx-agent .agent-hq-entry.costruita {
+.cprx-agent .agent-hq-entry.built {
   box-shadow: inset 3px 0 0 var(--agent-accent);
 }
 .cprx-agent .agent-hq-fold { flex: 1 1 auto; min-width: 0; }
@@ -250,7 +250,7 @@
   font-size: 1rem;
 }
 
-.cprx-agent .agent-corp-glyph.grande {
+.cprx-agent .agent-corp-glyph.big {
   width: 2.8rem;
   height: 2.8rem;
   font-size: 1.3rem;
@@ -263,20 +263,20 @@
 /* Aperto e chiuso si leggono dal filo a sinistra, come lo stato di un
    lavoro: `box-shadow` e non `border-left`, altrimenti le righe con il
    filo rientrano e l'elenco sembra storto. */
-.cprx-agent .agent-corp-access.aperto {
+.cprx-agent .agent-corp-access.open {
   box-shadow: inset 3px 0 0 var(--agent-ok);
 }
 
-.cprx-agent .agent-corp-access.chiuso {
+.cprx-agent .agent-corp-access.closed {
   box-shadow: inset 3px 0 0 var(--agent-critical);
 }
 
-.cprx-agent .agent-corp-access.chiuso .agent-entry-title,
-.cprx-agent .agent-corp-benefit:not(.attivo) .agent-entry-title {
+.cprx-agent .agent-corp-access.closed .agent-entry-title,
+.cprx-agent .agent-corp-benefit:not(.enabled) .agent-entry-title {
   color: var(--agent-faint);
 }
 
-.cprx-agent .agent-corp-benefit.attivo .agent-tag {
+.cprx-agent .agent-corp-benefit.enabled .agent-tag {
   color: var(--agent-ok);
 }
 
@@ -329,7 +329,7 @@
   background: var(--agent-panel);
 }
 
-.cprx-agent .agent-dt-entry.chiusa { border-left-color: var(--agent-ok); }
+.cprx-agent .agent-dt-entry.closed { border-left-color: var(--agent-ok); }
 
 .cprx-agent .agent-dt-head {
   display: flex;

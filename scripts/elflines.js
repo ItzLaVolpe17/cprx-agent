@@ -4,10 +4,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  VITTO, statoCasa, vitti
+  FOOD, statusHousing, foods
 } from "./housing.js";
 
 /**
@@ -32,14 +32,14 @@ import {
  * Cyberpunk RED, e il modulo qui non tira niente. Tiene il conto.
  */
 export const ELO_STAT = ["int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"];
-export const ELO_CREAZIONE = { puntiStat: 50, statMin: 3, statMax: 8, puntiAbilita: 60, abilitaMax: 6, lingua: 4, oro: 200 };
-export const ELO_RANGO_MAX = 10;
+export const ELO_CREATION = { pointsStat: 50, statMin: 3, statMax: 8, pointsSkill: 60, skillMax: 6, lingua: 4, gold: 200 };
+export const ELO_RANK_MAX = 10;
 export const ELO_RANGHI_STAT = 3;
-const ELO_TETTO = 10;
-export const ELO_TASSA_MORTE = 2000;
-export const ELO_GP_PER_EB = 100;
-export const ELO_ABBONAMENTO = 20;
-export const ELO_VALORE_RANGO_10 = 500;
+const ELO_CAP = 10;
+export const ELO_TAX_DEATH = 2000;
+export const ELO_GP_FOR_EB = 100;
+export const ELO_SUBSCRIPTION = 20;
+export const ELO_VALUE_RANK_10 = 500;
 export const ELO_SERVER = "Night City Airgap";
 
 /**
@@ -48,58 +48,58 @@ export const ELO_SERVER = "Night City Airgap";
  * sono accorpate. Magia (INT) arriva da «Magic Returns» e si prende alla
  * creazione solo comprando una Pietra incantata.
  */
-export const ELO_ABILITA = [
-  { chiave: "animali", stat: "emp" },
-  { chiave: "arco", stat: "ref", x2: true },
-  { chiave: "atletica", stat: "dex" },
-  { chiave: "tecnica", stat: "tech" },
-  { chiave: "rissa", stat: "dex" },
-  { chiave: "nascondere", stat: "int" },
-  { chiave: "composizione", stat: "int" },
-  { chiave: "concentrazione", stat: "will" },
-  { chiave: "resistenza", stat: "will" },
-  { chiave: "evasione", stat: "dex", x2: true },
-  { chiave: "medicina", stat: "tech", x2: true },
-  { chiave: "elfico", stat: "int", lingua: true },
-  { chiave: "mischia", stat: "dex", x2: true },
-  { chiave: "percezione", stat: "int" },
-  { chiave: "persuasione", stat: "cool" },
-  { chiave: "scasso", stat: "tech" },
-  { chiave: "navigare", stat: "ref" },
-  { chiave: "strumento", stat: "tech" },
-  { chiave: "cavalcare", stat: "emp" },
-  { chiave: "furtivita", stat: "dex" },
-  { chiave: "tracce", stat: "int" },
-  { chiave: "sopravvivenza", stat: "int" },
-  { chiave: "magia", stat: "int", magia: true }
+export const ELO_SKILL = [
+  { key: "animali", stat: "emp" },
+  { key: "arco", stat: "ref", x2: true },
+  { key: "atletica", stat: "dex" },
+  { key: "tecnica", stat: "tech" },
+  { key: "rissa", stat: "dex" },
+  { key: "nascondere", stat: "int" },
+  { key: "dialing", stat: "int" },
+  { key: "concentrazione", stat: "will" },
+  { key: "resistenza", stat: "will" },
+  { key: "evasione", stat: "dex", x2: true },
+  { key: "medicina", stat: "tech", x2: true },
+  { key: "elfico", stat: "int", lingua: true },
+  { key: "mischia", stat: "dex", x2: true },
+  { key: "percezione", stat: "int" },
+  { key: "persuasione", stat: "cool" },
+  { key: "scasso", stat: "tech" },
+  { key: "navigare", stat: "ref" },
+  { key: "strumento", stat: "tech" },
+  { key: "cavalcare", stat: "emp" },
+  { key: "stealth", stat: "dex" },
+  { key: "tracce", stat: "int" },
+  { key: "sopravvivenza", stat: "int" },
+  { key: "magic", stat: "int", magic: true }
 ];
 
 /** I titoli del Rango 3. Sono nomi del gioco e non si traducono. */
-export const ELO_TITOLI = {
+export const ELO_TITLES = {
   int: "Sage", ref: "Bowmaster", dex: "Bladedancer", tech: "Quickhand", cool: "Warmheart",
   will: "Wildblood", move: "Windkin", body: "Barkshield", emp: "Druid", pari: "Wayfarer"
 };
 
 /** L'armeria di ELO (p. 3), in gp. Le frecce si comprano a dieci per volta. */
-export const ELO_ARMERIA = [
-  { chiave: "cuoio", prezzo: 20 },
-  { chiave: "borchie", prezzo: 50 },
-  { chiave: "maglia", prezzo: 100 },
-  { chiave: "piastre", prezzo: 500 },
-  { chiave: "pugnale", prezzo: 50 },
-  { chiave: "spadaCorta", prezzo: 50 },
-  { chiave: "spadaLunga", prezzo: 100 },
-  { chiave: "ascia", prezzo: 500 },
-  { chiave: "scudo", prezzo: 100 },
-  { chiave: "arco", prezzo: 100 },
-  { chiave: "freccia", prezzo: 1, lotto: 10 },
-  { chiave: "frecciaVeleno", prezzo: 10, lotto: 10 },
-  { chiave: "veleno", prezzo: 100 },
-  { chiave: "erbe", prezzo: 50 }
+export const ELO_ARMORY = [
+  { key: "cuoio", price: 20 },
+  { key: "borchie", price: 50 },
+  { key: "maglia", price: 100 },
+  { key: "piastre", price: 500 },
+  { key: "pugnale", price: 50 },
+  { key: "swordCorta", price: 50 },
+  { key: "swordLong", price: 100 },
+  { key: "ascia", price: 500 },
+  { key: "scudo", price: 100 },
+  { key: "arco", price: 100 },
+  { key: "arrow", price: 1, lotto: 10 },
+  { key: "arrowPoison", price: 10, lotto: 10 },
+  { key: "poison", price: 100 },
+  { key: "erbe", price: 50 }
 ];
 
 /** I pacchi di gp col cambio del manuale: un eurodollaro, cento gp. */
-export const ELO_PACCHI_GP = [5, 10, 20, 50];
+export const ELO_PARCELS_GP = [5, 10, 20, 50];
 
 /**
  * «Magic Returns». Una Pietra incantata costa 10 eb nel negozio del gioco,
@@ -113,13 +113,13 @@ export const ELO_PACCHI_GP = [5, 10, 20, 50];
  * un tavolo che gioca in italiano. Poi la sillaba in Elfglish antico, normale
  * e potenziata.
  */
-export const ELO_PIETRA_PREZZO = 10;
-export const ELO_PIETRE_PACCO = { quante: 10, prezzo: 80 };
-export const ELO_INCANTESIMI_NOTI = 3;
-export const ELO_INCANTESIMI = [
+export const ELO_STONE_PRICE = 10;
+export const ELO_STONES_PARCEL = { howMany: 10, price: 80 };
+export const ELO_SPELLS_KNOWN = 3;
+export const ELO_SPELLS = [
   ["blessingArvish", "Blessing of Arvish", "arva", "arvish"],
   ["blessingEnthenox", "Blessing of Enthenox", "entha", "enthenox"],
-  ["corruptMotes", "Corrupt Motes", "mia", "miasax"],
+  ["corruptMotes", "Corrupt Motes", "mine", "miasax"],
   ["curseArvish", "Curse of Arvish", "arvo", "arvixi"],
   ["curseEnthenox", "Curse of Enthenox", "entho", "enthish"],
   ["dazzlingStars", "Dazzling Stars", "fizz", "fizzizzi"],
@@ -139,7 +139,7 @@ export const ELO_INCANTESIMI = [
   ["hateshock", "Hateshock", "detes", "detesto"],
   ["hidePresence", "Hide Presence", "sho", "shoshi"],
   ["livingLightning", "Living Lightning", "zap", "zapa"],
-  ["magicDance", "Magic Dance", "vis", "vista"],
+  ["magicDance", "Magic Dance", "vis", "view"],
   ["magicEye", "Magic Eye", "eya", "eyas"],
   ["magicWard", "Magic Ward", "noh", "nohno"],
   ["magnifySpell", "Magnify Spell", "maxa", "maxam"],
@@ -174,71 +174,71 @@ export const ELO_LUOGHI = [
 ];
 
 /** Un intero dentro i limiti, o il ripiego se il valore non e' un numero. */
-export function interoFra(valore, min, max, ripiego) {
-  const n = Number.parseInt(valore, 10);
-  if (!Number.isFinite(n)) return ripiego;
+export function integerIn(value, min, max, fallback) {
+  const n = Number.parseInt(value, 10);
+  if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, n));
 }
 
-function maiuscolaIniziale(testo) {
-  return testo.charAt(0).toUpperCase() + testo.slice(1);
+function maiuscolaInitial(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Il Rango e' quante volte l'elfo e' salito: non si scrive, si conta. */
-export function eloRango(dati) {
-  return Math.min(ELO_RANGO_MAX, Array.isArray(dati?.progressi) ? dati.progressi.length : 0);
+export function eloRank(data) {
+  return Math.min(ELO_RANK_MAX, Array.isArray(data?.progressi) ? data.progressi.length : 0);
 }
 
 /** Le STAT di adesso: quelle della creazione piu' i Ranghi 1-3. */
-export function eloStatAttuali(dati) {
+export function eloStatCurrent(data) {
   const stat = {};
-  for (const k of ELO_STAT) stat[k] = Number(dati?.stat?.[k]) || 0;
-  for (const p of dati?.progressi ?? []) {
-    if (p?.stat && p.stat in stat) stat[p.stat] = Math.min(ELO_TETTO, stat[p.stat] + 1);
+  for (const k of ELO_STAT) stat[k] = Number(data?.stat?.[k]) || 0;
+  for (const p of data?.progressi ?? []) {
+    if (p?.stat && p.stat in stat) stat[p.stat] = Math.min(ELO_CAP, stat[p.stat] + 1);
   }
   return stat;
 }
 
 /** Le abilita' di adesso: quelle della creazione piu' i Ranghi 4-10. */
-export function eloAbilitaAttuali(dati) {
-  const abilita = {};
-  for (const a of ELO_ABILITA) abilita[a.chiave] = Number(dati?.abilita?.[a.chiave]) || 0;
-  for (const p of dati?.progressi ?? []) {
-    for (const k of p?.abilita ?? []) {
-      if (k in abilita) abilita[k] = Math.min(ELO_TETTO, abilita[k] + 2);
+export function eloSkillCurrent(data) {
+  const skill = {};
+  for (const a of ELO_SKILL) skill[a.key] = Number(data?.skill?.[a.key]) || 0;
+  for (const p of data?.progressi ?? []) {
+    for (const k of p?.skill ?? []) {
+      if (k in skill) skill[k] = Math.min(ELO_CAP, skill[k] + 2);
     }
   }
-  return abilita;
+  return skill;
 }
 
 /**
  * Il titolo, dal Rango 3 in poi: la STAT alzata di piu' nei primi tre
  * Ranghi. Con tre STAT diverse e' Wayfarer. Prima del Rango 3 non c'e'.
  */
-export function eloTitolo(dati) {
-  const primi = (dati?.progressi ?? []).slice(0, ELO_RANGHI_STAT).map(p => p?.stat).filter(Boolean);
-  if (primi.length < ELO_RANGHI_STAT) return null;
-  const conta = {};
-  for (const s of primi) conta[s] = (conta[s] ?? 0) + 1;
-  const [stat, volte] = Object.entries(conta).sort((a, b) => b[1] - a[1])[0];
+export function eloTitle(data) {
+  const first = (data?.progressi ?? []).slice(0, ELO_RANGHI_STAT).map(p => p?.stat).filter(Boolean);
+  if (first.length < ELO_RANGHI_STAT) return null;
+  const count = {};
+  for (const s of first) count[s] = (count[s] ?? 0) + 1;
+  const [stat, volte] = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
   return volte > 1 ? stat : "pari";
 }
 
 /** Punti ferita, soglia di Gravemente Ferito e Tiro Salvezza contro la Morte, come in Cyberpunk RED. */
-export function eloPf(stat) {
+export function eloHp(stat) {
   const max = 10 + 5 * Math.ceil(((Number(stat?.body) || 0) + (Number(stat?.will) || 0)) / 2);
-  return { max, grave: Math.ceil(max / 2), morte: Number(stat?.body) || 0 };
+  return { max, serious: Math.ceil(max / 2), death: Number(stat?.body) || 0 };
 }
 
 /** Quanto costa alla creazione un insieme di abilita'. Lingua (Elfico) e' gratis fino a 4. */
-function eloCostoAbilita(abilita) {
-  let punti = 0;
-  for (const a of ELO_ABILITA) {
-    const livello = Number(abilita?.[a.chiave]) || 0;
-    const gratis = a.lingua ? ELO_CREAZIONE.lingua : 0;
-    punti += Math.max(0, livello - gratis) * (a.x2 ? 2 : 1);
+function eloCostSkill(skill) {
+  let points = 0;
+  for (const a of ELO_SKILL) {
+    const level = Number(skill?.[a.key]) || 0;
+    const free = a.lingua ? ELO_CREATION.lingua : 0;
+    points += Math.max(0, level - free) * (a.x2 ? 2 : 1);
   }
-  return punti;
+  return points;
 }
 
 /**
@@ -247,31 +247,31 @@ function eloCostoAbilita(abilita) {
  * **tutte**; i punti abilita' non devono superare 60 — il Wayfarer di
  * Expansion Pack 1 ne lascia due, e il manuale non dice che sia un errore.
  */
-export function eloValidaCreazione({ stat, abilita, pietra }) {
+export function eloValidCreation({ stat, skill, stone }) {
   const errori = [];
-  let puntiStat = 0;
+  let pointsStat = 0;
   for (const k of ELO_STAT) {
     const v = Number(stat?.[k]);
-    if (!Number.isInteger(v) || v < ELO_CREAZIONE.statMin || v > ELO_CREAZIONE.statMax) errori.push("stat");
-    puntiStat += Number.isFinite(v) ? v : 0;
+    if (!Number.isInteger(v) || v < ELO_CREATION.statMin || v > ELO_CREATION.statMax) errori.push("stat");
+    pointsStat += Number.isFinite(v) ? v : 0;
   }
-  if (puntiStat !== ELO_CREAZIONE.puntiStat) errori.push("puntiStat");
+  if (pointsStat !== ELO_CREATION.pointsStat) errori.push("pointsStat");
 
-  for (const a of ELO_ABILITA) {
-    const v = Number(abilita?.[a.chiave] ?? (a.lingua ? ELO_CREAZIONE.lingua : 0));
-    const min = a.lingua ? ELO_CREAZIONE.lingua : 0;
-    if (!Number.isInteger(v) || v < min || v > ELO_CREAZIONE.abilitaMax) errori.push("abilita");
-    if (a.magia && v > 0 && !pietra) errori.push("magia");
+  for (const a of ELO_SKILL) {
+    const v = Number(skill?.[a.key] ?? (a.lingua ? ELO_CREATION.lingua : 0));
+    const min = a.lingua ? ELO_CREATION.lingua : 0;
+    if (!Number.isInteger(v) || v < min || v > ELO_CREATION.skillMax) errori.push("skill");
+    if (a.magic && v > 0 && !stone) errori.push("magic");
   }
-  const puntiAbilita = eloCostoAbilita(abilita);
-  if (puntiAbilita > ELO_CREAZIONE.puntiAbilita) errori.push("puntiAbilita");
+  const pointsSkill = eloCostSkill(skill);
+  if (pointsSkill > ELO_CREATION.pointsSkill) errori.push("pointsSkill");
 
-  return { ok: errori.length === 0, errori: [...new Set(errori)], puntiStat, puntiAbilita };
+  return { ok: errori.length === 0, errori: [...new Set(errori)], pointsStat, pointsSkill };
 }
 
 /** L'elfo ha la magia se e' sintonizzato su una pietra, o se ha gia' l'abilita'. */
-export function eloHaMagia(dati) {
-  return !!dati?.magia?.sintonia || (Number(dati?.abilita?.magia) || 0) > 0;
+export function eloHaMagic(data) {
+  return !!data?.magic?.sintonia || (Number(data?.skill?.magic) || 0) > 0;
 }
 
 /**
@@ -279,21 +279,21 @@ export function eloHaMagia(dati) {
  * solo se l'elfo ce l'ha: «una nuova abilita' (x1) … che possono alzare
  * normalmente» vale da quando si sintonizzano.
  */
-export function eloScelteSalita(dati) {
-  const rango = eloRango(dati);
-  if (rango >= ELO_RANGO_MAX) return null;
-  const prossimo = rango + 1;
-  if (prossimo <= ELO_RANGHI_STAT) {
-    const stat = eloStatAttuali(dati);
-    return { prossimo, tipo: "stat", stat: ELO_STAT.filter(k => stat[k] + 1 <= ELO_TETTO) };
+export function eloChoicesSalita(data) {
+  const rank = eloRank(data);
+  if (rank >= ELO_RANK_MAX) return null;
+  const next = rank + 1;
+  if (next <= ELO_RANGHI_STAT) {
+    const stat = eloStatCurrent(data);
+    return { next, type: "stat", stat: ELO_STAT.filter(k => stat[k] + 1 <= ELO_CAP) };
   }
-  const abilita = eloAbilitaAttuali(dati);
-  const magia = eloHaMagia(dati);
-  const possibili = ELO_ABILITA.filter(a => (!a.magia || magia) && abilita[a.chiave] + 2 <= ELO_TETTO);
+  const skill = eloSkillCurrent(data);
+  const magic = eloHaMagic(data);
+  const possibili = ELO_SKILL.filter(a => (!a.magic || magic) && skill[a.key] + 2 <= ELO_CAP);
   return {
-    prossimo, tipo: "abilita",
-    doppie: possibili.filter(a => a.x2).map(a => a.chiave),
-    singole: possibili.filter(a => !a.x2).map(a => a.chiave)
+    next, type: "skill",
+    doppie: possibili.filter(a => a.x2).map(a => a.key),
+    singole: possibili.filter(a => !a.x2).map(a => a.key)
   };
 }
 
@@ -302,21 +302,21 @@ export function eloScelteSalita(dati) {
  * non e' ammessa: una STAT dopo il Rango 3, una sola abilita' normale, due
  * abilita' uguali, qualunque cosa che vada oltre 10.
  */
-export function eloSali(dati, scelta) {
-  const opzioni = eloScelteSalita(dati);
-  if (!opzioni) return null;
-  const progressi = Array.isArray(dati?.progressi) ? dati.progressi : [];
-  if (opzioni.tipo === "stat") {
-    if (!scelta?.stat || !opzioni.stat.includes(scelta.stat)) return null;
-    return [...progressi, { rango: opzioni.prossimo, stat: scelta.stat }];
+export function eloRankUp(data, choice) {
+  const options = eloChoicesSalita(data);
+  if (!options) return null;
+  const progressi = Array.isArray(data?.progressi) ? data.progressi : [];
+  if (options.type === "stat") {
+    if (!choice?.stat || !options.stat.includes(choice.stat)) return null;
+    return [...progressi, { rank: options.next, stat: choice.stat }];
   }
-  const scelte = Array.isArray(scelta?.abilita) ? scelta.abilita : [];
-  if (scelte.length === 1 && opzioni.doppie.includes(scelte[0])) {
-    return [...progressi, { rango: opzioni.prossimo, abilita: [scelte[0]] }];
+  const choices = Array.isArray(choice?.skill) ? choice.skill : [];
+  if (choices.length === 1 && options.doppie.includes(choices[0])) {
+    return [...progressi, { rank: options.next, skill: [choices[0]] }];
   }
-  if (scelte.length === 2 && scelte[0] !== scelte[1]
-      && scelte.every(k => opzioni.singole.includes(k))) {
-    return [...progressi, { rango: opzioni.prossimo, abilita: [scelte[0], scelte[1]] }];
+  if (choices.length === 2 && choices[0] !== choices[1]
+      && choices.every(k => options.singole.includes(k))) {
+    return [...progressi, { rank: options.next, skill: [choices[0], choices[1]] }];
   }
   return null;
 }
@@ -327,33 +327,33 @@ export function eloSali(dati, scelta) {
  * per quello potenziato. L'esempio del manuale: Zazzolite Aura, Miasma Wave
  * e Dazzling Stars fanno «Zazzowavifizz».
  */
-export function eloNomePietra(incantesimi, potenziato = null) {
-  const voci = (incantesimi ?? [])
-    .map(k => ELO_INCANTESIMI.find(i => i[0] === k))
+export function eloNameStone(spells, upgraded = null) {
+  const entries = (spells ?? [])
+    .map(k => ELO_SPELLS.find(i => i[0] === k))
     .filter(Boolean)
     .sort((a, b) => {
       const x = a[1].toLowerCase();
       const y = b[1].toLowerCase();
       return x < y ? 1 : (x > y ? -1 : 0);
     });
-  const nome = voci.map(v => (v[0] === potenziato ? v[3] : v[2])).join("");
-  return nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : "";
+  const name = entries.map(v => (v[0] === upgraded ? v[3] : v[2])).join("");
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
 }
 
 /**
  * Tira incantesimi diversi fra loro e da quelli esclusi: moneta, poi d20,
  * come nel manuale. `caso` si puo' passare per provarla.
  */
-export function eloTiraIncantesimi(quanti, esclusi = [], caso = Math.random) {
-  const vietati = new Set(esclusi);
+export function eloRollSpells(howMany, excluded = [], caso = Math.random) {
+  const vietati = new Set(excluded);
   const scelti = [];
-  for (let giri = 0; scelti.length < quanti && giri < 2000; giri++) {
+  for (let giri = 0; scelti.length < howMany && giri < 2000; giri++) {
     const moneta = caso() < 0.5 ? 0 : 20;
     const d20 = Math.min(19, Math.floor(caso() * 20));
-    const chiave = ELO_INCANTESIMI[moneta + d20][0];
-    if (vietati.has(chiave)) continue;
-    vietati.add(chiave);
-    scelti.push(chiave);
+    const key = ELO_SPELLS[moneta + d20][0];
+    if (vietati.has(key)) continue;
+    vietati.add(key);
+    scelti.push(key);
   }
   return scelti;
 }
@@ -363,13 +363,13 @@ export function eloTiraIncantesimi(quanti, esclusi = [], caso = Math.random) {
  * possono essere ne' quello tenuto ne' quelli che c'erano. Il
  * potenziamento resta solo se resta l'incantesimo potenziato.
  */
-export function eloEvolvi(sintonia, tieni, caso = Math.random) {
-  const attuali = sintonia?.incantesimi ?? [];
-  if (!attuali.includes(tieni)) return null;
-  const nuovi = eloTiraIncantesimi(ELO_INCANTESIMI_NOTI - 1, attuali, caso);
+export function eloEvolve(sintonia, keep, caso = Math.random) {
+  const current = sintonia?.spells ?? [];
+  if (!current.includes(keep)) return null;
+  const added = eloRollSpells(ELO_SPELLS_KNOWN - 1, current, caso);
   return {
-    incantesimi: [tieni, ...nuovi],
-    potenziato: sintonia.potenziato === tieni ? tieni : null
+    spells: [keep, ...added],
+    upgraded: sintonia.upgraded === keep ? keep : null
   };
 }
 
@@ -379,40 +379,40 @@ export function eloEvolvi(sintonia, tieni, caso = Math.random) {
  * ricavare nove STAT da sei attributi che non esistevano. Torna `vecchio`,
  * col nome e la gilda per ripartire dalla creazione.
  */
-export function statoElflines(attore) {
-  const dati = attore?.getFlag?.(MODULO, "elflines");
-  if (!dati?.nome) return null;
-  if (dati.versione !== 2) {
-    return { vecchio: true, nome: String(dati.nome), elfline: String(dati.elfline ?? dati.gilda ?? "") };
+export function statusElflines(actor) {
+  const data = actor?.getFlag?.(MODULE, "elflines");
+  if (!data?.name) return null;
+  if (data.version !== 2) {
+    return { old: true, name: String(data.name), elfline: String(data.elfline ?? data.gilda ?? "") };
   }
-  const zaino = {};
-  for (const voce of ELO_ARMERIA) zaino[voce.chiave] = interoFra(dati.zaino?.[voce.chiave], 0, 99999, 0);
-  const magia = dati.magia ?? {};
-  const sintonia = Array.isArray(magia.sintonia?.incantesimi)
+  const backpack = {};
+  for (const entry of ELO_ARMORY) backpack[entry.key] = integerIn(data.backpack?.[entry.key], 0, 99999, 0);
+  const magic = data.magic ?? {};
+  const sintonia = Array.isArray(magic.sintonia?.spells)
     ? {
-      incantesimi: magia.sintonia.incantesimi.filter(k => ELO_INCANTESIMI.some(i => i[0] === k)),
-      potenziato: magia.sintonia.potenziato ?? null
+      spells: magic.sintonia.spells.filter(k => ELO_SPELLS.some(i => i[0] === k)),
+      upgraded: magic.sintonia.upgraded ?? null
     }
     : null;
   return {
-    versione: 2,
-    nome: String(dati.nome),
-    elfline: String(dati.elfline ?? ""),
-    aspira: ELO_TITOLI[dati.aspira] ? dati.aspira : "",
-    campo: ELO_LUOGHI.includes(dati.campo) ? dati.campo : ELO_LUOGHI[0],
-    stat: Object.fromEntries(ELO_STAT.map(k => [k, interoFra(dati.stat?.[k], 0, ELO_TETTO, ELO_CREAZIONE.statMin)])),
-    abilita: Object.fromEntries(ELO_ABILITA.map(a => [a.chiave, interoFra(dati.abilita?.[a.chiave], 0, ELO_TETTO, 0)])),
-    progressi: (Array.isArray(dati.progressi) ? dati.progressi : []).slice(0, ELO_RANGO_MAX),
-    oro: interoFra(dati.oro, 0, 999999999, 0),
-    pf: dati.pf === null || dati.pf === undefined ? null : interoFra(dati.pf, 0, 999, 0),
-    malattia: !!dati.malattia,
-    zaino,
-    abbonamento: dati.abbonamento !== false,
-    magia: {
-      pietre: interoFra(magia.pietre, 0, 9999, 0),
+    version: 2,
+    name: String(data.name),
+    elfline: String(data.elfline ?? ""),
+    aims: ELO_TITLES[data.aims] ? data.aims : "",
+    field: ELO_LUOGHI.includes(data.field) ? data.field : ELO_LUOGHI[0],
+    stat: Object.fromEntries(ELO_STAT.map(k => [k, integerIn(data.stat?.[k], 0, ELO_CAP, ELO_CREATION.statMin)])),
+    skill: Object.fromEntries(ELO_SKILL.map(a => [a.key, integerIn(data.skill?.[a.key], 0, ELO_CAP, 0)])),
+    progressi: (Array.isArray(data.progressi) ? data.progressi : []).slice(0, ELO_RANK_MAX),
+    gold: integerIn(data.gold, 0, 999999999, 0),
+    hp: data.hp === null || data.hp === undefined ? null : integerIn(data.hp, 0, 999, 0),
+    sickness: !!data.sickness,
+    backpack,
+    subscription: data.subscription !== false,
+    magic: {
+      stones: integerIn(magic.stones, 0, 9999, 0),
       sintonia,
-      corrotta: !!magia.corrotta,
-      breccia: Number.isFinite(Number(magia.breccia)) ? Number(magia.breccia) : null
+      corrupted: !!magic.corrupted,
+      breach: Number.isFinite(Number(magic.breach)) ? Number(magic.breach) : null
     }
   };
 }
@@ -424,9 +424,9 @@ export function statoElflines(attore) {
  * Prepak Generico. Cosi' un vitto homebrew del master conta per quello che
  * costa, non per come si chiama.
  */
-export function eloAbbonamentoIncluso(attore) {
-  const tabella = vitti();
-  const soglia = tabella.generico?.costo ?? VITTO.generico.costo;
-  const vitto = statoCasa(attore).vitto;
-  return (tabella[vitto]?.costo ?? 0) >= soglia;
+export function eloSubscriptionIncluded(actor) {
+  const table = foods();
+  const threshold = table.generic?.cost ?? FOOD.generic.cost;
+  const food = statusHousing(actor).food;
+  return (table[food]?.cost ?? 0) >= threshold;
 }

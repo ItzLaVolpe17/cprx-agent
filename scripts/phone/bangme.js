@@ -7,31 +7,31 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, TIPO, accredita, adesso, trovaEddies
+  APP_PURCHASABLE, TYPE, credit, now, findEddies
 } from "../common.js";
 import {
-  nomePerNumero, normalizzaNumero
+  nameForNumber, normalizeNumber
 } from "../network.js";
 import {
-  chiudiRichiesta, segnaMovimento
+  closeRequest, markMovement
 } from "../bank.js";
 import {
-  etichettaCoperta, iniziali, numeriCoperti
+  labelHidden, initials, numbersHidden
 } from "../hiding.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  invia
+  send
 } from "../traffic.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  leggiVoci
+  readEntries
 } from "../data.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * BangMe!: «trasferire denaro tra due Agent con l'app installata». I soldi
@@ -39,13 +39,13 @@ export const metodi = {
    * da una parte, la busta con `accredito` dall'altra. Qui cambia solo il
    * gesto: importi pronti e i destinatari presi dalla rubrica.
    */
-  _contestoBangme() {
-    const eddies = trovaEddies(this.attore);
+  _contextBangme() {
+    const eddies = findEddies(this.actor);
     return {
-      vistaBangme: true,
-      eddies: eddies.valore,
-      eddiesNoti: eddies.valore !== null,
-      trasf: this._contestoTrasferimento("invia")
+      viewBangme: true,
+      eddies: eddies.value,
+      eddiesKnown: eddies.value !== null,
+      transfer: this._contextTransfer("send")
     };
   },
 
@@ -61,52 +61,52 @@ export const metodi = {
    * Il destinatario si sceglie toccando la rubrica, o scrivendo un numero.
    * Un numero coperto resta `???`: il numero va solo in `data-numero`.
    */
-  _contestoTrasferimento(modo) {
-    const coperti = numeriCoperti(this.attore);
-    const scelto = normalizzaNumero(this.stato.bersaglio ?? "");
-    const importo = Math.max(0, Math.floor(Number(this.stato.importo) || 0));
-    const eddies = trovaEddies(this.attore);
+  _contextTransfer(mode) {
+    const hiddenNumbers = numbersHidden(this.actor);
+    const chosen = normalizeNumber(this.status.target ?? "");
+    const amount = Math.max(0, Math.floor(Number(this.status.amount) || 0));
+    const eddies = findEddies(this.actor);
 
-    const nomeDi = (numero) => coperti.has(numero)
-      ? etichettaCoperta()
-      : (nomePerNumero(this.attore, numero) || numero);
+    const nameOf = (number) => hiddenNumbers.has(number)
+      ? labelHidden()
+      : (nameForNumber(this.actor, number) || number);
 
-    const destinatari = leggiVoci(this.attore, "contatti")
-      .filter(v => v.numero)
+    const recipients = readEntries(this.actor, "contacts")
+      .filter(v => v.number)
       .map(v => {
-        const numero = normalizzaNumero(v.numero);
-        const coperto = coperti.has(numero);
-        const nome = coperto ? etichettaCoperta() : (v.nome || numero);
-        return { numero, nome, iniziale: iniziali(nome), sotto: coperto ? "" : numero };
+        const number = normalizeNumber(v.number);
+        const hidden = hiddenNumbers.has(number);
+        const name = hidden ? labelHidden() : (v.name || number);
+        return { number, name, initial: initials(name), under: hidden ? "" : number };
       });
 
-    const chi = scelto ? nomeDi(scelto) : "";
-    const formato = modo === "chiedi" ? "CPRX.TransferAsk" : "CPRX.TransferSend";
-    const restano = eddies.valore === null ? null : eddies.valore - importo;
+    const chi = chosen ? nameOf(chosen) : "";
+    const format = mode === "ask" ? "CPRX.TransferAsk" : "CPRX.TransferSend";
+    const left = eddies.value === null ? null : eddies.value - amount;
 
     return {
-      chiedi: modo === "chiedi",
-      destinatari,
-      vuoto: destinatari.length === 0,
-      scelto: scelto ? { nome: chi, iniziale: iniziali(chi) } : null,
-      importo: importo || "",
+      ask: mode === "ask",
+      recipients,
+      empty: recipients.length === 0,
+      chosen: chosen ? { name: chi, initial: initials(chi) } : null,
+      amount: amount || "",
       importi: [50, 200, 1000, 5000].map(v => ({
-        valore: v,
-        etichetta: v >= 1000 ? `${v / 1000}K` : String(v),
-        scelto: importo === v
+        value: v,
+        label: v >= 1000 ? `${v / 1000}K` : String(v),
+        chosen: amount === v
       })),
-      pronto: !!scelto && importo > 0,
+      ready: !!chosen && amount > 0,
       // Pagando una richiesta la causale arriva gia' scritta.
-      causale: this.stato.causale ?? "",
-      chi,
-      formato,
-      etichetta: importo > 0
-        ? game.i18n.format(formato, { quanto: importo, chi })
+      reason: this.status.reason ?? "",
+      who: chi,
+      format,
+      label: amount > 0
+        ? game.i18n.format(format, { howMuch: amount, who: chi })
         : game.i18n.localize("CPRX.TransferPutAmount"),
       // Quanto ti resta dopo: chi chiede non spende niente.
-      restano: modo === "chiedi" || restano === null ? null : restano,
-      saldo: eddies.valore,
-      sotto: modo !== "chiedi" && restano !== null && restano < 0
+      left: mode === "ask" || left === null ? null : left,
+      balance: eddies.value,
+      under: mode !== "ask" && left !== null && left < 0
     };
   },
 
@@ -118,135 +118,135 @@ export const metodi = {
    * possibile e' quello gia' noto degli acquisti — soldi tolti e messaggio
    * mai partito — e Foundry non ha transazioni per chiuderlo.
    */
-  async _eseguiTrasferimento(app) {
-    if (!this.puoScrivere) return;
+  async _runTransfer(app) {
+    if (!this.canWrite) return;
 
-    const quanto = this._importoScritto();
-    if (!Number.isFinite(quanto) || quanto <= 0) {
+    const howMuch = this._amountWritten();
+    if (!Number.isFinite(howMuch) || howMuch <= 0) {
       ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
-    const rotta = await this._rotta(this.stato.bersaglio ?? "");
-    if (!rotta) return;
+    const route = await this._route(this.status.target ?? "");
+    if (!route) return;
     // Il numero libero del master non ha una scheda: non c'e' dove
     // accreditare. Prima la Banca ci provava e si rompeva a meta'.
-    if (!rotta.attoreAltro) {
+    if (!route.actorOther) {
       ui.notifications.warn(game.i18n.localize("CPRX.TransferNoAccount"));
       return;
     }
 
-    const eddies = trovaEddies(this.attore);
-    if (eddies.valore === null || eddies.valore < quanto) {
+    const eddies = findEddies(this.actor);
+    if (eddies.value === null || eddies.value < howMuch) {
       ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return;
     }
 
-    const scritta = (this.element.querySelector('[name="causale"]')?.value ?? "").trim();
-    const causale = scritta || (app === "bangme"
+    const label = (this.element.querySelector('[name="reason"]')?.value ?? "").trim();
+    const reason = label || (app === "bangme"
       ? game.i18n.localize("CPRX.BangReason")
       : game.i18n.localize("CPRX.BankWithoutReason"));
 
-    if (!(await accredita(this.attore, -quanto, causale))) {
+    if (!(await credit(this.actor, -howMuch, reason))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
       return;
     }
 
-    await segnaMovimento(this.attore, {
+    await markMovement(this.actor, {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      importo: -quanto,
-      causale,
-      controparte: identita(rotta.attoreAltro).handle
+      when: now(), world: timeWorld(),
+      amount: -howMuch,
+      reason,
+      counterpart: identity(route.actorOther).handle
     });
 
-    await invia({
-      tipo: TIPO.SERVIZIO,
+    await send({
+      type: TYPE.SERVICE,
       app,
-      titolo: app === "bangme"
-        ? APP_ACQUISTABILI.bangme.nome
+      title: app === "bangme"
+        ? APP_PURCHASABLE.bangme.name
         : game.i18n.localize("CPRX.AppBank"),
-      da: rotta.mio,
-      a: rotta.altro,
-      daAttore: this.attore,
-      aAttore: rotta.attoreAltro,
-      testo: game.i18n.format("CPRX.BankReceived", { quanto, da: identita(this.attore).handle }),
-      accredito: {
-        su: rotta.attoreAltro.id,
-        importo: quanto,
-        causale,
-        controparte: identita(this.attore).handle
+      from: route.mine,
+      to: route.other,
+      fromActor: this.actor,
+      toActor: route.actorOther,
+      text: game.i18n.format("CPRX.BankReceived", { howMuch, from: identity(this.actor).handle }),
+      credit: {
+        target: route.actorOther.id,
+        amount: howMuch,
+        reason,
+        counterpart: identity(this.actor).handle
       }
     });
 
     // Se il bonifico paga una richiesta, e va a chi l'ha fatta, la
     // richiesta si chiude. Cambiato il destinatario, resta aperta.
-    if (this.stato.richiestaId && normalizzaNumero(rotta.altro) === this.stato.richiestaDa) {
-      await chiudiRichiesta(this.attore, this.stato.richiestaId);
+    if (this.status.requestId && normalizeNumber(route.other) === this.status.requestFrom) {
+      await closeRequest(this.actor, this.status.requestId);
     }
 
     // Fatto: si torna al primo passo, e la Banca torna al conto.
-    this.stato = {
-      ...this.stato, importo: 0, bersaglio: "", bancaModulo: "",
-      causale: "", richiestaId: null, richiestaDa: null
+    this.status = {
+      ...this.status, amount: 0, target: "", bankForm: "",
+      reason: "", requestId: null, requestFrom: null
     };
-    ui.notifications.info(game.i18n.format("CPRX.BankSent", { quanto }));
+    ui.notifications.info(game.i18n.format("CPRX.BankSent", { howMuch }));
     this.render();
   },
 
   /** Il campo dell'importo cambia: stato, pillole, tasto e saldo che resta. */
-  _scriviImporto(valore) {
-    const quanto = Math.max(0, Math.floor(Number(valore) || 0));
-    this.stato.importo = quanto;
+  _writeAmount(value) {
+    const howMuch = Math.max(0, Math.floor(Number(value) || 0));
+    this.status.amount = howMuch;
     for (const p of this.element.querySelectorAll("[data-action='transferAmount']")) {
-      p.classList.toggle("attiva", Number(p.dataset.importo) === quanto);
+      p.classList.toggle("active", Number(p.dataset.amount) === howMuch);
     }
-    const cta = this.element.querySelector("[data-trasf-cta]");
+    const cta = this.element.querySelector("[data-transfer-cta]");
     if (cta) {
-      cta.textContent = quanto > 0
-        ? game.i18n.format(cta.dataset.formato, { quanto, chi: cta.dataset.chi })
+      cta.textContent = howMuch > 0
+        ? game.i18n.format(cta.dataset.format, { howMuch, who: cta.dataset.who })
         : game.i18n.localize("CPRX.TransferPutAmount");
-      cta.classList.toggle("scarica", quanto <= 0);
+      cta.classList.toggle("scarica", howMuch <= 0);
     }
-    const resto = this.element.querySelector("[data-trasf-restano]");
-    if (resto) {
-      const dopo = Number(resto.dataset.saldo) - quanto;
-      resto.textContent = game.i18n.format("CPRX.TransferLeft", { quanto: dopo });
-      resto.classList.toggle("critico", dopo < 0);
+    const rest = this.element.querySelector("[data-transfer-left]");
+    if (rest) {
+      const after = Number(rest.dataset.balance) - howMuch;
+      rest.textContent = game.i18n.format("CPRX.TransferLeft", { howMuch: after });
+      rest.classList.toggle("critical", after < 0);
     }
   },
 
   /** L'importo del passo «quanto»: il campo vince sulla pillola. */
-  _importoScritto() {
-    const campo = this.element.querySelector('[name="importo"]')?.value;
-    return Math.floor(Number(campo || this.stato.importo || 0));
+  _amountWritten() {
+    const field = this.element.querySelector('[name="amount"]')?.value;
+    return Math.floor(Number(field || this.status.amount || 0));
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- BangMe! ------------------------------------------------------ */
 
   /** Passo «a chi»: tocchi una riga della rubrica. Vuoto vuol dire «cambia». */
-  _onTrasfA(event, target) {
-    this.stato = { ...this.stato, bersaglio: target.dataset.numero ?? "" };
+  _onTransferTo(event, target) {
+    this.status = { ...this.status, target: target.dataset.number ?? "" };
     this.render();
   },
 
   /** Passo «a chi», col numero scritto a mano invece che preso dalla rubrica. */
-  _onTrasfNumero() {
-    const numero = normalizzaNumero(this.element.querySelector('[name="trasfNumero"]')?.value ?? "");
-    if (!numero) {
+  _onTransferNumber() {
+    const number = normalizeNumber(this.element.querySelector('[name="transferNumber"]')?.value ?? "");
+    if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
-    this.stato = { ...this.stato, bersaglio: numero };
+    this.status = { ...this.status, target: number };
     this.render();
   },
 
   /** Passo «quanto»: le pillole degli importi pronti. */
-  _onTrasfImporto(event, target) {
-    this.stato = { ...this.stato, importo: Number(target.dataset.importo) || 0 };
+  _onTransferAmount(event, target) {
+    this.status = { ...this.status, amount: Number(target.dataset.amount) || 0 };
     this.render();
   },
 
@@ -255,7 +255,7 @@ export const azioni = {
    * l'accredito viaggia sulla busta perche' sulla scheda di un altro non
    * posso scrivere. L'addebito viene prima: se fallisce non parte niente.
    */
-  async _onBangInvia() {
-    await this._eseguiTrasferimento("bangme");
+  async _onBangSend() {
+    await this._runTransfer("bangme");
   },
 };

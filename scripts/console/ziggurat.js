@@ -7,89 +7,89 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  ZIGGURAT_CATEGORIE, scriviZigguratDb, zigguratDb
+  ZIGGURAT_CATEGORIES, writeZigguratDb, zigguratDb
 } from "../blackchrome.js";
 import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /** Il Database Urbano: lo sportello unico che consultano i giocatori. */
-  _contestoZiggurat() {
-    const voci = zigguratDb();
-    const aperta = this.stato.fascicolo
-      ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
+  _contextZiggurat() {
+    const entries = zigguratDb();
+    const open = this.status.file
+      ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
     return {
-      vistaMasterZiggurat: true,
-      vuoto: voci.length === 0,
-      voci: voci.map(v => ({
+      viewMasterZiggurat: true,
+      empty: entries.length === 0,
+      entries: entries.map(v => ({
         id: v.id,
-        nome: v.nome || "—",
-        riga: [game.i18n.localize(ZIGGURAT_CATEGORIE[v.categoria] ?? "CPRX.ZigCatServices"),
-               v.citta, v.zona].filter(Boolean).join(" · ")
+        name: v.name || "—",
+        row: [game.i18n.localize(ZIGGURAT_CATEGORIES[v.category] ?? "CPRX.ZigCatServices"),
+               v.city, v.zone].filter(Boolean).join(" · ")
       })),
-      scheda: aperta ? {
-        nuova: this.stato.fascicolo === "nuovo",
-        id: aperta.id ?? "",
-        nome: aperta.nome ?? "",
-        citta: aperta.citta ?? "",
-        zona: aperta.zona ?? "",
-        testo: aperta.testo ?? "",
-        categorie: Object.entries(ZIGGURAT_CATEGORIE).map(([chiave, etichetta]) => ({
-          chiave,
-          etichetta: game.i18n.localize(etichetta),
-          scelta: chiave === (aperta.categoria ?? "locali")
+      sheet: open ? {
+        new: this.status.file === "new",
+        id: open.id ?? "",
+        name: open.name ?? "",
+        city: open.city ?? "",
+        zone: open.zone ?? "",
+        text: open.text ?? "",
+        categories: Object.entries(ZIGGURAT_CATEGORIES).map(([key, label]) => ({
+          key,
+          label: game.i18n.localize(label),
+          choice: key === (open.category ?? "venues")
         }))
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Database Urbano e arena ------------------------------------- */
 
-  async _onZigSalva() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const nome = leggi("zigNome");
-    if (!nome) {
+  async _onZigSave() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const name = read("zigName");
+    if (!name) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    const dati = {
-      nome,
-      citta: leggi("zigCitta"),
-      zona: leggi("zigZona"),
-      categoria: leggi("zigCategoria") || "locali",
-      testo: leggi("zigTesto")
+    const data = {
+      name,
+      city: read("zigCity"),
+      zone: read("zigZone"),
+      category: read("zigCategory") || "venues",
+      text: read("zigText")
     };
 
-    const voci = zigguratDb();
-    if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), ...dati });
+    const entries = zigguratDb();
+    if (this.status.file === "new") {
+      entries.push({ id: foundry.utils.randomID(), ...data });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
+      const index = entries.findIndex(v => v.id === this.status.file);
+      if (index >= 0) entries[index] = { ...entries[index], ...data };
     }
 
-    await scriviZigguratDb(voci);
-    this.stato.fascicolo = null;
+    await writeZigguratDb(entries);
+    this.status.file = null;
     this.render();
   },
 
-  async _onZigElimina(event, target) {
-    const conferma = await AgentMaster._chiediConferma(
+  async _onZigRemove(event, target) {
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.ConfirmRemoveTitle"),
       game.i18n.localize("CPRX.ConfirmRemoveText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    await scriviZigguratDb(zigguratDb().filter(v => v.id !== target.dataset.id));
-    this.stato.fascicolo = null;
+    await writeZigguratDb(zigguratDb().filter(v => v.id !== target.dataset.id));
+    this.status.file = null;
     this.render();
   },
 };

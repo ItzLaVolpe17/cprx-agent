@@ -4,7 +4,7 @@
  */
 
 import {
-  dataZero, istante
+  dateZero, instant
 } from "./time.js";
 
 /**
@@ -30,34 +30,34 @@ import {
  */
 
 /** Il momento di gioco di una voce, in millisecondi, o null se non lo sa. */
-export function momento(voce) {
-  const s = Number(voce?.mondo);
-  return voce?.mondo !== undefined && voce?.mondo !== null && Number.isFinite(s)
-    ? dataZero() + s * 1000
+export function moment(entry) {
+  const s = Number(entry?.world);
+  return entry?.world !== undefined && entry?.world !== null && Number.isFinite(s)
+    ? dateZero() + s * 1000
     : null;
 }
 
 /** Il calendario e' in UTC (vedi `istante()`): ogni formato lo deve dire. */
-export function oraDi(ms) {
+export function timeOf(ms) {
   if (ms === null || ms === undefined) return "—";
   return new Date(ms).toLocaleTimeString(game.i18n.lang,
-    { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    { hour: "2-digit", minute: "2-digit", timeZones: "UTC" });
 }
 
-export function giornoDi(ms, opzioni = { day: "2-digit", month: "2-digit" }) {
+export function dayOf(ms, options = { day: "2-digit", month: "2-digit" }) {
   if (ms === null || ms === undefined) return "—";
-  return new Date(ms).toLocaleDateString(game.i18n.lang, { ...opzioni, timeZone: "UTC" });
+  return new Date(ms).toLocaleDateString(game.i18n.lang, { ...options, timeZones: "UTC" });
 }
 
-export function momentoTesto(ms) {
+export function momentText(ms) {
   if (ms === null || ms === undefined) return "—";
   return new Date(ms).toLocaleString(game.i18n.lang,
-    { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZones: "UTC" });
 }
 
 /** Mezzanotte di oggi sul calendario del gioco, in millisecondi. */
-export function oggiGioco() {
-  const d = istante();
+export function todayGame() {
+  const d = instant();
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
@@ -66,12 +66,12 @@ export function oggiGioco() {
  * sul calendario del gioco. Prende la voce, non un numero: e' lei che sa
  * quando e' successa in gioco.
  */
-export function etichettaQuando(voce) {
-  const ms = momento(voce);
-  if (ms === null) return voce?.quando ? "—" : "";
-  const oggi = oggiGioco();
-  return ms >= oggi && ms < oggi + 86400000 ? oraDi(ms) : giornoDi(ms);
+export function labelWhen(entry) {
+  const ms = moment(entry);
+  if (ms === null) return entry?.when ? "—" : "";
+  const today = todayGame();
+  return ms >= today && ms < today + 86400000 ? timeOf(ms) : dayOf(ms);
 }
 
 /** L'orologio del mondo, con lo zero di ripiego. */
-export function oraMondo() { return game.time?.worldTime ?? 0; }
+export function timeWorld() { return game.time?.worldTime ?? 0; }

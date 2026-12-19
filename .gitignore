@@ -12,4 +12,4 @@ node_modules/
 
 # Le rese del banco di prova: pagine, screenshot correnti e differenze.
 # I riferimenti stanno in test/visivo/ e quelli si versionano.
-test/banco/resa/
+test/banco/render/

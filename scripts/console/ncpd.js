@@ -7,102 +7,102 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  schedario, scriviSchedario
+  records, writeRecords
 } from "../ncpd.js";
 import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Il casellario si compila qui e solo qui. Dall'Agent di un personaggio si
    * legge e basta: un telefono non mette gente nel casellario della polizia.
    */
-  _contestoNcpd() {
-    const voci = schedario();
-    const aperta = this.stato.fascicolo
-      ? (this.stato.fascicolo === "nuovo" ? {} : voci.find(v => v.id === this.stato.fascicolo) ?? {})
+  _contextNcpd() {
+    const entries = records();
+    const open = this.status.file
+      ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
     return {
-      vistaMasterNcpd: true,
-      vuoto: voci.length === 0,
-      voci: voci.map(v => ({
+      viewMasterNcpd: true,
+      empty: entries.length === 0,
+      entries: entries.map(v => ({
         id: v.id,
-        nome: v.nome || "—",
-        riga: [v.alias, v.taglia ? `${v.taglia} eb` : ""].filter(Boolean).join(" · ")
+        name: v.name || "—",
+        row: [v.alias, v.cut ? `${v.cut} eb` : ""].filter(Boolean).join(" · ")
       })),
-      scheda: aperta ? {
-        nuova: this.stato.fascicolo === "nuovo",
-        id: aperta.id ?? "",
-        nome: aperta.nome ?? "",
-        alias: aperta.alias ?? "",
-        taglia: aperta.taglia ?? "",
-        mandati: aperta.mandati ?? "",
-        precedenti: aperta.precedenti ?? ""
+      sheet: open ? {
+        new: this.status.file === "new",
+        id: open.id ?? "",
+        name: open.name ?? "",
+        alias: open.alias ?? "",
+        cut: open.cut ?? "",
+        sent: open.sent ?? "",
+        previous: open.previous ?? ""
       } : null
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- casellario NCPD --------------------------------------------- */
 
-  _onFascicoloNuovo() {
-    this.stato.fascicolo = "nuovo";
+  _onFileNew() {
+    this.status.file = "new";
     this.render();
   },
 
-  _onFascicoloApri(event, target) {
-    this.stato.fascicolo = target.dataset.id;
+  _onFileOpen(event, target) {
+    this.status.file = target.dataset.id;
     this.render();
   },
 
-  _onFascicoloAnnulla() {
-    this.stato.fascicolo = null;
+  _onFileCancel() {
+    this.status.file = null;
     this.render();
   },
 
-  async _onFascicoloSalva() {
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const nome = leggi("schedaNome");
-    if (!nome) {
+  async _onFileSave() {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const name = read("sheetName");
+    if (!name) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    const dati = {
-      nome,
-      alias: leggi("schedaAlias"),
-      taglia: leggi("schedaTaglia"),
-      mandati: leggi("schedaMandati"),
-      precedenti: leggi("schedaPrecedenti")
+    const data = {
+      name,
+      alias: read("sheetAlias"),
+      cut: read("sheetCut"),
+      sent: read("sheetSent"),
+      previous: read("sheetPrevious")
     };
 
-    const voci = schedario();
-    if (this.stato.fascicolo === "nuovo") {
-      voci.push({ id: foundry.utils.randomID(), ...dati });
+    const entries = records();
+    if (this.status.file === "new") {
+      entries.push({ id: foundry.utils.randomID(), ...data });
     } else {
-      const indice = voci.findIndex(v => v.id === this.stato.fascicolo);
-      if (indice >= 0) voci[indice] = { ...voci[indice], ...dati };
+      const index = entries.findIndex(v => v.id === this.status.file);
+      if (index >= 0) entries[index] = { ...entries[index], ...data };
     }
 
-    await scriviSchedario(voci);
-    this.stato.fascicolo = null;
+    await writeRecords(entries);
+    this.status.file = null;
     this.render();
   },
 
-  async _onFascicoloElimina(event, target) {
-    const conferma = await AgentMaster._chiediConferma(
+  async _onFileRemove(event, target) {
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.ConfirmRemoveTitle"),
       game.i18n.localize("CPRX.ConfirmRemoveText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    await scriviSchedario(schedario().filter(v => v.id !== target.dataset.id));
-    this.stato.fascicolo = null;
+    await writeRecords(records().filter(v => v.id !== target.dataset.id));
+    this.status.file = null;
     this.render();
   },
 };

@@ -24,18 +24,18 @@
 
 /* Le App di marca ridefiniscono l'accento per tutto il loro schermo: bottoni,
    icone, bordi e cifre seguono senza altre regole. */
-.cprx-agent .agent-shell.app-banca,
+.cprx-agent .agent-shell.app-bank,
 .cprx-agent .agent-shell.app-ncpd,
 .cprx-agent .agent-shell.app-medscan,
 .cprx-agent .agent-shell.app-gladiator,
 .cprx-agent .agent-shell.app-fortify,
 .cprx-agent .agent-shell.app-ziggurat,
-.cprx-agent .agent-shell.app-negozio,
+.cprx-agent .agent-shell.app-shop,
 .cprx-agent .agent-shell.app-appstore,
-.cprx-agent .agent-shell.app-reputazione,
+.cprx-agent .agent-shell.app-reputation,
 .cprx-agent .agent-shell.app-console,
-.cprx-agent .agent-shell.app-casa,
-.cprx-agent .agent-shell.app-qg,
+.cprx-agent .agent-shell.app-housing,
+.cprx-agent .agent-shell.app-hq,
 .cprx-agent .agent-shell.app-sentinel,
 .cprx-agent .agent-shell.app-patchpro,
 .cprx-agent .agent-shell.app-alex,
@@ -48,13 +48,13 @@
 .cprx-agent .agent-shell.app-brainwasher,
 .cprx-agent .agent-shell.app-elflines,
 .cprx-agent .agent-shell.app-bigiaaa,
-.cprx-agent .agent-shell.app-messaggi,
-.cprx-agent .agent-shell.app-telefono,
-.cprx-agent .agent-shell.app-lavori,
-.cprx-agent .agent-shell.app-note,
-.cprx-agent .agent-shell.app-impostazioni,
+.cprx-agent .agent-shell.app-messages,
+.cprx-agent .agent-shell.app-phone,
+.cprx-agent .agent-shell.app-jobs,
+.cprx-agent .agent-shell.app-notes,
+.cprx-agent .agent-shell.app-settings,
 .cprx-agent .agent-shell.app-corp,
-.cprx-agent .agent-shell.app-calendario,
+.cprx-agent .agent-shell.app-calendar,
 .cprx-agent .agent-shell.app-braindance,
 .cprx-agent .agent-icon.app-bigiaaa,
 .cprx-agent .agent-entry.app-bigiaaa {
@@ -73,9 +73,9 @@
   --app-brand: "NIGHT CITY CONTROL · GM";
 }
 
-.cprx-agent .agent-shell.app-banca,
-.cprx-agent .agent-icon.app-banca,
-.cprx-agent .agent-entry.app-banca {
+.cprx-agent .agent-shell.app-bank,
+.cprx-agent .agent-icon.app-bank,
+.cprx-agent .agent-entry.app-bank {
   --app-tint: #d9f43a;
   --app-on-tint: #12140a;
   --app-brand: "NIGHT CITY TRUST";
@@ -84,49 +84,49 @@
 /* Le cinque App di sistema. Nel progetto Design hanno un colore anche loro,
    e non e' un vezzo: su un telefono il verde e' la cornetta, l'azzurro sono
    i messaggi, e quel colore non cambia col tema. */
-.cprx-agent .agent-shell.app-telefono,
-.cprx-agent .agent-icon.app-telefono,
-.cprx-agent .agent-entry.app-telefono {
+.cprx-agent .agent-shell.app-phone,
+.cprx-agent .agent-icon.app-phone,
+.cprx-agent .agent-entry.app-phone {
   --app-tint: #5ef2a0;
   --app-on-tint: #041209;
   --app-brand: "LINEA VOCALE";
 }
 
-.cprx-agent .agent-shell.app-messaggi,
-.cprx-agent .agent-icon.app-messaggi,
-.cprx-agent .agent-entry.app-messaggi {
+.cprx-agent .agent-shell.app-messages,
+.cprx-agent .agent-icon.app-messages,
+.cprx-agent .agent-entry.app-messages {
   --app-tint: #35d0e0;
   --app-on-tint: #041215;
   --app-brand: "CANALE CIFRATO";
 }
 
-.cprx-agent .agent-shell.app-lavori,
-.cprx-agent .agent-icon.app-lavori,
-.cprx-agent .agent-entry.app-lavori {
+.cprx-agent .agent-shell.app-jobs,
+.cprx-agent .agent-icon.app-jobs,
+.cprx-agent .agent-entry.app-jobs {
   --app-tint: #ffc93a;
   --app-on-tint: #150f02;
   --app-brand: "GIG BOARD";
 }
 
-.cprx-agent .agent-shell.app-note,
-.cprx-agent .agent-icon.app-note,
-.cprx-agent .agent-entry.app-note {
+.cprx-agent .agent-shell.app-notes,
+.cprx-agent .agent-icon.app-notes,
+.cprx-agent .agent-entry.app-notes {
   --app-tint: #e0e6f0;
   --app-on-tint: #0a0d12;
   --app-brand: "ARCHIVIO LOCALE";
 }
 
-.cprx-agent .agent-shell.app-impostazioni,
-.cprx-agent .agent-icon.app-impostazioni,
-.cprx-agent .agent-entry.app-impostazioni {
+.cprx-agent .agent-shell.app-settings,
+.cprx-agent .agent-icon.app-settings,
+.cprx-agent .agent-entry.app-settings {
   --app-tint: #c9d1de;
   --app-on-tint: #0a0d12;
   --app-brand: "CONFIGURAZIONE DISPOSITIVO";
 }
 
-.cprx-agent .agent-shell.app-contatti,
-.cprx-agent .agent-icon.app-contatti,
-.cprx-agent .agent-entry.app-contatti {
+.cprx-agent .agent-shell.app-contacts,
+.cprx-agent .agent-icon.app-contacts,
+.cprx-agent .agent-entry.app-contacts {
   --app-tint: #5ef2a0;
   --app-on-tint: #041209;
   --app-brand: "RUBRICA";
@@ -172,17 +172,17 @@
   --app-brand: "ZIGGURAT · CITY GRID";
 }
 
-.cprx-agent .agent-shell.app-negozio,
-.cprx-agent .agent-icon.app-negozio,
-.cprx-agent .agent-entry.app-negozio {
+.cprx-agent .agent-shell.app-shop,
+.cprx-agent .agent-icon.app-shop,
+.cprx-agent .agent-entry.app-shop {
   --app-tint: #e04ba0;
   --app-on-tint: #16040e;
   --app-brand: "STREETWARE";
 }
 
-.cprx-agent .agent-shell.app-casa,
-.cprx-agent .agent-icon.app-casa,
-.cprx-agent .agent-entry.app-casa {
+.cprx-agent .agent-shell.app-housing,
+.cprx-agent .agent-icon.app-housing,
+.cprx-agent .agent-entry.app-housing {
   --app-tint: #8ec5ff;
   --app-on-tint: #05101c;
   --app-brand: "ALLOGGIO E SPESE";
@@ -196,9 +196,9 @@
   --app-brand: "BLACK CHROME";
 }
 
-.cprx-agent .agent-shell.app-reputazione,
-.cprx-agent .agent-icon.app-reputazione,
-.cprx-agent .agent-entry.app-reputazione {
+.cprx-agent .agent-shell.app-reputation,
+.cprx-agent .agent-icon.app-reputation,
+.cprx-agent .agent-entry.app-reputation {
   --app-tint: #ff4f9a;
   --app-on-tint: #17040c;
   --app-brand: "NIGHT CITY WIRE";
@@ -420,7 +420,7 @@
   color: var(--agent-text);
   white-space: nowrap;
 }
-.cprx-agent .agent-request-figure.tenue { color: var(--agent-faint); }
+.cprx-agent .agent-request-figure.faint { color: var(--agent-faint); }
 
 /* Nella bolla: il tasto per pagare, o la riga che dice che e' chiusa. */
 .cprx-agent .agent-shell .agent-bubble button.agent-bubble-pay {
@@ -446,7 +446,7 @@
 }
 
 .cprx-agent .agent-shell button.agent-account-button:hover,
-.cprx-agent .agent-shell button.agent-account-button.attivo {
+.cprx-agent .agent-shell button.agent-account-button.enabled {
   border-color: var(--app-tint, var(--agent-accent));
   background: var(--agent-relief);
   color: var(--agent-text);
@@ -493,8 +493,8 @@
 }
 
 .cprx-agent .agent-flow-column > i { display: block; }
-.cprx-agent .agent-flow-column > i.dentro { background: var(--app-tint, var(--agent-accent)); opacity: 0.85; }
-.cprx-agent .agent-flow-column > i.fuori { background: var(--agent-alarm); opacity: 0.7; }
+.cprx-agent .agent-flow-column > i.inside { background: var(--app-tint, var(--agent-accent)); opacity: 0.85; }
+.cprx-agent .agent-flow-column > i.outside { background: var(--agent-alarm); opacity: 0.7; }
 
 .cprx-agent .agent-flow-legend {
   display: flex;
@@ -509,8 +509,8 @@
 
 .cprx-agent .agent-flow-legend span { display: flex; align-items: center; gap: 0.3rem; }
 .cprx-agent .agent-flow-legend i { width: 8px; height: 8px; display: block; }
-.cprx-agent .agent-flow-legend i.dentro { background: var(--app-tint, var(--agent-accent)); }
-.cprx-agent .agent-flow-legend i.fuori { background: var(--agent-alarm); }
+.cprx-agent .agent-flow-legend i.inside { background: var(--app-tint, var(--agent-accent)); }
+.cprx-agent .agent-flow-legend i.outside { background: var(--agent-alarm); }
 
 /* Una giornata di movimenti: intestazione col totale, poi le righe. */
 .cprx-agent .agent-day { flex: 0 0 auto; }
@@ -530,7 +530,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cprx-agent .agent-day-balance.uscita { color: var(--agent-alarm); }
+.cprx-agent .agent-day-balance.outgoing { color: var(--agent-alarm); }
 
 /* Il quadratino col verso del movimento, a sinistra della riga. */
 .cprx-agent .agent-movement-mark {
@@ -544,7 +544,7 @@
   font-size: 0.7rem;
 }
 
-.cprx-agent .agent-movement.entrata .agent-movement-mark { color: var(--agent-secondary); }
+.cprx-agent .agent-movement.income .agent-movement-mark { color: var(--agent-secondary); }
 
 /* --- incarichi: una scheda per lavoro --------------------------------- */
 
@@ -623,10 +623,10 @@
 }
 
 /* Lo stato e' un colore solo, e tinge sia la parola sia l'avanzamento. */
-.cprx-agent .agent-gig-sheet.stato-proposto { --gig-tint: var(--agent-accent); }
-.cprx-agent .agent-gig-sheet.stato-corso    { --gig-tint: var(--agent-secondary); }
-.cprx-agent .agent-gig-sheet.stato-concluso { --gig-tint: var(--agent-ok); }
-.cprx-agent .agent-gig-sheet.stato-fallito  { --gig-tint: var(--agent-alarm); }
+.cprx-agent .agent-gig-sheet.status-proposed { --gig-tint: var(--agent-accent); }
+.cprx-agent .agent-gig-sheet.status-progress    { --gig-tint: var(--agent-secondary); }
+.cprx-agent .agent-gig-sheet.status-done { --gig-tint: var(--agent-ok); }
+.cprx-agent .agent-gig-sheet.status-failed  { --gig-tint: var(--agent-alarm); }
 
 /* I tasti compaiono col dito sopra: su una scheda che si legge, due icone
    sempre accese rubano l'occhio al titolo. */
@@ -809,7 +809,7 @@
   align-items: flex-start;
   gap: 0.5rem;
 }
-.cprx-agent .agent-note-checks li.fatta > span:last-child {
+.cprx-agent .agent-note-checks li.done > span:last-child {
   color: var(--agent-faint);
   text-decoration: line-through;
 }
@@ -854,7 +854,7 @@
 
 /* La riga scelta di un elenco — un destinatario, il proprio nome in
    classifica: si tinge, non si riempie, come una pillola accesa. */
-.cprx-agent .agent-entry.scelto {
+.cprx-agent .agent-entry.chosen {
   background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 10%, transparent);
 }
 
@@ -961,9 +961,9 @@
 /* Calendario. Non e' un'App di Black Chrome — e' una meccanica del modulo,
    come Casa — ma nel prototipo ha una tinta sua, e sulla griglia stava
    accanto a undici icone colorate come un buco grigio. */
-.cprx-agent .agent-shell.app-calendario,
-.cprx-agent .agent-icon.app-calendario,
-.cprx-agent .agent-entry.app-calendario {
+.cprx-agent .agent-shell.app-calendar,
+.cprx-agent .agent-icon.app-calendar,
+.cprx-agent .agent-entry.app-calendar {
   --app-tint: #ff6b6b;
   --app-on-tint: #1a0505;
   --app-brand: "AGENDA E SCADENZE";
@@ -1057,7 +1057,7 @@
    di luce nell'angolo alto, la cifra grande, il numero sotto. Gli anelli
    sono decorazione e stanno nel contenuto generato — il template non sa
    niente di tutto questo. */
-.cprx-agent .agent-shell.app-banca .agent-account {
+.cprx-agent .agent-shell.app-bank .agent-account {
   position: relative;
   overflow: hidden;
   border-radius: var(--agent-radius);
@@ -1068,8 +1068,8 @@
   padding: 1.1rem 0.95rem;
 }
 
-.cprx-agent .agent-shell.app-banca .agent-account::before,
-.cprx-agent .agent-shell.app-banca .agent-account::after {
+.cprx-agent .agent-shell.app-bank .agent-account::before,
+.cprx-agent .agent-shell.app-bank .agent-account::after {
   content: "";
   position: absolute;
   width: 150px;
@@ -1079,14 +1079,14 @@
   pointer-events: none;
 }
 
-.cprx-agent .agent-shell.app-banca .agent-account::before { right: -70px; top: -60px; }
-.cprx-agent .agent-shell.app-banca .agent-account::after  { right: -40px; top: -110px; }
+.cprx-agent .agent-shell.app-bank .agent-account::before { right: -70px; top: -60px; }
+.cprx-agent .agent-shell.app-bank .agent-account::after  { right: -40px; top: -110px; }
 
-.cprx-agent .agent-shell.app-banca .agent-account > * { position: relative; }
+.cprx-agent .agent-shell.app-bank .agent-account > * { position: relative; }
 
 /* Il corpo era tarato su quattro cifre: un conto da un milione sbordava
    dalla carta, che ha `overflow: hidden` e lo tagliava di netto. */
-.cprx-agent .agent-shell.app-banca .agent-account-figure {
+.cprx-agent .agent-shell.app-bank .agent-account-figure {
   font-size: 2.1rem;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -1095,16 +1095,16 @@
 /* Righe di registro dentro la scheda: nessuna zebratura, il filo fra due
    righe basta. Le cifre restano tabellari — una colonna di importi che non
    si incolonna non e' un estratto conto. */
-.cprx-agent .agent-shell.app-banca .agent-movement {
+.cprx-agent .agent-shell.app-bank .agent-movement {
   border: 0;
   border-bottom: 1px solid var(--agent-separator);
   background: transparent;
   padding: 0.65rem 0.7rem;
 }
 
-.cprx-agent .agent-shell.app-banca .agent-movement:last-child { border-bottom: 0; }
+.cprx-agent .agent-shell.app-bank .agent-movement:last-child { border-bottom: 0; }
 
-.cprx-agent .agent-shell.app-banca .agent-movement-figure {
+.cprx-agent .agent-shell.app-bank .agent-movement-figure {
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1194,7 +1194,7 @@
 
 /* --- Negozio e App Store: vetrine ------------------------------------ */
 
-.cprx-agent .agent-shell.app-negozio .agent-article {
+.cprx-agent .agent-shell.app-shop .agent-article {
   border-radius: 0;
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--app-tint) 8%, transparent), transparent 60%),
@@ -1373,7 +1373,7 @@
   background: var(--agent-line);
 }
 
-.cprx-agent .agent-arena-mail {
+.cprx-agent .agent-arena-stake {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
   letter-spacing: 0.1em;
@@ -1411,7 +1411,7 @@
   color: var(--agent-alarm);
 }
 
-.cprx-agent .agent-arena-row.vinta .agent-arena-outcome { color: var(--app-tint); }
+.cprx-agent .agent-arena-row.won .agent-arena-outcome { color: var(--app-tint); }
 
 /* --- Vetrina: banco e briciola --------------------------------------- */
 
@@ -1546,8 +1546,8 @@
    avere una forma diversa. */
 
 /* Lo stato di un lavoro si legge dal filo colorato a sinistra. */
-.cprx-agent .app-lavori .agent-entry.stato-corso { box-shadow: inset 3px 0 0 var(--agent-accent); }
-.cprx-agent .app-lavori .agent-entry.stato-concluso { box-shadow: inset 3px 0 0 var(--agent-ok); }
-.cprx-agent .app-lavori .agent-entry.stato-fallito { box-shadow: inset 3px 0 0 var(--agent-alarm); }
-.cprx-agent .app-lavori .agent-entry.stato-proposto { box-shadow: inset 3px 0 0 var(--agent-faint); }
+.cprx-agent .app-jobs .agent-entry.status-progress { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .app-jobs .agent-entry.status-done { box-shadow: inset 3px 0 0 var(--agent-ok); }
+.cprx-agent .app-jobs .agent-entry.status-failed { box-shadow: inset 3px 0 0 var(--agent-alarm); }
+.cprx-agent .app-jobs .agent-entry.status-proposed { box-shadow: inset 3px 0 0 var(--agent-faint); }
 

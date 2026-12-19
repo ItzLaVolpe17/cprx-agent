@@ -1,27 +1,27 @@
-  {{#if vistaMasterArena}}
+  {{#if viewMasterArena}}
   <div class="agent-screen">
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.ArenaTitle"}}</span>
       <span class="agent-rule"></span>
-      <span class="agent-label">{{danno}}</span>
+      <span class="agent-label">{{damage}}</span>
     </div>
     <p class="agent-note">{{localize "CPRX.ArenaConsoleNote"}}</p>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each righe}}
+      {{#each rows}}
       <li class="agent-entry">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">
-            {{#if this.haGladiatore}}{{this.gladiatore}}{{else}}{{localize "CPRX.ArenaNobody"}}{{/if}}
-            · {{this.vinti}}/{{this.duelli}}
+            {{#if this.haGladiator}}{{this.gladiator}}{{else}}{{localize "CPRX.ArenaNobody"}}{{/if}}
+            · {{this.won}}/{{this.duels}}
           </span>
         </div>
         <div class="agent-entry-actions">
-          {{#if this.distrutto}}
+          {{#if this.destroyed}}
           <button type="button" class="agent-primary" data-action="repairFromConsole" data-id="{{this.id}}">
             <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.ConsoleRepair"}}
           </button>

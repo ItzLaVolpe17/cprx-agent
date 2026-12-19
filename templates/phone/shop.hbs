@@ -1,11 +1,11 @@
-  {{#if vistaNegozio}}
+  {{#if viewShop}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
-      {{#if eddiesNoti}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
     </header>
 
     {{!-- La ricerca sta sempre in cima e funziona anche senza aver scelto
@@ -26,29 +26,29 @@
     <div class="agent-shop-waiting">
       <i class="fa-solid fa-circle-notch fa-spin"></i>
       <p>{{localize "CPRX.IndexingCatalogs"}}</p>
-      <div class="agent-shop-bar" data-catalogo-barra style="--full: 0%"><span></span></div>
+      <div class="agent-shop-bar" data-catalog-bar style="--full: 0%"><span></span></div>
       <span class="agent-label">
-        <span data-catalogo-fatti>{{caricamento.fatti}}</span> / <span data-catalogo-totali>{{caricamento.totali}}</span>
+        <span data-catalog-done>{{caricamento.done}}</span> / <span data-catalog-totals>{{caricamento.totals}}</span>
         {{localize "CPRX.ShopCompendiums"}}
       </span>
     </div>
     {{else}}
 
-    {{#if eddiesNoti}}
+    {{#if eddiesKnown}}
     <div class="agent-pills">
-      <button type="button" class="agent-pill {{#unless soloAbbordabili}}attiva{{/unless}}"
-              data-action="affordable" data-tutti="1">{{localize "CPRX.FilterAll"}}</button>
-      <button type="button" class="agent-pill {{#if soloAbbordabili}}attiva{{/if}}"
+      <button type="button" class="agent-pill {{#unless onlyAffordable}}active{{/unless}}"
+              data-action="affordable" data-all="1">{{localize "CPRX.FilterAll"}}</button>
+      <button type="button" class="agent-pill {{#if onlyAffordable}}active{{/if}}"
               data-action="affordable">{{localize "CPRX.OnlyAffordable"}}</button>
     </div>
     {{/if}}
 
-    {{#if alBanco}}
+    {{#if atCounter}}
     {{!-- Banco: le categorie come mattonelle, non come trenta linguette. --}}
     <div class="agent-bench">
-      {{#each categorie}}
-      <button type="button" class="agent-department" data-action="chooseCategory" data-tipo="{{this.tipo}}">
-        <span class="agent-department-name">{{this.etichetta}}</span>
+      {{#each categories}}
+      <button type="button" class="agent-department" data-action="chooseCategory" data-type="{{this.type}}">
+        <span class="agent-department-name">{{this.label}}</span>
         <span class="agent-department-count">{{this.conteggio}}</span>
       </button>
       {{/each}}
@@ -57,34 +57,34 @@
 
     {{!-- Briciola: dove sei e come torni indietro. --}}
     <div class="agent-crumb">
-      <button type="button" class="agent-crumb-on" data-action="chooseCategory" data-tipo="">
+      <button type="button" class="agent-crumb-on" data-action="chooseCategory" data-type="">
         <i class="fa-solid fa-chevron-left"></i>
         <span>{{localize "CPRX.AllTheCategories"}}</span>
       </button>
-      {{#if categoriaAperta}}
-      <span class="agent-crumb-here">{{categoriaAperta}}</span>
+      {{#if categoryOpen}}
+      <span class="agent-crumb-here">{{categoryOpen}}</span>
       {{/if}}
-      {{#if sottoAperta}}
-      <button type="button" class="agent-crumb-filter" data-action="chooseSubcategory" data-sotto="">
-        {{sottoAperta}} <i class="fa-solid fa-xmark"></i>
+      {{#if underOpen}}
+      <button type="button" class="agent-crumb-filter" data-action="chooseSubcategory" data-under="">
+        {{underOpen}} <i class="fa-solid fa-xmark"></i>
       </button>
       {{/if}}
     </div>
 
-    {{#if haSotto}}
+    {{#if haUnder}}
     <div class="agent-packs agent-under">
       {{#each sottocategorie}}
-      <button type="button" class="agent-tab {{#if this.attiva}}attiva{{/if}}"
-              data-action="chooseSubcategory" data-sotto="{{this.valore}}">{{this.etichetta}} <b>{{this.conteggio}}</b></button>
+      <button type="button" class="agent-tab {{#if this.active}}active{{/if}}"
+              data-action="chooseSubcategory" data-under="{{this.value}}">{{this.label}} <b>{{this.conteggio}}</b></button>
       {{/each}}
     </div>
     {{/if}}
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
     {{else}}
     <div class="agent-section-row">
-      <span class="agent-label">{{quantiMostrati}} / {{totale}}</span>
+      <span class="agent-label">{{howManyMostrati}} / {{total}}</span>
       <span class="agent-rule"></span>
     </div>
     {{/if}}
@@ -94,25 +94,25 @@
           destra. La disponibilita' sta sotto il prezzo perche' sono la
           stessa domanda: quanto costa e se lo trovi. --}}
     <ul class="agent-list agent-shop">
-      {{#each articoli}}
-      <li class="agent-entry agent-article {{#if this.troppoCaro}}caro{{/if}}">
+      {{#each articles}}
+      <li class="agent-entry agent-article {{#if this.tooMuchCaro}}caro{{/if}}">
         <span class="agent-article-photo">
-          {{#if this.immagine}}<img src="{{this.immagine}}" alt="" />{{else}}IMG{{/if}}
+          {{#if this.image}}<img src="{{this.image}}" alt="" />{{else}}IMG{{/if}}
         </span>
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          <span class="agent-entry-under">{{this.etichettaTipo}} · {{this.fonte}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.labelType}} · {{this.source}}</span>
         </div>
         <span class="agent-article-account">
-          <span class="agent-article-price">{{this.prezzoTesto}}</span>
-          {{#if this.disponibilita}}
-          <span class="agent-article-stock">{{this.disponibilita}}</span>
+          <span class="agent-article-price">{{this.priceText}}</span>
+          {{#if this.availability}}
+          <span class="agent-article-stock">{{this.availability}}</span>
           {{/if}}
         </span>
-        {{#if ../puoScrivere}}
+        {{#if ../canWrite}}
         <button type="button" class="agent-only-icon agent-round-small" data-action="buy" data-uuid="{{this.uuid}}"
                 title="{{localize 'CPRX.Buy'}}"
-                {{#unless this.acquistabile}}disabled{{/unless}}{{#if this.troppoCaro}} disabled{{/if}}>
+                {{#unless this.acquistabile}}disabled{{/unless}}{{#if this.tooMuchCaro}} disabled{{/if}}>
           <i class="fa-solid fa-cart-plus"></i>
         </button>
         {{/if}}

@@ -5,10 +5,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  QG_SCONTO_SOSTEGNO, canoneRidotto, qgInVigore, statoQg
+  HQ_DISCOUNT_MORALE, feeRidotto, hqInForce, statusHq
 } from "./hq.js";
 
 /* --- casa e vitto ----------------------------------------------------- */
@@ -18,19 +18,19 @@ import {
  * casa gliela da' l'azienda, ed e' anche il guinzaglio — se perde il posto
  * perde pure il tetto, ma quello e' un fatto da giocare, non da automatizzare.
  */
-const ALLOGGI = {
-  cubicolo: { etichetta: "CPRX.HomeCubicle", canone: 200 },
-  conapt: { etichetta: "CPRX.HomeConapt", canone: 1000 },
-  conaptCorp: { etichetta: "CPRX.HomeConaptCorp", canone: 2000, corporativo: true },
-  villa: { etichetta: "CPRX.HomeVilla", canone: 5000, corporativo: true },
-  strada: { etichetta: "CPRX.HomeStreet", canone: 0 }
+const LODGINGS = {
+  cubicle: { label: "CPRX.HomeCubicle", fee: 200 },
+  conapt: { label: "CPRX.HomeConapt", fee: 1000 },
+  conaptCorp: { label: "CPRX.HomeConaptCorp", fee: 2000, corporate: true },
+  villa: { label: "CPRX.HomeVilla", fee: 5000, corporate: true },
+  street: { label: "CPRX.HomeStreet", fee: 0 }
 };
 
 /** I livelli di vitto: quanto spendi al mese per mangiare. */
-export const VITTO = {
-  kibble: { etichetta: "CPRX.FoodKibble", costo: 100 },
-  generico: { etichetta: "CPRX.FoodGeneric", costo: 500 },
-  buono: { etichetta: "CPRX.FoodGood", costo: 1000 }
+export const FOOD = {
+  kibble: { label: "CPRX.FoodKibble", cost: 100 },
+  generic: { label: "CPRX.FoodGeneric", cost: 500 },
+  good: { label: "CPRX.FoodGood", cost: 1000 }
 };
 
 /**
@@ -49,102 +49,102 @@ export const VITTO = {
  * `alloggi()` e `vitti()`, altrimenti un canone cambiato dal master vale in
  * una schermata e non nell'altra.
  */
-export function casaExtra() {
-  const dati = game.settings.get(MODULO, "casaExtra") ?? {};
+export function housingExtra() {
+  const data = game.settings.get(MODULE, "housingExtra") ?? {};
   return {
-    alloggi: Array.isArray(dati.alloggi) ? dati.alloggi : [],
-    vitti: Array.isArray(dati.vitti) ? dati.vitti : [],
-    canoni: (dati.canoni && typeof dati.canoni === "object") ? dati.canoni : {}
+    lodgings: Array.isArray(data.lodgings) ? data.lodgings : [],
+    foods: Array.isArray(data.foods) ? data.foods : [],
+    fees: (data.fees && typeof data.fees === "object") ? data.fees : {}
   };
 }
 
-export async function scriviCasaExtra(dati) {
-  return game.settings.set(MODULO, "casaExtra", { ...casaExtra(), ...dati });
+export async function writeHousingExtra(data) {
+  return game.settings.set(MODULE, "housingExtra", { ...housingExtra(), ...data });
 }
 
 /** Il nome da mostrare: chiave di lingua per il manuale, testo per l'homebrew. */
-export function etichettaCasa(def) {
+export function labelHousing(def) {
   if (!def) return "";
-  return def.etichetta ? game.i18n.localize(def.etichetta) : (def.nome || "—");
+  return def.label ? game.i18n.localize(def.label) : (def.name || "—");
 }
 
-function tabellaCasa(base, chiaveCosto, elenco) {
-  const extra = casaExtra();
+function tableHousing(base, keyCost, list) {
+  const extra = housingExtra();
   const fuse = {};
 
-  for (const [chiave, def] of Object.entries(base)) {
-    const scostamento = Number(extra.canoni?.[chiave]);
-    fuse[chiave] = {
+  for (const [key, def] of Object.entries(base)) {
+    const scostamento = Number(extra.fees?.[key]);
+    fuse[key] = {
       ...def,
-      [chiaveCosto]: Number.isFinite(scostamento) ? Math.max(0, scostamento) : def[chiaveCosto],
+      [keyCost]: Number.isFinite(scostamento) ? Math.max(0, scostamento) : def[keyCost],
       // Il canone di serie serve alla console, per dire cosa e' stato cambiato.
-      base: def[chiaveCosto]
+      base: def[keyCost]
     };
   }
 
-  for (const voce of extra[elenco]) {
-    if (!voce?.chiave) continue;
-    const costo = Math.max(0, Math.floor(Number(voce[chiaveCosto] ?? voce.canone ?? voce.costo) || 0));
-    fuse[voce.chiave] = { nome: voce.nome || voce.chiave, [chiaveCosto]: costo, homebrew: true };
+  for (const entry of extra[list]) {
+    if (!entry?.key) continue;
+    const cost = Math.max(0, Math.floor(Number(entry[keyCost] ?? entry.fee ?? entry.cost) || 0));
+    fuse[entry.key] = { name: entry.name || entry.key, [keyCost]: cost, homebrew: true };
   }
 
   return fuse;
 }
 
-export function alloggi() {
-  return tabellaCasa(ALLOGGI, "canone", "alloggi");
+export function lodgings() {
+  return tableHousing(LODGINGS, "fee", "lodgings");
 }
 
-export function vitti() {
-  return tabellaCasa(VITTO, "costo", "vitti");
+export function foods() {
+  return tableHousing(FOOD, "cost", "foods");
 }
 
 /** Il Corporativo ha casa e vitto pagati dall'azienda. */
-const NOMI_CORPORATIVO = /corporate|corporativo|corpo\b/i;
+const NAMES_CORPORATE = /corporate|corporativo|corpo\b/i;
 
-export function eCorporativo(attore) {
-  if (attore?.getFlag(MODULO, "corporativo")) return true;
-  if (!game.settings.get(MODULO, "corpGratis")) return false;
-  return (attore?.items ?? []).some(i =>
-    i.type === "role" && NOMI_CORPORATIVO.test(i.name ?? ""));
+export function eCorporate(actor) {
+  if (actor?.getFlag(MODULE, "corporate")) return true;
+  if (!game.settings.get(MODULE, "corpFree")) return false;
+  return (actor?.items ?? []).some(i =>
+    i.type === "role" && NAMES_CORPORATE.test(i.name ?? ""));
 }
 
-export function statoCasa(attore) {
-  const stato = attore?.getFlag(MODULO, "casa") ?? {};
-  const corp = eCorporativo(attore);
-  const tabellaAlloggi = alloggi();
-  const tabellaVitti = vitti();
+export function statusHousing(actor) {
+  const status = actor?.getFlag(MODULE, "housing") ?? {};
+  const corp = eCorporate(actor);
+  const tableLodgings = lodgings();
+  const tableFoods = foods();
 
-  const alloggio = tabellaAlloggi[stato.alloggio] ? stato.alloggio
+  const lodging = tableLodgings[status.lodging] ? status.lodging
     : (corp ? "conaptCorp" : "conapt");
-  const vitto = tabellaVitti[stato.vitto] ? stato.vitto : "generico";
+  const food = tableFoods[status.food] ? status.food : "generic";
 
-  const canonePieno = corp ? 0 : tabellaAlloggi[alloggio].canone;
-  const ciboPieno = corp ? 0 : tabellaVitti[vitto].costo;
+  const feeFull = corp ? 0 : tableLodgings[lodging].fee;
+  const foodFull = corp ? 0 : tableFoods[food].cost;
 
   // Il QG della squadra: la Riduzione vale per chi ci vive, il Sostegno
   // Morale per tutti. Senza accesso al QG, nessuno dei due.
-  const qg = statoQg();
-  const vigore = qgInVigore(qg);
-  const nelQg = !!stato.nelQg;
-  const canone = vigore && nelQg && "riduzione" in qg.migliorie
-    ? canoneRidotto(canonePieno, tabellaAlloggi) : canonePieno;
-  const cibo = vigore && "sostegno" in qg.migliorie
-    ? Math.max(0, ciboPieno - QG_SCONTO_SOSTEGNO) : ciboPieno;
+  const qg = statusHq();
+  const force = hqInForce(qg);
+  const inHq = !!status.inHq;
+  const fee = force && inHq && "reduction" in qg.upgrades
+    ? feeRidotto(feeFull, tableLodgings) : feeFull;
+  const foodCost = force && "morale" in qg.upgrades
+    ? Math.max(0, foodFull - HQ_DISCOUNT_MORALE) : foodFull;
 
   return {
-    alloggio,
-    vitto,
-    corporativo: corp,
-    canone,
-    cibo,
-    canonePieno,
-    ciboPieno,
-    nelQg,
-    sconto: (canonePieno - canone) + (ciboPieno - cibo),
-    totale: canone + cibo,
+    lodging,
+    food,
+    corporate: corp,
+    fee,
+    foodCost,
+    feeFull,
+    foodFull,
+    inHq,
+    discount: (feeFull - fee) + (foodFull - foodCost),
+    total: fee + foodCost,
     // Quanti mesi il master ha segnato come non pagati.
-    arretrati: Number(stato.arretrati) || 0,
-    ultimoPagamento: stato.ultimoPagamento ?? null
+    arrears: Number(status.arrears) || 0,
+    lastPayment: status.lastPayment ?? null
   };
 }

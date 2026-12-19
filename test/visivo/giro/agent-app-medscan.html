@@ -1,6 +1,6 @@
 <div class="agent-phone">
 
-  <div class="agent-plate" data-manico>
+  <div class="agent-plate" data-grip>
     <i class="fa-solid fa-mobile-screen-button"></i>
     <span class="agent-plate-name">Zero</span>
     <button type="button" class="agent-plate-close" data-action="close"
@@ -10,7 +10,7 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
@@ -26,13 +26,13 @@
   <div class="agent-sweep" aria-hidden="true"></div>
 
   <div class="agent-status">
-    <span class="agent-time" data-orologio>--:--</span>
+    <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-network">CITINET</span>
     <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
     <span class="agent-strip" aria-hidden="true">5G</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-battery" aria-hidden="true"><b></b></span>
@@ -79,7 +79,7 @@
     <p class="agent-step "><span>1</span> What you need</p>
     <div class="agent-pricelist">
       <button type="button" class="agent-pricelist-entry "
-              data-action="medscanLevel" data-livello="pronto" >
+              data-action="medscanLevel" data-level="ready" >
         <span class="agent-pricelist-head">
           <span class="agent-pricelist-name">First aid</span>
           <span class="agent-pricelist-price">
@@ -90,7 +90,7 @@
         <span class="agent-label">+1 · 1 h</span>
       </button>
       <button type="button" class="agent-pricelist-entry "
-              data-action="medscanLevel" data-livello="chirurgia" >
+              data-action="medscanLevel" data-level="surgery" >
         <span class="agent-pricelist-head">
           <span class="agent-pricelist-name">Surgery and medical tech</span>
           <span class="agent-pricelist-price">
@@ -102,7 +102,7 @@
       </button>
     </div>
 
-    <p class="agent-step spento"><span>2</span> For whom</p>
+    <p class="agent-step off"><span>2</span> For whom</p>
   </div>
 
 
@@ -127,7 +127,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="telefono"
+            data-action="openApp" data-app="phone"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -135,7 +135,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="messaggi"
+            data-action="openApp" data-app="messages"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -143,7 +143,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="banca"
+            data-action="openApp" data-app="bank"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -151,7 +151,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="lavori"
+            data-action="openApp" data-app="jobs"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

@@ -1,0 +1,293 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+
+
+
+
+
+  <div class="agent-screen">
+    <div class="agent-row">
+      <button type="button" class="agent-wide " data-action="hqActivate">
+        <i class="fa-solid fa-power-off"></i>
+        QG acceso · spegni
+      </button>
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">PMQG della squadra · 80</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-row">
+      <input type="number" name="hqAmount" min="1" step="1" placeholder="Quanti PMQG" />
+      <input type="text" name="hqReason" placeholder="Motivo (la missione)" />
+    </div>
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="hqPoints" data-mark="piu">
+        <i class="fa-solid fa-plus"></i> Dai alla squadra
+      </button>
+      <button type="button" data-action="hqPoints" data-mark="less">
+        <i class="fa-solid fa-minus"></i> Togli
+      </button>
+      <button type="button" data-action="hqPoints" data-mark="piu" data-amount="10">+10</button>
+      <button type="button" data-action="hqPoints" data-mark="piu" data-amount="40">+40</button>
+    </div>
+    <p class="agent-note">Il manuale: a fine missione la squadra riceve tanti PMQG quanti PM della colonna Gruppo. A chi gioca arriva un avviso.</p>
+
+    <p class="agent-note agent-arena-notice">La Postazione di Lavoro è andata persa. Se la squadra spende PMQG in altro prima di ricostruirla, il membro della squadra si sente tradito e se ne va.</p>
+    <div class="agent-row">
+      <button type="button" data-action="hqLeave">Il membro se n&#x27;è andato: non ricostruire</button>
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Proposte</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Costruire: Studio</span>
+          <span class="agent-entry-under">proposta da {who}</span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="hqApprove" data-actor="a1" data-id="p1"
+                  >
+            <i class="fa-solid fa-check"></i> Approva
+          </button>
+          <button type="button" data-action="hqDecline" data-actor="a1" data-id="p1">
+            <i class="fa-solid fa-xmark"></i> Rifiuta
+          </button>
+        </div>
+      </li>
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Potenziare: Sostegno Morale</span>
+          <span class="agent-entry-under">proposta da {who} · <b class="agent-overdue">Alla squadra non bastano i PMQG.</b></span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="hqApprove" data-actor="a2" data-id="p2"
+                  disabled>
+            <i class="fa-solid fa-check"></i> Approva
+          </button>
+          <button type="button" data-action="hqDecline" data-actor="a2" data-id="p2">
+            <i class="fa-solid fa-xmark"></i> Rifiuta
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Nel QG</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list agent-hq-console">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Sostegno Morale · potenziata {n}/{max}</span>
+          <span class="agent-entry-under">n</span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" data-action="hqBuy" data-type="upgrade" data-key="morale"
+                  >
+            <i class="fa-solid fa-arrow-up"></i> Potenzia · {cost}
+          </button>
+          <button type="button" data-action="hqDowngrade" data-key="morale">
+            <i class="fa-solid fa-arrow-down"></i> Togli potenziamento
+          </button>
+          <button type="button" data-action="hqRemove" data-key="morale">
+            <i class="fa-solid fa-trash"></i> Togli
+          </button>
+        </div>
+      </li>
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Autorimessa · potenziata {n}/{max}</span>
+          <span class="agent-entry-under">n</span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" data-action="hqDowngrade" data-key="autorimessa">
+            <i class="fa-solid fa-arrow-down"></i> Togli potenziamento
+          </button>
+          <button type="button" data-action="hqRemove" data-key="autorimessa">
+            <i class="fa-solid fa-trash"></i> Togli
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <details class="agent-console-fold">
+    <summary>Da costruire · 1</summary>
+    <ul class="agent-list agent-hq-console">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Studio</span>
+          <span class="agent-entry-under">n</span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" data-action="hqBuy" data-type="buy" data-key="studio"
+                  >
+            <i class="fa-solid fa-hammer"></i> Costruisci · {cost}
+          </button>
+        </div>
+      </li>
+    </ul>
+    </details>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Chi ci vive</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Kiwi</span>
+          <span class="agent-entry-under">Sconto del Quartier Generale · −850 eb</span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="hqInHqMaster" data-id="a1">
+            <i class="fa-solid fa-bed"></i> Ci vive
+          </button>
+        </div>
+      </li>
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">Zero</span>
+          <span class="agent-entry-under"></span>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="" data-action="hqInHqMaster" data-id="a2">
+            <i class="fa-solid fa-bed"></i> Non ci vive
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <div class="agent-row">
+      <button type="button" data-action="hqAccess">
+        <i class="fa-solid fa-door-closed"></i>
+        La squadra perde l&#x27;accesso
+      </button>
+    </div>
+
+    <details class="agent-console-fold">
+    <summary>Scheda del QG</summary>
+    <label class="agent-field">
+      <span class="agent-field-name">Nome</span>
+      <input type="text" name="hqName" value="Mighty Manor" />
+    </label>
+    <div class="agent-row">
+      <label class="agent-field">
+        <span class="agent-field-name">Luogo</span>
+        <input type="text" name="hqPlace" value="Santo Domingo" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Letti</span>
+        <input type="number" name="hqBeds" min="1" step="1" value="2" />
+      </label>
+    </div>
+    <label class="agent-field">
+      <span class="agent-field-name">Descrizione</span>
+      <textarea name="hqDescription" rows="3"></textarea>
+    </label>
+    <label class="agent-field">
+      <span class="agent-field-name">Note</span>
+      <textarea name="hqNotes" rows="3"></textarea>
+    </label>
+    <div class="agent-row">
+      <button type="button" class="agent-primary" data-action="hqSaveDate">
+        <i class="fa-solid fa-floppy-disk"></i> Salva
+      </button>
+    </div>
+    </details>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Registro</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">+40 PMQG · prima missione</span>
+          <span class="agent-entry-under">01/08</span>
+        </div>
+      </li>
+    </ul>
+
+  </div>
+
+
+
+
+
+
+
+  </section>
+</div>

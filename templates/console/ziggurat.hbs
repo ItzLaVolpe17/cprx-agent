@@ -1,35 +1,35 @@
-  {{#if vistaMasterZiggurat}}
+  {{#if viewMasterZiggurat}}
   <div class="agent-screen">
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.ZigguratEntry"}}</span>
       <span class="agent-rule"></span>
     </div>
 
-    {{#if scheda}}
+    {{#if sheet}}
     <div class="agent-form">
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.FieldName"}} *</span>
-        <input type="text" name="zigNome" value="{{scheda.nome}}" />
+        <input type="text" name="zigName" value="{{sheet.name}}" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.ZigFieldCategory"}}</span>
-        <select name="zigCategoria">
-          {{#each scheda.categorie}}
-          <option value="{{this.chiave}}" {{#if this.scelta}}selected{{/if}}>{{this.etichetta}}</option>
+        <select name="zigCategory">
+          {{#each sheet.categories}}
+          <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.label}}</option>
           {{/each}}
         </select>
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.ZigFieldCity"}}</span>
-        <input type="text" name="zigCitta" value="{{scheda.citta}}" placeholder="Night City" />
+        <input type="text" name="zigCity" value="{{sheet.city}}" placeholder="Night City" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.ZigFieldZone"}}</span>
-        <input type="text" name="zigZona" value="{{scheda.zona}}" placeholder="Watson" />
+        <input type="text" name="zigZone" value="{{sheet.zone}}" placeholder="Watson" />
       </label>
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.ZigFieldText"}}</span>
-        <textarea name="zigTesto" rows="4">{{scheda.testo}}</textarea>
+        <textarea name="zigText" rows="4">{{sheet.text}}</textarea>
       </label>
 
       <div class="agent-form-actions">
@@ -39,9 +39,9 @@
         <button type="button" data-action="fileCancel">{{localize "CPRX.Cancel"}}</button>
       </div>
 
-      {{#unless scheda.nuova}}
+      {{#unless sheet.new}}
       <button type="button" class="agent-red agent-confirm" data-action="zigRemove"
-              data-id="{{scheda.id}}">
+              data-id="{{sheet.id}}">
         <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
       </button>
       {{/unless}}
@@ -52,15 +52,15 @@
       <i class="fa-solid fa-plus"></i> {{localize "CPRX.ZigNewEntry"}}
     </button>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.ZigguratDbEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each voci}}
+      {{#each entries}}
       <li class="agent-entry">
         <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
         </button>
         <div class="agent-entry-actions">
           <button type="button" class="agent-only-icon" data-action="zigRemove" data-id="{{this.id}}"

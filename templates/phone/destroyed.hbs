@@ -1,4 +1,4 @@
-  {{#if vistaDistrutto}}
+  {{#if viewDestroyed}}
   <div class="agent-screen agent-broken">
     <i class="fa-solid fa-triangle-exclamation agent-broken-icon"></i>
     <span class="agent-broken-title">{{localize "CPRX.AgentDestroyed"}}</span>
@@ -9,9 +9,9 @@
       <i class="fa-solid fa-screwdriver-wrench"></i> {{localize "CPRX.RepairAgent"}}
     </button>
     {{else}}
-      {{#if puoScrivere}}
+      {{#if canWrite}}
       <button type="button" class="agent-primary" data-action="repairAgent">
-        <i class="fa-solid fa-cart-plus"></i> {{localize "CPRX.ReplaceAgent"}} — {{prezzoAgent}} eb
+        <i class="fa-solid fa-cart-plus"></i> {{localize "CPRX.ReplaceAgent"}} — {{priceAgent}} eb
       </button>
       {{/if}}
     {{/if}}

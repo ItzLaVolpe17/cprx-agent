@@ -1,23 +1,23 @@
-  {{#if vistaSentinel}}
+  {{#if viewSentinel}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     <div class="agent-hero">
-      <span class="agent-label acceso">
-        {{#if sentPulito}}{{localize "CPRX.SentClean"}}{{else}}{{localize "CPRX.SentExposed"}}{{/if}}
+      <span class="agent-label on">
+        {{#if sentClean}}{{localize "CPRX.SentClean"}}{{else}}{{localize "CPRX.SentExposed"}}{{/if}}
       </span>
       <span class="agent-hero-title">
-        {{#if sentPulito}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentEsposti}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
+        {{#if sentClean}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentEsposti}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
       </span>
       <span class="agent-label">{{localize "CPRX.SentNetwork"}}</span>
     </div>
 
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     <button type="button" class="agent-cta" data-action="sentScan">
       {{localize "CPRX.SentScan"}}
     </button>
@@ -32,21 +32,21 @@
     </div>
 
     <div class="agent-pills">
-      {{#each sentQualitaScelte}}
-      <button type="button" class="agent-pill {{#if this.scelta}}attiva{{/if}}"
-              data-action="sentQuality" data-qualita="{{this.chiave}}"
-              {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.etichetta}}</button>
+      {{#each sentQualityChoices}}
+      <button type="button" class="agent-pill {{#if this.choice}}active{{/if}}"
+              data-action="sentQuality" data-quality="{{this.key}}"
+              {{#unless ../canWrite}}disabled{{/unless}}>{{this.label}}</button>
       {{/each}}
     </div>
 
     <div class="agent-rows">
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.SentDvRemote"}}</span>
-        <span class="agent-row-value">VD {{sentVdRemoto}}</span>
+        <span class="agent-row-value">VD {{sentDvRemote}}</span>
       </div>
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.SentDvDirect"}}</span>
-        <span class="agent-row-value">VD {{sentVdDiretto}}</span>
+        <span class="agent-row-value">VD {{sentDvDirect}}</span>
       </div>
     </div>
 
@@ -56,39 +56,39 @@
     </div>
 
     <ul class="agent-list">
-      {{#each sentNodi}}
-      <li class="agent-entry {{#unless this.sicuro}}persa{{/unless}}">
+      {{#each sentNodes}}
+      <li class="agent-entry {{#unless this.safe}}missed{{/unless}}">
         <i class="fa-solid fa-circle agent-recent-icon"></i>
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">{{this.meta}}</span>
         </div>
-        <span class="agent-label">{{this.stato}}</span>
+        <span class="agent-label">{{this.status}}</span>
       </li>
       {{/each}}
     </ul>
 
-    {{#if sentHaRegistro}}
+    {{#if sentHaLog}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.SentLog"}}</span>
       <span class="agent-rule"></span>
     </div>
     <div class="agent-log">
-      {{#each sentRegistro}}
-      <div><span class="{{#unless this.buono}}allarme{{/unless}}">{{this.quando}}</span> {{this.testo}}</div>
+      {{#each sentLog}}
+      <div><span class="{{#unless this.good}}alarm{{/unless}}">{{this.when}}</span> {{this.text}}</div>
       {{/each}}
     </div>
     {{/if}}
 
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.SentReboot"}}</span>
       <span class="agent-rule"></span>
-      {{#if sentRiavvio}}<span class="agent-label">{{sentRiavvio}}</span>{{/if}}
+      {{#if sentReboot}}<span class="agent-label">{{sentReboot}}</span>{{/if}}
     </div>
     <p class="agent-note">{{localize "CPRX.SentRebootNote"}}</p>
     <button type="button" class="agent-cta scarica" data-action="sentReboot">
-      {{localize "CPRX.SentRebootNow"}} · {{sentMinuti}}′
+      {{localize "CPRX.SentRebootNow"}} · {{sentMinutes}}′
     </button>
     {{/if}}
   </div>

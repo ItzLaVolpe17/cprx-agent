@@ -1,6 +1,6 @@
 <div class="agent-phone">
 
-  <div class="agent-plate" data-manico>
+  <div class="agent-plate" data-grip>
     <i class="fa-solid fa-mobile-screen-button"></i>
     <span class="agent-plate-name">Zero</span>
     <button type="button" class="agent-plate-close" data-action="close"
@@ -10,7 +10,7 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
@@ -26,13 +26,13 @@
   <div class="agent-sweep" aria-hidden="true"></div>
 
   <div class="agent-status">
-    <span class="agent-time" data-orologio>--:--</span>
+    <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-network">CITINET</span>
     <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
     <span class="agent-strip" aria-hidden="true">5G</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-battery" aria-hidden="true"><b></b></span>
@@ -90,7 +90,7 @@
 
     <div class="agent-studio-who">
       <span class="agent-x-avatar" style="--avatar: hsl(176 65% 62%)">ZE</span>
-      <span class="agent-x-who colonna"><b>Zero</b> <span>@zero</span></span>
+      <span class="agent-x-who column"><b>Zero</b> <span>@zero</span></span>
       <span class="agent-label">Creator studio</span>
     </div>
 
@@ -121,12 +121,12 @@
       <div class="agent-studio-legend">
         <span class="agent-label">Last 7 days</span>
         <span class="agent-studio-key post">Posts</span>
-        <span class="agent-studio-key risposte">Replies</span>
+        <span class="agent-studio-key replies">Replies</span>
       </div>
       <div class="agent-studio-columns">
         <div class="agent-studio-column " title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
@@ -134,7 +134,7 @@
         </div>
         <div class="agent-studio-column " title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
@@ -142,7 +142,7 @@
         </div>
         <div class="agent-studio-column " title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
@@ -150,7 +150,7 @@
         </div>
         <div class="agent-studio-column " title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
@@ -158,7 +158,7 @@
         </div>
         <div class="agent-studio-column " title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
@@ -166,15 +166,15 @@
         </div>
         <div class="agent-studio-column " title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
           <span class="agent-studio-day">T</span>
         </div>
-        <div class="agent-studio-column oggi" title="0 · 0">
+        <div class="agent-studio-column today" title="0 · 0">
           <span class="agent-studio-stack">
-            <i class="risposte" style="height: 0%"></i>
+            <i class="replies" style="height: 0%"></i>
             <i class="post" style="height: 0%"></i>
             
           </span>
@@ -184,34 +184,34 @@
     </div>
 
     <nav class="agent-x-sheets">
-      <button type="button" class="agent-x-sheet attiva"
-              data-action="patchSheet" data-scheda="bozze">
+      <button type="button" class="agent-x-sheet active"
+              data-action="patchSheet" data-sheet="drafts">
         Drafts
       </button>
       <button type="button" class="agent-x-sheet "
-              data-action="patchSheet" data-scheda="pubblicate">
+              data-action="patchSheet" data-sheet="published">
         Posted
       </button>
       <button type="button" class="agent-x-sheet "
-              data-action="patchSheet" data-scheda="top">
+              data-action="patchSheet" data-sheet="top">
         Top
       </button>
       <button type="button" class="agent-x-sheet "
-              data-action="patchSheet" data-scheda="risposte">
+              data-action="patchSheet" data-sheet="replies">
         Replies
       </button>
     </nav>
 
     <div class="agent-studio-editor ">
       
-      <textarea name="patchTesto" rows="4" maxlength="280" data-conta-caratteri="patch"
+      <textarea name="patchText" rows="4" maxlength="280" data-count-chars="patch"
                 placeholder="Write a draft…"></textarea>
       <div class="agent-x-write-foot">
-        <span class="agent-x-counter" data-contatore="patch">280</span>
-        <button type="button" class="agent-button-long" data-action="patchDraft" data-serve-testo="patch">
+        <span class="agent-x-counter" data-counter="patch">280</span>
+        <button type="button" class="agent-button-long" data-action="patchDraft" data-needs-text="patch">
           <i class="fa-regular fa-floppy-disk"></i> Draft
         </button>
-        <button type="button" class="agent-x-publish" data-action="patchPublish" data-serve-testo="patch">
+        <button type="button" class="agent-x-publish" data-action="patchPublish" data-needs-text="patch">
           Post
         </button>
       </div>
@@ -230,7 +230,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="telefono"
+            data-action="openApp" data-app="phone"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -238,7 +238,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="messaggi"
+            data-action="openApp" data-app="messages"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -246,7 +246,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="banca"
+            data-action="openApp" data-app="bank"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -254,7 +254,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="lavori"
+            data-action="openApp" data-app="jobs"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

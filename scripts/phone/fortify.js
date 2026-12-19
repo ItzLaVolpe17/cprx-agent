@@ -7,28 +7,28 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO, adesso
+  APP_PURCHASABLE, MODULE, now
 } from "../common.js";
 import {
-  momento, momentoTesto, oraDi, oraMondo
+  moment, momentText, timeOf, timeWorld
 } from "../clock.js";
 import {
-  annuncia
+  announce
 } from "../traffic.js";
 import {
-  avanzaTempo
+  advanceTime
 } from "../time.js";
 import {
-  FORTIFY_SCANSIONE, statoFortify
+  FORTIFY_SCAN, statusFortify
 } from "../blackchrome.js";
 import {
-  COPERTURE, FORTIFY_STORICO_MASSIMO
+  COVERS, FORTIFY_HISTORY_MAX
 } from "../dlc.js";
 import {
-  leggiVoci, scriviVoci
+  readEntries, writeEntries
 } from "../data.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * 4Tify: cinque minuti su una copertura entro un metro, un dado in piu'
@@ -36,111 +36,111 @@ export const metodi = {
    * del Manuale Base coi loro PF — un'informazione che il tavolo usa
    * comunque, ed e' quella che una scansione di sicurezza ti direbbe.
    */
-  _contestoFortify() {
-    const stato = statoFortify(this.attore);
-    const scelta = this.stato.fortifyCop ?? "";
-    const storico = leggiVoci(this.attore, "fortifyStorico");
+  _contextFortify() {
+    const status = statusFortify(this.actor);
+    const choice = this.status.fortifyCover ?? "";
+    const history = readEntries(this.actor, "fortifyHistory");
     return {
-      vistaFortify: true,
-      bersaglio: this.stato.bersaglio ?? "",
-      marcatura: stato ? {
-        bersaglio: stato.bersaglio,
-        pf: stato.pf ?? null,
-        quando: oraDi(momento(stato))
+      viewFortify: true,
+      target: this.status.target ?? "",
+      marking: status ? {
+        target: status.target,
+        hp: status.hp ?? null,
+        when: timeOf(moment(status))
       } : null,
-      coperture: COPERTURE.map(c => ({
-        chiave: c.chiave,
-        nome: game.i18n.localize(`CPRX.Cover_${c.chiave}`),
-        pf: c.pf,
-        scelta: c.chiave === scelta
+      covers: COVERS.map(c => ({
+        key: c.key,
+        name: game.i18n.localize(`CPRX.Cover_${c.key}`),
+        hp: c.hp,
+        choice: c.key === choice
       })),
-      fortifyStorico: [...storico].reverse().slice(0, 8).map(v => ({
-        bersaglio: v.bersaglio,
-        pf: v.pf ?? null,
-        quando: momentoTesto(momento(v)),
-        esito: v.id && v.id === stato?.id
+      fortifyHistory: [...history].reverse().slice(0, 8).map(v => ({
+        target: v.target,
+        hp: v.hp ?? null,
+        when: momentText(moment(v)),
+        outcome: v.id && v.id === status?.id
           ? game.i18n.localize("CPRX.FortifyInProgress")
-          : (v.esito === "usato"
-            ? game.i18n.format("CPRX.FortifyUsed", { valore: v.dado ?? "—" })
+          : (v.outcome === "used"
+            ? game.i18n.format("CPRX.FortifyUsed", { value: v.die ?? "—" })
             : game.i18n.localize("CPRX.FortifyOff"))
       }))
     };
   },
 
   /** Chiude la marcatura nello storico, col dado se e' stato speso. */
-  async _chiudiMarcatura(id, esito, dado = null) {
+  async _closeMarking(id, outcome, die = null) {
     if (!id) return;
-    const voci = leggiVoci(this.attore, "fortifyStorico")
-      .map(v => (v.id === id ? { ...v, esito, dado } : v));
-    await scriviVoci(this.attore, "fortifyStorico", voci);
+    const entries = readEntries(this.actor, "fortifyHistory")
+      .map(v => (v.id === id ? { ...v, outcome, die } : v));
+    await writeEntries(this.actor, "fortifyHistory", entries);
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* ---------------------------------------------------------------- */
   /* 4Tify                                                             */
   /* ---------------------------------------------------------------- */
 
-  async _onFortifyScandisci() {
-    if (!this.puoScrivere) return;
+  async _onFortifyScan() {
+    if (!this.canWrite) return;
 
-    const bersaglio = (this.element.querySelector('[name="bersaglio"]')?.value ?? "").trim();
-    if (!bersaglio) {
+    const target = (this.element.querySelector('[name="target"]')?.value ?? "").trim();
+    if (!target) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
     // I PF si scrivono solo se la copertura e' quella toccata nell'elenco:
     // un nome scritto a mano non ha un numero da manuale dietro.
-    const cop = COPERTURE.find(c => c.chiave === this.stato.fortifyCop);
-    const pf = cop && game.i18n.localize(`CPRX.Cover_${cop.chiave}`) === bersaglio ? cop.pf : null;
+    const cop = COVERS.find(c => c.key === this.status.fortifyCover);
+    const pf = cop && game.i18n.localize(`CPRX.Cover_${cop.key}`) === target ? cop.hp : null;
     const id = foundry.utils.randomID();
-    const voce = { id, bersaglio, pf, quando: adesso(), mondo: oraMondo() };
+    const entry = { id, target, hp: pf, when: now(), world: timeWorld() };
 
-    await this.attore.setFlag(MODULO, "fortify", voce);
-    await scriviVoci(this.attore, "fortifyStorico",
-      [...leggiVoci(this.attore, "fortifyStorico"), voce].slice(-FORTIFY_STORICO_MASSIMO));
-    const avanzato = await avanzaTempo(FORTIFY_SCANSIONE);
+    await this.actor.setFlag(MODULE, "fortify", entry);
+    await writeEntries(this.actor, "fortifyHistory",
+      [...readEntries(this.actor, "fortifyHistory"), entry].slice(-FORTIFY_HISTORY_MAX));
+    const advanced = await advanceTime(FORTIFY_SCAN);
 
-    await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
-      game.i18n.format(avanzato ? "CPRX.FortifyScanTime" : "CPRX.FortifyScanning",
-        { bersaglio, minuti: FORTIFY_SCANSIONE / 60 }));
+    await announce(this.actor, "fa-solid fa-shield-halved", APP_PURCHASABLE.fortify.name,
+      game.i18n.format(advanced ? "CPRX.FortifyScanTime" : "CPRX.FortifyScanning",
+        { target, minutes: FORTIFY_SCAN / 60 }));
 
-    this.stato.bersaglio = "";
-    this.stato.fortifyCop = "";
+    this.status.target = "";
+    this.status.fortifyCover = "";
     this.render();
   },
 
   /** Tocca una copertura dell'elenco: il nome va nel campo. */
-  _onFortifyCopertura(event, target) {
-    const cop = COPERTURE.find(c => c.chiave === target.dataset.copertura);
+  _onFortifyCover(event, target) {
+    const cop = COVERS.find(c => c.key === target.dataset.cover);
     if (!cop) return;
-    this.stato.fortifyCop = cop.chiave;
-    this.stato.bersaglio = game.i18n.localize(`CPRX.Cover_${cop.chiave}`);
+    this.status.fortifyCover = cop.key;
+    this.status.target = game.i18n.localize(`CPRX.Cover_${cop.key}`);
     this.render();
   },
 
-  async _onFortifyUsa() {
-    const stato = statoFortify(this.attore);
-    if (!stato || !this.puoScrivere) return;
+  async _onFortifyUse() {
+    const status = statusFortify(this.actor);
+    if (!status || !this.canWrite) return;
 
-    const tiro = await new Roll("1d6").evaluate();
-    await this.attore.unsetFlag(MODULO, "fortify");
-    await this._chiudiMarcatura(stato.id, "usato", tiro.total);
+    const roll = await new Roll("1d6").evaluate();
+    await this.actor.unsetFlag(MODULE, "fortify");
+    await this._closeMarking(status.id, "used", roll.total);
 
-    await annuncia(this.attore, "fa-solid fa-shield-halved", APP_ACQUISTABILI.fortify.nome,
-      game.i18n.format("CPRX.FortifyDie", { bersaglio: stato.bersaglio, valore: tiro.total }),
-      [tiro]);
+    await announce(this.actor, "fa-solid fa-shield-halved", APP_PURCHASABLE.fortify.name,
+      game.i18n.format("CPRX.FortifyDie", { target: status.target, value: roll.total }),
+      [roll]);
 
     this.render();
   },
 
-  async _onFortifyScarta() {
-    if (!this.puoScrivere) return;
-    const stato = statoFortify(this.attore);
-    await this.attore.unsetFlag(MODULO, "fortify");
-    await this._chiudiMarcatura(stato?.id, "scartato");
+  async _onFortifyDiscard() {
+    if (!this.canWrite) return;
+    const status = statusFortify(this.actor);
+    await this.actor.unsetFlag(MODULE, "fortify");
+    await this._closeMarking(status?.id, "scartato");
     this.render();
   },
 };

@@ -1,45 +1,45 @@
-  {{#if vistaBraindance}}
+  {{#if viewBraindance}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     {{#if bdHaShard}}
     <div class="agent-hero agent-bd-player">
-      <span class="agent-label acceso">{{bdGenere}}</span>
-      <span class="agent-hero-title">{{bdTitolo}}</span>
-      <span class="agent-label">{{bdAutore}}</span>
+      <span class="agent-label on">{{bdGenre}}</span>
+      <span class="agent-hero-title">{{bdTitle}}</span>
+      <span class="agent-label">{{bdAuthor}}</span>
 
       {{!-- L'onda nasce dall'identificativo dello shard: la stessa
             registrazione ha sempre la stessa forma. Decorazione dichiarata. --}}
       <div class="agent-bd-wave" aria-hidden="true">
-        {{#each bdOnda}}<i style="height: {{this}}%"></i>{{/each}}
+        {{#each bdWave}}<i style="height: {{this}}%"></i>{{/each}}
       </div>
 
       <div class="agent-bd-times">
-        <span>{{bdMeta}}</span>
-        <span>{{bdDurata}}</span>
+        <span>{{bdHalf}}</span>
+        <span>{{bdDuration}}</span>
       </div>
 
       <div class="agent-bd-controls">
         <button type="button" class="agent-only-icon agent-round-small"
-                data-action="bdSkip" data-verso="indietro"
+                data-action="bdSkip" data-toward="back"
                 title="{{localize 'CPRX.BdPrevious'}}"
-                {{#unless bdPuoScrivere}}disabled{{/unless}}>
+                {{#unless bdCanWrite}}disabled{{/unless}}>
           <i class="fa-solid fa-backward-step"></i>
         </button>
         <button type="button" class="agent-only-icon agent-bd-play"
                 data-action="bdPlay" title="{{localize 'CPRX.BdPlay'}}"
-                {{#unless bdPuoScrivere}}disabled{{/unless}}>
+                {{#unless bdCanWrite}}disabled{{/unless}}>
           <i class="fa-solid fa-play"></i>
         </button>
         <button type="button" class="agent-only-icon agent-round-small"
-                data-action="bdSkip" data-verso="avanti"
+                data-action="bdSkip" data-toward="next"
                 title="{{localize 'CPRX.BdNext'}}"
-                {{#unless bdPuoScrivere}}disabled{{/unless}}>
+                {{#unless bdCanWrite}}disabled{{/unless}}>
           <i class="fa-solid fa-forward-step"></i>
         </button>
       </div>
@@ -51,23 +51,23 @@
     </div>
 
     <div class="agent-pills">
-      {{#each bdFiltri}}
-      <button type="button" class="agent-pill {{#if this.acceso}}attiva{{/if}}"
-              data-action="bdFilter" data-filtro="{{this.chiave}}"
-              {{#unless ../bdPuoScrivere}}disabled{{/unless}}>{{this.etichetta}}</button>
+      {{#each bdFilters}}
+      <button type="button" class="agent-pill {{#if this.on}}active{{/if}}"
+              data-action="bdFilter" data-filter="{{this.key}}"
+              {{#unless ../bdCanWrite}}disabled{{/unless}}>{{this.label}}</button>
       {{/each}}
     </div>
 
-    <div class="agent-bd-notice {{bdGenereChiave}}">
+    <div class="agent-bd-notice {{bdGenreKey}}">
       <i class="fa-solid fa-circle"></i>
-      <span>{{bdAvviso}}</span>
+      <span>{{bdNotice}}</span>
     </div>
 
-    {{#if bdVd}}
+    {{#if bdDv}}
     <div class="agent-rows">
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.BdTestRequest"}}</span>
-        <span class="agent-row-value">VD {{bdVd}}</span>
+        <span class="agent-row-value">VD {{bdDv}}</span>
       </div>
     </div>
     {{/if}}
@@ -78,18 +78,18 @@
       <span class="agent-rule"></span>
     </div>
 
-    {{#if bdVuota}}
+    {{#if bdEmpty}}
     <p class="agent-empty">{{localize "CPRX.BdLibraryEmpty"}}</p>
     <p class="agent-note">{{localize "CPRX.BdOnlyMaster"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each bdLibreria}}
-      <li class="agent-entry agent-bd-row {{this.genere}} {{#if this.corrente}}corrente{{/if}}">
+      {{#each bdLibrary}}
+      <li class="agent-entry agent-bd-row {{this.genre}} {{#if this.current}}current{{/if}}">
         <button type="button" class="agent-entry-open" data-action="bdChoose" data-id="{{this.id}}">
-          <span class="agent-entry-title">{{this.titolo}}</span>
+          <span class="agent-entry-title">{{this.title}}</span>
           <span class="agent-entry-under">{{this.meta}}</span>
         </button>
-        {{#unless this.visto}}<span class="agent-dot" aria-hidden="true"></span>{{/unless}}
+        {{#unless this.seen}}<span class="agent-dot" aria-hidden="true"></span>{{/unless}}
       </li>
       {{/each}}
     </ul>

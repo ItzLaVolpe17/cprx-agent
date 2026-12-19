@@ -7,31 +7,31 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO, TIPO, accredita, adesso, trovaEddies
+  MODULE, TYPE, credit, now, findEddies
 } from "../common.js";
 import {
-  attorePerNumero, elencoGiocatori, normalizzaNumero, numeroDi
+  actorForNumber, listPlayers, normalizeNumber, numberOf
 } from "../network.js";
 import {
-  identitaMaster, identitaMasterTutte
+  identityMaster, identityMasterAll
 } from "../npcs.js";
 import {
-  chiudiRichiestaMaster, richiesteAlMaster, segnaMovimento
+  closeRequestMaster, requestsToMaster, markMovement
 } from "../bank.js";
 import {
-  etichettaQuando, oraMondo
+  labelWhen, timeWorld
 } from "../clock.js";
 import {
-  invia
+  send
 } from "../traffic.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  alloggi, casaExtra, etichettaCasa, scriviCasaExtra, statoCasa, vitti
+  lodgings, housingExtra, labelHousing, writeHousingExtra, statusHousing, foods
 } from "../housing.js";
 import {
-  riscuotiMese
+  collectMonth
 } from "../month.js";
 import {
   Agent
@@ -40,67 +40,67 @@ import {
   AgentMaster
 } from "../console.js";
 import {
-  ridisegnaTutte
+  redrawAll
 } from "../agent.js";
 
-export const metodi = {
+export const methods = {
 
   /** La banca del master: paga o addebita chiunque sia in rubrica. */
-  _contestoBanca() {
-    const giocatori = elencoGiocatori();
-    const spese = giocatori.map(a => statoCasa(a));
-    const tabAlloggi = alloggi();
-    const tabVitti = vitti();
+  _contextBank() {
+    const players = listPlayers();
+    const expenses = players.map(a => statusHousing(a));
+    const tabLodgings = lodgings();
+    const tabFoods = foods();
 
     return {
-      vistaMasterBanca: true,
-      richieste: richiesteAlMaster().map(v => {
-        const chi = game.actors.get(v.daAttore) ?? attorePerNumero(v.da);
+      viewMasterBank: true,
+      requests: requestsToMaster().map(v => {
+        const chi = game.actors.get(v.fromActor) ?? actorForNumber(v.from);
         return {
-          id: v.idVoce,
-          nome: chi ? identita(chi).handle : (v.daNome || v.da),
+          id: v.idEntry,
+          name: chi ? identity(chi).handle : (v.fromName || v.from),
           // A quale PNG l'hanno chiesta: con un PNG solo non serve dirlo.
-          png: identitaMasterTutte().length > 1
-            ? (identitaMaster(v._identita).nome || identitaMaster(v._identita).numero)
+          npc: identityMasterAll().length > 1
+            ? (identityMaster(v._identity).name || identityMaster(v._identity).number)
             : "",
-          importo: Math.floor(Number(v.richiesta.importo)),
-          causale: v.richiesta.causale || game.i18n.localize("CPRX.BankWithoutReason"),
-          quando: etichettaQuando(v),
-          pagabile: !!chi
+          amount: Math.floor(Number(v.request.amount)),
+          reason: v.request.reason || game.i18n.localize("CPRX.BankWithoutReason"),
+          when: labelWhen(v),
+          payable: !!chi
         };
       }),
-      giocatori: giocatori.map((a, i) => {
-        const eddies = trovaEddies(a);
+      players: players.map((a, i) => {
+        const eddies = findEddies(a);
         return {
           id: a.id,
-          nome: identita(a).handle,
-          numero: numeroDi(a) || "—",
-          eddies: eddies.valore === null ? "—" : eddies.valore,
-          eddiesNoti: eddies.valore !== null,
-          mensile: spese[i].totale,
+          name: identity(a).handle,
+          number: numberOf(a) || "—",
+          eddies: eddies.value === null ? "—" : eddies.value,
+          eddiesKnown: eddies.value !== null,
+          monthly: expenses[i].total,
           // Dove vive e quanto costa, in una riga che si legge a riga chiusa.
-          casaRiga: spese[i].corporativo
-            ? `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${game.i18n.localize("CPRX.ConsoleHomePaid")}`
-            : `${etichettaCasa(tabAlloggi[spese[i].alloggio])} · ${spese[i].totale} eb/${game.i18n.localize("CPRX.ConsoleMonth")}`,
-          corporativo: spese[i].corporativo,
-          alloggi: Object.entries(tabAlloggi).map(([chiave, def]) => ({
-            chiave, nome: etichettaCasa(def), costo: def.canone,
-            scelto: chiave === spese[i].alloggio
+          housingRow: expenses[i].corporate
+            ? `${labelHousing(tabLodgings[expenses[i].lodging])} · ${game.i18n.localize("CPRX.ConsoleHomePaid")}`
+            : `${labelHousing(tabLodgings[expenses[i].lodging])} · ${expenses[i].total} eb/${game.i18n.localize("CPRX.ConsoleMonth")}`,
+          corporate: expenses[i].corporate,
+          lodgings: Object.entries(tabLodgings).map(([key, def]) => ({
+            key, name: labelHousing(def), cost: def.fee,
+            chosen: key === expenses[i].lodging
           })),
-          vitti: Object.entries(tabVitti).map(([chiave, def]) => ({
-            chiave, nome: etichettaCasa(def), costo: def.costo,
-            scelto: chiave === spese[i].vitto
+          foods: Object.entries(tabFoods).map(([key, def]) => ({
+            key, name: labelHousing(def), cost: def.cost,
+            chosen: key === expenses[i].food
           })),
-          aperta: this.stato.contiAperti?.has(a.id) ?? false,
-          arretrati: spese[i].arretrati
+          open: this.status.accountsOpen?.has(a.id) ?? false,
+          arrears: expenses[i].arrears
         };
       }),
       // Il canone di tutti insieme: e' il numero che serve per decidere se
       // far scattare il mese.
-      canoneTavolo: spese.reduce((t, s) => t + s.totale, 0),
-      vuoto: giocatori.length === 0,
-      mesiAuto: game.settings.get(MODULO, "mesiAuto") !== false,
-      ...this._contestoTabelleCasa()
+      feeTable: expenses.reduce((t, s) => t + s.total, 0),
+      empty: players.length === 0,
+      monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
+      ...this._contextTablesHousing()
     };
   },
 
@@ -111,42 +111,42 @@ export const metodi = {
    * Il canone di serie resta scritto accanto a quello in vigore: chi cambia
    * un prezzo deve poter vedere da cosa e' partito, e rimetterlo a posto.
    */
-  _contestoTabelleCasa() {
-    const riga = (chiave, def, costo) => {
-      const cambiato = def.base !== undefined && def.base !== costo;
+  _contextTablesHousing() {
+    const row = (key, def, cost) => {
+      const changed = def.base !== undefined && def.base !== cost;
       return {
-        chiave,
-        nome: etichettaCasa(def),
-        costo,
+        key,
+        name: labelHousing(def),
+        cost,
         base: def.base ?? null,
-        cambiato,
+        changed,
         homebrew: !!def.homebrew,
         // Il tasto toglie una voce homebrew o rimette il prezzo di serie:
         // su una riga del manuale mai toccata non c'e' niente da fare.
-        rimovibile: !!def.homebrew || cambiato
+        removable: !!def.homebrew || changed
       };
     };
 
     return {
-      casaGruppi: [
+      housingGroups: [
         {
-          chiave: "alloggi",
-          titolo: game.i18n.localize("CPRX.HomeLodging"),
-          segnaposto: game.i18n.localize("CPRX.HomeNewLodging"),
-          voci: Object.entries(alloggi()).map(([c, d]) => riga(c, d, d.canone))
+          key: "lodgings",
+          title: game.i18n.localize("CPRX.HomeLodging"),
+          placeholder: game.i18n.localize("CPRX.HomeNewLodging"),
+          entries: Object.entries(lodgings()).map(([c, d]) => row(c, d, d.fee))
         },
         {
-          chiave: "vitti",
-          titolo: game.i18n.localize("CPRX.HomeFood"),
-          segnaposto: game.i18n.localize("CPRX.HomeNewFood"),
-          voci: Object.entries(vitti()).map(([c, d]) => riga(c, d, d.costo))
+          key: "foods",
+          title: game.i18n.localize("CPRX.HomeFood"),
+          placeholder: game.i18n.localize("CPRX.HomeNewFood"),
+          entries: Object.entries(foods()).map(([c, d]) => row(c, d, d.cost))
         }
       ]
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /**
    * Fa scattare il mese a mano. Il conto sta in `riscuotiMese()`, che ha
@@ -154,26 +154,26 @@ export const azioni = {
    * canone automatico acceso — un mese si puo' sempre voler far pagare
    * fuori tempo.
    */
-  async _onRiscuotiMese() {
-    const conferma = await AgentMaster._chiediConferma(
+  async _onCollectMonth() {
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.HomeCollect"),
       game.i18n.localize("CPRX.HomeCollectText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    const esito = await riscuotiMese();
-    ui.notifications.info(game.i18n.format("CPRX.HomeCollected", esito));
+    const outcome = await collectMonth();
+    ui.notifications.info(game.i18n.format("CPRX.HomeCollected", outcome));
     this.render();
   },
 
   /** Azzera gli arretrati di uno: ha saldato, o il master ha condonato. */
-  async _onCondona(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
+  async _onForgive(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (!actor) return;
 
-    const attuale = attore.getFlag(MODULO, "casa") ?? {};
-    await attore.setFlag(MODULO, "casa", { ...attuale, arretrati: 0 });
-    Agent.istanze.get(attore.id)?.aggiorna();
+    const current = actor.getFlag(MODULE, "housing") ?? {};
+    await actor.setFlag(MODULE, "housing", { ...current, arrears: 0 });
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
@@ -185,109 +185,109 @@ export const azioni = {
    * rimettere il prezzo di serie e' togliere una chiave; per una homebrew
    * riscrive nome e costo.
    */
-  async _onCasaSalvaVoce(event, target) {
-    const chiave = target.dataset.chiave;
-    const elenco = target.dataset.elenco === "vitti" ? "vitti" : "alloggi";
-    const riga = target.closest("[data-riga]");
-    if (!chiave || !riga) return;
+  async _onHomeSaveEntry(event, target) {
+    const key = target.dataset.key;
+    const list = target.dataset.list === "foods" ? "foods" : "lodgings";
+    const row = target.closest("[data-row]");
+    if (!key || !row) return;
 
-    const costo = Math.max(0, Math.floor(Number(riga.querySelector('[name="costo"]')?.value)));
-    if (!Number.isFinite(costo)) {
+    const cost = Math.max(0, Math.floor(Number(row.querySelector('[name="cost"]')?.value)));
+    if (!Number.isFinite(cost)) {
       ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
-    const dati = casaExtra();
-    const homebrew = dati[elenco].find(v => v.chiave === chiave);
+    const data = housingExtra();
+    const homebrew = data[list].find(v => v.key === key);
 
     if (homebrew) {
-      const nome = (riga.querySelector('[name="nome"]')?.value ?? "").trim();
-      homebrew.nome = nome || homebrew.nome;
-      homebrew[elenco === "vitti" ? "costo" : "canone"] = costo;
-      await scriviCasaExtra({ [elenco]: dati[elenco] });
+      const name = (row.querySelector('[name="name"]')?.value ?? "").trim();
+      homebrew.name = name || homebrew.name;
+      homebrew[list === "foods" ? "cost" : "fee"] = cost;
+      await writeHousingExtra({ [list]: data[list] });
     } else {
-      await scriviCasaExtra({ canoni: { ...dati.canoni, [chiave]: costo } });
+      await writeHousingExtra({ fees: { ...data.fees, [key]: cost } });
     }
 
-    ridisegnaTutte();
+    redrawAll();
   },
 
-  async _onCasaEliminaVoce(event, target) {
-    const chiave = target.dataset.chiave;
-    const elenco = target.dataset.elenco === "vitti" ? "vitti" : "alloggi";
-    const dati = casaExtra();
+  async _onHomeRemoveEntry(event, target) {
+    const key = target.dataset.key;
+    const list = target.dataset.list === "foods" ? "foods" : "lodgings";
+    const data = housingExtra();
 
     // Una voce del manuale non si cancella: si rimette il prezzo di serie.
-    if (dati[elenco].some(v => v.chiave === chiave)) {
-      await scriviCasaExtra({ [elenco]: dati[elenco].filter(v => v.chiave !== chiave) });
+    if (data[list].some(v => v.key === key)) {
+      await writeHousingExtra({ [list]: data[list].filter(v => v.key !== key) });
     } else {
-      const canoni = { ...dati.canoni };
-      delete canoni[chiave];
-      await scriviCasaExtra({ canoni });
+      const fees = { ...data.fees };
+      delete fees[key];
+      await writeHousingExtra({ fees });
     }
 
-    ridisegnaTutte();
+    redrawAll();
   },
 
-  async _onCasaAggiungi(event, target) {
-    const elenco = target.dataset.elenco === "vitti" ? "vitti" : "alloggi";
-    const riga = target.closest("[data-riga]");
-    const nome = (riga?.querySelector('[name="nomeNuovo"]')?.value ?? "").trim();
-    const costo = Math.max(0, Math.floor(Number(riga?.querySelector('[name="costoNuovo"]')?.value) || 0));
+  async _onHomeAdd(event, target) {
+    const list = target.dataset.list === "foods" ? "foods" : "lodgings";
+    const row = target.closest("[data-row]");
+    const name = (row?.querySelector('[name="nameNew"]')?.value ?? "").trim();
+    const cost = Math.max(0, Math.floor(Number(row?.querySelector('[name="costNew"]')?.value) || 0));
 
-    if (!nome) {
+    if (!name) {
       ui.notifications.warn(game.i18n.localize("CPRX.HomeWithoutName"));
       return;
     }
 
-    const dati = casaExtra();
-    await scriviCasaExtra({
-      [elenco]: [...dati[elenco], {
-        chiave: `x-${foundry.utils.randomID(8)}`,
-        nome,
-        [elenco === "vitti" ? "costo" : "canone"]: costo
+    const data = housingExtra();
+    await writeHousingExtra({
+      [list]: [...data[list], {
+        key: `x-${foundry.utils.randomID(8)}`,
+        name,
+        [list === "foods" ? "cost" : "fee"]: cost
       }]
     });
 
-    ridisegnaTutte();
+    redrawAll();
   },
 
   /**
    * Il master accredita o addebita direttamente: possiede ogni scheda,
    * quindi non serve nessuna busta — scrive e basta, e segna il registro.
    */
-  async _onPaga(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
+  async _onPay(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (!actor) return;
 
-    const riga = target.closest("[data-riga]");
-    const importo = Math.floor(Number(riga?.querySelector('[name="importo"]')?.value ?? 0));
-    const causale = (riga?.querySelector('[name="causale"]')?.value ?? "").trim();
-    const segno = target.dataset.segno === "meno" ? -1 : 1;
+    const row = target.closest("[data-row]");
+    const amount = Math.floor(Number(row?.querySelector('[name="amount"]')?.value ?? 0));
+    const reason = (row?.querySelector('[name="reason"]')?.value ?? "").trim();
+    const mark = target.dataset.mark === "less" ? -1 : 1;
 
-    if (!Number.isFinite(importo) || importo <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       ui.notifications.warn(game.i18n.localize("CPRX.BankAmountNotValid"));
       return;
     }
 
-    if (!(await accredita(attore, segno * importo, causale))) {
+    if (!(await credit(actor, mark * amount, reason))) {
       ui.notifications.warn(game.i18n.localize("CPRX.BankNotApplicable"));
       return;
     }
 
-    await segnaMovimento(attore, {
+    await markMovement(actor, {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      importo: segno * importo,
-      causale,
-      controparte: game.i18n.localize("CPRX.BankFixer")
+      when: now(), world: timeWorld(),
+      amount: mark * amount,
+      reason,
+      counterpart: game.i18n.localize("CPRX.BankFixer")
     });
 
     ui.notifications.info(game.i18n.format("CPRX.BankDone", {
-      quanto: segno * importo, nome: attore.name
+      howMuch: mark * amount, name: actor.name
     }));
 
-    Agent.istanze.get(attore.id)?.aggiorna();
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
@@ -297,52 +297,52 @@ export const azioni = {
    * nel suo registro e gli risponde nel filo, cosi' il giocatore sa che e'
    * arrivato e da chi.
    */
-  async _onRichiestaPaga(event, target) {
-    const voce = richiesteAlMaster().find(v => v.idVoce === target.dataset.richiesta);
-    if (!voce) return;
-    const attore = game.actors.get(voce.daAttore) ?? attorePerNumero(voce.da);
-    const quanto = Math.floor(Number(voce.richiesta.importo));
-    if (!attore || !(quanto > 0)) return;
+  async _onRequestPay(event, target) {
+    const entry = requestsToMaster().find(v => v.idEntry === target.dataset.request);
+    if (!entry) return;
+    const actor = game.actors.get(entry.fromActor) ?? actorForNumber(entry.from);
+    const howMuch = Math.floor(Number(entry.request.amount));
+    if (!actor || !(howMuch > 0)) return;
 
     // Paga e risponde il PNG a cui l'hanno chiesta, non quello attivo.
-    const master = identitaMaster(voce._identita);
-    const causale = voce.richiesta.causale || game.i18n.localize("CPRX.BankWithoutReason");
-    if (!(await accredita(attore, quanto, causale))) {
+    const master = identityMaster(entry._identity);
+    const reason = entry.request.reason || game.i18n.localize("CPRX.BankWithoutReason");
+    if (!(await credit(actor, howMuch, reason))) {
       ui.notifications.warn(game.i18n.localize("CPRX.BankNotApplicable"));
       return;
     }
-    await segnaMovimento(attore, {
+    await markMovement(actor, {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      importo: quanto,
-      causale,
-      controparte: master.nome || game.i18n.localize("CPRX.BankFixer")
+      when: now(), world: timeWorld(),
+      amount: howMuch,
+      reason,
+      counterpart: master.name || game.i18n.localize("CPRX.BankFixer")
     });
-    await chiudiRichiestaMaster(voce.idVoce, master.id);
+    await closeRequestMaster(entry.idEntry, master.id);
 
-    if (master.numero) {
-      await invia({
-        tipo: TIPO.SMS,
-        testo: game.i18n.format("CPRX.RequestPaidText", { quanto, causale }),
-        da: master.numero,
-        a: normalizzaNumero(voce.da),
-        daNome: master.nome,
-        daAttore: null,
-        aAttore: attore,
-        daMaster: true,
-        anonimo: false
+    if (master.number) {
+      await send({
+        type: TYPE.SMS,
+        text: game.i18n.format("CPRX.RequestPaidText", { howMuch, reason }),
+        from: master.number,
+        to: normalizeNumber(entry.from),
+        fromName: master.name,
+        fromActor: null,
+        toActor: actor,
+        fromMaster: true,
+        anonymous: false
       });
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.BankDone", { quanto, nome: attore.name }));
-    Agent.istanze.get(attore.id)?.aggiorna();
+    ui.notifications.info(game.i18n.format("CPRX.BankDone", { howMuch, name: actor.name }));
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
   /** «Rifiuta»: la richiesta si chiude e non si muove niente. */
-  async _onRichiestaRifiuta(event, target) {
-    const voce = richiesteAlMaster().find(v => v.idVoce === target.dataset.richiesta);
-    if (voce) await chiudiRichiestaMaster(voce.idVoce, voce._identita);
+  async _onRequestDecline(event, target) {
+    const entry = requestsToMaster().find(v => v.idEntry === target.dataset.request);
+    if (entry) await closeRequestMaster(entry.idEntry, entry._identity);
     this.render();
   },
 };

@@ -1,10 +1,10 @@
-  {{#if vistaZiggurat}}
+  {{#if viewZiggurat}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     {{!-- Lo sportello unico: si sfoglia per categoria e si cerca. Lo
@@ -17,51 +17,51 @@
     </div>
 
     <div class="agent-packs">
-      <button type="button" class="agent-tab {{#unless filtroAttivo}}attiva{{/unless}}"
-              data-action="zigguratCategory" data-categoria="">
+      <button type="button" class="agent-tab {{#unless filterEnabled}}active{{/unless}}"
+              data-action="zigguratCategory" data-category="">
         {{localize "CPRX.AllTheCategories"}}
       </button>
-      {{#each categorie}}
-      <button type="button" class="agent-tab {{#if this.attiva}}attiva{{/if}}"
-              data-action="zigguratCategory" data-categoria="{{this.chiave}}">
-        {{this.etichetta}} {{#if this.conteggio}}<b>{{this.conteggio}}</b>{{/if}}
+      {{#each categories}}
+      <button type="button" class="agent-tab {{#if this.active}}active{{/if}}"
+              data-action="zigguratCategory" data-category="{{this.key}}">
+        {{this.label}} {{#if this.conteggio}}<b>{{this.conteggio}}</b>{{/if}}
       </button>
       {{/each}}
     </div>
 
-    {{#if dbVuoto}}
+    {{#if dbEmpty}}
     <p class="agent-empty">{{localize "CPRX.ZigguratDbEmpty"}}</p>
     {{else}}
-      {{#if vuoto}}
+      {{#if empty}}
       <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
       {{else}}
       <ul class="agent-list">
-        {{#each voci}}
+        {{#each entries}}
         <li class="agent-entry-zig">
           <div class="agent-zig-top">
-            <span class="agent-entry-title">{{this.nome}}</span>
-            <span class="agent-label">{{this.categoria}}</span>
+            <span class="agent-entry-title">{{this.name}}</span>
+            <span class="agent-label">{{this.category}}</span>
           </div>
-          {{#if this.zona}}<span class="agent-entry-under">{{this.zona}}</span>{{/if}}
-          {{#if this.testo}}<p class="agent-zig-text">{{this.testo}}</p>{{/if}}
+          {{#if this.zone}}<span class="agent-entry-under">{{this.zone}}</span>{{/if}}
+          {{#if this.text}}<p class="agent-zig-text">{{this.text}}</p>{{/if}}
         </li>
         {{/each}}
       </ul>
       {{/if}}
     {{/if}}
 
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.ZigguratCity"}}</span>
       <span class="agent-rule"></span>
     </div>
     <div class="agent-row">
-      <input type="text" name="citta" value="{{citta}}" placeholder="Night City" />
+      <input type="text" name="city" value="{{city}}" placeholder="Night City" />
       <button type="button" class="agent-button-text" data-action="zigguratSave">
         <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}</button>
     </div>
 
-    {{#if attiva}}
+    {{#if active}}
     <button type="button" class="agent-primary agent-confirm" data-action="zigguratConsult">
       <i class="fa-solid fa-city"></i> {{localize "CPRX.ZigguratConsult"}} (+{{bonus}})
     </button>

@@ -1,0 +1,126 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">Casellario NCPD</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">Nome *</span>
+        <input type="text" name="sheetName" value="Rogue" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Alias</span>
+        <input type="text" name="sheetAlias" value="R" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Taglia</span>
+        <input type="text" name="sheetCut" value="5000" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Mandati</span>
+        <input type="text" name="sheetSent" value="M" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Precedenti</span>
+        <textarea name="sheetPrevious" rows="3">P</textarea>
+      </label>
+
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="fileSave">
+          <i class="fa-solid fa-floppy-disk"></i> Salva
+        </button>
+        <button type="button" data-action="fileCancel">Annulla</button>
+      </div>
+
+      <button type="button" class="agent-red agent-confirm" data-action="fileRemove"
+              data-id="1">
+        <i class="fa-solid fa-trash"></i> Elimina
+      </button>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

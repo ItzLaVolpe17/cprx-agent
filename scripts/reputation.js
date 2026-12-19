@@ -4,7 +4,7 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 
 /* --- reputazione ------------------------------------------------------ */
@@ -24,15 +24,15 @@ import {
  * `modules/datamodels/actor/mixins/common-schema.js` e lo usa
  * `_createFacedownRoll()` per tirare COOL + REP.
  */
-export function trovaReputazione(attore) {
-  const rep = attore?.system?.reputation;
-  if (!rep || typeof rep !== "object") return { valore: null, registro: [] };
+export function findReputation(actor) {
+  const rep = actor?.system?.reputation;
+  if (!rep || typeof rep !== "object") return { value: null, log: [] };
 
-  const valore = Number(rep.value);
+  const value = Number(rep.value);
   return {
-    valore: Number.isFinite(valore) ? valore : null,
+    value: Number.isFinite(value) ? value : null,
     // Le transazioni del sistema sono array di stringhe: `[frase, motivo]`.
-    registro: Array.isArray(rep.transactions) ? rep.transactions : []
+    log: Array.isArray(rep.transactions) ? rep.transactions : []
   };
 }
 
@@ -46,26 +46,26 @@ export function trovaReputazione(attore) {
  * (`repPubblica`), perche' quello e' il punto in cui un tavolo decide
  * quanto pesa la fama, e cambia da campagna a campagna.
  */
-export const LIVELLI_REP = [
-  { da: 9, etichetta: "CPRX.RepLegend" },
-  { da: 7, etichetta: "CPRX.RepRegion" },
-  { da: 5, etichetta: "CPRX.RepCity" },
-  { da: 3, etichetta: "CPRX.RepDistrict" },
-  { da: 1, etichetta: "CPRX.RepRound" },
-  { da: -99, etichetta: "CPRX.RepNobody" }
+export const LEVELS_REP = [
+  { from: 9, label: "CPRX.RepLegend" },
+  { from: 7, label: "CPRX.RepRegion" },
+  { from: 5, label: "CPRX.RepCity" },
+  { from: 3, label: "CPRX.RepDistrict" },
+  { from: 1, label: "CPRX.RepRound" },
+  { from: -99, label: "CPRX.RepNobody" }
 ];
 
-export function livelloRep(valore) {
-  const n = Number(valore);
-  if (!Number.isFinite(n)) return LIVELLI_REP[LIVELLI_REP.length - 1];
-  return LIVELLI_REP.find(l => n >= l.da) ?? LIVELLI_REP[LIVELLI_REP.length - 1];
+export function levelRep(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return LEVELS_REP[LEVELS_REP.length - 1];
+  return LEVELS_REP.find(l => n >= l.from) ?? LEVELS_REP[LEVELS_REP.length - 1];
 }
 
 /** Sopra questa soglia il nome gira da solo: non serve conoscerti. */
-export function repPubblica(valore) {
-  const soglia = Number(game.settings.get(MODULO, "repPubblica"));
-  const n = Number(valore);
-  return Number.isFinite(n) && Number.isFinite(soglia) && n >= soglia;
+export function repPublish(value) {
+  const threshold = Number(game.settings.get(MODULE, "repPublish"));
+  const n = Number(value);
+  return Number.isFinite(n) && Number.isFinite(threshold) && n >= threshold;
 }
 
 /**
@@ -74,21 +74,21 @@ export function repPubblica(valore) {
  * lingua del tavolo. Farlo a mano vorrebbe dire scrivere due campi e
  * inventarsi la frase, cioe' rifare peggio una cosa che c'e'.
  */
-export async function muoviReputazione(attore, quanto, motivo) {
-  const delta = Math.trunc(Number(quanto));
-  if (!attore?.isOwner || !Number.isFinite(delta) || delta === 0) return false;
+export async function moveReputation(actor, howMuch, reason) {
+  const delta = Math.trunc(Number(howMuch));
+  if (!actor?.isOwner || !Number.isFinite(delta) || delta === 0) return false;
 
-  if (typeof attore.deltaLedgerProperty !== "function") {
+  if (typeof actor.deltaLedgerProperty !== "function") {
     console.warn("cprx-agent | il sistema non espone deltaLedgerProperty");
     return false;
   }
 
   try {
-    await attore.deltaLedgerProperty("reputation", delta,
-      motivo || game.i18n.localize("CPRX.RepWithoutReason"));
+    await actor.deltaLedgerProperty("reputation", delta,
+      reason || game.i18n.localize("CPRX.RepWithoutReason"));
     return true;
-  } catch (errore) {
-    console.warn("cprx-agent | reputazione non scrivibile:", errore);
+  } catch (error) {
+    console.warn("cprx-agent | reputazione non scrivibile:", error);
     return false;
   }
 }

@@ -7,34 +7,34 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO, adesso, paga
+  MODULE, now, pay
 } from "../common.js";
 import {
-  segnaMovimento
+  markMovement
 } from "../bank.js";
 import {
-  iniziali
+  initials
 } from "../hiding.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  settimanaDiGioco
+  weekOfGame
 } from "../time.js";
 import {
-  ELO_ABBONAMENTO, ELO_ABILITA, ELO_ARMERIA, ELO_CREAZIONE, ELO_GP_PER_EB,
-  ELO_INCANTESIMI, ELO_INCANTESIMI_NOTI, ELO_LUOGHI, ELO_PACCHI_GP,
-  ELO_PIETRA_PREZZO, ELO_PIETRE_PACCO, ELO_RANGHI_STAT, ELO_RANGO_MAX,
-  ELO_SERVER, ELO_STAT, ELO_TASSA_MORTE, ELO_TITOLI, ELO_VALORE_RANGO_10,
-  eloAbbonamentoIncluso, eloAbilitaAttuali, eloEvolvi, eloHaMagia,
-  eloNomePietra, eloPf, eloRango, eloSali, eloScelteSalita, eloStatAttuali,
-  eloTiraIncantesimi, eloTitolo, eloValidaCreazione, interoFra, statoElflines
+  ELO_SUBSCRIPTION, ELO_SKILL, ELO_ARMORY, ELO_CREATION, ELO_GP_FOR_EB,
+  ELO_SPELLS, ELO_SPELLS_KNOWN, ELO_LUOGHI, ELO_PARCELS_GP,
+  ELO_STONE_PRICE, ELO_STONES_PARCEL, ELO_RANGHI_STAT, ELO_RANK_MAX,
+  ELO_SERVER, ELO_STAT, ELO_TAX_DEATH, ELO_TITLES, ELO_VALUE_RANK_10,
+  eloSubscriptionIncluded, eloSkillCurrent, eloEvolve, eloHaMagic,
+  eloNameStone, eloHp, eloRank, eloRankUp, eloChoicesSalita, eloStatCurrent,
+  eloRollSpells, eloTitle, eloValidCreation, integerIn, statusElflines
 } from "../elflines.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Elflines Online Elftracker. Tre facce: la creazione dell'elfo secondo il
@@ -42,266 +42,266 @@ export const metodi = {
    * inventata), il modulo per cambiare nome, Elfline e campo, e la scheda —
    * quattro linguette: elfo, abilita', zaino e magia.
    */
-  _contestoElflines() {
-    const stato = statoElflines(this.attore);
-    const t = (chiave) => game.i18n.localize(chiave);
+  _contextElflines() {
+    const status = statusElflines(this.actor);
+    const t = (key) => game.i18n.localize(key);
     const sigla = (k) => t(`CPRX.EloStat_${k}`);
-    const nomeAbilita = (k) => t(`CPRX.EloSkill_${k}`);
-    const nomeTitolo = (k) => (k ? ELO_TITOLI[k] : "");
-    const valido = stato && !stato.vecchio;
+    const nameSkill = (k) => t(`CPRX.EloSkill_${k}`);
+    const nameTitle = (k) => (k ? ELO_TITLES[k] : "");
+    const valid = status && !status.old;
 
     const base = {
-      vistaElflines: true,
-      eloCollegato: !!valido,
-      eloVecchio: !!stato?.vecchio,
-      eloRequisiti: t("CPRX.EloRequirements")
+      viewElflines: true,
+      eloLinked: !!valid,
+      eloOld: !!status?.old,
+      eloRequirements: t("CPRX.EloRequirements")
     };
 
     // ---- creazione -------------------------------------------------------
-    if (!valido) {
-      if (!this.stato.eloCrea) return base;
+    if (!valid) {
+      if (!this.status.eloCreate) return base;
       // Di serie le STAT sono gia' spese tutte (6 6 6 6 6 5 5 5 5 = 50): chi
       // crea sposta punti, non riempie nove caselle vuote.
-      const statSerie = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
-      const opzioni = (da, a, attuale) => Array.from({ length: a - da + 1 }, (_, i) => ({
-        valore: da + i, scelto: da + i === attuale
+      const statDefault = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
+      const options = (da, a, current) => Array.from({ length: a - da + 1 }, (_, i) => ({
+        value: da + i, chosen: da + i === current
       }));
       return {
         ...base,
-        eloCrea: true,
-        eloNome: stato?.nome ?? "",
-        eloElfline: stato?.elfline ?? "",
-        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNoTitle"), scelto: true },
-          ...Object.keys(ELO_TITOLI).map(k => ({ valore: k, etichetta: ELO_TITOLI[k], scelto: false }))],
-        eloRegole: game.i18n.format("CPRX.EloRulesCreation", {
-          stat: ELO_CREAZIONE.puntiStat, min: ELO_CREAZIONE.statMin, max: ELO_CREAZIONE.statMax,
-          abilita: ELO_CREAZIONE.puntiAbilita, tetto: ELO_CREAZIONE.abilitaMax
+        eloCreate: true,
+        eloName: status?.name ?? "",
+        eloElfline: status?.elfline ?? "",
+        eloTitles: [{ value: "", label: t("CPRX.EloNoTitle"), chosen: true },
+          ...Object.keys(ELO_TITLES).map(k => ({ value: k, label: ELO_TITLES[k], chosen: false }))],
+        eloRules: game.i18n.format("CPRX.EloRulesCreation", {
+          stat: ELO_CREATION.pointsStat, min: ELO_CREATION.statMin, max: ELO_CREATION.statMax,
+          skill: ELO_CREATION.pointsSkill, cap: ELO_CREATION.skillMax
         }),
-        eloPuntiStat: ELO_CREAZIONE.puntiStat,
-        eloPuntiAbilita: ELO_CREAZIONE.puntiAbilita,
-        eloStatModulo: ELO_STAT.map(k => ({
-          chiave: k, sigla: sigla(k),
-          opzioni: opzioni(ELO_CREAZIONE.statMin, ELO_CREAZIONE.statMax, statSerie[k])
+        eloPointsStat: ELO_CREATION.pointsStat,
+        eloPointsSkill: ELO_CREATION.pointsSkill,
+        eloStatForm: ELO_STAT.map(k => ({
+          key: k, sigla: sigla(k),
+          options: options(ELO_CREATION.statMin, ELO_CREATION.statMax, statDefault[k])
         })),
-        eloAbilitaModulo: ELO_ABILITA.map(a => {
-          const min = a.lingua ? ELO_CREAZIONE.lingua : 0;
+        eloSkillForm: ELO_SKILL.map(a => {
+          const min = a.lingua ? ELO_CREATION.lingua : 0;
           return {
-            chiave: a.chiave, nome: nomeAbilita(a.chiave), stat: sigla(a.stat),
-            x2: !!a.x2, lingua: !!a.lingua, magia: !!a.magia,
-            costo: a.x2 ? 2 : 1, gratis: min,
-            opzioni: opzioni(min, ELO_CREAZIONE.abilitaMax, min)
+            key: a.key, name: nameSkill(a.key), stat: sigla(a.stat),
+            x2: !!a.x2, lingua: !!a.lingua, magic: !!a.magic,
+            cost: a.x2 ? 2 : 1, free: min,
+            options: options(min, ELO_CREATION.skillMax, min)
           };
         }),
-        eloPietraPrezzo: ELO_PIETRA_PREZZO
+        eloStonePrice: ELO_STONE_PRICE
       };
     }
 
     // ---- modulo dell'identita' ------------------------------------------
-    if (this.stato.modifica === "elflines") {
+    if (this.status.edit === "elflines") {
       return {
         ...base,
-        eloModulo: true,
-        eloNome: stato.nome,
-        eloElfline: stato.elfline,
-        eloCampi: ELO_LUOGHI.map(v => ({ valore: v, etichetta: v, scelto: v === stato.campo })),
-        eloTitoli: [{ valore: "", etichetta: t("CPRX.EloNoTitle"), scelto: !stato.aspira },
-          ...Object.keys(ELO_TITOLI).map(k => ({ valore: k, etichetta: ELO_TITOLI[k], scelto: k === stato.aspira }))],
-        eloHaTitolo: !!eloTitolo(stato)
+        eloForm: true,
+        eloName: status.name,
+        eloElfline: status.elfline,
+        eloFields: ELO_LUOGHI.map(v => ({ value: v, label: v, chosen: v === status.field })),
+        eloTitles: [{ value: "", label: t("CPRX.EloNoTitle"), chosen: !status.aims },
+          ...Object.keys(ELO_TITLES).map(k => ({ value: k, label: ELO_TITLES[k], chosen: k === status.aims }))],
+        eloHaTitle: !!eloTitle(status)
       };
     }
 
     // ---- la scheda ------------------------------------------------------
-    const rango = eloRango(stato);
-    const statOra = eloStatAttuali(stato);
-    const abilitaOra = eloAbilitaAttuali(stato);
-    const titolo = eloTitolo(stato);
-    const pf = eloPf(statOra);
-    const pfAttuali = stato.pf === null ? pf.max : Math.min(stato.pf, pf.max);
-    const scheda = ["elfo", "abilita", "zaino", "magia"].includes(this.stato.eloScheda) ? this.stato.eloScheda : "elfo";
-    const numero = (n) => Number(n).toLocaleString(game.i18n.lang);
+    const rank = eloRank(status);
+    const statTime = eloStatCurrent(status);
+    const skillTime = eloSkillCurrent(status);
+    const title = eloTitle(status);
+    const pf = eloHp(statTime);
+    const hpCurrent = status.hp === null ? pf.max : Math.min(status.hp, pf.max);
+    const sheet = ["elf", "skill", "backpack", "magic"].includes(this.status.eloSheet) ? this.status.eloSheet : "elf";
+    const number = (n) => Number(n).toLocaleString(game.i18n.lang);
 
-    const contesto = {
+    const context = {
       ...base,
-      eloSchede: ["elfo", "abilita", "zaino", "magia"].map(k => ({
-        chiave: k, etichetta: t(`CPRX.EloSheet_${k}`), attiva: k === scheda
+      eloSheets: ["elf", "skill", "backpack", "magic"].map(k => ({
+        key: k, label: t(`CPRX.EloSheet_${k}`), active: k === sheet
       })),
-      eloInElfo: scheda === "elfo",
-      eloInAbilita: scheda === "abilita",
-      eloInZaino: scheda === "zaino",
-      eloInMagia: scheda === "magia",
+      eloInElf: sheet === "elf",
+      eloInSkill: sheet === "skill",
+      eloInBackpack: sheet === "backpack",
+      eloInMagic: sheet === "magic",
       elo: {
-        nome: stato.nome,
-        iniziale: iniziali(stato.nome),
-        elfline: stato.elfline,
+        name: status.name,
+        initial: initials(status.name),
+        elfline: status.elfline,
         server: ELO_SERVER,
-        campo: stato.campo,
-        rango,
-        rangoMax: ELO_RANGO_MAX,
-        rangoPct: Math.round(rango / ELO_RANGO_MAX * 100),
-        titolo: nomeTitolo(titolo),
-        aspira: !titolo && stato.aspira ? ELO_TITOLI[stato.aspira] : "",
-        oro: numero(stato.oro),
-        malattia: stato.malattia,
-        valoreAccount: rango >= ELO_RANGO_MAX ? ELO_VALORE_RANGO_10 : 0
+        field: status.field,
+        rank,
+        rankMax: ELO_RANK_MAX,
+        rankPct: Math.round(rank / ELO_RANK_MAX * 100),
+        title: nameTitle(title),
+        aims: !title && status.aims ? ELO_TITLES[status.aims] : "",
+        gold: number(status.gold),
+        sickness: status.sickness,
+        valueAccount: rank >= ELO_RANK_MAX ? ELO_VALUE_RANK_10 : 0
       }
     };
 
-    if (scheda === "elfo") {
-      const malato = stato.malattia;
-      contesto.eloPf = {
-        attuali: pfAttuali, max: pf.max, grave: pf.grave, morte: pf.morte,
-        pct: pf.max ? Math.round(pfAttuali / pf.max * 100) : 0,
-        ferito: pfAttuali > 0 && pfAttuali <= pf.grave,
-        zero: pfAttuali <= 0
+    if (sheet === "elf") {
+      const malato = status.sickness;
+      context.eloHp = {
+        current: hpCurrent, max: pf.max, serious: pf.serious, death: pf.death,
+        pct: pf.max ? Math.round(hpCurrent / pf.max * 100) : 0,
+        ferito: hpCurrent > 0 && hpCurrent <= pf.serious,
+        zero: hpCurrent <= 0
       };
-      contesto.eloStat = ELO_STAT.map(k => ({
-        chiave: k, sigla: sigla(k),
-        valore: k === "move" && malato ? 1 : statOra[k],
-        cresciuta: statOra[k] > stato.stat[k],
+      context.eloStat = ELO_STAT.map(k => ({
+        key: k, sigla: sigla(k),
+        value: k === "move" && malato ? 1 : statTime[k],
+        cresciuta: statTime[k] > status.stat[k],
         malata: k === "move" && malato
       }));
-      const incluso = eloAbbonamentoIncluso(this.attore);
-      contesto.eloAbbonamento = {
-        incluso, attivo: stato.abbonamento, prezzo: ELO_ABBONAMENTO,
-        testo: incluso ? t("CPRX.EloSubscriptionIncluded")
-          : game.i18n.format(stato.abbonamento ? "CPRX.EloSubscriptionActive" : "CPRX.EloSubscriptionSuspended",
-            { prezzo: ELO_ABBONAMENTO })
+      const included = eloSubscriptionIncluded(this.actor);
+      context.eloSubscription = {
+        included, enabled: status.subscription, price: ELO_SUBSCRIPTION,
+        text: included ? t("CPRX.EloSubscriptionIncluded")
+          : game.i18n.format(status.subscription ? "CPRX.EloSubscriptionActive" : "CPRX.EloSubscriptionSuspended",
+            { price: ELO_SUBSCRIPTION })
       };
-      contesto.eloTassa = numero(ELO_TASSA_MORTE);
+      context.eloTax = number(ELO_TAX_DEATH);
 
-      const scelte = eloScelteSalita(stato);
-      contesto.eloPuoSalire = !!scelte;
-      contesto.eloPuoScendere = stato.progressi.length > 0;
-      if (scelte && this.stato.eloSali) {
-        contesto.eloSali = {
-          prossimo: scelte.prossimo,
-          stat: scelte.tipo === "stat",
-          nota: game.i18n.format(scelte.tipo === "stat" ? "CPRX.EloRankUpStatNote" : "CPRX.EloRankUpSkillNote",
-            { rango: scelte.prossimo }),
-          titoloInArrivo: scelte.prossimo === ELO_RANGHI_STAT,
-          voci: scelte.tipo === "stat"
+      const choices = eloChoicesSalita(status);
+      context.eloCanRankUp = !!choices;
+      context.eloCanScendere = status.progressi.length > 0;
+      if (choices && this.status.eloRankUp) {
+        context.eloRankUp = {
+          next: choices.next,
+          stat: choices.type === "stat",
+          note: game.i18n.format(choices.type === "stat" ? "CPRX.EloRankUpStatNote" : "CPRX.EloRankUpSkillNote",
+            { rank: choices.next }),
+          titleInIncoming: choices.next === ELO_RANGHI_STAT,
+          entries: choices.type === "stat"
             ? ELO_STAT.map(k => ({
-              chiave: k, sigla: sigla(k), valore: statOra[k], possibile: scelte.stat.includes(k)
+              key: k, sigla: sigla(k), value: statTime[k], possibile: choices.stat.includes(k)
             }))
             : [],
-          doppie: (scelte.doppie ?? []).map(k => ({ chiave: k, nome: nomeAbilita(k), livello: abilitaOra[k], dopo: abilitaOra[k] + 2 })),
-          singole: (scelte.singole ?? []).map(k => ({ chiave: k, nome: nomeAbilita(k), livello: abilitaOra[k], dopo: abilitaOra[k] + 2 }))
+          doppie: (choices.doppie ?? []).map(k => ({ key: k, name: nameSkill(k), level: skillTime[k], after: skillTime[k] + 2 })),
+          singole: (choices.singole ?? []).map(k => ({ key: k, name: nameSkill(k), level: skillTime[k], after: skillTime[k] + 2 }))
         };
       }
     }
 
-    if (scheda === "abilita") {
-      const righe = ELO_ABILITA
-        .filter(a => !a.magia || eloHaMagia(stato))
+    if (sheet === "skill") {
+      const rows = ELO_SKILL
+        .filter(a => !a.magic || eloHaMagic(status))
         .map(a => ({
-          chiave: a.chiave, nome: nomeAbilita(a.chiave), stat: sigla(a.stat),
-          livello: abilitaOra[a.chiave],
-          base: statOra[a.stat] + abilitaOra[a.chiave],
-          x2: !!a.x2, cresciuta: abilitaOra[a.chiave] > stato.abilita[a.chiave]
+          key: a.key, name: nameSkill(a.key), stat: sigla(a.stat),
+          level: skillTime[a.key],
+          base: statTime[a.stat] + skillTime[a.key],
+          x2: !!a.x2, cresciuta: skillTime[a.key] > status.skill[a.key]
         }));
-      contesto.eloAbilitaUsate = righe.filter(r => r.livello > 0);
-      contesto.eloAbilitaVuote = righe.filter(r => r.livello === 0);
+      context.eloSkillUsate = rows.filter(r => r.level > 0);
+      context.eloSkillEmpty = rows.filter(r => r.level === 0);
     }
 
-    if (scheda === "zaino") {
-      contesto.eloArmeria = ELO_ARMERIA.map(v => {
+    if (sheet === "backpack") {
+      context.eloArmory = ELO_ARMORY.map(v => {
         const lotto = v.lotto ?? 1;
         return {
-          chiave: v.chiave,
-          nome: t(`CPRX.EloArmory_${v.chiave}`),
-          cpr: t(`CPRX.EloArmoryCpr_${v.chiave}`),
-          prezzo: numero(v.prezzo * lotto),
+          key: v.key,
+          name: t(`CPRX.EloArmory_${v.key}`),
+          cpr: t(`CPRX.EloArmoryCpr_${v.key}`),
+          price: number(v.price * lotto),
           lotto: lotto > 1 ? lotto : 0,
-          quanti: stato.zaino[v.chiave],
-          puoComprare: stato.oro >= v.prezzo * lotto
+          howMany: status.backpack[v.key],
+          canBuy: status.gold >= v.price * lotto
         };
       });
-      contesto.eloPacchi = ELO_PACCHI_GP.map(eb => ({ eb, gp: numero(eb * ELO_GP_PER_EB) }));
-      contesto.eloInZainoQualcosa = ELO_ARMERIA.some(v => stato.zaino[v.chiave] > 0);
+      context.eloParcels = ELO_PARCELS_GP.map(eb => ({ eb, gp: number(eb * ELO_GP_FOR_EB) }));
+      context.eloInBackpackSomething = ELO_ARMORY.some(v => status.backpack[v.key] > 0);
     }
 
-    if (scheda === "magia") {
-      const magia = stato.magia;
-      const sintonia = magia.sintonia;
-      const settimana = settimanaDiGioco();
-      contesto.eloMagia = {
-        pietre: magia.pietre,
+    if (sheet === "magic") {
+      const magic = status.magic;
+      const sintonia = magic.sintonia;
+      const week = weekOfGame();
+      context.eloMagic = {
+        stones: magic.stones,
         sintonia: !!sintonia,
-        nomePietra: sintonia ? eloNomePietra(sintonia.incantesimi, sintonia.potenziato) : "",
-        corrotta: magia.corrotta,
-        livello: abilitaOra.magia,
-        base: statOra.int + abilitaOra.magia,
-        incantesimi: (sintonia?.incantesimi ?? []).map(k => {
-          const voce = ELO_INCANTESIMI.find(i => i[0] === k);
-          const potenziato = sintonia.potenziato === k;
+        nameStone: sintonia ? eloNameStone(sintonia.spells, sintonia.upgraded) : "",
+        corrupted: magic.corrupted,
+        level: skillTime.magic,
+        base: statTime.int + skillTime.magic,
+        spells: (sintonia?.spells ?? []).map(k => {
+          const entry = ELO_SPELLS.find(i => i[0] === k);
+          const upgraded = sintonia.upgraded === k;
           return {
-            chiave: k,
-            nome: t(`CPRX.EloSpell_${k}`),
-            sillaba: potenziato ? voce[3] : voce[2],
-            potenziato
+            key: k,
+            name: t(`CPRX.EloSpell_${k}`),
+            sillaba: upgraded ? entry[3] : entry[2],
+            upgraded
           };
         }),
-        modo: sintonia && magia.pietre > 0 ? (this.stato.eloMagiaModo ?? null) : null,
-        puoSintonizzare: !sintonia && magia.pietre > 0,
-        puoCambiare: !!sintonia && magia.pietre > 0,
-        brecciaPresa: magia.breccia === settimana,
-        prezzo: ELO_PIETRA_PREZZO,
-        pacco: ELO_PIETRE_PACCO
+        mode: sintonia && magic.stones > 0 ? (this.status.eloMagicMode ?? null) : null,
+        canSintonizzare: !sintonia && magic.stones > 0,
+        canChange: !!sintonia && magic.stones > 0,
+        breachPresa: magic.breach === week,
+        price: ELO_STONE_PRICE,
+        parcel: ELO_STONES_PARCEL
       };
-      contesto.eloMagiaPotenzia = contesto.eloMagia.modo === "potenzia";
-      contesto.eloMagiaEvolvi = contesto.eloMagia.modo === "evolvi";
+      context.eloMagicUpgrade = context.eloMagic.mode === "upgrade";
+      context.eloMagicEvolve = context.eloMagic.mode === "evolve";
     }
 
-    return contesto;
+    return context;
   },
 
   /* --- Elftracker --------------------------------------------------- */
 
   /** Scrive l'account per intero, nella forma nuova. */
-  async _scriviElflines(dati) {
-    await this.attore.unsetFlag(MODULO, "elflines");
-    await this.attore.setFlag(MODULO, "elflines", { ...dati, versione: 2 });
+  async _writeElflines(data) {
+    await this.actor.unsetFlag(MODULE, "elflines");
+    await this.actor.setFlag(MODULE, "elflines", { ...data, version: 2 });
   },
 
   /**
    * Gli eurodollari veri che entrano nel gioco: gp, pietre, l'abbonamento.
    * Passano dalla Banca come tutto il resto, con la riga nel registro.
    */
-  async _spendiEb(importo, causale) {
-    if (!(await paga(this.attore, importo, causale))) {
+  async _spendiEb(amount, reason) {
+    if (!(await pay(this.actor, amount, reason))) {
       ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return false;
     }
-    await segnaMovimento(this.attore, {
+    await markMovement(this.actor, {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      importo: -Math.abs(importo),
-      causale,
-      controparte: "Segotari"
+      when: now(), world: timeWorld(),
+      amount: -Math.abs(amount),
+      reason,
+      counterpart: "Segotari"
     });
     return true;
   },
 };
 
-export const azioni = {
+export const actions = {
 
-  _onEloScheda(event, target) {
-    this.stato = { ...this.stato, eloScheda: target.dataset.scheda, eloSali: false, eloMagiaModo: null };
+  _onEloSheet(event, target) {
+    this.status = { ...this.status, eloSheet: target.dataset.sheet, eloRankUp: false, eloMagicMode: null };
     this.render();
   },
 
-  _onEloNuovo() {
-    this.stato = { ...this.stato, eloCrea: true };
+  _onEloNew() {
+    this.status = { ...this.status, eloCreate: true };
     this.render();
   },
 
-  _onEloModifica() {
-    this.stato = { ...this.stato, modifica: "elflines" };
+  _onEloEdit() {
+    this.status = { ...this.status, edit: "elflines" };
     this.render();
   },
 
-  _onEloAnnulla() {
-    this.stato = { ...this.stato, modifica: null, eloCrea: false };
+  _onEloCancel() {
+    this.status = { ...this.status, edit: null, eloCreate: false };
     this.render();
   },
 
@@ -310,87 +310,87 @@ export const azioni = {
    * controlla qui `eloValidaCreazione()`: a un tasto acceso si arriva anche
    * togliendo `disabled` dal DOM.
    */
-  async _onEloCrea() {
-    if (!this.puoScrivere) return;
+  async _onEloCreate() {
+    if (!this.canWrite) return;
     const radice = this.element;
-    const leggi = (nome) => (radice.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const nome = leggi("eloNome");
-    if (!nome) {
+    const read = (name) => (radice.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const name = read("eloName");
+    if (!name) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
-    const stat = Object.fromEntries(ELO_STAT.map(k => [k, Number.parseInt(leggi(`eloStat-${k}`), 10)]));
-    const abilita = Object.fromEntries(ELO_ABILITA.map(a => [a.chiave, Number.parseInt(leggi(`eloAbil-${a.chiave}`), 10) || 0]));
-    const pietra = !!radice.querySelector('[name="eloPietra"]')?.checked;
-    if (!pietra) abilita.magia = 0;
+    const stat = Object.fromEntries(ELO_STAT.map(k => [k, Number.parseInt(read(`eloStat-${k}`), 10)]));
+    const skill = Object.fromEntries(ELO_SKILL.map(a => [a.key, Number.parseInt(read(`eloSkill-${a.key}`), 10) || 0]));
+    const stone = !!radice.querySelector('[name="eloStone"]')?.checked;
+    if (!stone) skill.magic = 0;
 
-    const esito = eloValidaCreazione({ stat, abilita, pietra });
-    if (!esito.ok) {
+    const outcome = eloValidCreation({ stat, skill, stone });
+    if (!outcome.ok) {
       ui.notifications.warn(game.i18n.format("CPRX.EloCreateNotValid", {
-        stat: esito.puntiStat, maxStat: ELO_CREAZIONE.puntiStat,
-        abilita: esito.puntiAbilita, maxAbilita: ELO_CREAZIONE.puntiAbilita
+        stat: outcome.pointsStat, maxStat: ELO_CREATION.pointsStat,
+        skill: outcome.pointsSkill, maxSkill: ELO_CREATION.pointsSkill
       }));
       return;
     }
-    if (pietra && !(await this._spendiEb(ELO_PIETRA_PREZZO, game.i18n.localize("CPRX.EloReasonStones")))) return;
+    if (stone && !(await this._spendiEb(ELO_STONE_PRICE, game.i18n.localize("CPRX.EloReasonStones")))) return;
 
-    const aspira = leggi("eloAspira");
-    await this._scriviElflines({
-      nome,
-      elfline: leggi("eloElfline"),
-      aspira: ELO_TITOLI[aspira] ? aspira : "",
-      campo: ELO_LUOGHI[0],
-      stat, abilita,
+    const aims = read("eloAims");
+    await this._writeElflines({
+      name,
+      elfline: read("eloElfline"),
+      aims: ELO_TITLES[aims] ? aims : "",
+      field: ELO_LUOGHI[0],
+      stat, skill,
       progressi: [],
-      oro: ELO_CREAZIONE.oro,
-      pf: null,
-      malattia: false,
-      zaino: {},
-      abbonamento: true,
-      magia: { pietre: pietra ? 1 : 0, sintonia: null, corrotta: false, breccia: null },
-      creato: adesso()
+      gold: ELO_CREATION.gold,
+      hp: null,
+      sickness: false,
+      backpack: {},
+      subscription: true,
+      magic: { stones: stone ? 1 : 0, sintonia: null, corrupted: false, breach: null },
+      created: now()
     });
-    this.stato = { ...this.stato, eloCrea: false, eloScheda: "zaino" };
+    this.status = { ...this.status, eloCreate: false, eloSheet: "backpack" };
     this.render();
   },
 
   /** Nome, Elfline, campo e titolo a cui aspira: il resto non si scrive a mano. */
-  async _onEloSalva() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const nome = leggi("eloNome");
-    if (!nome) {
+  async _onEloSave() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const name = read("eloName");
+    if (!name) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
-    const aspira = leggi("eloAspira");
-    const campo = leggi("eloCampo");
-    await this.attore.setFlag(MODULO, "elflines", {
-      nome,
-      elfline: leggi("eloElfline"),
-      aspira: ELO_TITOLI[aspira] ? aspira : "",
-      campo: ELO_LUOGHI.includes(campo) ? campo : stato.campo
+    const aims = read("eloAims");
+    const field = read("eloField");
+    await this.actor.setFlag(MODULE, "elflines", {
+      name,
+      elfline: read("eloElfline"),
+      aims: ELO_TITLES[aims] ? aims : "",
+      field: ELO_LUOGHI.includes(field) ? field : status.field
     });
-    this.stato = { ...this.stato, modifica: null };
+    this.status = { ...this.status, edit: null };
     this.render();
   },
 
   /** Cancella l'account. Le pietre e i gp comprati con eurodollari veri non tornano. */
-  async _onEloElimina() {
-    if (!this.puoScrivere) return;
-    const ok = await Agent._chiediConferma(
+  async _onEloRemove() {
+    if (!this.canWrite) return;
+    const ok = await Agent._askConfirm(
       game.i18n.localize("CPRX.EloRemove"),
       game.i18n.localize("CPRX.EloRemoveConfirm"));
     if (!ok) return;
-    await this.attore.unsetFlag(MODULO, "elflines");
-    this.stato = { ...this.stato, modifica: null, eloCrea: false, eloScheda: "elfo" };
+    await this.actor.unsetFlag(MODULE, "elflines");
+    this.status = { ...this.status, edit: null, eloCreate: false, eloSheet: "elf" };
     this.render();
   },
 
-  _onEloSaliApri() {
-    this.stato = { ...this.stato, eloSali: !this.stato.eloSali };
+  _onEloRankUpOpen() {
+    this.status = { ...this.status, eloRankUp: !this.status.eloRankUp };
     this.render();
   },
 
@@ -399,38 +399,38 @@ export const azioni = {
    * (`data-stat`), un'abilita' (x2) (`data-abilita`), o le due abilita'
    * spuntate. Se `eloSali()` dice no, non si scrive niente.
    */
-  async _onEloSali(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
+  async _onEloRankUp(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
 
-    let scelta;
-    if (target.dataset.stat) scelta = { stat: target.dataset.stat };
-    else if (target.dataset.abilita) scelta = { abilita: [target.dataset.abilita] };
+    let choice;
+    if (target.dataset.stat) choice = { stat: target.dataset.stat };
+    else if (target.dataset.skill) choice = { skill: [target.dataset.skill] };
     else {
-      const spuntate = [...this.element.querySelectorAll('[name="eloDue"]:checked')].map(c => c.value);
-      scelta = { abilita: spuntate };
+      const spuntate = [...this.element.querySelectorAll('[name="eloTwo"]:checked')].map(c => c.value);
+      choice = { skill: spuntate };
     }
-    const progressi = eloSali(stato, scelta);
+    const progressi = eloRankUp(status, choice);
     if (!progressi) {
       ui.notifications.warn(game.i18n.localize("CPRX.EloRankUpNotValid"));
       return;
     }
-    await this.attore.setFlag(MODULO, "elflines", { progressi });
-    this.stato = { ...this.stato, eloSali: false };
+    await this.actor.setFlag(MODULE, "elflines", { progressi });
+    this.status = { ...this.status, eloRankUp: false };
     this.render();
   },
 
   /** Toglie l'ultimo Rango: serve a correggere un tasto premuto per sbaglio. */
-  async _onEloScendi() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio || !stato.progressi.length) return;
-    const ok = await Agent._chiediConferma(
+  async _onEloRankDown() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old || !status.progressi.length) return;
+    const ok = await Agent._askConfirm(
       game.i18n.localize("CPRX.EloRankDown"),
-      game.i18n.format("CPRX.EloRankDownConfirm", { rango: stato.progressi.length }));
+      game.i18n.format("CPRX.EloRankDownConfirm", { rank: status.progressi.length }));
     if (!ok) return;
-    await this.attore.setFlag(MODULO, "elflines", { progressi: stato.progressi.slice(0, -1) });
+    await this.actor.setFlag(MODULE, "elflines", { progressi: status.progressi.slice(0, -1) });
     this.render();
   },
 
@@ -438,16 +438,16 @@ export const azioni = {
    * I punti ferita. Fuori dal Miasma e fuori combattimento un elfo
    * stabilizzato torna al massimo in un minuto: «pieno» e' quel minuto.
    */
-  async _onEloPf(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    const max = eloPf(eloStatAttuali(stato)).max;
-    const ora = stato.pf === null ? max : Math.min(stato.pf, max);
-    const nuovo = target.dataset.pieno ? max
-      : interoFra(ora + (Number.parseInt(target.dataset.delta, 10) || 0), 0, max, ora);
-    if (nuovo === ora) return;
-    await this.attore.setFlag(MODULO, "elflines", { pf: nuovo >= max ? null : nuovo });
+  async _onEloHp(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    const max = eloHp(eloStatCurrent(status)).max;
+    const ora = status.hp === null ? max : Math.min(status.hp, max);
+    const fresh = target.dataset.full ? max
+      : integerIn(ora + (Number.parseInt(target.dataset.delta, 10) || 0), 0, max, ora);
+    if (fresh === ora) return;
+    await this.actor.setFlag(MODULE, "elflines", { hp: fresh >= max ? null : fresh });
     this.render();
   },
 
@@ -456,94 +456,94 @@ export const azioni = {
    * Chi non li ha si prende la Revive Sickness — MOVE a 1 — finche' non li
    * paga. I punti ferita tornano pieni: si rinasce.
    */
-  async _onEloMorte() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    const ok = await Agent._chiediConferma(
+  async _onEloDeath() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    const ok = await Agent._askConfirm(
       game.i18n.localize("CPRX.EloDeath"),
-      game.i18n.format("CPRX.EloDeathConfirm", { tassa: ELO_TASSA_MORTE, campo: stato.campo }));
+      game.i18n.format("CPRX.EloDeathConfirm", { tax: ELO_TAX_DEATH, field: status.field }));
     if (!ok) return;
-    const paga = stato.oro >= ELO_TASSA_MORTE;
-    await this.attore.setFlag(MODULO, "elflines", {
-      pf: null,
-      oro: paga ? stato.oro - ELO_TASSA_MORTE : stato.oro,
-      malattia: paga ? stato.malattia : true
+    const pay = status.gold >= ELO_TAX_DEATH;
+    await this.actor.setFlag(MODULE, "elflines", {
+      hp: null,
+      gold: pay ? status.gold - ELO_TAX_DEATH : status.gold,
+      sickness: pay ? status.sickness : true
     });
-    ui.notifications.info(game.i18n.format(paga ? "CPRX.EloDeathPaid" : "CPRX.EloDeathSickness",
-      { tassa: ELO_TASSA_MORTE }));
+    ui.notifications.info(game.i18n.format(pay ? "CPRX.EloDeathPaid" : "CPRX.EloDeathSickness",
+      { tax: ELO_TAX_DEATH }));
     this.render();
   },
 
-  async _onEloGuarisci() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio || !stato.malattia) return;
-    if (stato.oro < ELO_TASSA_MORTE) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: ELO_TASSA_MORTE }));
+  async _onEloHeal() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old || !status.sickness) return;
+    if (status.gold < ELO_TAX_DEATH) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: ELO_TAX_DEATH }));
       return;
     }
-    await this.attore.setFlag(MODULO, "elflines", { oro: stato.oro - ELO_TASSA_MORTE, malattia: false });
+    await this.actor.setFlag(MODULE, "elflines", { gold: status.gold - ELO_TAX_DEATH, sickness: false });
     this.render();
   },
 
   /** I gp che entrano ed escono a mano: il bottino, la ricompensa, la parte di un PK. */
-  async _onEloOro(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    const campo = this.element.querySelector('[name="eloOroImporto"]');
-    const importo = interoFra(campo?.value, 0, 999999999, 0);
-    if (!importo) return;
-    const segno = target.dataset.segno === "-" ? -1 : 1;
-    if (segno < 0 && importo > stato.oro) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: importo }));
+  async _onEloGold(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    const field = this.element.querySelector('[name="eloGoldAmount"]');
+    const amount = integerIn(field?.value, 0, 999999999, 0);
+    if (!amount) return;
+    const mark = target.dataset.mark === "-" ? -1 : 1;
+    if (mark < 0 && amount > status.gold) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: amount }));
       return;
     }
-    await this.attore.setFlag(MODULO, "elflines", { oro: stato.oro + segno * importo });
+    await this.actor.setFlag(MODULE, "elflines", { gold: status.gold + mark * amount });
     this.render();
   },
 
   /** «Paying to Win»: un eurodollaro, cento gp, quando vuoi. */
-  async _onEloCompraGp(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
+  async _onEloBuyGp(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
     const eb = Number.parseInt(target.dataset.eb, 10);
-    if (!stato || stato.vecchio || !ELO_PACCHI_GP.includes(eb)) return;
-    const causale = game.i18n.format("CPRX.EloReasonGp", { gp: eb * ELO_GP_PER_EB });
-    if (!(await this._spendiEb(eb, causale))) return;
-    const dopo = statoElflines(this.attore);
-    await this.attore.setFlag(MODULO, "elflines", { oro: dopo.oro + eb * ELO_GP_PER_EB });
+    if (!status || status.old || !ELO_PARCELS_GP.includes(eb)) return;
+    const reason = game.i18n.format("CPRX.EloReasonGp", { gp: eb * ELO_GP_FOR_EB });
+    if (!(await this._spendiEb(eb, reason))) return;
+    const after = statusElflines(this.actor);
+    await this.actor.setFlag(MODULE, "elflines", { gold: after.gold + eb * ELO_GP_FOR_EB });
     this.render();
   },
 
   /** L'armeria: si compra coi gp del gioco, non con gli eurodollari. */
-  async _onEloCompra(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    const voce = ELO_ARMERIA.find(v => v.chiave === target.dataset.chiave);
-    if (!stato || stato.vecchio || !voce) return;
-    const lotto = voce.lotto ?? 1;
-    const costo = voce.prezzo * lotto;
-    if (stato.oro < costo) {
-      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: costo }));
+  async _onEloBuy(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    const entry = ELO_ARMORY.find(v => v.key === target.dataset.key);
+    if (!status || status.old || !entry) return;
+    const lotto = entry.lotto ?? 1;
+    const cost = entry.price * lotto;
+    if (status.gold < cost) {
+      ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: cost }));
       return;
     }
-    await this.attore.setFlag(MODULO, "elflines", {
-      oro: stato.oro - costo,
-      zaino: { ...stato.zaino, [voce.chiave]: stato.zaino[voce.chiave] + lotto }
+    await this.actor.setFlag(MODULE, "elflines", {
+      gold: status.gold - cost,
+      backpack: { ...status.backpack, [entry.key]: status.backpack[entry.key] + lotto }
     });
     this.render();
   },
 
   /** Togliere dallo zaino: una freccia tirata, un'erba mangiata, un'arma persa. Non rende gp. */
-  async _onEloTogli(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    const voce = ELO_ARMERIA.find(v => v.chiave === target.dataset.chiave);
-    if (!stato || stato.vecchio || !voce || stato.zaino[voce.chiave] <= 0) return;
-    await this.attore.setFlag(MODULO, "elflines", {
-      zaino: { ...stato.zaino, [voce.chiave]: stato.zaino[voce.chiave] - 1 }
+  async _onEloTakeOff(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    const entry = ELO_ARMORY.find(v => v.key === target.dataset.key);
+    if (!status || status.old || !entry || status.backpack[entry.key] <= 0) return;
+    await this.actor.setFlag(MODULE, "elflines", {
+      backpack: { ...status.backpack, [entry.key]: status.backpack[entry.key] - 1 }
     });
     this.render();
   },
@@ -552,28 +552,28 @@ export const azioni = {
    * Attivare o sospendere l'abbonamento. Riattivarlo, se il vitto non lo
    * comprende, paga il mese subito: e' cosi' che si torna a giocare.
    */
-  async _onEloAbbonamento() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    if (!stato.abbonamento && !eloAbbonamentoIncluso(this.attore)) {
-      if (!(await this._spendiEb(ELO_ABBONAMENTO, game.i18n.localize("CPRX.EloSubscriptionReason")))) return;
+  async _onEloSubscription() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    if (!status.subscription && !eloSubscriptionIncluded(this.actor)) {
+      if (!(await this._spendiEb(ELO_SUBSCRIPTION, game.i18n.localize("CPRX.EloSubscriptionReason")))) return;
     }
-    await this.attore.setFlag(MODULO, "elflines", { abbonamento: !stato.abbonamento });
+    await this.actor.setFlag(MODULE, "elflines", { subscription: !status.subscription });
     this.render();
   },
 
   /** Le Pietre incantate dal negozio del gioco: 10 eb l'una, 80 le dieci. */
-  async _onEloPietre(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    const pacco = target.dataset.pacco === "10";
-    const quante = pacco ? ELO_PIETRE_PACCO.quante : 1;
-    const prezzo = pacco ? ELO_PIETRE_PACCO.prezzo : ELO_PIETRA_PREZZO;
-    if (!(await this._spendiEb(prezzo, game.i18n.localize("CPRX.EloReasonStones")))) return;
-    const dopo = statoElflines(this.attore);
-    await this.attore.setFlag(MODULO, "elflines", { magia: { ...dopo.magia, pietre: dopo.magia.pietre + quante } });
+  async _onEloStones(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    const parcel = target.dataset.parcel === "10";
+    const howMany = parcel ? ELO_STONES_PARCEL.howMany : 1;
+    const price = parcel ? ELO_STONES_PARCEL.price : ELO_STONE_PRICE;
+    if (!(await this._spendiEb(price, game.i18n.localize("CPRX.EloReasonStones")))) return;
+    const after = statusElflines(this.actor);
+    await this.actor.setFlag(MODULE, "elflines", { magic: { ...after.magic, stones: after.magic.stones + howMany } });
     this.render();
   },
 
@@ -582,33 +582,33 @@ export const azioni = {
    * riceve una, **una a settimana**. La settimana e' quella del calendario
    * di gioco.
    */
-  async _onEloBreccia() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio) return;
-    const settimana = settimanaDiGioco();
-    if (stato.magia.breccia === settimana) return;
-    await this.attore.setFlag(MODULO, "elflines", {
-      magia: { ...stato.magia, pietre: stato.magia.pietre + 1, breccia: settimana }
+  async _onEloBreach() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old) return;
+    const week = weekOfGame();
+    if (status.magic.breach === week) return;
+    await this.actor.setFlag(MODULE, "elflines", {
+      magic: { ...status.magic, stones: status.magic.stones + 1, breach: week }
     });
     this.render();
   },
 
   /** La prima pietra: tre incantesimi a caso, e l'abilita' Magia. */
-  async _onEloSintonizza() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato || stato.vecchio || stato.magia.sintonia || stato.magia.pietre < 1) return;
-    const incantesimi = eloTiraIncantesimi(ELO_INCANTESIMI_NOTI);
-    await this.attore.setFlag(MODULO, "elflines", {
-      magia: { ...stato.magia, pietre: stato.magia.pietre - 1, sintonia: { incantesimi, potenziato: null } }
+  async _onEloAttune() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status || status.old || status.magic.sintonia || status.magic.stones < 1) return;
+    const spells = eloRollSpells(ELO_SPELLS_KNOWN);
+    await this.actor.setFlag(MODULE, "elflines", {
+      magic: { ...status.magic, stones: status.magic.stones - 1, sintonia: { spells, upgraded: null } }
     });
     this.render();
   },
 
-  _onEloMagiaModo(event, target) {
-    const modo = target.dataset.modo;
-    this.stato = { ...this.stato, eloMagiaModo: this.stato.eloMagiaModo === modo ? null : modo };
+  _onEloMagicMode(event, target) {
+    const mode = target.dataset.mode;
+    this.status = { ...this.status, eloMagicMode: this.status.eloMagicMode === mode ? null : mode };
     this.render();
   },
 
@@ -617,43 +617,43 @@ export const azioni = {
    * un altro toglie il potenziamento al primo. Toccare quello gia'
    * potenziato lo riporta normale — anche quello costa una pietra.
    */
-  async _onEloPotenzia(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    const sintonia = stato?.magia?.sintonia;
-    const chiave = target.dataset.chiave;
-    if (!sintonia || stato.magia.pietre < 1 || !sintonia.incantesimi.includes(chiave)) return;
-    await this.attore.setFlag(MODULO, "elflines", {
-      magia: {
-        ...stato.magia,
-        pietre: stato.magia.pietre - 1,
-        sintonia: { ...sintonia, potenziato: sintonia.potenziato === chiave ? null : chiave }
+  async _onEloUpgrade(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    const sintonia = status?.magic?.sintonia;
+    const key = target.dataset.key;
+    if (!sintonia || status.magic.stones < 1 || !sintonia.spells.includes(key)) return;
+    await this.actor.setFlag(MODULE, "elflines", {
+      magic: {
+        ...status.magic,
+        stones: status.magic.stones - 1,
+        sintonia: { ...sintonia, upgraded: sintonia.upgraded === key ? null : key }
       }
     });
-    this.stato = { ...this.stato, eloMagiaModo: null };
+    this.status = { ...this.status, eloMagicMode: null };
     this.render();
   },
 
-  async _onEloEvolvi(event, target) {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    const sintonia = stato?.magia?.sintonia;
-    if (!sintonia || stato.magia.pietre < 1) return;
-    const nuova = eloEvolvi(sintonia, target.dataset.chiave);
-    if (!nuova) return;
-    await this.attore.setFlag(MODULO, "elflines", {
-      magia: { ...stato.magia, pietre: stato.magia.pietre - 1, sintonia: nuova }
+  async _onEloEvolve(event, target) {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    const sintonia = status?.magic?.sintonia;
+    if (!sintonia || status.magic.stones < 1) return;
+    const fresh = eloEvolve(sintonia, target.dataset.key);
+    if (!fresh) return;
+    await this.actor.setFlag(MODULE, "elflines", {
+      magic: { ...status.magic, stones: status.magic.stones - 1, sintonia: fresh }
     });
-    this.stato = { ...this.stato, eloMagiaModo: null };
+    this.status = { ...this.status, eloMagicMode: null };
     this.render();
   },
 
   /** La corruzione si prende in combattimento e si purifica in una zona sicura: lo dice il tavolo. */
-  async _onEloCorrotta() {
-    if (!this.puoScrivere) return;
-    const stato = statoElflines(this.attore);
-    if (!stato?.magia?.sintonia) return;
-    await this.attore.setFlag(MODULO, "elflines", { magia: { ...stato.magia, corrotta: !stato.magia.corrotta } });
+  async _onEloCorrupted() {
+    if (!this.canWrite) return;
+    const status = statusElflines(this.actor);
+    if (!status?.magic?.sintonia) return;
+    await this.actor.setFlag(MODULE, "elflines", { magic: { ...status.magic, corrupted: !status.magic.corrupted } });
     this.render();
   },
 };

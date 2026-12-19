@@ -4,10 +4,10 @@
  */
 
 import {
-  MODULO, inCoda
+  MODULE, inQueue
 } from "./common.js";
 import {
-  attorePerNumero, normalizzaNumero, prefissoNumeri
+  actorForNumber, normalizeNumber, prefixNumbers
 } from "./network.js";
 
 /* --- le identita' del master ------------------------------------------ */
@@ -30,41 +30,41 @@ import {
  * `identitaPerNumero()`: un giocatore scrive al fixer anche mentre il
  * master sta parlando come la poliziotta.
  */
-export function pulisciIdentita(dati, id) {
+export function cleanIdentity(data, id) {
   return {
-    id: dati?.id || id || foundry.utils.randomID(),
-    nome: dati?.nome ?? "",
-    numero: normalizzaNumero(dati?.numero ?? "") || "",
-    filo: Array.isArray(dati?.filo) ? dati.filo : [],
+    id: data?.id || id || foundry.utils.randomID(),
+    name: data?.name ?? "",
+    number: normalizeNumber(data?.number ?? "") || "",
+    thread: Array.isArray(data?.thread) ? data.thread : [],
     // Le mail gia' aperte dalla console: la stessa regola di `zpostLette`,
     // una per una e non per filo.
-    mailLette: Array.isArray(dati?.mailLette) ? dati.mailLette : [],
+    mailRead: Array.isArray(data?.mailRead) ? data.mailRead : [],
     // Le richieste di soldi a questo numero gia' pagate o rifiutate.
-    richiesteChiuse: Array.isArray(dati?.richiesteChiuse) ? dati.richiesteChiuse : [],
+    requestsClosed: Array.isArray(data?.requestsClosed) ? data.requestsClosed : [],
     // I messaggi letti dalla console, per filo: la stessa forma di `letti`
     // su un Agent — `{ chiave: quando }`, numero o `g:<id>`.
-    letti: (dati?.letti && typeof dati.letti === "object") ? dati.letti : {}
+    readMarks: (data?.readMarks && typeof data.readMarks === "object") ? data.readMarks : {}
   };
 }
 
 /** Tutta l'impostazione, gia' nella forma nuova. */
-function datiMaster() {
-  const grezzi = game.settings.get(MODULO, "identitaMaster") ?? {};
-  if (Array.isArray(grezzi.identita)) {
-    const identita = grezzi.identita.map(d => pulisciIdentita(d));
-    const attiva = identita.some(i => i.id === grezzi.attiva) ? grezzi.attiva : (identita[0]?.id ?? null);
-    return { identita, attiva };
+function dataMaster() {
+  const grezzi = game.settings.get(MODULE, "identityMaster") ?? {};
+  if (Array.isArray(grezzi.identity)) {
+    const identity = grezzi.identity.map(d => cleanIdentity(d));
+    const active = identity.some(i => i.id === grezzi.active) ? grezzi.active : (identity[0]?.id ?? null);
+    return { identity, active };
   }
   // La forma di prima: un numero libero solo. Diventa la prima identita'.
-  const vecchia = (grezzi.nome || grezzi.numero || grezzi.filo?.length)
-    ? [pulisciIdentita(grezzi, "libero")]
+  const old = (grezzi.name || grezzi.number || grezzi.thread?.length)
+    ? [cleanIdentity(grezzi, "free")]
     : [];
-  return { identita: vecchia, attiva: vecchia[0]?.id ?? null };
+  return { identity: old, active: old[0]?.id ?? null };
 }
 
-async function scriviDatiMaster(dati) {
-  return game.settings.set(MODULO, "identitaMaster", {
-    identita: dati.identita, attiva: dati.attiva ?? null
+async function writeDataMaster(data) {
+  return game.settings.set(MODULE, "identityMaster", {
+    identity: data.identity, active: data.active ?? null
   });
 }
 
@@ -77,20 +77,20 @@ async function scriviDatiMaster(dati) {
  * senza aver cambiato niente si scrive lo stesso, e non costa niente.
  * Torna `NON_SCRIVERE` per fermarsi senza scrivere.
  */
-export const NON_SCRIVERE = Symbol("nonScrivere");
+export const NOT_WRITE = Symbol("notWrite");
 
-export function modificaDatiMaster(cambia) {
-  return inCoda("png", async () => {
-    const dati = datiMaster();
-    const esito = await cambia(dati);
-    if (esito === NON_SCRIVERE) return null;
-    const scritto = await scriviDatiMaster(dati);
-    return esito === undefined ? scritto : esito;
+export function editDataMaster(change) {
+  return inQueue("npc", async () => {
+    const data = dataMaster();
+    const outcome = await change(data);
+    if (outcome === NOT_WRITE) return null;
+    const written = await writeDataMaster(data);
+    return outcome === undefined ? written : outcome;
   });
 }
 
-export function identitaMasterTutte() {
-  return datiMaster().identita;
+export function identityMasterAll() {
+  return dataMaster().identity;
 }
 
 /**
@@ -98,22 +98,22 @@ export function identitaMasterTutte() {
  * guscio vuoto — `numero: ""` — cosi' chi la legge non deve controllare
  * `null` prima di chiedere il nome.
  */
-export function identitaMaster(id = null) {
-  const dati = datiMaster();
-  const cerca = id ?? dati.attiva;
-  return dati.identita.find(i => i.id === cerca) ?? { ...pulisciIdentita({}, "guscio"), id: null };
+export function identityMaster(id = null) {
+  const data = dataMaster();
+  const search = id ?? data.active;
+  return data.identity.find(i => i.id === search) ?? { ...cleanIdentity({}, "guscio"), id: null };
 }
 
 /** L'identita' del master che ha questo numero, o `null`. */
-export function identitaPerNumero(grezzo) {
-  const numero = normalizzaNumero(grezzo);
-  if (!numero) return null;
-  return identitaMasterTutte().find(i => i.numero === numero) ?? null;
+export function identityForNumber(raw) {
+  const number = normalizeNumber(raw);
+  if (!number) return null;
+  return identityMasterAll().find(i => i.number === number) ?? null;
 }
 
 /** I numeri di tutti i PNG del master. */
-export function numeriMaster() {
-  return new Set(identitaMasterTutte().map(i => i.numero).filter(Boolean));
+export function numbersMaster() {
+  return new Set(identityMasterAll().map(i => i.number).filter(Boolean));
 }
 
 /**
@@ -122,36 +122,36 @@ export function numeriMaster() {
  * segnare letto un filo quando non c'e' nessun PNG non deve lasciare un
  * PNG senza nome e senza numero nell'elenco.
  */
-export function scriviIdentitaMaster(parziale, id = null) {
-  return modificaDatiMaster((dati) => {
-    const cerca = id ?? dati.attiva;
-    const indice = dati.identita.findIndex(i => i.id === cerca);
-    if (indice >= 0) {
-      dati.identita[indice] = pulisciIdentita({ ...dati.identita[indice], ...parziale });
+export function writeIdentityMaster(parziale, id = null) {
+  return editDataMaster((data) => {
+    const search = id ?? data.active;
+    const index = data.identity.findIndex(i => i.id === search);
+    if (index >= 0) {
+      data.identity[index] = cleanIdentity({ ...data.identity[index], ...parziale });
       return undefined;
     }
-    if (!normalizzaNumero(parziale?.numero)) return NON_SCRIVERE;
-    const nuova = pulisciIdentita({ ...parziale, id: cerca ?? undefined });
-    dati.identita.push(nuova);
-    if (!dati.attiva) dati.attiva = nuova.id;
+    if (!normalizeNumber(parziale?.number)) return NOT_WRITE;
+    const fresh = cleanIdentity({ ...parziale, id: search ?? undefined });
+    data.identity.push(fresh);
+    if (!data.active) data.active = fresh.id;
     return undefined;
   });
 }
 
 /** Un PNG nuovo: nasce attivo, perche' lo si crea per scriverci subito. */
-export function aggiungiIdentitaMaster({ nome = "", numero = "" } = {}) {
-  return modificaDatiMaster((dati) => {
-    const nuova = pulisciIdentita({ nome, numero });
-    dati.identita.push(nuova);
-    dati.attiva = nuova.id;
-    return nuova;
+export function addIdentityMaster({ name = "", number = "" } = {}) {
+  return editDataMaster((data) => {
+    const fresh = cleanIdentity({ name, number });
+    data.identity.push(fresh);
+    data.active = fresh.id;
+    return fresh;
   });
 }
 
-export async function attivaIdentitaMaster(id) {
-  await modificaDatiMaster((dati) => {
-    if (!dati.identita.some(i => i.id === id) || dati.attiva === id) return NON_SCRIVERE;
-    dati.attiva = id;
+export async function activeIdentityMaster(id) {
+  await editDataMaster((data) => {
+    if (!data.identity.some(i => i.id === id) || data.active === id) return NOT_WRITE;
+    data.active = id;
     return undefined;
   });
 }
@@ -161,10 +161,10 @@ export async function attivaIdentitaMaster(id) {
  * restano — come cancellare una chat — ma da li' quel numero non risponde
  * piu': scrivergli torna «numero inesistente».
  */
-export async function eliminaIdentitaMaster(id) {
-  await modificaDatiMaster((dati) => {
-    dati.identita = dati.identita.filter(i => i.id !== id);
-    if (dati.attiva === id) dati.attiva = dati.identita[0]?.id ?? null;
+export async function removeIdentityMaster(id) {
+  await editDataMaster((data) => {
+    data.identity = data.identity.filter(i => i.id !== id);
+    if (data.active === id) data.active = data.identity[0]?.id ?? null;
     return undefined;
   });
 }
@@ -174,19 +174,19 @@ export async function eliminaIdentitaMaster(id) {
  * un altro PNG. `tranne` e' l'identita' che si sta modificando: il suo
  * numero e' gia' suo.
  */
-export function numeroMasterLibero(numero, tranne = null) {
-  const n = normalizzaNumero(numero);
+export function numberMasterFree(number, tranne = null) {
+  const n = normalizeNumber(number);
   if (!n) return false;
-  if (attorePerNumero(n)) return false;
-  return !identitaMasterTutte().some(i => i.numero === n && i.id !== tranne);
+  if (actorForNumber(n)) return false;
+  return !identityMasterAll().some(i => i.number === n && i.id !== tranne);
 }
 
 /** Un numero a caso che non sia di nessuno, per un PNG nuovo. */
-export function numeroMasterProposto() {
-  const prefisso = prefissoNumeri();
-  for (let passo = 0; passo < 10000; passo++) {
-    const candidato = `${prefisso}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
-    if (numeroMasterLibero(candidato)) return candidato;
+export function numberMasterProposed() {
+  const prefix = prefixNumbers();
+  for (let step = 0; step < 10000; step++) {
+    const candidate = `${prefix}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
+    if (numberMasterFree(candidate)) return candidate;
   }
   return "";
 }
@@ -196,9 +196,9 @@ export function numeroMasterProposto() {
  * gruppo. E' la regola con cui il postino sceglie in quale archivio
  * scrivere, e con cui `trafficoMaster()` sceglie le buste ancora in giro.
  */
-export function voceDiIdentita(voce, identita) {
-  const mio = identita?.numero;
+export function entryOfIdentity(entry, identity) {
+  const mio = identity?.number;
   if (!mio) return false;
-  if (normalizzaNumero(voce.da) === mio || normalizzaNumero(voce.a) === mio) return true;
-  return Array.isArray(voce.membri) && voce.membri.some(n => normalizzaNumero(n) === mio);
+  if (normalizeNumber(entry.from) === mio || normalizeNumber(entry.to) === mio) return true;
+  return Array.isArray(entry.members) && entry.members.some(n => normalizeNumber(n) === mio);
 }

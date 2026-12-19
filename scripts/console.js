@@ -5,50 +5,50 @@
  */
 
 import {
-  APP, APP_ACQUISTABILI, ApplicationV2, HandlebarsApplicationMixin, MODULO,
-  caricaParziali, davanti, mescola, proteggiAzioni, ridisegnoRaccolto
+  APP, APP_PURCHASABLE, ApplicationV2, HandlebarsApplicationMixin, MODULE,
+  loadPartials, front, mix, protectActions, redrawBatched
 } from "./common.js";
 import {
-  applicaTemaA, elencoGiocatori
+  applyThemeTo, listPlayers
 } from "./network.js";
 import {
-  identitaMasterTutte
+  identityMasterAll
 } from "./npcs.js";
 import {
-  richiesteAlMaster
+  requestsToMaster
 } from "./bank.js";
 import {
-  chiamataMaster, durataDa, nuoviMaster
+  callMaster, durationFrom, newMaster
 } from "./calls.js";
 import {
-  alloggi, vitti
+  lodgings, foods
 } from "./housing.js";
 import {
-  proposteQg
+  proposalsHq
 } from "./hq.js";
 import {
-  CAMPI_NON_CONSERVATI
+  FIELDS_NOT_KEPT
 } from "./phone.js";
-import * as vistaBanca from "./console/bank.js";
-import * as vistaNcpd from "./console/ncpd.js";
-import * as vistaPosta from "./console/mail.js";
-import * as vistaTavolo from "./console/table.js";
-import * as vistaZiggurat from "./console/ziggurat.js";
-import * as vistaArena from "./console/arena.js";
-import * as vistaTempo from "./console/time.js";
-import * as vistaStati from "./console/effects.js";
-import * as vistaCorp from "./console/corp.js";
-import * as vistaBraindance from "./console/braindance.js";
-import * as vistaGarden from "./console/garden.js";
-import * as vistaIncarichi from "./console/gigs.js";
-import * as vistaQg from "./console/hq.js";
-import * as vistaSessione from "./console/session.js";
+import * as viewBank from "./console/bank.js";
+import * as viewNcpd from "./console/ncpd.js";
+import * as viewMail from "./console/mail.js";
+import * as viewTable from "./console/table.js";
+import * as viewZiggurat from "./console/ziggurat.js";
+import * as viewArena from "./console/arena.js";
+import * as viewTime from "./console/time.js";
+import * as viewStates from "./console/effects.js";
+import * as viewCorp from "./console/corp.js";
+import * as viewBraindance from "./console/braindance.js";
+import * as viewGarden from "./console/garden.js";
+import * as viewGigs from "./console/gigs.js";
+import * as viewHq from "./console/hq.js";
+import * as viewSession from "./console/session.js";
 
 /** Le viste, nell'ordine in cui stavano nella classe. */
-const VISTE = [
-  vistaBanca, vistaNcpd, vistaPosta, vistaTavolo, vistaZiggurat, vistaArena,
-  vistaTempo, vistaStati, vistaCorp, vistaBraindance, vistaGarden,
-  vistaIncarichi, vistaQg, vistaSessione
+const VIEWS = [
+  viewBank, viewNcpd, viewMail, viewTable, viewZiggurat, viewArena,
+  viewTime, viewStates, viewCorp, viewBraindance, viewGarden,
+  viewGigs, viewHq, viewSession
 ];
 
 
@@ -66,10 +66,10 @@ const VISTE = [
 /* ------------------------------------------------------------------ */
 
 /** «2 h 15 min»: quanto dura la serata finora. */
-export function durataSessione(ms) {
-  const minuti = Math.max(0, Math.floor(ms / 60000));
-  const ore = Math.floor(minuti / 60);
-  return ore ? `${ore} h ${String(minuti % 60).padStart(2, "0")} min` : `${minuti} min`;
+export function durationSession(ms) {
+  const minutes = Math.max(0, Math.floor(ms / 60000));
+  const ore = Math.floor(minutes / 60);
+  return ore ? `${ore} h ${String(minutes % 60).padStart(2, "0")} min` : `${minutes} min`;
 }
 
 /**
@@ -77,57 +77,57 @@ export function durataSessione(ms) {
  * campagna. Gli stessi dati della scheda, senza icone: un elenco che si
  * legge anche fuori da Foundry.
  */
-export function testoSessione(contesto, persone) {
-  const t = (chiave, dati) => (dati ? game.i18n.format(chiave, dati) : game.i18n.localize(chiave));
-  const righe = [
-    `${t("CPRX.SessionTitle")} — ${contesto.inizio} (${contesto.durata})`,
-    `${t("CPRX.SessionInGame")}: ${contesto.giocoDa} → ${contesto.giocoA} (${contesto.tempoPassato})`,
+export function textSession(context, people) {
+  const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+  const rows = [
+    `${t("CPRX.SessionTitle")} — ${context.start} (${context.duration})`,
+    `${t("CPRX.SessionInGame")}: ${context.gameFrom} → ${context.gameTo} (${context.timePast})`,
     ""
   ];
-  for (const p of persone) {
-    righe.push(`# ${p.nome}`);
-    if (!p.attivo) { righe.push(`  ${t("CPRX.SessionNothing")}`); continue; }
-    if (p.deltaEddies !== null) righe.push(`  ${t("CPRX.SessionMoney")}: ${p.deltaEddies} eb`);
-    if (p.deltaRep) righe.push(`  REP: ${p.deltaRep}`);
-    for (const m of p._riassunto.movimenti) righe.push(`  ${m.importo > 0 ? "+" : ""}${m.importo} eb · ${m.causale || m.controparte || "—"}`);
-    righe.push(`  ${t("CPRX.SessionCorrespondence", {
-      sms: p.sms.inviati + p.sms.ricevuti, mail: p.mail.inviate + p.mail.ricevute, chiamate: p.chiamate
+  for (const p of people) {
+    rows.push(`# ${p.name}`);
+    if (!p.enabled) { rows.push(`  ${t("CPRX.SessionNothing")}`); continue; }
+    if (p.deltaEddies !== null) rows.push(`  ${t("CPRX.SessionMoney")}: ${p.deltaEddies} eb`);
+    if (p.deltaRep) rows.push(`  REP: ${p.deltaRep}`);
+    for (const m of p._summary.movements) rows.push(`  ${m.amount > 0 ? "+" : ""}${m.amount} eb · ${m.reason || m.counterpart || "—"}`);
+    rows.push(`  ${t("CPRX.SessionCorrespondence", {
+      sms: p.sms.sent + p.sms.received, mail: p.mail.sent + p.mail.received, calls: p.calls
     })}`);
   }
-  if (contesto.png.length) {
-    righe.push("", `# ${t("CPRX.SessionNpc")}`);
-    for (const p of contesto.png) {
-      righe.push(`  ${p.nome}: ${t("CPRX.SessionCorrespondence", { sms: p.messaggi, mail: p.mail, chiamate: p.chiamate })}`);
+  if (context.npc.length) {
+    rows.push("", `# ${t("CPRX.SessionNpc")}`);
+    for (const p of context.npc) {
+      rows.push(`  ${p.name}: ${t("CPRX.SessionCorrespondence", { sms: p.messages, mail: p.mail, calls: p.calls })}`);
     }
   }
-  if (contesto.daFare.length) {
-    righe.push("", `# ${t("CPRX.SessionFromDo")}`);
-    for (const v of contesto.daFare) righe.push(`  - ${v.testo}`);
+  if (context.fromDo.length) {
+    rows.push("", `# ${t("CPRX.SessionFromDo")}`);
+    for (const v of context.fromDo) rows.push(`  - ${v.text}`);
   }
-  return righe.join("\n");
+  return rows.join("\n");
 }
 
 export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
-  constructor(opzioni = {}) {
-    super(opzioni);
+  constructor(options = {}) {
+    super(options);
     // `scheda` e' la linguetta aperta, `fascicolo` la scheda NCPD in
     // lavorazione: due cose diverse, due chiavi diverse.
     // La linguetta di partenza si sceglie alla prima resa: con il tavolo
     // vuoto si apre «Tavolo», perche' quasi tutto il resto lavora sui
     // personaggi che ci sono dentro.
-    this.stato = {
-      scheda: null, bersaglio: "", conversazione: null, fascicolo: null,
-      gruppoNome: ""
+    this.status = {
+      sheet: null, target: "", conversation: null, file: null,
+      groupName: ""
     };
   }
 
   // I metodi delle viste stanno in master/, uno per file. Si
   // montano qui, prima di DEFAULT_OPTIONS, che nomina le azioni.
   static {
-    for (const vista of VISTE) {
-      mescola(this, vista.azioni);
-      mescola(this.prototype, vista.metodi);
+    for (const view of VIEWS) {
+      mix(this, view.actions);
+      mix(this.prototype, view.methods);
     }
   }
 
@@ -145,119 +145,119 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     // destra righe con tre campi e due tasti.
     position: { width: 720, height: 720 },
     actions: {
-      sheet: AgentMaster._onScheda,
-      fileNew: AgentMaster._onFascicoloNuovo,
-      fileOpen: AgentMaster._onFascicoloApri,
-      fileSave: AgentMaster._onFascicoloSalva,
-      fileRemove: AgentMaster._onFascicoloElimina,
-      fileCancel: AgentMaster._onFascicoloAnnulla,
-      zigSave: AgentMaster._onZigSalva,
-      zigRemove: AgentMaster._onZigElimina,
+      sheet: AgentMaster._onSheet,
+      fileNew: AgentMaster._onFileNew,
+      fileOpen: AgentMaster._onFileOpen,
+      fileSave: AgentMaster._onFileSave,
+      fileRemove: AgentMaster._onFileRemove,
+      fileCancel: AgentMaster._onFileCancel,
+      zigSave: AgentMaster._onZigSave,
+      zigRemove: AgentMaster._onZigRemove,
       // Corp Link
-      corpNoticeSave: AgentMaster._onCorpAvvisoSalva,
-      corpNoticeRemove: AgentMaster._onCorpAvvisoElimina,
-      corpAssign: AgentMaster._onCorpAssegna,
-      corpSuspend: AgentMaster._onCorpSospendi,
+      corpNoticeSave: AgentMaster._onCorpNoticeSave,
+      corpNoticeRemove: AgentMaster._onCorpNoticeRemove,
+      corpAssign: AgentMaster._onCorpAssign,
+      corpSuspend: AgentMaster._onCorpSuspend,
       corpApp: AgentMaster._onCorpApp,
       // Braindance: la libreria degli shard
-      bdSave: AgentMaster._onBdSalva,
-      bdRemove: AgentMaster._onBdElimina,
+      bdSave: AgentMaster._onBdSave,
+      bdRemove: AgentMaster._onBdRemove,
       // Garden: la bacheca, con il cestino del moderatore
-      gardenMPublish: AgentMaster._onGardenMPubblica,
-      gardenMCommentOpen: AgentMaster._onGardenMCommentaApri,
-      gardenMComment: AgentMaster._onGardenMCommenta,
-      gardenMDelete: AgentMaster._onGardenMCancella,
-      gardenMDeleteComment: AgentMaster._onGardenMCancellaCommento,
+      gardenMPublish: AgentMaster._onGardenMPublish,
+      gardenMCommentOpen: AgentMaster._onGardenMCommentOpen,
+      gardenMComment: AgentMaster._onGardenMComment,
+      gardenMDelete: AgentMaster._onGardenMDelete,
+      gardenMDeleteComment: AgentMaster._onGardenMDeleteComment,
       // Tempo, calendario e downtime
-      timeAdvance: AgentMaster._onTempoAvanza,
-      timeMonth: AgentMaster._onTempoMese,
-      timeSet: AgentMaster._onTempoImposta,
-      timeAuto: AgentMaster._onTempoAuto,
-      gigSave: AgentMaster._onGigSalva,
-      gigRemove: AgentMaster._onGigElimina,
-      gigFilter: AgentMaster._onGigFiltro,
-      calSave: AgentMaster._onCalSalva,
-      calRemove: AgentMaster._onCalElimina,
-      calMonth: AgentMaster._onCalMese,
-      calDay: AgentMaster._onCalGiorno,
-      dtClose: AgentMaster._onDtChiudi,
-      repairFromConsole: AgentMaster._onRiparaDaConsole,
-      revokeStatus: AgentMaster._onRevocaStato,
-      watchTrigger: AgentMaster._onWatchScatta,
-      husHandled: AgentMaster._onHusGestito,
-      collectMonth: AgentMaster._onRiscuotiMese,
-      forgive: AgentMaster._onCondona,
-      homeSaveEntry: AgentMaster._onCasaSalvaVoce,
-      homeRemoveEntry: AgentMaster._onCasaEliminaVoce,
-      homeAdd: AgentMaster._onCasaAggiungi,
-      sendImage: AgentMaster._onMandaImmagine,
-      removeImage: AgentMaster._onTogliImmagine,
-      pay: AgentMaster._onPaga,
-      hqActivate: AgentMaster._onQgAttiva,
-      hqAccess: AgentMaster._onQgAccesso,
-      hqPoints: AgentMaster._onQgPunti,
-      hqApprove: AgentMaster._onQgApprova,
-      hqDecline: AgentMaster._onQgRifiuta,
-      hqBuy: AgentMaster._onQgCompra,
-      hqRemove: AgentMaster._onQgTogli,
-      hqDowngrade: AgentMaster._onQgDepotenzia,
-      hqLeave: AgentMaster._onQgLascia,
-      hqSaveData: AgentMaster._onQgSalvaDati,
-      hqInHqMaster: AgentMaster._onQgNelQgMaster,
-      repMove: AgentMaster._onRepMuovi,
-      addPlayer: AgentMaster._onAggiungiGiocatore,
-      removePlayer: AgentMaster._onTogliGiocatore,
-      saveIdentity: AgentMaster._onSalvaIdentita,
-      regenerateIdentity: AgentMaster._onRigeneraIdentita,
-      impersonate: AgentMaster._onImpersona,
-      consoleMailSend: AgentMaster._onPostaInvia,
-      requestPay: AgentMaster._onRichiestaPaga,
-      requestDecline: AgentMaster._onRichiestaRifiuta,
-      consoleMailNew: AgentMaster._onPostaNuovo,
-      mailNewSend: AgentMaster._onPostaNuovoInvia,
-      mailList: AgentMaster._onPostaElenco,
-      identityOpen: AgentMaster._onIdentitaApri,
-      identityNew: AgentMaster._onIdentitaNuova,
-      identityChoose: AgentMaster._onIdentitaScegli,
-      identityRemove: AgentMaster._onIdentitaElimina,
-      consoleMailDelete: AgentMaster._onPostaCancella,
-      openThread: AgentMaster._onApriFilo,
+      timeAdvance: AgentMaster._onTimeAdvance,
+      timeMonth: AgentMaster._onTimeMonth,
+      timeSet: AgentMaster._onTimeSet,
+      timeAuto: AgentMaster._onTimeAuto,
+      gigSave: AgentMaster._onGigSave,
+      gigRemove: AgentMaster._onGigRemove,
+      gigFilter: AgentMaster._onGigFilter,
+      calSave: AgentMaster._onCalSave,
+      calRemove: AgentMaster._onCalRemove,
+      calMonth: AgentMaster._onCalMonth,
+      calDay: AgentMaster._onCalDay,
+      dtClose: AgentMaster._onDtClose,
+      repairFromConsole: AgentMaster._onRepairFromConsole,
+      revokeStatus: AgentMaster._onRevokeStatus,
+      watchTrigger: AgentMaster._onWatchTrigger,
+      husHandled: AgentMaster._onHusHandled,
+      collectMonth: AgentMaster._onCollectMonth,
+      forgive: AgentMaster._onForgive,
+      homeSaveEntry: AgentMaster._onHomeSaveEntry,
+      homeRemoveEntry: AgentMaster._onHomeRemoveEntry,
+      homeAdd: AgentMaster._onHomeAdd,
+      sendImage: AgentMaster._onSendImage,
+      removeImage: AgentMaster._onRemoveImage,
+      pay: AgentMaster._onPay,
+      hqActivate: AgentMaster._onHqActivate,
+      hqAccess: AgentMaster._onHqAccess,
+      hqPoints: AgentMaster._onHqPoints,
+      hqApprove: AgentMaster._onHqApprove,
+      hqDecline: AgentMaster._onHqDecline,
+      hqBuy: AgentMaster._onHqBuy,
+      hqRemove: AgentMaster._onHqRemove,
+      hqDowngrade: AgentMaster._onHqDowngrade,
+      hqLeave: AgentMaster._onHqLeave,
+      hqSaveDate: AgentMaster._onHqSaveData,
+      hqInHqMaster: AgentMaster._onHqInHqMaster,
+      repMove: AgentMaster._onRepMove,
+      addPlayer: AgentMaster._onAddPlayer,
+      removePlayer: AgentMaster._onRemovePlayer,
+      saveIdentity: AgentMaster._onSaveIdentity,
+      regenerateIdentity: AgentMaster._onRegenerateIdentity,
+      impersonate: AgentMaster._onImpersonate,
+      consoleMailSend: AgentMaster._onConsoleMailSend,
+      requestPay: AgentMaster._onRequestPay,
+      requestDecline: AgentMaster._onRequestDecline,
+      consoleMailNew: AgentMaster._onConsoleMailNew,
+      mailNewSend: AgentMaster._onMailNewSend,
+      mailList: AgentMaster._onMailList,
+      identityOpen: AgentMaster._onIdentityOpen,
+      identityNew: AgentMaster._onIdentityNew,
+      identityChoose: AgentMaster._onIdentityChoose,
+      identityRemove: AgentMaster._onIdentityRemove,
+      consoleMailDelete: AgentMaster._onConsoleMailDelete,
+      openThread: AgentMaster._onOpenThread,
       // Le chiamate del numero libero
-      masterAnswer: AgentMaster._onMasterRispondi,
-      masterHangUp: AgentMaster._onMasterRiaggancia,
-      masterCall: AgentMaster._onMasterChiama,
+      masterAnswer: AgentMaster._onMasterAnswer,
+      masterHangUp: AgentMaster._onMasterHangUp,
+      masterCall: AgentMaster._onMasterCall,
       // La posta di ZPost dal numero libero
-      mailMode: AgentMaster._onPostaModo,
-      mailOpen: AgentMaster._onMailApri,
-      mailClose: AgentMaster._onMailChiudi,
-      mailNew: AgentMaster._onMailNuova,
-      mailAnswer: AgentMaster._onMailRispondi,
-      mailSend: AgentMaster._onMailInvia,
-      mailDelete: AgentMaster._onMailCancella,
+      mailMode: AgentMaster._onMailMode,
+      mailOpen: AgentMaster._onMailOpen,
+      mailClose: AgentMaster._onMailClose,
+      mailNew: AgentMaster._onMailNew,
+      mailAnswer: AgentMaster._onMailAnswer,
+      mailSend: AgentMaster._onMailSend,
+      mailDelete: AgentMaster._onMailDelete,
       // Il riepilogo della sessione
-      sessionNew: AgentMaster._onSessioneNuova,
-      sessionCopy: AgentMaster._onSessioneCopia
+      sessionNew: AgentMaster._onSessionNew,
+      sessionCopy: AgentMaster._onSessionCopy
     }
   };
 
   // Un doppio clic non fa partire due volte la stessa azione: vedi
   // `proteggiAzioni()`.
   static {
-    proteggiAzioni(this.DEFAULT_OPTIONS.actions, { libere: ["sendImage"] });
+    protectActions(this.DEFAULT_OPTIONS.actions, { free: ["sendImage"] });
   }
 
-  static PARTS = { schermo: { template: `modules/${MODULO}/templates/console.hbs` } };
+  static PARTS = { screen: { template: `modules/${MODULE}/templates/console.hbs` } };
 
-  static istanza = null;
+  static instance = null;
 
-  static apri() {
-    if (!game.user.isGM) {
+  static open() {
+    if (!game.user.isGm) {
       ui.notifications.warn(game.i18n.localize("CPRX.OnlyMaster"));
       return null;
     }
-    AgentMaster.istanza ??= new AgentMaster();
-    davanti(AgentMaster.istanza.render(true), AgentMaster.istanza);
-    return AgentMaster.istanza;
+    AgentMaster.instance ??= new AgentMaster();
+    front(AgentMaster.instance.render(true), AgentMaster.instance);
+    return AgentMaster.instance;
   }
 
   // Il titolo dice cos'e' e basta: non e' un Agent, e «Agent — Console GM»
@@ -268,50 +268,50 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
-    applicaTemaA(this.element);
+    applyThemeTo(this.element);
 
     // Lo scorrimento si conserva: chiudere un fascicolo o pagare qualcuno
     // non deve riportare la lista in cima.
-    const schermo = this.element.querySelector(".agent-screen");
-    if (schermo) {
-      schermo.scrollTop = this._scorrimento ?? 0;
-      schermo.addEventListener("scroll", () => { this._scorrimento = schermo.scrollTop; });
+    const screen = this.element.querySelector(".agent-screen");
+    if (screen) {
+      screen.scrollTop = this._scroll ?? 0;
+      screen.addEventListener("scroll", () => { this._scroll = screen.scrollTop; });
     }
 
     // Le righe della banca aperte restano aperte dopo un pagamento: il
     // ridisegno rifa' il DOM, e una riga che si richiude da sola a ogni
     // tasto costringe a riaprirla ogni volta.
-    this.stato.contiAperti ??= new Set();
-    for (const piega of this.element.querySelectorAll("details[data-riga-id]")) {
-      piega.addEventListener("toggle", () => {
-        if (piega.open) this.stato.contiAperti.add(piega.dataset.rigaId);
-        else this.stato.contiAperti.delete(piega.dataset.rigaId);
+    this.status.accountsOpen ??= new Set();
+    for (const fold of this.element.querySelectorAll("details[data-row-id]")) {
+      fold.addEventListener("toggle", () => {
+        if (fold.open) this.status.accountsOpen.add(fold.dataset.rowId);
+        else this.status.accountsOpen.delete(fold.dataset.rowId);
       });
     }
 
     // Alloggio e vitto si scrivono appena cambiano: sono due tendine, e un
     // tasto «salva» accanto a ognuna sarebbe un passo che si dimentica.
-    for (const tendina of this.element.querySelectorAll("select[data-casa]")) {
-      tendina.addEventListener("change", () => AgentMaster._casaCambia.call(this, tendina));
+    for (const dropdown of this.element.querySelectorAll("select[data-housing]")) {
+      dropdown.addEventListener("change", () => AgentMaster._housingChange.call(this, dropdown));
     }
     // Lo stato di un incarico, dalla riga: stessa idea di casa e vitto.
-    for (const tendina of this.element.querySelectorAll("select[data-gig-stato]")) {
-      tendina.addEventListener("change", () => AgentMaster._gigStato.call(this, tendina));
+    for (const dropdown of this.element.querySelectorAll("select[data-gig-status]")) {
+      dropdown.addEventListener("change", () => AgentMaster._gigStatus.call(this, dropdown));
     }
 
     // Una conversazione appena aperta parte dal fondo: l'ultima riga e'
     // quella a cui si risponde.
-    const filoAperto = this.element.querySelector("[data-filo-aperto]")?.dataset.filoAperto ?? null;
-    if (schermo && filoAperto && filoAperto !== this._filoScorso) {
-      schermo.scrollTop = schermo.scrollHeight;
-      this._scorrimento = schermo.scrollTop;
+    const threadOpen = this.element.querySelector("[data-thread-open]")?.dataset.threadOpen ?? null;
+    if (screen && threadOpen && threadOpen !== this._threadLast) {
+      screen.scrollTop = screen.scrollHeight;
+      this._scroll = screen.scrollTop;
     }
-    this._filoScorso = filoAperto;
+    this._threadLast = threadOpen;
 
-    this._chiaveVista = JSON.stringify([this.stato.scheda, this.stato.conversazione,
-      this.stato.postaVista, this.stato.postaModo, this.stato.mailAperta, this.stato.fascicolo]);
-    this._rimettiCampi();
-    this._avviaSquillo(context.chiamata);
+    this._keyView = JSON.stringify([this.status.sheet, this.status.conversation,
+      this.status.mailView, this.status.mailMode, this.status.mailOpen, this.status.file]);
+    this._restoreFields();
+    this._startRing(context.call);
   }
 
   /**
@@ -321,50 +321,50 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * ci cadeva uguale: adesso che ci arrivano chiamate e risposte, ci cadeva
    * di continuo.
    */
-  aggiorna() {
-    return ridisegnoRaccolto(this);
+  refresh() {
+    return redrawBatched(this);
   }
 
   async _preRender(context, options) {
     await super._preRender?.(context, options);
-    await caricaParziali();
-    this._campiSalvati = null;
-    if (!this._conservaCampi) return;
-    this._conservaCampi = false;
+    await loadPartials();
+    this._fieldsSaved = null;
+    if (!this._keepFields) return;
+    this._keepFields = false;
     if (!this.element) return;
 
-    const valori = {};
-    const spunte = {};
-    for (const campo of this.element.querySelectorAll("input[name], textarea[name], select[name]")) {
-      if (campo.type === "checkbox") { spunte[campo.name] = campo.checked; continue; }
-      if (CAMPI_NON_CONSERVATI.has(campo.type)) continue;
-      if (!(campo.name in valori)) valori[campo.name] = campo.value;
+    const values = {};
+    const checks = {};
+    for (const field of this.element.querySelectorAll("input[name], textarea[name], select[name]")) {
+      if (field.type === "checkbox") { checks[field.name] = field.checked; continue; }
+      if (FIELDS_NOT_KEPT.has(field.type)) continue;
+      if (!(field.name in values)) values[field.name] = field.value;
     }
-    const attivo = document.activeElement;
-    const fuoco = attivo?.name && this.element.contains(attivo)
-      ? { nome: attivo.name, inizio: attivo.selectionStart, fine: attivo.selectionEnd }
+    const enabled = document.activeElement;
+    const focus = enabled?.name && this.element.contains(enabled)
+      ? { name: enabled.name, start: enabled.selectionStart, end: enabled.selectionEnd }
       : null;
-    this._campiSalvati = { chiave: this._chiaveVista, valori, spunte, fuoco };
+    this._fieldsSaved = { key: this._keyView, values, checks, focus };
   }
 
-  _rimettiCampi() {
-    const salvati = this._campiSalvati;
-    this._campiSalvati = null;
-    if (!salvati || salvati.chiave !== this._chiaveVista) return;
-    const trova = (nome) => this.element.querySelector(`[name="${CSS.escape(nome)}"]`);
-    for (const [nome, valore] of Object.entries(salvati.valori)) {
-      const campo = trova(nome);
-      if (campo && !CAMPI_NON_CONSERVATI.has(campo.type)) campo.value = valore;
+  _restoreFields() {
+    const saved = this._fieldsSaved;
+    this._fieldsSaved = null;
+    if (!saved || saved.key !== this._keyView) return;
+    const find = (name) => this.element.querySelector(`[name="${CSS.escape(name)}"]`);
+    for (const [name, value] of Object.entries(saved.values)) {
+      const field = find(name);
+      if (field && !FIELDS_NOT_KEPT.has(field.type)) field.value = value;
     }
-    for (const [nome, acceso] of Object.entries(salvati.spunte)) {
-      const campo = trova(nome);
-      if (campo?.type === "checkbox") campo.checked = acceso;
+    for (const [name, on] of Object.entries(saved.checks)) {
+      const field = find(name);
+      if (field?.type === "checkbox") field.checked = on;
     }
-    if (salvati.fuoco) {
-      const campo = trova(salvati.fuoco.nome);
-      if (campo) {
-        campo.focus({ preventScroll: true });
-        try { campo.setSelectionRange(salvati.fuoco.inizio, salvati.fuoco.fine); } catch { /* non e' testo */ }
+    if (saved.focus) {
+      const field = find(saved.focus.name);
+      if (field) {
+        field.focus({ preventScroll: true });
+        try { field.setSelectionRange(saved.focus.start, saved.focus.end); } catch { /* non e' testo */ }
       }
     }
   }
@@ -375,50 +375,50 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * scrive il cronometro sul DOM e ridisegna soltanto quando la chiamata
    * cambia faccia — arriva, risponde qualcuno, finisce.
    */
-  _avviaSquillo(chiamata) {
-    this._facciaChiamata = AgentMaster._facciaChiamata(chiamata);
-    if (!chiamata) {
-      window.clearInterval(this._intervalloSquillo);
-      this._intervalloSquillo = null;
+  _startRing(call) {
+    this._faceCall = AgentMaster._faceCall(call);
+    if (!call) {
+      window.clearInterval(this._intervalRing);
+      this._intervalRing = null;
       return;
     }
-    if (this._intervalloSquillo) return;
-    this._intervalloSquillo = window.setInterval(() => {
+    if (this._intervalRing) return;
+    this._intervalRing = window.setInterval(() => {
       if (!this.rendered) return;
-      const adesso = chiamataMaster();
-      if (AgentMaster._facciaChiamata(adesso) !== this._facciaChiamata) {
-        this.aggiorna();
+      const now = callMaster();
+      if (AgentMaster._faceCall(now) !== this._faceCall) {
+        this.refresh();
         return;
       }
-      for (const nodo of this.element.querySelectorAll("[data-durata-master]")) {
-        nodo.textContent = durataDa(adesso?.rispostaQuando);
+      for (const node of this.element.querySelectorAll("[data-duration-master]")) {
+        node.textContent = durationFrom(now?.answerWhen);
       }
     }, 1000);
   }
 
-  static _facciaChiamata(c) {
-    return c ? `${c.idChiamata}|${c.stato}|${c.connesso}|${c.inArrivo}|${c.partecipanti.length}` : "";
+  static _faceCall(c) {
+    return c ? `${c.idCall}|${c.status}|${c.connected}|${c.inIncoming}|${c.participants.length}` : "";
   }
 
   _onClose(options) {
-    window.clearInterval(this._intervalloSquillo);
-    this._intervalloSquillo = null;
+    window.clearInterval(this._intervalRing);
+    this._intervalRing = null;
     super._onClose?.(options);
   }
 
   /** La striscia della chiamata: sopra a tutte le schede, perche' squilla adesso. */
-  _contestoChiamata() {
-    const c = chiamataMaster();
+  _contextCall() {
+    const c = callMaster();
     if (!c) return null;
     return {
-      inArrivo: c.inArrivo,
-      inLinea: c.connesso,
-      chiamo: c.uscente && !c.connesso,
-      nome: c.nome,
+      inIncoming: c.inIncoming,
+      inLine: c.connected,
+      calling: c.outgoing && !c.connected,
+      name: c.name,
       // Con piu' PNG la striscia dice chi stanno chiamando: il master deve
       // sapere con che voce rispondere prima di premere.
-      png: identitaMasterTutte().length > 1 ? c.identitaNome : "",
-      durata: durataDa(c.rispostaQuando)
+      npc: identityMasterAll().length > 1 ? c.identityName : "",
+      duration: durationFrom(c.answerWhen)
     };
   }
 
@@ -428,14 +428,14 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * decidere dove l'azienda lo mette — e il canone resta zero finche' resta
    * Corporativo.
    */
-  static async _casaCambia(tendina) {
-    const attore = game.actors.get(tendina.dataset.id);
-    const campo = tendina.dataset.casa;
-    const tabella = campo === "alloggio" ? alloggi() : vitti();
-    if (!attore || !["alloggio", "vitto"].includes(campo) || !tabella[tendina.value]) return;
+  static async _housingChange(dropdown) {
+    const actor = game.actors.get(dropdown.dataset.id);
+    const field = dropdown.dataset.housing;
+    const table = field === "lodging" ? lodgings() : foods();
+    if (!actor || !["lodging", "food"].includes(field) || !table[dropdown.value]) return;
 
-    const attuale = attore.getFlag(MODULO, "casa") ?? {};
-    await attore.setFlag(MODULO, "casa", { ...attuale, [campo]: tendina.value });
+    const current = actor.getFlag(MODULE, "housing") ?? {};
+    await actor.setFlag(MODULE, "housing", { ...current, [field]: dropdown.value });
     this.render();
   }
 
@@ -443,92 +443,92 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
    * Le linguette che lavorano sui personaggi del tavolo: con il tavolo
    * vuoto, in cima a queste compare l'avviso con il tasto per riempirlo.
    */
-  static SERVE_TAVOLO = new Set(["banca", "posta", "arena", "stati", "corp", "sessione"]);
+  static NEEDS_TABLE = new Set(["bank", "mail", "arena", "states", "corp", "session"]);
 
   async _prepareContext() {
-    const tavoloVuoto = elencoGiocatori().length === 0;
-    this.stato.scheda ??= tavoloVuoto ? "tavolo" : "banca";
-    const scheda = this.stato.scheda;
+    const tableEmpty = listPlayers().length === 0;
+    this.status.sheet ??= tableEmpty ? "table" : "bank";
+    const sheet = this.status.sheet;
 
     // L'ordine e' quello dell'uso: prima chi c'e' al tavolo e le cose che
     // si fanno a ogni sessione (scrivere, pagare, far passare il tempo),
     // poi quello che si controlla, poi gli archivi che si compilano una
     // volta e si toccano di rado.
-    const voce = (chiave, etichetta, icona, conta = 0) => ({
-      chiave, etichetta, icona, conta, attiva: scheda === chiave
+    const entry = (key, label, icon, count = 0) => ({
+      key, label, icon, count, active: sheet === key
     });
-    const gruppi = [
-      { titolo: game.i18n.localize("CPRX.ConsoleGroupSession"), schede: [
-        voce("tavolo", game.i18n.localize("CPRX.Table"), "fa-solid fa-users"),
-        voce("posta", game.i18n.localize("CPRX.AppMessages"), APP.messaggi.icona,
-          identitaMasterTutte().reduce((somma, i) => somma + nuoviMaster(i.id).totale, 0)),
-        voce("incarichi", game.i18n.localize("CPRX.AppJobs"), APP.lavori.icona),
-        voce("banca", game.i18n.localize("CPRX.AppBank"), APP.banca.icona, richiesteAlMaster().length),
-        voce("qg", game.i18n.localize("CPRX.AppHq"), APP.qg.icona, proposteQg().length),
-        voce("tempo", game.i18n.localize("CPRX.TimeTitle"), APP.calendario.icona),
-        voce("stati", game.i18n.localize("CPRX.StatesTitle"), "fa-solid fa-wand-magic-sparkles"),
-        voce("arena", game.i18n.localize("CPRX.ArenaTitle"), APP_ACQUISTABILI.gladiator.icona),
-        voce("sessione", game.i18n.localize("CPRX.SessionTitle"), "fa-solid fa-clipboard-list")
+    const groups = [
+      { title: game.i18n.localize("CPRX.ConsoleGroupSession"), sheets: [
+        entry("table", game.i18n.localize("CPRX.Table"), "fa-solid fa-users"),
+        entry("mail", game.i18n.localize("CPRX.AppMessages"), APP.messages.icon,
+          identityMasterAll().reduce((sum, i) => sum + newMaster(i.id).total, 0)),
+        entry("gigs", game.i18n.localize("CPRX.AppJobs"), APP.jobs.icon),
+        entry("bank", game.i18n.localize("CPRX.AppBank"), APP.bank.icon, requestsToMaster().length),
+        entry("hq", game.i18n.localize("CPRX.AppHq"), APP.hq.icon, proposalsHq().length),
+        entry("time", game.i18n.localize("CPRX.TimeTitle"), APP.calendar.icon),
+        entry("states", game.i18n.localize("CPRX.StatesTitle"), "fa-solid fa-wand-magic-sparkles"),
+        entry("arena", game.i18n.localize("CPRX.ArenaTitle"), APP_PURCHASABLE.gladiator.icon),
+        entry("session", game.i18n.localize("CPRX.SessionTitle"), "fa-solid fa-clipboard-list")
       ] },
-      { titolo: game.i18n.localize("CPRX.ConsoleGroupArchives"), schede: [
-        voce("ncpd", "NCPD", APP_ACQUISTABILI.ncpd.icona),
-        voce("ziggurat", game.i18n.localize("CPRX.ConsoleZiggurat"), APP_ACQUISTABILI.ziggurat.icona),
-        voce("corp", APP_ACQUISTABILI.corp.nome, APP_ACQUISTABILI.corp.icona),
-        voce("braindance", game.i18n.localize("CPRX.BdShard"), APP_ACQUISTABILI.braindance.icona),
-        voce("garden", APP_ACQUISTABILI.garden.nome, APP_ACQUISTABILI.garden.icona)
+      { title: game.i18n.localize("CPRX.ConsoleGroupArchives"), sheets: [
+        entry("ncpd", "NCPD", APP_PURCHASABLE.ncpd.icon),
+        entry("ziggurat", game.i18n.localize("CPRX.ConsoleZiggurat"), APP_PURCHASABLE.ziggurat.icon),
+        entry("corp", APP_PURCHASABLE.corp.name, APP_PURCHASABLE.corp.icon),
+        entry("braindance", game.i18n.localize("CPRX.BdShard"), APP_PURCHASABLE.braindance.icon),
+        entry("garden", APP_PURCHASABLE.garden.name, APP_PURCHASABLE.garden.icon)
       ] }
     ];
-    const aperta = gruppi.flatMap(g => g.schede).find(v => v.attiva);
+    const open = groups.flatMap(g => g.sheets).find(v => v.active);
 
     const base = {
-      gruppi,
-      chiamata: this._contestoChiamata(),
-      titoloScheda: aperta?.etichetta ?? "",
+      groups,
+      call: this._contextCall(),
+      titleSheet: open?.label ?? "",
       // Una riga sotto le linguette che dice a cosa serve quella aperta:
       // dieci linguette con un'icona e una parola non bastano a capirlo.
-      guidaScheda: game.i18n.localize(`CPRX.Guide.${scheda}`),
-      avvisoTavolo: tavoloVuoto && AgentMaster.SERVE_TAVOLO.has(scheda)
+      guideSheet: game.i18n.localize(`CPRX.Guide.${sheet}`),
+      noticeTable: tableEmpty && AgentMaster.NEEDS_TABLE.has(sheet)
     };
 
     // Un colore solo per tutte le linguette: la banca verde, l'NCPD blu e
     // l'arena arancione facevano dieci schermate di dieci colori.
-    base.appCorrente = "console";
+    base.appCurrent = "console";
 
-    switch (scheda) {
-      case "ncpd": return { ...base, ...this._contestoNcpd() };
-      case "posta": return { ...base, ...this._contestoPosta() };
-      case "tavolo": return { ...base, ...this._contestoTavolo() };
-      case "ziggurat": return { ...base, ...this._contestoZiggurat() };
-      case "arena": return { ...base, ...this._contestoArena() };
-      case "tempo": return { ...base, ...this._contestoTempo() };
-      case "stati": return { ...base, ...this._contestoStati() };
-      case "corp": return { ...base, ...this._contestoCorp() };
-      case "braindance": return { ...base, ...this._contestoBraindance() };
-      case "garden": return { ...base, ...this._contestoGarden() };
-      case "incarichi": return { ...base, ...this._contestoIncarichi() };
-      case "qg": return { ...base, ...this._contestoQg() };
-      case "sessione": return { ...base, ...this._contestoSessione() };
-      default: return { ...base, ...this._contestoBanca() };
+    switch (sheet) {
+      case "ncpd": return { ...base, ...this._contextNcpd() };
+      case "mail": return { ...base, ...this._contextInbox() };
+      case "table": return { ...base, ...this._contextTable() };
+      case "ziggurat": return { ...base, ...this._contextZiggurat() };
+      case "arena": return { ...base, ...this._contextArena() };
+      case "time": return { ...base, ...this._contextTime() };
+      case "states": return { ...base, ...this._contextStates() };
+      case "corp": return { ...base, ...this._contextCorp() };
+      case "braindance": return { ...base, ...this._contextBraindance() };
+      case "garden": return { ...base, ...this._contextGarden() };
+      case "gigs": return { ...base, ...this._contextGigs() };
+      case "hq": return { ...base, ...this._contextHq() };
+      case "session": return { ...base, ...this._contextSession() };
+      default: return { ...base, ...this._contextBank() };
     }
   }
 
-  static _onScheda(event, target) {
-    this.stato.scheda = target.dataset.scheda;
-    this.stato.conversazione = null;
-    this.stato.fascicolo = null;
+  static _onSheet(event, target) {
+    this.status.sheet = target.dataset.sheet;
+    this.status.conversation = null;
+    this.status.file = null;
     this.render();
   }
 
-  static async _chiediConferma(titolo, contenuto) {
+  static async _askConfirm(title, content) {
     try {
       return await foundry.applications.api.DialogV2.confirm({
-        window: { title: titolo },
-        content: `<p>${contenuto}</p>`,
+        window: { title: title },
+        content: `<p>${content}</p>`,
         rejectClose: false,
         modal: true
       });
-    } catch (errore) {
-      return window.confirm(`${titolo}\n\n${contenuto}`);
+    } catch (error) {
+      return window.confirm(`${title}\n\n${content}`);
     }
   }
 }

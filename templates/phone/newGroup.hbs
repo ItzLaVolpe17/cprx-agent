@@ -1,23 +1,23 @@
-  {{#if vistaNuovoGruppo}}
+  {{#if viewNewGroup}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="groupCancel">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     {{!-- Tre passi, come il resto dei moduli: chi, come si chiama, cosa
           scrivi. Il nome e' facoltativo — senza, il gruppo si chiama coi
           nomi di chi c'e' dentro. --}}
     <p class="agent-step"><span>1</span> {{localize "CPRX.StepWhoInside"}}</p>
-    {{#if haCandidati}}
+    {{#if haCandidates}}
     <ul class="agent-list agent-choices">
-      {{#each candidati}}
+      {{#each candidates}}
       <li class="agent-entry">
         <label class="agent-choice">
-          <input type="checkbox" name="gruppoM-{{this.numero}}" />
-          <span class="agent-entry-title">{{this.nome}}</span>
+          <input type="checkbox" name="groupM-{{this.number}}" />
+          <span class="agent-entry-title">{{this.name}}</span>
         </label>
       </li>
       {{/each}}
@@ -25,18 +25,18 @@
     {{else}}
     <p class="agent-empty">{{localize "CPRX.GroupContactsEmpty"}}</p>
     {{/if}}
-    <input type="text" name="gruppoNumeri" value=""
-           placeholder="{{#if haCandidati}}{{localize 'CPRX.StepOthersNumbers'}}{{else}}555-0142, 555-9917{{/if}}" />
-    {{#if haEsclusi}}
+    <input type="text" name="groupNumbers" value=""
+           placeholder="{{#if haCandidates}}{{localize 'CPRX.StepOthersNumbers'}}{{else}}555-0142, 555-9917{{/if}}" />
+    {{#if haExcluded}}
     <p class="agent-note">{{localize "CPRX.GroupNothingHidden"}}</p>
     {{/if}}
 
     <p class="agent-step"><span>2</span> {{localize "CPRX.StepNameGroup"}}</p>
-    <input type="text" name="gruppoNome" value=""
+    <input type="text" name="groupName" value=""
            placeholder="{{localize 'CPRX.GroupNameExample'}}" />
 
     <p class="agent-step"><span>3</span> {{localize "CPRX.StepWhatWrite"}}</p>
-    <textarea name="gruppoTesto" rows="3"
+    <textarea name="groupText" rows="3"
               placeholder="{{localize 'CPRX.GroupFirstMessage'}}"></textarea>
     <button type="button" class="agent-cta" data-action="groupCreate">
       <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GroupCreate"}}

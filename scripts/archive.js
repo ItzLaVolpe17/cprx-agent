@@ -4,14 +4,14 @@
  */
 
 import {
-  MODULO, inCoda
+  MODULE, inQueue
 } from "./common.js";
 
 /* --- archivio sulla scheda ------------------------------------------- */
 
-export function limiteFilo() {
-  const valore = Number(game.settings.get(MODULO, "limiteFilo"));
-  return Number.isFinite(valore) && valore > 0 ? valore : 300;
+export function limitThread() {
+  const value = Number(game.settings.get(MODULE, "limitThread"));
+  return Number.isFinite(value) && value > 0 ? value : 300;
 }
 
 /*
@@ -25,34 +25,34 @@ export function limiteFilo() {
  */
 
 /** La chiave di una voce dentro `posta`: il suo `idVoce`, senza caratteri che Foundry legge come percorso. */
-export function chiaveVoce(voce, ripiego = 0) {
-  const id = String(voce?.idVoce ?? "").replace(/[^A-Za-z0-9_-]/g, "");
-  return id || `v${Number(voce?.quando) || 0}_${ripiego}`;
+export function keyEntry(entry, fallback = 0) {
+  const id = String(entry?.idEntry ?? "").replace(/[^A-Za-z0-9_-]/g, "");
+  return id || `v${Number(entry?.when) || 0}_${fallback}`;
 }
 
 /** L'archivio dai flag, dalla voce piu' vecchia. Legge la forma vecchia e la nuova, senza doppioni. */
-export function vociFilo(flag) {
-  const voci = new Map();
-  const vecchio = Array.isArray(flag?.filo) ? flag.filo : [];
-  vecchio.forEach((voce, i) => {
-    if (voce && typeof voce === "object") voci.set(chiaveVoce(voce, i), voce);
+export function entriesThread(flag) {
+  const entries = new Map();
+  const old = Array.isArray(flag?.thread) ? flag.thread : [];
+  old.forEach((entry, i) => {
+    if (entry && typeof entry === "object") entries.set(keyEntry(entry, i), entry);
   });
-  const posta = flag?.posta;
-  if (posta && typeof posta === "object" && !Array.isArray(posta)) {
-    for (const [chiave, voce] of Object.entries(posta)) {
-      if (voce && typeof voce === "object") voci.set(chiave, voce);
+  const mail = flag?.mail;
+  if (mail && typeof mail === "object" && !Array.isArray(mail)) {
+    for (const [key, entry] of Object.entries(mail)) {
+      if (entry && typeof entry === "object") entries.set(key, entry);
     }
   }
-  return [...voci.values()].sort((a, b) => (Number(a.quando) || 0) - (Number(b.quando) || 0));
+  return [...entries.values()].sort((a, b) => (Number(a.when) || 0) - (Number(b.when) || 0));
 }
 
 /** Da un elenco di voci al flag `posta`, tenendo le piu' recenti se c'e' un limite. */
-export function postaDaVoci(voci, limite = 0) {
-  const elenco = Array.isArray(voci) ? voci.filter(v => v && typeof v === "object") : [];
-  const tenute = limite > 0 && elenco.length > limite ? elenco.slice(-limite) : elenco;
-  const posta = {};
-  tenute.forEach((voce, i) => { posta[chiaveVoce(voce, i)] = voce; });
-  return posta;
+export function mailFromEntries(entries, limit = 0) {
+  const list = Array.isArray(entries) ? entries.filter(v => v && typeof v === "object") : [];
+  const kept = limit > 0 && list.length > limit ? list.slice(-limit) : list;
+  const mail = {};
+  kept.forEach((entry, i) => { mail[keyEntry(entry, i)] = entry; });
+  return mail;
 }
 
 /**
@@ -60,24 +60,24 @@ export function postaDaVoci(voci, limite = 0) {
  * togliendo le piu' vecchie oltre il limite. Torna `null` se non c'e' niente
  * da fare: la voce c'e' gia', o e' lei la piu' vecchia di troppo.
  */
-export function cambiPerArchiviare(posta, voce, limite = 0) {
-  const chiave = chiaveVoce(voce);
-  const presenti = posta && typeof posta === "object" ? posta : {};
-  if (presenti[chiave]) return null;
-  const cambi = { [chiave]: voce };
-  const tutte = [...Object.entries(presenti), [chiave, voce]]
-    .sort(([, a], [, b]) => (Number(a?.quando) || 0) - (Number(b?.quando) || 0));
-  if (limite > 0 && tutte.length > limite) {
-    for (const [vecchia] of tutte.slice(0, tutte.length - limite)) {
-      if (vecchia === chiave) return null;
-      cambi[`-=${vecchia}`] = null;
+export function changesForArchive(mail, entry, limit = 0) {
+  const key = keyEntry(entry);
+  const present = mail && typeof mail === "object" ? mail : {};
+  if (present[key]) return null;
+  const changes = { [key]: entry };
+  const all = [...Object.entries(present), [key, entry]]
+    .sort(([, a], [, b]) => (Number(a?.when) || 0) - (Number(b?.when) || 0));
+  if (limit > 0 && all.length > limit) {
+    for (const [old] of all.slice(0, all.length - limit)) {
+      if (old === key) return null;
+      changes[`-=${old}`] = null;
     }
   }
-  return cambi;
+  return changes;
 }
 
-export function filo(attore) {
-  return vociFilo({ filo: attore?.getFlag(MODULO, "filo"), posta: attore?.getFlag(MODULO, "posta") });
+export function thread(actor) {
+  return entriesThread({ thread: actor?.getFlag(MODULE, "thread"), mail: actor?.getFlag(MODULE, "mail") });
 }
 
 /**
@@ -86,33 +86,33 @@ export function filo(attore) {
  * nessuno. Lo fa il postino per tutte le schede all'avvio, e chiunque scriva
  * l'archivio di una scheda non ancora convertita.
  */
-export function migraFilo(attore) {
-  if (!attore?.isOwner || !Array.isArray(attore.getFlag(MODULO, "filo"))) return Promise.resolve(false);
-  return inCoda(`filo:${attore.id}`, () => migraFiloOra(attore));
+export function migrateThread(actor) {
+  if (!actor?.isOwner || !Array.isArray(actor.getFlag(MODULE, "thread"))) return Promise.resolve(false);
+  return inQueue(`thread:${actor.id}`, () => migrateThreadTime(actor));
 }
 
-async function migraFiloOra(attore) {
-  if (!Array.isArray(attore.getFlag(MODULO, "filo"))) return false;
-  const posta = postaDaVoci(filo(attore), limiteFilo());
-  const cambi = { [`flags.${MODULO}.-=filo`]: null };
-  for (const chiave of Object.keys(attore.getFlag(MODULO, "posta") ?? {})) {
-    if (!(chiave in posta)) cambi[`flags.${MODULO}.posta.-=${chiave}`] = null;
+async function migrateThreadTime(actor) {
+  if (!Array.isArray(actor.getFlag(MODULE, "thread"))) return false;
+  const mail = mailFromEntries(thread(actor), limitThread());
+  const changes = { [`flags.${MODULE}.-=thread`]: null };
+  for (const key of Object.keys(actor.getFlag(MODULE, "mail") ?? {})) {
+    if (!(key in mail)) changes[`flags.${MODULE}.mail.-=${key}`] = null;
   }
-  for (const [chiave, voce] of Object.entries(posta)) cambi[`flags.${MODULO}.posta.${chiave}`] = voce;
-  await attore.update(cambi);
+  for (const [key, entry] of Object.entries(mail)) changes[`flags.${MODULE}.mail.${key}`] = entry;
+  await actor.update(changes);
   return true;
 }
 
 /** Scrive una voce nell'archivio di un Agent. Serve possedere la scheda. */
-export async function archivia(attore, voce) {
-  if (!attore?.isOwner) return false;
-  return inCoda(`filo:${attore.id}`, async () => {
-    await migraFiloOra(attore);
-    const cambi = cambiPerArchiviare(attore.getFlag(MODULO, "posta"), voce, limiteFilo());
-    if (!cambi) return true;
-    const aggiornamento = {};
-    for (const [chiave, valore] of Object.entries(cambi)) aggiornamento[`flags.${MODULO}.posta.${chiave}`] = valore;
-    await attore.update(aggiornamento);
+export async function archive(actor, entry) {
+  if (!actor?.isOwner) return false;
+  return inQueue(`thread:${actor.id}`, async () => {
+    await migrateThreadTime(actor);
+    const changes = changesForArchive(actor.getFlag(MODULE, "mail"), entry, limitThread());
+    if (!changes) return true;
+    const update = {};
+    for (const [key, value] of Object.entries(changes)) update[`flags.${MODULE}.mail.${key}`] = value;
+    await actor.update(update);
     return true;
   });
 }
@@ -121,15 +121,15 @@ export async function archivia(attore, voce) {
  * Toglie dall'archivio le voci per cui `togli(voce)` dice si'. Sparisce solo
  * dalla propria scheda: la copia dell'altro resta.
  */
-export function togliDalFilo(attore, togli) {
-  if (!attore?.isOwner) return Promise.resolve(false);
-  return inCoda(`filo:${attore.id}`, async () => {
-    await migraFiloOra(attore);
-    const cambi = {};
-    for (const [chiave, voce] of Object.entries(attore.getFlag(MODULO, "posta") ?? {})) {
-      if (togli(voce)) cambi[`flags.${MODULO}.posta.-=${chiave}`] = null;
+export function removeFromThread(actor, remove) {
+  if (!actor?.isOwner) return Promise.resolve(false);
+  return inQueue(`thread:${actor.id}`, async () => {
+    await migrateThreadTime(actor);
+    const changes = {};
+    for (const [key, entry] of Object.entries(actor.getFlag(MODULE, "mail") ?? {})) {
+      if (remove(entry)) changes[`flags.${MODULE}.mail.-=${key}`] = null;
     }
-    if (Object.keys(cambi).length) await attore.update(cambi);
+    if (Object.keys(changes).length) await actor.update(changes);
     return true;
   });
 }

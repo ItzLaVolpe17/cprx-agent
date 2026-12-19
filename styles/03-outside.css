@@ -125,7 +125,7 @@
 #cprx-agent-button.cprx-button:hover { background: #f5d90a; color: #101014; }
 
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--navigazione {
+#cprx-agent-button.cprx-tasto--navigation {
   align-self: flex-start;
   margin: 0.25rem auto 0 0.5rem;
 }
@@ -135,7 +135,7 @@
    solo la forma. `touch-action: none` serve al trascinamento su tablet:
    senza, il browser si prende il gesto per scorrere la pagina. */
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--flottante {
+#cprx-agent-button.cprx-tasto--floating {
   position: fixed;
   z-index: 70;
   width: 48px;
@@ -154,16 +154,16 @@
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--flottante:hover { transform: scale(1.06); }
+#cprx-agent-button.cprx-tasto--floating:hover { transform: scale(1.06); }
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--flottante.in-trascinamento {
+#cprx-agent-button.cprx-tasto--floating.in-drag {
   cursor: grabbing;
   transform: scale(1.1);
   transition: none;
   opacity: 0.85;
 }
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--flottante:focus-visible {
+#cprx-agent-button.cprx-tasto--floating:focus-visible {
   outline: 2px solid #f5d90a;
   outline-offset: 2px;
 }

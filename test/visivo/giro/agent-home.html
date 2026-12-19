@@ -1,6 +1,6 @@
 <div class="agent-phone">
 
-  <div class="agent-plate" data-manico>
+  <div class="agent-plate" data-grip>
     <i class="fa-solid fa-mobile-screen-button"></i>
     <span class="agent-plate-name">Zero</span>
     <button type="button" class="agent-plate-close" data-action="close"
@@ -10,7 +10,7 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
@@ -21,20 +21,20 @@
     <i class="agent-notch-eye"></i>
   </div>
 
-  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/sfondi/dangergal.jpg')"></div>
+  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/wallpapers/dangergal.jpg')"></div>
   <div class="agent-wallpaper-veil" aria-hidden="true"></div>
 
   <div class="agent-glass" aria-hidden="true"></div>
   <div class="agent-sweep" aria-hidden="true"></div>
 
   <div class="agent-status">
-    <span class="agent-time" data-orologio>--:--</span>
+    <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-network">CITINET</span>
     <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
     <span class="agent-strip" aria-hidden="true">5G</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-battery" aria-hidden="true"><b></b></span>
@@ -52,16 +52,16 @@
   <div class="agent-home">
 
     <div class="agent-glass-pane">
-      <div class="agent-track" data-pista style="transform: translateX(-0%)">
+      <div class="agent-track" data-track style="transform: translateX(-0%)">
 
-        <div class="agent-page quadro attiva">
+        <div class="agent-page dashboard active">
 
           <div class="agent-date">WED, MAR 31</div>
-          <div class="agent-big-clock" data-orologio>--:--</div>
+          <div class="agent-big-clock" data-clock>--:--</div>
 
           <header class="agent-lock">
             <span class="agent-portrait-frame">
-              <img class="agent-portrait" src="modules/cprx-agent/assets/sfondi/fixer.jpg" alt="" />
+              <img class="agent-portrait" src="modules/cprx-agent/assets/wallpapers/fixer.jpg" alt="" />
             </span>
             <div class="agent-lock-text">
               <span class="agent-lock-name">Zero</span>
@@ -88,15 +88,15 @@
           <div class="agent-section-row">
             <span class="agent-label">Notifications</span>
             <span class="agent-rule"></span>
-            <span class="agent-label acceso">13</span>
+            <span class="agent-label on">13</span>
           </div>
 
           <ul class="agent-notices">
             <li>
-              <button type="button" class="agent-notice genere-sms nuovo"
-                      data-action="openConversation" data-app="messaggi"
+              <button type="button" class="agent-notice genre-sms new"
+                      data-action="openConversation" data-app="messages"
                       
-                      data-numero="555-0001"
+                      data-number="555-0001"
                       >
                 <span class="agent-notice-icon"><i class="fa-solid fa-comment-sms"></i></span>
                 <span class="agent-notice-text">
@@ -109,10 +109,10 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-sms nuovo"
-                      data-action="openConversation" data-app="messaggi"
+              <button type="button" class="agent-notice genre-sms new"
+                      data-action="openConversation" data-app="messages"
                       
-                      data-numero="555-0001"
+                      data-number="555-0001"
                       >
                 <span class="agent-notice-icon"><i class="fa-solid fa-comment-sms"></i></span>
                 <span class="agent-notice-text">
@@ -125,8 +125,8 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-entrata "
-                      data-action="openApp" data-app="banca"
+              <button type="button" class="agent-notice genre-income "
+                      data-action="openApp" data-app="bank"
                       
                       
                       >
@@ -141,8 +141,8 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-master "
-                      data-action="openApp" data-app="lavori"
+              <button type="button" class="agent-notice genre-master "
+                      data-action="openApp" data-app="jobs"
                       
                       
                       >
@@ -157,9 +157,9 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-persa nuovo"
-                      data-action="openApp" data-app="telefono"
-                      data-scheda="recenti"
+              <button type="button" class="agent-notice genre-missed new"
+                      data-action="openApp" data-app="phone"
+                      data-sheet="recent"
                       
                       >
                 <span class="agent-notice-icon"><i class="fa-solid fa-phone-slash"></i></span>
@@ -173,8 +173,8 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-master "
-                      data-action="openApp" data-app="calendario"
+              <button type="button" class="agent-notice genre-master "
+                      data-action="openApp" data-app="calendar"
                       
                       
                       >
@@ -189,8 +189,8 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-uscita "
-                      data-action="openApp" data-app="banca"
+              <button type="button" class="agent-notice genre-outgoing "
+                      data-action="openApp" data-app="bank"
                       
                       
                       >
@@ -205,8 +205,8 @@
               </button>
             </li>
             <li>
-              <button type="button" class="agent-notice genere-uscita "
-                      data-action="openApp" data-app="banca"
+              <button type="button" class="agent-notice genre-outgoing "
+                      data-action="openApp" data-app="bank"
                       
                       
                       >
@@ -223,7 +223,7 @@
           </ul>
         </div>
 
-        <div class="agent-page " data-pagina-indice="1">
+        <div class="agent-page " data-page-index="1">
           <div class="agent-section-row">
             <span class="agent-label">Applications</span>
             <span class="agent-rule"></span>
@@ -231,56 +231,56 @@
           </div>
 
           <div class="agent-grid">
-            <button type="button" class="agent-icon app-lavori"
-                    data-action="openApp" data-app="lavori">
+            <button type="button" class="agent-icon app-jobs"
+                    data-action="openApp" data-app="jobs">
               <span class="agent-icon-plate"><i class="fa-solid fa-briefcase"></i></span>
               <span class="agent-icon-name">Gigs</span>
               <span class="agent-dot-small">3</span>
             </button>
-            <button type="button" class="agent-icon app-note"
-                    data-action="openApp" data-app="note">
+            <button type="button" class="agent-icon app-notes"
+                    data-action="openApp" data-app="notes">
               <span class="agent-icon-plate"><i class="fa-solid fa-note-sticky"></i></span>
               <span class="agent-icon-name">Notes</span>
               
             </button>
-            <button type="button" class="agent-icon app-messaggi"
-                    data-action="openApp" data-app="messaggi">
+            <button type="button" class="agent-icon app-messages"
+                    data-action="openApp" data-app="messages">
               <span class="agent-icon-plate"><i class="fa-solid fa-comment-sms"></i></span>
               <span class="agent-icon-name">Messages</span>
               <span class="agent-dot-small">13</span>
             </button>
-            <button type="button" class="agent-icon app-calendario"
-                    data-action="openApp" data-app="calendario">
+            <button type="button" class="agent-icon app-calendar"
+                    data-action="openApp" data-app="calendar">
               <span class="agent-icon-plate"><i class="fa-solid fa-calendar-days"></i></span>
               <span class="agent-icon-name">Calendar</span>
               
             </button>
-            <button type="button" class="agent-icon app-telefono"
-                    data-action="openApp" data-app="telefono">
+            <button type="button" class="agent-icon app-phone"
+                    data-action="openApp" data-app="phone">
               <span class="agent-icon-plate"><i class="fa-solid fa-phone"></i></span>
               <span class="agent-icon-name">Phone</span>
               <span class="agent-dot-small">2</span>
             </button>
-            <button type="button" class="agent-icon app-banca"
-                    data-action="openApp" data-app="banca">
+            <button type="button" class="agent-icon app-bank"
+                    data-action="openApp" data-app="bank">
               <span class="agent-icon-plate"><i class="fa-solid fa-building-columns"></i></span>
               <span class="agent-icon-name">Bank</span>
               
             </button>
-            <button type="button" class="agent-icon app-casa"
-                    data-action="openApp" data-app="casa">
+            <button type="button" class="agent-icon app-housing"
+                    data-action="openApp" data-app="housing">
               <span class="agent-icon-plate"><i class="fa-solid fa-house-chimney"></i></span>
               <span class="agent-icon-name">House</span>
               
             </button>
-            <button type="button" class="agent-icon app-qg"
-                    data-action="openApp" data-app="qg">
+            <button type="button" class="agent-icon app-hq"
+                    data-action="openApp" data-app="hq">
               <span class="agent-icon-plate"><i class="fa-solid fa-warehouse"></i></span>
               <span class="agent-icon-name">HQ</span>
               
             </button>
-            <button type="button" class="agent-icon app-negozio"
-                    data-action="openApp" data-app="negozio">
+            <button type="button" class="agent-icon app-shop"
+                    data-action="openApp" data-app="shop">
               <span class="agent-icon-plate"><i class="fa-solid fa-cart-shopping"></i></span>
               <span class="agent-icon-name">Storefront</span>
               
@@ -291,8 +291,8 @@
               <span class="agent-icon-name">App Store</span>
               
             </button>
-            <button type="button" class="agent-icon app-impostazioni"
-                    data-action="openApp" data-app="impostazioni">
+            <button type="button" class="agent-icon app-settings"
+                    data-action="openApp" data-app="settings">
               <span class="agent-icon-plate"><i class="fa-solid fa-gear"></i></span>
               <span class="agent-icon-name">Settings</span>
               
@@ -340,8 +340,8 @@
               <span class="agent-icon-name">Ziggurat Database Urbano</span>
               
             </button>
-            <button type="button" class="agent-icon app-reputazione"
-                    data-action="openApp" data-app="reputazione">
+            <button type="button" class="agent-icon app-reputation"
+                    data-action="openApp" data-app="reputation">
               <span class="agent-icon-plate"><i class="fa-solid fa-tower-broadcast"></i></span>
               <span class="agent-icon-name">StreetWire</span>
               
@@ -361,7 +361,7 @@
           </div>
         </div>
 
-        <div class="agent-page " data-pagina-indice="2">
+        <div class="agent-page " data-page-index="2">
           <div class="agent-section-row">
             <span class="agent-label">Network and system</span>
             <span class="agent-rule"></span>
@@ -374,14 +374,14 @@
             </div>
             <div class="agent-square">
               <span class="agent-label">Archive</span>
-              <span class="agent-square-value secondo">32</span>
+              <span class="agent-square-value second">32</span>
               <span class="agent-bar"><i style="width: 11%"></i></span>
               <span class="agent-square-note">of 300</span>
             </div>
           </div>
 
           <div class="agent-rows">
-            <button type="button" class="agent-row-status" data-action="toggle" data-flag="agentInterno"
+            <button type="button" class="agent-row-status" data-action="toggle" data-flag="agentInternal"
                     >
               <span class="agent-row-name">Internal Agent (implanted)</span>
               <span class="agent-toggle "></span>
@@ -399,7 +399,7 @@
 
           <div class="agent-rows">
             <button type="button" class="agent-row-status agent-row-go"
-                    data-action="openApp" data-app="impostazioni">
+                    data-action="openApp" data-app="settings">
               <span class="agent-row-name">Settings</span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
@@ -421,7 +421,7 @@
             </div>
             <div class="agent-row-status">
               <span class="agent-row-name">Serial number</span>
-              <span class="agent-row-value">CR-7S9-P8R</span>
+              <span class="agent-row-value">CR-OZH-L8H</span>
             </div>
           </div>
 
@@ -433,7 +433,7 @@
           <div class="agent-log">
             <div><span class="">02:03 AM</span> message in</div>
             <div><span class="">02:02 AM</span> message in</div>
-            <div><span class="allarme">01:24 AM</span> call in</div>
+            <div><span class="alarm">01:24 AM</span> call in</div>
             <div><span class="">01:24 AM</span> call in</div>
           </div>
         </div>
@@ -442,14 +442,14 @@
     </div>
 
     <div class="agent-dots">
-      <button type="button" class="agent-dot-page attivo"
-              data-action="page" data-pagina="0"
+      <button type="button" class="agent-dot-page enabled"
+              data-action="page" data-page="0"
               title="0"><span></span></button>
       <button type="button" class="agent-dot-page "
-              data-action="page" data-pagina="1"
+              data-action="page" data-page="1"
               title="1"><span></span></button>
       <button type="button" class="agent-dot-page "
-              data-action="page" data-pagina="2"
+              data-action="page" data-page="2"
               title="2"><span></span></button>
     </div>
 
@@ -495,7 +495,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="telefono"
+            data-action="openApp" data-app="phone"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -503,7 +503,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="messaggi"
+            data-action="openApp" data-app="messages"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -511,7 +511,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="banca"
+            data-action="openApp" data-app="bank"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -519,7 +519,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="lavori"
+            data-action="openApp" data-app="jobs"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

@@ -2,18 +2,18 @@
       pannello di lavoro. Linguette, una riga che dice a cosa serve quella
       aperta, e il contenuto — niente barra di stato, niente scocca tonda,
       niente vetro. --}}
-<div class="agent-shell agent-console app-{{appCorrente}}">
+<div class="agent-shell agent-console app-{{appCurrent}}">
 
   {{!-- A sinistra le voci, scritte: si leggono senza dover riconoscere
         un'icona. Due gruppi — quello che si usa a ogni sessione e gli
         archivi che si compilano a tavolo fermo. --}}
   <nav class="agent-console-side">
-    {{#each gruppi}}
-    <span class="agent-console-group">{{this.titolo}}</span>
-    {{#each this.schede}}
-    <button type="button" class="agent-console-entry {{#if this.attiva}}attiva{{/if}}"
-            data-action="sheet" data-scheda="{{this.chiave}}">
-      <i class="{{this.icona}}"></i><span>{{this.etichetta}}{{#if this.conta}} <b class="agent-console-count">{{this.conta}}</b>{{/if}}</span>
+    {{#each groups}}
+    <span class="agent-console-group">{{this.title}}</span>
+    {{#each this.sheets}}
+    <button type="button" class="agent-console-entry {{#if this.active}}active{{/if}}"
+            data-action="sheet" data-sheet="{{this.key}}">
+      <i class="{{this.icon}}"></i><span>{{this.label}}{{#if this.count}} <b class="agent-console-count">{{this.count}}</b>{{/if}}</span>
     </button>
     {{/each}}
     {{/each}}
@@ -24,21 +24,21 @@
         che il tavolo e' vuoto: quasi tutto qui lavora sui personaggi che ci
         sono dentro. Stanno fuori dalle viste, quindi leggono da `base`. --}}
   <header class="agent-console-head">
-    <h2>{{titoloScheda}}</h2>
-    <p class="agent-console-guide">{{guidaScheda}}</p>
+    <h2>{{titleSheet}}</h2>
+    <p class="agent-console-guide">{{guideSheet}}</p>
   </header>
   {{!-- La chiamata del numero libero: sopra a qualunque scheda, perche'
         squilla adesso e fra 45 secondi non squilla piu'. --}}
-  {{#if chiamata}}
-  <div class="agent-console-call {{#if chiamata.inArrivo}}squilla{{/if}}">
-    <i class="fa-solid {{#if chiamata.inArrivo}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
+  {{#if call}}
+  <div class="agent-console-call {{#if call.inIncoming}}ring{{/if}}">
+    <i class="fa-solid {{#if call.inIncoming}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
     <span class="agent-console-call-text">
-      {{#if chiamata.inArrivo}}{{localize "CPRX.MasterCallIn"}} <b>{{chiamata.nome}}</b>{{/if}}
-      {{#if chiamata.png}}<span class="agent-console-call-npc">· {{localize "CPRX.NpcFor" png=chiamata.png}}</span>{{/if}}
-      {{#if chiamata.chiamo}}{{localize "CPRX.MasterIsCalling"}} <b>{{chiamata.nome}}</b>…{{/if}}
-      {{#if chiamata.inLinea}}{{localize "CPRX.MasterInLine"}} <b>{{chiamata.nome}}</b> · <span data-durata-master>{{chiamata.durata}}</span>{{/if}}
+      {{#if call.inIncoming}}{{localize "CPRX.MasterCallIn"}} <b>{{call.name}}</b>{{/if}}
+      {{#if call.npc}}<span class="agent-console-call-npc">· {{localize "CPRX.NpcFor" npc=call.npc}}</span>{{/if}}
+      {{#if call.calling}}{{localize "CPRX.MasterIsCalling"}} <b>{{call.name}}</b>…{{/if}}
+      {{#if call.inLine}}{{localize "CPRX.MasterInLine"}} <b>{{call.name}}</b> · <span data-duration-master>{{call.duration}}</span>{{/if}}
     </span>
-    {{#if chiamata.inArrivo}}
+    {{#if call.inIncoming}}
     <button type="button" class="agent-primary" data-action="masterAnswer">
       <i class="fa-solid fa-phone"></i> {{localize "CPRX.Answer"}}
     </button>
@@ -47,15 +47,15 @@
     </button>
     {{else}}
     <button type="button" data-action="masterHangUp">
-      <i class="fa-solid fa-phone-slash"></i> {{#if chiamata.inLinea}}{{localize "CPRX.HangUp"}}{{else}}{{localize "CPRX.Cancel"}}{{/if}}
+      <i class="fa-solid fa-phone-slash"></i> {{#if call.inLine}}{{localize "CPRX.HangUp"}}{{else}}{{localize "CPRX.Cancel"}}{{/if}}
     </button>
     {{/if}}
   </div>
   {{/if}}
-  {{#if avvisoTavolo}}
+  {{#if noticeTable}}
   <div class="agent-console-notice">
     <span>{{localize "CPRX.ConsoleTableEmpty"}}</span>
-    <button type="button" data-action="sheet" data-scheda="tavolo">
+    <button type="button" data-action="sheet" data-sheet="table">
       <i class="fa-solid fa-users"></i> {{localize "CPRX.ConsoleGoTable"}}
     </button>
   </div>

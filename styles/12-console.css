@@ -181,13 +181,13 @@
    riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
    glifo si centra dentro con una griglia, senza spaziatura. */
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--flottante {
+#cprx-agent-button.cprx-tasto--floating {
   letter-spacing: 0;
   gap: 0;
   font-weight: normal;
 }
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--flottante > i {
+#cprx-agent-button.cprx-tasto--floating > i {
   position: absolute;
   inset: 0;
   display: grid;
@@ -312,11 +312,11 @@
   background: rgba(255, 255, 255, 0.05);
   color: var(--app-tint);
 }
-.cprx-agent .agent-shell.agent-console button.agent-console-entry.attiva {
+.cprx-agent .agent-shell.agent-console button.agent-console-entry.active {
   background: rgba(255, 255, 255, 0.09);
   color: var(--app-tint);
 }
-.cprx-agent .agent-shell.agent-console button.agent-console-entry.attiva > i { opacity: 1; }
+.cprx-agent .agent-shell.agent-console button.agent-console-entry.active > i { opacity: 1; }
 
 .cprx-agent .agent-console-body {
   flex: 1 1 auto;
@@ -433,10 +433,10 @@
   font-size: 0.88rem;
 }
 .cprx-agent .agent-console .agent-mail-identity > span { flex: 1 1 auto; }
-.cprx-agent .agent-console .agent-mail-identity.aperta {
+.cprx-agent .agent-console .agent-mail-identity.open {
   display: block;
 }
-.cprx-agent .agent-console .agent-mail-identity.aperta > * + * { margin-top: 0.45rem; }
+.cprx-agent .agent-console .agent-mail-identity.open > * + * { margin-top: 0.45rem; }
 
 /* I PNG del master: chi parla dalla console. Non sono pillole come
    Messaggi e Mail sotto — quelle scelgono cosa guardi, queste chi sei — e
@@ -479,7 +479,7 @@
 .cprx-agent .agent-shell.agent-console button.agent-npc-entry:hover {
   border-color: rgba(255, 255, 255, 0.25);
 }
-.cprx-agent .agent-shell.agent-console button.agent-npc-entry.scelta {
+.cprx-agent .agent-shell.agent-console button.agent-npc-entry.choice {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.3);
   box-shadow: inset 3px 0 0 var(--agent-accent);
@@ -618,7 +618,7 @@
   position: relative;
   z-index: 2;
 }
-.cprx-agent .agent-console-call.squilla {
+.cprx-agent .agent-console-call.ring {
   animation: cprx-ring-console 1.2s ease-in-out infinite;
 }
 .cprx-agent .agent-console-call > i { color: #5ef2a0; }

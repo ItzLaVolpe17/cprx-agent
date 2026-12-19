@@ -7,10 +7,10 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  LIVELLI_REP, livelloRep, repPubblica, trovaReputazione
+  LEVELS_REP, levelRep, repPublish, findReputation
 } from "../reputation.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * StreetWire: il tuo nome sulla strada. Numero, livello, e il registro di
@@ -25,39 +25,39 @@ export const metodi = {
    * Il registro si legge **dal fondo**: l'ultima cosa che si dice di te e'
    * quella che conta.
    */
-  _contestoReputazione() {
-    const { valore, registro } = trovaReputazione(this.attore);
-    const noto = valore === null ? null : livelloRep(valore);
+  _contextReputation() {
+    const { value, log } = findReputation(this.actor);
+    const noto = value === null ? null : levelRep(value);
 
     return {
-      vistaReputazione: true,
-      repNota: valore !== null,
-      repValore: valore,
-      repLivello: noto ? game.i18n.localize(noto.etichetta) : "",
+      viewReputation: true,
+      repNote: value !== null,
+      repValue: value,
+      repLevel: noto ? game.i18n.localize(noto.label) : "",
       // Quanto lontano arriva il nome: sopra la soglia gira da solo.
-      repPubblica: repPubblica(valore),
-      repPortata: game.i18n.localize(
-        repPubblica(valore) ? "CPRX.RepRangeOpen" : "CPRX.RepRangeClosed"),
+      repPublish: repPublish(value),
+      repRange: game.i18n.localize(
+        repPublish(value) ? "CPRX.RepRangeOpen" : "CPRX.RepRangeClosed"),
 
       // La scala intera, per far vedere dove sei e quanto manca al gradino
       // dopo. Si legge dal basso, come una tacca di segnale.
-      repScala: [...LIVELLI_REP].reverse().map(l => ({
-        etichetta: game.i18n.localize(l.etichetta),
-        da: l.da > -99 ? l.da : 0,
+      repScale: [...LEVELS_REP].reverse().map(l => ({
+        label: game.i18n.localize(l.label),
+        from: l.from > -99 ? l.from : 0,
         qui: noto === l
       })),
 
       // Ogni transazione del sistema e' `[frase, motivo]`. La frase e' gia'
       // tradotta da lui: non si tocca, si mostra.
-      repRegistro: [...registro].reverse().slice(0, 20).map(v => ({
-        testo: Array.isArray(v) ? (v[0] ?? "") : String(v ?? ""),
-        motivo: Array.isArray(v) ? (v[1] ?? "") : ""
+      repLog: [...log].reverse().slice(0, 20).map(v => ({
+        text: Array.isArray(v) ? (v[0] ?? "") : String(v ?? ""),
+        reason: Array.isArray(v) ? (v[1] ?? "") : ""
       })),
-      repHaRegistro: registro.length > 0
+      repHaLog: log.length > 0
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
 };

@@ -1,10 +1,10 @@
-  {{#if vistaLista}}
+  {{#if viewList}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     <div class="agent-search">
@@ -13,35 +13,35 @@
              placeholder="{{localize 'CPRX.Search'}}" />
     </div>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.ListEmpty"}}</p>
     {{else}}
     {{!-- Schede staccate, non righe: una nota si legge dall'elenco, e tre
           righe di testo dicono molto piu' di un titolo. --}}
     <div class="agent-notes">
-      {{#each voci}}
+      {{#each entries}}
       <article class="agent-note-sheet{{#if ../formattato}} apribile{{/if}}"
-               {{#if ../formattato}}data-action="noteOpen" data-id="{{this.id}}"{{/if}}>
+               {{#if ../formattato}}data-action="notesOpen" data-id="{{this.id}}"{{/if}}>
         <header>
           <span class="agent-note-title">
-            {{this.titolo}}
-            {{#if this.daMaster}}<i class="fa-solid fa-tower-broadcast agent-fromMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
+            {{this.title}}
+            {{#if this.fromMaster}}<i class="fa-solid fa-tower-broadcast agent-fromMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
           </span>
-          {{#if this.quando}}<span class="agent-label">{{this.quando}}</span>{{/if}}
+          {{#if this.when}}<span class="agent-label">{{this.when}}</span>{{/if}}
         </header>
-        {{#if this.corpo}}<p class="agent-note-text">{{this.corpo}}</p>{{/if}}
-        {{#if this.spunte.totali}}
-        <span class="agent-note-account"><i class="fa-solid fa-list-check"></i> {{this.spunte.fatte}}/{{this.spunte.totali}}</span>
+        {{#if this.body}}<p class="agent-note-text">{{this.body}}</p>{{/if}}
+        {{#if this.checks.totals}}
+        <span class="agent-note-account"><i class="fa-solid fa-list-check"></i> {{this.checks.done}}/{{this.checks.totals}}</span>
         {{/if}}
 
         <div class="agent-gig-actions">
-          {{#unless this.coperto}}
+          {{#unless this.hidden}}
           <button type="button" class="agent-only-icon agent-round-small" data-action="edit"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
             <i class="fa-solid fa-pen"></i>
           </button>
           {{/unless}}
-          {{#if ../puoScrivere}}
+          {{#if ../canWrite}}
           <button type="button" class="agent-only-icon agent-round-small" data-action="remove"
                   data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
             <i class="fa-solid fa-trash"></i>
@@ -55,8 +55,8 @@
 
     {{!-- Il tasto per aggiungere sta in fondo, dove finisce la lettura, e
           non e' piu' un piu' in un angolo della testata. --}}
-    {{#if puoScrivere}}
-    <button type="button" class="agent-button-long" data-action="new">{{etichettaNuovo}}</button>
+    {{#if canWrite}}
+    <button type="button" class="agent-button-long" data-action="new">{{labelNew}}</button>
     {{/if}}
   </div>
   {{/if}}

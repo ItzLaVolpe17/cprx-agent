@@ -59,7 +59,7 @@
 .cprx-agent .agent-studio-key { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--agent-faint); }
 .cprx-agent .agent-studio-key::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 2px; }
 .cprx-agent .agent-studio-key.post::before { background: var(--agent-accent); }
-.cprx-agent .agent-studio-key.risposte::before { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
+.cprx-agent .agent-studio-key.replies::before { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
 .cprx-agent .agent-studio-columns {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -79,7 +79,7 @@
 }
 .cprx-agent .agent-studio-stack > i { display: block; width: 100%; flex: 0 0 auto; }
 .cprx-agent .agent-studio-stack > i.post { background: var(--agent-accent); }
-.cprx-agent .agent-studio-stack > i.risposte { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
+.cprx-agent .agent-studio-stack > i.replies { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
 /* Il totale sta in fila dopo le due barre: con la colonna rovesciata
    finisce appena sopra la barra, non in cima al grafico. */
 .cprx-agent .agent-studio-tot {
@@ -92,7 +92,7 @@
   color: var(--agent-faint);
 }
 .cprx-agent .agent-studio-day { font-family: var(--agent-mono); font-size: 0.625rem; color: var(--agent-faint); }
-.cprx-agent .agent-studio-column.oggi .agent-studio-day { color: var(--agent-accent); }
+.cprx-agent .agent-studio-column.today .agent-studio-day { color: var(--agent-accent); }
 
 .cprx-agent .agent-studio .agent-x-sheets { margin-top: 0; }
 .cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet { font-size: 0.85rem; }
@@ -109,7 +109,7 @@
   gap: 0.3rem;
   flex: 0 0 auto;
 }
-.cprx-agent .agent-studio-editor.in-modifica { box-shadow: inset 3px 0 0 var(--agent-accent); padding-left: 0.6rem; }
+.cprx-agent .agent-studio-editor.in-edit { box-shadow: inset 3px 0 0 var(--agent-accent); padding-left: 0.6rem; }
 .cprx-agent .agent-studio-editor textarea { resize: vertical; min-height: 5rem; font-family: var(--agent-titles, inherit); font-size: 1rem; }
 .cprx-agent .agent-shell .agent-studio-editor button.agent-button-long { width: auto; flex: 0 0 auto; margin: 0; }
 .cprx-agent .agent-studio-editor .agent-x-write-foot { border-top: 0; padding-top: 0.2rem; }
@@ -117,7 +117,7 @@
 .cprx-agent .agent-studio-list { list-style: none; margin: 0 -0.75rem; padding: 0; flex: 0 0 auto; }
 .cprx-agent .agent-studio-list > li { border-bottom: 1px solid var(--x-thread); }
 .cprx-agent .agent-studio-draft { padding: 0.65rem 0.75rem 0.4rem; }
-.cprx-agent .agent-studio-draft.aperta { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .agent-studio-draft.open { box-shadow: inset 3px 0 0 var(--agent-accent); }
 .cprx-agent .agent-studio-row {
   display: flex;
   align-items: center;
@@ -126,8 +126,8 @@
   min-width: 0;
 }
 .cprx-agent .agent-studio-buttons { display: flex; align-items: center; gap: 0.2rem; margin-left: auto; }
-.cprx-agent .agent-shell .agent-studio-buttons button.agent-x-action.togli { margin-left: 0; }
-.cprx-agent .agent-shell button.agent-x-publish.piccolo { padding: 0.32rem 0.8rem; font-size: 0.8rem; }
+.cprx-agent .agent-shell .agent-studio-buttons button.agent-x-action.remove { margin-left: 0; }
+.cprx-agent .agent-shell button.agent-x-publish.small { padding: 0.32rem 0.8rem; font-size: 0.8rem; }
 .cprx-agent .agent-studio-stat { font-family: var(--agent-mono); font-size: 0.78rem; color: var(--agent-faint); }
 .cprx-agent .agent-studio-stat > .fa-heart { color: var(--x-heart); }
 .cprx-agent .agent-studio-go { margin-left: auto; font-size: 0.7rem; color: var(--agent-faint); }

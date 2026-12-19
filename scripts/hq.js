@@ -4,10 +4,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  identita
+  identity
 } from "./character.js";
 
 /**
@@ -36,64 +36,64 @@ import {
  * bonus a prove, guarigione, progetti: stanno scritti nell'App, e li
  * applica il tavolo — la stessa scelta del tempo morto.
  */
-export const QG_COSTO = 40;
+export const HQ_COST = 40;
 
-export const QG_MIGLIORIE = {
-  autorimessa: { potenziamenti: 1 },
-  addestramento: { potenziamenti: 1 },
-  infermeria: { potenziamenti: 1 },
-  laboratorio: { potenziamenti: 1 },
-  lavagna: { potenziamenti: 1 },
-  postazione: { potenziamenti: 1 },
-  prigione: { potenziamenti: 1 },
-  riduzione: { potenziamenti: "letti" },
-  server: { potenziamenti: 1 },
-  salotto: { potenziamenti: 1 },
-  sostegno: { potenziamenti: 10 },
-  studio: { potenziamenti: 1 }
+export const HQ_UPGRADES = {
+  autorimessa: { boosts: 1 },
+  addestramento: { boosts: 1 },
+  infermeria: { boosts: 1 },
+  laboratorio: { boosts: 1 },
+  lavagna: { boosts: 1 },
+  workstation: { boosts: 1 },
+  prigione: { boosts: 1 },
+  reduction: { boosts: "beds" },
+  server: { boosts: 1 },
+  salotto: { boosts: 1 },
+  morale: { boosts: 10 },
+  studio: { boosts: 1 }
 };
 
 /** Quali livelli del Sostegno Morale rimpiazzano un livello piu' basso. */
-const QG_SOSTEGNO_SOSTITUISCE = { 4: 1, 8: 6, 9: 4 };
-export const QG_SCONTO_SOSTEGNO = 50;
-const QG_CAPSULA = 100;
-const QG_REGISTRO_MASSIMO = 40;
-export const QG_PROPOSTE_MASSIME = 5;
+const HQ_MORALE_SOSTITUISCE = { 4: 1, 8: 6, 9: 4 };
+export const HQ_DISCOUNT_MORALE = 50;
+const HQ_CAPSULE = 100;
+const HQ_LOG_MAX = 40;
+export const HQ_PROPOSALS_MASSIME = 5;
 
 /**
  * Il QG come sta nell'impostazione di mondo `qg`, ripulito: chiavi che non
  * esistono fuori, potenziamenti tagliati al massimo, numeri interi.
  */
-function pulisciQg(dati) {
-  const d = (dati && typeof dati === "object") ? dati : {};
-  const letti = Math.max(1, Math.floor(Number(d.letti) || 1));
-  const migliorie = {};
-  for (const [chiave, valore] of Object.entries(d.migliorie ?? {})) {
-    if (!QG_MIGLIORIE[chiave]) continue;
-    const massimo = QG_MIGLIORIE[chiave].potenziamenti === "letti" ? letti : QG_MIGLIORIE[chiave].potenziamenti;
-    migliorie[chiave] = Math.min(massimo, Math.max(0, Math.floor(Number(valore) || 0)));
+function cleanHq(data) {
+  const d = (data && typeof data === "object") ? data : {};
+  const beds = Math.max(1, Math.floor(Number(d.beds) || 1));
+  const upgrades = {};
+  for (const [key, value] of Object.entries(d.upgrades ?? {})) {
+    if (!HQ_UPGRADES[key]) continue;
+    const max = HQ_UPGRADES[key].boosts === "beds" ? beds : HQ_UPGRADES[key].boosts;
+    upgrades[key] = Math.min(max, Math.max(0, Math.floor(Number(value) || 0)));
   }
   return {
-    versione: 1,
-    attivo: d.attivo !== false,
-    accesso: d.accesso !== false,
-    nome: String(d.nome ?? ""),
-    luogo: String(d.luogo ?? ""),
-    descrizione: String(d.descrizione ?? ""),
-    note: String(d.note ?? ""),
-    letti,
+    version: 1,
+    enabled: d.enabled !== false,
+    access: d.access !== false,
+    name: String(d.name ?? ""),
+    place: String(d.place ?? ""),
+    description: String(d.description ?? ""),
+    notes: String(d.notes ?? ""),
+    beds,
     pmqg: Math.max(0, Math.floor(Number(d.pmqg) || 0)),
-    migliorie,
-    postazionePersa: !!d.postazionePersa,
-    registro: Array.isArray(d.registro) ? d.registro.slice(-QG_REGISTRO_MASSIMO) : []
+    upgrades,
+    workstationMissed: !!d.workstationMissed,
+    log: Array.isArray(d.log) ? d.log.slice(-HQ_LOG_MAX) : []
   };
 }
 
 /** Quanti potenziamenti prende una miglioria in questo QG. */
-export function potenziamentiMassimi(qg, chiave) {
-  const def = QG_MIGLIORIE[chiave];
+export function boostsMax(qg, key) {
+  const def = HQ_UPGRADES[key];
   if (!def) return 0;
-  return def.potenziamenti === "letti" ? qg.letti : def.potenziamenti;
+  return def.boosts === "beds" ? qg.beds : def.boosts;
 }
 
 /**
@@ -101,11 +101,11 @@ export function potenziamentiMassimi(qg, chiave) {
  * rimpiazzano uno piu' basso (il 4 il primo, il 9 il quarto, l'8 il sesto):
  * restano solo quelli che nessuno ha rimpiazzato.
  */
-export function bonusSostegno(n) {
-  const fino = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
-  const livelli = Array.from({ length: fino }, (_, i) => i + 1);
-  const spenti = new Set(livelli.map(l => QG_SOSTEGNO_SOSTITUISCE[l]).filter(Boolean));
-  return livelli.filter(l => !spenti.has(l));
+export function bonusMorale(n) {
+  const until = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
+  const levels = Array.from({ length: until }, (_, i) => i + 1);
+  const off = new Set(levels.map(l => HQ_MORALE_SOSTITUISCE[l]).filter(Boolean));
+  return levels.filter(l => !off.has(l));
 }
 
 /**
@@ -114,12 +114,12 @@ export function bonusSostegno(n) {
  * zero. Chi sta gia' nel piu' economico paga quanto un Hotel a Capsule
  * ridotto, cioe' 100 eb, se pagava di piu'.
  */
-export function canoneRidotto(canone, tabella) {
-  if (!(canone > 0)) return canone;
-  const piuBassi = Object.values(tabella ?? {})
-    .filter(d => !d.corporativo && d.canone > 0 && d.canone < canone)
-    .map(d => d.canone);
-  return piuBassi.length ? Math.max(...piuBassi) : Math.min(canone, QG_CAPSULA);
+export function feeRidotto(fee, table) {
+  if (!(fee > 0)) return fee;
+  const moreBassi = Object.values(table ?? {})
+    .filter(d => !d.corporate && d.fee > 0 && d.fee < fee)
+    .map(d => d.fee);
+  return moreBassi.length ? Math.max(...moreBassi) : Math.min(fee, HQ_CAPSULE);
 }
 
 /**
@@ -132,135 +132,135 @@ export function canoneRidotto(canone, tabella) {
  * blocca — il manuale da' la scelta — ma l'ordine torna `avviso` e il
  * registro lo scrive.
  */
-export function opQg(qgDati, ordine) {
-  const qg = pulisciQg(qgDati);
-  const o = ordine ?? {};
-  const riga = (extra) => ({ id: o.id ?? `${o.ora?.quando ?? 0}-${qg.registro.length}`,
-    quando: o.ora?.quando ?? null, mondo: o.ora?.mondo ?? null, chi: o.chi ?? "", ...extra });
-  const scrivi = (extra) => { qg.registro = [...qg.registro, riga(extra)].slice(-QG_REGISTRO_MASSIMO); };
+export function opHq(hqData, order) {
+  const qg = cleanHq(hqData);
+  const o = order ?? {};
+  const row = (extra) => ({ id: o.id ?? `${o.ora?.when ?? 0}-${qg.log.length}`,
+    when: o.ora?.when ?? null, world: o.ora?.world ?? null, who: o.who ?? "", ...extra });
+  const write = (extra) => { qg.log = [...qg.log, row(extra)].slice(-HQ_LOG_MAX); };
 
-  switch (o.azione) {
-    case "punti": {
+  switch (o.action) {
+    case "points": {
       const delta = Math.trunc(Number(o.delta) || 0);
       const pmqg = Math.max(0, qg.pmqg + delta);
-      if (pmqg === qg.pmqg) return { errore: "niente" };
-      scrivi({ tipo: "punti", delta: pmqg - qg.pmqg, motivo: String(o.motivo ?? "") });
+      if (pmqg === qg.pmqg) return { error: "nothing" };
+      write({ type: "points", delta: pmqg - qg.pmqg, reason: String(o.reason ?? "") });
       qg.pmqg = pmqg;
-      return { qg };
+      return { hq: qg };
     }
-    case "compra":
-    case "potenzia": {
-      const chiave = o.chiave;
-      if (!QG_MIGLIORIE[chiave]) return { errore: "chiave" };
-      const ha = chiave in qg.migliorie;
-      if (o.azione === "compra" && ha) return { errore: "gia" };
-      if (o.azione === "potenzia" && !ha) return { errore: "nonCostruita" };
-      if (o.azione === "potenzia" && qg.migliorie[chiave] >= potenziamentiMassimi(qg, chiave)) {
-        return { errore: "massimo" };
+    case "buy":
+    case "upgrade": {
+      const key = o.key;
+      if (!HQ_UPGRADES[key]) return { error: "key" };
+      const ha = key in qg.upgrades;
+      if (o.action === "buy" && ha) return { error: "gia" };
+      if (o.action === "upgrade" && !ha) return { error: "notBuilt" };
+      if (o.action === "upgrade" && qg.upgrades[key] >= boostsMax(qg, key)) {
+        return { error: "max" };
       }
-      if (qg.pmqg < QG_COSTO) return { errore: "punti" };
+      if (qg.pmqg < HQ_COST) return { error: "points" };
 
-      let avviso = null;
-      if (qg.postazionePersa) {
-        if (chiave === "postazione") {
-          qg.postazionePersa = false;
+      let notice = null;
+      if (qg.workstationMissed) {
+        if (key === "workstation") {
+          qg.workstationMissed = false;
         } else {
-          qg.postazionePersa = false;
-          avviso = "postazione";
-          scrivi({ tipo: "postazioneVia" });
+          qg.workstationMissed = false;
+          notice = "workstation";
+          write({ type: "workstationAway" });
         }
       }
-      qg.pmqg -= QG_COSTO;
-      qg.migliorie[chiave] = o.azione === "compra" ? 0 : qg.migliorie[chiave] + 1;
-      scrivi({ tipo: o.azione, chiave, livello: qg.migliorie[chiave] });
-      return { qg, avviso };
+      qg.pmqg -= HQ_COST;
+      qg.upgrades[key] = o.action === "buy" ? 0 : qg.upgrades[key] + 1;
+      write({ type: o.action, key, level: qg.upgrades[key] });
+      return { hq: qg, notice };
     }
-    case "togli": {
-      if (!(o.chiave in qg.migliorie)) return { errore: "nonCostruita" };
-      delete qg.migliorie[o.chiave];
-      if (o.chiave === "postazione") qg.postazionePersa = true;
-      scrivi({ tipo: "togli", chiave: o.chiave });
-      return { qg };
+    case "remove": {
+      if (!(o.key in qg.upgrades)) return { error: "notBuilt" };
+      delete qg.upgrades[o.key];
+      if (o.key === "workstation") qg.workstationMissed = true;
+      write({ type: "remove", key: o.key });
+      return { hq: qg };
     }
-    case "depotenzia": {
-      if (!(qg.migliorie[o.chiave] > 0)) return { errore: "niente" };
-      qg.migliorie[o.chiave] -= 1;
-      scrivi({ tipo: "depotenzia", chiave: o.chiave, livello: qg.migliorie[o.chiave] });
-      return { qg };
+    case "downgrade": {
+      if (!(qg.upgrades[o.key] > 0)) return { error: "nothing" };
+      qg.upgrades[o.key] -= 1;
+      write({ type: "downgrade", key: o.key, level: qg.upgrades[o.key] });
+      return { hq: qg };
     }
-    case "lascia": {
+    case "leave": {
       // La squadra rinuncia alla Postazione per sempre: il membro se ne va
       // e la regola smette di pesare.
-      if (!qg.postazionePersa) return { errore: "niente" };
-      qg.postazionePersa = false;
-      scrivi({ tipo: "postazioneVia" });
-      return { qg };
+      if (!qg.workstationMissed) return { error: "nothing" };
+      qg.workstationMissed = false;
+      write({ type: "workstationAway" });
+      return { hq: qg };
     }
-    case "dati": {
-      for (const campo of ["nome", "luogo", "descrizione", "note"]) {
-        if (campo in o) qg[campo] = String(o[campo] ?? "");
+    case "data": {
+      for (const field of ["name", "place", "description", "notes"]) {
+        if (field in o) qg[field] = String(o[field] ?? "");
       }
-      if ("letti" in o) {
-        qg.letti = Math.max(1, Math.floor(Number(o.letti) || 1));
-        if ("riduzione" in qg.migliorie) qg.migliorie.riduzione = Math.min(qg.migliorie.riduzione, qg.letti);
+      if ("beds" in o) {
+        qg.beds = Math.max(1, Math.floor(Number(o.beds) || 1));
+        if ("reduction" in qg.upgrades) qg.upgrades.reduction = Math.min(qg.upgrades.reduction, qg.beds);
       }
-      return { qg };
+      return { hq: qg };
     }
-    case "accesso":
-    case "attivo": {
-      qg[o.azione] = !!o.valore;
-      if (o.azione === "accesso") scrivi({ tipo: o.valore ? "accessoTorna" : "accessoPerso" });
-      return { qg };
+    case "access":
+    case "enabled": {
+      qg[o.action] = !!o.value;
+      if (o.action === "access") write({ type: o.value ? "accessBack" : "accessLost" });
+      return { hq: qg };
     }
   }
-  return { errore: "azione" };
+  return { error: "action" };
 }
 
 /** Un'App di serie sta sulla griglia se non vive dentro un'altra — e il QG solo se il tavolo lo usa. */
-export function appDiSerieVisibile(chiave, def) {
-  if (def?.dentro) return false;
-  if (chiave === "qg") return statoQg().attivo;
+export function appOfDefaultVisible(key, def) {
+  if (def?.inside) return false;
+  if (key === "hq") return statusHq().enabled;
   return true;
 }
 
-export function statoQg() {
-  return pulisciQg(game.settings.get(MODULO, "qg"));
+export function statusHq() {
+  return cleanHq(game.settings.get(MODULE, "hq"));
 }
 
 /** I benefici valgono solo se il tavolo usa il QG e la squadra ci puo' entrare. */
-export function qgInVigore(qg = statoQg()) {
-  return qg.attivo && qg.accesso;
+export function hqInForce(qg = statusHq()) {
+  return qg.enabled && qg.access;
 }
 
-export async function scriviQg(qg) {
-  return game.settings.set(MODULO, "qg", pulisciQg(qg));
+export async function writeHq(qg) {
+  return game.settings.set(MODULE, "hq", cleanHq(qg));
 }
 
 /** Le proposte aperte di tutti i personaggi, le piu' vecchie prima. */
-export function proposteQg() {
+export function proposalsHq() {
   return game.actors.contents.flatMap(a => {
-    const elenco = a.getFlag(MODULO, "qgProposte");
-    return (Array.isArray(elenco) ? elenco : [])
-      .filter(p => p && QG_MIGLIORIE[p.chiave])
-      .map(p => ({ ...p, attoreId: a.id, chi: identita(a).handle }));
-  }).sort((a, b) => (a.quando ?? 0) - (b.quando ?? 0));
+    const list = a.getFlag(MODULE, "hqProposals");
+    return (Array.isArray(list) ? list : [])
+      .filter(p => p && HQ_UPGRADES[p.key])
+      .map(p => ({ ...p, actorId: a.id, who: identity(a).handle }));
+  }).sort((a, b) => (a.when ?? 0) - (b.when ?? 0));
 }
 
 /** Una riga del registro del QG, scritta per chi la legge. */
-export function testoRegistroQg(r) {
-  const nome = r.chiave ? game.i18n.localize(`CPRX.Hq_${r.chiave}`) : "";
-  const chi = r.chi ? ` · ${r.chi}` : "";
-  switch (r.tipo) {
-    case "punti":
+export function textLogHq(r) {
+  const name = r.key ? game.i18n.localize(`CPRX.Hq_${r.key}`) : "";
+  const chi = r.who ? ` · ${r.who}` : "";
+  switch (r.type) {
+    case "points":
       return game.i18n.format(r.delta > 0 ? "CPRX.HqLogMore" : "CPRX.HqLogLess",
-        { n: Math.abs(r.delta), motivo: r.motivo ? ` · ${r.motivo}` : "" });
-    case "compra": return game.i18n.format("CPRX.HqLogBuy", { nome }) + chi;
-    case "potenzia": return game.i18n.format("CPRX.HqLogUpgrade", { nome, n: r.livello }) + chi;
-    case "togli": return game.i18n.format("CPRX.HqLogRemove", { nome });
-    case "depotenzia": return game.i18n.format("CPRX.HqLogDowngrade", { nome });
-    case "postazioneVia": return game.i18n.localize("CPRX.HqLogWorkstationAway");
-    case "accessoPerso": return game.i18n.localize("CPRX.HqLogAccessLost");
-    case "accessoTorna": return game.i18n.localize("CPRX.HqLogAccessBack");
+        { n: Math.abs(r.delta), reason: r.reason ? ` · ${r.reason}` : "" });
+    case "buy": return game.i18n.format("CPRX.HqLogBuy", { name }) + chi;
+    case "upgrade": return game.i18n.format("CPRX.HqLogUpgrade", { name, n: r.level }) + chi;
+    case "remove": return game.i18n.format("CPRX.HqLogRemove", { name });
+    case "downgrade": return game.i18n.format("CPRX.HqLogDowngrade", { name });
+    case "workstationAway": return game.i18n.localize("CPRX.HqLogWorkstationAway");
+    case "accessLost": return game.i18n.localize("CPRX.HqLogAccessLost");
+    case "accessBack": return game.i18n.localize("CPRX.HqLogAccessBack");
   }
   return "—";
 }
@@ -272,28 +272,28 @@ export function testoRegistroQg(r) {
  * manuale restano costruite, quelle doppie e l'orto (che il manuale non ha)
  * tornano in punti, e chi aveva la riduzione risulta vivere nel QG.
  */
-export async function migraQgVecchio() {
-  if (game.settings.get(MODULO, "qg")?.versione) return;
-  const vecchie = { riduzione: "riduzione", infermeria: "infermeria", salotto: "salotto" };
-  const qg = pulisciQg({});
+export async function migrateHqOld() {
+  if (game.settings.get(MODULE, "hq")?.version) return;
+  const vecchie = { reduction: "reduction", infermeria: "infermeria", salotto: "salotto" };
+  const qg = cleanHq({});
   let trovato = false;
-  for (const attore of game.actors.contents) {
-    const casa = attore.getFlag(MODULO, "casa");
-    if (!casa) continue;
-    const punti = Math.max(0, Math.floor(Number(casa.pmqg) || 0));
-    const fatte = Array.isArray(casa.migliorie) ? casa.migliorie : [];
-    if (!punti && !fatte.length) continue;
+  for (const actor of game.actors.contents) {
+    const housing = actor.getFlag(MODULE, "housing");
+    if (!housing) continue;
+    const points = Math.max(0, Math.floor(Number(housing.pmqg) || 0));
+    const done = Array.isArray(housing.upgrades) ? housing.upgrades : [];
+    if (!points && !done.length) continue;
     trovato = true;
-    qg.pmqg += punti;
-    for (const m of fatte) {
-      const nuova = vecchie[m];
-      if (nuova && !(nuova in qg.migliorie)) qg.migliorie[nuova] = 0;
-      else qg.pmqg += QG_COSTO;
+    qg.pmqg += points;
+    for (const m of done) {
+      const fresh = vecchie[m];
+      if (fresh && !(fresh in qg.upgrades)) qg.upgrades[fresh] = 0;
+      else qg.pmqg += HQ_COST;
     }
-    if (fatte.includes("riduzione")) {
-      await attore.setFlag(MODULO, "casa", { ...casa, nelQg: true });
+    if (done.includes("reduction")) {
+      await actor.setFlag(MODULE, "housing", { ...housing, inHq: true });
     }
   }
-  if (trovato) await scriviQg(qg);
-  else await game.settings.set(MODULO, "qg", { ...game.settings.get(MODULO, "qg"), versione: 1 });
+  if (trovato) await writeHq(qg);
+  else await game.settings.set(MODULE, "hq", { ...game.settings.get(MODULE, "hq"), version: 1 });
 }

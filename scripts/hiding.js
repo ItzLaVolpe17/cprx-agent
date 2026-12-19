@@ -5,16 +5,16 @@
  */
 
 import {
-  MODULO, TIPO
+  MODULE, TYPE
 } from "./common.js";
 import {
-  normalizzaNumero
+  normalizeNumber
 } from "./network.js";
 import {
-  conversazioni
+  conversations
 } from "./traffic.js";
 import {
-  leggiVoci
+  readEntries
 } from "./data.js";
 
 /* --- numero coperto --------------------------------------------------- */
@@ -24,12 +24,12 @@ import {
  * voce della rubrica, e vale solo verso quella persona. Chi non e' in
  * rubrica riceve il numero in chiaro.
  */
-export function nascondoCon(attore, numero) {
-  const cercato = normalizzaNumero(numero);
-  if (!cercato) return false;
+export function nascondoWith(actor, number) {
+  const searched = normalizeNumber(number);
+  if (!searched) return false;
 
-  return leggiVoci(attore, "contatti").some(v =>
-    v.nascosto && v.numero && normalizzaNumero(v.numero) === cercato);
+  return readEntries(actor, "contacts").some(v =>
+    v.concealed && v.number && normalizeNumber(v.number) === searched);
 }
 
 /**
@@ -42,11 +42,11 @@ export function nascondoCon(attore, numero) {
  * riceve: chi apre la console lo trova. Serve a far giocare "numero
  * sconosciuto", non a reggere contro un giocatore che vuole barare.
  */
-export function vedoInChiaro() {
-  if (!game.user?.isGM) return false;
+export function seeInLight() {
+  if (!game.user?.isGm) return false;
   try {
-    return game.settings.get(MODULO, "gmVedeCoperti") === true;
-  } catch (errore) {
+    return game.settings.get(MODULE, "gmSeesHidden") === true;
+  } catch (error) {
     return false;
   }
 }
@@ -57,8 +57,8 @@ export function vedoInChiaro() {
  * chiamata — arrivano anche da me, e comunque non sono qualcuno che si
  * presenta col suo numero.
  */
-export function vocePresenta(voce) {
-  return voce.tipo === TIPO.SMS || (voce.tipo === TIPO.CHIAMATA && voce.stato === "squilla");
+export function entryPresenta(entry) {
+  return entry.type === TYPE.SMS || (entry.type === TYPE.CALL && entry.status === "ring");
 }
 
 /**
@@ -67,8 +67,8 @@ export function vocePresenta(voce) {
  * Le parentesi vanno tolte, non contate: «Riffstorm (Bradley Ortiz)» dava
  * `R(`, che non e' un'iniziale di niente.
  */
-export function iniziali(nome) {
-  const parole = String(nome ?? "")
+export function initials(name) {
+  const parole = String(name ?? "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .trim()
     .split(/\s+/)
@@ -80,13 +80,13 @@ export function iniziali(nome) {
 }
 
 /** Al posto del nome, e al posto di qualunque altra informazione. */
-export function etichettaCoperta() {
+export function labelHidden() {
   return game.i18n.localize("CPRX.Unknown");
 }
 
 /** I numeri che questo Agent non deve vedere: rubrica compresa. */
-export function numeriCoperti(attore) {
-  return new Set(conversazioni(attore)
-    .filter(c => c.coperto && c.numero)
-    .map(c => c.numero));
+export function numbersHidden(actor) {
+  return new Set(conversations(actor)
+    .filter(c => c.hidden && c.number)
+    .map(c => c.number));
 }

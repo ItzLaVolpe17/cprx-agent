@@ -1,0 +1,148 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+  <div class="agent-screen">
+
+    <div class="agent-section-row">
+      <span class="agent-label">Pagamenti</span>
+      <span class="agent-rule"></span>
+    </div>
+
+
+    <div class="agent-row">
+      <button type="button" class="agent-wide" data-action="collectMonth">
+        <i class="fa-solid fa-house-chimney"></i>
+        Riscuoti il mese —  eb
+      </button>
+    </div>
+
+    <ul class="agent-list">
+      <li class="agent-account-row" data-row>
+        <details class="agent-account-fold" data-row-id="2" >
+        <summary class="agent-account-who">
+          <span class="agent-entry-title">Suit</span>
+          <span class="agent-entry-under">
+            10 eb
+            · Conapt corporativo · pagata dall&#x27;azienda
+          </span>
+        </summary>
+
+        <div class="agent-account-inside">
+        <span class="agent-field-name">Soldi</span>
+        <div class="agent-row">
+          <input type="number" name="amount" min="1" step="1" placeholder="eb" />
+          <input type="text" name="reason" placeholder="Causale" />
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="pay"
+                  data-id="2" data-mark="piu">
+            <i class="fa-solid fa-plus"></i> Accredita
+          </button>
+          <button type="button" data-action="pay" data-id="2" data-mark="less">
+            <i class="fa-solid fa-minus"></i> Addebita
+          </button>
+        </div>
+
+        <span class="agent-field-name">Casa e vitto</span>
+        <p class="agent-note">Corporativo: casa e vitto li paga l&#x27;azienda, qualunque cosa scegli qui.</p>
+        <div class="agent-row">
+          <select data-housing="lodging" data-id="2" aria-label="Alloggio">
+            <option value="conaptCorp" selected>Conapt corporativo · 0 eb</option>
+          </select>
+          <select data-housing="food" data-id="2" aria-label="Vitto">
+          </select>
+        </div>
+        </div>
+        </details>
+      </li>
+    </ul>
+
+
+    <details class="agent-console-fold">
+    <summary>Alloggi e vitto</summary>
+    <p class="agent-note">Le righe del manuale si possono riprezzare, e sotto si aggiungono le proprie. Valgono per tutto il tavolo.</p>
+
+    </details>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

@@ -1,6 +1,6 @@
 <div class="agent-phone">
 
-  <div class="agent-plate" data-manico>
+  <div class="agent-plate" data-grip>
     <i class="fa-solid fa-mobile-screen-button"></i>
     <span class="agent-plate-name">Zero</span>
     <button type="button" class="agent-plate-close" data-action="close"
@@ -10,7 +10,7 @@
   </div>
 
   <div class="agent-body">
-    <i class="agent-button-side sinistra alto" aria-hidden="true"></i>
+    <i class="agent-button-side sinistra top" aria-hidden="true"></i>
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
@@ -26,13 +26,13 @@
   <div class="agent-sweep" aria-hidden="true"></div>
 
   <div class="agent-status">
-    <span class="agent-time" data-orologio>--:--</span>
+    <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-network">CITINET</span>
     <span class="agent-light" aria-hidden="true"></span>
     <span class="agent-os"></span>
     
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="spenta"></i></span>
+    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
     <span class="agent-strip" aria-hidden="true">5G</span>
     <i class="agent-slash" aria-hidden="true"></i>
     <span class="agent-battery" aria-hidden="true"><b></b></span>
@@ -88,7 +88,7 @@
     <p class="agent-step "><span>1</span> To whom</p>
     <ul class="agent-list">
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-0001">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-0001">
           <span class="agent-round-initials">RO</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Rogue</span>
@@ -98,7 +98,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-0002">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-0002">
           <span class="agent-round-initials">KI</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Kiwi</span>
@@ -108,7 +108,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-7629">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-7629">
           <span class="agent-round-initials">IC</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Il Cacciatore</span>
@@ -118,7 +118,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-1006">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-1006">
           <span class="agent-round-initials">MB</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Mr. Blue</span>
@@ -128,7 +128,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-3310">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-3310">
           <span class="agent-round-initials">JA</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Judy Alvarez</span>
@@ -138,7 +138,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-4471">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-4471">
           <span class="agent-round-initials">RW</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">River Ward</span>
@@ -148,7 +148,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-8800">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-8800">
           <span class="agent-round-initials">WO</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Wakako Okada</span>
@@ -158,7 +158,7 @@
         </button>
       </li>
       <li class="agent-entry">
-        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-numero="555-6120">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="555-6120">
           <span class="agent-round-initials">DD</span>
           <span class="agent-entry-text">
             <span class="agent-entry-title">Dexter DeShawn</span>
@@ -169,11 +169,11 @@
       </li>
     </ul>
     <div class="agent-row agent-step-number">
-      <input type="text" name="trasfNumero" value="" placeholder="Or type a number" />
+      <input type="text" name="transferNumber" value="" placeholder="Or type a number" />
       <button type="button" class="agent-button-text" data-action="transferNumber">Use</button>
     </div>
 
-    <p class="agent-step spento"><span>2</span> How much</p>
+    <p class="agent-step off"><span>2</span> How much</p>
   </div>
 
 
@@ -191,7 +191,7 @@
 
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="telefono"
+            data-action="openApp" data-app="phone"
             
             title="Phone">
       <i class="fa-solid fa-phone"></i>
@@ -199,7 +199,7 @@
       <b class="agent-count">2</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="messaggi"
+            data-action="openApp" data-app="messages"
             
             title="Messages">
       <i class="fa-solid fa-comment-sms"></i>
@@ -207,7 +207,7 @@
       <b class="agent-count">13</b>
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="banca"
+            data-action="openApp" data-app="bank"
             
             title="Bank">
       <i class="fa-solid fa-building-columns"></i>
@@ -215,7 +215,7 @@
       
     </button>
     <button type="button" class="agent-dock-tile "
-            data-action="openApp" data-app="lavori"
+            data-action="openApp" data-app="jobs"
             
             title="Gigs">
       <i class="fa-solid fa-briefcase"></i>

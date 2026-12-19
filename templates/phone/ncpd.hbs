@@ -1,37 +1,37 @@
-  {{#if vistaNcpd}}
+  {{#if viewNcpd}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     {{!-- Terminale di consultazione, e basta. Il casellario si compila
           dalla console del master: dall'Agent di un personaggio non si
           scheda nessuno, nemmeno se a tenerlo in mano e' il master. --}}
-    {{#if scheda}}
+    {{#if sheet}}
     <div class="agent-form">
       <div class="agent-file">
-        <span class="agent-file-name">{{scheda.nome}}</span>
-        {{#if scheda.alias}}<span class="agent-file-alias">«{{scheda.alias}}»</span>{{/if}}
+        <span class="agent-file-name">{{sheet.name}}</span>
+        {{#if sheet.alias}}<span class="agent-file-alias">«{{sheet.alias}}»</span>{{/if}}
 
-        {{#if scheda.taglia}}
+        {{#if sheet.cut}}
         <div class="agent-file-row">
           <span class="agent-field-name">{{localize "CPRX.NcpdCut"}}</span>
-          <span class="agent-file-cut">{{scheda.taglia}} eb</span>
+          <span class="agent-file-cut">{{sheet.cut}} eb</span>
         </div>
         {{/if}}
-        {{#if scheda.mandati}}
+        {{#if sheet.sent}}
         <div class="agent-file-row">
           <span class="agent-field-name">{{localize "CPRX.NcpdSent"}}</span>
-          <span>{{scheda.mandati}}</span>
+          <span>{{sheet.sent}}</span>
         </div>
         {{/if}}
-        {{#if scheda.precedenti}}
+        {{#if sheet.previous}}
         <div class="agent-file-row">
           <span class="agent-field-name">{{localize "CPRX.NcpdPrevious"}}</span>
-          <span>{{scheda.precedenti}}</span>
+          <span>{{sheet.previous}}</span>
         </div>
         {{/if}}
       </div>
@@ -42,15 +42,15 @@
     </div>
     {{else}}
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.NcpdRecordsEmpty"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each voci}}
+      {{#each entries}}
       <li class="agent-entry">
         <button type="button" class="agent-entry-open" data-action="sheetOpen" data-id="{{this.id}}">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          {{#if this.riga}}<span class="agent-entry-under">{{this.riga}}</span>{{/if}}
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
         </button>
       </li>
       {{/each}}

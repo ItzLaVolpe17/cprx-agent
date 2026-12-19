@@ -4,7 +4,7 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 
 /* --- Braindance Player ------------------------------------------------ */
@@ -22,10 +22,10 @@ import {
  * si trova in giro — la stessa forma di `corp: "*"` nell'archivio aziendale.
  * `durata` sono minuti, `vd` la soglia della prova (0 = nessuna prova).
  */
-export const BD_GENERI = {
-  legale: { etichetta: "CPRX.BdLegal", avviso: "CPRX.BdNoticeLegal", vd: 0 },
-  grezza: { etichetta: "CPRX.BdRaw", avviso: "CPRX.BdNoticeRaw", vd: 13 },
-  illegale: { etichetta: "CPRX.BdIllegal", avviso: "CPRX.BdNoticeIllegal", vd: 15 }
+export const BD_GENRES = {
+  legal: { label: "CPRX.BdLegal", notice: "CPRX.BdNoticeLegal", dv: 0 },
+  raw: { label: "CPRX.BdRaw", notice: "CPRX.BdNoticeRaw", dv: 13 },
+  illegal: { label: "CPRX.BdIllegal", notice: "CPRX.BdNoticeIllegal", dv: 15 }
 };
 
 /**
@@ -35,30 +35,30 @@ export const BD_GENERI = {
  * qui. Il modulo si limita a scrivere nella carta in chat quali sensi erano
  * accesi, che e' esattamente quello che serve al tavolo per giudicare.
  */
-export const BD_FILTRI = ["vista", "udito", "olfatto", "tatto", "emozioni"];
+export const BD_FILTERS = ["view", "hearing", "smell", "touch", "emotions"];
 
 /** Come si chiama Resistere a Torture/Droghe sulla scheda, in ogni lingua. */
-export const NOMI_RESISTERE = /tortur|folter/i;
+export const NAMES_RESIST = /tortur|folter/i;
 
 /** Quanti shard tiene la libreria condivisa: oltre, cadono i piu' vecchi. */
-const BD_MASSIMO = 200;
+const BD_MAX = 200;
 
-export function bdArchivio(numero = null) {
-  const dati = game.settings.get(MODULO, "bdArchivio");
-  let voci = Array.isArray(dati) ? dati : [];
+export function bdArchive(number = null) {
+  const data = game.settings.get(MODULE, "bdArchive");
+  let entries = Array.isArray(data) ? data : [];
 
-  if (numero !== null) voci = voci.filter(v => (v.a ?? "*") === "*" || v.a === numero);
+  if (number !== null) entries = entries.filter(v => (v.to ?? "*") === "*" || v.to === number);
 
-  return voci.slice().sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+  return entries.slice().sort((a, b) => (b.when ?? 0) - (a.when ?? 0));
 }
 
-export async function scriviBdArchivio(voci) {
-  return game.settings.set(MODULO, "bdArchivio", voci.slice(-BD_MASSIMO));
+export async function writeBdArchive(entries) {
+  return game.settings.set(MODULE, "bdArchive", entries.slice(-BD_MAX));
 }
 
 /** Il genere di uno shard, con il ripiego: quello che non conosco e' legale. */
-export function genereBd(voce) {
-  return BD_GENERI[voce?.genere] ? voce.genere : "legale";
+export function genreBd(entry) {
+  return BD_GENRES[entry?.genre] ? entry.genre : "legal";
 }
 
 /**
@@ -66,19 +66,19 @@ export function genereBd(voce) {
  * e' quella del genere: cosi' un master che aggiunge un BD nero senza toccare
  * il campo ottiene comunque la prova, e uno che vuole un numero suo lo scrive.
  */
-export function vdBd(voce) {
-  const scritto = Number(voce?.vd);
-  return Number.isFinite(scritto) && scritto > 0 ? scritto : BD_GENERI[genereBd(voce)].vd;
+export function dvBd(entry) {
+  const written = Number(entry?.dv);
+  return Number.isFinite(written) && written > 0 ? written : BD_GENRES[genreBd(entry)].dv;
 }
 
-export function statoBraindance(attore) {
-  const stato = attore?.getFlag(MODULO, "braindance") ?? {};
-  const filtri = {};
-  for (const chiave of BD_FILTRI) filtri[chiave] = stato.filtri?.[chiave] !== false;
+export function statusBraindance(actor) {
+  const status = actor?.getFlag(MODULE, "braindance") ?? {};
+  const filters = {};
+  for (const key of BD_FILTERS) filters[key] = status.filters?.[key] !== false;
   return {
-    shard: stato.shard ?? null,
-    filtri,
-    visti: Array.isArray(stato.visti) ? stato.visti : []
+    shard: status.shard ?? null,
+    filters,
+    seen: Array.isArray(status.seen) ? status.seen : []
   };
 }
 
@@ -89,14 +89,14 @@ export function statoBraindance(attore) {
  * subito e fa sembrare rotto tutto il resto — la stessa ragione per cui il
  * seriale nasce dall'id dell'attore.
  */
-export function ondaBd(id, quante = 40) {
-  const testo = String(id ?? "");
-  const barre = [];
-  let seme = 0;
-  for (let i = 0; i < testo.length; i++) seme = (seme * 31 + testo.charCodeAt(i)) % 100000;
-  for (let i = 0; i < quante; i++) {
-    seme = (seme * 1103515245 + 12345) % 2147483648;
-    barre.push(18 + (seme % 82));
+export function waveBd(id, howMany = 40) {
+  const text = String(id ?? "");
+  const bars = [];
+  let seed = 0;
+  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 100000;
+  for (let i = 0; i < howMany; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    bars.push(18 + (seed % 82));
   }
-  return barre;
+  return bars;
 }

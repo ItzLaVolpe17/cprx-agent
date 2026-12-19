@@ -1,22 +1,22 @@
-  {{#if vistaFortify}}
+  {{#if viewFortify}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
-    <p class="agent-installed-text">{{descrizione}}</p>
+    <p class="agent-installed-text">{{description}}</p>
 
-    {{#if marcatura}}
+    {{#if marking}}
     <div class="agent-challenge agent-fortify-marked">
       <span class="agent-call-status">{{localize "CPRX.FortifyReady"}}</span>
-      <span class="agent-call-name">{{marcatura.bersaglio}}</span>
-      {{#if marcatura.pf}}
-      <span class="agent-fortify-hp">{{localize "CPRX.FortifyHp"}} · {{marcatura.pf}}</span>
+      <span class="agent-call-name">{{marking.target}}</span>
+      {{#if marking.hp}}
+      <span class="agent-fortify-hp">{{localize "CPRX.FortifyHp"}} · {{marking.hp}}</span>
       {{/if}}
-      <span class="agent-call-number">{{marcatura.quando}}</span>
-      {{#if puoScrivere}}
+      <span class="agent-call-number">{{marking.when}}</span>
+      {{#if canWrite}}
       <div class="agent-form-actions">
         <button type="button" class="agent-primary" data-action="fortifyUse">
           <i class="fa-solid fa-dice-d6"></i> {{localize "CPRX.FortifyUse"}}
@@ -26,10 +26,10 @@
       {{/if}}
     </div>
     {{else}}
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     <label class="agent-field">
       <span class="agent-field-name">{{localize "CPRX.FortifyTarget"}}</span>
-      <input type="text" name="bersaglio" value="{{bersaglio}}"
+      <input type="text" name="target" value="{{target}}"
              placeholder="{{localize 'CPRX.FortifyExample'}}" />
     </label>
     <button type="button" class="agent-cta" data-action="fortifyScan">
@@ -44,28 +44,28 @@
       <span class="agent-label">PF</span>
     </div>
     <div class="agent-fortify-covers">
-      {{#each coperture}}
-      <button type="button" class="agent-fortify-cover {{#if this.scelta}}scelta{{/if}}"
-              data-action="fortifyCover" data-copertura="{{this.chiave}}">
-        <span class="agent-fortify-cover-name">{{this.nome}}</span>
-        <span class="agent-fortify-cover-hp">{{this.pf}}</span>
+      {{#each covers}}
+      <button type="button" class="agent-fortify-cover {{#if this.choice}}choice{{/if}}"
+              data-action="fortifyCover" data-cover="{{this.key}}">
+        <span class="agent-fortify-cover-name">{{this.name}}</span>
+        <span class="agent-fortify-cover-hp">{{this.hp}}</span>
       </button>
       {{/each}}
     </div>
     {{/if}}
     {{/if}}
 
-    {{#if fortifyStorico.length}}
+    {{#if fortifyHistory.length}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.FortifyHistory"}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each fortifyStorico}}
+      {{#each fortifyHistory}}
       <li class="agent-entry">
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.bersaglio}}{{#if this.pf}} · {{this.pf}} PF{{/if}}</span>
-          <span class="agent-entry-under">{{this.esito}} · {{this.quando}}</span>
+          <span class="agent-entry-title">{{this.target}}{{#if this.hp}} · {{this.hp}} PF{{/if}}</span>
+          <span class="agent-entry-under">{{this.outcome}} · {{this.when}}</span>
         </div>
       </li>
       {{/each}}

@@ -7,19 +7,19 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO
+  APP_PURCHASABLE, MODULE
 } from "../common.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  annuncia
+  announce
 } from "../traffic.js";
 import {
-  BRAINWASHER_GIORNI, brainwasherOggiFatta, statoBrainwasher
+  BRAINWASHER_DAYS, brainwasherTodayDone, statusBrainwasher
 } from "../dlc.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Brainwasher: un'ora al giorno per una settimana prima di cominciare la
@@ -27,30 +27,30 @@ export const metodi = {
    * uno di piu'. Il conto e' di giorni **di mondo**: due sessioni nello
    * stesso giorno non contano due volte.
    */
-  _contestoBrainwasher() {
-    const stato = statoBrainwasher(this.attore);
-    const fatte = Math.min(BRAINWASHER_GIORNI, stato.sessioni);
-    const oggiFatta = brainwasherOggiFatta(this.attore);
+  _contextBrainwasher() {
+    const status = statusBrainwasher(this.actor);
+    const done = Math.min(BRAINWASHER_DAYS, status.sessions);
+    const todayDone = brainwasherTodayDone(this.actor);
 
     return {
-      vistaBrainwasher: true,
-      bwGiorni: BRAINWASHER_GIORNI,
-      bwFatte: fatte,
-      bwPercento: Math.round((fatte / BRAINWASHER_GIORNI) * 100),
-      bwCompleto: fatte >= BRAINWASHER_GIORNI,
-      bwOggiFatta: oggiFatta,
-      bwEsito: stato.esito,
-      bwPrima: stato.esito === "prima",
-      bwSessioni: Array.from({ length: BRAINWASHER_GIORNI }, (_, i) => ({
-        numero: i + 1,
-        fatta: i < fatte,
-        oggi: i === fatte && !oggiFatta
+      viewBrainwasher: true,
+      bwDays: BRAINWASHER_DAYS,
+      bwDone: done,
+      bwPercent: Math.round((done / BRAINWASHER_DAYS) * 100),
+      bwCompleto: done >= BRAINWASHER_DAYS,
+      bwTodayDone: todayDone,
+      bwOutcome: status.outcome,
+      bwFirst: status.outcome === "first",
+      bwSessions: Array.from({ length: BRAINWASHER_DAYS }, (_, i) => ({
+        number: i + 1,
+        done: i < done,
+        today: i === done && !todayDone
       }))
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Brainwasher -------------------------------------------------- */
 
@@ -59,23 +59,23 @@ export const azioni = {
    * controllo si preme sette volte di fila e il ciclo di una settimana si
    * chiude in tre secondi.
    */
-  async _onBrainwasherSessione() {
-    if (!this.puoScrivere) return;
+  async _onBrainwasherSession() {
+    if (!this.canWrite) return;
 
-    if (brainwasherOggiFatta(this.attore)) {
+    if (brainwasherTodayDone(this.actor)) {
       ui.notifications.warn(game.i18n.localize("CPRX.BwAlreadyToday"));
       return;
     }
 
-    const stato = statoBrainwasher(this.attore);
-    const sessioni = Math.min(BRAINWASHER_GIORNI, stato.sessioni + 1);
+    const status = statusBrainwasher(this.actor);
+    const sessions = Math.min(BRAINWASHER_DAYS, status.sessions + 1);
 
-    await this.attore.setFlag(MODULO, "brainwasher",
-      { sessioni, ultima: oraMondo(), esito: stato.esito });
+    await this.actor.setFlag(MODULE, "brainwasher",
+      { sessions, last: timeWorld(), outcome: status.outcome });
 
-    await annuncia(this.attore, "fa-solid fa-head-side-virus",
-      APP_ACQUISTABILI.brainwasher.nome,
-      game.i18n.format("CPRX.BwSession", { fatte: sessioni, totale: BRAINWASHER_GIORNI }));
+    await announce(this.actor, "fa-solid fa-head-side-virus",
+      APP_PURCHASABLE.brainwasher.name,
+      game.i18n.format("CPRX.BwSession", { done: sessions, total: BRAINWASHER_DAYS }));
 
     this.render();
   },
@@ -86,23 +86,23 @@ export const azioni = {
    * quello che il manuale dice, e il modulo non tocca la terapia — la
    * gestisce il master, come ogni altra cosa del tempo morto.
    */
-  async _onBrainwasherChiudi() {
-    if (!this.puoScrivere) return;
+  async _onBrainwasherClose() {
+    if (!this.canWrite) return;
 
-    const stato = statoBrainwasher(this.attore);
-    if (stato.sessioni < BRAINWASHER_GIORNI) return;
+    const status = statusBrainwasher(this.actor);
+    if (status.sessions < BRAINWASHER_DAYS) return;
 
-    const dado = await new Roll("1d10").evaluate();
-    const pari = dado.total % 2 === 0;
-    const esito = pari ? "prima" : "dopo";
+    const die = await new Roll("1d10").evaluate();
+    const pari = die.total % 2 === 0;
+    const outcome = pari ? "first" : "after";
 
-    await this.attore.setFlag(MODULO, "brainwasher",
-      { sessioni: 0, ultima: null, esito });
+    await this.actor.setFlag(MODULE, "brainwasher",
+      { sessions: 0, last: null, outcome });
 
-    await annuncia(this.attore, "fa-solid fa-head-side-virus",
-      APP_ACQUISTABILI.brainwasher.nome,
-      game.i18n.format(pari ? "CPRX.BwOutcomeFirst" : "CPRX.BwOutcomeAfter", { dado: dado.total }),
-      [dado]);
+    await announce(this.actor, "fa-solid fa-head-side-virus",
+      APP_PURCHASABLE.brainwasher.name,
+      game.i18n.format(pari ? "CPRX.BwOutcomeFirst" : "CPRX.BwOutcomeAfter", { die: die.total }),
+      [die]);
 
     this.render();
   },

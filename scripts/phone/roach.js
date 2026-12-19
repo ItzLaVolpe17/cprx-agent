@@ -7,102 +7,102 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO, adesso
+  MODULE, now
 } from "../common.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  ROACH_ATTESA, ROACH_TRAGUARDO, contaPuntateRoach, corsaRoachAttiva,
-  corseRoach, faseCorsaRoach, inviaRoach, pistaRoach, posizioniRoach,
-  puntateRoach, statoRoach, ultimaCorsaRoach
+  ROACH_WAITING, ROACH_TRAGUARDO, countBetsRoach, raceRoachActive,
+  racesRoach, phaseRaceRoach, sendRoach, trackRoach, positionsRoach,
+  betsRoach, statusRoach, lastRaceRoach
 } from "../roach.js";
 import {
-  appInstallate
+  appInstalled
 } from "../data.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Roach Race: la corsa del tavolo. Quattro facce — nessuna corsa, corsa
    * aperta, gara in corso, ultima corsa arrivata — e tutte si ricavano
    * dall'archivio e dall'ora: non c'e' uno stato da tenere allineato.
    */
-  _contestoRoach() {
-    const ora = adesso();
-    const corse = corseRoach();
-    const attiva = corsaRoachAttiva(corse, ora);
-    const corsa = attiva ?? ultimaCorsaRoach(corse, ora);
-    const fase = corsa ? faseCorsaRoach(corsa, ora) : "nessuna";
+  _contextRoach() {
+    const ora = now();
+    const races = racesRoach();
+    const active = raceRoachActive(races, ora);
+    const race = active ?? lastRaceRoach(races, ora);
+    const phase = race ? phaseRaceRoach(race, ora) : "no";
 
     // Il timer della finestra legge da qui: conto alla rovescia e corsie.
-    this._roach = attiva ? {
-      id: attiva.id, seme: attiva.seme, creata: attiva.creata, partenza: attiva.partenza,
-      puntate: puntateRoach(attiva, attiva.puntate)
+    this._roach = active ? {
+      id: active.id, seed: active.seed, creata: active.creata, start: active.start,
+      bets: betsRoach(active, active.bets)
     } : null;
-    this._contaCorseRoach(corse, ora);
+    this._countRacesRoach(races, ora);
 
-    const contesto = {
-      vistaRoach: true,
-      roachNessuna: fase === "nessuna",
-      roachAttesa: fase === "attesa",
-      roachGara: fase === "gara",
-      roachFinita: fase === "finita",
-      roachPuoPuntare: fase === "attesa" && this.puoScrivere
+    const context = {
+      viewRoach: true,
+      roachNo: phase === "no",
+      roachWaiting: phase === "waiting",
+      roachRace: phase === "race",
+      roachFinished: phase === "finished",
+      roachCanPuntare: phase === "waiting" && this.canWrite
     };
 
-    if (corsa) {
-      const pista = pistaRoach(corsa.seme);
-      const puntate = puntateRoach(corsa, corsa.puntate);
-      const mia = puntate.find(p => p.attoreId === this.attore.id) ?? null;
-      const posizioni = fase === "gara" ? posizioniRoach(corsa, ora) : null;
-      const posto = new Map(pista.arrivi.map((indice, k) => [indice, k + 1]));
+    if (race) {
+      const track = trackRoach(race.seed);
+      const bets = betsRoach(race, race.bets);
+      const mia = bets.find(p => p.actorId === this.actor.id) ?? null;
+      const positions = phase === "race" ? positionsRoach(race, ora) : null;
+      const spot = new Map(track.arrivals.map((index, k) => [index, k + 1]));
 
-      const conti = contaPuntateRoach(corsa, puntate, ora);
+      const accounts = countBetsRoach(race, bets, ora);
 
-      const righe = pista.scarafaggi.map((s, i) => ({
-        indice: i,
-        nome: s.nome,
-        colore: s.colore,
-        quanti: conti[i],
-        mio: mia?.roach === i,
-        posto: posto.get(i),
+      const rows = track.scarafaggi.map((s, i) => ({
+        index: i,
+        name: s.name,
+        color: s.color,
+        howMany: accounts[i],
+        mine: mia?.roach === i,
+        spot: spot.get(i),
         // Una frazione e non una percentuale: il CSS la moltiplica per la
         // pista meno l'insetto, cosi' al traguardo non sborda.
-        pos: posizioni ? (posizioni[i] / ROACH_TRAGUARDO).toFixed(3) : (fase === "finita" ? 1 : 0)
+        pos: positions ? (positions[i] / ROACH_TRAGUARDO).toFixed(3) : (phase === "finished" ? 1 : 0)
       }));
 
-      const primo = righe[pista.arrivi[0]];
-      Object.assign(contesto, {
-        roachSecondi: Math.max(0, Math.ceil((corsa.partenza - ora) / 1000)),
-        roachApertoDa: corsa.apertoDa?.nome || "—",
-        roachRighe: righe,
-        roachPodio: pista.arrivi.slice(0, 3).map(i => righe[i]),
-        roachArrivi: pista.arrivi.map(i => righe[i]),
-        roachTot: conti.reduce((somma, n) => somma + n, 0),
-        roachGiocatori: puntate.length,
-        roachHoPuntato: !!mia,
-        roachMia: mia ? righe[mia.roach]?.nome ?? "" : "",
-        roachMioPosto: mia ? posto.get(mia.roach) : null,
-        roachHoVinto: !!mia && mia.roach === pista.arrivi[0],
-        roachPrimo: primo?.nome ?? ""
+      const first = rows[track.arrivals[0]];
+      Object.assign(context, {
+        roachSeconds: Math.max(0, Math.ceil((race.start - ora) / 1000)),
+        roachOpenFrom: race.openFrom?.name || "—",
+        roachRows: rows,
+        roachPodio: track.arrivals.slice(0, 3).map(i => rows[i]),
+        roachArrivals: track.arrivals.map(i => rows[i]),
+        roachTot: accounts.reduce((sum, n) => sum + n, 0),
+        roachPlayers: bets.length,
+        roachHavePuntato: !!mia,
+        roachMy: mia ? rows[mia.roach]?.name ?? "" : "",
+        roachMySpot: mia ? spot.get(mia.roach) : null,
+        roachHaveWon: !!mia && mia.roach === track.arrivals[0],
+        roachFirst: first?.name ?? ""
       });
     }
 
     // Le statistiche e la classifica del tavolo: chi ha l'App e ha corso.
-    const stato = statoRoach(this.attore);
-    const classifica = game.actors
-      .filter(a => appInstallate(a).includes("roachrace"))
-      .map(a => ({ nome: identita(a).handle || a.name, ...statoRoach(a), io: a.id === this.attore.id }))
-      .filter(r => r.corse > 0)
-      .sort((x, y) => (y.vinte - x.vinte) || (x.corse - y.corse))
+    const status = statusRoach(this.actor);
+    const ranking = game.actors
+      .filter(a => appInstalled(a).includes("roachrace"))
+      .map(a => ({ name: identity(a).handle || a.name, ...statusRoach(a), io: a.id === this.actor.id }))
+      .filter(r => r.races > 0)
+      .sort((x, y) => (y.won - x.won) || (x.races - y.races))
       .slice(0, 8);
 
-    return Object.assign(contesto, {
-      roachCorse: stato.corse,
-      roachVinte: stato.vinte,
-      roachClassifica: classifica,
-      roachHaClassifica: classifica.length > 0
+    return Object.assign(context, {
+      roachRaces: status.races,
+      roachWon: status.won,
+      roachRanking: ranking,
+      roachHaRanking: ranking.length > 0
     });
   },
 
@@ -112,29 +112,29 @@ export const metodi = {
    * che guarda dentro il telefono di un giocatore: lo conterebbe lui al
    * posto suo, e poi il giocatore non avrebbe piu' niente da contare.
    */
-  async _contaCorseRoach(corse, ora) {
-    if (this._roachContando || !this.attore.isOwner) return;
-    if (game.user.isGM && this.attore.hasPlayerOwner) return;
+  async _countRacesRoach(races, ora) {
+    if (this._roachContando || !this.actor.isOwner) return;
+    if (game.user.isGm && this.actor.hasPlayerOwner) return;
 
-    const stato = statoRoach(this.attore);
-    let { corse: totale, vinte, contate } = stato;
-    let cambiato = false;
-    for (const corsa of corse) {
-      if (contate.includes(corsa.id) || faseCorsaRoach(corsa, ora) !== "finita") continue;
-      const mia = puntateRoach(corsa, corsa.puntate).find(p => p.attoreId === this.attore.id);
+    const status = statusRoach(this.actor);
+    let { races: total, won, contate } = status;
+    let changed = false;
+    for (const race of races) {
+      if (contate.includes(race.id) || phaseRaceRoach(race, ora) !== "finished") continue;
+      const mia = betsRoach(race, race.bets).find(p => p.actorId === this.actor.id);
       if (!mia) continue;
-      totale += 1;
-      if (pistaRoach(corsa.seme).arrivi[0] === mia.roach) vinte += 1;
-      contate = [...contate, corsa.id].slice(-30);
-      cambiato = true;
+      total += 1;
+      if (trackRoach(race.seed).arrivals[0] === mia.roach) won += 1;
+      contate = [...contate, race.id].slice(-30);
+      changed = true;
     }
-    if (!cambiato) return;
+    if (!changed) return;
 
     // Un ridisegno arrivato mentre la scrittura e' in volo conterebbe la
     // stessa corsa una seconda volta.
     this._roachContando = true;
     try {
-      await this.attore.setFlag(MODULO, "roachrace", { corse: totale, vinte, contate });
+      await this.actor.setFlag(MODULE, "roachrace", { races: total, won, contate });
     } finally {
       this._roachContando = false;
     }
@@ -145,50 +145,50 @@ export const metodi = {
    * ridisegnando: cinque render al secondo rileggerebbero tutto il filo. Si
    * ridisegna una volta sola quando la fase cambia — al via e all'arrivo.
    */
-  _avviaRoach() {
-    this._fermaRoach();
-    const corsa = this._roach;
-    if (!corsa || this.stato.app !== "roachrace") return;
+  _startRoach() {
+    this._stopRoach();
+    const race = this._roach;
+    if (!race || this.status.app !== "roachrace") return;
 
-    const fasePartenza = faseCorsaRoach(corsa, adesso());
+    const phaseStart = phaseRaceRoach(race, now());
     const batti = () => {
-      if (!this.rendered || !this.element) return this._fermaRoach();
-      const ora = adesso();
-      if (faseCorsaRoach(corsa, ora) !== fasePartenza) {
-        this._fermaRoach();
-        this.aggiorna();
+      if (!this.rendered || !this.element) return this._stopRoach();
+      const ora = now();
+      if (phaseRaceRoach(race, ora) !== phaseStart) {
+        this._stopRoach();
+        this.refresh();
         return;
       }
-      if (fasePartenza === "attesa") {
-        const secondi = String(Math.max(0, Math.ceil((corsa.partenza - ora) / 1000)));
-        for (const nodo of this.element.querySelectorAll("[data-roach-conto]")) nodo.textContent = secondi;
+      if (phaseStart === "waiting") {
+        const seconds = String(Math.max(0, Math.ceil((race.start - ora) / 1000)));
+        for (const node of this.element.querySelectorAll("[data-roach-account]")) node.textContent = seconds;
         // Intanto la rete punta: i numeri salgono senza ridisegnare.
-        const conti = contaPuntateRoach(corsa, corsa.puntate, ora);
-        for (const nodo of this.element.querySelectorAll("[data-roach-quanti]")) {
-          nodo.textContent = String(conti[Number(nodo.dataset.roachQuanti)] ?? 0);
+        const accounts = countBetsRoach(race, race.bets, ora);
+        for (const node of this.element.querySelectorAll("[data-roach-howMany]")) {
+          node.textContent = String(accounts[Number(node.dataset.roachHowMany)] ?? 0);
         }
-        for (const nodo of this.element.querySelectorAll("[data-roach-tot]")) {
-          nodo.textContent = String(conti.reduce((somma, n) => somma + n, 0));
+        for (const node of this.element.querySelectorAll("[data-roach-tot]")) {
+          node.textContent = String(accounts.reduce((sum, n) => sum + n, 0));
         }
         return;
       }
-      const posizioni = posizioniRoach(corsa, ora);
-      for (const nodo of this.element.querySelectorAll("[data-corsia]")) {
-        const k = Number(nodo.dataset.corsia);
-        nodo.style.setProperty("--roach-pos", ((posizioni[k] ?? 0) / ROACH_TRAGUARDO).toFixed(3));
+      const positions = positionsRoach(race, ora);
+      for (const node of this.element.querySelectorAll("[data-lane]")) {
+        const k = Number(node.dataset.lane);
+        node.style.setProperty("--roach-pos", ((positions[k] ?? 0) / ROACH_TRAGUARDO).toFixed(3));
       }
     };
     batti();
     this._timerRoach = window.setInterval(batti, 200);
   },
 
-  _fermaRoach() {
+  _stopRoach() {
     window.clearInterval(this._timerRoach);
     this._timerRoach = null;
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Roach Race --------------------------------------------------- */
 
@@ -197,46 +197,46 @@ export const azioni = {
    * le puntate si dividerebbero su due piste e nessuna delle due avrebbe
    * senso.
    */
-  async _onRoachApri() {
-    if (!this.puoScrivere) return;
-    const ora = adesso();
-    if (corsaRoachAttiva(corseRoach(), ora)) return this.aggiorna();
+  async _onRoachOpen() {
+    if (!this.canWrite) return;
+    const ora = now();
+    if (raceRoachActive(racesRoach(), ora)) return this.refresh();
 
-    await inviaRoach({
-      daAttore: this.attore.id,
-      daNome: identita(this.attore).handle,
-      corsa: {
+    await sendRoach({
+      fromActor: this.actor.id,
+      fromName: identity(this.actor).handle,
+      race: {
         id: foundry.utils.randomID(),
-        seme: foundry.utils.randomID(),
+        seed: foundry.utils.randomID(),
         creata: ora,
-        partenza: ora + ROACH_ATTESA,
-        apertoDa: { nome: identita(this.attore).handle, attoreId: this.attore.id }
+        start: ora + ROACH_WAITING,
+        openFrom: { name: identity(this.actor).handle, actorId: this.actor.id }
       }
     });
   },
 
   /** Punta su uno scarafaggio. Si puo' cambiare idea fino al via. */
-  async _onRoachPunta(event, target) {
-    if (!this.puoScrivere) return;
-    const ora = adesso();
-    const corsa = corsaRoachAttiva(corseRoach(), ora);
-    if (!corsa || faseCorsaRoach(corsa, ora) !== "attesa") {
+  async _onRoachBet(event, target) {
+    if (!this.canWrite) return;
+    const ora = now();
+    const race = raceRoachActive(racesRoach(), ora);
+    if (!race || phaseRaceRoach(race, ora) !== "waiting") {
       ui.notifications.warn(game.i18n.localize("CPRX.RoachClosed"));
-      return this.aggiorna();
+      return this.refresh();
     }
 
-    const indice = Number(target.dataset.indice);
-    if (!Number.isInteger(indice) || !pistaRoach(corsa.seme).scarafaggi[indice]) return;
+    const index = Number(target.dataset.index);
+    if (!Number.isInteger(index) || !trackRoach(race.seed).scarafaggi[index]) return;
 
-    await inviaRoach({
-      daAttore: this.attore.id,
-      daNome: identita(this.attore).handle,
+    await sendRoach({
+      fromActor: this.actor.id,
+      fromName: identity(this.actor).handle,
       puntata: {
-        idCorsa: corsa.id,
-        attoreId: this.attore.id,
-        nome: identita(this.attore).handle,
-        roach: indice,
-        quando: ora
+        idRace: race.id,
+        actorId: this.actor.id,
+        name: identity(this.actor).handle,
+        roach: index,
+        when: ora
       }
     });
   },

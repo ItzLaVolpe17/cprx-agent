@@ -1,38 +1,38 @@
-  {{#if vistaForm}}
+  {{#if viewForm}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="cancel">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3>{{etichettaApp}}</h3>
+      <h3>{{labelApp}}</h3>
     </header>
 
     <div class="agent-form">
-      {{#each campi}}
+      {{#each fields}}
       {{#if this.eCheck}}
       <label class="agent-row agent-switch">
-        <input type="checkbox" name="{{this.chiave}}" {{#if this.acceso}}checked{{/if}}
-               {{#unless ../puoScrivere}}disabled{{/unless}} />
-        <span>{{this.etichetta}}</span>
+        <input type="checkbox" name="{{this.key}}" {{#if this.on}}checked{{/if}}
+               {{#unless ../canWrite}}disabled{{/unless}} />
+        <span>{{this.label}}</span>
       </label>
       {{else}}
       <label class="agent-field">
-        <span class="agent-field-name">{{this.etichetta}}{{#if this.richiesto}} *{{/if}}</span>
+        <span class="agent-field-name">{{this.label}}{{#if this.requested}} *{{/if}}</span>
 
-        {{#if this.eTesto}}
-        <input type="text" name="{{this.chiave}}" value="{{this.valore}}" {{#unless ../puoScrivere}}disabled{{/unless}} />
+        {{#if this.eText}}
+        <input type="text" name="{{this.key}}" value="{{this.value}}" {{#unless ../canWrite}}disabled{{/unless}} />
         {{/if}}
-        {{#if this.eNumero}}
-        <input type="number" name="{{this.chiave}}" value="{{this.valore}}" {{#unless ../puoScrivere}}disabled{{/unless}} />
+        {{#if this.eNumber}}
+        <input type="number" name="{{this.key}}" value="{{this.value}}" {{#unless ../canWrite}}disabled{{/unless}} />
         {{/if}}
         {{#if this.eArea}}
-        <textarea name="{{this.chiave}}" rows="{{this.righe}}" {{#unless ../puoScrivere}}disabled{{/unless}}>{{this.valore}}</textarea>
-        {{#if this.aiuto}}<small class="agent-field-help">{{this.aiuto}}</small>{{/if}}
+        <textarea name="{{this.key}}" rows="{{this.rows}}" {{#unless ../canWrite}}disabled{{/unless}}>{{this.value}}</textarea>
+        {{#if this.help}}<small class="agent-field-help">{{this.help}}</small>{{/if}}
         {{/if}}
         {{#if this.eSelect}}
-        <select name="{{this.chiave}}" {{#unless ../puoScrivere}}disabled{{/unless}}>
-          {{#each this.opzioni}}
-          <option value="{{this.valore}}" {{#if this.selezionato}}selected{{/if}}>{{this.etichetta}}</option>
+        <select name="{{this.key}}" {{#unless ../canWrite}}disabled{{/unless}}>
+          {{#each this.options}}
+          <option value="{{this.value}}" {{#if this.selezionato}}selected{{/if}}>{{this.label}}</option>
           {{/each}}
         </select>
         {{/if}}
@@ -40,7 +40,7 @@
       {{/if}}
       {{/each}}
 
-      {{#if puoScrivere}}
+      {{#if canWrite}}
       <div class="agent-form-actions">
         <button type="button" class="agent-primary" data-action="save">
           <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}

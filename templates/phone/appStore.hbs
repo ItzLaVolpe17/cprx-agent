@@ -1,11 +1,11 @@
-  {{#if vistaAppStore}}
+  {{#if viewAppStore}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
-      {{#if eddiesNoti}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
     </header>
 
     <div class="agent-search">
@@ -16,49 +16,49 @@
 
     <div class="agent-pills">
       {{#each fasce}}
-      <button type="button" class="agent-pill {{#if this.attiva}}attiva{{/if}}"
-              data-action="bandStore" data-fascia="{{this.chiave}}">{{this.etichetta}}</button>
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="bandStore" data-band="{{this.key}}">{{this.label}}</button>
       {{/each}}
     </div>
 
     {{!-- Una riga per App, dentro una scheda sola: la mattonella colorata a
           sinistra porta la tinta dell'App, e il tasto a destra dice in una
           parola cosa succede se lo premi. --}}
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
     {{else}}
     <ul class="agent-list">
-      {{#each catalogo}}
-      <li class="agent-entry app-{{this.chiave}}">
-        <span class="agent-store-icon"><i class="{{this.icona}}"></i></span>
+      {{#each catalog}}
+      <li class="agent-entry app-{{this.key}}">
+        <span class="agent-store-icon"><i class="{{this.icon}}"></i></span>
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}}</span>
-          <span class="agent-entry-under">{{this.produttore}} · {{this.disponibilita}}</span>
-          <span class="agent-entry-body">{{this.descrizione}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.maker}} · {{this.availability}}</span>
+          <span class="agent-entry-body">{{this.description}}</span>
         </div>
-        {{#if this.diSerie}}
+        {{#if this.ofDefault}}
         <span class="agent-store-default">{{localize "CPRX.StoreOfDefault"}}</span>
-        {{else if this.soloMaster}}
+        {{else if this.onlyMaster}}
         {{!-- La mette il datore di lavoro, e al tavolo e' il master: in
               catalogo si legge cosa fa, ma il tasto ce l'ha lui. --}}
         <span class="agent-store-default">{{localize "CPRX.StoreOnlyMaster"}}</span>
-        {{else if ../puoScrivere}}
-        {{#unless this.posseduta}}
+        {{else if ../canWrite}}
+        {{#unless this.owned}}
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-chiave="{{this.chiave}}" {{#if this.troppoCara}}disabled{{/if}}>
-          {{#if this.gratuita}}{{localize "CPRX.StoreGet"}}{{else}}{{this.prezzo}} eb{{/if}}
+                data-key="{{this.key}}" {{#if this.tooMuchCara}}disabled{{/if}}>
+          {{#if this.free}}{{localize "CPRX.StoreGet"}}{{else}}{{this.price}} eb{{/if}}
         </button>
         {{else}}
-          {{#if this.installata}}
+          {{#if this.installed}}
           <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
-                  data-chiave="{{this.chiave}}">{{localize "CPRX.Uninstall"}}</button>
+                  data-key="{{this.key}}">{{localize "CPRX.Uninstall"}}</button>
           {{else}}
-          <button type="button" class="agent-pill agent-store-button attiva" data-action="installApp"
-                  data-chiave="{{this.chiave}}">{{localize "CPRX.Install"}}</button>
+          <button type="button" class="agent-pill agent-store-button active" data-action="installApp"
+                  data-key="{{this.key}}">{{localize "CPRX.Install"}}</button>
           {{/if}}
         {{/unless}}
         {{else}}
-        <span class="agent-article-price">{{this.prezzo}} eb</span>
+        <span class="agent-article-price">{{this.price}} eb</span>
         {{/if}}
       </li>
       {{/each}}

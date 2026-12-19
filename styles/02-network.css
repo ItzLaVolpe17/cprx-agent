@@ -150,8 +150,8 @@
 }
 
 .cprx-agent .agent-call-people li i { font-size: 0.625rem; }
-.cprx-agent .agent-call-people li.in-linea { color: var(--agent-text); }
-.cprx-agent .agent-call-people li.in-linea i { color: var(--agent-ok, #2fbf6b); }
+.cprx-agent .agent-call-people li.in-line { color: var(--agent-text); }
+.cprx-agent .agent-call-people li.in-line i { color: var(--agent-ok, #2fbf6b); }
 
 .cprx-agent .agent-call-invite {
   width: 100%;
@@ -201,8 +201,8 @@
 /* Un filo non letto non si segna piu' col bordo a sinistra — quel posto
    adesso e' dentro la scheda e lo usa lo stato di un lavoro. Si segna
    dove lo segna un telefono: il nome piu' acceso e il pallino a destra. */
-.cprx-agent .agent-entry.nuovo .agent-entry-title { color: var(--agent-text); }
-.cprx-agent .agent-entry:not(.nuovo) .agent-entry-title { color: color-mix(in srgb, var(--agent-text) 78%, var(--agent-bg)); }
+.cprx-agent .agent-entry.new .agent-entry-title { color: var(--agent-text); }
+.cprx-agent .agent-entry:not(.new) .agent-entry-title { color: color-mix(in srgb, var(--agent-text) 78%, var(--agent-bg)); }
 
 /* Il bottone occupa tutta la riga: il contorno lo da' gia' la voce. */
 .cprx-agent .agent-shell button.agent-entry-open,
@@ -271,14 +271,14 @@
 }
 
 /* Le mie stanno a destra e portano il colore d'accento. */
-.cprx-agent .agent-bubble.mia {
+.cprx-agent .agent-bubble.mine {
   align-self: flex-end;
   border-radius: 14px 14px 4px 14px;
   background: color-mix(in srgb, var(--agent-accent) 16%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-accent) 32%, transparent);
 }
 
-.cprx-agent .agent-bubble.squillo {
+.cprx-agent .agent-bubble.ring {
   align-self: center;
   max-width: 100%;
   background: transparent;
@@ -371,12 +371,12 @@
   outline-offset: 1px;
 }
 
-.cprx-agent .agent-entry.di-gruppo .agent-entry-title i {
+.cprx-agent .agent-entry.of-group .agent-entry-title i {
   font-size: 0.7rem;
   color: var(--agent-accent);
 }
 
-.cprx-agent .agent-bubble.squillo .agent-bubble-text {
+.cprx-agent .agent-bubble.ring .agent-bubble-text {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
   letter-spacing: 0.08em;
@@ -607,7 +607,7 @@
   font-size: 0.68rem;
 }
 
-.cprx-agent .agent-shell button.agent-round-small.acceso {
+.cprx-agent .agent-shell button.agent-round-small.on {
   background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 14%, transparent);
   color: var(--app-tint, var(--agent-accent));
 }
@@ -634,7 +634,7 @@
 
 .cprx-agent .agent-contact > .agent-section-row { margin-top: 0.6rem; }
 
-.cprx-agent .agent-round-initials.grande {
+.cprx-agent .agent-round-initials.big {
   width: 5.2rem;
   height: 5.2rem;
   font-size: 2rem;
@@ -682,7 +682,7 @@
   transition: background 150ms ease;
 }
 
-.cprx-agent .agent-control-circle.secondo {
+.cprx-agent .agent-control-circle.second {
   background: color-mix(in srgb, var(--agent-secondary) 12%, transparent);
   color: var(--agent-secondary);
 }
@@ -694,7 +694,7 @@
   color: var(--agent-faint);
 }
 
-.cprx-agent .agent-control-circle.stella.acceso {
+.cprx-agent .agent-control-circle.stella.on {
   background: color-mix(in srgb, #ffc93a 14%, transparent);
   color: #ffc93a;
 }
@@ -705,8 +705,8 @@
 
 /* Una chiamata persa si riconosce dal rosso, come su un telefono vero. */
 .cprx-agent .agent-recent-icon { flex: 0 0 auto; color: var(--agent-faint); }
-.cprx-agent .agent-entry.persa .agent-recent-icon,
-.cprx-agent .agent-entry.persa .agent-entry-title { color: var(--agent-alarm); }
+.cprx-agent .agent-entry.missed .agent-recent-icon,
+.cprx-agent .agent-entry.missed .agent-entry-title { color: var(--agent-alarm); }
 
 /* Le linguette in fondo all'App. Non sono un reticolo di caselle: sono
    quattro tessere tonde su un fondo unico, come il dock — e la linguetta
@@ -748,7 +748,7 @@
   color: var(--agent-text);
 }
 
-.cprx-agent .agent-shell button.agent-tab-basso.attiva {
+.cprx-agent .agent-shell button.agent-tab-basso.active {
   background: color-mix(in srgb, var(--agent-accent) 12%, transparent);
   color: var(--agent-accent);
 }
@@ -850,14 +850,14 @@
 }
 
 .cprx-agent input[type="checkbox"]:checked + .agent-toggle,
-.cprx-agent .agent-toggle.acceso {
+.cprx-agent .agent-toggle.on {
   justify-content: flex-end;
   border-color: var(--agent-accent);
   background: color-mix(in srgb, var(--agent-accent) 12%, transparent);
 }
 
 .cprx-agent input[type="checkbox"]:checked + .agent-toggle::after,
-.cprx-agent .agent-toggle.acceso::after {
+.cprx-agent .agent-toggle.on::after {
   background: var(--agent-accent);
   box-shadow: 0 0 10px color-mix(in srgb, var(--agent-accent) 70%, transparent);
 }

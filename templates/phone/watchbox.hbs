@@ -1,50 +1,50 @@
-  {{#if vistaWatchbox}}
+  {{#if viewWatchbox}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
-    {{#if watchInterno}}
+    {{#if watchInternal}}
     <p class="agent-empty">{{localize "CPRX.WatchInternal"}}</p>
     {{else}}
 
-    {{#if watchAttivo}}
+    {{#if watchEnabled}}
     <div class="agent-hero">
-      <span class="agent-label acceso">{{localize "CPRX.WatchActivate"}}</span>
-      <span class="agent-hero-title">{{watch.stanza}}</span>
-      <span class="agent-label">{{watch.quando}}</span>
+      <span class="agent-label on">{{localize "CPRX.WatchActivate"}}</span>
+      <span class="agent-hero-title">{{watch.room}}</span>
+      <span class="agent-label">{{watch.when}}</span>
     </div>
 
     <div class="agent-rows">
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.WatchRoom"}}</span>
-        <span class="agent-row-value">{{watchLato}}×{{watchLato}} m</span>
+        <span class="agent-row-value">{{watchSide}}×{{watchSide}} m</span>
       </div>
       <div class="agent-row-status">
         <span class="agent-row-name">{{localize "CPRX.WatchEvasion"}}</span>
-        <span class="agent-row-value">VD {{watchVd}}</span>
+        <span class="agent-row-value">VD {{watchDv}}</span>
       </div>
     </div>
 
     {{!-- La piantina e' disegno, non una misura: aria-hidden. --}}
     <div class="agent-watch-map" aria-hidden="true">
-      {{#each watchCelle}}<span class="agent-watch-cell {{#if this.accesa}}accesa{{/if}}"></span>{{/each}}
+      {{#each watchCells}}<span class="agent-watch-cell {{#if this.on}}on{{/if}}"></span>{{/each}}
     </div>
 
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.WatchLog"}}</span>
       <span class="agent-rule"></span>
     </div>
-    {{#if watchAllarmi.length}}
+    {{#if watchAlarms.length}}
     <ul class="agent-list">
-      {{#each watchAllarmi}}
+      {{#each watchAlarms}}
       <li class="agent-entry agent-watch-alarm">
         <div class="agent-entry-text">
-          <span class="agent-entry-title"><i class="fa-solid fa-bell"></i> {{this.nota}}</span>
-          <span class="agent-entry-under">{{this.quando}}</span>
+          <span class="agent-entry-title"><i class="fa-solid fa-bell"></i> {{this.note}}</span>
+          <span class="agent-entry-under">{{this.when}}</span>
         </div>
       </li>
       {{/each}}
@@ -53,22 +53,22 @@
     <p class="agent-empty">{{localize "CPRX.WatchQuiet"}}</p>
     {{/if}}
 
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     <button type="button" class="agent-cta rossa" data-action="watchTurnOff">
       {{localize "CPRX.WatchTurnOff"}}
     </button>
     {{/if}}
     {{else}}
     <div class="agent-hero">
-      <span class="agent-label acceso">{{localize "CPRX.WatchWaiting"}}</span>
+      <span class="agent-label on">{{localize "CPRX.WatchWaiting"}}</span>
       <span class="agent-hero-title">{{localize "CPRX.WatchFromPlace"}}</span>
-      <span class="agent-label">{{watchLato}}×{{watchLato}} m · {{watchMinuti}}′</span>
+      <span class="agent-label">{{watchSide}}×{{watchSide}} m · {{watchMinutes}}′</span>
     </div>
 
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     <label class="agent-field">
       <span class="agent-field-name">{{localize "CPRX.WatchRoom"}}</span>
-      <input type="text" name="bersaglio" value="{{watchStanza}}"
+      <input type="text" name="target" value="{{watchRoom}}"
              placeholder="{{localize 'CPRX.WatchExample'}}" />
     </label>
     <button type="button" class="agent-cta" data-action="watchStart">

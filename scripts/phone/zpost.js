@@ -7,31 +7,31 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  TIPO
+  TYPE
 } from "../common.js";
 import {
-  normalizzaNumero
+  normalizeNumber
 } from "../network.js";
 import {
-  etichettaCoperta, iniziali, numeriCoperti
+  labelHidden, initials, numbersHidden
 } from "../hiding.js";
 import {
-  momento, momentoTesto
+  moment, momentText
 } from "../clock.js";
 import {
-  invia, traffico
+  send, traffic
 } from "../traffic.js";
 import {
-  cancellaMail, oggettoRisposta, postaLette, segnaPostaLetta
+  deleteMail, subjectAnswer, mailRead, markMailRead
 } from "../zpost.js";
 import {
-  leggiVoci
+  readEntries
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Chi firma una mail. Coperto resta `???`; una mail del master porta la
@@ -39,10 +39,10 @@ export const metodi = {
    * che il giocatore ha dato in rubrica al numero libero: su una mail il
    * mittente e' quello che c'e' scritto, ed e' il master a scriverlo.
    */
-  _mittenteMail(v) {
-    if (this._coperto(v.da, !!v.anonimo)) return etichettaCoperta();
-    if (v.daMaster && v.daNome) return v.daNome;
-    return this._nomeDaNumero(v.da, v.daNome);
+  _senderMail(v) {
+    if (this._hidden(v.from, !!v.anonymous)) return labelHidden();
+    if (v.fromMaster && v.fromName) return v.fromName;
+    return this._nameFromNumber(v.from, v.fromName);
   },
 
   /**
@@ -51,130 +51,130 @@ export const metodi = {
    * si mescola ai messaggi: `TIPO.EMAIL` la tiene separata in tutte e due
    * le direzioni.
    */
-  _contestoZpost() {
+  _contextZpost() {
     // `traffico()` torna le voci grezze: `uscente` lo calcola chi le usa —
     // `conversazioni()` per gli SMS, questa funzione per la posta.
-    const voci = traffico(this.attore)
-      .filter(v => v.tipo === TIPO.EMAIL)
-      .map(v => ({ ...v, uscente: v.daAttore === this.attore.id }));
-    const lette = postaLette(this.attore);
-    const senzaOggetto = game.i18n.localize("CPRX.ZpostWithoutSubject");
-    const quando = (voce) => momentoTesto(momento(voce));
-    const destinatarioDi = (v) => this._nomeDaNumero(v.a, v.aNome);
+    const entries = traffic(this.actor)
+      .filter(v => v.type === TYPE.EMAIL)
+      .map(v => ({ ...v, outgoing: v.fromActor === this.actor.id }));
+    const read = mailRead(this.actor);
+    const withoutSubject = game.i18n.localize("CPRX.ZpostWithoutSubject");
+    const when = (entry) => momentText(moment(entry));
+    const recipientOf = (v) => this._nameFromNumber(v.to, v.toName);
 
     // Scrivere ha una schermata sua: in fondo a un elenco di mail un modulo
     // sempre aperto era la stessa riga di troppo che c'era nei Messaggi.
-    if (this.stato.zpostScrivi) {
-      const coperti = numeriCoperti(this.attore);
-      const risposta = this.stato.zpostA ?? null;
-      const rubrica = leggiVoci(this.attore, "contatti")
-        .filter(c => c.numero && !coperti.has(normalizzaNumero(c.numero)))
-        .map(c => ({ numero: normalizzaNumero(c.numero), nome: c.nome || normalizzaNumero(c.numero) }))
-        .sort((a, b) => a.nome.localeCompare(b.nome));
+    if (this.status.zpostWrite) {
+      const hiddenNumbers = numbersHidden(this.actor);
+      const answer = this.status.zpostTo ?? null;
+      const contacts = readEntries(this.actor, "contacts")
+        .filter(c => c.number && !hiddenNumbers.has(normalizeNumber(c.number)))
+        .map(c => ({ number: normalizeNumber(c.number), name: c.name || normalizeNumber(c.number) }))
+        .sort((a, b) => a.name.localeCompare(b.name));
       return {
-        vistaZpost: true,
-        zpostScrivi: true,
+        viewZpost: true,
+        zpostWrite: true,
         // Chi risponde non sceglie il destinatario, e non lo vede scritto
         // in un campo: di un numero coperto si mostra solo `???`, e il
         // numero vero resta in `stato.zpostA`, che non si rende.
-        zpostRisposta: risposta ? { nome: risposta.nome } : null,
-        zpostRubrica: rubrica,
-        haRubrica: rubrica.length > 0,
-        zpostOggetto: this.stato.zpostOggetto ?? "",
-        zpostTesto: this.stato.zpostTesto ?? ""
+        zpostAnswer: answer ? { name: answer.name } : null,
+        zpostContacts: contacts,
+        haContacts: contacts.length > 0,
+        zpostSubject: this.status.zpostSubject ?? "",
+        zpostText: this.status.zpostText ?? ""
       };
     }
 
-    const aperta = this.stato.email
-      ? voci.find(v => v.idVoce === this.stato.email) ?? null
+    const open = this.status.email
+      ? entries.find(v => v.idEntry === this.status.email) ?? null
       : null;
 
-    if (aperta) {
-      const coperto = this._coperto(aperta.da, aperta.anonimo);
+    if (open) {
+      const hidden = this._hidden(open.from, open.anonymous);
       return {
-        vistaZpost: true,
-        zpostAperta: {
-          idVoce: aperta.idVoce,
-          oggetto: aperta.oggetto || senzaOggetto,
-          testo: aperta.testo ?? "",
-          mittente: aperta.uscente
+        viewZpost: true,
+        zpostOpen: {
+          idEntry: open.idEntry,
+          subject: open.subject || withoutSubject,
+          text: open.text ?? "",
+          sender: open.outgoing
             ? game.i18n.localize("CPRX.ZpostMe")
-            : this._mittenteMail(aperta),
-          destinatario: aperta.uscente ? destinatarioDi(aperta) : game.i18n.localize("CPRX.ZpostMe"),
-          coperto,
-          uscente: !!aperta.uscente,
-          quando: quando(aperta)
+            : this._senderMail(open),
+          recipient: open.outgoing ? recipientOf(open) : game.i18n.localize("CPRX.ZpostMe"),
+          hidden,
+          outgoing: !!open.outgoing,
+          when: when(open)
         }
       };
     }
 
-    const scritte = this.stato.zpostScritte === true;
-    const nuove = voci.filter(v => !v.uscente && !lette.has(v.idVoce)).length;
-    const elenco = voci
-      .filter(v => (scritte ? v.uscente : !v.uscente))
+    const written = this.status.zpostWritten === true;
+    const added = entries.filter(v => !v.outgoing && !read.has(v.idEntry)).length;
+    const list = entries
+      .filter(v => (written ? v.outgoing : !v.outgoing))
       .slice()
       .reverse()
       .map(v => {
-        const chi = v.uscente ? destinatarioDi(v) : this._mittenteMail(v);
+        const chi = v.outgoing ? recipientOf(v) : this._senderMail(v);
         return {
-          idVoce: v.idVoce,
-          chi,
-          iniziale: iniziali(chi),
-          oggetto: v.oggetto || senzaOggetto,
-          anteprima: (v.testo ?? "").slice(0, 80),
-          quando: quando(v),
-          nuovo: !v.uscente && !lette.has(v.idVoce)
+          idEntry: v.idEntry,
+          who: chi,
+          initial: initials(chi),
+          subject: v.subject || withoutSubject,
+          preview: (v.text ?? "").slice(0, 80),
+          when: when(v),
+          new: !v.outgoing && !read.has(v.idEntry)
         };
       });
 
     return {
-      vistaZpost: true,
-      zpostScritte: scritte,
-      zpostLinguette: [
-        { chiave: "ricevute", attiva: !scritte,
-          etichetta: game.i18n.localize("CPRX.ZpostReceived") + (nuove ? ` · ${nuove}` : "") },
-        { chiave: "inviate", etichetta: game.i18n.localize("CPRX.ZpostSent"), attiva: scritte }
+      viewZpost: true,
+      zpostWritten: written,
+      zpostTabs: [
+        { key: "received", active: !written,
+          label: game.i18n.localize("CPRX.ZpostReceived") + (added ? ` · ${added}` : "") },
+        { key: "sent", label: game.i18n.localize("CPRX.ZpostSent"), active: written }
       ],
-      zpostVuoto: elenco.length === 0,
-      zpostElenco: elenco
+      zpostEmpty: list.length === 0,
+      zpostList: list
     };
   },
 
   /** La mail aperta, per chi risponde o inoltra. */
-  _mailAperta() {
-    return traffico(this.attore)
-      .find(v => v.tipo === TIPO.EMAIL && v.idVoce === this.stato.email) ?? null;
+  _mailOpen() {
+    return traffic(this.actor)
+      .find(v => v.type === TYPE.EMAIL && v.idEntry === this.status.email) ?? null;
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- ZPost -------------------------------------------------------- */
 
-  _onZpostLinguetta(event, target) {
-    this.stato = { ...this.stato, zpostScritte: target.dataset.scheda === "inviate", email: null };
-    this._scorrimento = 0;
+  _onZpostTab(event, target) {
+    this.status = { ...this.status, zpostWritten: target.dataset.sheet === "sent", email: null };
+    this._scroll = 0;
     this.render();
   },
 
-  _onZpostApri(event, target) {
-    this.stato = { ...this.stato, email: target.dataset.id };
-    this._scorrimento = 0;
-    segnaPostaLetta(this.attore, target.dataset.id);
+  _onZpostOpen(event, target) {
+    this.status = { ...this.status, email: target.dataset.id };
+    this._scroll = 0;
+    markMailRead(this.actor, target.dataset.id);
     this.render();
   },
 
-  _onZpostChiudi() {
-    this.stato = { ...this.stato, email: null, zpostScrivi: false,
-      zpostA: null, zpostOggetto: "", zpostTesto: "" };
-    this._scorrimento = 0;
+  _onZpostClose() {
+    this.status = { ...this.status, email: null, zpostWrite: false,
+      zpostTo: null, zpostSubject: "", zpostText: "" };
+    this._scroll = 0;
     this.render();
   },
 
-  _onZpostNuova() {
-    this.stato = { ...this.stato, email: null, zpostScrivi: true,
-      zpostA: null, zpostOggetto: "", zpostTesto: "" };
-    this._scorrimento = 0;
+  _onZpostNew() {
+    this.status = { ...this.status, email: null, zpostWrite: true,
+      zpostTo: null, zpostSubject: "", zpostText: "" };
+    this._scroll = 0;
     this.render();
   },
 
@@ -184,16 +184,16 @@ export const azioni = {
    * campo: un numero coperto non deve finire scritto nel modulo — prima ci
    * finiva, ed era l'unico posto dell'Agent dove la copertura cadeva.
    */
-  _onZpostRispondi() {
-    const mail = this._mailAperta();
-    if (!mail || mail.daAttore === this.attore.id) return;
-    this.stato = {
-      ...this.stato, email: null, zpostScrivi: true, zpostScritte: false,
-      zpostA: { numero: mail.da, nome: this._mittenteMail({ ...mail }) },
-      zpostOggetto: oggettoRisposta(mail.oggetto),
-      zpostTesto: ""
+  _onZpostAnswer() {
+    const mail = this._mailOpen();
+    if (!mail || mail.fromActor === this.actor.id) return;
+    this.status = {
+      ...this.status, email: null, zpostWrite: true, zpostWritten: false,
+      zpostTo: { number: mail.from, name: this._senderMail({ ...mail }) },
+      zpostSubject: subjectAnswer(mail.subject),
+      zpostText: ""
     };
-    this._scorrimento = 0;
+    this._scroll = 0;
     this.render();
   },
 
@@ -201,70 +201,70 @@ export const azioni = {
    * Inoltrare: il testo viaggia con la sua intestazione, il destinatario lo
    * scegli tu. Un mittente coperto resta `???` anche dentro l'inoltro.
    */
-  _onZpostInoltra() {
-    const mail = this._mailAperta();
+  _onZpostForward() {
+    const mail = this._mailOpen();
     if (!mail) return;
-    const uscente = mail.daAttore === this.attore.id;
-    const da = uscente ? game.i18n.localize("CPRX.ZpostMe") : this._mittenteMail(mail);
-    const oggetto = String(mail.oggetto ?? "").replace(/^\s*(fwd?|i)\s*:\s*/i, "").trim();
-    const intestazione = game.i18n.format("CPRX.ZpostForwardHead",
-      { da, quando: momentoTesto(momento(mail)) });
-    this.stato = {
-      ...this.stato, email: null, zpostScrivi: true,
-      zpostA: null,
-      zpostOggetto: oggetto ? `Fwd: ${oggetto}` : "",
-      zpostTesto: `\n\n${intestazione}\n${mail.testo ?? ""}`
+    const outgoing = mail.fromActor === this.actor.id;
+    const da = outgoing ? game.i18n.localize("CPRX.ZpostMe") : this._senderMail(mail);
+    const subject = String(mail.subject ?? "").replace(/^\s*(fwd?|i)\s*:\s*/i, "").trim();
+    const header = game.i18n.format("CPRX.ZpostForwardHead",
+      { from: da, when: momentText(moment(mail)) });
+    this.status = {
+      ...this.status, email: null, zpostWrite: true,
+      zpostTo: null,
+      zpostSubject: subject ? `Fwd: ${subject}` : "",
+      zpostText: `\n\n${header}\n${mail.text ?? ""}`
     };
-    this._scorrimento = 0;
+    this._scroll = 0;
     this.render();
   },
 
-  async _onZpostCancella() {
-    const id = this.stato.email;
-    if (!id || !this.puoScrivere) return;
-    const conferma = await Agent._chiediConferma(
+  async _onZpostDelete() {
+    const id = this.status.email;
+    if (!id || !this.canWrite) return;
+    const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.ZpostDelete"),
       game.i18n.localize("CPRX.ZpostDeleteText"));
-    if (!conferma) return;
-    await cancellaMail(this.attore, id);
-    this.stato = { ...this.stato, email: null };
-    this._scorrimento = 0;
+    if (!confirm) return;
+    await deleteMail(this.actor, id);
+    this.status = { ...this.status, email: null };
+    this._scroll = 0;
     this.render();
   },
 
-  async _onZpostInvia() {
-    if (!this.puoScrivere) return;
+  async _onZpostSend() {
+    if (!this.canWrite) return;
 
-    const numero = this.stato.zpostA?.numero
+    const number = this.status.zpostTo?.number
       || this.element.querySelector('[name="composto"]')?.value
       || "";
-    const oggetto = (this.element.querySelector('[name="oggetto"]')?.value ?? "").trim();
-    const testo = (this.element.querySelector('[name="testo"]')?.value ?? "").trim();
+    const subject = (this.element.querySelector('[name="subject"]')?.value ?? "").trim();
+    const text = (this.element.querySelector('[name="text"]')?.value ?? "").trim();
 
-    if (!testo) {
+    if (!text) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    const rotta = await this._rotta(numero);
-    if (!rotta) return;
+    const route = await this._route(number);
+    if (!route) return;
 
-    await invia({
-      tipo: TIPO.EMAIL,
-      da: rotta.mio,
-      a: rotta.altro,
-      daAttore: this.attore,
-      aAttore: rotta.attoreAltro,
-      aMaster: !!rotta.aMaster,
-      oggetto,
-      testo
+    await send({
+      type: TYPE.EMAIL,
+      from: route.mine,
+      to: route.other,
+      fromActor: this.actor,
+      toActor: route.actorOther,
+      toMaster: !!route.toMaster,
+      subject,
+      text
     });
 
     ui.notifications.info(game.i18n.localize("CPRX.ZpostSentOne"));
     // Dopo l'invio si torna alle inviate: e' li' che la mail compare.
-    this.stato = { ...this.stato, email: null, zpostScrivi: false, zpostScritte: true,
-      zpostA: null, zpostOggetto: "", zpostTesto: "" };
-    this._scorrimento = 0;
+    this.status = { ...this.status, email: null, zpostWrite: false, zpostWritten: true,
+      zpostTo: null, zpostSubject: "", zpostText: "" };
+    this._scroll = 0;
     this.render();
   },
 };

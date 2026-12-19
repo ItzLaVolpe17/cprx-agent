@@ -1,35 +1,35 @@
-  {{#if vistaBrainwasher}}
+  {{#if viewBrainwasher}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     <div class="agent-hero">
-      <span class="agent-label acceso">{{localize "CPRX.BwCycle"}}</span>
-      <span class="agent-hero-title">{{bwFatte}} / {{bwGiorni}}</span>
+      <span class="agent-label on">{{localize "CPRX.BwCycle"}}</span>
+      <span class="agent-hero-title">{{bwDone}} / {{bwDays}}</span>
       <span class="agent-label">{{localize "CPRX.BwATimeToDay"}}</span>
-      <span class="agent-progress"><i style="width: {{bwPercento}}%"></i></span>
+      <span class="agent-progress"><i style="width: {{bwPercent}}%"></i></span>
     </div>
 
-    {{#if puoScrivere}}
+    {{#if canWrite}}
     {{#if bwCompleto}}
     <button type="button" class="agent-cta" data-action="bwClose">
       {{localize "CPRX.BwClose"}}
     </button>
     {{else}}
-    <button type="button" class="agent-cta {{#if bwOggiFatta}}scarica{{/if}}"
+    <button type="button" class="agent-cta {{#if bwTodayDone}}scarica{{/if}}"
             data-action="bwSession">
-      {{#if bwOggiFatta}}{{localize "CPRX.BwAlreadyToday"}}{{else}}{{localize "CPRX.BwSessionToday"}}{{/if}}
+      {{#if bwTodayDone}}{{localize "CPRX.BwAlreadyToday"}}{{else}}{{localize "CPRX.BwSessionToday"}}{{/if}}
     </button>
     {{/if}}
     {{/if}}
 
-    {{#if bwEsito}}
+    {{#if bwOutcome}}
     <p class="agent-note">
-      {{#if bwPrima}}{{localize "CPRX.BwNoteFirst"}}{{else}}{{localize "CPRX.BwNoteAfter"}}{{/if}}
+      {{#if bwFirst}}{{localize "CPRX.BwNoteFirst"}}{{else}}{{localize "CPRX.BwNoteAfter"}}{{/if}}
     </p>
     {{/if}}
 
@@ -38,15 +38,15 @@
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each bwSessioni}}
+      {{#each bwSessions}}
       <li class="agent-entry">
-        <i class="fa-solid {{#if this.fatta}}fa-circle-check{{else}}fa-circle{{/if}} agent-recent-icon"></i>
+        <i class="fa-solid {{#if this.done}}fa-circle-check{{else}}fa-circle{{/if}} agent-recent-icon"></i>
         <div class="agent-entry-text">
-          <span class="agent-entry-title">{{localize "CPRX.BwDay"}} {{this.numero}}</span>
+          <span class="agent-entry-title">{{localize "CPRX.BwDay"}} {{this.number}}</span>
         </div>
         <span class="agent-label">
-          {{#if this.fatta}}{{localize "CPRX.BwDone"}}
-          {{else}}{{#if this.oggi}}{{localize "CPRX.BwTouch"}}{{else}}{{localize "CPRX.BwFromDo"}}{{/if}}{{/if}}
+          {{#if this.done}}{{localize "CPRX.BwDone"}}
+          {{else}}{{#if this.today}}{{localize "CPRX.BwTouch"}}{{else}}{{localize "CPRX.BwFromDo"}}{{/if}}{{/if}}
         </span>
       </li>
       {{/each}}

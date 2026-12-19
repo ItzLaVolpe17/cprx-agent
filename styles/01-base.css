@@ -95,7 +95,7 @@
 
 /* --- temi ----------------------------------------------------------- */
 
-.cprx-agent.tema-sangue {
+.cprx-agent.theme-blood {
   --agent-bg: #100a0c;
   --agent-panel: #1b1215;
   --agent-relief: #24181c;
@@ -107,7 +107,7 @@
   --agent-alarm: #f5d90a;
 }
 
-.cprx-agent.tema-militech {
+.cprx-agent.theme-militech {
   --agent-bg: #0e110e;
   --agent-panel: #171c17;
   --agent-relief: #1f261f;
@@ -118,7 +118,7 @@
   --agent-on-accent: #0e110e;
 }
 
-.cprx-agent.tema-netrunner {
+.cprx-agent.theme-netrunner {
   --agent-bg: #0c0912;
   --agent-panel: #16101f;
   --agent-relief: #1e1729;
@@ -132,7 +132,7 @@
 /* Il tema del progetto "Agent Phone Cyberpunk": giallo acido su nero
    bluastro, cyan come secondo, rosa shocking per gli allarmi. E' l'unico
    tema che porta con se' anche la propria tipografia. */
-.cprx-agent.tema-acido {
+.cprx-agent.theme-acid {
   --agent-bg: #08090d;
   --agent-panel: #0b0d12;
   --agent-relief: #11151c;
@@ -150,7 +150,7 @@
   --agent-titles: "Rajdhani", "Roboto Condensed", "Signika", sans-serif;
 }
 
-.cprx-agent.tema-chiaro {
+.cprx-agent.theme-light {
   --agent-bg: #e8e8ee;
   --agent-panel: #f6f6fa;
   --agent-relief: #ffffff;
@@ -249,7 +249,7 @@
 }
 
 .cprx-agent .agent-button-side.sinistra { left: -3px; border-radius: 3px 0 0 3px; }
-.cprx-agent .agent-button-side.sinistra.alto { top: 5.2rem; height: 2.6rem; }
+.cprx-agent .agent-button-side.sinistra.top { top: 5.2rem; height: 2.6rem; }
 .cprx-agent .agent-button-side.sinistra.basso { top: 8.6rem; height: 1.7rem; }
 
 .cprx-agent .agent-button-side.destra {
@@ -417,7 +417,7 @@
 .cprx-agent .agent-notches i:nth-child(2) { height: 5px; }
 .cprx-agent .agent-notches i:nth-child(3) { height: 7px; }
 .cprx-agent .agent-notches i:nth-child(4) { height: 9px; }
-.cprx-agent .agent-notches i.spenta { background: var(--agent-line); }
+.cprx-agent .agent-notches i.off { background: var(--agent-line); }
 
 .cprx-agent .agent-battery {
   width: 17px;
@@ -462,12 +462,12 @@
 
 /* I colori vanno scritti qui: le classi dei temi valgono sull'elemento
    radice, quindi su un bottone figlio non avrebbero alcun effetto. */
-.cprx-agent .macchia-notte .agent-theme-swatch     { background: #f5d90a; }
-.cprx-agent .macchia-sangue .agent-theme-swatch    { background: #e5262c; }
-.cprx-agent .macchia-militech .agent-theme-swatch  { background: #c9a227; }
-.cprx-agent .macchia-netrunner .agent-theme-swatch { background: #b46cf0; }
-.cprx-agent .macchia-chiaro .agent-theme-swatch    { background: #e8e8ee; }
-.cprx-agent .macchia-acido .agent-theme-swatch     { background: #d9f43a; }
+.cprx-agent .swatch-night .agent-theme-swatch     { background: #f5d90a; }
+.cprx-agent .swatch-blood .agent-theme-swatch    { background: #e5262c; }
+.cprx-agent .swatch-militech .agent-theme-swatch  { background: #c9a227; }
+.cprx-agent .swatch-netrunner .agent-theme-swatch { background: #b46cf0; }
+.cprx-agent .swatch-light .agent-theme-swatch    { background: #e8e8ee; }
+.cprx-agent .swatch-acid .agent-theme-swatch     { background: #d9f43a; }
 
 .cprx-agent .agent-theme-name {
   font-size: 0.66rem;
@@ -475,7 +475,7 @@
   line-height: 1.15;
 }
 
-.cprx-agent .agent-theme.attivo { border-color: var(--agent-accent); }
+.cprx-agent .agent-theme.enabled { border-color: var(--agent-accent); }
 
 .cprx-agent .agent-tab b {
   opacity: 0.55;
@@ -498,7 +498,7 @@
   font-family: var(--agent-mono);
 }
 
-.cprx-agent.in-avvio .agent-boot {
+.cprx-agent.in-boot .agent-boot {
   display: flex;
   animation: agent-leave 800ms steps(1, end) forwards;
 }
@@ -523,7 +523,7 @@
   overflow: hidden;
 }
 
-.cprx-agent.in-avvio .agent-boot-bar::after {
+.cprx-agent.in-boot .agent-boot-bar::after {
   content: "";
   display: block;
   height: 100%;
@@ -688,13 +688,13 @@
   box-shadow: inset 0 0 0 1px var(--agent-accent);
 }
 
-.cprx-agent .agent-shell button.agent-wallpaper-choice.scelto {
+.cprx-agent .agent-shell button.agent-wallpaper-choice.chosen {
   box-shadow: inset 0 0 0 2px var(--agent-accent);
 }
 
 /* «Nessuno» non ha un'immagine: si riconosce dalla trama diagonale, la
    stessa che il progetto usa per i segnaposto. */
-.cprx-agent .agent-wallpaper-choice.vuoto {
+.cprx-agent .agent-wallpaper-choice.empty {
   background-image: repeating-linear-gradient(135deg,
     var(--agent-relief) 0 5px, var(--agent-panel) 5px 10px);
 }
@@ -975,10 +975,10 @@
 /* Lo stato di un lavoro resta un filo colorato a sinistra, ma dentro la
    scheda: un `border-left` vero rientrerebbe il contenuto di tre pixel
    solo sulle righe che ce l'hanno, e l'elenco sembrerebbe storto. */
-.cprx-agent .agent-entry.stato-proposto { box-shadow: inset 3px 0 0 var(--agent-accent); }
-.cprx-agent .agent-entry.stato-corso    { box-shadow: inset 3px 0 0 var(--agent-alarm); }
-.cprx-agent .agent-entry.stato-concluso { box-shadow: inset 3px 0 0 var(--agent-ok); opacity: 0.66; }
-.cprx-agent .agent-entry.stato-fallito  { box-shadow: inset 3px 0 0 var(--agent-faint); opacity: 0.5; }
+.cprx-agent .agent-entry.status-proposed { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .agent-entry.status-progress    { box-shadow: inset 3px 0 0 var(--agent-alarm); }
+.cprx-agent .agent-entry.status-done { box-shadow: inset 3px 0 0 var(--agent-ok); opacity: 0.66; }
+.cprx-agent .agent-entry.status-failed  { box-shadow: inset 3px 0 0 var(--agent-faint); opacity: 0.5; }
 
 .cprx-agent .agent-entry-text {
   flex: 1;
@@ -1097,8 +1097,8 @@
 /* Una pillola accesa non si riempie di accento: si tinge. Il pieno e'
    riservato al tasto principale, e se lo prendessero anche i filtri non
    si capirebbe piu' qual e' il comando della schermata. */
-.cprx-agent .agent-shell button.agent-pill.attiva,
-.cprx-agent .agent-shell button.agent-pill.attiva:hover {
+.cprx-agent .agent-shell button.agent-pill.active,
+.cprx-agent .agent-shell button.agent-pill.active:hover {
   background: color-mix(in srgb, var(--agent-accent) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-accent) 45%, transparent);
   color: var(--agent-accent);
@@ -1166,7 +1166,7 @@
   color: var(--agent-text);
 }
 
-.cprx-agent .agent-hero .agent-label.acceso { color: var(--app-tint, var(--agent-accent)); }
+.cprx-agent .agent-hero .agent-label.on { color: var(--app-tint, var(--agent-accent)); }
 
 /* Un tondo con le iniziali. Qui non ci sono ritratti per i contatti — non
    c'e' nessun `FilePicker` e non ci sara' — quindi la lettera e' l'unica
@@ -1260,7 +1260,7 @@
   color: var(--agent-accent);
 }
 
-.cprx-agent .agent-shell button.agent-button-long.attivo {
+.cprx-agent .agent-shell button.agent-button-long.enabled {
   color: var(--agent-accent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-accent) 45%, transparent);
 }
@@ -1455,14 +1455,14 @@
   color: var(--agent-text);
 }
 
-.cprx-agent .agent-shell button.agent-tab.attiva,
-.cprx-agent .agent-shell button.agent-tab.attiva:hover {
+.cprx-agent .agent-shell button.agent-tab.active,
+.cprx-agent .agent-shell button.agent-tab.active:hover {
   background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 14%, transparent);
   border-color: transparent;
   color: var(--app-tint, var(--agent-accent));
 }
 
-.cprx-agent .agent-shell button.attiva {
+.cprx-agent .agent-shell button.active {
   background: var(--agent-accent);
   border-color: var(--agent-accent);
   color: var(--agent-on-accent);
@@ -1560,7 +1560,7 @@
   font-size: 1.05rem;
 }
 
-.cprx-agent .agent-sheet-icon.grande {
+.cprx-agent .agent-sheet-icon.big {
   width: 72px;
   height: 72px;
   font-size: 1.9rem;

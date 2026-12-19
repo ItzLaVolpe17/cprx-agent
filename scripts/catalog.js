@@ -4,7 +4,7 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 
 /* ------------------------------------------------------------------ */
@@ -14,9 +14,9 @@ import {
 /* rifa'.                                                                */
 /* ------------------------------------------------------------------ */
 
-const TIPI_ESCLUSI = new Set(["skill", "role", "criticalInjury", "critical-injury"]);
+const TYPES_EXCLUDED = new Set(["skill", "role", "criticalInjury", "critical-injury"]);
 
-export const ORDINE_TIPI = [
+export const ORDER_TYPES = [
   "gear", "cyberware", "weapon", "ammo", "armor", "clothing",
   "cyberdeck", "program", "vehicle", "drug", "itemUpgrade"
 ];
@@ -26,7 +26,7 @@ export const ORDINE_TIPI = [
  * tipo, quindi si indicizzano tutti e si sceglie a posteriori quello che
  * produce piu' gruppi distinti dentro la categoria aperta.
  */
-const CAMPI_SOTTOCATEGORIA = [
+const FIELDS_SUBCATEGORY = [
   "system.type", "system.category", "system.subtype",
   "system.slotType", "system.weaponType", "system.class", "system.gearType"
 ];
@@ -38,7 +38,7 @@ const CAMPI_SOTTOCATEGORIA = [
  * e l'euristica finiva per dividere il Cyberware in "Lanciagranate" e
  * "Corpo a corpo pesante".
  */
-const CAMPI_PREFERITI = {
+const FIELDS_FAVORITES = {
   weapon: "system.weaponType",
   cyberware: "system.type",
   program: "system.class",
@@ -55,39 +55,39 @@ const CAMPI_PREFERITI = {
  * avere dieci valori diversi e vincere lo stesso, ed e' esattamente come
  * le armi finivano dentro il cyberware.
  */
-export function assePerCategoria(categoria, articoli) {
-  const copre = (campo) => articoli.filter(a => a.sotto?.[campo]).length;
-  const distinti = (campo) => new Set(articoli.map(a => a.sotto?.[campo]).filter(Boolean)).size;
+export function axisForCategory(category, articles) {
+  const covers = (field) => articles.filter(a => a.under?.[field]).length;
+  const distinct = (field) => new Set(articles.map(a => a.under?.[field]).filter(Boolean)).size;
 
-  const preferito = CAMPI_PREFERITI[categoria];
-  if (preferito && distinti(preferito) > 1 && copre(preferito) >= articoli.length * 0.5) {
-    return preferito;
+  const favorite = FIELDS_FAVORITES[category];
+  if (favorite && distinct(favorite) > 1 && covers(favorite) >= articles.length * 0.5) {
+    return favorite;
   }
 
-  let scelto = null;
-  let miglioreCopertura = 0;
-  let migliorGruppi = 0;
+  let chosen = null;
+  let bestCover = 0;
+  let bestGroups = 0;
 
-  for (const campo of CAMPI_SOTTOCATEGORIA) {
-    const c = copre(campo);
-    const g = distinti(campo);
+  for (const field of FIELDS_SUBCATEGORY) {
+    const c = covers(field);
+    const g = distinct(field);
     // Un asse che divide in un gruppo solo non divide niente, e uno che
     // lascia fuori piu' di meta' della categoria confonde e basta.
-    if (g <= 1 || c < articoli.length * 0.5) continue;
-    if (c > miglioreCopertura || (c === miglioreCopertura && g > migliorGruppi)) {
-      miglioreCopertura = c;
-      migliorGruppi = g;
-      scelto = campo;
+    if (g <= 1 || c < articles.length * 0.5) continue;
+    if (c > bestCover || (c === bestCover && g > bestGroups)) {
+      bestCover = c;
+      bestGroups = g;
+      chosen = field;
     }
   }
-  return scelto;
+  return chosen;
 }
 
-const PERCORSI_PREZZO = ["system.price.market", "system.price.value", "system.price", "system.cost"];
+const PATHS_PRICE = ["system.price.market", "system.price.value", "system.price", "system.cost"];
 
-export function prezzoDi(voce) {
-  for (const percorso of PERCORSI_PREZZO) {
-    const v = Number(foundry.utils.getProperty(voce, percorso));
+export function priceOf(entry) {
+  for (const keyPath of PATHS_PRICE) {
+    const v = Number(foundry.utils.getProperty(entry, keyPath));
     if (Number.isFinite(v) && v > 0) return v;
   }
   return null;
@@ -102,69 +102,69 @@ export function prezzoDi(voce) {
  * quelli del sistema; chi vuole un altro giro scrive i compendi a mano
  * nell'impostazione, e quella vince sempre.
  */
-const COMPENDI_EXTRA = "cprx-compendiums";
+const COMPENDIUMS_EXTRA = "cprx-compendiums";
 
-function rifattoDaiCompendiExtra(pacchetto) {
-  if (!game.modules.get(COMPENDI_EXTRA)?.active) return false;
-  return pacchetto.metadata.packageType === "system"
-    && pacchetto.metadata.packageName === game.system.id;
+function redoneGiveCompendiumsExtra(pack) {
+  if (!game.modules.get(COMPENDIUMS_EXTRA)?.active) return false;
+  return pack.metadata.packageType === "system"
+    && pack.metadata.packageName === game.system.id;
 }
 
-let CATALOGO = null;
-let CATALOGO_IN_CORSO = null;
+let CATALOG = null;
+let CATALOG_IN_PROGRESS = null;
 // Quanti compendi sono gia' stati letti: la Vetrina lo mostra mentre aspetta,
 // e sessanta compendi senza un numero che si muove sembrano un telefono
 // piantato.
-let CATALOGO_AVANZAMENTO = { fatti: 0, totali: 0 };
+let CATALOG_PROGRESS = { done: 0, totals: 0 };
 
-async function costruisciCatalogo() {
-  const filtro = (game.settings.get(MODULO, "compendiNegozio") ?? "")
+async function buildCatalog() {
+  const filter = (game.settings.get(MODULE, "compendiumsShop") ?? "")
     .split(",").map(x => x.trim()).filter(Boolean);
 
-  const pacchetti = game.packs.filter(p =>
-    p.documentName === "Item" && (filtro.length === 0
-      ? !rifattoDaiCompendiExtra(p)
-      : filtro.includes(p.metadata.id)));
+  const packs = game.packs.filter(p =>
+    p.documentName === "Item" && (filter.length === 0
+      ? !redoneGiveCompendiumsExtra(p)
+      : filter.includes(p.metadata.id)));
 
-  const articoli = [];
-  CATALOGO_AVANZAMENTO = { fatti: 0, totali: pacchetti.length };
+  const articles = [];
+  CATALOG_PROGRESS = { done: 0, totals: packs.length };
 
-  for (const pacchetto of pacchetti) {
-    CATALOGO_AVANZAMENTO.fatti += 1;
-    let indice;
+  for (const pack of packs) {
+    CATALOG_PROGRESS.done += 1;
+    let index;
     try {
-      indice = await pacchetto.getIndex({
-        fields: ["system.price", "system.cost", "type", ...CAMPI_SOTTOCATEGORIA]
+      index = await pack.getIndex({
+        fields: ["system.price", "system.cost", "type", ...FIELDS_SUBCATEGORY]
       });
-    } catch (errore) {
-      console.warn(`cprx-agent | compendio non leggibile: ${pacchetto.metadata.id}`, errore);
+    } catch (error) {
+      console.warn(`cprx-agent | compendio non leggibile: ${pack.metadata.id}`, error);
       continue;
     }
 
-    for (const voce of indice.contents) {
-      const tipo = voce.type ?? "altro";
-      if (TIPI_ESCLUSI.has(tipo)) continue;
+    for (const entry of index.contents) {
+      const type = entry.type ?? "other";
+      if (TYPES_EXCLUDED.has(type)) continue;
 
-      const sotto = {};
-      for (const campo of CAMPI_SOTTOCATEGORIA) {
-        const v = foundry.utils.getProperty(voce, campo);
-        if (typeof v === "string" && v.trim()) sotto[campo] = v.trim();
+      const under = {};
+      for (const field of FIELDS_SUBCATEGORY) {
+        const v = foundry.utils.getProperty(entry, field);
+        if (typeof v === "string" && v.trim()) under[field] = v.trim();
       }
 
-      articoli.push({
-        uuid: `Compendium.${pacchetto.metadata.id}.${voce._id}`,
-        nome: voce.name,
-        immagine: voce.img,
-        tipo,
-        fonte: pacchetto.metadata.label ?? pacchetto.metadata.id,
-        prezzo: prezzoDi(voce),
-        disponibilita: foundry.utils.getProperty(voce, "system.price.category") ?? "",
-        sotto
+      articles.push({
+        uuid: `Compendium.${pack.metadata.id}.${entry._id}`,
+        name: entry.name,
+        image: entry.img,
+        type,
+        source: pack.metadata.label ?? pack.metadata.id,
+        price: priceOf(entry),
+        availability: foundry.utils.getProperty(entry, "system.price.category") ?? "",
+        under
       });
     }
   }
 
-  return articoli;
+  return articles;
 }
 
 /**
@@ -176,34 +176,34 @@ async function costruisciCatalogo() {
  * si torna a niente, e la prossima richiesta riprova — una promessa
  * rifiutata tenuta in memoria avrebbe chiuso la Vetrina per la sessione.
  */
-export async function catalogo() {
-  if (CATALOGO) return CATALOGO;
-  if (!CATALOGO_IN_CORSO) {
-    const giro = costruisciCatalogo()
+export async function catalog() {
+  if (CATALOG) return CATALOG;
+  if (!CATALOG_IN_PROGRESS) {
+    const round = buildCatalog()
       .then(a => {
-        if (CATALOGO_IN_CORSO === giro) CATALOGO = a;
+        if (CATALOG_IN_PROGRESS === round) CATALOG = a;
         return a;
       })
-      .catch(errore => {
-        console.error("cprx-agent | catalogo della Vetrina non costruito:", errore);
+      .catch(error => {
+        console.error("cprx-agent | catalogo della Vetrina non costruito:", error);
         return [];
       })
       .finally(() => {
-        if (CATALOGO_IN_CORSO === giro) CATALOGO_IN_CORSO = null;
+        if (CATALOG_IN_PROGRESS === round) CATALOG_IN_PROGRESS = null;
       });
-    CATALOGO_IN_CORSO = giro;
+    CATALOG_IN_PROGRESS = round;
   }
-  return CATALOGO_IN_CORSO;
+  return CATALOG_IN_PROGRESS;
 }
 
 /** Il catalogo se e' gia' pronto, altrimenti `null`: non aspetta niente. */
-export function catalogoPronto() {
-  return CATALOGO;
+export function catalogReady() {
+  return CATALOG;
 }
 
 /** A che punto e' la costruzione: `{ fatti, totali }` compendi. */
-export function avanzamentoCatalogo() {
-  return { ...CATALOGO_AVANZAMENTO };
+export function progressCatalog() {
+  return { ...CATALOG_PROGRESS };
 }
 
 /**
@@ -212,26 +212,26 @@ export function avanzamentoCatalogo() {
  * per chi la Vetrina la puo' aprire — un GM, o un giocatore con un Agent
  * in tasca — e mai due volte.
  */
-export function precaricaCatalogo() {
-  if (CATALOGO || CATALOGO_IN_CORSO) return;
-  catalogo();
+export function preloadCatalog() {
+  if (CATALOG || CATALOG_IN_PROGRESS) return;
+  catalog();
 }
 
-export function svuotaCatalogo() {
-  CATALOGO = null;
-  CATALOGO_IN_CORSO = null;
-  CATALOGO_AVANZAMENTO = { fatti: 0, totali: 0 };
+export function emptyCatalog() {
+  CATALOG = null;
+  CATALOG_IN_PROGRESS = null;
+  CATALOG_PROGRESS = { done: 0, totals: 0 };
 }
 
-export function etichettaTipo(tipo) {
-  const chiave = `CPRX.Type.${tipo}`;
-  const tradotta = game.i18n.localize(chiave);
-  return tradotta === chiave ? tipo : tradotta;
+export function labelType(type) {
+  const key = `CPRX.Type.${type}`;
+  const translated = game.i18n.localize(key);
+  return translated === key ? type : translated;
 }
 
 /** Rende leggibile un valore come "cyberEye" o "medium_pistol". */
-export function leggibile(grezzo) {
-  return String(grezzo)
+export function readable(raw) {
+  return String(raw)
     .replace(/[_-]+/g, " ")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/\s+/g, " ")

@@ -7,178 +7,178 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO, TIPO, adesso, paga, trovaEddies
+  APP_PURCHASABLE, MODULE, TYPE, now, pay, findEddies
 } from "../common.js";
 import {
-  nomePerNumero, numeroDi
+  nameForNumber, numberOf
 } from "../network.js";
 import {
-  segnaMovimento
+  markMovement
 } from "../bank.js";
 import {
-  etichettaCoperta
+  labelHidden
 } from "../hiding.js";
 import {
-  giornoDi, momento, oraMondo
+  dayOf, moment, timeWorld
 } from "../clock.js";
 import {
-  annuncia, invia
+  announce, send
 } from "../traffic.js";
 import {
-  sfidaAperta
+  challengeOpen
 } from "../calls.js";
 import {
-  haAgentInterno
+  haAgentInternal
 } from "../item.js";
 import {
-  arenaBilancio, arenaStorico, gladiatoreDi, risolviDuello, schedaArena
+  arenaBalance, arenaHistory, gladiatorOf, resolveDuel, sheetArena
 } from "../arena.js";
 import {
-  appInstallate, appPossedute
+  appInstalled, appOwned
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
-  _contestoDistrutto() {
+  _contextDestroyed() {
     return {
-      vistaDistrutto: true,
-      appCorrente: "guasto",
+      viewDestroyed: true,
+      appCurrent: "broken",
       dock: null,
-      prezzoAgent: game.settings.get(MODULO, "prezzoAgent"),
-      eddies: trovaEddies(this.attore).valore,
-      puoRiparare: game.user.isGM
-        || (this.puoScrivere && (trovaEddies(this.attore).valore ?? 0) >= game.settings.get(MODULO, "prezzoAgent"))
+      priceAgent: game.settings.get(MODULE, "priceAgent"),
+      eddies: findEddies(this.actor).value,
+      canRiparare: game.user.isGm
+        || (this.canWrite && (findEddies(this.actor).value ?? 0) >= game.settings.get(MODULE, "priceAgent"))
     };
   },
 
-  _contestoGladiator() {
-    const sfida = sfidaAperta(this.attore);
-    const glad = gladiatoreDi(this.attore);
-    const bilancio = arenaBilancio(this.attore);
+  _contextGladiator() {
+    const challenge = challengeOpen(this.actor);
+    const glad = gladiatorOf(this.actor);
+    const balance = arenaBalance(this.actor);
 
     // Candidati a gladiatore: gli attori che possiedo, meno me stesso — il
     // gladiatore e' una scheda a parte, non il personaggio che lo pilota.
-    const candidati = game.actors
-      .filter(a => a.isOwner && a.id !== this.attore.id)
-      .map(a => ({ id: a.id, nome: a.name, scelto: a.id === glad?.id }))
-      .sort((a, b) => a.nome.localeCompare(b.nome));
+    const candidates = game.actors
+      .filter(a => a.isOwner && a.id !== this.actor.id)
+      .map(a => ({ id: a.id, name: a.name, chosen: a.id === glad?.id }))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     return {
-      vistaGladiator: true,
+      viewGladiator: true,
       // Tre passi: il tuo gladiatore, chi sfidi, come. Il secondo usa la
       // stessa scelta dalla rubrica dei soldi.
-      glScegli: !glad || !!this.stato.glCambia,
-      trasf: glad ? this._contestoTrasferimento("invia") : null,
-      composto: this.stato.composto ?? "",
-      posta: this.stato.posta ?? "",
-      agentInterno: haAgentInterno(this.attore),
+      glChoose: !glad || !!this.status.glChange,
+      transfer: glad ? this._contextTransfer("send") : null,
+      composto: this.status.composto ?? "",
+      stake: this.status.stake ?? "",
+      agentInternal: haAgentInternal(this.actor),
 
       /* --- la scheda del gladiatore --- */
-      gladiatore: glad ? {
+      gladiator: glad ? {
         id: glad.id,
-        nome: glad.name,
-        immagine: glad.img,
-        ...schedaArena(glad),
-        attore: undefined
+        name: glad.name,
+        image: glad.img,
+        ...sheetArena(glad),
+        actor: undefined
       } : null,
-      candidati,
-      haCandidati: candidati.length > 0,
+      candidates,
+      haCandidates: candidates.length > 0,
 
       /* --- classifica --- */
-      bilancio,
-      haStorico: bilancio.duelli > 0,
-      storico: [...arenaStorico(this.attore)].reverse().slice(0, 6).map(v => ({
+      balance,
+      haHistory: balance.duels > 0,
+      history: [...arenaHistory(this.actor)].reverse().slice(0, 6).map(v => ({
         ...v,
-        etichettaModo: game.i18n.localize(
-          v.modo === "amichevole" ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked"),
-        quando: giornoDi(momento(v))
+        labelMode: game.i18n.localize(
+          v.mode === "friendly" ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked"),
+        when: dayOf(moment(v))
       })),
 
-      sfida: sfida ? {
-        ...sfida,
-        nome: this._nomeAltro(sfida, sfida.inArrivo),
-        amichevole: sfida.modo === "amichevole",
-        etichettaModo: game.i18n.localize(
-          sfida.modo === "amichevole" ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")
+      challenge: challenge ? {
+        ...challenge,
+        name: this._nameOther(challenge, challenge.inIncoming),
+        friendly: challenge.mode === "friendly",
+        labelMode: game.i18n.localize(
+          challenge.mode === "friendly" ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")
       } : null
     };
   },
 
   /** Il nome dell'altro capo di una voce, coperto se ha nascosto il numero. */
-  _nomeAltro(voce, inArrivo) {
-    const numero = inArrivo ? voce.da : voce.a;
-    if (this._coperto(numero, inArrivo && !!voce.anonimo)) return etichettaCoperta();
-    return nomePerNumero(this.attore, numero) || (inArrivo ? voce.daNome : voce.aNome) || numero;
+  _nameOther(entry, inIncoming) {
+    const number = inIncoming ? entry.from : entry.to;
+    if (this._hidden(number, inIncoming && !!entry.anonymous)) return labelHidden();
+    return nameForNumber(this.actor, number) || (inIncoming ? entry.fromName : entry.toName) || number;
   },
 
   /** Una riga di classifica per parte, sulla scheda di ciascuno. */
-  async _segnaArena(esito, amichevole) {
-    const vinceMio = esito.vincitore === gladiatoreDi(this.attore);
-    const voce = {
+  async _markArena(outcome, friendly) {
+    const winsMy = outcome.winner === gladiatorOf(this.actor);
+    const entry = {
       id: foundry.utils.randomID(),
-      quando: adesso(), mondo: oraMondo(),
-      modo: amichevole ? "amichevole" : "classificata",
-      avversario: (vinceMio ? esito.perdente : esito.vincitore).name,
-      vinto: vinceMio,
-      round: esito.round
+      when: now(), world: timeWorld(),
+      mode: friendly ? "friendly" : "ranked",
+      avversario: (winsMy ? outcome.loser : outcome.winner).name,
+      won: winsMy,
+      round: outcome.round
     };
 
-    const storia = [...arenaStorico(this.attore), voce].slice(-40);
+    const storia = [...arenaHistory(this.actor), entry].slice(-40);
     try {
-      await this.attore.setFlag(MODULO, "arena", storia);
-    } catch (errore) {
-      console.warn("cprx-agent | classifica non scrivibile:", errore);
+      await this.actor.setFlag(MODULE, "arena", storia);
+    } catch (error) {
+      console.warn("cprx-agent | classifica non scrivibile:", error);
     }
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* ---------------------------------------------------------------- */
   /* Agent bruciato                                                    */
   /* ---------------------------------------------------------------- */
 
-  async _onRiparaAgent() {
-    const prezzo = game.settings.get(MODULO, "prezzoAgent");
+  async _onRepairAgent() {
+    const price = game.settings.get(MODULE, "priceAgent");
 
     // Il GM rimette in piedi l'Agent gratis; il giocatore ne compra uno nuovo.
-    if (!game.user.isGM) {
-      if (!this.puoScrivere) return;
+    if (!game.user.isGm) {
+      if (!this.canWrite) return;
 
-      const eddies = trovaEddies(this.attore);
-      if (eddies.valore === null || eddies.valore < prezzo) {
+      const eddies = findEddies(this.actor);
+      if (eddies.value === null || eddies.value < price) {
         ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
         return;
       }
 
-      const conferma = await Agent._chiediConferma(
+      const confirm = await Agent._askConfirm(
         game.i18n.localize("CPRX.ReplaceAgent"),
-        game.i18n.format("CPRX.ReplaceAgentText", { prezzo, residuo: eddies.valore - prezzo })
+        game.i18n.format("CPRX.ReplaceAgentText", { price, residuo: eddies.value - price })
       );
-      if (!conferma) return;
+      if (!confirm) return;
 
-      const causale = game.i18n.localize("CPRX.ReplaceAgent");
-      if (!(await paga(this.attore, prezzo, causale))) {
+      const reason = game.i18n.localize("CPRX.ReplaceAgent");
+      if (!(await pay(this.actor, price, reason))) {
         ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
         return;
       }
-      if (prezzo > 0) {
-        await segnaMovimento(this.attore, {
+      if (price > 0) {
+        await markMovement(this.actor, {
           id: foundry.utils.randomID(),
-          quando: adesso(), mondo: oraMondo(),
-          importo: -prezzo,
-          causale,
-          controparte: game.i18n.localize("CPRX.AppShop")
+          when: now(), world: timeWorld(),
+          amount: -price,
+          reason,
+          counterpart: game.i18n.localize("CPRX.AppShop")
         });
       }
     }
 
-    await this.attore.unsetFlag(MODULO, "agentDistrutto");
+    await this.actor.unsetFlag(MODULE, "agentDestroyed");
     // Le App restano di proprieta': un Agent nuovo se le riscarica tutte.
-    await this.attore.setFlag(MODULO, "appInstallate", appPossedute(this.attore));
+    await this.actor.setFlag(MODULE, "appInstalled", appOwned(this.actor));
     this._vai(null);
   },
 
@@ -186,48 +186,48 @@ export const azioni = {
   /* Digital Gladiator                                                 */
   /* ---------------------------------------------------------------- */
 
-  async _onSfida(event, target) {
+  async _onChallenge(event, target) {
     const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const numero = target.dataset.numero || this.stato.bersaglio || digitato || this.stato.composto || "";
-    if (!numero) {
+    const number = target.dataset.number || this.status.target || digitato || this.status.composto || "";
+    if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.ArenaChooseWho"));
       return;
     }
-    const rotta = await this._rotta(numero);
-    if (!rotta) return;
+    const route = await this._route(number);
+    if (!route) return;
 
-    if (!appInstallate(rotta.attoreAltro).includes("gladiator")) {
+    if (!appInstalled(route.actorOther).includes("gladiator")) {
       ui.notifications.warn(game.i18n.format("CPRX.AppMissingElsewhere", {
-        nome: rotta.attoreAltro.name, app: APP_ACQUISTABILI.gladiator.nome
+        name: route.actorOther.name, app: APP_PURCHASABLE.gladiator.name
       }));
       return;
     }
 
     // Senza gladiatore non si scende in arena: il duello e' fra due Solitari
     // di Grado 4, non fra due Agent.
-    if (!gladiatoreDi(this.attore)) {
+    if (!gladiatorOf(this.actor)) {
       ui.notifications.warn(game.i18n.localize("CPRX.GladiatorMissing"));
       return;
     }
 
-    const amichevole = target.dataset.modo === "amichevole";
-    const posta = amichevole
-      ? (this.element.querySelector('[name="posta"]')?.value ?? "").trim()
+    const friendly = target.dataset.mode === "friendly";
+    const stake = friendly
+      ? (this.element.querySelector('[name="stake"]')?.value ?? "").trim()
       : "";
 
-    await invia({
-      tipo: TIPO.SFIDA,
-      stato: "invito",
-      idSfida: foundry.utils.randomID(),
-      modo: amichevole ? "amichevole" : "classificata",
-      posta,
-      da: rotta.mio,
-      a: rotta.altro,
-      daAttore: this.attore,
-      aAttore: rotta.attoreAltro
+    await send({
+      type: TYPE.CHALLENGE,
+      status: "invite",
+      idChallenge: foundry.utils.randomID(),
+      mode: friendly ? "friendly" : "ranked",
+      stake,
+      from: route.mine,
+      to: route.other,
+      fromActor: this.actor,
+      toActor: route.actorOther
     });
 
-    this.stato.composto = "";
+    this.status.composto = "";
     this.render();
   },
 
@@ -236,17 +236,17 @@ export const azioni = {
    * da qui: il messaggio di esito porta il suo id, e sara' un suo proprietario
    * ad applicarsi le conseguenze.
    */
-  async _onAccettaSfida() {
-    const sfida = sfidaAperta(this.attore);
-    if (!sfida?.inArrivo) return;
+  async _onAcceptChallenge() {
+    const challenge = challengeOpen(this.actor);
+    if (!challenge?.inIncoming) return;
 
-    const sfidante = game.actors.get(sfida.daAttore);
-    if (!sfidante) {
+    const challenger = game.actors.get(challenge.fromActor);
+    if (!challenger) {
       ui.notifications.warn(game.i18n.localize("CPRX.ChallengerGone"));
       return;
     }
 
-    const mio = gladiatoreDi(this.attore);
+    const mio = gladiatorOf(this.actor);
     if (!mio) {
       ui.notifications.warn(game.i18n.localize("CPRX.GladiatorMissing"));
       return;
@@ -254,35 +254,35 @@ export const azioni = {
 
     // In arena scendono i gladiatori, non i loro proprietari. Se lo
     // sfidante non ne ha piu' uno collegato, combatte lui.
-    const suo = gladiatoreDi(sfidante) ?? sfidante;
-    const amichevole = sfida.modo === "amichevole";
+    const suo = gladiatorOf(challenger) ?? challenger;
+    const friendly = challenge.mode === "friendly";
 
-    const esito = await risolviDuello(suo, mio, {
-      danno: game.settings.get(MODULO, "dannoArena") || "2d6"
+    const outcome = await resolveDuel(suo, mio, {
+      damage: game.settings.get(MODULE, "damageArena") || "2d6"
     });
 
     // Il vincitore fra i gladiatori dice chi ha vinto fra i proprietari.
-    const vinceSfidante = esito.vincitore === suo;
-    const perdente = vinceSfidante ? this.attore : sfidante;
+    const winsChallenger = outcome.winner === suo;
+    const loser = winsChallenger ? this.actor : challenger;
 
     // Un duello con conseguenze meccaniche e' un fatto del tavolo, non
     // corrispondenza privata: il risultato va in chiaro, in chat.
-    await annuncia(this.attore, APP_ACQUISTABILI.gladiator.icona,
-      `${APP_ACQUISTABILI.gladiator.nome} — ${game.i18n.localize(
-        amichevole ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")}`,
-      [esito.riassunto, ...esito.resoconto].join("\n"));
+    await announce(this.actor, APP_PURCHASABLE.gladiator.icon,
+      `${APP_PURCHASABLE.gladiator.name} — ${game.i18n.localize(
+        friendly ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")}`,
+      [outcome.summary, ...outcome.report].join("\n"));
 
-    await this._segnaArena(esito, amichevole);
+    await this._markArena(outcome, friendly);
 
-    if (amichevole) {
+    if (friendly) {
       // Un'amichevole non brucia niente. La posta resta un accordo fra i
       // due: la applica il master, l'App non muove soldi ne' oggetti.
-      if (sfida.posta) {
-        await annuncia(this.attore, APP_ACQUISTABILI.gladiator.icona,
+      if (challenge.stake) {
+        await announce(this.actor, APP_PURCHASABLE.gladiator.icon,
           game.i18n.localize("CPRX.ArenaMail"),
           game.i18n.format("CPRX.ArenaMailText", {
-            vincitore: (vinceSfidante ? sfidante : this.attore).name,
-            posta: sfida.posta
+            winner: (winsChallenger ? challenger : this.actor).name,
+            stake: challenge.stake
           }));
       }
       this.render();
@@ -291,52 +291,52 @@ export const azioni = {
 
     // Questa invece e' una busta di servizio: dice a chi ha perso di
     // bruciarsi l'Agent, e sparisce appena consegnata.
-    await invia({
-      tipo: TIPO.ESITO,
-      idSfida: sfida.idSfida,
-      perdente: perdente.id,
-      da: sfida.a,
-      a: sfida.da,
-      daAttore: this.attore,
-      aAttore: sfidante
+    await send({
+      type: TYPE.OUTCOME,
+      idChallenge: challenge.idChallenge,
+      loser: loser.id,
+      from: challenge.to,
+      to: challenge.from,
+      fromActor: this.actor,
+      toActor: challenger
     });
     this.render();
   },
 
   /** Collega la scheda del gladiatore, o la stacca scegliendo il vuoto. */
-  async _onGladiatoreScegli() {
-    if (!this.puoScrivere) return;
-    const id = this.element.querySelector('[name="gladiatore"]')?.value ?? "";
-    if (id) await this.attore.setFlag(MODULO, "gladiatore", id);
-    else await this.attore.unsetFlag(MODULO, "gladiatore");
-    this.stato = { ...this.stato, glCambia: false };
+  async _onGladiatorChoose() {
+    if (!this.canWrite) return;
+    const id = this.element.querySelector('[name="gladiator"]')?.value ?? "";
+    if (id) await this.actor.setFlag(MODULE, "gladiator", id);
+    else await this.actor.unsetFlag(MODULE, "gladiator");
+    this.status = { ...this.status, glChange: false };
     this.render();
   },
 
   /** Arena, passo «il tuo gladiatore»: riapre la tendina per cambiarlo. */
-  _onGladiatoreCambia() {
-    this.stato = { ...this.stato, glCambia: !this.stato.glCambia };
+  _onGladiatorChange() {
+    this.status = { ...this.status, glChange: !this.status.glChange };
     this.render();
   },
 
   /** La scheda vera si apre nel foglio del sistema, non qui dentro. */
-  _onGladiatoreApri() {
-    gladiatoreDi(this.attore)?.sheet?.render(true);
+  _onGladiatorOpen() {
+    gladiatorOf(this.actor)?.sheet?.render(true);
   },
 
-  async _onRifiutaSfida() {
-    const sfida = sfidaAperta(this.attore);
-    if (!sfida) return;
+  async _onDeclineChallenge() {
+    const challenge = challengeOpen(this.actor);
+    if (!challenge) return;
 
-    const altro = game.actors.get(sfida.inArrivo ? sfida.daAttore : sfida.aAttore);
-    await invia({
-      tipo: TIPO.SFIDA,
-      stato: "rifiuto",
-      idSfida: sfida.idSfida,
-      da: numeroDi(this.attore),
-      a: sfida.inArrivo ? sfida.da : sfida.a,
-      daAttore: this.attore,
-      aAttore: altro
+    const other = game.actors.get(challenge.inIncoming ? challenge.fromActor : challenge.toActor);
+    await send({
+      type: TYPE.CHALLENGE,
+      status: "declined",
+      idChallenge: challenge.idChallenge,
+      from: numberOf(this.actor),
+      to: challenge.inIncoming ? challenge.from : challenge.to,
+      fromActor: this.actor,
+      toActor: other
     });
     this.render();
   },

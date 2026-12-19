@@ -7,10 +7,10 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 import {
-  istante
+  instant
 } from "./time.js";
 /* ------------------------------------------------------------------ */
 /* Meccaniche delle App                                                 */
@@ -21,33 +21,33 @@ import {
 /* rompersi.                                                             */
 /* ------------------------------------------------------------------ */
 
-const PERCORSI_STATISTICA = ["stats.%.value", "stats.%.max", "%.value", "%"];
+const PATHS_STAT = ["stats.%.value", "stats.%.max", "%.value", "%"];
 
-export function statistica(attore, nome) {
-  for (const modello of PERCORSI_STATISTICA) {
-    const valore = Number(foundry.utils.getProperty(attore?.system ?? {}, modello.replace("%", nome)));
-    if (Number.isFinite(valore)) return valore;
+export function stat(actor, name) {
+  for (const template of PATHS_STAT) {
+    const value = Number(foundry.utils.getProperty(actor?.system ?? {}, template.replace("%", name)));
+    if (Number.isFinite(value)) return value;
   }
   return 0;
 }
 
 /** Tiro da Cyberpunk RED: 1d10, il 10 esplode e l'1 morde. */
-export async function tiroCpr(modificatore = 0) {
-  const primo = await new Roll("1d10").evaluate();
-  let dado = primo.total;
-  let nota = "";
+export async function rollCpr(modifier = 0) {
+  const first = await new Roll("1d10").evaluate();
+  let die = first.total;
+  let note = "";
 
-  if (primo.total === 10) {
+  if (first.total === 10) {
     const extra = await new Roll("1d10").evaluate();
-    dado += extra.total;
-    nota = "critico";
-  } else if (primo.total === 1) {
+    die += extra.total;
+    note = "critical";
+  } else if (first.total === 1) {
     const extra = await new Roll("1d10").evaluate();
-    dado -= extra.total;
-    nota = "fumble";
+    die -= extra.total;
+    note = "fumble";
   }
 
-  return { totale: dado + modificatore, dado, modificatore, nota };
+  return { total: die + modifier, die, modifier, note };
 }
 
 /**
@@ -55,17 +55,17 @@ export async function tiroCpr(modificatore = 0) {
  * le uniche due possibilita' — il campo libero dove scrivevi un terzo nome
  * qualsiasi non c'e' piu'.
  */
-export function salutoCon(attore) {
-  return attore?.getFlag(MODULO, "saluto") === "nome" ? "nome" : "handle";
+export function greetingWith(actor) {
+  return actor?.getFlag(MODULE, "greeting") === "name" ? "name" : "handle";
 }
 
 /** Handle e nome vero, con i ripieghi: senza handle vale il nome dell'attore. */
-export function identita(attore) {
-  const handle = (attore?.getFlag(MODULO, "handle") ?? "").trim();
-  const nome = (attore?.getFlag(MODULO, "nomeVero") ?? "").trim();
+export function identity(actor) {
+  const handle = (actor?.getFlag(MODULE, "handle") ?? "").trim();
+  const name = (actor?.getFlag(MODULE, "nameReal") ?? "").trim();
   return {
-    handle: handle || attore?.name || "",
-    nome: nome || attore?.name || ""
+    handle: handle || actor?.name || "",
+    name: name || actor?.name || ""
   };
 }
 
@@ -80,8 +80,8 @@ export function identita(attore) {
  * quindi stabili — la stessa carta a ogni apertura. Il mezzo numero coperto
  * (`4471 ·· ·· 8820`) e' quello che una banca stampa davvero.
  */
-export function numeroCarta(attore) {
-  const id = attore?.id ?? "";
+export function numberCard(actor) {
+  const id = actor?.id ?? "";
   let a = 0, b = 0;
   for (let i = 0; i < id.length; i++) {
     a = (a * 41 + id.charCodeAt(i)) % 10000;
@@ -91,16 +91,16 @@ export function numeroCarta(attore) {
   return `${q(a)} ·· ·· ${q(b)}`;
 }
 
-export function scadenzaCarta(attore) {
-  const id = attore?.id ?? "";
+export function expiryCard(actor) {
+  const id = actor?.id ?? "";
   let m = 0;
   for (let i = 0; i < id.length; i++) m = (m * 17 + id.charCodeAt(i)) % 12;
-  const anno = istante().getUTCFullYear() + 3;
-  return `${String(m + 1).padStart(2, "0")}/${String(anno % 100).padStart(2, "0")}`;
+  const year = instant().getUTCFullYear() + 3;
+  return `${String(m + 1).padStart(2, "0")}/${String(year % 100).padStart(2, "0")}`;
 }
 
-export function serialeDi(attore) {
-  const id = attore?.id ?? "";
+export function serialOf(actor) {
+  const id = actor?.id ?? "";
   let a = 0, b = 0;
   for (let i = 0; i < id.length; i++) {
     a = (a * 31 + id.charCodeAt(i)) % 46656;

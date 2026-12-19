@@ -7,22 +7,22 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  adesso
+  now
 } from "../common.js";
 import {
-  identitaMaster
+  identityMaster
 } from "../npcs.js";
 import {
-  momento, momentoTesto, oraMondo
+  moment, momentText, timeWorld
 } from "../clock.js";
 import {
-  eseguiGarden, gardenPatch
+  runGarden, gardenPatch
 } from "../garden.js";
 import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Garden visto dal banco: la bacheca intera, con il cestino su ogni post
@@ -30,110 +30,110 @@ export const metodi = {
    * mondo — e firma col nome che sceglie: su una bacheca pubblica parla un
    * PNG, non «il master».
    */
-  _contestoGarden() {
-    const quando = (voce) => momentoTesto(momento(voce));
-    const aperto = this.stato.gardenCommenta ?? null;
-    const voci = [...gardenPatch()].reverse().map(v => {
-      const commenti = (Array.isArray(v.commenti) ? v.commenti : []).map(c => ({
-        id: c.id, autore: c.autore || "—", testo: c.testo ?? "",
-        quando: quando(c), master: !!c.master
+  _contextGarden() {
+    const when = (entry) => momentText(moment(entry));
+    const open = this.status.gardenCommenting ?? null;
+    const entries = [...gardenPatch()].reverse().map(v => {
+      const comments = (Array.isArray(v.comments) ? v.comments : []).map(c => ({
+        id: c.id, author: c.author || "—", text: c.text ?? "",
+        when: when(c), master: !!c.master
       }));
       return {
         id: v.id,
-        autore: v.autore || "—",
-        testo: v.testo ?? "",
-        quando: quando(v),
+        author: v.author || "—",
+        text: v.text ?? "",
+        when: when(v),
         master: !!v.master,
-        cuori: Array.isArray(v.cuori) ? v.cuori.length : 0,
-        commenti,
-        haCommenti: commenti.length > 0,
-        commentaAperto: aperto === v.id
+        hearts: Array.isArray(v.hearts) ? v.hearts.length : 0,
+        comments,
+        haComments: comments.length > 0,
+        commentOpen: open === v.id
       };
     });
     return {
-      vistaMasterGarden: true,
-      gardenVuoto: voci.length === 0,
-      gardenVoci: voci,
-      gardenFirma: this._firmaGarden()
+      viewMasterGarden: true,
+      gardenEmpty: entries.length === 0,
+      gardenEntries: entries,
+      gardenSignature: this._signatureGarden()
     };
   },
 
   /** La firma del master su Garden: quella usata l'ultima volta, o il numero libero. */
-  _firmaGarden() {
-    return this.stato.gardenFirma
-      || identitaMaster().nome
+  _signatureGarden() {
+    return this.status.gardenSignature
+      || identityMaster().name
       || game.i18n.localize("CPRX.GardenEditorial");
   },
 
   /* --- Garden ------------------------------------------------------- */
 
   /** La firma si rilegge dal campo a ogni gesto, e resta per il prossimo. */
-  _leggiFirma() {
-    const campo = this.element.querySelector('[name="gardenFirma"]');
-    const firma = (campo?.value ?? "").trim();
-    if (firma) this.stato.gardenFirma = firma;
-    return this._firmaGarden();
+  _readSignature() {
+    const field = this.element.querySelector('[name="gardenSignature"]');
+    const signature = (field?.value ?? "").trim();
+    if (signature) this.status.gardenSignature = signature;
+    return this._signatureGarden();
   },
 };
 
-export const azioni = {
+export const actions = {
 
-  async _onGardenMPubblica() {
-    const campo = this.element.querySelector('[name="gardenTesto"]');
-    const testo = (campo?.value ?? "").trim();
-    if (!testo) return;
-    await eseguiGarden({
-      azione: "pubblica",
+  async _onGardenMPublish() {
+    const field = this.element.querySelector('[name="gardenText"]');
+    const text = (field?.value ?? "").trim();
+    if (!text) return;
+    await runGarden({
+      action: "publish",
       id: foundry.utils.randomID(),
-      autore: this._leggiFirma(),
-      numero: identitaMaster().numero,
-      testo,
-      quando: adesso(),
-      mondo: oraMondo(),
+      author: this._readSignature(),
+      number: identityMaster().number,
+      text,
+      when: now(),
+      world: timeWorld(),
       master: true
     });
     this.render();
   },
 
-  _onGardenMCommentaApri(event, target) {
-    this._leggiFirma();
+  _onGardenMCommentOpen(event, target) {
+    this._readSignature();
     const id = target.dataset.id;
-    this.stato.gardenCommenta = this.stato.gardenCommenta === id ? null : id;
+    this.status.gardenCommenting = this.status.gardenCommenting === id ? null : id;
     this.render();
   },
 
-  async _onGardenMCommenta(event, target) {
-    const campo = this.element.querySelector('[name="gardenCommento"]');
-    const testo = (campo?.value ?? "").trim();
-    if (!testo) return;
-    await eseguiGarden({
-      azione: "commenta",
+  async _onGardenMComment(event, target) {
+    const field = this.element.querySelector('[name="gardenComment"]');
+    const text = (field?.value ?? "").trim();
+    if (!text) return;
+    await runGarden({
+      action: "comment",
       id: target.dataset.id,
-      idCommento: foundry.utils.randomID(),
-      autore: this._leggiFirma(),
-      numero: identitaMaster().numero,
-      testo,
-      quando: adesso(),
-      mondo: oraMondo(),
+      idComment: foundry.utils.randomID(),
+      author: this._readSignature(),
+      number: identityMaster().number,
+      text,
+      when: now(),
+      world: timeWorld(),
       master: true
     });
-    this.stato.gardenCommenta = null;
+    this.status.gardenCommenting = null;
     this.render();
   },
 
-  async _onGardenMCancella(event, target) {
-    const conferma = await AgentMaster._chiediConferma(
+  async _onGardenMDelete(event, target) {
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.GardenDelete"),
       game.i18n.localize("CPRX.GardenDeleteText"));
-    if (!conferma) return;
-    await eseguiGarden({ azione: "cancella", id: target.dataset.id, master: true });
+    if (!confirm) return;
+    await runGarden({ action: "delete", id: target.dataset.id, master: true });
     this.render();
   },
 
-  async _onGardenMCancellaCommento(event, target) {
-    await eseguiGarden({
-      azione: "cancellaCommento", id: target.dataset.id,
-      idCommento: target.dataset.commento, master: true
+  async _onGardenMDeleteComment(event, target) {
+    await runGarden({
+      action: "deleteComment", id: target.dataset.id,
+      idComment: target.dataset.comment, master: true
     });
     this.render();
   },

@@ -7,25 +7,25 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO, SFONDI, TEMI, adesso, percorsoSfondo, sfondoDi
+  MODULE, WALLPAPERS, THEMES, now, pathWallpaper, wallpaperOf
 } from "../common.js";
 import {
-  numeroDi
+  numberOf
 } from "../network.js";
 import {
-  oraMondo
+  timeWorld
 } from "../clock.js";
 import {
-  identita, salutoCon, serialeDi
+  identity, greetingWith, serialOf
 } from "../character.js";
 import {
-  SETUP_PASSI, handleSuggeriti
+  SETUP_STEPS, handleSuggested
 } from "../setup.js";
 import {
-  alloggi, eCorporativo, etichettaCasa, statoCasa, vitti
+  lodgings, eCorporate, labelHousing, statusHousing, foods
 } from "../housing.js";
 
-export const metodi = {
+export const methods = {
 
   /* ---------------------------------------------------------------- */
   /* Rete: messaggi, chiamate, guasto                                  */
@@ -47,87 +47,87 @@ export const metodi = {
    * ogni passo, invece, va sulla scheda: chi chiude la finestra a meta' non
    * deve ricominciare da capo, e ritrova il setup dove l'aveva lasciato.
    */
-  _contestoSetup() {
-    const passo = SETUP_PASSI[this._setupPasso] ?? SETUP_PASSI[0];
-    const indice = SETUP_PASSI.indexOf(passo);
-    const chi = identita(this.attore);
-    const stato = statoCasa(this.attore);
-    const temaAttuale = game.settings.get(MODULO, "tema");
+  _contextSetup() {
+    const step = SETUP_STEPS[this._setupStep] ?? SETUP_STEPS[0];
+    const index = SETUP_STEPS.indexOf(step);
+    const chi = identity(this.actor);
+    const status = statusHousing(this.actor);
+    const themeCurrent = game.settings.get(MODULE, "theme");
 
     return {
-      vistaSetup: true,
-      appCorrente: "setup",
+      viewSetup: true,
+      appCurrent: "setup",
       // Come il vetro di blocco: il setup copre tutto, dock compreso.
       dock: null,
-      sfondoVisibile: passo === "aspetto" && !!percorsoSfondo(sfondoDi(this.attore)),
+      wallpaperVisible: step === "look" && !!pathWallpaper(wallpaperOf(this.actor)),
 
-      setupPasso: passo,
-      setupAvvio: passo === "avvio",
-      setupIdentita: passo === "identita",
-      setupAspetto: passo === "aspetto",
-      setupCasa: passo === "casa",
-      setupDispositivo: passo === "dispositivo",
-      setupUltimo: indice === SETUP_PASSI.length - 1,
-      setupPrimo: indice === 0,
-      setupNumero: indice + 1,
-      setupTotale: SETUP_PASSI.length,
-      setupPunti: SETUP_PASSI.map((chiave, i) => ({ chiave, fatto: i <= indice })),
+      setupStep: step,
+      setupBoot: step === "boot",
+      setupIdentity: step === "identity",
+      setupLook: step === "look",
+      setupHousing: step === "housing",
+      setupDevice: step === "device",
+      setupLast: index === SETUP_STEPS.length - 1,
+      setupFirst: index === 0,
+      setupNumber: index + 1,
+      setupTotal: SETUP_STEPS.length,
+      setupPoints: SETUP_STEPS.map((key, i) => ({ key, done: i <= index })),
 
       /* --- avvio: cos'e' questo aggeggio --- */
-      modello: this._modelloAgent(),
-      seriale: serialeDi(this.attore),
-      numero: numeroDi(this.attore),
-      nomeAttore: this.attore?.name ?? "",
+      template: this._templateAgent(),
+      serial: serialOf(this.actor),
+      number: numberOf(this.actor),
+      nameActor: this.actor?.name ?? "",
 
       /* --- identita' --- */
-      handleScelte: handleSuggeriti(this.attore),
-      handle: this.attore.getFlag(MODULO, "handle") ?? "",
-      nomeVero: this.attore.getFlag(MODULO, "nomeVero") ?? "",
-      salutoHandle: salutoCon(this.attore) === "handle",
+      handleChoices: handleSuggested(this.actor),
+      handle: this.actor.getFlag(MODULE, "handle") ?? "",
+      nameReal: this.actor.getFlag(MODULE, "nameReal") ?? "",
+      greetingHandle: greetingWith(this.actor) === "handle",
       // L'anteprima del saluto: e' la frase che vedra' all'accensione, e
       // vederla mentre scegli e' l'unico modo per capire cosa stai scegliendo.
-      salutoAnteprima: game.i18n.format("CPRX.WelcomeBack", { nome: this.appellativo }),
+      greetingPreview: game.i18n.format("CPRX.WelcomeBack", { name: this.appellativo }),
 
       /* --- aspetto --- */
-      temi: Object.entries(TEMI).map(([chiave, etichetta]) => ({
-        chiave,
-        etichetta: game.i18n.localize(etichetta),
-        attivo: chiave === temaAttuale
+      themes: Object.entries(THEMES).map(([key, label]) => ({
+        key,
+        label: game.i18n.localize(label),
+        enabled: key === themeCurrent
       })),
-      sfondi: [
+      wallpapers: [
         {
-          chiave: "",
-          etichetta: game.i18n.localize("CPRX.WallpaperNobody"),
+          key: "",
+          label: game.i18n.localize("CPRX.WallpaperNobody"),
           url: "",
-          scelto: sfondoDi(this.attore) === ""
+          chosen: wallpaperOf(this.actor) === ""
         },
-        ...SFONDI.map(s => ({
-          chiave: s.chiave,
-          etichetta: s.etichetta,
-          url: percorsoSfondo(s.chiave),
-          scelto: s.chiave === sfondoDi(this.attore)
+        ...WALLPAPERS.map(s => ({
+          key: s.key,
+          label: s.label,
+          url: pathWallpaper(s.key),
+          chosen: s.key === wallpaperOf(this.actor)
         }))
       ],
 
       /* --- casa --- */
-      corporativo: stato.corporativo,
-      alloggi: Object.entries(alloggi()).map(([chiave, def]) => ({
-        chiave,
-        etichetta: etichettaCasa(def),
-        canone: def.canone,
-        scelto: chiave === stato.alloggio
+      corporate: status.corporate,
+      lodgings: Object.entries(lodgings()).map(([key, def]) => ({
+        key,
+        label: labelHousing(def),
+        fee: def.fee,
+        chosen: key === status.lodging
       })),
-      vitti: Object.entries(vitti()).map(([chiave, def]) => ({
-        chiave,
-        etichetta: etichettaCasa(def),
-        costo: def.costo,
-        scelto: chiave === stato.vitto
+      foods: Object.entries(foods()).map(([key, def]) => ({
+        key,
+        label: labelHousing(def),
+        cost: def.cost,
+        chosen: key === status.food
       })),
-      totale: stato.totale,
+      total: status.total,
 
       /* --- dispositivo --- */
-      agentInterno: !!this.attore.getFlag(MODULO, "agentInterno"),
-      gps: !!this.attore.getFlag(MODULO, "gps")
+      agentInternal: !!this.actor.getFlag(MODULE, "agentInternal"),
+      gps: !!this.actor.getFlag(MODULE, "gps")
     };
   },
 
@@ -142,33 +142,33 @@ export const metodi = {
    * Tema e sfondo non passano di qui: hanno i loro tasti, che scrivono
    * subito. Qui ci sono solo i campi di modulo, che vanno letti dal DOM.
    */
-  async _salvaPassoSetup(passo) {
-    if (!this.puoScrivere) return;
-    const leggi = (nome) => this.element.querySelector(`[name="${nome}"]`);
+  async _saveStepSetup(step) {
+    if (!this.canWrite) return;
+    const read = (name) => this.element.querySelector(`[name="${name}"]`);
 
-    if (passo === "identita") {
-      await this.attore.setFlag(MODULO, "handle", (leggi("handle")?.value ?? "").trim());
-      await this.attore.setFlag(MODULO, "nomeVero", (leggi("nomeVero")?.value ?? "").trim());
-      await this.attore.setFlag(MODULO, "saluto", leggi("saluto")?.checked ? "nome" : "handle");
+    if (step === "identity") {
+      await this.actor.setFlag(MODULE, "handle", (read("handle")?.value ?? "").trim());
+      await this.actor.setFlag(MODULE, "nameReal", (read("nameReal")?.value ?? "").trim());
+      await this.actor.setFlag(MODULE, "greeting", read("greeting")?.checked ? "name" : "handle");
     }
 
-    if (passo === "casa" && !eCorporativo(this.attore)) {
-      const attuale = this.attore.getFlag(MODULO, "casa") ?? {};
-      await this.attore.setFlag(MODULO, "casa", {
-        ...attuale,
-        alloggio: leggi("alloggio")?.value ?? attuale.alloggio,
-        vitto: leggi("vitto")?.value ?? attuale.vitto
+    if (step === "housing" && !eCorporate(this.actor)) {
+      const current = this.actor.getFlag(MODULE, "housing") ?? {};
+      await this.actor.setFlag(MODULE, "housing", {
+        ...current,
+        lodging: read("lodging")?.value ?? current.lodging,
+        food: read("food")?.value ?? current.food
       });
     }
 
-    if (passo === "dispositivo") {
-      await this.attore.setFlag(MODULO, "agentInterno", !!leggi("agentInterno")?.checked);
-      await this.attore.setFlag(MODULO, "gps", !!leggi("gps")?.checked);
+    if (step === "device") {
+      await this.actor.setFlag(MODULE, "agentInternal", !!read("agentInternal")?.checked);
+      await this.actor.setFlag(MODULE, "gps", !!read("gps")?.checked);
     }
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /**
    * Un nome di strada suggerito. Riempie il campo e non salva niente: a
@@ -177,26 +177,26 @@ export const azioni = {
    * appena messo.
    */
   _onSetupHandle(event, target) {
-    const campo = this.element.querySelector('[name="handle"]');
-    if (!campo) return;
-    campo.value = target.dataset.handle ?? "";
-    campo.focus();
+    const field = this.element.querySelector('[name="handle"]');
+    if (!field) return;
+    field.value = target.dataset.handle ?? "";
+    field.focus();
   },
 
-  async _onSetupAvanti() {
-    const passo = SETUP_PASSI[this._setupPasso] ?? SETUP_PASSI[0];
+  async _onSetupNext() {
+    const step = SETUP_STEPS[this._setupStep] ?? SETUP_STEPS[0];
 
     // Il setup e' cominciato: da qui in poi decide il flag, non l'euristica
     // sul telefono gia' usato. Va scritto **prima** di salvare il passo,
     // altrimenti il primo handle scritto chiude il giro a meta'.
-    if (!this.attore.getFlag(MODULO, "setup")) {
-      await this.attore.setFlag(MODULO, "setup", { fatto: false, iniziato: adesso() });
+    if (!this.actor.getFlag(MODULE, "setup")) {
+      await this.actor.setFlag(MODULE, "setup", { done: false, iniziato: now() });
     }
 
-    await this._salvaPassoSetup(passo);
+    await this._saveStepSetup(step);
 
-    if (this._setupPasso < SETUP_PASSI.length - 1) {
-      this._setupPasso += 1;
+    if (this._setupStep < SETUP_STEPS.length - 1) {
+      this._setupStep += 1;
       this.render();
       return;
     }
@@ -204,14 +204,14 @@ export const azioni = {
     // Ultimo passo: il telefono e' configurato. Si apre gia' sbloccato —
     // hai appena finito di averlo in mano, farti rifare l'impronta subito
     // sarebbe stato solo un tasto in piu'.
-    await this.attore.setFlag(MODULO, "setup", { fatto: true, quando: adesso(), mondo: oraMondo() });
-    this._setupPasso = 0;
-    this._sbloccato = true;
+    await this.actor.setFlag(MODULE, "setup", { done: true, when: now(), world: timeWorld() });
+    this._setupStep = 0;
+    this._unlocked = true;
     this.render();
   },
 
-  _onSetupIndietro() {
-    if (this._setupPasso > 0) this._setupPasso -= 1;
+  _onSetupBack() {
+    if (this._setupStep > 0) this._setupStep -= 1;
     this.render();
   },
 };

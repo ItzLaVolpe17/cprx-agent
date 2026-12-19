@@ -12,17 +12,17 @@
 #cprx-agent-button.cprx-button { transition: none; }
 
   .cprx-agent .agent-icon:hover .agent-icon-plate { transform: none; }
-  .cprx-agent.in-avvio .agent-boot { display: none; }
-  .cprx-agent.in-avvio .agent-boot-bar::after { animation: none; }
+  .cprx-agent.in-boot .agent-boot { display: none; }
+  .cprx-agent.in-boot .agent-boot-bar::after { animation: none; }
 
   /* La spazzata e la spia sono le due cose che si muovono da sole. */
   .cprx-agent .agent-sweep { display: none; }
   .cprx-agent .agent-light { animation: none; }
   .cprx-agent .agent-banner { animation: none; }
-  .cprx-agent .agent-watch-cell.accesa { animation: none; }
+  .cprx-agent .agent-watch-cell.on { animation: none; }
 }
 
 /* La striscia scende una volta sola: ai ridisegni successivi resta ferma,
    altrimenti ogni riga archiviata dal postino la faceva ricadere. */
-.cprx-agent .agent-shell button.agent-banner.ferma { animation: none; }
+.cprx-agent .agent-shell button.agent-banner.stop { animation: none; }
 

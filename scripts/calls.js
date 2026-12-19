@@ -5,24 +5,24 @@
  */
 
 import {
-  DURATA_INVITO, DURATA_MASSIMA_CHIAMATA, DURATA_SQUILLO, MODULO,
-  TIPI_DA_ARCHIVIARE, TIPO, adesso
+  DURATION_INVITE, DURATION_MAX_CALL, DURATION_RING, MODULE,
+  TYPES_FROM_ARCHIVE, TYPE, now
 } from "./common.js";
 import {
-  attorePerNumero, nomePerNumero, normalizzaNumero, numeroDi
+  actorForNumber, nameForNumber, normalizeNumber, numberOf
 } from "./network.js";
 import {
-  identitaMaster, identitaMasterTutte, identitaPerNumero, numeriMaster,
-  voceDiIdentita
+  identityMaster, identityMasterAll, identityForNumber, numbersMaster,
+  entryOfIdentity
 } from "./npcs.js";
 import {
-  etichettaCoperta, numeriCoperti, vedoInChiaro
+  labelHidden, numbersHidden, seeInLight
 } from "./hiding.js";
 import {
-  chiaveGruppo, membriDi, nomeGruppoPredefinito
+  keyGroup, membersOf, nameGroupDefault
 } from "./groups.js";
 import {
-  invia, traffico
+  send, traffic
 } from "./traffic.js";
 
 /**
@@ -39,13 +39,13 @@ import {
  * La chiamata e' finita per me quando ho chiuso io, o quando non e' rimasto
  * nessun altro in linea.
  */
-export function chiamataCorrente(attore) {
-  return statoChiamata(traffico(attore), numeroDi(attore), {
-    coperti: numeriCoperti(attore),
+export function callCurrent(actor) {
+  return statusCall(traffic(actor), numberOf(actor), {
+    hiddenNumbers: numbersHidden(actor),
     // Un PNG del master non ha una scheda: quando chiama, sul display va
     // il nome che il master gli ha dato, non dieci cifre.
-    nomeDi: (n) => nomePerNumero(attore, n) || attorePerNumero(n)?.name
-      || identitaPerNumero(n)?.nome || n
+    nameOf: (n) => nameForNumber(actor, n) || actorForNumber(n)?.name
+      || identityForNumber(n)?.name || n
   });
 }
 
@@ -59,18 +59,18 @@ export function chiamataCorrente(attore) {
  * striscia deve dire a chi stanno telefonando. La chiamata porta
  * `identita`, l'id del PNG che risponde.
  */
-export function chiamataMaster(id = null) {
-  const attiva = identitaMaster();
-  const elenco = id
-    ? [identitaMaster(id)]
-    : [attiva, ...identitaMasterTutte().filter(i => i.id !== attiva.id)];
-  for (const identita of elenco) {
-    if (!identita.numero) continue;
-    const c = statoChiamata(trafficoMaster(identita.id), identita.numero, {
-      coperti: new Set(), copre: false,
-      nomeDi: (n) => attorePerNumero(n)?.name || identitaPerNumero(n)?.nome || n
+export function callMaster(id = null) {
+  const active = identityMaster();
+  const list = id
+    ? [identityMaster(id)]
+    : [active, ...identityMasterAll().filter(i => i.id !== active.id)];
+  for (const identity of list) {
+    if (!identity.number) continue;
+    const c = statusCall(trafficMaster(identity.id), identity.number, {
+      hiddenNumbers: new Set(), covers: false,
+      nameOf: (n) => actorForNumber(n)?.name || identityForNumber(n)?.name || n
     });
-    if (c) return { ...c, identita: identita.id, identitaNome: identita.nome || identita.numero };
+    if (c) return { ...c, identity: identity.id, identityName: identity.name || identity.number };
   }
   return null;
 }
@@ -81,27 +81,27 @@ export function chiamataMaster(id = null) {
  * un attore. Senza le buste uno squillo al master si vedrebbe solo dopo
  * che il postino l'ha archiviato — e dopo 45 secondi non squilla piu'.
  */
-export function trafficoMaster(id = null) {
-  const master = identitaMaster(id);
-  if (!master.numero && !master.filo.length) return [];
-  const viste = new Set();
-  const voci = [];
-  const inGiro = [];
-  for (const messaggio of game.messages) {
-    const f = messaggio.flags?.[MODULO];
-    if (!f?.tipo || !TIPI_DA_ARCHIVIARE.has(f.tipo)) continue;
-    if (!f.aMaster && !f.daMaster) continue;
-    if (!voceDiIdentita(f, master)) continue;
-    inGiro.push({ ...f, quando: f.quando ?? messaggio.timestamp });
+export function trafficMaster(id = null) {
+  const master = identityMaster(id);
+  if (!master.number && !master.thread.length) return [];
+  const views = new Set();
+  const entries = [];
+  const inTransit = [];
+  for (const message of game.messages) {
+    const f = message.flags?.[MODULE];
+    if (!f?.type || !TYPES_FROM_ARCHIVE.has(f.type)) continue;
+    if (!f.toMaster && !f.fromMaster) continue;
+    if (!entryOfIdentity(f, master)) continue;
+    inTransit.push({ ...f, when: f.when ?? message.timestamp });
   }
-  for (const voce of [...master.filo, ...inGiro]) {
-    if (voce.idVoce) {
-      if (viste.has(voce.idVoce)) continue;
-      viste.add(voce.idVoce);
+  for (const entry of [...master.thread, ...inTransit]) {
+    if (entry.idEntry) {
+      if (views.has(entry.idEntry)) continue;
+      views.add(entry.idEntry);
     }
-    voci.push(voce);
+    entries.push(entry);
   }
-  return voci.sort((a, b) => a.quando - b.quando);
+  return entries.sort((a, b) => a.when - b.when);
 }
 
 /**
@@ -111,23 +111,23 @@ export function trafficoMaster(id = null) {
  * giocatore che scrive al fixer mentre il master parla come la poliziotta
  * deve vedersi lo stesso.
  */
-export function nuoviMaster(id = null) {
-  const master = identitaMaster(id);
-  const mio = master.numero;
-  if (!mio) return { sms: 0, mail: 0, totale: 0 };
-  const lette = new Set(master.mailLette);
+export function newMaster(id = null) {
+  const master = identityMaster(id);
+  const mio = master.number;
+  if (!mio) return { sms: 0, mail: 0, total: 0 };
+  const read = new Set(master.mailRead);
   let sms = 0;
   let mail = 0;
-  for (const v of trafficoMaster(master.id)) {
-    if (normalizzaNumero(v.da) === mio) continue;
-    if (v.tipo === TIPO.EMAIL) {
-      if (!lette.has(v.idVoce)) mail += 1;
-    } else if (v.tipo === TIPO.SMS) {
-      const chiave = v.idGruppo ? chiaveGruppo(v.idGruppo) : normalizzaNumero(v.da);
-      if ((v.quando ?? 0) > (master.letti[chiave] ?? 0)) sms += 1;
+  for (const v of trafficMaster(master.id)) {
+    if (normalizeNumber(v.from) === mio) continue;
+    if (v.type === TYPE.EMAIL) {
+      if (!read.has(v.idEntry)) mail += 1;
+    } else if (v.type === TYPE.SMS) {
+      const key = v.idGroup ? keyGroup(v.idGroup) : normalizeNumber(v.from);
+      if ((v.when ?? 0) > (master.readMarks[key] ?? 0)) sms += 1;
     }
   }
-  return { sms, mail, totale: sms + mail };
+  return { sms, mail, total: sms + mail };
 }
 
 /**
@@ -135,100 +135,100 @@ export function nuoviMaster(id = null) {
  * del numero `mio`. Non sa di chi sia il telefono: `chiamataCorrente()` gli
  * passa un Agent, `chiamataMaster()` il numero libero.
  */
-function statoChiamata(voci, mio, { coperti = new Set(), copre = true, nomeDi = (n) => n } = {}) {
-  const chiamate = voci.filter(v => v.tipo === TIPO.CHIAMATA);
-  if (!chiamate.length || !mio) return null;
+function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, nameOf = (n) => n } = {}) {
+  const calls = entries.filter(v => v.type === TYPE.CALL);
+  if (!calls.length || !mio) return null;
 
-  const idChiamata = chiamate[chiamate.length - 1].idChiamata;
-  const eventi = chiamate.filter(v => v.idChiamata === idChiamata);
-  const apertura = eventi[0];
+  const idCall = calls[calls.length - 1].idCall;
+  const events = calls.filter(v => v.idCall === idCall);
+  const opening = events[0];
 
   // I membri sono quelli dell'ultima voce che li porta: chi si aggiunge in
   // corsa manda una voce con l'elenco allargato.
-  let membri = [];
-  for (const v of eventi) {
-    const elenco = membriDi(v);
-    if (elenco.length) membri = elenco;
+  let members = [];
+  for (const v of events) {
+    const list = membersOf(v);
+    if (list.length) members = list;
   }
-  if (!membri.length) membri = [apertura.da, apertura.a].filter(Boolean);
+  if (!members.length) members = [opening.from, opening.to].filter(Boolean);
 
   // `persa` la scrive chi annulla uno squillo a cui non ha risposto nessuno:
   // vale per tutta la chiamata, non per un capo solo.
-  if (eventi.some(v => v.stato === "persa")) return null;
+  if (events.some(v => v.status === "missed")) return null;
 
-  const statoDi = (numero) => {
-    const suoi = eventi.filter(v => normalizzaNumero(v.da) === numero);
-    for (let i = suoi.length - 1; i >= 0; i -= 1) {
-      if (["risposta", "rifiuto", "chiusa"].includes(suoi[i].stato)) return suoi[i].stato;
+  const statusOf = (number) => {
+    const his = events.filter(v => normalizeNumber(v.from) === number);
+    for (let i = his.length - 1; i >= 0; i -= 1) {
+      if (["answer", "declined", "closed"].includes(his[i].status)) return his[i].status;
     }
     // Chi ha aperto la chiamata e' in linea dal primo squillo.
-    return normalizzaNumero(apertura.da) === numero ? "risposta" : "squilla";
+    return normalizeNumber(opening.from) === number ? "answer" : "ring";
   };
 
-  const mioStato = statoDi(mio);
-  if (["rifiuto", "chiusa"].includes(mioStato)) return null;
+  const myStatus = statusOf(mio);
+  if (["declined", "closed"].includes(myStatus)) return null;
 
-  const altri = membri.filter(n => n !== mio).map(n => ({ numero: n, stato: statoDi(n) }));
-  const inLinea = altri.filter(a => a.stato === "risposta");
-  const squillano = altri.filter(a => a.stato === "squilla");
+  const others = members.filter(n => n !== mio).map(n => ({ number: n, status: statusOf(n) }));
+  const inLine = others.filter(a => a.status === "answer");
+  const ring = others.filter(a => a.status === "ring");
 
   // Nessuno in linea e nessuno che squilla piu': la chiamata e' finita.
-  if (!inLinea.length && !squillano.length) return null;
+  if (!inLine.length && !ring.length) return null;
 
-  const risposta = eventi.find(v => v.stato === "risposta");
-  const scaduta = !inLinea.length && adesso() - apertura.quando > DURATA_SQUILLO;
-  if (scaduta) return null;
-  if (risposta && adesso() - risposta.quando > DURATA_MASSIMA_CHIAMATA) return null;
+  const answer = events.find(v => v.status === "answer");
+  const expired = !inLine.length && now() - opening.when > DURATION_RING;
+  if (expired) return null;
+  if (answer && now() - answer.when > DURATION_MAX_CALL) return null;
 
-  const uscente = normalizzaNumero(apertura.da) === mio;
-  const inArrivo = !uscente && mioStato === "squilla";
-  const gruppo = membri.length > 2;
+  const outgoing = normalizeNumber(opening.from) === mio;
+  const inIncoming = !outgoing && myStatus === "ring";
+  const group = members.length > 2;
 
   // Il capo di una chiamata a due: e' quello che finisce sul display.
-  const numero = uscente ? (altri[0]?.numero ?? apertura.a) : apertura.da;
+  const number = outgoing ? (others[0]?.number ?? opening.to) : opening.from;
 
   // Coperta se squilla anonima, ma anche se sto richiamando un filo coperto:
   // il numero non lo conosco, e il display non deve insegnarmelo. In un
   // gruppo non si copre niente: entrarci vuol dire mostrarsi.
-  const coperto = copre && !gruppo && !vedoInChiaro()
-    && ((!uscente && !!apertura.anonimo) || coperti.has(numero));
+  const hidden = covers && !group && !seeInLight()
+    && ((!outgoing && !!opening.anonymous) || hiddenNumbers.has(number));
 
   return {
-    idChiamata,
+    idCall,
     // «In linea» vuol dire che c'e' qualcun altro dall'altra parte: chi ha
     // chiamato e' in linea per definizione, ma finche' non risponde nessuno
     // la sua schermata deve dire «sto chiamando».
-    stato: inLinea.length ? "risposta" : "squilla",
-    connesso: inLinea.length > 0 && mioStato === "risposta",
-    mioStato,
-    inArrivo,
-    uscente,
-    gruppo,
-    coperto,
-    numero,
-    membri,
+    status: inLine.length ? "answer" : "ring",
+    connected: inLine.length > 0 && myStatus === "answer",
+    myStatus,
+    inIncoming,
+    outgoing,
+    group,
+    hidden,
+    number,
+    members,
     // Chi ha riagganciato sparisce dall'elenco: e' uscito dalla stanza, e
     // lasciarlo scritto farebbe sembrare che ci sia ancora.
-    partecipanti: altri.filter(a => a.stato !== "chiusa" && a.stato !== "rifiuto").map(a => ({
-      numero: a.numero,
-      stato: a.stato,
-      inLinea: a.stato === "risposta",
-      squilla: a.stato === "squilla",
-      nome: (!gruppo && coperto) ? etichettaCoperta() : nomeDi(a.numero),
-      etichettaNumero: (!gruppo && coperto) ? "" : a.numero
+    participants: others.filter(a => a.status !== "closed" && a.status !== "declined").map(a => ({
+      number: a.number,
+      status: a.status,
+      inLine: a.status === "answer",
+      ring: a.status === "ring",
+      name: (!group && hidden) ? labelHidden() : nameOf(a.number),
+      labelNumber: (!group && hidden) ? "" : a.number
     })),
-    etichettaNumero: coperto ? "" : (gruppo ? "" : numero),
+    labelNumber: hidden ? "" : (group ? "" : number),
     // Il nome di una chiamata di gruppo conta chi c'e' adesso, non chi c'era
     // all'inizio: se due se ne vanno, «Gruppo · 5» sarebbe una bugia.
-    nome: gruppo
-      ? (apertura.nomeGruppo
-          || nomeGruppoPredefinito([mio, ...inLinea.map(a => a.numero), ...squillano.map(a => a.numero)]))
-      : (coperto ? etichettaCoperta() : (nomeDi(numero) || (uscente ? apertura.aNome : apertura.daNome))),
-    idGruppo: apertura.idGruppo ?? null,
-    nomeGruppo: apertura.nomeGruppo ?? "",
-    daQuando: apertura.quando,
-    rispostaQuando: risposta?.quando ?? null,
-    scadeFra: inLinea.length ? 0 : Math.max(0, DURATA_SQUILLO - (adesso() - apertura.quando))
+    name: group
+      ? (opening.nameGroup
+          || nameGroupDefault([mio, ...inLine.map(a => a.number), ...ring.map(a => a.number)]))
+      : (hidden ? labelHidden() : (nameOf(number) || (outgoing ? opening.toName : opening.fromName))),
+    idGroup: opening.idGroup ?? null,
+    nameGroup: opening.nameGroup ?? "",
+    fromWhen: opening.when,
+    answerWhen: answer?.when ?? null,
+    expiresIn: inLine.length ? 0 : Math.max(0, DURATION_RING - (now() - opening.when))
   };
 }
 
@@ -237,64 +237,64 @@ function statoChiamata(voci, mio, { coperti = new Set(), copre = true, nomeDi = 
  * messaggi di gruppo. Vale anche per la telefonata a due — li' `membri` ha
  * due numeri e cambia solo quello.
  */
-export async function spedisciChiamata({
-  idChiamata, stato, membri = [], da, daAttore = null, daNome = "", daMaster = false,
-  idGruppo = null, nomeGruppo = "", durata = null, anonimo = undefined
+export async function sendCall({
+  idCall, status, members = [], from: da, fromActor = null, fromName = "", fromMaster = false,
+  idGroup = null, nameGroup = "", duration = null, anonymous = undefined
 } = {}) {
-  const numeri = [...new Set(membri.map(n => normalizzaNumero(n)).filter(Boolean))];
-  const mio = normalizzaNumero(da);
-  const destinatari = numeri.filter(n => n !== mio);
-  if (!destinatari.length) return false;
+  const numbers = [...new Set(members.map(n => normalizeNumber(n)).filter(Boolean))];
+  const mio = normalizeNumber(da);
+  const recipients = numbers.filter(n => n !== mio);
+  if (!recipients.length) return false;
 
-  const delMaster = numeriMaster();
-  const attori = [];
-  let aMaster = false;
+  const ofMaster = numbersMaster();
+  const actors = [];
+  let toMaster = false;
 
-  for (const numero of destinatari) {
-    if (delMaster.has(numero)) { aMaster = true; continue; }
-    const attore = attorePerNumero(numero);
-    if (attore) attori.push(attore);
+  for (const number of recipients) {
+    if (ofMaster.has(number)) { toMaster = true; continue; }
+    const actor = actorForNumber(number);
+    if (actor) actors.push(actor);
   }
-  if (!attori.length && !aMaster) return false;
+  if (!actors.length && !toMaster) return false;
 
-  const gruppo = numeri.length > 2;
+  const group = numbers.length > 2;
 
-  await invia({
-    tipo: TIPO.CHIAMATA,
-    stato,
-    idChiamata,
-    da: mio,
+  await send({
+    type: TYPE.CALL,
+    status,
+    idCall,
+    from: mio,
     // A due capi il destinatario resta scritto: e' quello che leggono le
     // viste vecchie e il registro di sistema.
-    a: gruppo ? null : destinatari[0],
-    membri: numeri,
-    idGruppo,
-    nomeGruppo,
-    durata,
-    daAttore,
-    daNome,
-    daMaster,
-    aAttore: gruppo ? null : attori[0] ?? null,
-    aAttori: gruppo ? attori : attori.slice(1),
-    aMaster,
+    to: group ? null : recipients[0],
+    members: numbers,
+    idGroup,
+    nameGroup,
+    duration,
+    fromActor,
+    fromName,
+    fromMaster,
+    toActor: group ? null : actors[0] ?? null,
+    toActors: group ? actors : actors.slice(1),
+    toMaster,
     // In un gruppo il numero non si copre, come per i messaggi.
-    anonimo: gruppo ? false : anonimo
+    anonymous: group ? false : anonymous
   });
   return true;
 }
 
 /** «mm:ss» da un istante in millisecondi veri: il cronometro di una telefonata. */
-export function durataDa(da) {
+export function durationFrom(da) {
   if (!da) return "00:00";
-  const secondi = Math.max(0, Math.round((adesso() - da) / 1000));
-  return `${String(Math.floor(secondi / 60)).padStart(2, "0")}:${String(secondi % 60).padStart(2, "0")}`;
+  const seconds = Math.max(0, Math.round((now() - da) / 1000));
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 /** Come si chiama, a schermo, l'esito di una telefonata. */
-export const ESITO_CHIAMATA = {
-  fatta: "CPRX.CallDone",
-  ricevuta: "CPRX.CallReceived",
-  persa: "CPRX.CallMissed"
+export const OUTCOME_CALL = {
+  done: "CPRX.CallDone",
+  received: "CPRX.CallReceived",
+  missed: "CPRX.CallMissed"
 };
 
 /**
@@ -305,67 +305,67 @@ export const ESITO_CHIAMATA = {
  * Sta qui e non nei messaggi: su un telefono le chiamate stanno nel telefono.
  * La copertura la applica chi rende (`#coperto()`), come ovunque.
  */
-export function chiamateRecenti(attore, quante = 40) {
-  const righe = new Map();
+export function callsRecent(actor, howMany = 40) {
+  const rows = new Map();
 
-  for (const voce of traffico(attore)) {
-    if (voce.tipo !== TIPO.CHIAMATA) continue;
-    const id = voce.idChiamata;
+  for (const entry of traffic(actor)) {
+    if (entry.type !== TYPE.CALL) continue;
+    const id = entry.idCall;
     if (!id) continue;
 
-    const uscente = voce.daAttore === attore.id;
-    const riga = righe.get(id) ?? {
-      idChiamata: id,
-      quando: voce.quando,
-      mondo: voce.mondo,
-      uscente,
-      numero: uscente ? voce.a : voce.da,
-      nome: uscente ? voce.aNome : voce.daNome,
-      anonimo: !uscente && !!voce.anonimo,
-      membri: [],
-      nomeGruppo: voce.nomeGruppo ?? "",
-      risposta: false
+    const outgoing = entry.fromActor === actor.id;
+    const row = rows.get(id) ?? {
+      idCall: id,
+      when: entry.when,
+      world: entry.world,
+      outgoing,
+      number: outgoing ? entry.to : entry.from,
+      name: outgoing ? entry.toName : entry.fromName,
+      anonymous: !outgoing && !!entry.anonymous,
+      members: [],
+      nameGroup: entry.nameGroup ?? "",
+      answer: false
     };
 
-    if (Array.isArray(voce.membri) && voce.membri.length) riga.membri = membriDi(voce);
-    if (voce.nomeGruppo) riga.nomeGruppo = voce.nomeGruppo;
-    if (voce.stato === "risposta") riga.risposta = true;
-    if (voce.quando >= riga.quando) {
-      riga.quando = voce.quando;
-      riga.mondo = voce.mondo;
+    if (Array.isArray(entry.members) && entry.members.length) row.members = membersOf(entry);
+    if (entry.nameGroup) row.nameGroup = entry.nameGroup;
+    if (entry.status === "answer") row.answer = true;
+    if (entry.when >= row.when) {
+      row.when = entry.when;
+      row.world = entry.world;
     }
 
-    righe.set(id, riga);
+    rows.set(id, row);
   }
 
-  return [...righe.values()]
-    .sort((a, b) => b.quando - a.quando)
-    .slice(0, quante)
+  return [...rows.values()]
+    .sort((a, b) => b.when - a.when)
+    .slice(0, howMany)
     .map(r => ({
       ...r,
-      gruppo: r.membri.length > 2,
+      group: r.members.length > 2,
       // Tre esiti, come su un telefono: fatta, ricevuta, persa.
-      esito: r.uscente ? "fatta" : (r.risposta ? "ricevuta" : "persa")
+      outcome: r.outgoing ? "done" : (r.answer ? "received" : "missed")
     }));
 }
 
 /** Quante chiamate perse non ancora guardate: il pallino sull'icona Phone. */
-export function chiamatePerse(attore) {
-  const visto = Number(attore?.getFlag(MODULO, "chiamateViste")) || 0;
-  return chiamateRecenti(attore)
-    .filter(r => r.esito === "persa" && r.quando > visto)
+export function callsMissed(actor) {
+  const seen = Number(actor?.getFlag(MODULE, "callsViews")) || 0;
+  return callsRecent(actor)
+    .filter(r => r.outcome === "missed" && r.when > seen)
     .length;
 }
 
-export function sfidaAperta(attore) {
-  const sfide = traffico(attore).filter(v => v.tipo === TIPO.SFIDA);
-  if (!sfide.length) return null;
+export function challengeOpen(actor) {
+  const challenges = traffic(actor).filter(v => v.type === TYPE.CHALLENGE);
+  if (!challenges.length) return null;
 
-  const eventi = sfide.filter(v => v.idSfida === sfide[sfide.length - 1].idSfida);
-  if (eventi[eventi.length - 1].stato !== "invito") return null;
+  const events = challenges.filter(v => v.idChallenge === challenges[challenges.length - 1].idChallenge);
+  if (events[events.length - 1].status !== "invite") return null;
 
-  const apertura = eventi[0];
-  if (adesso() - apertura.quando > DURATA_INVITO) return null;
+  const opening = events[0];
+  if (now() - opening.when > DURATION_INVITE) return null;
 
-  return { ...apertura, inArrivo: apertura.aAttore === attore.id };
+  return { ...opening, inIncoming: opening.toActor === actor.id };
 }

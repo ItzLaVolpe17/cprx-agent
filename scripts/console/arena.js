@@ -7,66 +7,66 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  MODULO
+  MODULE
 } from "../common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "../network.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  agentDistrutto
+  agentDestroyed
 } from "../item.js";
 import {
-  arenaBilancio, gladiatoreDi
+  arenaBalance, gladiatorOf
 } from "../arena.js";
 import {
-  appPossedute
+  appOwned
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * L'arena vista dal banco: chi ha un gladiatore, come sta andando, e la
    * possibilita' di staccare la spina a un Agent bruciato per sbaglio.
    */
-  _contestoArena() {
-    const righe = elencoGiocatori().map(a => {
-      const glad = gladiatoreDi(a);
-      const bilancio = arenaBilancio(a);
+  _contextArena() {
+    const rows = listPlayers().map(a => {
+      const glad = gladiatorOf(a);
+      const balance = arenaBalance(a);
       return {
         id: a.id,
-        nome: identita(a).handle,
-        gladiatore: glad?.name ?? "",
-        haGladiatore: !!glad,
-        distrutto: agentDistrutto(a),
-        ...bilancio
+        name: identity(a).handle,
+        gladiator: glad?.name ?? "",
+        haGladiator: !!glad,
+        destroyed: agentDestroyed(a),
+        ...balance
       };
     });
 
     return {
-      vistaMasterArena: true,
-      vuoto: righe.length === 0,
-      righe,
-      danno: game.settings.get(MODULO, "dannoArena") || "2d6"
+      viewMasterArena: true,
+      empty: rows.length === 0,
+      rows,
+      damage: game.settings.get(MODULE, "damageArena") || "2d6"
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /** Rimette in piedi un Agent bruciato: il master non paga il prezzo. */
-  async _onRiparaDaConsole(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
+  async _onRepairFromConsole(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (!actor) return;
 
-    await attore.unsetFlag(MODULO, "agentDistrutto");
-    await attore.setFlag(MODULO, "appInstallate", appPossedute(attore));
-    Agent.istanze.get(attore.id)?.aggiorna();
+    await actor.unsetFlag(MODULE, "agentDestroyed");
+    await actor.setFlag(MODULE, "appInstalled", appOwned(actor));
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 };

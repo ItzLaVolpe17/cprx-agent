@@ -4,7 +4,7 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 
 /* --- la prima accensione ---------------------------------------------- */
@@ -22,7 +22,7 @@ import {
  * Nessuna e' una meccanica nuova: e' la stessa roba delle Impostazioni e di
  * Casa, chiesta una volta invece che cercata in due schermate.
  */
-export const SETUP_PASSI = ["avvio", "identita", "aspetto", "casa", "dispositivo"];
+export const SETUP_STEPS = ["boot", "identity", "look", "housing", "device"];
 
 /**
  * Nomi di strada da cui pescare, per chi al passo dell'identita' resta a
@@ -32,50 +32,50 @@ export const SETUP_PASSI = ["avvio", "identita", "aspetto", "casa", "dispositivo
  * Sono un **elenco chiuso** spedito col modulo, come gli sfondi, e non si
  * traducono: un nome di strada e' un nome proprio.
  */
-const HANDLE_SUGGERITI = [
+const HANDLE_SUGGESTED = [
   "Nomad", "Static", "Vixen", "Crash", "Halo", "Fuse", "Nyx", "Rook",
   "Ghost", "Sable", "Wire", "Cinder", "Vega", "Ronin", "Echo", "Kestrel",
   "Molotov", "Zenit", "Bishop", "Onyx", "Rasp", "Vetro", "Quarzo", "Lupo"
 ];
 
 /** Quanti suggerimenti si mostrano. */
-const HANDLE_QUANTI = 6;
+const HANDLE_HOW_MANY = 6;
 
 /**
  * Sei nomi, sempre gli stessi per quel personaggio: nascono dal suo
  * identificativo, come il seriale e come l'onda del braindance. Sei nomi che
  * cambiano a ogni ridisegno sarebbero una slot machine, non un suggerimento.
  */
-export function handleSuggeriti(attore) {
-  const testo = String(attore?.id ?? "");
-  let seme = 7;
-  for (let i = 0; i < testo.length; i++) seme = (seme * 31 + testo.charCodeAt(i)) % 2147483647;
+export function handleSuggested(actor) {
+  const text = String(actor?.id ?? "");
+  let seed = 7;
+  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 2147483647;
 
-  const rimasti = HANDLE_SUGGERITI.slice();
+  const rimasti = HANDLE_SUGGESTED.slice();
   const scelti = [];
-  while (scelti.length < HANDLE_QUANTI && rimasti.length) {
-    seme = (seme * 1103515245 + 12345) % 2147483648;
-    scelti.push(rimasti.splice(seme % rimasti.length, 1)[0]);
+  while (scelti.length < HANDLE_HOW_MANY && rimasti.length) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    scelti.push(rimasti.splice(seed % rimasti.length, 1)[0]);
   }
   return scelti;
 }
 
-export function setupFatto(attore) {
+export function setupDone(actor) {
   // Una volta che il setup e' cominciato decide solo il flag. Senza questo
   // ramo il primo passo si sabotava da solo: scrivi l'handle, l'euristica
   // qui sotto vede un Agent «gia' usato» e ti butta fuori a meta' giro.
-  const segno = attore?.getFlag(MODULO, "setup");
-  if (segno) return segno.fatto === true;
+  const mark = actor?.getFlag(MODULE, "setup");
+  if (mark) return mark.done === true;
 
   // Un Agent gia' usato non si fa riconfigurare: il setup e' arrivato dopo,
   // e senza questo controllo il primo aggiornamento avrebbe messo la
   // schermata di benvenuto davanti a chi gioca con quel telefono da mesi.
   // Basta un segno di vita — un handle scritto, una voce in rubrica, un
   // messaggio in archivio.
-  const dati = attore?.flags?.[MODULO] ?? {};
-  return !!(dati.handle || dati.nomeVero
-    || (Array.isArray(dati.contatti) && dati.contatti.length)
-    || (Array.isArray(dati.filo) && dati.filo.length));
+  const data = actor?.flags?.[MODULE] ?? {};
+  return !!(data.handle || data.nameReal
+    || (Array.isArray(data.contacts) && data.contacts.length)
+    || (Array.isArray(data.thread) && data.thread.length));
 }
 
 /**
@@ -87,19 +87,19 @@ export function setupFatto(attore) {
  * tocca le App comprate: quelle sono pagate, e un ripristino non ti
  * ripresenta il conto. Si riscaricano da sole, come dopo un Agent bruciato.
  */
-const CHIAVI_RIPRISTINO = [
-  "setup", "handle", "nomeVero", "saluto", "gps", "agentInterno", "sfondo",
-  "contatti", "note", "lavori", "banca", "filo", "posta", "letti", "chiamateViste", "zpostLette",
-  "richiesteChiuse", "casa", "corp", "calendario", "downtime",
+const KEYS_RESET = [
+  "setup", "handle", "nameReal", "greeting", "gps", "agentInternal", "wallpaper",
+  "contacts", "notes", "jobs", "bank", "thread", "mail", "readMarks", "callsViews", "zpostRead",
+  "requestsClosed", "housing", "corp", "calendar", "downtime",
   "fortify", "medscan", "ziggurat", "watchbox", "brainwasher", "bigiaaa",
   "hustool", "roachrace", "elflines", "sentinel", "patchpro", "braindance",
-  "gladiatore", "bannerVisto", "alex", "fortifyStorico"
+  "gladiator", "bannerSeen", "alex", "fortifyHistory"
 ];
 
-export async function ripristinaAgent(attore) {
-  if (!attore?.isOwner) return false;
-  const cancella = {};
-  for (const chiave of CHIAVI_RIPRISTINO) cancella[`flags.${MODULO}.-=${chiave}`] = null;
-  await attore.update(cancella);
+export async function resetAgent(actor) {
+  if (!actor?.isOwner) return false;
+  const toDelete = {};
+  for (const key of KEYS_RESET) toDelete[`flags.${MODULE}.-=${key}`] = null;
+  await actor.update(toDelete);
   return true;
 }

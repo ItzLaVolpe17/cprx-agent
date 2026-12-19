@@ -1,44 +1,44 @@
-  {{#if vistaChiamata}}
+  {{#if viewCall}}
   <div class="agent-screen agent-call">
-    <span class="agent-call-status">{{chiamata.etichettaStato}}</span>
+    <span class="agent-call-status">{{call.labelStatus}}</span>
 
     <div class="agent-call-round" aria-hidden="true">
-      {{#if chiamata.gruppo}}<i class="fa-solid fa-users"></i>
-      {{else}}<span>{{chiamata.iniziali}}</span>{{/if}}
+      {{#if call.group}}<i class="fa-solid fa-users"></i>
+      {{else}}<span>{{call.initials}}</span>{{/if}}
     </div>
 
-    <span class="agent-call-name">{{chiamata.nome}}</span>
-    <span class="agent-call-number">{{chiamata.etichettaNumero}}</span>
-    <span class="agent-call-duration" data-durata>{{chiamata.durataTesto}}</span>
+    <span class="agent-call-name">{{call.name}}</span>
+    <span class="agent-call-number">{{call.labelNumber}}</span>
+    <span class="agent-call-duration" data-duration>{{call.durationText}}</span>
 
     {{!-- In un gruppo si vede chi c'e' dentro e chi sta ancora squillando. --}}
-    {{#if chiamata.gruppo}}
+    {{#if call.group}}
     <ul class="agent-call-people">
-      {{#each chiamata.partecipanti}}
-      <li class="{{#if this.inLinea}}in-linea{{/if}}">
-        <i class="fa-solid {{#if this.inLinea}}fa-phone{{else}}fa-signal{{/if}}"></i>
-        <span>{{this.nome}}</span>
+      {{#each call.participants}}
+      <li class="{{#if this.inLine}}in-line{{/if}}">
+        <i class="fa-solid {{#if this.inLine}}fa-phone{{else}}fa-signal{{/if}}"></i>
+        <span>{{this.name}}</span>
       </li>
       {{/each}}
     </ul>
     {{/if}}
 
-    {{#if invito}}
+    {{#if invite}}
     <div class="agent-call-invite">
-      {{#if haInvitabili}}
+      {{#if haInvitable}}
       <ul class="agent-list agent-choices">
-        {{#each invitabili}}
+        {{#each invitable}}
         <li class="agent-entry">
           <label class="agent-choice">
-            <input type="checkbox" name="invita-{{this.numero}}" />
-            <span class="agent-entry-title">{{this.nome}}</span>
+            <input type="checkbox" name="invite-{{this.number}}" />
+            <span class="agent-entry-title">{{this.name}}</span>
           </label>
         </li>
         {{/each}}
       </ul>
       {{/if}}
       <div class="agent-row">
-        <input type="text" name="invitaNumeri" placeholder="{{localize 'CPRX.GroupOthersNumbers'}}" />
+        <input type="text" name="inviteNumbers" placeholder="{{localize 'CPRX.GroupOthersNumbers'}}" />
         <button type="button" class="agent-primary agent-only-icon" data-action="callInvite"
                 title="{{localize 'CPRX.CallInvite'}}"><i class="fa-solid fa-user-plus"></i></button>
       </div>
@@ -49,7 +49,7 @@
           come nel progetto di design. Sono **solo quelli veri**: muto,
           vivavoce e registrazione qui non esisterebbero, e un tasto che non
           fa niente e' peggio di un tasto che manca. --}}
-    {{#if puoAggiungere}}
+    {{#if canAdd}}
     <div class="agent-call-controls">
       <button type="button" class="agent-call-control" data-action="callAdd">
         <i class="fa-solid fa-user-plus"></i>
@@ -63,14 +63,14 @@
     {{/if}}
 
     <div class="agent-call-buttons">
-      {{#if chiamata.daRispondere}}
+      {{#if call.fromRispondere}}
       <button type="button" class="agent-round agent-round-green" data-action="answerCall"
               title="{{localize 'CPRX.Answer'}}" aria-label="{{localize 'CPRX.Answer'}}">
         <i class="fa-solid fa-phone"></i>
       </button>
       {{/if}}
       <button type="button" class="agent-round agent-round-red" data-action="closeCall"
-              title="{{chiamata.etichettaChiudi}}" aria-label="{{chiamata.etichettaChiudi}}">
+              title="{{call.labelClose}}" aria-label="{{call.labelClose}}">
         <i class="fa-solid fa-phone-slash"></i>
       </button>
     </div>

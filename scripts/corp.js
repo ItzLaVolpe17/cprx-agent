@@ -4,7 +4,7 @@
  */
 
 import {
-  APP_ACQUISTABILI, MODULO
+  APP_PURCHASABLE, MODULE
 } from "./common.js";
 
 /* --- Corp Link -------------------------------------------------------- */
@@ -22,51 +22,51 @@ import {
  * Il colore non e' arbitrario: e' quello con cui la Corporazione compare nel
  * prototipo, e diventa la tinta della testata quando l'App e' aperta.
  */
-export const CORPORAZIONI = {
+export const CORPORATIONS = {
   arasaka: {
-    nome: "Arasaka", glifo: "亜", colore: "#e03b3b",
-    dirigente: "Hanako Arasaka", impiegati: "1 000 000"
+    name: "Arasaka", glyph: "亜", color: "#e03b3b",
+    executive: "Hanako Arasaka", employees: "1 000 000"
   },
   militech: {
-    nome: "Militech International", glifo: "▼", colore: "#4a7fe0",
-    dirigente: "Donald Lundee", impiegati: "350 000 + 700 000"
+    name: "Militech International", glyph: "▼", color: "#4a7fe0",
+    executive: "Donald Lundee", employees: "350 000 + 700 000"
   },
   biotechnica: {
-    nome: "Biotechnica", glifo: "❦", colore: "#6ee7a8",
-    dirigente: "Nicolò Loggagia", impiegati: "36 256"
+    name: "Biotechnica", glyph: "❦", color: "#6ee7a8",
+    executive: "Nicolò Loggagia", employees: "36 256"
   },
   traumateam: {
-    nome: "Trauma Team", glifo: "✚", colore: "#ff2e6e",
-    dirigente: "Carrie Lachanan · Bob Jones", impiegati: "15 000"
+    name: "Trauma Team", glyph: "✚", color: "#ff2e6e",
+    executive: "Carrie Lachanan · Bob Jones", employees: "15 000"
   },
   petrochem: {
-    nome: "Petrochem", glifo: "◆", colore: "#ffb02e",
-    dirigente: "Angus Youngblood", impiegati: "338 000"
+    name: "Petrochem", glyph: "◆", color: "#ffb02e",
+    executive: "Angus Youngblood", employees: "338 000"
   },
   sovoil: {
-    nome: "SovOil", glifo: "★", colore: "#d8564f",
-    dirigente: "Comitato Centrale", impiegati: "245 000"
+    name: "SovOil", glyph: "★", color: "#d8564f",
+    executive: "Comitato Centrale", employees: "245 000"
   },
   continental: {
-    nome: "Continental Brands", glifo: "◗", colore: "#e07a3b",
-    dirigente: "Olivia Forsythe", impiegati: "147 000"
+    name: "Continental Brands", glyph: "◗", color: "#e07a3b",
+    executive: "Olivia Forsythe", employees: "147 000"
   },
   dangergal: {
-    nome: "Danger Gal", glifo: "◈", colore: "#c98cff",
-    dirigente: "Michiko Sanderson", impiegati: "1 800"
+    name: "Danger Gal", glyph: "◈", color: "#c98cff",
+    executive: "Michiko Sanderson", employees: "1 800"
   },
   rocklin: {
-    nome: "Rocklin Augmentics", glifo: "R", colore: "#8ec5ff",
-    dirigente: "Jacinda Hidalgo", impiegati: "125 000"
+    name: "Rocklin Augmentics", glyph: "R", color: "#8ec5ff",
+    executive: "Jacinda Hidalgo", employees: "125 000"
   },
   network54: {
-    nome: "Network 54", glifo: "◉", colore: "#b06ee7",
-    dirigente: "Michelle Dreyer", impiegati: "62 000"
+    name: "Network 54", glyph: "◉", color: "#b06ee7",
+    executive: "Michelle Dreyer", employees: "62 000"
   }
 };
 
 /** I colori fra cui sceglie chi si inventa una Corporazione sua. */
-export const COLORI_CORP = ["#e03b3b", "#4a7fe0", "#6ee7a8", "#ffb02e", "#c98cff", "#8fa8c8"];
+export const COLORS_CORP = ["#e03b3b", "#4a7fe0", "#6ee7a8", "#ffb02e", "#c98cff", "#8fa8c8"];
 
 /**
  * Le cinque aree di serie. **Non sono l'archivio**: sono quello che si vede
@@ -78,12 +78,12 @@ export const COLORI_CORP = ["#e03b3b", "#4a7fe0", "#6ee7a8", "#ffb02e", "#c98cff
  * anche per le aree scritte dal master — lui decide quali sono e a che
  * livello, il confronto lo fa il modulo.
  */
-export const AREE_CORP = [
-  { chiave: "atrio", livello: 1 },
-  { chiave: "uffici", livello: 2 },
-  { chiave: "operativi", livello: 3 },
-  { chiave: "archivio", livello: 4 },
-  { chiave: "eliporto", livello: 5 }
+export const AREAS_CORP = [
+  { key: "lobby", level: 1 },
+  { key: "offices", level: 2 },
+  { key: "operations", level: 3 },
+  { key: "archive", level: 4 },
+  { key: "helipad", level: 5 }
 ];
 
 /**
@@ -91,21 +91,21 @@ export const AREE_CORP = [
  * archivio solo: sono tutte cose che l'azienda dice ai dipendenti, e tenerle
  * in tre impostazioni diverse voleva dire tre volte lo stesso codice.
  */
-export const CORP_TIPI = {
-  avviso: { etichetta: "CPRX.CorpBoard" },
-  accesso: { etichetta: "CPRX.CorpAccesses" },
-  incarico: { etichetta: "CPRX.CorpGigs" }
+export const CORP_TYPES = {
+  notice: { label: "CPRX.CorpBoard" },
+  access: { label: "CPRX.CorpAccesses" },
+  gig: { label: "CPRX.CorpGigs" }
 };
 
-export const LIVELLO_CORP_MASSIMO = 5;
+export const LEVEL_CORP_MAX = 5;
 
 /** Il numero di badge: finto come il seriale, e stabile per la stessa ragione. */
-function badgeCorp(attore) {
-  const id = attore?.id ?? "";
+function badgeCorp(actor) {
+  const id = actor?.id ?? "";
   let n = 0;
   for (let i = 0; i < id.length; i++) n = (n * 29 + id.charCodeAt(i)) % 1000;
-  const lettera = String.fromCharCode(65 + (n % 26));
-  return `${String(n).padStart(3, "0")}-${lettera}`;
+  const letter = String.fromCharCode(65 + (n % 26));
+  return `${String(n).padStart(3, "0")}-${letter}`;
 }
 
 /**
@@ -117,29 +117,29 @@ function badgeCorp(attore) {
  * `attivo` non lo scrive il giocatore: un badge lo sospende l'azienda, e al
  * tavolo l'azienda e' il master. Si spegne dalla console.
  */
-export function statoCorp(attore) {
-  const dati = attore?.getFlag(MODULO, "corp") ?? {};
-  const def = CORPORAZIONI[dati.chiave] ?? null;
-  const livello = Math.min(LIVELLO_CORP_MASSIMO,
-    Math.max(1, Math.floor(Number(dati.livello) || 2)));
+export function statusCorp(actor) {
+  const data = actor?.getFlag(MODULE, "corp") ?? {};
+  const def = CORPORATIONS[data.key] ?? null;
+  const level = Math.min(LEVEL_CORP_MAX,
+    Math.max(1, Math.floor(Number(data.level) || 2)));
 
   return {
-    scelta: !!(def || (dati.nome ?? "").trim()),
-    chiave: def ? dati.chiave : "",
-    homebrew: !def && !!(dati.nome ?? "").trim(),
-    nome: def ? def.nome : (dati.nome ?? "").trim(),
-    glifo: def ? def.glifo : ((dati.nome ?? "").trim().charAt(0).toUpperCase() || "?"),
-    colore: def ? def.colore : (dati.colore || COLORI_CORP[0]),
-    settore: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Sector`)
+    choice: !!(def || (data.name ?? "").trim()),
+    key: def ? data.key : "",
+    homebrew: !def && !!(data.name ?? "").trim(),
+    name: def ? def.name : (data.name ?? "").trim(),
+    glyph: def ? def.glyph : ((data.name ?? "").trim().charAt(0).toUpperCase() || "?"),
+    color: def ? def.color : (data.color || COLORS_CORP[0]),
+    sector: def ? game.i18n.localize(`CPRX.Corp_${data.key}_Sector`)
       : game.i18n.localize("CPRX.CorpIndependent"),
-    qg: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Hq`) : "",
-    uffici: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Offices`) : "",
-    note: def ? game.i18n.localize(`CPRX.Corp_${dati.chiave}_Notes`) : "",
-    dirigente: def ? def.dirigente : "",
-    impiegati: def ? def.impiegati : "",
-    livello,
-    badge: badgeCorp(attore),
-    attivo: dati.attivo !== false
+    hq: def ? game.i18n.localize(`CPRX.Corp_${data.key}_Hq`) : "",
+    offices: def ? game.i18n.localize(`CPRX.Corp_${data.key}_Offices`) : "",
+    notes: def ? game.i18n.localize(`CPRX.Corp_${data.key}_Notes`) : "",
+    executive: def ? def.executive : "",
+    employees: def ? def.employees : "",
+    level,
+    badge: badgeCorp(actor),
+    enabled: data.enabled !== false
   };
 }
 
@@ -161,18 +161,18 @@ export function statoCorp(attore) {
  * solo un incarico. Una chiave in piu' su una voce che non la usa costa
  * meno di tre archivi da tenere allineati.
  */
-export function corpArchivio(chiave = null, tipo = null) {
-  const dati = game.settings.get(MODULO, "corpArchivio");
-  let voci = Array.isArray(dati) ? dati : [];
+export function corpArchive(key = null, type = null) {
+  const data = game.settings.get(MODULE, "corpArchive");
+  let entries = Array.isArray(data) ? data : [];
 
-  if (chiave !== null) voci = voci.filter(v => v.corp === "*" || v.corp === chiave);
-  if (tipo !== null) voci = voci.filter(v => (v.tipo ?? "avviso") === tipo);
+  if (key !== null) entries = entries.filter(v => v.corp === "*" || v.corp === key);
+  if (type !== null) entries = entries.filter(v => (v.type ?? "notice") === type);
 
-  return voci.slice().sort((a, b) => (b.quando ?? 0) - (a.quando ?? 0));
+  return entries.slice().sort((a, b) => (b.when ?? 0) - (a.when ?? 0));
 }
 
-export async function scriviCorpArchivio(voci) {
-  return game.settings.set(MODULO, "corpArchivio", voci);
+export async function writeCorpArchive(entries) {
+  return game.settings.set(MODULE, "corpArchive", entries);
 }
 
 /**
@@ -184,11 +184,11 @@ export async function scriviCorpArchivio(voci) {
  * l'unico che resta al nome del prodotto e' il catalogo — li' stai
  * guardando cosa scarichi, non cosa hai.
  */
-export function nomeAppPer(attore, chiave) {
-  const def = APP_ACQUISTABILI[chiave];
+export function nameAppFor(actor, key) {
+  const def = APP_PURCHASABLE[key];
   if (!def) return "";
-  if (chiave !== "corp") return def.nome;
+  if (key !== "corp") return def.name;
 
-  const corp = statoCorp(attore);
-  return corp.scelta ? corp.nome : def.nome;
+  const corp = statusCorp(actor);
+  return corp.choice ? corp.name : def.name;
 }

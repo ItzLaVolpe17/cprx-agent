@@ -7,26 +7,26 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP, MODULO, adesso
+  APP, MODULE, now
 } from "../common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "../network.js";
 import {
-  etichettaQuando, oraMondo
+  labelWhen, timeWorld
 } from "../clock.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  statoCasa
+  statusHousing
 } from "../housing.js";
 import {
-  QG_COSTO, QG_MIGLIORIE, opQg, potenziamentiMassimi, proposteQg, scriviQg,
-  statoQg, testoRegistroQg
+  HQ_COST, HQ_UPGRADES, opHq, boostsMax, proposalsHq, writeHq,
+  statusHq, textLogHq
 } from "../hq.js";
 import {
-  segnaAvviso
+  markNotice
 } from "../time.js";
 import {
   Agent
@@ -35,7 +35,7 @@ import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Il Quartier Generale dal banco. Qui si fa tutto quello che il telefono
@@ -44,55 +44,55 @@ export const metodi = {
    * Spento, la scheda ha solo l'interruttore: un tavolo che non usa il QG
    * non deve vedersi dodici migliorie davanti.
    */
-  _contestoQg() {
-    const qg = statoQg();
-    const proposte = proposteQg().map(p => {
-      const prova = opQg(qg, { azione: p.tipo, chiave: p.chiave });
+  _contextHq() {
+    const qg = statusHq();
+    const proposals = proposalsHq().map(p => {
+      const test = opHq(qg, { action: p.type, key: p.key });
       return {
-        id: p.id, attore: p.attoreId, chi: p.chi,
-        cosa: game.i18n.format(p.tipo === "potenzia" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
-          { nome: game.i18n.localize(`CPRX.Hq_${p.chiave}`) }),
+        id: p.id, actor: p.actorId, who: p.who,
+        what: game.i18n.format(p.type === "upgrade" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
+          { name: game.i18n.localize(`CPRX.Hq_${p.key}`) }),
         // Una proposta che adesso non passa resta in elenco, col perche':
         // i punti possono arrivare dopo.
-        blocco: prova.errore ? game.i18n.localize(`CPRX.HqError_${prova.errore}`) : ""
+        lock: test.error ? game.i18n.localize(`CPRX.HqError_${test.error}`) : ""
       };
     });
 
-    const migliorie = Object.keys(QG_MIGLIORIE).map(chiave => {
-      const costruita = chiave in qg.migliorie;
-      const livello = qg.migliorie[chiave] ?? 0;
-      const massimo = potenziamentiMassimi(qg, chiave);
+    const upgrades = Object.keys(HQ_UPGRADES).map(key => {
+      const built = key in qg.upgrades;
+      const level = qg.upgrades[key] ?? 0;
+      const max = boostsMax(qg, key);
       return {
-        chiave,
-        nome: game.i18n.localize(`CPRX.Hq_${chiave}`),
-        nota: game.i18n.localize(`CPRX.Hq_${chiave}_Note`),
-        costruita, livello, massimo,
-        potenziabile: costruita && livello < massimo,
-        haPotenziamenti: livello > 0,
-        abbordabile: qg.pmqg >= QG_COSTO
+        key,
+        name: game.i18n.localize(`CPRX.Hq_${key}`),
+        note: game.i18n.localize(`CPRX.Hq_${key}_Note`),
+        built, level, max,
+        upgradable: built && level < max,
+        haBoosts: level > 0,
+        affordable: qg.pmqg >= HQ_COST
       };
     });
 
-    const giocatori = elencoGiocatori().map(a => {
-      const casa = statoCasa(a);
-      return { id: a.id, nome: identita(a).handle, nelQg: casa.nelQg, sconto: casa.sconto };
+    const players = listPlayers().map(a => {
+      const housing = statusHousing(a);
+      return { id: a.id, name: identity(a).handle, inHq: housing.inHq, discount: housing.discount };
     });
 
     return {
-      vistaMasterQg: true,
-      qgAttivo: qg.attivo,
-      qgAccesso: qg.accesso,
+      viewMasterHq: true,
+      hqEnabled: qg.enabled,
+      hqAccess: qg.access,
       pmqg: qg.pmqg,
-      costo: QG_COSTO,
-      qgNome: qg.nome, qgLuogo: qg.luogo, qgDescrizione: qg.descrizione,
-      qgNote: qg.note, qgLetti: qg.letti,
-      postazionePersa: qg.postazionePersa,
-      proposte, haProposte: proposte.length > 0,
-      costruite: migliorie.filter(m => m.costruita),
-      disponibili: migliorie.filter(m => !m.costruita),
-      giocatori, tavoloVuoto: giocatori.length === 0,
-      registro: qg.registro.slice(-10).reverse().map(r => ({
-        testo: testoRegistroQg(r), quando: etichettaQuando(r)
+      cost: HQ_COST,
+      hqName: qg.name, hqPlace: qg.place, hqDescription: qg.description,
+      hqNotes: qg.notes, hqBeds: qg.beds,
+      workstationMissed: qg.workstationMissed,
+      proposals, haProposals: proposals.length > 0,
+      built: upgrades.filter(m => m.built),
+      available: upgrades.filter(m => !m.built),
+      players, tableEmpty: players.length === 0,
+      log: qg.log.slice(-10).reverse().map(r => ({
+        text: textLogHq(r), when: labelWhen(r)
       }))
     };
   },
@@ -102,91 +102,91 @@ export const metodi = {
    * avvisare: punti arrivati, una miglioria nuova. Torna il risultato di
    * `opQg()`, cosi' chi chiama sa se e' andata.
    */
-  async _eseguiQg(ordine, { chi = "" } = {}) {
-    const esito = opQg(statoQg(), { ...ordine, chi, ora: { quando: adesso(), mondo: oraMondo() } });
-    if (esito.errore) {
-      if (esito.errore !== "niente") ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${esito.errore}`));
-      return esito;
+  async _runHq(order, { who: chi = "" } = {}) {
+    const outcome = opHq(statusHq(), { ...order, who: chi, ora: { when: now(), world: timeWorld() } });
+    if (outcome.error) {
+      if (outcome.error !== "nothing") ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${outcome.error}`));
+      return outcome;
     }
-    await scriviQg(esito.qg);
-    if (esito.avviso === "postazione") ui.notifications.warn(game.i18n.localize("CPRX.HqLogWorkstationAway"));
+    await writeHq(outcome.hq);
+    if (outcome.notice === "workstation") ui.notifications.warn(game.i18n.localize("CPRX.HqLogWorkstationAway"));
 
-    let titolo = null;
-    if (ordine.azione === "punti" && ordine.delta > 0) {
-      titolo = game.i18n.format("CPRX.HqNoticePoints", { n: ordine.delta });
-    } else if (ordine.azione === "compra" || ordine.azione === "potenzia") {
-      const nome = game.i18n.localize(`CPRX.Hq_${ordine.chiave}`);
-      titolo = game.i18n.format(ordine.azione === "compra" ? "CPRX.HqNoticeBuy" : "CPRX.HqNoticeUpgrade", { nome });
+    let title = null;
+    if (order.action === "points" && order.delta > 0) {
+      title = game.i18n.format("CPRX.HqNoticePoints", { n: order.delta });
+    } else if (order.action === "buy" || order.action === "upgrade") {
+      const name = game.i18n.localize(`CPRX.Hq_${order.key}`);
+      title = game.i18n.format(order.action === "buy" ? "CPRX.HqNoticeBuy" : "CPRX.HqNoticeUpgrade", { name });
     }
-    if (titolo) {
-      const testo = game.i18n.format("CPRX.HqNoticeText", { n: esito.qg.pmqg });
-      for (const attore of elencoGiocatori()) {
-        await segnaAvviso(attore, { app: "qg", icona: APP.qg.icona, squilla: true, titolo, testo });
+    if (title) {
+      const text = game.i18n.format("CPRX.HqNoticeText", { n: outcome.hq.pmqg });
+      for (const actor of listPlayers()) {
+        await markNotice(actor, { app: "hq", icon: APP.hq.icon, ring: true, title, text });
       }
     }
-    return esito;
+    return outcome;
   },
 };
 
-export const azioni = {
+export const actions = {
 
-  async _onQgAttiva() {
-    await this._eseguiQg({ azione: "attivo", valore: !statoQg().attivo });
+  async _onHqActivate() {
+    await this._runHq({ action: "enabled", value: !statusHq().enabled });
     this.render();
   },
 
-  async _onQgAccesso() {
-    await this._eseguiQg({ azione: "accesso", valore: !statoQg().accesso });
+  async _onHqAccess() {
+    await this._runHq({ action: "access", value: !statusHq().access });
     this.render();
   },
 
   /** Dare o togliere PMQG: l'importo dal campo, o quello scritto sul tasto. */
-  async _onQgPunti(event, target) {
-    const campo = this.element.querySelector('[name="qgImporto"]');
-    const importo = Math.abs(Math.floor(Number(target.dataset.importo ?? campo?.value) || 0));
-    if (!importo) {
+  async _onHqPoints(event, target) {
+    const field = this.element.querySelector('[name="hqAmount"]');
+    const amount = Math.abs(Math.floor(Number(target.dataset.amount ?? field?.value) || 0));
+    if (!amount) {
       ui.notifications.warn(game.i18n.localize("CPRX.HqAmountMissing"));
       return;
     }
-    const motivo = this.element.querySelector('[name="qgMotivo"]')?.value?.trim() ?? "";
-    const esito = await this._eseguiQg({
-      azione: "punti", delta: target.dataset.segno === "meno" ? -importo : importo, motivo
+    const reason = this.element.querySelector('[name="hqReason"]')?.value?.trim() ?? "";
+    const outcome = await this._runHq({
+      action: "points", delta: target.dataset.mark === "less" ? -amount : amount, reason
     });
-    if (!esito.errore && campo) campo.value = "";
+    if (!outcome.error && field) field.value = "";
     this.render();
   },
 
   /** Approvare una proposta e' comprarla a nome di chi l'ha fatta, e chiuderla. */
-  async _onQgApprova(event, target) {
-    const attore = game.actors.get(target.dataset.attore);
-    const elenco = attore?.getFlag(MODULO, "qgProposte") ?? [];
-    const proposta = elenco.find(p => p.id === target.dataset.id);
-    if (!proposta) return;
-    const esito = await this._eseguiQg({ azione: proposta.tipo, chiave: proposta.chiave },
-      { chi: identita(attore).handle });
-    if (esito.errore) return;
-    await attore.setFlag(MODULO, "qgProposte", elenco.filter(p => p.id !== proposta.id));
+  async _onHqApprove(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    const list = actor?.getFlag(MODULE, "hqProposals") ?? [];
+    const proposal = list.find(p => p.id === target.dataset.id);
+    if (!proposal) return;
+    const outcome = await this._runHq({ action: proposal.type, key: proposal.key },
+      { who: identity(actor).handle });
+    if (outcome.error) return;
+    await actor.setFlag(MODULE, "hqProposals", list.filter(p => p.id !== proposal.id));
     this.render();
   },
 
-  async _onQgRifiuta(event, target) {
-    const attore = game.actors.get(target.dataset.attore);
-    const elenco = attore?.getFlag(MODULO, "qgProposte") ?? [];
-    const proposta = elenco.find(p => p.id === target.dataset.id);
-    if (!proposta) return;
-    await attore.setFlag(MODULO, "qgProposte", elenco.filter(p => p.id !== proposta.id));
-    await segnaAvviso(attore, {
-      app: "qg", icona: APP.qg.icona,
-      titolo: game.i18n.format("CPRX.HqNoticeDeclined", { nome: game.i18n.localize(`CPRX.Hq_${proposta.chiave}`) }),
-      testo: ""
+  async _onHqDecline(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    const list = actor?.getFlag(MODULE, "hqProposals") ?? [];
+    const proposal = list.find(p => p.id === target.dataset.id);
+    if (!proposal) return;
+    await actor.setFlag(MODULE, "hqProposals", list.filter(p => p.id !== proposal.id));
+    await markNotice(actor, {
+      app: "hq", icon: APP.hq.icon,
+      title: game.i18n.format("CPRX.HqNoticeDeclined", { name: game.i18n.localize(`CPRX.Hq_${proposal.key}`) }),
+      text: ""
     });
     this.render();
   },
 
   /** Il master compra o potenzia da se': la squadra ha deciso al tavolo. */
-  async _onQgCompra(event, target) {
-    const tipo = target.dataset.tipo === "potenzia" ? "potenzia" : "compra";
-    await this._eseguiQg({ azione: tipo, chiave: target.dataset.chiave });
+  async _onHqBuy(event, target) {
+    const type = target.dataset.type === "upgrade" ? "upgrade" : "buy";
+    await this._runHq({ action: type, key: target.dataset.key });
     this.render();
   },
 
@@ -194,41 +194,41 @@ export const azioni = {
    * Togliere una miglioria e' perderla: distrutta, sgomberata, rubata. I
    * punti non tornano, ed e' il manuale — per questo chiede conferma.
    */
-  async _onQgTogli(event, target) {
-    const nome = game.i18n.localize(`CPRX.Hq_${target.dataset.chiave}`);
-    const si = await AgentMaster._chiediConferma(
-      game.i18n.format("CPRX.HqRemoveTitle", { nome }), game.i18n.localize("CPRX.HqRemoveText"));
+  async _onHqRemove(event, target) {
+    const name = game.i18n.localize(`CPRX.Hq_${target.dataset.key}`);
+    const si = await AgentMaster._askConfirm(
+      game.i18n.format("CPRX.HqRemoveTitle", { name }), game.i18n.localize("CPRX.HqRemoveText"));
     if (!si) return;
-    await this._eseguiQg({ azione: "togli", chiave: target.dataset.chiave });
+    await this._runHq({ action: "remove", key: target.dataset.key });
     this.render();
   },
 
-  async _onQgDepotenzia(event, target) {
-    await this._eseguiQg({ azione: "depotenzia", chiave: target.dataset.chiave });
+  async _onHqDowngrade(event, target) {
+    await this._runHq({ action: "downgrade", key: target.dataset.key });
     this.render();
   },
 
-  async _onQgLascia() {
-    await this._eseguiQg({ azione: "lascia" });
+  async _onHqLeave() {
+    await this._runHq({ action: "leave" });
     this.render();
   },
 
-  async _onQgSalvaDati() {
-    const leggi = (nome) => this.element.querySelector(`[name="${nome}"]`)?.value ?? "";
-    await this._eseguiQg({
-      azione: "dati", nome: leggi("qgNome").trim(), luogo: leggi("qgLuogo").trim(),
-      descrizione: leggi("qgDescrizione"), note: leggi("qgNote"), letti: leggi("qgLetti")
+  async _onHqSaveData() {
+    const read = (name) => this.element.querySelector(`[name="${name}"]`)?.value ?? "";
+    await this._runHq({
+      action: "data", name: read("hqName").trim(), place: read("hqPlace").trim(),
+      description: read("hqDescription"), notes: read("hqNotes"), beds: read("hqBeds")
     });
     this.render();
   },
 
   /** Chi vive nel QG: lo dice il giocatore dall'App, o il master da qui. */
-  async _onQgNelQgMaster(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
-    const attuale = attore.getFlag(MODULO, "casa") ?? {};
-    await attore.setFlag(MODULO, "casa", { ...attuale, nelQg: !attuale.nelQg });
-    Agent.istanze.get(attore.id)?.aggiorna();
+  async _onHqInHqMaster(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (!actor) return;
+    const current = actor.getFlag(MODULE, "housing") ?? {};
+    await actor.setFlag(MODULE, "housing", { ...current, inHq: !current.inHq });
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 };

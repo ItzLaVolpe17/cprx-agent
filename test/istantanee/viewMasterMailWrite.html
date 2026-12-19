@@ -1,0 +1,134 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+  <div class="agent-screen agent-mail">
+
+
+    <div class="agent-pills agent-console-modes">
+      <button type="button" class="agent-pill "
+              data-action="mailMode" data-mode="sms">
+        <i class="fa-solid fa-comment-sms"></i> Messaggi
+      </button>
+      <button type="button" class="agent-pill active"
+              data-action="mailMode" data-mode="mail">
+        <i class="fa-solid fa-envelope"></i> Mail · 1
+      </button>
+    </div>
+
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="mailClose">
+        <i class="fa-solid fa-arrow-left"></i> Annulla
+      </button>
+      <span class="agent-mail-title">Nuova email</span>
+    </div>
+    <p class="agent-mail-step"><span>1</span> A chi</p>
+    <ul class="agent-list agent-choices">
+      <li class="agent-entry">
+        <label class="agent-choice">
+          <input type="checkbox" name="mdest-555-0142" />
+          <span class="agent-entry-title">Zero</span>
+          <span class="agent-entry-under">555-0142</span>
+        </label>
+      </li>
+    </ul>
+    <input type="text" name="target" value=""
+           placeholder="Altri numeri, separati da virgola" />
+    <p class="agent-mail-step"><span>2</span> Cosa scrivi</p>
+    <label class="agent-field">
+      <span class="agent-field-name">Firma</span>
+      <input type="text" name="mailSignature" value="Arasaka · Risorse Umane" placeholder="Fixer" />
+    </label>
+    <p class="agent-note">È il mittente che il giocatore legge: «Arasaka · Risorse Umane», «Night City Trust». Le risposte tornano a te.</p>
+    <input type="text" name="mailSubject" value=""
+           placeholder="Oggetto" />
+    <textarea name="mailText" rows="8" placeholder="Scrivi la tua email"></textarea>
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="mailSend">
+        <i class="fa-solid fa-paper-plane"></i> Invia mail
+      </button>
+    </div>
+    <p class="agent-note">A più persone parte una mail a testa: nessuno vede gli altri destinatari. La firma è il mittente che leggono; le risposte tornano al numero libero.</p>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

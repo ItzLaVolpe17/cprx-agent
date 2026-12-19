@@ -7,34 +7,34 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO, adesso
+  APP_PURCHASABLE, MODULE, now
 } from "../common.js";
 import {
-  momento, momentoTesto, oraMondo
+  moment, momentText, timeWorld
 } from "../clock.js";
 import {
-  annuncia
+  announce
 } from "../traffic.js";
 import {
-  statistica, tiroCpr
+  stat, rollCpr
 } from "../character.js";
 import {
-  haAgentInterno
+  haAgentInternal
 } from "../item.js";
 import {
-  avanzaTempo
+  advanceTime
 } from "../time.js";
 import {
-  statoBigIaaa, statoWatchbox
+  statusBigIaaa, statusWatchbox
 } from "../dlc.js";
 import {
-  NOMI_ELETTRONICA, QUALITA_AGENT, SENTINEL_RIAVVIO, statoSentinel
+  NAMES_ELETTRONICA, QUALITY_AGENT, SENTINEL_REBOOT, statusSentinel
 } from "../sentinel.js";
 import {
-  appInstallate
+  appInstalled
 } from "../data.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Netwatch Sentinel. Nel manuale non c'e' un'App che difende un Agent —
@@ -47,83 +47,83 @@ export const metodi = {
    * del manuale; la controscansione e' una prova vera; i nodi non sono
    * inventati — sono le cose dell'Agent che parlano davvero verso fuori.
    */
-  _contestoSentinel() {
-    const stato = statoSentinel(this.attore);
-    const def = QUALITA_AGENT[stato.qualita];
-    const interno = haAgentInterno(this.attore);
-    const installate = appInstallate(this.attore);
+  _contextSentinel() {
+    const status = statusSentinel(this.actor);
+    const def = QUALITY_AGENT[status.quality];
+    const internal = haAgentInternal(this.actor);
+    const installed = appInstalled(this.actor);
 
-    const nodo = (nome, meta, sicuro) => ({
-      nome,
+    const node = (name, meta, safe) => ({
+      name,
       meta,
-      sicuro,
-      stato: game.i18n.localize(sicuro ? "CPRX.NodeSafe" : "CPRX.NodeExposed")
+      safe,
+      status: game.i18n.localize(safe ? "CPRX.NodeSafe" : "CPRX.NodeExposed")
     });
 
-    const nodi = [
+    const nodes = [
       // Un Agent Interno non si hackera col Breacher: lo dice il manuale.
-      interno
-        ? nodo(game.i18n.localize("CPRX.NodeAgent"), game.i18n.localize("CPRX.NodeInternal"), true)
-        : nodo(game.i18n.localize("CPRX.NodeAgent"),
-            game.i18n.format("CPRX.NodeDv", { vd: def.vdRemoto }), false)
+      internal
+        ? node(game.i18n.localize("CPRX.NodeAgent"), game.i18n.localize("CPRX.NodeInternal"), true)
+        : node(game.i18n.localize("CPRX.NodeAgent"),
+            game.i18n.format("CPRX.NodeDv", { dv: def.dvRemote }), false)
     ];
 
-    if (this.attore.getFlag(MODULO, "gps")) {
-      nodi.push(nodo(game.i18n.localize("CPRX.TrackingGps"),
+    if (this.actor.getFlag(MODULE, "gps")) {
+      nodes.push(node(game.i18n.localize("CPRX.TrackingGps"),
         game.i18n.localize("CPRX.NodeGps"), false));
     }
     // Big IAAA trasmette in continuazione, e non si puo' spegnere: e' un
     // nodo esposto per definizione, non per una scelta di questo modulo.
-    if (statoBigIaaa(this.attore)) {
-      nodi.push(nodo(APP_ACQUISTABILI.bigiaaa.nome,
+    if (statusBigIaaa(this.actor)) {
+      nodes.push(node(APP_PURCHASABLE.bigiaaa.name,
         game.i18n.localize("CPRX.NodeTelemetry"), false));
     }
-    if (installate.includes("watchbox") && statoWatchbox(this.attore)) {
-      nodi.push(nodo(APP_ACQUISTABILI.watchbox.nome,
+    if (installed.includes("watchbox") && statusWatchbox(this.actor)) {
+      nodes.push(node(APP_PURCHASABLE.watchbox.name,
         game.i18n.localize("CPRX.NodeWatchbox"), false));
     }
 
-    const quando = (voce) => momentoTesto(momento(voce));
+    const when = (entry) => momentText(moment(entry));
 
     return {
-      vistaSentinel: true,
-      sentQualita: stato.qualita,
-      sentQualitaNome: game.i18n.localize(def.etichetta),
-      sentVdRemoto: def.vdRemoto,
-      sentVdDiretto: def.vdDiretto,
-      sentQualitaScelte: Object.entries(QUALITA_AGENT).map(([chiave, q]) => ({
-        chiave,
-        etichetta: game.i18n.localize(q.etichetta),
-        scelta: chiave === stato.qualita
+      viewSentinel: true,
+      sentQuality: status.quality,
+      sentQualityName: game.i18n.localize(def.label),
+      sentDvRemote: def.dvRemote,
+      sentDvDirect: def.dvDirect,
+      sentQualityChoices: Object.entries(QUALITY_AGENT).map(([key, q]) => ({
+        key,
+        label: game.i18n.localize(q.label),
+        choice: key === status.quality
       })),
-      sentNodi: nodi,
+      sentNodes: nodes,
       // Il perimetro e' pulito se non c'e' niente di esposto. Non e' un
       // punteggio: e' il conto delle righe rosse qui sopra.
-      sentPulito: nodi.every(n => n.sicuro),
-      sentEsposti: nodi.filter(n => !n.sicuro).length,
-      sentRiavvio: stato.riavvio ? quando(stato.riavvio) : "",
-      sentMinuti: SENTINEL_RIAVVIO / 60,
-      sentRegistro: [...stato.registro].reverse().slice(0, 8).map(v => ({
-        quando: quando(v),
-        testo: game.i18n.format("CPRX.SentRollRow", { totale: v.totale }),
-        buono: v.totale >= def.vdRemoto
+      sentClean: nodes.every(n => n.safe),
+      sentEsposti: nodes.filter(n => !n.safe).length,
+      sentReboot: status.reboot ? when(status.reboot) : "",
+      sentMinutes: SENTINEL_REBOOT / 60,
+      sentLog: [...status.log].reverse().slice(0, 8).map(v => ({
+        when: when(v),
+        text: game.i18n.format("CPRX.SentRollRow", { total: v.total }),
+        good: v.total >= def.dvRemote
       })),
-      sentHaRegistro: stato.registro.length > 0
+      sentHaLog: status.log.length > 0
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- Netwatch Sentinel -------------------------------------------- */
 
-  async _onSentQualita(event, target) {
-    if (!this.puoScrivere) return;
-    const qualita = target.dataset.qualita;
-    if (!QUALITA_AGENT[qualita]) return;
+  async _onSentQuality(event, target) {
+    if (!this.canWrite) return;
+    const quality = target.dataset.quality;
+    if (!QUALITY_AGENT[quality]) return;
 
-    const stato = statoSentinel(this.attore);
-    await this.attore.setFlag(MODULO, "sentinel", { ...stato, qualita });
+    const status = statusSentinel(this.actor);
+    await this.actor.setFlag(MODULE, "sentinel", { ...status, quality });
     this.render();
   },
 
@@ -134,25 +134,25 @@ export const azioni = {
    * quindi qui si tira e si mette il totale in chat, che e' esattamente
    * quello che serve al tavolo per confrontarlo.
    */
-  async _onSentScansiona() {
-    if (!this.puoScrivere) return;
+  async _onSentScan() {
+    if (!this.canWrite) return;
 
-    const abilita = (this.attore.items ?? []).find(i =>
-      /skill/i.test(i.type ?? "") && NOMI_ELETTRONICA.test(i.name ?? ""));
-    const livello = Number(abilita?.system?.level ?? 0) || 0;
-    const base = statistica(this.attore, abilita?.system?.stat ?? "tech");
+    const skill = (this.actor.items ?? []).find(i =>
+      /skill/i.test(i.type ?? "") && NAMES_ELETTRONICA.test(i.name ?? ""));
+    const level = Number(skill?.system?.level ?? 0) || 0;
+    const base = stat(this.actor, skill?.system?.stat ?? "tech");
 
-    const tiro = await tiroCpr(base + livello);
-    const stato = statoSentinel(this.attore);
+    const roll = await rollCpr(base + level);
+    const status = statusSentinel(this.actor);
 
-    await this.attore.setFlag(MODULO, "sentinel", {
-      ...stato,
-      registro: [...stato.registro, { quando: adesso(), mondo: oraMondo(), totale: tiro.totale }].slice(-30)
+    await this.actor.setFlag(MODULE, "sentinel", {
+      ...status,
+      log: [...status.log, { when: now(), world: timeWorld(), total: roll.total }].slice(-30)
     });
 
-    await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
+    await announce(this.actor, "fa-solid fa-shield-virus", APP_PURCHASABLE.sentinel.name,
       game.i18n.format("CPRX.SentRoll", {
-        totale: tiro.totale, dado: tiro.dado, modificatore: tiro.modificatore
+        total: roll.total, die: roll.die, modifier: roll.modifier
       }));
 
     this.render();
@@ -163,16 +163,16 @@ export const azioni = {
    * comando installato sparisce. Non tocca la scheda — quello che pulisce
    * sta nella finzione, e il tavolo ne prende atto dalla carta in chat.
    */
-  async _onSentRiavvia() {
-    if (!this.puoScrivere) return;
+  async _onSentReboot() {
+    if (!this.canWrite) return;
 
-    const stato = statoSentinel(this.attore);
-    await this.attore.setFlag(MODULO, "sentinel", { ...stato, riavvio: adesso() });
-    const avanzato = await avanzaTempo(SENTINEL_RIAVVIO);
+    const status = statusSentinel(this.actor);
+    await this.actor.setFlag(MODULE, "sentinel", { ...status, reboot: now() });
+    const advanced = await advanceTime(SENTINEL_REBOOT);
 
-    await annuncia(this.attore, "fa-solid fa-shield-virus", APP_ACQUISTABILI.sentinel.nome,
-      game.i18n.format("CPRX.SentRebooted", { minuti: SENTINEL_RIAVVIO / 60 })
-      + (avanzato ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""));
+    await announce(this.actor, "fa-solid fa-shield-virus", APP_PURCHASABLE.sentinel.name,
+      game.i18n.format("CPRX.SentRebooted", { minutes: SENTINEL_REBOOT / 60 })
+      + (advanced ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""));
 
     this.render();
   },

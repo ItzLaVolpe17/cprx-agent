@@ -7,28 +7,28 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO, TIPO, adesso
+  APP_PURCHASABLE, MODULE, TYPE, now
 } from "../common.js";
 import {
-  nomePerNumero
+  nameForNumber
 } from "../network.js";
 import {
-  etichettaCoperta
+  labelHidden
 } from "../hiding.js";
 import {
-  chiaveGruppo, membriDi, nomeGruppoPredefinito
+  keyGroup, membersOf, nameGroupDefault
 } from "../groups.js";
 import {
-  segnaLetta, segnoPerConto, traffico
+  markRead, markForAccount, traffic
 } from "../traffic.js";
 import {
-  postaLette, segnaPostaLetta
+  mailRead, markMailRead
 } from "../zpost.js";
 import {
-  STRISCIA_DURATA
+  BANNER_DURATION
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * La striscia che scende dall'alto quando arriva qualcosa. Viene dal
@@ -48,74 +48,74 @@ export const metodi = {
    * Non compare sul filo che stai gia' leggendo — ti direbbe una cosa che
    * hai sotto gli occhi — e un numero coperto resta `???` qui come ovunque.
    */
-  _contestoBanner() {
-    const mio = this.attore.id;
-    const letti = this.attore.getFlag(MODULO, "letti") ?? {};
-    const viste = Number(this.attore.getFlag(MODULO, "chiamateViste")) || 0;
+  _contextBanner() {
+    const mio = this.actor.id;
+    const readMarks = this.actor.getFlag(MODULE, "readMarks") ?? {};
+    const views = Number(this.actor.getFlag(MODULE, "callsViews")) || 0;
     // Una striscia gia' vista non torna: ne' riaprendo l'Agent, ne' a ogni
     // ridisegno. Il segno sta sulla scheda (`bannerVisto`) — sull'istanza
     // moriva con la finestra, e la stessa notifica ricadeva a ogni apertura.
-    const chiuso = Math.max(Number(this.attore.getFlag(MODULO, "bannerVisto")) || 0,
-      Number(this._bannerChiuso) || 0);
+    const closed = Math.max(Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0,
+      Number(this._bannerClosed) || 0);
 
-    const lette = postaLette(this.attore);
-    let ultima = null;
-    for (const v of traffico(this.attore)) {
-      if (v.daAttore === mio) continue;
-      if (v.tipo !== TIPO.SMS && v.tipo !== TIPO.EMAIL
-        && !(v.tipo === TIPO.CHIAMATA && v.stato === "squilla")) continue;
+    const read = mailRead(this.actor);
+    let last = null;
+    for (const v of traffic(this.actor)) {
+      if (v.fromActor === mio) continue;
+      if (v.type !== TYPE.SMS && v.type !== TYPE.EMAIL
+        && !(v.type === TYPE.CALL && v.status === "ring")) continue;
 
-      const chiave = v.idGruppo ? chiaveGruppo(v.idGruppo) : v.da;
-      const nuovo = v.tipo === TIPO.SMS
-        ? v.quando > (letti[chiave] ?? 0)
-        : (v.tipo === TIPO.EMAIL ? !lette.has(v.idVoce) : v.quando > viste);
-      if (!nuovo || v.quando <= chiuso) continue;
-      if (!ultima || v.quando > ultima.quando) ultima = { ...v, chiave };
+      const key = v.idGroup ? keyGroup(v.idGroup) : v.from;
+      const fresh = v.type === TYPE.SMS
+        ? v.when > (readMarks[key] ?? 0)
+        : (v.type === TYPE.EMAIL ? !read.has(v.idEntry) : v.when > views);
+      if (!fresh || v.when <= closed) continue;
+      if (!last || v.when > last.when) last = { ...v, key };
     }
 
-    if (!ultima) return {};
+    if (!last) return {};
 
     // Il filo che stai leggendo non ha bisogno di una striscia che te lo
     // annunci.
-    if (this.stato.app === "messaggi" && this.stato.conversazione === ultima.chiave) return {};
+    if (this.status.app === "messages" && this.status.conversation === last.key) return {};
 
     // Una mail ha la sua striscia: chi, l'oggetto, e toccarla la apre.
-    if (ultima.tipo === TIPO.EMAIL) {
-      if (this.stato.app === "zpost" && this.stato.email === ultima.idVoce) return {};
+    if (last.type === TYPE.EMAIL) {
+      if (this.status.app === "zpost" && this.status.email === last.idEntry) return {};
       return {
         banner: {
-          titolo: this._mittenteMail(ultima),
-          testo: ultima.oggetto || game.i18n.localize("CPRX.ZpostWithoutSubject"),
-          app: APP_ACQUISTABILI.zpost.nome,
-          icona: APP_ACQUISTABILI.zpost.icona,
-          genere: "sms",
-          numero: "",
-          email: ultima.idVoce,
-          quando: ultima.quando
+          title: this._senderMail(last),
+          text: last.subject || game.i18n.localize("CPRX.ZpostWithoutSubject"),
+          app: APP_PURCHASABLE.zpost.name,
+          icon: APP_PURCHASABLE.zpost.icon,
+          genre: "sms",
+          number: "",
+          email: last.idEntry,
+          when: last.when
         }
       };
     }
 
-    const coperto = !ultima.idGruppo && this._coperto(ultima.da, !!ultima.anonimo);
-    const chi = coperto
-      ? etichettaCoperta()
-      : (nomePerNumero(this.attore, ultima.da) || ultima.daNome || ultima.da || "—");
+    const hidden = !last.idGroup && this._hidden(last.from, !!last.anonymous);
+    const chi = hidden
+      ? labelHidden()
+      : (nameForNumber(this.actor, last.from) || last.fromName || last.from || "—");
 
-    const gruppo = !!ultima.idGruppo;
-    const chiamata = ultima.tipo === TIPO.CHIAMATA;
+    const group = !!last.idGroup;
+    const call = last.type === TYPE.CALL;
 
     return {
       banner: {
-        titolo: gruppo ? (ultima.nomeGruppo || nomeGruppoPredefinito(membriDi(ultima))) : chi,
-        testo: chiamata
+        title: group ? (last.nameGroup || nameGroupDefault(membersOf(last))) : chi,
+        text: call
           ? game.i18n.localize("CPRX.NoticeCallMissed")
-          : (gruppo ? `${chi}: ` : "") + (ultima.testo ?? "").slice(0, 70),
-        app: game.i18n.localize(chiamata ? "CPRX.AppPhone" : "CPRX.AppMessages"),
-        icona: chiamata ? "fa-solid fa-phone-slash"
-          : (gruppo ? "fa-solid fa-users" : "fa-solid fa-comment-sms"),
-        genere: chiamata ? "persa" : "sms",
-        numero: chiamata ? "" : ultima.chiave,
-        quando: ultima.quando
+          : (group ? `${chi}: ` : "") + (last.text ?? "").slice(0, 70),
+        app: game.i18n.localize(call ? "CPRX.AppPhone" : "CPRX.AppMessages"),
+        icon: call ? "fa-solid fa-phone-slash"
+          : (group ? "fa-solid fa-users" : "fa-solid fa-comment-sms"),
+        genre: call ? "missed" : "sms",
+        number: call ? "" : last.key,
+        when: last.when
       }
     };
   },
@@ -125,36 +125,36 @@ export const metodi = {
    * volta** — un ridisegno a ogni riga archiviata dal postino la faceva
    * ricadere di continuo — e dopo qualche secondo si ritira da sola.
    */
-  _gestisciStriscia(banner) {
+  _handleBanner(banner) {
     if (!banner) return;
-    const nodo = this.element.querySelector(".agent-banner");
-    if (this._strisciaAnimata === banner.quando) nodo?.classList.add("ferma");
-    this._strisciaAnimata = banner.quando;
+    const node = this.element.querySelector(".agent-banner");
+    if (this._bannerAnimata === banner.when) node?.classList.add("stop");
+    this._bannerAnimata = banner.when;
 
-    if (this._timerStriscia && this._timerStrisciaPer === banner.quando) return;
-    window.clearTimeout(this._timerStriscia);
-    this._timerStrisciaPer = banner.quando;
-    this._timerStriscia = window.setTimeout(() => {
-      this._timerStriscia = null;
-      this._segnaStrisciaVista(banner.quando);
-    }, STRISCIA_DURATA);
+    if (this._timerBanner && this._timerBannerFor === banner.when) return;
+    window.clearTimeout(this._timerBanner);
+    this._timerBannerFor = banner.when;
+    this._timerBanner = window.setTimeout(() => {
+      this._timerBanner = null;
+      this._markBannerView(banner.when);
+    }, BANNER_DURATION);
   },
 
-  async _segnaStrisciaVista(quando, { ridisegna = true } = {}) {
-    this._bannerChiuso = Math.max(Number(this._bannerChiuso) || 0, quando);
-    const gia = Number(this.attore.getFlag(MODULO, "bannerVisto")) || 0;
+  async _markBannerView(when, { redraw = true } = {}) {
+    this._bannerClosed = Math.max(Number(this._bannerClosed) || 0, when);
+    const gia = Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0;
     // La scrive chi possiede la scheda. Il master che guarda dentro il
     // telefono di un giocatore se la tiene sull'istanza: altrimenti, solo
     // aprendolo, la striscia sparirebbe al giocatore prima che la veda.
-    if (segnoPerConto(this.attore) && quando > gia) {
-      await this.attore.setFlag(MODULO, "bannerVisto", quando);
-    } else if (ridisegna) {
-      this.aggiorna();
+    if (markForAccount(this.actor) && when > gia) {
+      await this.actor.setFlag(MODULE, "bannerSeen", when);
+    } else if (redraw) {
+      this.refresh();
     }
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- la striscia di notifica --------------------------------------- */
 
@@ -163,26 +163,26 @@ export const azioni = {
    * numero, i recenti del telefono se era una chiamata persa. E' la stessa
    * regola delle notifiche del quadro, e passa dagli stessi due handler.
    */
-  async _onBannerApri(event, target) {
-    await this._segnaStrisciaVista(Number(target.dataset.quando) || adesso(), { ridisegna: false });
+  async _onBannerOpen(event, target) {
+    await this._markBannerView(Number(target.dataset.when) || now(), { redraw: false });
 
     if (target.dataset.email) {
       this._vai("zpost", { email: target.dataset.email });
-      await segnaPostaLetta(this.attore, target.dataset.email);
+      await markMailRead(this.actor, target.dataset.email);
       return;
     }
 
-    const numero = target.dataset.numero || "";
-    if (numero) {
-      this.stato = { app: "messaggi", modifica: null, conversazione: numero };
-      this._scorrimento = 0;
-      await segnaLetta(this.attore, numero);
+    const number = target.dataset.number || "";
+    if (number) {
+      this.status = { app: "messages", edit: null, conversation: number };
+      this._scroll = 0;
+      await markRead(this.actor, number);
       this.render();
       return;
     }
 
-    this._vai("telefono", { telefonoScheda: "recenti" });
-    this._segnaChiamateViste();
+    this._vai("phone", { phoneSheet: "recent" });
+    this._markCallsViews();
   },
 
   /**
@@ -190,8 +190,8 @@ export const azioni = {
    * resta, e il quadro continua a portare la riga. Segna solo che quella
    * striscia l'hai vista, e non ricade piu'.
    */
-  async _onBannerChiudi(event, target) {
+  async _onBannerClose(event, target) {
     event.stopPropagation();
-    await this._segnaStrisciaVista(Number(target.dataset.quando) || adesso());
+    await this._markBannerView(Number(target.dataset.when) || now());
   },
 };

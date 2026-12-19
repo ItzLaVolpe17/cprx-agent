@@ -23,9 +23,9 @@
   font-size: 1.35rem;
 }
 .cprx-agent .agent-elf-crest > b { font-family: var(--agent-mono); font-size: 1.4rem; }
-.cprx-agent .agent-elf-crest.grande { width: 4rem; height: 4rem; font-size: 1.7rem; margin: 0 auto 0.3rem; }
+.cprx-agent .agent-elf-crest.big { width: 4rem; height: 4rem; font-size: 1.7rem; margin: 0 auto 0.3rem; }
 .cprx-agent .agent-elf-who { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-.cprx-agent .agent-elf-who .tenue { color: var(--agent-faint); }
+.cprx-agent .agent-elf-who .faint { color: var(--agent-faint); }
 
 .cprx-agent .agent-elf-level {
   display: grid;
@@ -87,8 +87,8 @@
   color: var(--agent-faint);
   font-variant-numeric: tabular-nums;
 }
-.cprx-agent .agent-elo-count.giusto { color: var(--agent-accent); }
-.cprx-agent .agent-elo-count.troppo { color: var(--agent-critical, #ff3b52); }
+.cprx-agent .agent-elo-count.right { color: var(--agent-accent); }
+.cprx-agent .agent-elo-count.tooMuch { color: var(--agent-critical, #ff3b52); }
 .cprx-agent .agent-elo-stat-form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -298,7 +298,7 @@
   gap: 0.6rem;
 }
 .cprx-agent .agent-elo-armory-who { display: flex; flex-direction: column; gap: 0.1rem; flex: 1 1 auto; min-width: 0; }
-.cprx-agent .agent-elo-armory-who .tenue { color: var(--agent-faint); font-size: 0.72rem; }
+.cprx-agent .agent-elo-armory-who .faint { color: var(--agent-faint); font-size: 0.72rem; }
 .cprx-agent .agent-elo-armory-price {
   font-family: var(--agent-mono);
   font-size: 0.8rem;
@@ -309,7 +309,7 @@
 .cprx-agent .agent-elo-armory > li.posseduto { box-shadow: inset 3px 0 0 #ffd76a; }
 .cprx-agent .agent-shell .agent-elo-armory button:disabled { opacity: 0.3; }
 .cprx-agent .agent-shell .agent-elo-spells > li > button { width: auto; flex: 0 0 auto; }
-.cprx-agent .agent-elo-spells > li.potenziato { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .agent-elo-spells > li.upgraded { box-shadow: inset 3px 0 0 var(--agent-accent); }
 
 .cprx-agent .agent-elo-stone {
   display: flex;
@@ -331,7 +331,7 @@
   color: #d9b8ff;
   font-size: 1.2rem;
 }
-.cprx-agent .agent-elo-stone.corrotta { box-shadow: inset 3px 0 0 #6ee7a8; }
-.cprx-agent .agent-elo-stone.corrotta .agent-elo-stone-gem { color: #6ee7a8; background: color-mix(in srgb, #6ee7a8 25%, var(--agent-panel)); }
+.cprx-agent .agent-elo-stone.corrupted { box-shadow: inset 3px 0 0 #6ee7a8; }
+.cprx-agent .agent-elo-stone.corrupted .agent-elo-stone-gem { color: #6ee7a8; background: color-mix(in srgb, #6ee7a8 25%, var(--agent-panel)); }
 .cprx-agent .agent-elo-remove { color: var(--agent-critical, #ff3b52); }
 

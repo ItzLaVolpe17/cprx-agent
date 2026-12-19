@@ -7,38 +7,38 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO, SFONDI, TEMI, adesso, esc, percorsoSfondo,
-  sfondoDi
+  APP_PURCHASABLE, MODULE, WALLPAPERS, THEMES, now, esc, pathWallpaper,
+  wallpaperOf
 } from "../common.js";
 import {
-  assegnaNumero, numeroDi
+  assignNumber, numberOf
 } from "../network.js";
 import {
-  iniziali
+  initials
 } from "../hiding.js";
 import {
-  filo, limiteFilo
+  thread, limitThread
 } from "../archive.js";
 import {
-  salutoCon, serialeDi
+  greetingWith, serialOf
 } from "../character.js";
 import {
-  ripristinaAgent
+  resetAgent
 } from "../setup.js";
 import {
-  datiBackup, importaAgent, preparaBackup
+  dataBackup, importAgent, prepareBackup
 } from "../backup.js";
 import {
-  nomeAppPer
+  nameAppFor
 } from "../corp.js";
 import {
-  appInstallate, leggiVoci, scriviVoci
+  appInstalled, readEntries, writeEntries
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * Le impostazioni come su un telefono vero: in cima chi sei, sotto un
@@ -51,151 +51,151 @@ export const metodi = {
    * chiamate, righe di scansione) erano solo nel menu di Foundry, e qui
    * finalmente si trovano dove le cerca chi ha il telefono in mano.
    */
-  _contestoImpostazioni() {
-    const temaAttuale = game.settings.get(MODULO, "tema");
-    const sezione = this.stato.impSezione ?? null;
-    const contatti = leggiVoci(this.attore, "contatti");
-    const coperti = contatti.filter(c => c.nascosto).length;
-    const comprate = appInstallate(this.attore).filter(k => APP_ACQUISTABILI[k] && !APP_ACQUISTABILI[k].diSerie);
-    const limite = Math.max(1, Number(game.settings.get(MODULO, "limiteFilo")) || 300);
-    const archivio = filo(this.attore).length;
-    const leva = (chiave) => !!game.settings.get(MODULO, chiave);
-    const nomeTema = game.i18n.localize(TEMI[temaAttuale] ?? "");
+  _contextSettings() {
+    const themeCurrent = game.settings.get(MODULE, "theme");
+    const section = this.status.setSection ?? null;
+    const contacts = readEntries(this.actor, "contacts");
+    const hiddenNumbers = contacts.filter(c => c.concealed).length;
+    const comprate = appInstalled(this.actor).filter(k => APP_PURCHASABLE[k] && !APP_PURCHASABLE[k].ofDefault);
+    const limit = Math.max(1, Number(game.settings.get(MODULE, "limitThread")) || 300);
+    const archive = thread(this.actor).length;
+    const toggle = (key) => !!game.settings.get(MODULE, key);
+    const nameTheme = game.i18n.localize(THEMES[themeCurrent] ?? "");
 
-    const voce = (chiave, icona, valore) => ({
-      chiave, icona, valore,
-      nome: game.i18n.localize(`CPRX.SetSection_${chiave}`)
+    const entry = (key, icon, value) => ({
+      key, icon, value,
+      name: game.i18n.localize(`CPRX.SetSection_${key}`)
     });
 
     return {
-      vistaImpostazioni: true,
-      impSezione: sezione,
-      impTitolo: sezione ? game.i18n.localize(`CPRX.SetSection_${sezione}`) : game.i18n.localize("CPRX.Settings"),
-      impElenco: !sezione,
-      [`imp_${sezione ?? "elenco"}`]: true,
+      viewSettings: true,
+      setSection: section,
+      setTitle: section ? game.i18n.localize(`CPRX.SetSection_${section}`) : game.i18n.localize("CPRX.Settings"),
+      setList: !section,
+      [`imp_${section ?? "list"}`]: true,
 
       // L'elenco: tre gruppi, come le impostazioni di un telefono.
-      impGruppi: [
-        { nome: game.i18n.localize("CPRX.SetGroupYour"), voci: [
-          voce("aspetto", "fa-solid fa-palette", nomeTema),
-          voce("suoni", "fa-solid fa-bell", leva("suoni") ? game.i18n.localize("CPRX.On") : game.i18n.localize("CPRX.Off"))
+      setGroups: [
+        { name: game.i18n.localize("CPRX.SetGroupYour"), entries: [
+          entry("look", "fa-solid fa-palette", nameTheme),
+          entry("sounds", "fa-solid fa-bell", toggle("sounds") ? game.i18n.localize("CPRX.On") : game.i18n.localize("CPRX.Off"))
         ] },
-        { nome: game.i18n.localize("CPRX.SetGroupNetwork"), voci: [
-          voce("privacy", "fa-solid fa-user-secret",
-            coperti ? game.i18n.format("CPRX.SetHidden", { n: coperti }) : numeroDi(this.attore)),
-          voce("app", "fa-solid fa-table-cells", String(comprate.length))
+        { name: game.i18n.localize("CPRX.SetGroupNetwork"), entries: [
+          entry("privacy", "fa-solid fa-user-secret",
+            hiddenNumbers ? game.i18n.format("CPRX.SetHidden", { n: hiddenNumbers }) : numberOf(this.actor)),
+          entry("app", "fa-solid fa-table-cells", String(comprate.length))
         ] },
-        { nome: game.i18n.localize("CPRX.SetGroupDevice"), voci: [
-          voce("dispositivo", "fa-solid fa-microchip", this._modelloAgent()),
-          ...(this.puoScrivere ? [voce("backup", "fa-solid fa-box-archive", "")] : [])
+        { name: game.i18n.localize("CPRX.SetGroupDevice"), entries: [
+          entry("device", "fa-solid fa-microchip", this._templateAgent()),
+          ...(this.canWrite ? [entry("backup", "fa-solid fa-box-archive", "")] : [])
         ] }
       ],
 
-      temi: Object.entries(TEMI).map(([chiave, etichetta]) => ({
-        chiave,
-        etichetta: game.i18n.localize(etichetta),
-        attivo: chiave === temaAttuale
+      themes: Object.entries(THEMES).map(([key, label]) => ({
+        key,
+        label: game.i18n.localize(label),
+        enabled: key === themeCurrent
       })),
-      accento: game.settings.get(MODULO, "accento") ?? "",
-      handle: this.attore.getFlag(MODULO, "handle") ?? "",
-      nomeVero: this.attore.getFlag(MODULO, "nomeVero") ?? "",
+      accent: game.settings.get(MODULE, "accent") ?? "",
+      handle: this.actor.getFlag(MODULE, "handle") ?? "",
+      nameReal: this.actor.getFlag(MODULE, "nameReal") ?? "",
       // Due caselle e un interruttore: l'Agent ti chiama con l'una o con
       // l'altra. Non c'e' piu' un terzo nome da inventare.
-      salutoHandle: salutoCon(this.attore) === "handle",
-      numero: numeroDi(this.attore),
+      greetingHandle: greetingWith(this.actor) === "handle",
+      number: numberOf(this.actor),
       // La scheda d'identita' in cima: chi sei e su che linea, come sul
       // telefono vero.
-      iniziale: iniziali(this.appellativo),
-      identitaNome: this.appellativo,
-      identitaRiga: `${this._modelloAgent()} · ${numeroDi(this.attore)}`,
-      agentInterno: !!this.attore.getFlag(MODULO, "agentInterno"),
-      gps: !!this.attore.getFlag(MODULO, "gps"),
+      initial: initials(this.appellativo),
+      identityName: this.appellativo,
+      identityRow: `${this._templateAgent()} · ${numberOf(this.actor)}`,
+      agentInternal: !!this.actor.getFlag(MODULE, "agentInternal"),
+      gps: !!this.actor.getFlag(MODULE, "gps"),
 
       // Suoni e notifiche: le impostazioni client del modulo. Valgono per
       // chi ha il monitor davanti, non per il personaggio — e la sezione
       // lo dice.
-      scanlines: leva("scanlines"),
-      impLeve: ["suoni", "apriSuChiamata", "avvisaModifiche"].map(chiave => ({
-        chiave, acceso: leva(chiave),
-        nome: game.i18n.localize(`CPRX.SetToggle_${chiave}`),
-        nota: game.i18n.localize(`CPRX.SetToggleNotes_${chiave}`)
+      scanlines: toggle("scanlines"),
+      setLeve: ["sounds", "openOnCall", "notifyChanges"].map(key => ({
+        key, on: toggle(key),
+        name: game.i18n.localize(`CPRX.SetToggle_${key}`),
+        note: game.i18n.localize(`CPRX.SetToggleNotes_${key}`)
       })),
 
       // Privacy: verso chi il numero esce coperto. Il segno sta sulla voce
       // di rubrica, e qui si vede tutto insieme.
-      impContatti: contatti.map(c => ({
-        id: c.id, nome: c.nome || "—", nascosto: !!c.nascosto
+      setContacts: contacts.map(c => ({
+        id: c.id, name: c.name || "—", concealed: !!c.concealed
       })),
-      impCoperti: coperti,
+      setHidden: hiddenNumbers,
 
       // Le App comprate e installate: quelle di serie non si tolgono e
       // non stanno qui.
-      impApp: comprate.map(k => ({
-        chiave: k,
-        nome: nomeAppPer(this.attore, k),
-        produttore: APP_ACQUISTABILI[k].produttore ?? "",
-        icona: APP_ACQUISTABILI[k].icona,
-        mensile: !!APP_ACQUISTABILI[k].mensile,
-        fissa: !!APP_ACQUISTABILI[k].soloMaster && !game.user.isGM
+      setApp: comprate.map(k => ({
+        key: k,
+        name: nameAppFor(this.actor, k),
+        maker: APP_PURCHASABLE[k].maker ?? "",
+        icon: APP_PURCHASABLE[k].icon,
+        monthly: !!APP_PURCHASABLE[k].monthly,
+        fissa: !!APP_PURCHASABLE[k].onlyMaster && !game.user.isGm
       })),
 
       // Info dispositivo: solo cose che l'Agent sa di se'.
-      impInfo: [
-        { nome: game.i18n.localize("CPRX.Device"), valore: this._modelloAgent() },
-        { nome: game.i18n.localize("CPRX.NumberDefault"), valore: serialeDi(this.attore) },
-        { nome: game.i18n.localize("CPRX.NumberAgent"), valore: numeroDi(this.attore) || "—" },
-        { nome: game.i18n.localize("CPRX.SetArchive"), valore: `${archivio} / ${limite}` },
-        { nome: game.i18n.localize("CPRX.SetAppInstalled"), valore: String(appInstallate(this.attore).length) },
-        { nome: game.i18n.localize("CPRX.SetSystem"), valore: `CPRX OS ${game.modules.get(MODULO)?.version ?? ""}`.trim() }
+      setInfo: [
+        { name: game.i18n.localize("CPRX.Device"), value: this._templateAgent() },
+        { name: game.i18n.localize("CPRX.NumberDefault"), value: serialOf(this.actor) },
+        { name: game.i18n.localize("CPRX.NumberAgent"), value: numberOf(this.actor) || "—" },
+        { name: game.i18n.localize("CPRX.SetArchive"), value: `${archive} / ${limit}` },
+        { name: game.i18n.localize("CPRX.SetAppInstalled"), value: String(appInstalled(this.actor).length) },
+        { name: game.i18n.localize("CPRX.SetSystem"), value: `CPRX OS ${game.modules.get(MODULE)?.version ?? ""}`.trim() }
       ],
-      impArchivioPercento: Math.min(100, Math.round((archivio / limite) * 100)),
+      setArchivePercent: Math.min(100, Math.round((archive / limit) * 100)),
 
       // Lo sfondo. La prima tessera e' «nessuno»: senza, l'unico modo di
       // tornare al fondo del tema sarebbe non averne mai scelto uno.
-      sfondoScelto: sfondoDi(this.attore),
-      sfondoNome: SFONDI.find(s => s.chiave === sfondoDi(this.attore))?.etichetta
+      wallpaperChosen: wallpaperOf(this.actor),
+      wallpaperName: WALLPAPERS.find(s => s.key === wallpaperOf(this.actor))?.label
         ?? game.i18n.localize("CPRX.WallpaperNobody"),
-      sfondi: [
+      wallpapers: [
         {
-          chiave: "",
-          etichetta: game.i18n.localize("CPRX.WallpaperNobody"),
+          key: "",
+          label: game.i18n.localize("CPRX.WallpaperNobody"),
           url: "",
-          scelto: sfondoDi(this.attore) === ""
+          chosen: wallpaperOf(this.actor) === ""
         },
-        ...SFONDI.map(s => ({
-          chiave: s.chiave,
-          etichetta: s.etichetta,
-          url: percorsoSfondo(s.chiave),
-          scelto: s.chiave === sfondoDi(this.attore)
+        ...WALLPAPERS.map(s => ({
+          key: s.key,
+          label: s.label,
+          url: pathWallpaper(s.key),
+          chosen: s.key === wallpaperOf(this.actor)
         }))
       ]
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /**
    * Lo sfondo. Sta sull'attore e non nelle impostazioni client: il tema e'
    * il gusto di chi ha il monitor davanti, lo sfondo e' il telefono di un
    * personaggio — e due personaggi dello stesso giocatore ne hanno due.
    */
-  async _onSfondo(event, target) {
-    if (!this.puoScrivere) return;
-    await this.attore.setFlag(MODULO, "sfondo", target.dataset.sfondo ?? "");
+  async _onWallpaper(event, target) {
+    if (!this.canWrite) return;
+    await this.actor.setFlag(MODULE, "wallpaper", target.dataset.wallpaper ?? "");
     this.render();
   },
 
-  async _onRigeneraNumero() {
-    if (!this.puoScrivere) return;
+  async _onRegenerateNumber() {
+    if (!this.canWrite) return;
 
-    const conferma = await Agent._chiediConferma(
+    const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.RegenerateNumber"),
       game.i18n.localize("CPRX.RegenerateNumberText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    await assegnaNumero(this.attore, { forza: true });
+    await assignNumber(this.actor, { forza: true });
     this.render();
   },
 
@@ -203,8 +203,8 @@ export const azioni = {
   /* Aspetto e preferenze                                              */
   /* ---------------------------------------------------------------- */
 
-  async _onScegliTema(event, target) {
-    await game.settings.set(MODULO, "tema", target.dataset.tema);
+  async _onChooseTheme(event, target) {
+    await game.settings.set(MODULE, "theme", target.dataset.theme);
     this.render();
   },
 
@@ -216,19 +216,19 @@ export const azioni = {
    * La conferma non e' cerimonia: qui si perdono rubrica, note, lavori e
    * archivio, e non c'e' modo di rimetterli.
    */
-  async _onRipristina() {
-    if (!this.puoScrivere) return;
+  async _onReset() {
+    if (!this.canWrite) return;
 
-    const ok = await Agent._chiediConferma(
+    const ok = await Agent._askConfirm(
       game.i18n.localize("CPRX.Reset"),
       game.i18n.localize("CPRX.ResetConfirm"));
     if (!ok) return;
 
-    await ripristinaAgent(this.attore);
-    this.stato = { app: null, modifica: null };
-    this._setupPasso = 0;
-    this._sbloccato = false;
-    this._pagina = 0;
+    await resetAgent(this.actor);
+    this.status = { app: null, edit: null };
+    this._setupStep = 0;
+    this._unlocked = false;
+    this._page = 0;
     this.render();
     ui.notifications.info(game.i18n.localize("CPRX.ResetDone"));
   },
@@ -237,26 +237,26 @@ export const azioni = {
    * L'Agent in un file. Si scarica dal browser con un collegamento creato al
    * volo: non passa dal server e non tocca la cartella dei dati.
    */
-  _onAgentEsporta() {
-    if (!this.puoScrivere) return;
-    const contenuto = datiBackup(this.attore.flags?.[MODULO] ?? {}, {
-      nome: this.attore.name,
-      versioneModulo: game.modules.get(MODULO)?.version ?? "",
-      quando: adesso()
+  _onAgentExport() {
+    if (!this.canWrite) return;
+    const content = dataBackup(this.actor.flags?.[MODULE] ?? {}, {
+      name: this.actor.name,
+      moduleVersion: game.modules.get(MODULE)?.version ?? "",
+      when: now()
     });
-    const nomeFile = `agent-${(this.attore.name || "senza-nome").toLowerCase()
+    const nameFile = `agent-${(this.actor.name || "without-name").toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "agent"}.json`;
-    const blob = new Blob([JSON.stringify(contenuto, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
     const indirizzo = URL.createObjectURL(blob);
     const collegamento = document.createElement("a");
     collegamento.href = indirizzo;
-    collegamento.download = nomeFile;
+    collegamento.download = nameFile;
     document.body.appendChild(collegamento);
     collegamento.click();
     collegamento.remove();
     window.setTimeout(() => URL.revokeObjectURL(indirizzo), 1000);
-    ui.notifications.info(game.i18n.format("CPRX.BackupExported", { file: nomeFile }));
+    ui.notifications.info(game.i18n.format("CPRX.BackupExported", { file: nameFile }));
   },
 
   /**
@@ -265,53 +265,53 @@ export const azioni = {
    * crea al volo e non sta nel template — un `input[type=file]` passerebbe
    * dalla regola generica sugli input (trappola 20).
    */
-  async _onAgentImporta() {
-    if (!this.puoScrivere) return;
-    const file = await new Promise((risolvi) => {
-      const campo = document.createElement("input");
-      campo.type = "file";
-      campo.accept = "application/json,.json";
-      campo.addEventListener("change", () => risolvi(campo.files?.[0] ?? null), { once: true });
-      campo.addEventListener("cancel", () => risolvi(null), { once: true });
-      campo.click();
+  async _onAgentImport() {
+    if (!this.canWrite) return;
+    const file = await new Promise((resolve) => {
+      const field = document.createElement("input");
+      field.type = "file";
+      field.accept = "application/json,.json";
+      field.addEventListener("change", () => resolve(field.files?.[0] ?? null), { once: true });
+      field.addEventListener("cancel", () => resolve(null), { once: true });
+      field.click();
     });
     if (!file) return;
 
-    let letto;
+    let bed;
     try {
-      letto = JSON.parse(await file.text());
+      bed = JSON.parse(await file.text());
     } catch {
       ui.notifications.error(game.i18n.localize("CPRX.BackupNotValid"));
       return;
     }
 
-    const master = game.user.isGM;
-    const piano = preparaBackup(letto, {
-      master, limiteFilo: limiteFilo(),
-      gladiatoreValido: (id) => !!game.actors.get(id)
+    const master = game.user.isGm;
+    const plan = prepareBackup(bed, {
+      master, limitThread: limitThread(),
+      gladiatorValid: (id) => !!game.actors.get(id)
     });
-    if (piano.errore) {
-      ui.notifications.error(game.i18n.localize(piano.errore));
+    if (plan.error) {
+      ui.notifications.error(game.i18n.localize(plan.error));
       return;
     }
 
     // Il nome nel file l'ha scritto chiunque: si sfugge prima di metterlo
     // nella finestra di conferma, che e' HTML.
-    const righe = [game.i18n.format("CPRX.BackupConfirm", {
-      nome: esc(piano.nome || "—"),
-      data: piano.esportato ? esc(new Date(piano.esportato).toLocaleString(game.i18n.lang)) : "—",
-      attore: esc(this.attore.name)
+    const rows = [game.i18n.format("CPRX.BackupConfirm", {
+      name: esc(plan.name || "—"),
+      data: plan.exported ? esc(new Date(plan.exported).toLocaleString(game.i18n.lang)) : "—",
+      actor: esc(this.actor.name)
     })];
-    if (!master) righe.push(game.i18n.localize("CPRX.BackupOnlyPersonal"));
-    if (piano.saltate.length) {
-      righe.push(game.i18n.format("CPRX.BackupSkipped", { chiavi: esc(piano.saltate.join(", ")) }));
+    if (!master) rows.push(game.i18n.localize("CPRX.BackupOnlyPersonal"));
+    if (plan.skipped.length) {
+      rows.push(game.i18n.format("CPRX.BackupSkipped", { keys: esc(plan.skipped.join(", ")) }));
     }
-    const ok = await Agent._chiediConferma(game.i18n.localize("CPRX.BackupImport"), righe.join("</p><p>"));
+    const ok = await Agent._askConfirm(game.i18n.localize("CPRX.BackupImport"), rows.join("</p><p>"));
     if (!ok) return;
 
-    await importaAgent(this.attore, piano);
-    this.stato = { app: null, modifica: null };
-    this._pagina = 0;
+    await importAgent(this.actor, plan);
+    this.status = { app: null, edit: null };
+    this._page = 0;
     this.render();
     ui.notifications.info(game.i18n.localize("CPRX.BackupImported"));
   },
@@ -322,23 +322,23 @@ export const azioni = {
    * sezioni un campo che non c'e' tornava «vuoto» o «spento» e cancellava
    * il valore — l'Agent interno si spegneva salvando l'accento.
    */
-  async _onSalvaPreferenze() {
-    const campo = (nome) => this.element.querySelector(`[name="${nome}"]`);
+  async _onSavePreferences() {
+    const field = (name) => this.element.querySelector(`[name="${name}"]`);
 
-    if (campo("accento")) await game.settings.set(MODULO, "accento", (campo("accento").value ?? "").trim());
-    if (!this.puoScrivere) return this.render();
+    if (field("accent")) await game.settings.set(MODULE, "accent", (field("accent").value ?? "").trim());
+    if (!this.canWrite) return this.render();
 
-    if (campo("handle")) await this.attore.setFlag(MODULO, "handle", (campo("handle").value ?? "").trim());
-    if (campo("nomeVero")) await this.attore.setFlag(MODULO, "nomeVero", (campo("nomeVero").value ?? "").trim());
-    if (campo("saluto")) await this.attore.setFlag(MODULO, "saluto", campo("saluto").checked ? "nome" : "handle");
+    if (field("handle")) await this.actor.setFlag(MODULE, "handle", (field("handle").value ?? "").trim());
+    if (field("nameReal")) await this.actor.setFlag(MODULE, "nameReal", (field("nameReal").value ?? "").trim());
+    if (field("greeting")) await this.actor.setFlag(MODULE, "greeting", field("greeting").checked ? "name" : "handle");
     ui.notifications.info(game.i18n.localize("CPRX.SetSaved"));
     this.render();
   },
 
   /** Entra in una sezione delle impostazioni, o torna all'elenco. */
-  _onImpSezione(event, target) {
-    this.stato.impSezione = target.dataset.sezione || null;
-    this._scorrimento = 0;
+  _onSettingsSection(event, target) {
+    this.status.setSection = target.dataset.section || null;
+    this._scroll = 0;
     this.render();
   },
 
@@ -347,19 +347,19 @@ export const azioni = {
    * di chi ha il monitor davanti: le cambia chiunque, anche senza
    * possedere la scheda. L'elenco e' chiuso.
    */
-  async _onImpLeva(event, target) {
-    const chiave = target.dataset.chiave;
-    if (!["suoni", "apriSuChiamata", "avvisaModifiche", "scanlines"].includes(chiave)) return;
-    await game.settings.set(MODULO, chiave, !game.settings.get(MODULO, chiave));
+  async _onSettingsToggle(event, target) {
+    const key = target.dataset.key;
+    if (!["sounds", "openOnCall", "notifyChanges", "scanlines"].includes(key)) return;
+    await game.settings.set(MODULE, key, !game.settings.get(MODULE, key));
     this.render();
   },
 
   /** Copre o scopre il numero verso un contatto, dalla sezione Privacy. */
-  async _onImpNascondi(event, target) {
-    if (!this.puoScrivere) return;
-    const voci = leggiVoci(this.attore, "contatti")
-      .map(c => (c.id === target.dataset.id ? { ...c, nascosto: !c.nascosto } : c));
-    await scriviVoci(this.attore, "contatti", voci);
+  async _onSettingsHide(event, target) {
+    if (!this.canWrite) return;
+    const entries = readEntries(this.actor, "contacts")
+      .map(c => (c.id === target.dataset.id ? { ...c, concealed: !c.concealed } : c));
+    await writeEntries(this.actor, "contacts", entries);
     this.render();
   },
 };

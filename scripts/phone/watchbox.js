@@ -7,70 +7,70 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO, adesso
+  APP_PURCHASABLE, MODULE, now
 } from "../common.js";
 import {
-  momento, momentoTesto, oraMondo
+  moment, momentText, timeWorld
 } from "../clock.js";
 import {
-  annuncia
+  announce
 } from "../traffic.js";
 import {
-  haAgentInterno
+  haAgentInternal
 } from "../item.js";
 import {
-  avanzaTempo
+  advanceTime
 } from "../time.js";
 import {
-  WATCHBOX_LATO, WATCHBOX_MAPPATURA, WATCHBOX_VD_FURTIVITA, statoWatchbox
+  WATCHBOX_SIDE, WATCHBOX_MAPPING, WATCHBOX_DV_STEALTH, statusWatchbox
 } from "../dlc.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * WatchBox: cinque minuti per mappare la stanza, poi l'Agent resta li' e
    * suona se qualcuno entra. Due limiti del manuale che valgono davvero:
    * non funziona con un Agent Interno, e si elude con Furtivita' VD 13.
    */
-  _contestoWatchbox() {
-    const stato = statoWatchbox(this.attore);
-    const interno = haAgentInterno(this.attore);
-    const allarmi = Array.isArray(stato?.allarmi) ? stato.allarmi : [];
-    const ultimo = allarmi.at(-1);
-    let cellaAccesa = -1;
-    if (ultimo) {
+  _contextWatchbox() {
+    const status = statusWatchbox(this.actor);
+    const internal = haAgentInternal(this.actor);
+    const alarms = Array.isArray(status?.alarms) ? status.alarms : [];
+    const last = alarms.at(-1);
+    let cellOn = -1;
+    if (last) {
       let h = 0;
-      for (const c of String(ultimo.id)) h = (h * 31 + c.codePointAt(0)) >>> 0;
-      cellaAccesa = h % 36;
+      for (const c of String(last.id)) h = (h * 31 + c.codePointAt(0)) >>> 0;
+      cellOn = h % 36;
     }
 
     return {
-      vistaWatchbox: true,
-      watchInterno: interno,
-      watchLato: WATCHBOX_LATO,
-      watchVd: WATCHBOX_VD_FURTIVITA,
-      watchMinuti: WATCHBOX_MAPPATURA / 60,
-      watchStanza: this.stato.bersaglio ?? "",
-      watchAttivo: !!stato,
-      watch: stato ? {
-        stanza: stato.stanza,
-        quando: momentoTesto(momento(stato))
+      viewWatchbox: true,
+      watchInternal: internal,
+      watchSide: WATCHBOX_SIDE,
+      watchDv: WATCHBOX_DV_STEALTH,
+      watchMinutes: WATCHBOX_MAPPING / 60,
+      watchRoom: this.status.target ?? "",
+      watchEnabled: !!status,
+      watch: status ? {
+        room: status.room,
+        when: momentText(moment(status))
       } : null,
       // Gli allarmi li fa scattare il master dalla console: e' lui a sapere
       // se qualcuno e' entrato. Qui c'e' il registro, dal piu' recente.
-      watchAllarmi: [...allarmi].reverse().map(a => ({
-        quando: momentoTesto(momento(a)),
-        nota: a.nota || game.i18n.localize("CPRX.WatchMovement")
+      watchAlarms: [...alarms].reverse().map(a => ({
+        when: momentText(moment(a)),
+        note: a.note || game.i18n.localize("CPRX.WatchMovement")
       })),
       // La piantina e' disegno: trentasei celle, e l'ultimo allarme ne
       // accende una scelta dal suo id, cosi' resta la stessa a ogni
       // ridisegno. Non dice dove e' entrato qualcuno — non lo sa nessuno.
-      watchCelle: stato ? Array.from({ length: 36 }, (_, i) => ({ accesa: i === cellaAccesa })) : []
+      watchCells: status ? Array.from({ length: 36 }, (_, i) => ({ on: i === cellOn })) : []
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /* --- WatchBox ----------------------------------------------------- */
 
@@ -79,34 +79,34 @@ export const azioni = {
    * e' scritto nel manuale, e il motivo e' che l'Agent va **lasciato** in
    * mezzo alla stanza.
    */
-  async _onWatchboxAvvia() {
-    if (!this.puoScrivere) return;
+  async _onWatchboxStart() {
+    if (!this.canWrite) return;
 
-    if (haAgentInterno(this.attore)) {
+    if (haAgentInternal(this.actor)) {
       ui.notifications.warn(game.i18n.localize("CPRX.WatchInternal"));
       return;
     }
 
-    const stanza = (this.element.querySelector('[name="bersaglio"]')?.value ?? "").trim();
-    if (!stanza) {
+    const room = (this.element.querySelector('[name="target"]')?.value ?? "").trim();
+    if (!room) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    await this.attore.setFlag(MODULO, "watchbox", { stanza, quando: adesso(), mondo: oraMondo() });
-    const avanzato = await avanzaTempo(WATCHBOX_MAPPATURA);
+    await this.actor.setFlag(MODULE, "watchbox", { room, when: now(), world: timeWorld() });
+    const advanced = await advanceTime(WATCHBOX_MAPPING);
 
-    await annuncia(this.attore, "fa-solid fa-video", APP_ACQUISTABILI.watchbox.nome,
+    await announce(this.actor, "fa-solid fa-video", APP_PURCHASABLE.watchbox.name,
       game.i18n.format("CPRX.WatchStarted", {
-        stanza, lato: WATCHBOX_LATO, vd: WATCHBOX_VD_FURTIVITA
-      }) + (avanzato ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""));
+        room, side: WATCHBOX_SIDE, dv: WATCHBOX_DV_STEALTH
+      }) + (advanced ? ` ${game.i18n.localize("CPRX.TimeAdvanced")}` : ""));
 
     this.render();
   },
 
-  async _onWatchboxSpegni() {
-    if (!this.puoScrivere) return;
-    await this.attore.unsetFlag(MODULO, "watchbox");
+  async _onWatchboxTurnOff() {
+    if (!this.canWrite) return;
+    await this.actor.unsetFlag(MODULE, "watchbox");
     this.render();
   },
 };

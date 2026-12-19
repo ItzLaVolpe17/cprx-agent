@@ -1,6 +1,6 @@
-  {{#if vistaMasterBanca}}
+  {{#if viewMasterBank}}
   <div class="agent-screen">
-    {{#if richieste.length}}
+    {{#if requests.length}}
     {{!-- Le richieste di soldi arrivate al numero libero. Il numero libero
           non ha un portafogli: «Paga» accredita chi ha chiesto. --}}
     <div class="agent-section-row">
@@ -8,18 +8,18 @@
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
-      {{#each richieste}}
+      {{#each requests}}
       <li class="agent-entry agent-request-master">
         <span class="agent-entry-text">
-          <span class="agent-entry-title">{{this.nome}} · {{this.importo}} eb{{#if this.png}} <span class="agent-console-npc">· {{localize "CPRX.NpcFor" png=this.png}}</span>{{/if}}</span>
-          <span class="agent-entry-under">{{this.causale}} · {{this.quando}}</span>
+          <span class="agent-entry-title">{{this.name}} · {{this.amount}} eb{{#if this.npc}} <span class="agent-console-npc">· {{localize "CPRX.NpcFor" npc=this.npc}}</span>{{/if}}</span>
+          <span class="agent-entry-under">{{this.reason}} · {{this.when}}</span>
         </span>
-        {{#if this.pagabile}}
-        <button type="button" class="agent-primary" data-action="requestPay" data-richiesta="{{this.id}}">
+        {{#if this.payable}}
+        <button type="button" class="agent-primary" data-action="requestPay" data-request="{{this.id}}">
           <i class="fa-solid fa-check"></i> {{localize "CPRX.BankPay"}}
         </button>
         {{/if}}
-        <button type="button" data-action="requestDecline" data-richiesta="{{this.id}}">
+        <button type="button" data-action="requestDecline" data-request="{{this.id}}">
           {{localize "CPRX.RequestDecline"}}
         </button>
       </li>
@@ -32,7 +32,7 @@
       <span class="agent-rule"></span>
     </div>
 
-    {{#if vuoto}}
+    {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
     {{else}}
 
@@ -40,24 +40,24 @@
     <div class="agent-row">
       <button type="button" class="agent-wide" data-action="collectMonth">
         <i class="fa-solid fa-house-chimney"></i>
-        {{localize "CPRX.HomeCollect"}} — {{canoneTavolo}} eb
+        {{localize "CPRX.HomeCollect"}} — {{feeTable}} eb
       </button>
     </div>
 
     <ul class="agent-list">
-      {{#each giocatori}}
+      {{#each players}}
       {{!-- Una riga per personaggio, chiusa: nome, soldi e affitto si
             leggono senza aprire niente. Dentro ci sono gli strumenti —
             soldi, casa, punti del QG — che servono uno alla volta. --}}
-      <li class="agent-account-row" data-riga>
-        <details class="agent-account-fold" data-riga-id="{{this.id}}" {{#if this.aperta}}open{{/if}}>
+      <li class="agent-account-row" data-row>
+        <details class="agent-account-fold" data-row-id="{{this.id}}" {{#if this.open}}open{{/if}}>
         <summary class="agent-account-who">
-          <span class="agent-entry-title">{{this.nome}}</span>
+          <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">
-            {{#if this.eddiesNoti}}{{this.eddies}} eb{{else}}{{localize "CPRX.EddiesNotFound"}}{{/if}}
-            · {{this.casaRiga}}
-            {{#if this.arretrati}}
-            <b class="agent-overdue">{{localize "CPRX.HomeArrears"}} {{this.arretrati}}</b>
+            {{#if this.eddiesKnown}}{{this.eddies}} eb{{else}}{{localize "CPRX.EddiesNotFound"}}{{/if}}
+            · {{this.housingRow}}
+            {{#if this.arrears}}
+            <b class="agent-overdue">{{localize "CPRX.HomeArrears"}} {{this.arrears}}</b>
             {{/if}}
           </span>
         </summary>
@@ -66,18 +66,18 @@
         {{!-- Soldi: importo, motivo, e due tasti che dicono cosa fanno. --}}
         <span class="agent-field-name">{{localize "CPRX.ConsoleMoney"}}</span>
         <div class="agent-row">
-          <input type="number" name="importo" min="1" step="1" placeholder="eb" />
-          <input type="text" name="causale" placeholder="{{localize 'CPRX.BankReason'}}" />
+          <input type="number" name="amount" min="1" step="1" placeholder="eb" />
+          <input type="text" name="reason" placeholder="{{localize 'CPRX.BankReason'}}" />
         </div>
         <div class="agent-actions-row">
           <button type="button" class="agent-primary" data-action="pay"
-                  data-id="{{this.id}}" data-segno="piu">
+                  data-id="{{this.id}}" data-mark="piu">
             <i class="fa-solid fa-plus"></i> {{localize "CPRX.BankCredit"}}
           </button>
-          <button type="button" data-action="pay" data-id="{{this.id}}" data-segno="meno">
+          <button type="button" data-action="pay" data-id="{{this.id}}" data-mark="less">
             <i class="fa-solid fa-minus"></i> {{localize "CPRX.BankDebit"}}
           </button>
-          {{#if this.arretrati}}
+          {{#if this.arrears}}
           <button type="button" data-action="forgive" data-id="{{this.id}}">
             <i class="fa-solid fa-eraser"></i> {{localize "CPRX.HomeForgive"}}
           </button>
@@ -88,18 +88,18 @@
               un lavoro che va bene — e il master lo scrive qui senza
               chiedere al giocatore di aprire l'App. Si salva al cambio. --}}
         <span class="agent-field-name">{{localize "CPRX.ConsoleHome"}}</span>
-        {{#if this.corporativo}}
+        {{#if this.corporate}}
         <p class="agent-note">{{localize "CPRX.ConsoleHomeCorp"}}</p>
         {{/if}}
         <div class="agent-row">
-          <select data-casa="alloggio" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeLodging'}}">
-            {{#each this.alloggi}}
-            <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}} · {{this.costo}} eb</option>
+          <select data-housing="lodging" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeLodging'}}">
+            {{#each this.lodgings}}
+            <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>{{this.name}} · {{this.cost}} eb</option>
             {{/each}}
           </select>
-          <select data-casa="vitto" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeFood'}}">
-            {{#each this.vitti}}
-            <option value="{{this.chiave}}" {{#if this.scelto}}selected{{/if}}>{{this.nome}} · {{this.costo}} eb</option>
+          <select data-housing="food" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeFood'}}">
+            {{#each this.foods}}
+            <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>{{this.name}} · {{this.cost}} eb</option>
             {{/each}}
           </select>
         </div>
@@ -119,31 +119,31 @@
     <summary>{{localize "CPRX.HomeTables"}}</summary>
     <p class="agent-note">{{localize "CPRX.HomeTablesNote"}}</p>
 
-    {{#each casaGruppi}}
-    <h4 class="agent-section">{{this.titolo}}</h4>
+    {{#each housingGroups}}
+    <h4 class="agent-section">{{this.title}}</h4>
     <ul class="agent-list">
-      {{#each this.voci}}
-      <li class="agent-entry" data-riga>
+      {{#each this.entries}}
+      <li class="agent-entry" data-row>
         <div class="agent-entry-text">
           {{#if this.homebrew}}
-          <input type="text" name="nome" value="{{this.nome}}" />
+          <input type="text" name="name" value="{{this.name}}" />
           {{else}}
-          <span class="agent-entry-title">{{this.nome}}</span>
-          {{#if this.cambiato}}
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.changed}}
           <span class="agent-entry-under">{{localize "CPRX.HomeOfDefault"}} {{this.base}} eb</span>
           {{/if}}
           {{/if}}
         </div>
         <div class="agent-row">
-          <input type="number" name="costo" min="0" step="1" value="{{this.costo}}" />
+          <input type="number" name="cost" min="0" step="1" value="{{this.cost}}" />
           <button type="button" class="agent-primary agent-only-icon" data-action="homeSaveEntry"
-                  data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
+                  data-key="{{this.key}}" data-list="{{../key}}"
                   title="{{localize 'CPRX.Save'}}">
             <i class="fa-solid fa-floppy-disk"></i>
           </button>
-          {{#if this.rimovibile}}
+          {{#if this.removable}}
           <button type="button" class="agent-only-icon" data-action="homeRemoveEntry"
-                  data-chiave="{{this.chiave}}" data-elenco="{{../chiave}}"
+                  data-key="{{this.key}}" data-list="{{../key}}"
                   title="{{localize 'CPRX.HomeRestore'}}">
             <i class="fa-solid fa-rotate-left"></i>
           </button>
@@ -151,12 +151,12 @@
         </div>
       </li>
       {{/each}}
-      <li class="agent-entry" data-riga>
+      <li class="agent-entry" data-row>
         <div class="agent-row">
-          <input type="text" name="nomeNuovo" placeholder="{{this.segnaposto}}" />
-          <input type="number" name="costoNuovo" min="0" step="1" placeholder="0" />
+          <input type="text" name="nameNew" placeholder="{{this.placeholder}}" />
+          <input type="number" name="costNew" min="0" step="1" placeholder="0" />
           <button type="button" class="agent-only-icon" data-action="homeAdd"
-                  data-elenco="{{this.chiave}}" title="{{localize 'CPRX.HomeAdd'}}">
+                  data-list="{{this.key}}" title="{{localize 'CPRX.HomeAdd'}}">
             <i class="fa-solid fa-plus"></i>
           </button>
         </div>

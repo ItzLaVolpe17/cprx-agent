@@ -21,7 +21,7 @@
  * flag: vedi la sezione "Rete" per il perche'.
  */
 
-export const MODULO = "cprx-agent";
+export const MODULE = "cprx-agent";
 
 export const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -30,89 +30,89 @@ export const { ApplicationV2, HandlebarsApplicationMixin } = foundry.application
 /* ------------------------------------------------------------------ */
 
 export const APP = {
-  contatti: {
-    etichetta: "CPRX.AppContacts",
-    icona: "fa-solid fa-address-book",
+  contacts: {
+    label: "CPRX.AppContacts",
+    icon: "fa-solid fa-address-book",
     // La rubrica non ha un'icona sua: sta dentro Phone, come su un telefono
     // vero. `dentro` la toglie dalla griglia della home e dice dove tornare
     // dopo aver salvato una voce.
-    dentro: "telefono",
-    nuovo: "CPRX.NewContact",
-    campi: [
-      { chiave: "nome", etichetta: "CPRX.FieldName", tipo: "text", richiesto: true },
-      { chiave: "numero", etichetta: "CPRX.FieldNumber", tipo: "text", numero: true },
-      { chiave: "ruolo", etichetta: "CPRX.FieldRole", tipo: "text" },
-      { chiave: "handle", etichetta: "CPRX.FieldHandle", tipo: "text" },
-      { chiave: "preferito", etichetta: "CPRX.FieldFavorite", tipo: "check" },
+    inside: "phone",
+    new: "CPRX.NewContact",
+    fields: [
+      { key: "name", label: "CPRX.FieldName", type: "text", requested: true },
+      { key: "number", label: "CPRX.FieldNumber", type: "text", number: true },
+      { key: "role", label: "CPRX.FieldRole", type: "text" },
+      { key: "handle", label: "CPRX.FieldHandle", type: "text" },
+      { key: "favorite", label: "CPRX.FieldFavorite", type: "check" },
       // Il numero si nasconde per contatto: verso questa persona, e basta.
-      { chiave: "nascosto", etichetta: "CPRX.FieldHideNumber", tipo: "check" },
-      { chiave: "note", etichetta: "CPRX.FieldNotes", tipo: "textarea" }
+      { key: "concealed", label: "CPRX.FieldHideNumber", type: "check" },
+      { key: "notes", label: "CPRX.FieldNotes", type: "textarea" }
     ],
-    titolo: (v) => v.nome || "—",
-    sottotitolo: (v) => [v.numero, v.ruolo, v.handle].filter(Boolean).join(" · "),
+    title: (v) => v.name || "—",
+    subtitle: (v) => [v.number, v.role, v.handle].filter(Boolean).join(" · "),
     // I contatti con un numero si possono chiamare e messaggiare dall'elenco.
-    contattabile: (v) => !!v.numero
+    contactable: (v) => !!v.number
   },
 
-  lavori: {
-    etichetta: "CPRX.AppJobs",
-    icona: "fa-solid fa-briefcase",
-    campi: [
-      { chiave: "titolo", etichetta: "CPRX.FieldTitle", tipo: "text", richiesto: true },
-      { chiave: "committente", etichetta: "CPRX.FieldClient", tipo: "text" },
-      { chiave: "ricompensa", etichetta: "CPRX.FieldReward", tipo: "number" },
+  jobs: {
+    label: "CPRX.AppJobs",
+    icon: "fa-solid fa-briefcase",
+    fields: [
+      { key: "title", label: "CPRX.FieldTitle", type: "text", requested: true },
+      { key: "client", label: "CPRX.FieldClient", type: "text" },
+      { key: "reward", label: "CPRX.FieldReward", type: "number" },
       {
-        chiave: "stato",
-        etichetta: "CPRX.FieldStatus",
-        tipo: "select",
-        opzioni: [
-          { valore: "proposto", etichetta: "CPRX.StatusProposto" },
-          { valore: "corso", etichetta: "CPRX.StatusCorso" },
-          { valore: "concluso", etichetta: "CPRX.StatusConcluso" },
-          { valore: "fallito", etichetta: "CPRX.StatusFallito" }
+        key: "status",
+        label: "CPRX.FieldStatus",
+        type: "select",
+        options: [
+          { value: "proposed", label: "CPRX.StatusProposed" },
+          { value: "progress", label: "CPRX.StatusProgress" },
+          { value: "done", label: "CPRX.StatusDone" },
+          { value: "failed", label: "CPRX.StatusFailed" }
         ],
-        predefinito: "proposto"
+        default: "proposed"
       },
-      { chiave: "dettagli", etichetta: "CPRX.FieldDetails", tipo: "textarea" }
+      { key: "details", label: "CPRX.FieldDetails", type: "textarea" }
     ],
-    titolo: (v) => v.titolo || "—",
-    sottotitolo: (v) => {
-      const parti = [];
-      if (v.committente) parti.push(v.committente);
-      if (v.ricompensa) parti.push(`${v.ricompensa} eb`);
-      return parti.join(" · ");
+    title: (v) => v.title || "—",
+    subtitle: (v) => {
+      const parts = [];
+      if (v.client) parts.push(v.client);
+      if (v.reward) parts.push(`${v.reward} eb`);
+      return parts.join(" · ");
     }
   },
 
-  note: {
-    etichetta: "CPRX.AppNotes",
-    icona: "fa-solid fa-note-sticky",
-    nuovo: "CPRX.NewNote",
+  notes: {
+    label: "CPRX.AppNotes",
+    icon: "fa-solid fa-note-sticky",
+    new: "CPRX.NewNote",
     // Il testo si scrive coi segni di `formattaNota()` e si legge
     // formattato: toccare una nota la apre, la matita la modifica.
-    formatta: true,
-    campi: [
-      { chiave: "titolo", etichetta: "CPRX.FieldTitle", tipo: "text", richiesto: true },
-      { chiave: "testo", etichetta: "CPRX.FieldText", tipo: "textarea", righe: 10, aiuto: "CPRX.NoteHelp" }
+    format: true,
+    fields: [
+      { key: "title", label: "CPRX.FieldTitle", type: "text", requested: true },
+      { key: "text", label: "CPRX.FieldText", type: "textarea", rows: 10, help: "CPRX.NoteHelp" }
     ],
-    titolo: (v) => v.titolo || "—",
-    sottotitolo: (v) => (v.testo ?? "").slice(0, 60)
+    title: (v) => v.title || "—",
+    subtitle: (v) => (v.text ?? "").slice(0, 60)
   },
 
-  messaggi: { etichetta: "CPRX.AppMessages", icona: "fa-solid fa-comment-sms", speciale: "messaggi" },
-  calendario: { etichetta: "CPRX.AppCalendar", icona: "fa-solid fa-calendar-days", speciale: "calendario" },
-  telefono: { etichetta: "CPRX.AppPhone", icona: "fa-solid fa-phone", speciale: "telefono" },
-  banca: { etichetta: "CPRX.AppBank", icona: "fa-solid fa-building-columns", speciale: "banca" },
-  casa: { etichetta: "CPRX.AppHome", icona: "fa-solid fa-house-chimney", speciale: "casa" },
+  messages: { label: "CPRX.AppMessages", icon: "fa-solid fa-comment-sms", special: "messages" },
+  calendar: { label: "CPRX.AppCalendar", icon: "fa-solid fa-calendar-days", special: "calendar" },
+  phone: { label: "CPRX.AppPhone", icon: "fa-solid fa-phone", special: "phone" },
+  bank: { label: "CPRX.AppBank", icon: "fa-solid fa-building-columns", special: "bank" },
+  housing: { label: "CPRX.AppHome", icon: "fa-solid fa-house-chimney", special: "housing" },
   // Il Quartier Generale ha un'App sua e non sta dentro House: un tavolo
   // che non lo usa lo spegne dalla console, e l'icona sparisce.
-  qg: { etichetta: "CPRX.AppHq", icona: "fa-solid fa-warehouse", speciale: "qg" },
-  negozio: { etichetta: "CPRX.AppShop", icona: "fa-solid fa-cart-shopping", speciale: "negozio" },
-  appstore: { etichetta: "CPRX.AppStore", icona: "fa-solid fa-cloud-arrow-down", speciale: "appstore" },
+  hq: { label: "CPRX.AppHq", icon: "fa-solid fa-warehouse", special: "hq" },
+  shop: { label: "CPRX.AppShop", icon: "fa-solid fa-cart-shopping", special: "shop" },
+  appstore: { label: "CPRX.AppStore", icon: "fa-solid fa-cloud-arrow-down", special: "appstore" },
   // Le impostazioni sono un'App come le altre: l'ingranaggio nella barra di
   // stato era un comando nascosto in un angolo, e non e' cosi' che si fa
   // su un telefono.
-  impostazioni: { etichetta: "CPRX.Settings", icona: "fa-solid fa-gear", speciale: "impostazioni" }
+  settings: { label: "CPRX.Settings", icon: "fa-solid fa-gear", special: "settings" }
 };
 
 /* ------------------------------------------------------------------ */
@@ -126,63 +126,63 @@ export const APP = {
 /* Aggiungerne una significa aggiungere una voce qui.                    */
 /* ------------------------------------------------------------------ */
 
-export const APP_ACQUISTABILI = {
+export const APP_PURCHASABLE = {
   gladiator: {
-    nome: "Digital Gladiator",
-    produttore: "Segotari",
-    prezzo: 20,
-    disponibilita: "CPRX.AvailCommon",
-    icona: "fa-solid fa-gamepad",
-    descrizione: "CPRX.DescGladiator",
-    vista: "gladiator",
-    duePersone: true
+    name: "Digital Gladiator",
+    maker: "Segotari",
+    price: 20,
+    availability: "CPRX.AvailCommon",
+    icon: "fa-solid fa-gamepad",
+    description: "CPRX.DescGladiator",
+    view: "gladiator",
+    twoPeople: true
   },
   fortify: {
-    nome: "4Tify",
-    produttore: "SecSystems",
-    prezzo: 100,
-    disponibilita: "CPRX.AvailPremium",
-    icona: "fa-solid fa-shield-halved",
-    descrizione: "CPRX.DescFortify",
-    vista: "fortify"
+    name: "4Tify",
+    maker: "SecSystems",
+    price: 100,
+    availability: "CPRX.AvailPremium",
+    icon: "fa-solid fa-shield-halved",
+    description: "CPRX.DescFortify",
+    view: "fortify"
   },
   ncpd: {
-    nome: "NCPD Database Criminale",
-    produttore: "NCPD",
-    prezzo: 500,
-    disponibilita: "CPRX.AvailCostly",
-    icona: "fa-solid fa-fingerprint",
-    descrizione: "CPRX.DescNcpd",
-    vista: "ncpd",
-    duePersone: true
+    name: "NCPD Database Criminale",
+    maker: "NCPD",
+    price: 500,
+    availability: "CPRX.AvailCostly",
+    icon: "fa-solid fa-fingerprint",
+    description: "CPRX.DescNcpd",
+    view: "ncpd",
+    twoPeople: true
   },
   medscan: {
-    nome: "Trauma Team MedScan",
-    produttore: "Trauma Team",
-    prezzo: 20,
-    disponibilita: "CPRX.AvailCommon",
-    icona: "fa-solid fa-kit-medical",
-    descrizione: "CPRX.DescMedscan",
-    vista: "medscan",
-    duePersone: true
+    name: "Trauma Team MedScan",
+    maker: "Trauma Team",
+    price: 20,
+    availability: "CPRX.AvailCommon",
+    icon: "fa-solid fa-kit-medical",
+    description: "CPRX.DescMedscan",
+    view: "medscan",
+    twoPeople: true
   },
   ziggurat: {
-    nome: "Ziggurat Database Urbano",
-    produttore: "Ziggurat",
-    prezzo: 100,
-    disponibilita: "CPRX.AvailPremium",
-    icona: "fa-solid fa-city",
-    descrizione: "CPRX.DescZiggurat",
-    vista: "ziggurat"
+    name: "Ziggurat Database Urbano",
+    maker: "Ziggurat",
+    price: 100,
+    availability: "CPRX.AvailPremium",
+    icon: "fa-solid fa-city",
+    description: "CPRX.DescZiggurat",
+    view: "ziggurat"
   },
-  reputazione: {
-    nome: "StreetWire",
-    produttore: "Night City Wire",
-    prezzo: 50,
-    disponibilita: "CPRX.AvailCommon",
-    icona: "fa-solid fa-tower-broadcast",
-    descrizione: "CPRX.DescReputazione",
-    vista: "reputazione"
+  reputation: {
+    name: "StreetWire",
+    maker: "Night City Wire",
+    price: 50,
+    availability: "CPRX.AvailCommon",
+    icon: "fa-solid fa-tower-broadcast",
+    description: "CPRX.DescReputazione",
+    view: "reputation"
   },
 
   /* --- le App del DLC «Tutto sugli Agent» --------------------------- */
@@ -190,102 +190,102 @@ export const APP_ACQUISTABILI = {
   /* BabelChat non c'e': e' l'App Messaggi, che l'Agent ha gia'.         */
 
   alex: {
-    nome: "Ask Alex Anything",
-    produttore: "Ziggurat",
-    prezzo: 0,
-    disponibilita: "CPRX.AvailFree",
-    icona: "fa-solid fa-magnifying-glass-chart",
-    descrizione: "CPRX.DescAlex",
-    vista: "alex",
-    diSerie: true
+    name: "Ask Alex Anything",
+    maker: "Ziggurat",
+    price: 0,
+    availability: "CPRX.AvailFree",
+    icon: "fa-solid fa-magnifying-glass-chart",
+    description: "CPRX.DescAlex",
+    view: "alex",
+    ofDefault: true
   },
   zpost: {
-    nome: "ZPost",
-    produttore: "Ziggurat",
-    prezzo: 0,
-    disponibilita: "CPRX.AvailFree",
-    icona: "fa-solid fa-envelope",
-    descrizione: "CPRX.DescZpost",
-    vista: "zpost",
-    duePersone: true,
-    diSerie: true
+    name: "ZPost",
+    maker: "Ziggurat",
+    price: 0,
+    availability: "CPRX.AvailFree",
+    icon: "fa-solid fa-envelope",
+    description: "CPRX.DescZpost",
+    view: "zpost",
+    twoPeople: true,
+    ofDefault: true
   },
   garden: {
-    nome: "Garden",
-    produttore: "Ziggurat",
-    prezzo: 0,
-    disponibilita: "CPRX.AvailFree",
-    icona: "fa-solid fa-seedling",
-    descrizione: "CPRX.DescGarden",
-    vista: "garden",
-    duePersone: true,
-    diSerie: true
+    name: "Garden",
+    maker: "Ziggurat",
+    price: 0,
+    availability: "CPRX.AvailFree",
+    icon: "fa-solid fa-seedling",
+    description: "CPRX.DescGarden",
+    view: "garden",
+    twoPeople: true,
+    ofDefault: true
   },
   bangme: {
-    nome: "BangMe!",
-    produttore: "Eurobank",
-    prezzo: 10,
-    disponibilita: "CPRX.AvailCheap",
-    icona: "fa-solid fa-money-bill-transfer",
-    descrizione: "CPRX.DescBangme",
-    vista: "bangme",
-    duePersone: true
+    name: "BangMe!",
+    maker: "Eurobank",
+    price: 10,
+    availability: "CPRX.AvailCheap",
+    icon: "fa-solid fa-money-bill-transfer",
+    description: "CPRX.DescBangme",
+    view: "bangme",
+    twoPeople: true
   },
   hustool: {
-    nome: "HusTool",
-    produttore: "No/Brainer",
-    prezzo: 20,
-    disponibilita: "CPRX.AvailCommon",
-    icona: "fa-solid fa-hand-holding-dollar",
-    descrizione: "CPRX.DescHustool",
-    vista: "hustool"
+    name: "HusTool",
+    maker: "No/Brainer",
+    price: 20,
+    availability: "CPRX.AvailCommon",
+    icon: "fa-solid fa-hand-holding-dollar",
+    description: "CPRX.DescHustool",
+    view: "hustool"
   },
   roachrace: {
-    nome: "Roach Race",
-    produttore: "CD Projekt",
-    prezzo: 20,
-    disponibilita: "CPRX.AvailCommon",
-    icona: "fa-solid fa-horse",
-    descrizione: "CPRX.DescRoach",
-    vista: "roachrace"
+    name: "Roach Race",
+    maker: "CD Projekt",
+    price: 20,
+    availability: "CPRX.AvailCommon",
+    icon: "fa-solid fa-horse",
+    description: "CPRX.DescRoach",
+    view: "roachrace"
   },
   watchbox: {
-    nome: "WatchBox",
-    produttore: "No/Brainer",
-    prezzo: 50,
-    disponibilita: "CPRX.AvailExpensive",
-    icona: "fa-solid fa-video",
-    descrizione: "CPRX.DescWatchbox",
-    vista: "watchbox"
+    name: "WatchBox",
+    maker: "No/Brainer",
+    price: 50,
+    availability: "CPRX.AvailExpensive",
+    icon: "fa-solid fa-video",
+    description: "CPRX.DescWatchbox",
+    view: "watchbox"
   },
   brainwasher: {
-    nome: "Brainwasher",
-    produttore: "No/Brainer",
-    prezzo: 50,
-    disponibilita: "CPRX.AvailExpensive",
-    icona: "fa-solid fa-head-side-virus",
-    descrizione: "CPRX.DescBrainwasher",
+    name: "Brainwasher",
+    maker: "No/Brainer",
+    price: 50,
+    availability: "CPRX.AvailExpensive",
+    icon: "fa-solid fa-head-side-virus",
+    description: "CPRX.DescBrainwasher",
     // 50 E$ al mese, non una volta sola: si rinnova col canone di casa.
-    mensile: true,
-    vista: "brainwasher"
+    monthly: true,
+    view: "brainwasher"
   },
   elflines: {
-    nome: "Elflines Online Elftracker",
-    produttore: "Segotari",
-    prezzo: 50,
-    disponibilita: "CPRX.AvailExpensive",
-    icona: "fa-solid fa-dungeon",
-    descrizione: "CPRX.DescElflines",
-    vista: "elflines"
+    name: "Elflines Online Elftracker",
+    maker: "Segotari",
+    price: 50,
+    availability: "CPRX.AvailExpensive",
+    icon: "fa-solid fa-dungeon",
+    description: "CPRX.DescElflines",
+    view: "elflines"
   },
   bigiaaa: {
-    nome: "Big IAAA",
-    produttore: "Ziggurat",
-    prezzo: 100,
-    disponibilita: "CPRX.AvailPremium",
-    icona: "fa-solid fa-brain",
-    descrizione: "CPRX.DescBigIaaa",
-    vista: "bigiaaa"
+    name: "Big IAAA",
+    maker: "Ziggurat",
+    price: 100,
+    availability: "CPRX.AvailPremium",
+    icon: "fa-solid fa-brain",
+    description: "CPRX.DescBigIaaa",
+    view: "bigiaaa"
   },
 
   /* --- tre App che il manuale non ha ------------------------------- */
@@ -297,31 +297,31 @@ export const APP_ACQUISTABILI = {
   /* Resistere a Torture/Droghe.                                        */
 
   sentinel: {
-    nome: "Netwatch Sentinel",
-    produttore: "Netwatch",
-    prezzo: 500,
-    disponibilita: "CPRX.AvailCostly",
-    icona: "fa-solid fa-shield-virus",
-    descrizione: "CPRX.DescSentinel",
-    vista: "sentinel"
+    name: "Netwatch Sentinel",
+    maker: "Netwatch",
+    price: 500,
+    availability: "CPRX.AvailCostly",
+    icon: "fa-solid fa-shield-virus",
+    description: "CPRX.DescSentinel",
+    view: "sentinel"
   },
   patchpro: {
-    nome: "Ziggurat Patch Pro",
-    produttore: "Ziggurat",
-    prezzo: 100,
-    disponibilita: "CPRX.AvailPremium",
-    icona: "fa-solid fa-clapperboard",
-    descrizione: "CPRX.DescPatchpro",
-    vista: "patchpro"
+    name: "Ziggurat Patch Pro",
+    maker: "Ziggurat",
+    price: 100,
+    availability: "CPRX.AvailPremium",
+    icon: "fa-solid fa-clapperboard",
+    description: "CPRX.DescPatchpro",
+    view: "patchpro"
   },
   braindance: {
-    nome: "Braindance Player",
-    produttore: "Zetatech",
-    prezzo: 100,
-    disponibilita: "CPRX.AvailPremium",
-    icona: "fa-solid fa-vr-cardboard",
-    descrizione: "CPRX.DescBraindance",
-    vista: "braindance"
+    name: "Braindance Player",
+    maker: "Zetatech",
+    price: 100,
+    availability: "CPRX.AvailPremium",
+    icon: "fa-solid fa-vr-cardboard",
+    description: "CPRX.DescBraindance",
+    view: "braindance"
   },
 
   /* Corp Link non si compra: te la installa il datore di lavoro. Costa
@@ -329,14 +329,14 @@ export const APP_ACQUISTABILI = {
      l'ha solo il master — al tavolo il datore di lavoro e' lui. Un
      giocatore non si assume in Arasaka da solo. */
   corp: {
-    nome: "Corp Link",
-    produttore: "Corporate",
-    prezzo: 0,
-    disponibilita: "CPRX.AvailCompany",
-    icona: "fa-solid fa-id-badge",
-    descrizione: "CPRX.DescCorp",
-    vista: "corp",
-    soloMaster: true
+    name: "Corp Link",
+    maker: "Corporate",
+    price: 0,
+    availability: "CPRX.AvailCompany",
+    icon: "fa-solid fa-id-badge",
+    description: "CPRX.DescCorp",
+    view: "corp",
+    onlyMaster: true
   }
 };
 
@@ -351,26 +351,26 @@ export const APP_ACQUISTABILI = {
 /* Aggiungerne uno: il file in `assets/sfondi/`, e una riga qui.         */
 /* ------------------------------------------------------------------ */
 
-export const SFONDI = [
-  { chiave: "nightcity", etichetta: "NIGHT CITY", file: "nightcity.jpg" },
-  { chiave: "edgerunner", etichetta: "EDGERUNNER", file: "edgerunner.jpg" },
-  { chiave: "combatzone", etichetta: "COMBAT ZONE", file: "combat-zone.jpg" },
-  { chiave: "netrunner", etichetta: "NETRUNNER", file: "netrunner.jpg" },
-  { chiave: "fixer", etichetta: "FIXER", file: "fixer.jpg" },
-  { chiave: "dangergal", etichetta: "DANGER GAL", file: "dangergal.jpg" },
-  { chiave: "arasaka", etichetta: "ARASAKA", file: "arasaka.jpg" },
-  { chiave: "arasakaTorre", etichetta: "ARASAKA TOWER", file: "arasaka-tower.jpg" },
-  { chiave: "arasakaArma", etichetta: "ARASAKA M-10AF", file: "arasaka-gun.jpg" },
-  { chiave: "militech", etichetta: "MILITECH", file: "militech.jpg" },
-  { chiave: "militechArma", etichetta: "MILITECH ARMS", file: "militech-gun.jpg" },
-  { chiave: "traumateam", etichetta: "TRAUMA TEAM", file: "traumateam.jpg" }
+export const WALLPAPERS = [
+  { key: "nightcity", label: "NIGHT CITY", file: "nightcity.jpg" },
+  { key: "edgerunner", label: "EDGERUNNER", file: "edgerunner.jpg" },
+  { key: "combatzone", label: "COMBAT ZONE", file: "combat-zone.jpg" },
+  { key: "netrunner", label: "NETRUNNER", file: "netrunner.jpg" },
+  { key: "fixer", label: "FIXER", file: "fixer.jpg" },
+  { key: "dangergal", label: "DANGER GAL", file: "dangergal.jpg" },
+  { key: "arasaka", label: "ARASAKA", file: "arasaka.jpg" },
+  { key: "arasakaTower", label: "ARASAKA TOWER", file: "arasaka-tower.jpg" },
+  { key: "arasakaWeapon", label: "ARASAKA M-10AF", file: "arasaka-gun.jpg" },
+  { key: "militech", label: "MILITECH", file: "militech.jpg" },
+  { key: "militechWeapon", label: "MILITECH ARMS", file: "militech-gun.jpg" },
+  { key: "traumateam", label: "TRAUMA TEAM", file: "traumateam.jpg" }
 ];
 
-const SFONDO_PREDEFINITO = "nightcity";
+const WALLPAPER_DEFAULT = "nightcity";
 
-export function percorsoSfondo(chiave) {
-  const voce = SFONDI.find(s => s.chiave === chiave);
-  return voce ? `modules/${MODULO}/assets/sfondi/${voce.file}` : "";
+export function pathWallpaper(key) {
+  const entry = WALLPAPERS.find(s => s.key === key);
+  return entry ? `modules/${MODULE}/assets/wallpapers/${entry.file}` : "";
 }
 
 /**
@@ -379,60 +379,60 @@ export function percorsoSfondo(chiave) {
  * e' il gusto di chi ha il monitor davanti, questo e' il telefono di
  * qualcuno.
  */
-export function sfondoDi(attore) {
-  const scelto = attore?.getFlag(MODULO, "sfondo");
-  if (scelto === "") return "";
-  return SFONDI.some(s => s.chiave === scelto) ? scelto : SFONDO_PREDEFINITO;
+export function wallpaperOf(actor) {
+  const chosen = actor?.getFlag(MODULE, "wallpaper");
+  if (chosen === "") return "";
+  return WALLPAPERS.some(s => s.key === chosen) ? chosen : WALLPAPER_DEFAULT;
 }
 
 /** Temi. La chiave diventa una classe CSS: tema-notte, tema-sangue, ... */
-export const TEMI = {
-  notte: "CPRX.ThemeNight",
-  sangue: "CPRX.ThemeBlood",
+export const THEMES = {
+  night: "CPRX.ThemeNight",
+  blood: "CPRX.ThemeBlood",
   militech: "CPRX.ThemeMilitech",
   netrunner: "CPRX.ThemeNetrunner",
-  chiaro: "CPRX.ThemeLight",
-  acido: "CPRX.ThemeAcid"
+  light: "CPRX.ThemeLight",
+  acid: "CPRX.ThemeAcid"
 };
 
 /** Le tre pagine della schermata principale, nell'ordine in cui scorrono. */
-export const PAGINE_HOME = 3;
+export const PAGES_HOME = 3;
 
 /* ------------------------------------------------------------------ */
 /* Eurodollari                                                          */
 /* ------------------------------------------------------------------ */
 
-const PERCORSI_EDDIES = [
+const PATHS_EDDIES = [
   "wealth.value", "wealth", "currency.eb",
   "eddies.value", "money.value", "resources.eddies.value"
 ];
 
-export function trovaEddies(attore) {
-  const sistema = attore?.system ?? {};
+export function findEddies(actor) {
+  const system = actor?.system ?? {};
 
-  const personale = (game.settings.get(MODULO, "percorsoEddies") ?? "").trim();
-  if (personale) {
-    const v = Number(foundry.utils.getProperty(sistema, personale));
-    if (Number.isFinite(v)) return { valore: v, origine: `system.${personale}` };
+  const personal = (game.settings.get(MODULE, "pathEddies") ?? "").trim();
+  if (personal) {
+    const v = Number(foundry.utils.getProperty(system, personal));
+    if (Number.isFinite(v)) return { value: v, origin: `system.${personal}` };
   }
 
-  for (const percorso of PERCORSI_EDDIES) {
-    const grezzo = foundry.utils.getProperty(sistema, percorso);
-    const v = Number(grezzo);
-    if (grezzo !== null && grezzo !== undefined && grezzo !== "" && Number.isFinite(v)) {
-      return { valore: v, origine: `system.${percorso}` };
+  for (const keyPath of PATHS_EDDIES) {
+    const raw = foundry.utils.getProperty(system, keyPath);
+    const v = Number(raw);
+    if (raw !== null && raw !== undefined && raw !== "" && Number.isFinite(v)) {
+      return { value: v, origin: `system.${keyPath}` };
     }
   }
 
-  const contanti = (attore?.items ?? []).filter(i =>
+  const cash = (actor?.items ?? []).filter(i =>
     i.type === "cash" || /eurodollar|eurobuck|eddie|contant/i.test(i.name ?? ""));
-  if (contanti.length) {
-    const somma = contanti.reduce((tot, i) =>
+  if (cash.length) {
+    const sum = cash.reduce((tot, i) =>
       tot + (Number(i.system?.amount ?? i.system?.quantity ?? 0) || 0), 0);
-    return { valore: somma, origine: "oggetti di tipo contante" };
+    return { value: sum, origin: "oggetti di tipo contante" };
   }
 
-  return { valore: null, origine: null };
+  return { value: null, origin: null };
 }
 
 /* ------------------------------------------------------------------ */
@@ -448,7 +448,7 @@ export function trovaEddies(attore) {
  * lo scarto fra client e server in `game.time.serverTime`; prima che sia
  * pronto si ripiega sull'ora del computer.
  */
-export function adesso() {
+export function now() {
   const server = Number(globalThis.game?.time?.serverTime);
   return Number.isFinite(server) && server > 0 ? server : Date.now();
 }
@@ -464,15 +464,15 @@ export function adesso() {
  * chiave**: si aspetterebbero a vicenda per sempre. Chiavi diverse si
  * possono annidare.
  */
-const CODE_LAVORI = new Map();
+const CODE_JOBS = new Map();
 
-export function inCoda(chiave, lavoro) {
-  const prima = CODE_LAVORI.get(chiave) ?? Promise.resolve();
-  const dopo = prima.then(lavoro, lavoro);
-  const fine = dopo.catch(() => {});
-  CODE_LAVORI.set(chiave, fine);
-  fine.then(() => { if (CODE_LAVORI.get(chiave) === fine) CODE_LAVORI.delete(chiave); });
-  return dopo;
+export function inQueue(key, work) {
+  const first = CODE_JOBS.get(key) ?? Promise.resolve();
+  const after = first.then(work, work);
+  const end = after.catch(() => {});
+  CODE_JOBS.set(key, end);
+  end.then(() => { if (CODE_JOBS.get(key) === end) CODE_JOBS.delete(key); });
+  return after;
 }
 
 /**
@@ -484,7 +484,7 @@ export function inCoda(chiave, lavoro) {
  * il template quattro volte per un messaggio. Le richieste che cadono in
  * questa finestra diventano un ridisegno solo.
  */
-export const RITARDO_AGGIORNA = 60;
+export const DELAY_REFRESH = 60;
 
 /**
  * Il ridisegno da fuori di una finestra, raccolto (vedi `RITARDO_AGGIORNA`).
@@ -492,18 +492,18 @@ export const RITARDO_AGGIORNA = 60;
  * promessa. Il ridisegno conserva i campi di testo (trappola 41): e' il
  * motivo per cui `aggiorna()` esiste.
  */
-export function ridisegnoRaccolto(finestra) {
-  if (!finestra.rendered) return undefined;
-  if (finestra._ridisegnoInAttesa) return finestra._ridisegnoInAttesa;
-  finestra._ridisegnoInAttesa = new Promise((risolvi) => {
+export function redrawBatched(win) {
+  if (!win.rendered) return undefined;
+  if (win._redrawInWaiting) return win._redrawInWaiting;
+  win._redrawInWaiting = new Promise((resolve) => {
     globalThis.setTimeout(() => {
-      finestra._ridisegnoInAttesa = null;
-      if (!finestra.rendered) return risolvi(undefined);
-      finestra._conservaCampi = true;
-      risolvi(finestra.render());
-    }, RITARDO_AGGIORNA);
+      win._redrawInWaiting = null;
+      if (!win.rendered) return resolve(undefined);
+      win._keepFields = true;
+      resolve(win.render());
+    }, DELAY_REFRESH);
   });
-  return finestra._ridisegnoInAttesa;
+  return win._redrawInWaiting;
 }
 
 /**
@@ -521,20 +521,20 @@ export function ridisegnoRaccolto(finestra) {
  * selettore di file del browser, il FilePicker — che puo' chiudersi senza
  * dire niente: in guardia, l'Agent resterebbe bloccato per sempre.
  */
-export function proteggiAzioni(azioni, { libere = [] } = {}) {
-  for (const [nome, voce] of Object.entries(azioni)) {
-    if (typeof voce === "function" && !libere.includes(nome)) azioni[nome] = unaAllaVolta(voce);
+export function protectActions(actions, { free = [] } = {}) {
+  for (const [name, entry] of Object.entries(actions)) {
+    if (typeof entry === "function" && !free.includes(name)) actions[name] = aToTime(entry);
   }
-  return azioni;
+  return actions;
 }
 
-function unaAllaVolta(gestore) {
+function aToTime(handler) {
   return function (event, target) {
-    if (this._azioneInCorso) return undefined;
-    const esito = gestore.call(this, event, target);
-    if (!(esito instanceof Promise)) return esito;
-    this._azioneInCorso = true;
-    return esito.finally(() => { this._azioneInCorso = false; });
+    if (this._actionInProgress) return undefined;
+    const outcome = handler.call(this, event, target);
+    if (!(outcome instanceof Promise)) return outcome;
+    this._actionInProgress = true;
+    return outcome.finally(() => { this._actionInProgress = false; });
   };
 }
 
@@ -543,8 +543,8 @@ function unaAllaVolta(gestore) {
  * Il segno lo mette lei, quindi **non serve per restituire**: un rimborso
  * passa da `accredita()` col segno piu'.
  */
-export async function paga(attore, importo, motivo = "") {
-  return accredita(attore, -Math.abs(importo), motivo);
+export async function pay(actor, amount, reason = "") {
+  return credit(actor, -Math.abs(amount), reason);
 }
 
 /**
@@ -558,28 +558,28 @@ export async function paga(attore, importo, motivo = "") {
  * riga nello storico degli eurodollari della scheda. Scrivere il valore a mano
  * lasciava la scheda senza traccia di dove fossero finiti i soldi.
  */
-export async function accredita(attore, importo, motivo = "") {
-  const eddies = trovaEddies(attore);
-  if (eddies.valore === null || !eddies.origine?.startsWith("system.")) return false;
+export async function credit(actor, amount, reason = "") {
+  const eddies = findEddies(actor);
+  if (eddies.value === null || !eddies.origin?.startsWith("system.")) return false;
 
-  const delta = Math.trunc(Number(importo));
+  const delta = Math.trunc(Number(amount));
   if (!Number.isFinite(delta)) return false;
-  const nuovo = eddies.valore + delta;
-  if (nuovo < 0) return false;
+  const fresh = eddies.value + delta;
+  if (fresh < 0) return false;
   if (delta === 0) return true;
 
-  if (eddies.origine === "system.wealth.value" && typeof attore.deltaLedgerProperty === "function") {
+  if (eddies.origin === "system.wealth.value" && typeof actor.deltaLedgerProperty === "function") {
     try {
-      await attore.deltaLedgerProperty("wealth", delta,
-        motivo || game.i18n.localize("CPRX.BankWithoutReason"));
+      await actor.deltaLedgerProperty("wealth", delta,
+        reason || game.i18n.localize("CPRX.BankWithoutReason"));
       return true;
-    } catch (errore) {
-      console.warn("cprx-agent | storico eurodollari non scrivibile, scrivo solo il valore:", errore);
+    } catch (error) {
+      console.warn("cprx-agent | storico eurodollari non scrivibile, scrivo solo il valore:", error);
     }
   }
 
-  const percorso = eddies.origine.slice("system.".length);
-  await attore.update({ [`system.${percorso}`]: nuovo });
+  const keyPath = eddies.origin.slice("system.".length);
+  await actor.update({ [`system.${keyPath}`]: fresh });
   return true;
 }
 
@@ -608,16 +608,16 @@ export async function accredita(attore, importo, motivo = "") {
 /* tutti. I tiri pubblici passano da `annuncia()`, che e' un'altra cosa. */
 /* ------------------------------------------------------------------ */
 
-export const TIPO = {
+export const TYPE = {
   SMS: "sms",
-  CHIAMATA: "chiamata",
-  SFIDA: "sfida",
+  CALL: "call",
+  CHALLENGE: "challenge",
   // La posta di ZPost: corrispondenza come gli SMS, ma con un oggetto e un
   // testo lungo. Sta nello stesso filo e passa dallo stesso ufficio postale.
   EMAIL: "email",
   // Ordini di servizio: portano una conseguenza, si consumano e spariscono.
-  ESITO: "esito",
-  SERVIZIO: "servizio",
+  OUTCOME: "outcome",
+  SERVICE: "service",
   // Un post su Garden: non e' corrispondenza e non ha un destinatario, e'
   // una riga da appendere alla bacheca del tavolo. Si consuma anche lui.
   GARDEN: "garden",
@@ -631,23 +631,23 @@ export const TIPO = {
  * di servizio. Un consulto MedScan lascia il suo segno nel flag `medscan`,
  * non serve anche la ricevuta nel filo.
  */
-export const TIPI_DA_ARCHIVIARE = new Set([TIPO.SMS, TIPO.CHIAMATA, TIPO.SFIDA, TIPO.EMAIL]);
+export const TYPES_FROM_ARCHIVE = new Set([TYPE.SMS, TYPE.CALL, TYPE.CHALLENGE, TYPE.EMAIL]);
 
 /** Uno squillo senza risposta si spegne da solo dopo questo tempo. */
-export const DURATA_SQUILLO = 45000;
+export const DURATION_RING = 45000;
 
 /**
  * Tetto a una chiamata in corso. Serve perche' la chiusura e' un messaggio:
  * chi chiude il browser a meta' telefonata non lo manda mai, e senza un
  * limite la schermata di chiamata resterebbe incollata sull'Agent per sempre.
  */
-export const DURATA_MASSIMA_CHIAMATA = 30 * 60000;
+export const DURATION_MAX_CALL = 30 * 60000;
 
 /** Un invito a duello scade se resta appeso troppo a lungo. */
-export const DURATA_INVITO = 10 * 60000;
+export const DURATION_INVITE = 10 * 60000;
 
-export const SUONO_MESSAGGIO = "sounds/notify.wav";
-export const SUONO_CHIAMATA = "sounds/drums.wav";
+export const SOUND_MESSAGE = "sounds/notify.wav";
+export const SOUND_CALL = "sounds/drums.wav";
 
 /* ------------------------------------------------------------------ */
 /* Le note formattate                                                   */
@@ -662,15 +662,15 @@ export const SUONO_CHIAMATA = "sounds/drums.wav";
 /* Nessun segno inventato dal giocatore arriva al DOM come marcatura.   */
 /* ------------------------------------------------------------------ */
 
-const NOTA_SPUNTA = /^(\s*[-*]\s+)\[( |x|X)\](\s+|$)/;
-const NOTA_PUNTO = /^\s*[-*]\s+(.*)$/;
-const NOTA_NUMERO = /^\s*\d+[.)]\s+(.*)$/;
-const NOTA_TITOLO = /^\s*#{1,3}\s+(.*)$/;
-const NOTA_RIGA = /^\s*(-{3,}|_{3,}|\*{3,})\s*$/;
+const NOTE_CHECK = /^(\s*[-*]\s+)\[( |x|X)\](\s+|$)/;
+const NOTE_DOT = /^\s*[-*]\s+(.*)$/;
+const NOTE_NUMBER = /^\s*\d+[.)]\s+(.*)$/;
+const NOTE_TITLE = /^\s*#{1,3}\s+(.*)$/;
+const NOTE_ROW = /^\s*(-{3,}|_{3,}|\*{3,})\s*$/;
 
 /** Grassetto, corsivo, barrato e codice dentro una riga già sfuggita. */
-function formattaInLinea(sfuggito) {
-  return sfuggito
+function formatInLine(escaped) {
+  return escaped
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/~~(.+?)~~/g, "<s>$1</s>")
@@ -686,68 +686,68 @@ function formattaInLinea(sfuggito) {
  * Con `spuntabile` le caselle sono bottoni con `data-action="noteCheck"`;
  * senza, sono icone e basta — chi non puo' scrivere la nota la legge.
  */
-export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
-  const righe = String(testo ?? "").replace(/\r\n?/g, "\n").split("\n");
-  const pezzi = [];
-  let lista = null;        // "ul" | "ol" | "spunte"
-  let paragrafo = [];
+export function formatNote(text, { checkable = false, id = "" } = {}) {
+  const rows = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const pieces = [];
+  let list = null;        // "ul" | "ol" | "spunte"
+  let paragraph = [];
 
-  const chiudiParagrafo = () => {
-    if (paragrafo.length) pezzi.push(`<p>${paragrafo.join("<br>")}</p>`);
-    paragrafo = [];
+  const closeParagraph = () => {
+    if (paragraph.length) pieces.push(`<p>${paragraph.join("<br>")}</p>`);
+    paragraph = [];
   };
-  const chiudiLista = () => {
-    if (lista) pezzi.push(lista === "ol" ? "</ol>" : "</ul>");
-    lista = null;
+  const closeList = () => {
+    if (list) pieces.push(list === "ol" ? "</ol>" : "</ul>");
+    list = null;
   };
-  const apriLista = (tipo) => {
-    if (lista === tipo) return;
-    chiudiLista();
-    chiudiParagrafo();
-    pezzi.push(tipo === "ol" ? "<ol>" : `<ul${tipo === "spunte" ? ' class="agent-note-checks"' : ""}>`);
-    lista = tipo;
+  const openList = (type) => {
+    if (list === type) return;
+    closeList();
+    closeParagraph();
+    pieces.push(type === "ol" ? "<ol>" : `<ul${type === "checks" ? ' class="agent-note-checks"' : ""}>`);
+    list = type;
   };
 
-  righe.forEach((riga, indice) => {
-    const spunta = riga.match(NOTA_SPUNTA);
-    if (spunta) {
-      apriLista("spunte");
-      const fatta = spunta[2] !== " ";
-      const resto = formattaInLinea(esc(riga.slice(spunta[0].length)));
-      const icona = `<i class="${fatta ? "fa-solid fa-square-check" : "fa-regular fa-square"}"></i>`;
-      const casella = spuntabile
-        ? `<button type="button" class="agent-note-check" data-action="noteCheck" data-id="${esc(id)}" data-riga="${indice}" aria-pressed="${fatta}">${icona}</button>`
-        : `<span class="agent-note-check">${icona}</span>`;
-      pezzi.push(`<li class="${fatta ? "fatta" : ""}">${casella}<span>${resto}</span></li>`);
+  rows.forEach((row, index) => {
+    const check = row.match(NOTE_CHECK);
+    if (check) {
+      openList("checks");
+      const done = check[2] !== " ";
+      const rest = formatInLine(esc(row.slice(check[0].length)));
+      const icon = `<i class="${done ? "fa-solid fa-square-check" : "fa-regular fa-square"}"></i>`;
+      const box = checkable
+        ? `<button type="button" class="agent-note-check" data-action="notesCheck" data-id="${esc(id)}" data-row="${index}" aria-pressed="${done}">${icon}</button>`
+        : `<span class="agent-note-check">${icon}</span>`;
+      pieces.push(`<li class="${done ? "done" : ""}">${box}<span>${rest}</span></li>`);
       return;
     }
-    const punto = riga.match(NOTA_PUNTO);
-    if (punto && !NOTA_RIGA.test(riga)) {
-      apriLista("ul");
-      pezzi.push(`<li>${formattaInLinea(esc(punto[1]))}</li>`);
+    const dot = row.match(NOTE_DOT);
+    if (dot && !NOTE_ROW.test(row)) {
+      openList("ul");
+      pieces.push(`<li>${formatInLine(esc(dot[1]))}</li>`);
       return;
     }
-    const numero = riga.match(NOTA_NUMERO);
-    if (numero) {
-      apriLista("ol");
-      pezzi.push(`<li>${formattaInLinea(esc(numero[1]))}</li>`);
+    const number = row.match(NOTE_NUMBER);
+    if (number) {
+      openList("ol");
+      pieces.push(`<li>${formatInLine(esc(number[1]))}</li>`);
       return;
     }
 
-    chiudiLista();
-    if (!riga.trim()) { chiudiParagrafo(); return; }
-    if (NOTA_RIGA.test(riga)) { chiudiParagrafo(); pezzi.push("<hr>"); return; }
-    const titolo = riga.match(NOTA_TITOLO);
-    if (titolo) {
-      chiudiParagrafo();
-      pezzi.push(`<h4>${formattaInLinea(esc(titolo[1]))}</h4>`);
+    closeList();
+    if (!row.trim()) { closeParagraph(); return; }
+    if (NOTE_ROW.test(row)) { closeParagraph(); pieces.push("<hr>"); return; }
+    const title = row.match(NOTE_TITLE);
+    if (title) {
+      closeParagraph();
+      pieces.push(`<h4>${formatInLine(esc(title[1]))}</h4>`);
       return;
     }
-    paragrafo.push(formattaInLinea(esc(riga)));
+    paragraph.push(formatInLine(esc(row)));
   });
-  chiudiLista();
-  chiudiParagrafo();
-  return pezzi.join("");
+  closeList();
+  closeParagraph();
+  return pieces.join("");
 }
 
 /**
@@ -755,17 +755,17 @@ export function formattaNota(testo, { spuntabile = false, id = "" } = {}) {
  * ricerca: tre righe tagliate a meta' di un `**` si leggono peggio del
  * testo crudo.
  */
-export function testoNota(testo) {
-  return String(testo ?? "").replace(/\r\n?/g, "\n").split("\n")
-    .map(riga => {
-      if (NOTA_RIGA.test(riga)) return "";
-      const spunta = riga.match(NOTA_SPUNTA);
-      if (spunta) return `${spunta[2] === " " ? "☐" : "☑"} ${riga.slice(spunta[0].length)}`;
-      const titolo = riga.match(NOTA_TITOLO);
-      if (titolo) return titolo[1];
-      const punto = riga.match(NOTA_PUNTO);
-      if (punto) return `· ${punto[1]}`;
-      return riga;
+export function textNote(text) {
+  return String(text ?? "").replace(/\r\n?/g, "\n").split("\n")
+    .map(row => {
+      if (NOTE_ROW.test(row)) return "";
+      const check = row.match(NOTE_CHECK);
+      if (check) return `${check[2] === " " ? "☐" : "☑"} ${row.slice(check[0].length)}`;
+      const title = row.match(NOTE_TITLE);
+      if (title) return title[1];
+      const dot = row.match(NOTE_DOT);
+      if (dot) return `· ${dot[1]}`;
+      return row;
     })
     .join("\n")
     .replace(/\*\*(.+?)\*\*/g, "$1")
@@ -778,16 +778,16 @@ export function testoNota(testo) {
 }
 
 /** Quante caselle ha una nota e quante sono spuntate. */
-export function spunteNota(testo) {
-  let fatte = 0;
-  let totali = 0;
-  for (const riga of String(testo ?? "").split(/\r\n?|\n/)) {
-    const spunta = riga.match(NOTA_SPUNTA);
-    if (!spunta) continue;
-    totali += 1;
-    if (spunta[2] !== " ") fatte += 1;
+export function checksNote(text) {
+  let done = 0;
+  let totals = 0;
+  for (const row of String(text ?? "").split(/\r\n?|\n/)) {
+    const check = row.match(NOTE_CHECK);
+    if (!check) continue;
+    totals += 1;
+    if (check[2] !== " ") done += 1;
   }
-  return { fatte, totali };
+  return { done, totals };
 }
 
 /**
@@ -795,18 +795,18 @@ export function spunteNota(testo) {
  * e' una casella torna il testo com'era: una nota cambiata da un'altra
  * parte nel frattempo non deve prendersi una `[x]` nel posto sbagliato.
  */
-export function spuntaNota(testo, indice) {
-  const righe = String(testo ?? "").replace(/\r\n?/g, "\n").split("\n");
-  const riga = righe[indice];
-  const spunta = riga?.match(NOTA_SPUNTA);
-  if (!spunta) return testo;
-  const segno = spunta[2] === " " ? "x" : " ";
-  righe[indice] = `${spunta[1]}[${segno}]${spunta[3]}${riga.slice(spunta[0].length)}`;
-  return righe.join("\n");
+export function checkNote(text, index) {
+  const rows = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const row = rows[index];
+  const check = row?.match(NOTE_CHECK);
+  if (!check) return text;
+  const mark = check[2] === " " ? "x" : " ";
+  rows[index] = `${check[1]}[${mark}]${check[3]}${row.slice(check[0].length)}`;
+  return rows.join("\n");
 }
 
-export function esc(testo) {
-  return String(testo ?? "").replace(/[&<>"']/g, c =>
+export function esc(text) {
+  return String(text ?? "").replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
@@ -816,20 +816,20 @@ export function esc(testo) {
  * personaggio restava sotto la scheda, e una gia' aperta restava dov'era.
  * Se era ridotta a icona, la riapre.
  */
-export function davanti(resa, finestra) {
-  Promise.resolve(resa).then(() => {
-    if (finestra?.minimized) finestra.maximize?.();
-    finestra?.bringToFront?.();
+export function front(render, win) {
+  Promise.resolve(render).then(() => {
+    if (win?.minimized) win.maximize?.();
+    win?.bringToFront?.();
   }).catch(() => {});
 }
 
-export function suona(percorso) {
-  if (!game.settings.get(MODULO, "suoni")) return;
-  const aiuto = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
+export function play(keyPath) {
+  if (!game.settings.get(MODULE, "sounds")) return;
+  const help = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
   try {
-    aiuto?.play({ src: percorso, volume: 0.5, autoplay: true, loop: false }, false);
-  } catch (errore) {
-    console.warn("cprx-agent | suono non riproducibile:", errore);
+    help?.play({ src: keyPath, volume: 0.5, autoplay: true, loop: false }, false);
+  } catch (error) {
+    console.warn("cprx-agent | suono non riproducibile:", error);
   }
 }
 
@@ -845,12 +845,12 @@ export function suona(percorso) {
  * ha gia', suo o ereditato da Foundry: chi sostituisce un metodo di
  * ApplicationV2 lo scrive nella classe, dove si vede.
  */
-export function mescola(destinazione, sorgente = {}) {
-  for (const [nome, descrittore] of Object.entries(Object.getOwnPropertyDescriptors(sorgente))) {
+export function mix(target, source = {}) {
+  for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(source))) {
     // `in` e non `Object.hasOwn`: un nome ereditato da Foundry (`_onRender`,
     // `_prepareContext`) sostituirebbe il suo in silenzio.
-    if (nome in destinazione) throw new Error(`mescola: ${nome} c'e' gia'`);
-    Object.defineProperty(destinazione, nome, { ...descrittore, enumerable: false });
+    if (name in target) throw new Error(`mescola: ${name} c'e' gia'`);
+    Object.defineProperty(target, name, { ...descriptor, enumerable: false });
   }
 }
 
@@ -861,7 +861,7 @@ export function mescola(destinazione, sorgente = {}) {
  * puo' leggere una cartella (un giocatore non ha il FilePicker), quindi
  * l'elenco e' scritto qui; verifica.cjs controlla che sia uguale ai file.
  */
-export const PARZIALI = [
+export const PARTIALS = [
   "phone/alex.hbs", "phone/appStore.hbs", "phone/bank.hbs",
   "phone/bangme.hbs", "phone/bigIaaa.hbs", "phone/lock.hbs",
   "phone/braindance.hbs", "phone/brainwasher.hbs", "phone/calendar.hbs",
@@ -881,9 +881,9 @@ export const PARZIALI = [
   "console/ncpd.hbs", "console/mail.hbs", "console/hq.hbs",
   "console/session.hbs", "console/effects.hbs", "console/table.hbs",
   "console/time.hbs", "console/ziggurat.hbs"
-].map(p => `modules/${MODULO}/templates/${p}`);
+].map(p => `modules/${MODULE}/templates/${p}`);
 
-let parzialiCaricati = null;
+let partialsLoaded = null;
 
 /**
  * Carica i parziali una volta sola. La chiama `init`, e le due finestre la
@@ -891,13 +891,13 @@ let parzialiCaricati = null;
  * arrivati aspetta invece di trovarsi un parziale che non c'e'.
  * `loadTemplates` in v13 sta in `foundry.applications.handlebars`.
  */
-export function caricaParziali() {
-  const carica = foundry.applications.handlebars?.loadTemplates ?? globalThis.loadTemplates;
+export function loadPartials() {
+  const load = foundry.applications.handlebars?.loadTemplates ?? globalThis.loadTemplates;
   // Un caricamento fallito non resta in memoria: chiuderebbe le due finestre
   // fino al prossimo ricaricamento della pagina. La prossima volta riprova.
-  parzialiCaricati ??= carica(PARZIALI).catch((errore) => {
-    parzialiCaricati = null;
-    throw errore;
+  partialsLoaded ??= load(PARTIALS).catch((error) => {
+    partialsLoaded = null;
+    throw error;
   });
-  return parzialiCaricati;
+  return partialsLoaded;
 }

@@ -4,7 +4,7 @@
  */
 
 import {
-  MODULO
+  MODULE
 } from "./common.js";
 
 /* --- NCPD: lo schedario del GM ---------------------------------------- */
@@ -14,11 +14,11 @@ import {
  * il GM, lo legge chiunque abbia l'App. Chi non e' schedato non risulta —
  * l'App non inventa niente, e' il GM a decidere chi ci finisce dentro.
  */
-export function schedario() {
-  const dati = game.settings.get(MODULO, "ncpdSchedario");
-  return Array.isArray(dati?.voci) ? dati.voci : [];
+export function records() {
+  const data = game.settings.get(MODULE, "ncpdRecords");
+  return Array.isArray(data?.entries) ? data.entries : [];
 }
 
-export async function scriviSchedario(voci) {
-  return game.settings.set(MODULO, "ncpdSchedario", { voci });
+export async function writeRecords(entries) {
+  return game.settings.set(MODULE, "ncpdRecords", { entries });
 }

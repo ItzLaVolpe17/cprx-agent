@@ -1,18 +1,18 @@
-  {{#if vistaInstallata}}
+  {{#if viewInstalled}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="home">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <h3><i class="{{iconaApp}}"></i> {{etichettaApp}}</h3>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
     <div class="agent-installed">
-      <span class="agent-sheet-icon grande"><i class="{{iconaApp}}"></i></span>
-      <span class="agent-lock-row">{{produttore}}</span>
-      <p class="agent-installed-text">{{descrizione}}</p>
-      {{#if puoScrivere}}
-      <button type="button" data-action="uninstallApp" data-chiave="{{chiaveApp}}">
+      <span class="agent-sheet-icon big"><i class="{{iconApp}}"></i></span>
+      <span class="agent-lock-row">{{maker}}</span>
+      <p class="agent-installed-text">{{description}}</p>
+      {{#if canWrite}}
+      <button type="button" data-action="uninstallApp" data-key="{{keyApp}}">
         <i class="fa-solid fa-trash-can-arrow-up"></i> {{localize "CPRX.Uninstall"}}
       </button>
       {{/if}}

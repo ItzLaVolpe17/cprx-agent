@@ -7,45 +7,45 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  TIPO, adesso
+  TYPE, now
 } from "../common.js";
 import {
-  attorePerNumero, elencoGiocatori, normalizzaNumero, numeroDi
+  actorForNumber, listPlayers, normalizeNumber, numberOf
 } from "../network.js";
 import {
-  aggiungiIdentitaMaster, attivaIdentitaMaster, eliminaIdentitaMaster,
-  identitaMaster, identitaMasterTutte, numeriMaster, numeroMasterLibero,
-  numeroMasterProposto, scriviIdentitaMaster
+  addIdentityMaster, activeIdentityMaster, removeIdentityMaster,
+  identityMaster, identityMasterAll, numbersMaster, numberMasterFree,
+  numberMasterProposed, writeIdentityMaster
 } from "../npcs.js";
 import {
-  eRichiesta
+  eRequest
 } from "../bank.js";
 import {
-  iniziali
+  initials
 } from "../hiding.js";
 import {
-  etichettaQuando, momento, momentoTesto
+  labelWhen, moment, momentText
 } from "../clock.js";
 import {
-  chiaveGruppo, eChiaveGruppo, idGruppoDa, membriDi, nomeGruppoPredefinito
+  keyGroup, eKeyGroup, idGroupFrom, membersOf, nameGroupDefault
 } from "../groups.js";
 import {
-  invia, spedisciAlGruppo
+  send, sendToGroup
 } from "../traffic.js";
 import {
-  oggettoRisposta
+  subjectAnswer
 } from "../zpost.js";
 import {
-  chiamataMaster, durataDa, nuoviMaster, spedisciChiamata, trafficoMaster
+  callMaster, durationFrom, newMaster, sendCall, trafficMaster
 } from "../calls.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
   AgentMaster
 } from "../console.js";
 
-export const metodi = {
+export const methods = {
 
   /**
    * La posta del numero libero, rifatta perche' non si capiva. Prima era
@@ -66,132 +66,132 @@ export const metodi = {
    * quando i destinatari sono piu' di uno: prima erano due tasti uno
    * accanto all'altro, e nessuno sapeva quale premere.
    */
-  _contestoPosta() {
-    const master = identitaMaster();
-    const mioNumero = normalizzaNumero(master.numero);
-    const fili = new Map();
+  _contextInbox() {
+    const master = identityMaster();
+    const myNumber = normalizeNumber(master.number);
+    const threads = new Map();
 
-    for (const voce of trafficoMaster()) {
-      if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) continue;
-      const uscente = normalizzaNumero(voce.da) === mioNumero;
-      const diGruppo = !!voce.idGruppo;
-      const numero = diGruppo ? null : (uscente ? voce.a : voce.da);
-      if (!diGruppo && !numero) continue;
+    for (const entry of trafficMaster()) {
+      if (entry.type !== TYPE.SMS && entry.type !== TYPE.CALL) continue;
+      const outgoing = normalizeNumber(entry.from) === myNumber;
+      const ofGroup = !!entry.idGroup;
+      const number = ofGroup ? null : (outgoing ? entry.to : entry.from);
+      if (!ofGroup && !number) continue;
 
-      const chiave = diGruppo ? chiaveGruppo(voce.idGruppo) : numero;
-      const filo = fili.get(chiave)
-        ?? { chiave, numero, gruppo: diGruppo, membri: [], nomeGruppo: "", voci: [], ultimo: 0, nonLetti: 0 };
+      const key = ofGroup ? keyGroup(entry.idGroup) : number;
+      const thread = threads.get(key)
+        ?? { key, number, group: ofGroup, members: [], nameGroup: "", entries: [], last: 0, notRead: 0 };
 
-      if (diGruppo) {
-        const membri = membriDi(voce);
-        if (membri.length) filo.membri = membri;
-        if (voce.nomeGruppo) filo.nomeGruppo = voce.nomeGruppo;
+      if (ofGroup) {
+        const members = membersOf(entry);
+        if (members.length) thread.members = members;
+        if (entry.nameGroup) thread.nameGroup = entry.nameGroup;
       }
 
       // Di una telefonata resta una riga sola: lo squillo. Le altre voci
       // della catena — risposta, chiusura — sono contabilita'.
-      if (voce.tipo === TIPO.CHIAMATA && voce.stato !== "squilla") continue;
+      if (entry.type === TYPE.CALL && entry.status !== "ring") continue;
 
-      filo.voci.push({ ...voce, uscente });
-      filo.ultimo = Math.max(filo.ultimo, voce.quando);
-      if (!uscente && voce.tipo === TIPO.SMS && voce.quando > (master.letti[chiave] ?? 0)) filo.nonLetti += 1;
-      fili.set(chiave, filo);
+      thread.entries.push({ ...entry, outgoing });
+      thread.last = Math.max(thread.last, entry.when);
+      if (!outgoing && entry.type === TYPE.SMS && entry.when > (master.readMarks[key] ?? 0)) thread.notRead += 1;
+      threads.set(key, thread);
     }
 
-    const nomeFilo = (f) => f.gruppo
-      ? (f.nomeGruppo || nomeGruppoPredefinito(f.membri))
-      : (attorePerNumero(f.numero)?.name || f.numero);
+    const nameThread = (f) => f.group
+      ? (f.nameGroup || nameGroupDefault(f.members))
+      : (actorForNumber(f.number)?.name || f.number);
 
-    const testoVoce = (v) => {
-      if (v.tipo === TIPO.CHIAMATA) {
-        return game.i18n.localize(v.uscente ? "CPRX.MasterCallDone" : "CPRX.MasterCallReceived");
+    const textEntry = (v) => {
+      if (v.type === TYPE.CALL) {
+        return game.i18n.localize(v.outgoing ? "CPRX.MasterCallDone" : "CPRX.MasterCallReceived");
       }
-      return v.testo || (v.immagine ? game.i18n.localize("CPRX.ImagePreview") : "");
+      return v.text || (v.image ? game.i18n.localize("CPRX.ImagePreview") : "");
     };
 
-    const elenco = [...fili.values()]
-      .filter(f => f.voci.length)
-      .sort((a, b) => b.ultimo - a.ultimo)
+    const list = [...threads.values()]
+      .filter(f => f.entries.length)
+      .sort((a, b) => b.last - a.last)
       .map(f => {
-        const ultima = f.voci[f.voci.length - 1];
-        const nome = nomeFilo(f);
+        const last = f.entries[f.entries.length - 1];
+        const name = nameThread(f);
         return {
-          chiave: f.chiave,
-          gruppo: f.gruppo,
-          nome,
-          iniziale: iniziali(nome),
-          anteprima: (ultima.uscente ? `${game.i18n.localize("CPRX.MasterYou")}: ` : "")
-            + testoVoce(ultima).slice(0, 70),
-          quando: etichettaQuando(ultima),
-          nuovo: f.nonLetti > 0
+          key: f.key,
+          group: f.group,
+          name,
+          initial: initials(name),
+          preview: (last.outgoing ? `${game.i18n.localize("CPRX.MasterYou")}: ` : "")
+            + textEntry(last).slice(0, 70),
+          when: labelWhen(last),
+          new: f.notRead > 0
         };
       });
 
-    const destinatari = elencoGiocatori()
-      .filter(a => numeroDi(a))
-      .map(a => ({ numero: numeroDi(a), nome: identita(a).handle }));
+    const recipients = listPlayers()
+      .filter(a => numberOf(a))
+      .map(a => ({ number: numberOf(a), name: identity(a).handle }));
 
-    const chiave = this.stato.conversazione;
-    const aperto = chiave ? fili.get(chiave) : null;
-    const vista = chiave ? "filo" : (this.stato.postaVista === "nuovo" ? "nuovo" : "elenco");
+    const key = this.status.conversation;
+    const open = key ? threads.get(key) : null;
+    const view = key ? "thread" : (this.status.mailView === "new" ? "new" : "list");
 
-    const filoNome = aperto ? nomeFilo(aperto)
-      : (eChiaveGruppo(chiave) ? "" : (attorePerNumero(chiave)?.name || chiave || ""));
+    const threadName = open ? nameThread(open)
+      : (eKeyGroup(key) ? "" : (actorForNumber(key)?.name || key || ""));
 
     return {
-      vistaMasterPosta: true,
-      ...this._contestoMail(master, mioNumero),
-      nome: master.nome,
-      numero: master.numero,
-      configurata: !!master.numero,
-      ...this._contestoPng(master),
-      immagine: this.stato.immagine ?? "",
-      destinatari,
-      haDestinatari: destinatari.length > 0,
-      smsNuovi: elenco.filter(f => f.nuovo).length,
+      viewMasterMail: true,
+      ...this._contextMail(master, myNumber),
+      name: master.name,
+      number: master.number,
+      configured: !!master.number,
+      ...this._contextNpc(master),
+      image: this.status.image ?? "",
+      recipients,
+      haRecipients: recipients.length > 0,
+      smsNew: list.filter(f => f.new).length,
 
-      postaElenco: vista === "elenco",
-      postaNuovo: vista === "nuovo",
-      postaFilo: vista === "filo",
+      mailListView: view === "list",
+      mailComposeView: view === "new",
+      mailThread: view === "thread",
 
-      fili: elenco,
-      haFili: elenco.length > 0,
+      threads: list,
+      haThreads: list.length > 0,
 
       // Il filo aperto, anche quando non ha ancora righe archiviate: subito
       // dopo il primo messaggio la copia arriva quando la deposita il
       // postino, e nel frattempo la schermata deve gia' essere quella della
       // conversazione, non tornare al modulo vuoto.
-      conversazione: vista === "filo" ? {
-        chiave,
-        gruppo: eChiaveGruppo(chiave),
-        nome: filoNome || chiave,
-        numero: eChiaveGruppo(chiave) ? "" : chiave,
+      conversation: view === "thread" ? {
+        key,
+        group: eKeyGroup(key),
+        name: threadName || key,
+        number: eKeyGroup(key) ? "" : key,
         // Si chiama una persona, non sei: in un gruppo il tasto non c'e'.
-        chiamabile: !eChiaveGruppo(chiave) && !!attorePerNumero(chiave),
-        membriTesto: aperto?.gruppo
-          ? aperto.membri
-              .map(n => (n === mioNumero
-                ? master.nome || game.i18n.localize("CPRX.GroupMe")
-                : (attorePerNumero(n)?.name || n)))
+        callable: !eKeyGroup(key) && !!actorForNumber(key),
+        membersText: open?.group
+          ? open.members
+              .map(n => (n === myNumber
+                ? master.name || game.i18n.localize("CPRX.GroupMe")
+                : (actorForNumber(n)?.name || n)))
               .join(", ")
           : "",
-        voci: (aperto?.voci ?? []).map(v => ({
-          uscente: v.uscente,
-          chiamata: v.tipo === TIPO.CHIAMATA,
-          mittente: aperto.gruppo && !v.uscente
-            ? (attorePerNumero(v.da)?.name || v.daNome || v.da)
+        entries: (open?.entries ?? []).map(v => ({
+          outgoing: v.outgoing,
+          call: v.type === TYPE.CALL,
+          sender: open.group && !v.outgoing
+            ? (actorForNumber(v.from)?.name || v.fromName || v.from)
             : "",
-          testo: testoVoce(v),
-          immagine: v.tipo === TIPO.SMS ? (v.immagine ?? "") : "",
-          ora: etichettaQuando(v),
+          text: textEntry(v),
+          image: v.type === TYPE.SMS ? (v.image ?? "") : "",
+          ora: labelWhen(v),
           // Una richiesta di soldi al numero libero: Paga e Rifiuta finche'
           // e' aperta, poi una riga che lo dice.
-          richiesta: !v.uscente && eRichiesta(v)
-            ? { id: v.idVoce, importo: Math.floor(Number(v.richiesta.importo)),
-                aperta: !master.richiesteChiuse.includes(v.idVoce) }
+          request: !v.outgoing && eRequest(v)
+            ? { id: v.idEntry, amount: Math.floor(Number(v.request.amount)),
+                open: !master.requestsClosed.includes(v.idEntry) }
             : null
         })),
-        vuoto: !aperto?.voci.length
+        empty: !open?.entries.length
       } : null
     };
   },
@@ -202,27 +202,27 @@ export const metodi = {
    * crearne uno o cambiarne nome e numero. Senza PNG il modulo e' l'unica
    * cosa sulla scheda: non c'e' niente da cui scrivere.
    */
-  _contestoPng(master) {
-    const tutte = identitaMasterTutte();
-    const modo = !tutte.length ? "nuova" : (this.stato.identitaModulo ?? null);
-    const squilla = chiamataMaster();
+  _contextNpc(master) {
+    const all = identityMasterAll();
+    const mode = !all.length ? "new" : (this.status.identityForm ?? null);
+    const ring = callMaster();
     return {
-      pngs: tutte.map(i => ({
+      pngs: all.map(i => ({
         id: i.id,
-        nome: i.nome || i.numero || "—",
-        iniziale: iniziali(i.nome || i.numero || "?"),
-        numero: i.numero,
-        attiva: i.id === master.id,
-        nuovi: nuoviMaster(i.id).totale,
-        squilla: squilla?.identita === i.id && squilla.inArrivo
+        name: i.name || i.number || "—",
+        initial: initials(i.name || i.number || "?"),
+        number: i.number,
+        active: i.id === master.id,
+        new: newMaster(i.id).total,
+        ring: ring?.identity === i.id && ring.inIncoming
       })),
-      haPng: tutte.length > 0,
-      piuPng: tutte.length > 1,
-      identitaModulo: modo ? {
-        nuova: modo === "nuova",
-        nome: modo === "nuova" ? "" : master.nome,
-        numero: modo === "nuova" ? (this.stato.identitaProposto ?? "") : master.numero,
-        annullabile: tutte.length > 0
+      haNpc: all.length > 0,
+      moreNpc: all.length > 1,
+      identityForm: mode ? {
+        new: mode === "new",
+        name: mode === "new" ? "" : master.name,
+        number: mode === "new" ? (this.status.identityProposed ?? "") : master.number,
+        cancelable: all.length > 0
       } : null
     };
   },
@@ -235,120 +235,120 @@ export const metodi = {
    * mail di un giocatore al numero libero veniva archiviata e non la
    * vedeva nessuno.
    */
-  _contestoMail(master, mioNumero) {
-    const lette = new Set(master.mailLette);
-    const nomeDi = (numero, ripiego = "") =>
-      attorePerNumero(numero)?.name || ripiego || numero || "—";
-    const senzaOggetto = game.i18n.localize("CPRX.ZpostWithoutSubject");
+  _contextMail(master, myNumber) {
+    const read = new Set(master.mailRead);
+    const nameOf = (number, fallback = "") =>
+      actorForNumber(number)?.name || fallback || number || "—";
+    const withoutSubject = game.i18n.localize("CPRX.ZpostWithoutSubject");
 
-    const mail = trafficoMaster()
-      .filter(v => v.tipo === TIPO.EMAIL)
-      .map(v => ({ ...v, uscente: normalizzaNumero(v.da) === mioNumero }));
-    const nuove = mail.filter(v => !v.uscente && !lette.has(v.idVoce)).length;
+    const mail = trafficMaster()
+      .filter(v => v.type === TYPE.EMAIL)
+      .map(v => ({ ...v, outgoing: normalizeNumber(v.from) === myNumber }));
+    const added = mail.filter(v => !v.outgoing && !read.has(v.idEntry)).length;
 
-    const modoMail = this.stato.postaModo === "mail";
-    if (!modoMail) return { modoMail: false, mailNuove: nuove };
+    const modeMail = this.status.mailMode === "mail";
+    if (!modeMail) return { modeMail: false, mailUnread: added };
 
-    const aperta = mail.find(v => v.idVoce === this.stato.mailAperta) ?? null;
-    const risposta = this.stato.mailA ?? null;
+    const open = mail.find(v => v.idEntry === this.status.mailOpen) ?? null;
+    const answer = this.status.mailTo ?? null;
 
     return {
-      modoMail: true,
-      mailNuove: nuove,
-      mailAperta: aperta ? {
-        idVoce: aperta.idVoce,
-        uscente: aperta.uscente,
-        oggetto: aperta.oggetto || senzaOggetto,
-        da: aperta.uscente ? (aperta.daNome || master.nome) : nomeDi(aperta.da, aperta.daNome),
-        a: aperta.uscente ? nomeDi(aperta.a, aperta.aNome) : master.nome,
-        testo: aperta.testo ?? "",
-        quando: momentoTesto(momento(aperta))
+      modeMail: true,
+      mailUnread: added,
+      mailOpen: open ? {
+        idEntry: open.idEntry,
+        outgoing: open.outgoing,
+        subject: open.subject || withoutSubject,
+        from: open.outgoing ? (open.fromName || master.name) : nameOf(open.from, open.fromName),
+        to: open.outgoing ? nameOf(open.to, open.toName) : master.name,
+        text: open.text ?? "",
+        when: momentText(moment(open))
       } : null,
-      mailScrivi: !aperta && !!this.stato.mailScrivi,
-      mailRisposta: risposta ? { nome: risposta.nome } : null,
-      mailOggetto: this.stato.mailOggetto ?? "",
-      mailFirma: this.stato.mailFirma ?? master.nome,
-      mailElenco: mail.slice().reverse().map(v => ({
-        idVoce: v.idVoce,
-        uscente: v.uscente,
-        chi: v.uscente ? nomeDi(v.a, v.aNome) : nomeDi(v.da, v.daNome),
-        oggetto: v.oggetto || senzaOggetto,
-        quando: momentoTesto(momento(v)),
-        nuova: !v.uscente && !lette.has(v.idVoce),
-        aperta: aperta?.idVoce === v.idVoce
+      mailWrite: !open && !!this.status.mailWrite,
+      mailAnswer: answer ? { name: answer.name } : null,
+      mailSubject: this.status.mailSubject ?? "",
+      mailSignature: this.status.mailSignature ?? master.name,
+      mailList: mail.slice().reverse().map(v => ({
+        idEntry: v.idEntry,
+        outgoing: v.outgoing,
+        who: v.outgoing ? nameOf(v.to, v.toName) : nameOf(v.from, v.fromName),
+        subject: v.subject || withoutSubject,
+        when: momentText(moment(v)),
+        new: !v.outgoing && !read.has(v.idEntry),
+        open: open?.idEntry === v.idEntry
       })),
       haMail: mail.length > 0
     };
   },
 
   /** I numeri spuntati nell'elenco del tavolo, piu' quelli scritti a mano. */
-  _destinatariSpuntati() {
+  _recipientsChecked() {
     // Nessun PNG scrive a un altro PNG: sarebbe il master che parla da solo.
-    const delMaster = numeriMaster();
+    const ofMaster = numbersMaster();
 
-    const spuntati = [...this.element.querySelectorAll('[name^="mdest-"]')]
+    const checked = [...this.element.querySelectorAll('[name^="mdest-"]')]
       .filter(c => c.checked)
-      .map(c => normalizzaNumero(c.name.slice("mdest-".length)));
+      .map(c => normalizeNumber(c.name.slice("mdest-".length)));
 
-    const sciolti = (this.element.querySelector('[name="bersaglio"]')?.value ?? "")
+    const loose = (this.element.querySelector('[name="target"]')?.value ?? "")
       .split(/[,;\s]+/)
-      .map(n => normalizzaNumero(n))
+      .map(n => normalizeNumber(n))
       .filter(Boolean);
 
-    return [...new Set([...spuntati, ...sciolti])].filter(n => n && !delMaster.has(n));
+    return [...new Set([...checked, ...loose])].filter(n => n && !ofMaster.has(n));
   },
 
   /** Scrive dentro un gruppo gia' aperto nella colonna dei fili. */
-  async _scriviAlGruppoAperto(chiave, testo, immagine) {
-    const master = identitaMaster();
-    const idGruppo = idGruppoDa(chiave);
+  async _writeToGroupOpen(key, text, image) {
+    const master = identityMaster();
+    const idGroup = idGroupFrom(key);
 
     // I membri sono quelli dell'ultima voce del gruppo nell'archivio del
     // numero libero: e' li' che il postino tiene la copia del master.
-    const voci = master.filo.filter(v => v.idGruppo === idGruppo);
-    const ultima = voci[voci.length - 1];
-    if (!ultima) return false;
+    const entries = master.thread.filter(v => v.idGroup === idGroup);
+    const last = entries[entries.length - 1];
+    if (!last) return false;
 
-    return spedisciAlGruppo({
-      idGruppo,
-      nomeGruppo: ultima.nomeGruppo ?? "",
-      membri: membriDi(ultima),
-      testo,
-      immagine,
-      da: normalizzaNumero(master.numero),
-      daNome: master.nome,
-      daMaster: true
+    return sendToGroup({
+      idGroup,
+      nameGroup: last.nameGroup ?? "",
+      members: membersOf(last),
+      text,
+      image,
+      from: normalizeNumber(master.number),
+      fromName: master.name,
+      fromMaster: true
     });
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /**
    * Salva il modulo del PNG: uno nuovo, o nome e numero di quello attivo.
    * Il numero non puo' essere di un personaggio ne' di un altro PNG: due
    * capi con lo stesso numero vorrebbero dire posta consegnata a caso.
    */
-  async _onSalvaIdentita() {
-    const nome = (this.element.querySelector('[name="nomeLibero"]')?.value ?? "").trim();
-    const numero = normalizzaNumero(this.element.querySelector('[name="numeroLibero"]')?.value ?? "");
-    const nuova = !identitaMasterTutte().length || this.stato.identitaModulo === "nuova";
-    const attiva = identitaMaster();
+  async _onSaveIdentity() {
+    const name = (this.element.querySelector('[name="nameFree"]')?.value ?? "").trim();
+    const number = normalizeNumber(this.element.querySelector('[name="numberFree"]')?.value ?? "");
+    const fresh = !identityMasterAll().length || this.status.identityForm === "new";
+    const active = identityMaster();
 
-    if (!numero) {
+    if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
     }
-    if (!numeroMasterLibero(numero, nuova ? null : attiva.id)) {
+    if (!numberMasterFree(number, fresh ? null : active.id)) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberAlreadyTaken"));
       return;
     }
 
-    if (nuova) await aggiungiIdentitaMaster({ nome, numero });
-    else await scriviIdentitaMaster({ nome, numero }, attiva.id);
+    if (fresh) await addIdentityMaster({ name, number });
+    else await writeIdentityMaster({ name, number }, active.id);
 
-    this.stato.identitaModulo = null;
-    AgentMaster._azzeraPosta(this);
+    this.status.identityForm = null;
+    AgentMaster._clearMail(this);
     this.render();
   },
 
@@ -358,31 +358,31 @@ export const azioni = {
    * sbaglio su un PNG in uso vorrebbe dire che i giocatori non lo trovano
    * piu'.
    */
-  _onRigeneraIdentita() {
-    const candidato = numeroMasterProposto();
-    if (!candidato) {
+  _onRegenerateIdentity() {
+    const candidate = numberMasterProposed();
+    if (!candidate) {
       ui.notifications.error(game.i18n.localize("CPRX.NumbersExhausted"));
       return;
     }
-    const campo = this.element.querySelector('[name="numeroLibero"]');
-    if (campo) campo.value = candidato;
+    const field = this.element.querySelector('[name="numberFree"]');
+    if (field) field.value = candidate;
   },
 
   /** «Nuovo PNG»: il modulo vuoto, con un numero gia' pescato. */
-  _onIdentitaNuova() {
-    const apri = this.stato.identitaModulo !== "nuova";
-    this.stato.identitaModulo = apri ? "nuova" : null;
-    this.stato.identitaProposto = apri ? numeroMasterProposto() : "";
+  _onIdentityNew() {
+    const open = this.status.identityForm !== "new";
+    this.status.identityForm = open ? "new" : null;
+    this.status.identityProposed = open ? numberMasterProposed() : "";
     this.render();
   },
 
   /** Cambiare PNG chiude tutto quello che era aperto: era la posta di un altro. */
-  async _onIdentitaScegli(event, target) {
+  async _onIdentityChoose(event, target) {
     const id = target.dataset.id;
     if (!id) return;
-    this.stato.identitaModulo = null;
-    AgentMaster._azzeraPosta(this);
-    await attivaIdentitaMaster(id);
+    this.status.identityForm = null;
+    AgentMaster._clearMail(this);
+    await activeIdentityMaster(id);
     this.render();
   },
 
@@ -391,26 +391,26 @@ export const azioni = {
    * schede dei giocatori restano, ma da quel momento il numero non
    * risponde piu'.
    */
-  async _onIdentitaElimina() {
-    const master = identitaMaster();
+  async _onIdentityRemove() {
+    const master = identityMaster();
     if (!master.id) return;
-    const conferma = await AgentMaster._chiediConferma(
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.NpcRemove"),
-      game.i18n.format("CPRX.NpcRemoveText", { nome: master.nome || master.numero }));
-    if (!conferma) return;
-    await eliminaIdentitaMaster(master.id);
-    this.stato.identitaModulo = null;
-    AgentMaster._azzeraPosta(this);
+      game.i18n.format("CPRX.NpcRemoveText", { name: master.name || master.number }));
+    if (!confirm) return;
+    await removeIdentityMaster(master.id);
+    this.status.identityForm = null;
+    AgentMaster._clearMail(this);
     this.render();
   },
 
   /** La posta aperta appartiene a un PNG: cambiandolo, si torna all'elenco. */
-  _azzeraPosta(finestra) {
-    Object.assign(finestra.stato, {
-      conversazione: null, postaVista: null, immagine: "",
-      mailAperta: null, mailScrivi: false, mailA: null, mailOggetto: "", mailFirma: null
+  _clearMail(win) {
+    Object.assign(win.status, {
+      conversation: null, mailView: null, image: "",
+      mailOpen: null, mailWrite: false, mailTo: null, mailSubject: "", mailSignature: null
     });
-    finestra._scorrimento = 0;
+    win._scroll = 0;
   },
 
   /**
@@ -421,10 +421,10 @@ export const azioni = {
    * tutti, e' l'altro tasto — e' una scelta, non il comportamento di serie.
    */
   /** Rispondere dentro il filo aperto: e' l'unica cosa che fa questo tasto. */
-  async _onPostaInvia() {
-    if (!this.stato.conversazione) return;
-    await AgentMaster._onScriviLibero.call(this);
-    await AgentMaster._segnaFiloLetto(this.stato.conversazione);
+  async _onConsoleMailSend() {
+    if (!this.status.conversation) return;
+    await AgentMaster._onWriteFree.call(this);
+    await AgentMaster._markThreadBed(this.status.conversation);
   },
 
   /**
@@ -432,150 +432,150 @@ export const azioni = {
    * decide la tendina «come lo ricevono» — ognuno in privato (fili
    * separati, nessuno sa degli altri) o tutti in una chat di gruppo.
    */
-  async _onPostaNuovoInvia() {
-    const numeri = this._destinatariSpuntati();
-    if (!numeri.length) {
+  async _onMailNewSend() {
+    const numbers = this._recipientsChecked();
+    if (!numbers.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.MailNoChecked"));
       return;
     }
-    const testo = (this.element.querySelector('[name="testoLibero"]')?.value ?? "").trim();
-    if (!testo && !this.stato.immagine) {
+    const text = (this.element.querySelector('[name="textFree"]')?.value ?? "").trim();
+    if (!text && !this.status.image) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
 
-    if (numeri.length === 1) {
-      if (!attorePerNumero(numeri[0])) {
-        ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero: numeri[0] }));
+    if (numbers.length === 1) {
+      if (!actorForNumber(numbers[0])) {
+        ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { number: numbers[0] }));
         return;
       }
-      this.stato.conversazione = numeri[0];
-      this.stato.postaVista = null;
-      return AgentMaster._onScriviLibero.call(this);
+      this.status.conversation = numbers[0];
+      this.status.mailView = null;
+      return AgentMaster._onWriteFree.call(this);
     }
 
-    const modo = this.element.querySelector('[name="postaComeInvio"]')?.value;
-    if (modo === "gruppo") return AgentMaster._onScriviGruppo.call(this);
+    const mode = this.element.querySelector('[name="mailHowSend"]')?.value;
+    if (mode === "group") return AgentMaster._onWriteGroup.call(this);
 
-    await AgentMaster._onScriviTutti.call(this);
-    this.stato.postaVista = null;
+    await AgentMaster._onWriteAll.call(this);
+    this.status.mailView = null;
     this.render();
   },
 
-  _onPostaElenco() {
-    this.stato.conversazione = null;
-    this.stato.postaVista = null;
-    this.stato.immagine = "";
-    this._scorrimento = 0;
+  _onMailList() {
+    this.status.conversation = null;
+    this.status.mailView = null;
+    this.status.image = "";
+    this._scroll = 0;
     this.render();
   },
 
   /** «Modifica»: nome e numero del PNG attivo. */
-  _onIdentitaApri() {
-    this.stato.identitaModulo = this.stato.identitaModulo === "modifica" ? null : "modifica";
+  _onIdentityOpen() {
+    this.status.identityForm = this.status.identityForm === "edit" ? null : "edit";
     this.render();
   },
 
   /** I messaggi di un filo letti dalla console: spegne il pallino nell'elenco. */
-  async _segnaFiloLetto(chiave) {
-    if (!chiave) return;
-    const master = identitaMaster();
-    await scriviIdentitaMaster({ letti: { ...master.letti, [chiave]: adesso() } });
+  async _markThreadBed(key) {
+    if (!key) return;
+    const master = identityMaster();
+    await writeIdentityMaster({ readMarks: { ...master.readMarks, [key]: now() } });
   },
 
   /* --- le chiamate del numero libero --- */
 
-  async _onMasterRispondi() {
-    const c = chiamataMaster();
-    if (!c?.inArrivo) return;
+  async _onMasterAnswer() {
+    const c = callMaster();
+    if (!c?.inIncoming) return;
     // Risponde il PNG che stanno chiamando, anche se non e' quello attivo.
-    const master = identitaMaster(c.identita);
-    await spedisciChiamata({
-      idChiamata: c.idChiamata, stato: "risposta", membri: c.membri,
-      da: master.numero, daMaster: true, daNome: master.nome,
-      idGruppo: c.idGruppo, nomeGruppo: c.nomeGruppo
+    const master = identityMaster(c.identity);
+    await sendCall({
+      idCall: c.idCall, status: "answer", members: c.members,
+      from: master.number, fromMaster: true, fromName: master.name,
+      idGroup: c.idGroup, nameGroup: c.nameGroup
     });
-    this.aggiorna();
+    this.refresh();
   },
 
   /** Rifiuta, annulla o riaggancia: dipende da dove sta la chiamata. */
-  async _onMasterRiaggancia() {
-    const c = chiamataMaster();
+  async _onMasterHangUp() {
+    const c = callMaster();
     if (!c) return;
-    const master = identitaMaster(c.identita);
-    await spedisciChiamata({
-      idChiamata: c.idChiamata,
-      stato: c.mioStato === "squilla"
-        ? (c.inArrivo ? "rifiuto" : "persa")
-        : (c.uscente && !c.connesso ? "persa" : "chiusa"),
-      membri: c.membri,
-      da: master.numero, daMaster: true, daNome: master.nome,
-      idGruppo: c.idGruppo, nomeGruppo: c.nomeGruppo,
-      durata: durataDa(c.rispostaQuando)
+    const master = identityMaster(c.identity);
+    await sendCall({
+      idCall: c.idCall,
+      status: c.myStatus === "ring"
+        ? (c.inIncoming ? "declined" : "missed")
+        : (c.outgoing && !c.connected ? "missed" : "closed"),
+      members: c.members,
+      from: master.number, fromMaster: true, fromName: master.name,
+      idGroup: c.idGroup, nameGroup: c.nameGroup,
+      duration: durationFrom(c.answerWhen)
     });
-    this.aggiorna();
+    this.refresh();
   },
 
   /** Il master chiama un giocatore dal numero libero. */
-  async _onMasterChiama(event, target) {
-    const master = identitaMaster();
-    const numero = normalizzaNumero(target.dataset.numero ?? "");
-    if (!master.numero || !numero) return;
-    if (chiamataMaster()) {
+  async _onMasterCall(event, target) {
+    const master = identityMaster();
+    const number = normalizeNumber(target.dataset.number ?? "");
+    if (!master.number || !number) return;
+    if (callMaster()) {
       ui.notifications.warn(game.i18n.localize("CPRX.MasterAlreadyInLine"));
       return;
     }
-    if (!attorePerNumero(numero)) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero }));
+    if (!actorForNumber(number)) {
+      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { number }));
       return;
     }
-    await spedisciChiamata({
-      idChiamata: foundry.utils.randomID(), stato: "squilla",
-      membri: [master.numero, numero],
-      da: master.numero, daMaster: true, daNome: master.nome
+    await sendCall({
+      idCall: foundry.utils.randomID(), status: "ring",
+      members: [master.number, number],
+      from: master.number, fromMaster: true, fromName: master.name
     });
-    this.aggiorna();
+    this.refresh();
   },
 
   /* --- la posta di ZPost dal numero libero --- */
 
-  _onPostaModo(event, target) {
-    this.stato.postaModo = target.dataset.modo === "mail" ? "mail" : "sms";
-    this._scorrimento = 0;
+  _onMailMode(event, target) {
+    this.status.mailMode = target.dataset.mode === "mail" ? "mail" : "sms";
+    this._scroll = 0;
     this.render();
   },
 
-  async _onMailApri(event, target) {
+  async _onMailOpen(event, target) {
     const id = target.dataset.id;
-    this.stato.mailAperta = id;
-    this.stato.mailScrivi = false;
-    this.stato.mailA = null;
-    const master = identitaMaster();
-    if (id && !master.mailLette.includes(id)) {
-      const vive = new Set(master.filo.filter(v => v.tipo === TIPO.EMAIL).map(v => v.idVoce));
-      await scriviIdentitaMaster({ mailLette: [...master.mailLette.filter(x => vive.has(x)), id] });
+    this.status.mailOpen = id;
+    this.status.mailWrite = false;
+    this.status.mailTo = null;
+    const master = identityMaster();
+    if (id && !master.mailRead.includes(id)) {
+      const lives = new Set(master.thread.filter(v => v.type === TYPE.EMAIL).map(v => v.idEntry));
+      await writeIdentityMaster({ mailRead: [...master.mailRead.filter(x => lives.has(x)), id] });
     }
     this.render();
   },
 
-  _onMailChiudi() {
-    Object.assign(this.stato, { mailAperta: null, mailScrivi: false, mailA: null, mailOggetto: "" });
+  _onMailClose() {
+    Object.assign(this.status, { mailOpen: null, mailWrite: false, mailTo: null, mailSubject: "" });
     this.render();
   },
 
-  _onMailNuova() {
-    Object.assign(this.stato, { mailAperta: null, mailScrivi: true, mailA: null, mailOggetto: "" });
+  _onMailNew() {
+    Object.assign(this.status, { mailOpen: null, mailWrite: true, mailTo: null, mailSubject: "" });
     this.render();
   },
 
-  _onMailRispondi() {
-    const mail = identitaMaster().filo
-      .find(v => v.tipo === TIPO.EMAIL && v.idVoce === this.stato.mailAperta);
+  _onMailAnswer() {
+    const mail = identityMaster().thread
+      .find(v => v.type === TYPE.EMAIL && v.idEntry === this.status.mailOpen);
     if (!mail) return;
-    Object.assign(this.stato, {
-      mailAperta: null, mailScrivi: true,
-      mailA: { numero: mail.da, nome: attorePerNumero(mail.da)?.name || mail.daNome || mail.da },
-      mailOggetto: oggettoRisposta(mail.oggetto)
+    Object.assign(this.status, {
+      mailOpen: null, mailWrite: true,
+      mailTo: { number: mail.from, name: actorForNumber(mail.from)?.name || mail.fromName || mail.from },
+      mailSubject: subjectAnswer(mail.subject)
     });
     this.render();
   },
@@ -587,74 +587,74 @@ export const azioni = {
    * giocatore legge come mittente; rispondendo, la risposta torna comunque
    * al numero libero.
    */
-  async _onMailInvia() {
-    const master = identitaMaster();
-    if (!master.numero) {
+  async _onMailSend() {
+    const master = identityMaster();
+    if (!master.number) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
-    const leggi = (nome) => (this.element.querySelector(`[name="${nome}"]`)?.value ?? "").trim();
-    const testo = leggi("mailTesto");
-    const oggetto = leggi("mailOggetto");
-    const firma = leggi("mailFirma") || master.nome;
-    if (!testo) {
+    const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const text = read("mailText");
+    const subject = read("mailSubject");
+    const signature = read("mailSignature") || master.name;
+    if (!text) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
-    this.stato.mailFirma = firma;
+    this.status.mailSignature = signature;
 
-    const numeri = this.stato.mailA?.numero
-      ? [normalizzaNumero(this.stato.mailA.numero)]
-      : this._destinatariSpuntati();
-    if (!numeri.length) {
+    const numbers = this.status.mailTo?.number
+      ? [normalizeNumber(this.status.mailTo.number)]
+      : this._recipientsChecked();
+    if (!numbers.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.MailNoChecked"));
       return;
     }
 
-    let mandate = 0;
-    const spenti = [];
-    for (const numero of numeri) {
-      const destinatario = attorePerNumero(numero);
-      if (!destinatario) { spenti.push(numero); continue; }
-      await invia({
-        tipo: TIPO.EMAIL,
-        da: master.numero,
-        a: numero,
-        daNome: firma,
-        daAttore: null,
-        aAttore: destinatario,
-        daMaster: true,
-        anonimo: false,
-        oggetto,
-        testo
+    let sent = 0;
+    const off = [];
+    for (const number of numbers) {
+      const recipient = actorForNumber(number);
+      if (!recipient) { off.push(number); continue; }
+      await send({
+        type: TYPE.EMAIL,
+        from: master.number,
+        to: number,
+        fromName: signature,
+        fromActor: null,
+        toActor: recipient,
+        fromMaster: true,
+        anonymous: false,
+        subject,
+        text
       });
-      mandate += 1;
+      sent += 1;
     }
 
-    if (spenti.length) {
-      ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff", { numeri: spenti.join(", ") }));
+    if (off.length) {
+      ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff", { numbers: off.join(", ") }));
     }
-    if (!mandate) return;
-    ui.notifications.info(game.i18n.format("CPRX.MailSent", { quante: mandate }));
-    Object.assign(this.stato, { mailScrivi: false, mailA: null, mailOggetto: "" });
+    if (!sent) return;
+    ui.notifications.info(game.i18n.format("CPRX.MailSent", { howMany: sent }));
+    Object.assign(this.status, { mailWrite: false, mailTo: null, mailSubject: "" });
     this.render();
   },
 
   /** Come sul telefono: sparisce dalla console, la copia di chi la riceve resta. */
-  async _onMailCancella(event, target) {
+  async _onMailDelete(event, target) {
     const id = target.dataset.id;
     if (!id) return;
-    const conferma = await AgentMaster._chiediConferma(
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.ZpostDelete"),
       game.i18n.localize("CPRX.ZpostDeleteText"));
-    if (!conferma) return;
-    const master = identitaMaster();
-    await scriviIdentitaMaster({
-      filo: master.filo.filter(v => v.idVoce !== id),
-      mailLette: master.mailLette.filter(x => x !== id)
+    if (!confirm) return;
+    const master = identityMaster();
+    await writeIdentityMaster({
+      thread: master.thread.filter(v => v.idEntry !== id),
+      mailRead: master.mailRead.filter(x => x !== id)
     });
-    if (this.stato.mailAperta === id) this.stato.mailAperta = null;
+    if (this.status.mailOpen === id) this.status.mailOpen = null;
     this.render();
   },
 
@@ -664,51 +664,51 @@ export const azioni = {
    * solo da qui: la copia sulla scheda dell'altro resta dov'e'. La chiave e'
    * un numero o `g:<id>` per un gruppo, la stessa forma di `stato.conversazione`.
    */
-  async _onPostaCancella(event, target) {
-    const chiave = target.dataset.chiave;
-    if (!chiave) return;
+  async _onConsoleMailDelete(event, target) {
+    const key = target.dataset.key;
+    if (!key) return;
 
-    const conferma = await AgentMaster._chiediConferma(
+    const confirm = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.MailDelete"),
       game.i18n.localize("CPRX.MailDeleteText")
     );
-    if (!conferma) return;
+    if (!confirm) return;
 
-    const master = identitaMaster();
-    const mio = normalizzaNumero(master.numero);
-    const gruppo = eChiaveGruppo(chiave) ? idGruppoDa(chiave) : null;
-    const numero = gruppo ? null : normalizzaNumero(chiave);
+    const master = identityMaster();
+    const mio = normalizeNumber(master.number);
+    const group = eKeyGroup(key) ? idGroupFrom(key) : null;
+    const number = group ? null : normalizeNumber(key);
 
-    const resta = master.filo.filter(voce => {
+    const stays = master.thread.filter(entry => {
       // Cancellare una chat non si porta via la posta con quel numero: le
       // mail stanno nella scheda Mail, e si cancellano da li'.
-      if (voce.tipo !== TIPO.SMS && voce.tipo !== TIPO.CHIAMATA) return true;
-      if (gruppo) return voce.idGruppo !== gruppo;
-      if (voce.idGruppo) return true;
-      const altro = normalizzaNumero(voce.da) === mio ? voce.a : voce.da;
-      return normalizzaNumero(altro) !== numero;
+      if (entry.type !== TYPE.SMS && entry.type !== TYPE.CALL) return true;
+      if (group) return entry.idGroup !== group;
+      if (entry.idGroup) return true;
+      const other = normalizeNumber(entry.from) === mio ? entry.to : entry.from;
+      return normalizeNumber(other) !== number;
     });
 
-    await scriviIdentitaMaster({ filo: resta });
-    if (this.stato.conversazione === chiave) this.stato.conversazione = null;
+    await writeIdentityMaster({ thread: stays });
+    if (this.status.conversation === key) this.status.conversation = null;
     this.render();
   },
 
-  _onPostaNuovo() {
-    this.stato.conversazione = null;
-    this.stato.postaVista = "nuovo";
-    this.stato.immagine = "";
-    this._scorrimento = 0;
+  _onConsoleMailNew() {
+    this.status.conversation = null;
+    this.status.mailView = "new";
+    this.status.image = "";
+    this._scroll = 0;
     this.render();
   },
 
-  async _onApriFilo(event, target) {
+  async _onOpenThread(event, target) {
     // La chiave e' un numero, oppure `g:<id>` se il filo e' un gruppo.
-    this.stato.conversazione = target.dataset.chiave ?? target.dataset.numero;
-    this.stato.postaVista = null;
-    this.stato.immagine = "";
+    this.status.conversation = target.dataset.key ?? target.dataset.number;
+    this.status.mailView = null;
+    this.status.image = "";
     this.render();
-    await AgentMaster._segnaFiloLetto(this.stato.conversazione);
+    await AgentMaster._markThreadBed(this.status.conversation);
   },
 
   /**
@@ -721,28 +721,28 @@ export const azioni = {
    * globale: va referenziata nuda e protetta da `typeof`, perche'
    * `globalThis.FilePicker` restituisce `undefined`.
    */
-  async _onMandaImmagine() {
+  async _onSendImage() {
     if (typeof FilePicker === "undefined") {
       ui.notifications.warn(game.i18n.localize("CPRX.ImageNotAvailable"));
       return;
     }
 
-    const scelta = await new Promise((risolvi) => {
-      const selettore = new FilePicker({
+    const choice = await new Promise((resolve) => {
+      const picker = new FilePicker({
         type: "image",
-        callback: (percorso) => risolvi(percorso),
-        close: () => risolvi(null)
+        callback: (keyPath) => resolve(keyPath),
+        close: () => resolve(null)
       });
-      selettore.render(true);
+      picker.render(true);
     });
-    if (!scelta) return;
+    if (!choice) return;
 
-    this.stato.immagine = scelta;
+    this.status.image = choice;
     this.render();
   },
 
-  _onTogliImmagine() {
-    this.stato.immagine = "";
+  _onRemoveImage() {
+    this.status.image = "";
     this.render();
   },
 
@@ -751,56 +751,56 @@ export const azioni = {
    * mittente: la busta parte con `daMaster`, e il postino ne archivia una
    * copia nell'impostazione di mondo oltre che sulla scheda di chi riceve.
    */
-  async _onScriviLibero() {
-    const master = identitaMaster();
-    if (!master.numero) {
+  async _onWriteFree() {
+    const master = identityMaster();
+    if (!master.number) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
-    const testo = (this.element.querySelector('[name="testoLibero"]')?.value ?? "").trim();
-    const immagine = this.stato.immagine ?? "";
-    if (!testo && !immagine) return;
+    const text = (this.element.querySelector('[name="textFree"]')?.value ?? "").trim();
+    const image = this.status.image ?? "";
+    if (!text && !image) return;
 
     // Se il filo aperto e' un gruppo, il tasto d'invio scrive li' dentro:
     // e' quello che ci si aspetta da una finestra di conversazione aperta.
-    const aperto = this.stato.conversazione;
-    if (eChiaveGruppo(aperto)) {
-      if (!(await this._scriviAlGruppoAperto(aperto, testo, immagine))) return;
-      this.stato.immagine = "";
+    const open = this.status.conversation;
+    if (eKeyGroup(open)) {
+      if (!(await this._writeToGroupOpen(open, text, image))) return;
+      this.status.image = "";
       this.render();
       return;
     }
 
     // L'elenco del tavolo ha la precedenza; il campo libero serve a chi nel
     // tavolo non c'e'; il filo aperto e' l'ultimo ripiego.
-    const numero = normalizzaNumero(
-      this.element.querySelector('[name="destinatario"]')?.value
-      || this.element.querySelector('[name="bersaglio"]')?.value
-      || aperto
+    const number = normalizeNumber(
+      this.element.querySelector('[name="recipient"]')?.value
+      || this.element.querySelector('[name="target"]')?.value
+      || open
       || "");
-    const destinatario = attorePerNumero(numero);
-    if (!destinatario) {
-      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { numero: numero || "—" }));
+    const recipient = actorForNumber(number);
+    if (!recipient) {
+      ui.notifications.warn(game.i18n.format("CPRX.NumberNonexistent", { number: number || "—" }));
       return;
     }
 
-    await invia({
-      tipo: TIPO.SMS,
-      testo,
-      immagine,
-      da: master.numero,
-      a: numero,
-      daNome: master.nome,
-      daAttore: null,
-      aAttore: destinatario,
-      daMaster: true,
+    await send({
+      type: TYPE.SMS,
+      text,
+      image,
+      from: master.number,
+      to: number,
+      fromName: master.name,
+      fromActor: null,
+      toActor: recipient,
+      fromMaster: true,
       // Un numero senza scheda non ha una rubrica dove nascondersi.
-      anonimo: false
+      anonymous: false
     });
 
-    this.stato.conversazione = numero;
-    this.stato.immagine = "";
+    this.status.conversation = number;
+    this.status.image = "";
     this.render();
   },
 
@@ -809,54 +809,54 @@ export const azioni = {
    * degli altri. E' l'opposto del gruppo, ed e' il motivo per cui sono due
    * tasti e non un'opzione dentro allo stesso.
    */
-  async _onScriviTutti() {
-    const master = identitaMaster();
-    if (!master.numero) {
+  async _onWriteAll() {
+    const master = identityMaster();
+    if (!master.number) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
-    const testo = (this.element.querySelector('[name="testoLibero"]')?.value ?? "").trim();
-    const immagine = this.stato.immagine ?? "";
-    if (!testo && !immagine) return;
+    const text = (this.element.querySelector('[name="textFree"]')?.value ?? "").trim();
+    const image = this.status.image ?? "";
+    if (!text && !image) return;
 
-    const numeri = this._destinatariSpuntati();
-    if (!numeri.length) {
+    const numbers = this._recipientsChecked();
+    if (!numbers.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.MailNoChecked"));
       return;
     }
 
-    let mandati = 0;
-    const spenti = [];
+    let sent = 0;
+    const off = [];
 
-    for (const numero of numeri) {
-      const destinatario = attorePerNumero(numero);
-      if (!destinatario) { spenti.push(numero); continue; }
+    for (const number of numbers) {
+      const recipient = actorForNumber(number);
+      if (!recipient) { off.push(number); continue; }
 
-      await invia({
-        tipo: TIPO.SMS,
-        testo,
-        immagine,
-        da: master.numero,
-        a: numero,
-        daNome: master.nome,
-        daAttore: null,
-        aAttore: destinatario,
-        daMaster: true,
-        anonimo: false
+      await send({
+        type: TYPE.SMS,
+        text,
+        image,
+        from: master.number,
+        to: number,
+        fromName: master.name,
+        fromActor: null,
+        toActor: recipient,
+        fromMaster: true,
+        anonymous: false
       });
-      mandati += 1;
+      sent += 1;
     }
 
-    if (spenti.length) {
+    if (off.length) {
       ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff",
-        { numeri: spenti.join(", ") }));
+        { numbers: off.join(", ") }));
     }
-    if (mandati) {
-      ui.notifications.info(game.i18n.format("CPRX.MailSentSeparate", { quanti: mandati }));
+    if (sent) {
+      ui.notifications.info(game.i18n.format("CPRX.MailSentSeparate", { howMany: sent }));
     }
 
-    this.stato.immagine = "";
+    this.status.image = "";
     this.render();
   },
 
@@ -865,43 +865,43 @@ export const azioni = {
    * rispondono a tutti. Il gruppo nasce con la prima riga — non c'e' nessun
    * registro dei gruppi da creare prima.
    */
-  async _onScriviGruppo() {
-    const master = identitaMaster();
-    if (!master.numero) {
+  async _onWriteGroup() {
+    const master = identityMaster();
+    if (!master.number) {
       ui.notifications.warn(game.i18n.localize("CPRX.IdentityMissing"));
       return;
     }
 
-    const testo = (this.element.querySelector('[name="testoLibero"]')?.value ?? "").trim();
-    const immagine = this.stato.immagine ?? "";
-    if (!testo && !immagine) return;
+    const text = (this.element.querySelector('[name="textFree"]')?.value ?? "").trim();
+    const image = this.status.image ?? "";
+    if (!text && !image) return;
 
-    const numeri = this._destinatariSpuntati();
-    if (numeri.length < 2) {
+    const numbers = this._recipientsChecked();
+    if (numbers.length < 2) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 
-    const nome = (this.element.querySelector('[name="gruppoNomeMaster"]')?.value ?? "").trim();
-    const idGruppo = foundry.utils.randomID();
-    const mio = normalizzaNumero(master.numero);
+    const name = (this.element.querySelector('[name="groupNameMaster"]')?.value ?? "").trim();
+    const idGroup = foundry.utils.randomID();
+    const mio = normalizeNumber(master.number);
 
-    const fatto = await spedisciAlGruppo({
-      idGruppo,
-      nomeGruppo: nome,
-      membri: [mio, ...numeri],
-      testo,
-      immagine,
-      da: mio,
-      daNome: master.nome,
-      daMaster: true
+    const done = await sendToGroup({
+      idGroup,
+      nameGroup: name,
+      members: [mio, ...numbers],
+      text,
+      image,
+      from: mio,
+      fromName: master.name,
+      fromMaster: true
     });
-    if (!fatto) return;
+    if (!done) return;
 
-    this.stato.conversazione = chiaveGruppo(idGruppo);
-    this.stato.postaVista = null;
-    this.stato.gruppoNome = "";
-    this.stato.immagine = "";
+    this.status.conversation = keyGroup(idGroup);
+    this.status.mailView = null;
+    this.status.groupName = "";
+    this.status.image = "";
     this.render();
   },
 };

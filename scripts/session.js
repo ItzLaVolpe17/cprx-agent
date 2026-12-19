@@ -4,19 +4,19 @@
  */
 
 import {
-  MODULO, TIPO, adesso, trovaEddies
+  MODULE, TYPE, now, findEddies
 } from "./common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "./network.js";
 import {
-  oraMondo
+  timeWorld
 } from "./clock.js";
 import {
-  sonoIlPostino
+  amThePostman
 } from "./postman.js";
 import {
-  trovaReputazione
+  findReputation
 } from "./reputation.js";
 
 /* ------------------------------------------------------------------ */
@@ -36,33 +36,33 @@ import {
  * una sessione non dura dodici ore, e un master che si scorda di premere
  * «nuova sessione» non deve trovarsi il riepilogo di tre serate insieme.
  */
-export const SESSIONE_SCADE = 12 * 60 * 60 * 1000;
+export const SESSION_EXPIRES = 12 * 60 * 60 * 1000;
 
-export function sessioneCorrente() {
-  const dati = game.settings.get(MODULO, "sessione");
-  return dati && Number.isFinite(dati.inizio) ? dati : null;
+export function sessionCurrent() {
+  const data = game.settings.get(MODULE, "session");
+  return data && Number.isFinite(data.start) ? data : null;
 }
 
 /** Comincia una sessione adesso: l'ora, e la fotografia del tavolo. */
-export async function nuovaSessione() {
-  if (!game.user.isGM) return null;
+export async function newSession() {
+  if (!game.user.isGm) return null;
   const eddies = {};
   const rep = {};
-  for (const attore of elencoGiocatori()) {
-    eddies[attore.id] = trovaEddies(attore).valore;
-    rep[attore.id] = trovaReputazione(attore).valore;
+  for (const actor of listPlayers()) {
+    eddies[actor.id] = findEddies(actor).value;
+    rep[actor.id] = findReputation(actor).value;
   }
-  const dati = { inizio: adesso(), mondo: oraMondo(), eddies, rep };
-  await game.settings.set(MODULO, "sessione", dati);
-  return dati;
+  const data = { start: now(), world: timeWorld(), eddies, rep };
+  await game.settings.set(MODULE, "session", data);
+  return data;
 }
 
 /** Al primo avvio del postino: se l'ultima sessione e' vecchia, ne apre una. */
-export async function sessioneAutomatica(adesso = adesso()) {
-  if (!game.user.isGM || !sonoIlPostino()) return;
-  const sessione = sessioneCorrente();
-  if (sessione && adesso - sessione.inizio < SESSIONE_SCADE) return;
-  await nuovaSessione();
+export async function sessionAutomatic(now = now()) {
+  if (!game.user.isGm || !amThePostman()) return;
+  const session = sessionCurrent();
+  if (session && now - session.start < SESSION_EXPIRES) return;
+  await newSession();
 }
 
 /**
@@ -76,43 +76,43 @@ export async function sessioneAutomatica(adesso = adesso()) {
  * Una chiamata conta una volta sola, anche se nel filo e' una catena di
  * squillo, risposta e chiusura. Le voci senza `quando` sono di prima.
  */
-export function riassuntoSessione({ id, banca = [], filo = [], eddies = {}, rep = {} } = {}, inizio = 0) {
-  const dopo = (v) => Number.isFinite(v?.quando) && v.quando >= inizio;
+export function summarySession({ id, bank = [], thread = [], eddies = {}, rep = {} } = {}, start = 0) {
+  const after = (v) => Number.isFinite(v?.when) && v.when >= start;
 
-  const movimenti = banca.filter(dopo)
-    .map(v => ({ importo: Number(v.importo) || 0, causale: v.causale ?? "", controparte: v.controparte ?? "", quando: v.quando }))
-    .filter(v => v.importo !== 0)
-    .sort((a, b) => a.quando - b.quando);
-  const entrate = movimenti.filter(v => v.importo > 0).reduce((somma, v) => somma + v.importo, 0);
-  const uscite = movimenti.filter(v => v.importo < 0).reduce((somma, v) => somma - v.importo, 0);
+  const movements = bank.filter(after)
+    .map(v => ({ amount: Number(v.amount) || 0, reason: v.reason ?? "", counterpart: v.counterpart ?? "", when: v.when }))
+    .filter(v => v.amount !== 0)
+    .sort((a, b) => a.when - b.when);
+  const income = movements.filter(v => v.amount > 0).reduce((sum, v) => sum + v.amount, 0);
+  const outgoing = movements.filter(v => v.amount < 0).reduce((sum, v) => sum - v.amount, 0);
 
-  const sms = { inviati: 0, ricevuti: 0 };
-  const mail = { inviate: 0, ricevute: 0 };
-  const chiamate = new Set();
-  const visti = new Set();
-  for (const v of filo) {
-    if (!dopo(v)) continue;
+  const sms = { sent: 0, received: 0 };
+  const mail = { sent: 0, received: 0 };
+  const calls = new Set();
+  const seen = new Set();
+  for (const v of thread) {
+    if (!after(v)) continue;
     // La stessa voce puo' stare due volte se la giacenza e' passata due
     // volte prima di essere archiviata: si conta per `idVoce`.
-    if (v.idVoce) {
-      if (visti.has(v.idVoce)) continue;
-      visti.add(v.idVoce);
+    if (v.idEntry) {
+      if (seen.has(v.idEntry)) continue;
+      seen.add(v.idEntry);
     }
-    const mia = v.daAttore === id;
-    if (v.tipo === TIPO.SMS) sms[mia ? "inviati" : "ricevuti"] += 1;
-    else if (v.tipo === TIPO.EMAIL) mail[mia ? "inviate" : "ricevute"] += 1;
-    else if (v.tipo === TIPO.CHIAMATA && v.idChiamata) chiamate.add(v.idChiamata);
+    const mia = v.fromActor === id;
+    if (v.type === TYPE.SMS) sms[mia ? "sent" : "received"] += 1;
+    else if (v.type === TYPE.EMAIL) mail[mia ? "sent" : "received"] += 1;
+    else if (v.type === TYPE.CALL && v.idCall) calls.add(v.idCall);
   }
 
-  const differenza = (prima, adesso) =>
-    Number.isFinite(prima) && Number.isFinite(adesso) ? adesso - prima : null;
-  const deltaEddies = differenza(eddies.inizio, eddies.ora);
-  const deltaRep = differenza(rep.inizio, rep.ora);
+  const differenza = (first, now) =>
+    Number.isFinite(first) && Number.isFinite(now) ? now - first : null;
+  const deltaEddies = differenza(eddies.start, eddies.ora);
+  const deltaRep = differenza(rep.start, rep.ora);
 
   return {
-    movimenti, entrate, uscite, deltaEddies, deltaRep, sms, mail,
-    chiamate: chiamate.size,
-    attivo: movimenti.length > 0 || sms.inviati + sms.ricevuti + mail.inviate + mail.ricevute > 0
-      || chiamate.size > 0 || !!deltaEddies || !!deltaRep
+    movements, income, outgoing, deltaEddies, deltaRep, sms, mail,
+    calls: calls.size,
+    enabled: movements.length > 0 || sms.sent + sms.received + mail.sent + mail.received > 0
+      || calls.size > 0 || !!deltaEddies || !!deltaRep
   };
 }

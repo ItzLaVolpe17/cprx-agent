@@ -7,167 +7,167 @@
  * `data-action`), `metodi` quelli dell'istanza.
  */
 import {
-  APP_ACQUISTABILI, MODULO
+  APP_PURCHASABLE, MODULE
 } from "../common.js";
 import {
-  elencoGiocatori
+  listPlayers
 } from "../network.js";
 import {
-  identita
+  identity
 } from "../character.js";
 import {
-  spegniEffetto
+  turnOffEffect
 } from "../effects.js";
 import {
-  MEDSCAN_LIVELLI, statoFortify, statoMedscan, statoZiggurat
+  MEDSCAN_LEVELS, statusFortify, statusMedscan, statusZiggurat
 } from "../blackchrome.js";
 import {
-  BRAINWASHER_GIORNI, IAAA_BONUS_GRANDE, WATCHBOX_VD_FURTIVITA, guaiHustool,
-  scattaWatchbox, statoBigIaaa, statoBrainwasher, statoWatchbox
+  BRAINWASHER_DAYS, IAAA_BONUS_BIG, WATCHBOX_DV_STEALTH, troubleHustool,
+  triggerWatchbox, statusBigIaaa, statusBrainwasher, statusWatchbox
 } from "../dlc.js";
 import {
-  leggiVoci, scriviVoci
+  readEntries, writeEntries
 } from "../data.js";
 import {
   Agent
 } from "../phone.js";
 
-export const metodi = {
+export const methods = {
 
-  _contestoStati() {
-    const righe = [];
-    const inRubrica = elencoGiocatori();
-    const primi = new Set(inRubrica.map(a => a.id));
-    const tutti = [...inRubrica, ...game.actors.filter(a => !primi.has(a.id))];
+  _contextStates() {
+    const rows = [];
+    const inContacts = listPlayers();
+    const first = new Set(inContacts.map(a => a.id));
+    const all = [...inContacts, ...game.actors.filter(a => !first.has(a.id))];
 
-    for (const attore of tutti) {
-      const medscan = statoMedscan(attore);
-      const fortify = statoFortify(attore);
-      const ziggurat = statoZiggurat(attore);
-      const stati = [];
+    for (const actor of all) {
+      const medscan = statusMedscan(actor);
+      const fortify = statusFortify(actor);
+      const ziggurat = statusZiggurat(actor);
+      const states = [];
 
       if (medscan) {
-        const def = MEDSCAN_LIVELLI[medscan.livello];
-        stati.push({
+        const def = MEDSCAN_LEVELS[medscan.level];
+        states.push({
           flag: "medscan",
-          nome: APP_ACQUISTABILI.medscan.nome,
-          testo: game.i18n.localize(def?.etichetta ?? "CPRX.MedscanReady"),
+          name: APP_PURCHASABLE.medscan.name,
+          text: game.i18n.localize(def?.label ?? "CPRX.MedscanReady"),
           // Un consulto gia' scaduto resta scritto sulla scheda finche'
           // qualcuno non lo toglie: qui si vede, e si toglie.
-          scaduto: medscan.scaduto,
-          nota: medscan.scaduto
+          expired: medscan.expired,
+          note: medscan.expired
             ? game.i18n.localize("CPRX.StatesExpired")
             : game.i18n.format("CPRX.StatesLeft", {
-                minuti: Math.max(0, Math.round((medscan.fino - (game.time?.worldTime ?? 0)) / 60))
+                minutes: Math.max(0, Math.round((medscan.until - (game.time?.worldTime ?? 0)) / 60))
               })
         });
       }
 
       if (fortify) {
-        stati.push({
+        states.push({
           flag: "fortify",
-          nome: APP_ACQUISTABILI.fortify.nome,
-          testo: fortify.bersaglio,
-          nota: game.i18n.localize("CPRX.StatesDieInMore")
+          name: APP_PURCHASABLE.fortify.name,
+          text: fortify.target,
+          note: game.i18n.localize("CPRX.StatesDieInMore")
         });
       }
 
       if (ziggurat) {
-        stati.push({
+        states.push({
           flag: "ziggurat",
-          nome: APP_ACQUISTABILI.ziggurat.nome,
-          testo: ziggurat.citta,
-          nota: game.i18n.localize("CPRX.StatesNotExpires"),
+          name: APP_PURCHASABLE.ziggurat.name,
+          text: ziggurat.city,
+          note: game.i18n.localize("CPRX.StatesNotExpires"),
           // Si vede, ma non si spegne: e' l'App comprata, non un buff.
-          fisso: true
+          fixed: true
         });
       }
 
       // Le App del DLC che lasciano uno stato scritto sulla scheda. Due si
       // spengono da qui, una no: Big IAAA e' l'App comprata, come Ziggurat.
-      if (statoWatchbox(attore)) {
-        stati.push({
+      if (statusWatchbox(actor)) {
+        states.push({
           flag: "watchbox",
-          nome: APP_ACQUISTABILI.watchbox.nome,
-          testo: statoWatchbox(attore).stanza,
-          nota: game.i18n.format("CPRX.StatesWatch", { vd: WATCHBOX_VD_FURTIVITA }),
+          name: APP_PURCHASABLE.watchbox.name,
+          text: statusWatchbox(actor).room,
+          note: game.i18n.format("CPRX.StatesWatch", { dv: WATCHBOX_DV_STEALTH }),
           // Il master sa se qualcuno e' entrato nella stanza: da qui suona.
-          scatta: true
+          trigger: true
         });
       }
 
       // I guai di HusTool: con un 10 il manuale manda il master alla
       // tabella degli incontri. Restano qui finche' non li segna fatti.
-      for (const voce of guaiHustool(attore)) {
-        stati.push({
+      for (const entry of troubleHustool(actor)) {
+        states.push({
           flag: "hustool",
-          voce: voce.id,
-          nome: APP_ACQUISTABILI.hustool.nome,
-          testo: voce.lavoro
-            ? game.i18n.localize(`CPRX.HusJob_${voce.lavoro}`)
+          entry: entry.id,
+          name: APP_PURCHASABLE.hustool.name,
+          text: entry.work
+            ? game.i18n.localize(`CPRX.HusJob_${entry.work}`)
             : game.i18n.localize("CPRX.HusWithTrouble"),
-          nota: game.i18n.localize("CPRX.StatesHusTrouble"),
-          gestisci: true,
-          scaduto: true
+          note: game.i18n.localize("CPRX.StatesHusTrouble"),
+          handle: true,
+          expired: true
         });
       }
 
-      const bw = statoBrainwasher(attore);
-      if (bw.sessioni > 0) {
-        stati.push({
+      const bw = statusBrainwasher(actor);
+      if (bw.sessions > 0) {
+        states.push({
           flag: "brainwasher",
-          nome: APP_ACQUISTABILI.brainwasher.nome,
-          testo: game.i18n.format("CPRX.BwSession",
-            { fatte: bw.sessioni, totale: BRAINWASHER_GIORNI }),
-          nota: game.i18n.localize("CPRX.StatesNotExpires")
+          name: APP_PURCHASABLE.brainwasher.name,
+          text: game.i18n.format("CPRX.BwSession",
+            { done: bw.sessions, total: BRAINWASHER_DAYS }),
+          note: game.i18n.localize("CPRX.StatesNotExpires")
         });
       }
 
-      if (statoBigIaaa(attore)) {
-        stati.push({
+      if (statusBigIaaa(actor)) {
+        states.push({
           flag: "bigiaaa",
-          nome: APP_ACQUISTABILI.bigiaaa.nome,
-          testo: `+${IAAA_BONUS_GRANDE}`,
-          nota: game.i18n.localize("CPRX.StatesNotExpires"),
-          fisso: true
+          name: APP_PURCHASABLE.bigiaaa.name,
+          text: `+${IAAA_BONUS_BIG}`,
+          note: game.i18n.localize("CPRX.StatesNotExpires"),
+          fixed: true
         });
       }
 
-      if (stati.length) righe.push({ id: attore.id, nome: identita(attore).handle, stati });
+      if (states.length) rows.push({ id: actor.id, name: identity(actor).handle, states });
     }
 
     return {
-      vistaMasterStati: true,
-      vuoto: righe.length === 0,
-      righe
+      viewMasterStates: true,
+      empty: rows.length === 0,
+      rows
     };
   },
 };
 
-export const azioni = {
+export const actions = {
 
   /**
    * Spegne un effetto. Il master possiede ogni scheda, quindi scrive
    * diretto — nessuna busta, nessun client eletto.
    */
-  async _onRevocaStato(event, target) {
-    const attore = game.actors.get(target.dataset.id);
+  async _onRevokeStatus(event, target) {
+    const actor = game.actors.get(target.dataset.id);
     const flag = target.dataset.flag;
 
     // Ziggurat e Big IAAA non sono in elenco di proposito: sono le App
     // comprate, non buff che qualcuno ti stacca.
-    if (!attore || !["medscan", "fortify", "watchbox", "brainwasher"].includes(flag)) return;
+    if (!actor || !["medscan", "fortify", "watchbox", "brainwasher"].includes(flag)) return;
 
     try {
-      await attore.unsetFlag(MODULO, flag);
-      await spegniEffetto(attore, flag);
-    } catch (errore) {
-      console.error("cprx-agent | stato non revocabile:", errore);
+      await actor.unsetFlag(MODULE, flag);
+      await turnOffEffect(actor, flag);
+    } catch (error) {
+      console.error("cprx-agent | stato non revocabile:", error);
       return;
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.StatesRevoked", { nome: attore.name }));
-    Agent.istanze.get(attore.id)?.aggiorna();
+    ui.notifications.info(game.i18n.format("CPRX.StatesRevoked", { name: actor.name }));
+    Agent.instances.get(actor.id)?.refresh();
     this.render();
   },
 
@@ -176,22 +176,22 @@ export const azioni = {
    * prende una riga nel registro. La nota, se c'e', e' quello che il
    * proprietario legge — «passi nel corridoio», «la porta si e' aperta».
    */
-  async _onWatchScatta(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    if (!attore) return;
-    const nota = this.element.querySelector(`[name="watchNota-${attore.id}"]`)?.value ?? "";
-    if (!(await scattaWatchbox(attore, nota))) return;
-    ui.notifications.info(game.i18n.format("CPRX.WatchTriggered", { nome: identita(attore).handle }));
+  async _onWatchTrigger(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    if (!actor) return;
+    const note = this.element.querySelector(`[name="watchNote-${actor.id}"]`)?.value ?? "";
+    if (!(await triggerWatchbox(actor, note))) return;
+    ui.notifications.info(game.i18n.format("CPRX.WatchTriggered", { name: identity(actor).handle }));
     this.render();
   },
 
   /** Un guaio di HusTool e' stato sistemato al tavolo. */
-  async _onHusGestito(event, target) {
-    const attore = game.actors.get(target.dataset.id);
-    const id = target.dataset.voce;
-    if (!attore || !id) return;
-    const voci = leggiVoci(attore, "hustool").map(v => (v.id === id ? { ...v, gestito: true } : v));
-    await scriviVoci(attore, "hustool", voci);
+  async _onHusHandled(event, target) {
+    const actor = game.actors.get(target.dataset.id);
+    const id = target.dataset.entry;
+    if (!actor || !id) return;
+    const entries = readEntries(actor, "hustool").map(v => (v.id === id ? { ...v, handled: true } : v));
+    await writeEntries(actor, "hustool", entries);
     this.render();
   },
 };

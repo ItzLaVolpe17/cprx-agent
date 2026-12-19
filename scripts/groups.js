@@ -4,7 +4,7 @@
  */
 
 import {
-  normalizzaNumero
+  normalizeNumber
 } from "./network.js";
 
 /* --- i gruppi -------------------------------------------------------- */
@@ -23,30 +23,30 @@ import {
  * numero. `stato.conversazione` e la mappa `letti` accettano tutte e due le
  * forme, perche' per loro sono solo stringhe.
  */
-const PREFISSO_GRUPPO = "g:";
+const PREFIX_GROUP = "g:";
 
-export function chiaveGruppo(id) {
-  return `${PREFISSO_GRUPPO}${id}`;
+export function keyGroup(id) {
+  return `${PREFIX_GROUP}${id}`;
 }
 
-export function eChiaveGruppo(chiave) {
-  return typeof chiave === "string" && chiave.startsWith(PREFISSO_GRUPPO);
+export function eKeyGroup(key) {
+  return typeof key === "string" && key.startsWith(PREFIX_GROUP);
 }
 
-export function idGruppoDa(chiave) {
-  return eChiaveGruppo(chiave) ? chiave.slice(PREFISSO_GRUPPO.length) : null;
+export function idGroupFrom(key) {
+  return eKeyGroup(key) ? key.slice(PREFIX_GROUP.length) : null;
 }
 
 /** I numeri di un gruppo, normalizzati e senza doppioni. */
-export function membriDi(voce) {
-  const numeri = Array.isArray(voce?.membri) ? voce.membri : [];
-  return [...new Set(numeri.map(n => normalizzaNumero(n)).filter(Boolean))];
+export function membersOf(entry) {
+  const numbers = Array.isArray(entry?.members) ? entry.members : [];
+  return [...new Set(numbers.map(n => normalizeNumber(n)).filter(Boolean))];
 }
 
 /**
  * Il nome che si mostra a un gruppo senza nome. Un gruppo puo' non averlo:
  * meglio "Gruppo · 4" che una riga vuota nell'elenco.
  */
-export function nomeGruppoPredefinito(membri) {
-  return game.i18n.format("CPRX.GroupWithoutName", { quanti: membri.length });
+export function nameGroupDefault(members) {
+  return game.i18n.format("CPRX.GroupWithoutName", { howMany: members.length });
 }

@@ -11,95 +11,95 @@
 
 const vm = require("vm");
 
-const sorgente = require("./verifica-sorgente.cjs");
+const source = require("./verifica-sorgente.cjs");
 
-function estrai(nome) {
-  const m = new RegExp(`^(async )?function ${nome}\\(`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-note: ${nome}() non c'e' piu' nel modulo`);
-  const fine = sorgente.indexOf("\n}\n", m.index);
-  if (fine < 0) throw new Error(`verifica-note: ${nome}() non si chiude`);
-  return sorgente.slice(m.index, fine + 3);
+function estrai(name) {
+  const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
+  if (!m) throw new Error(`verifica-note: ${name}() non c'e' piu' nel modulo`);
+  const end = source.indexOf("\n}\n", m.index);
+  if (end < 0) throw new Error(`verifica-note: ${name}() non si chiude`);
+  return source.slice(m.index, end + 3);
 }
 
-function costante(nome) {
-  const m = new RegExp(`^const ${nome} = [^;]+;`, "m").exec(sorgente);
-  if (!m) throw new Error(`verifica-note: la costante ${nome} non c'e' piu'`);
+function costante(name) {
+  const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
+  if (!m) throw new Error(`verifica-note: la costante ${name} non c'e' piu'`);
   return m[0];
 }
 
-const contesto = {};
+const context = {};
 vm.runInNewContext(
   [
-    ...["NOTA_SPUNTA", "NOTA_PUNTO", "NOTA_NUMERO", "NOTA_TITOLO", "NOTA_RIGA"].map(costante),
-    ...["esc", "formattaInLinea", "formattaNota", "testoNota", "spunteNota", "spuntaNota"].map(estrai)
-  ].join("\n") + "\nthis.esporta = { formattaNota, testoNota, spunteNota, spuntaNota };",
-  contesto);
-const { formattaNota, testoNota, spunteNota, spuntaNota } = contesto.esporta;
+    ...["NOTE_CHECK", "NOTE_DOT", "NOTE_NUMBER", "NOTE_TITLE", "NOTE_ROW"].map(costante),
+    ...["esc", "formatInLine", "formatNote", "textNote", "checksNote", "checkNote"].map(estrai)
+  ].join("\n") + "\nthis.export = { formatNote, textNote, checksNote, checkNote };",
+  context);
+const { formatNote, textNote, checksNote, checkNote } = context.export;
 
 let falliti = 0;
-let fatti = 0;
-function prova(nome, condizione) {
-  fatti += 1;
-  if (condizione) return;
+let doneCount = 0;
+function test(name, condition) {
+  doneCount += 1;
+  if (condition) return;
   falliti += 1;
-  console.error(`FALLITO  ${nome}`);
+  console.error(`FALLITO  ${name}`);
 }
 
 /* --- quello che il giocatore scrive non diventa marcatura ------------- */
 
-const cattivo = formattaNota('<img src=x onerror="alert(1)"> **<b>ciao</b>**\n- [ ] <script>x</script>');
-prova("i tag scritti a mano arrivano sfuggiti", !/<img|<script|<b>/.test(cattivo));
-prova("anche dentro il grassetto", cattivo.includes("<strong>&lt;b&gt;ciao&lt;/b&gt;</strong>"));
-prova("l'id della nota passa sfuggito anche lui",
-  !formattaNota("- [ ] a", { spuntabile: true, id: '"><x' }).includes('"><x'));
+const cattivo = formatNote('<img src=x onerror="alert(1)"> **<b>ciao</b>**\n- [ ] <script>x</script>');
+test("i tag scritti a mano arrivano sfuggiti", !/<img|<script|<b>/.test(cattivo));
+test("anche dentro il grassetto", cattivo.includes("<strong>&lt;b&gt;ciao&lt;/b&gt;</strong>"));
+test("l'id della nota passa sfuggito anche lui",
+  !formatNote("- [ ] a", { checkable: true, id: '"><x' }).includes('"><x'));
 
 /* --- i segni ------------------------------------------------------------ */
 
-const tutto = formattaNota([
+const tutto = formatNote([
   "# Il colpo", "Prendi **due** pistole e *una* granata.", "riga dopo",
   "", "- primo", "- secondo", "1. uno", "2. due", "---", "`codice` ~~via~~ nome_con_trattini"
 ].join("\n"));
-prova("titolo", tutto.includes("<h4>Il colpo</h4>"));
-prova("grassetto e corsivo", tutto.includes("<strong>due</strong>") && tutto.includes("<em>una</em>"));
-prova("due righe di fila sono un paragrafo con un a capo",
+test("title", tutto.includes("<h4>Il colpo</h4>"));
+test("grassetto e corsivo", tutto.includes("<strong>due</strong>") && tutto.includes("<em>una</em>"));
+test("due righe di fila sono un paragrafo con un a capo",
   tutto.includes("granata.<br>riga dopo</p>"));
-prova("elenco puntato chiuso prima del numerato", /<ul><li>primo<\/li><li>secondo<\/li><\/ul><ol>/.test(tutto));
-prova("elenco numerato chiuso prima della riga", tutto.includes("<li>due</li></ol><hr>"));
-prova("codice e barrato", tutto.includes("<code>codice</code>") && tutto.includes("<s>via</s>"));
-prova("i trattini bassi dentro una parola non sono corsivo", tutto.includes("nome_con_trattini"));
-prova("nessun a capo nell'HTML: la scheda non e' pre-wrap", !tutto.includes("\n"));
-prova("un asterisco solo non apre un corsivo", !formattaNota("5 * 3 = 15").includes("<em>"));
-prova("una nota vuota non fa niente", formattaNota("") === "" && formattaNota(null) === "");
+test("elenco puntato chiuso prima del numerato", /<ul><li>primo<\/li><li>secondo<\/li><\/ul><ol>/.test(tutto));
+test("elenco numerato chiuso prima della riga", tutto.includes("<li>due</li></ol><hr>"));
+test("codice e barrato", tutto.includes("<code>codice</code>") && tutto.includes("<s>via</s>"));
+test("i trattini bassi dentro una parola non sono corsivo", tutto.includes("nome_con_trattini"));
+test("nessun a capo nell'HTML: la scheda non e' pre-wrap", !tutto.includes("\n"));
+test("un asterisco solo non apre un corsivo", !formatNote("5 * 3 = 15").includes("<em>"));
+test("una nota vuota non fa niente", formatNote("") === "" && formatNote(null) === "");
 
 /* --- le caselle ---------------------------------------------------------- */
 
 const spesa = "Spesa\n- [ ] kibble\n- [x] munizioni\n- [ ] kibble\n* [X] batterie";
-const html = formattaNota(spesa, { spuntabile: true, id: "n1" });
-prova("le caselle sono una lista sola", (html.match(/agent-note-checks/g) ?? []).length === 1);
-prova("la casella porta il numero della sua riga",
-  html.includes('data-riga="1"') && html.includes('data-riga="3"') && !html.includes('data-riga="0"'));
-prova("la spuntata si vede", (html.match(/class="fatta"/g) ?? []).length === 2);
-prova("senza permesso niente tasti",
-  !formattaNota(spesa).includes("data-action") && formattaNota(spesa).includes("fa-square"));
+const html = formatNote(spesa, { checkable: true, id: "n1" });
+test("le caselle sono una lista sola", (html.match(/agent-note-checks/g) ?? []).length === 1);
+test("la casella porta il numero della sua riga",
+  html.includes('data-row="1"') && html.includes('data-row="3"') && !html.includes('data-row="0"'));
+test("la spuntata si vede", (html.match(/class="done"/g) ?? []).length === 2);
+test("senza permesso niente tasti",
+  !formatNote(spesa).includes("data-action") && formatNote(spesa).includes("fa-square"));
 
-prova("si contano", JSON.stringify(spunteNota(spesa)) === '{"fatte":2,"totali":4}');
+test("si contano", JSON.stringify(checksNote(spesa)) === '{"done":2,"totals":4}');
 
-const dopo = spuntaNota(spesa, 3);
-prova("spuntare tocca la riga giusta", dopo.split("\n")[3] === "- [x] kibble");
-prova("e solo quella", dopo.split("\n")[1] === "- [ ] kibble");
-prova("si toglie la spunta", spuntaNota(spesa, 2).split("\n")[2] === "- [ ] munizioni");
-prova("anche col segno maiuscolo e l'asterisco", spuntaNota(spesa, 4).split("\n")[4] === "* [ ] batterie");
-prova("due volte torna com'era", spuntaNota(spuntaNota(spesa, 1), 1) === spesa);
-prova("una riga che non e' una casella non cambia", spuntaNota(spesa, 0) === spesa);
-prova("una riga che non c'e' non cambia", spuntaNota(spesa, 40) === spesa);
+const after = checkNote(spesa, 3);
+test("spuntare tocca la riga giusta", after.split("\n")[3] === "- [x] kibble");
+test("e solo quella", after.split("\n")[1] === "- [ ] kibble");
+test("si toglie la spunta", checkNote(spesa, 2).split("\n")[2] === "- [ ] munizioni");
+test("anche col segno maiuscolo e l'asterisco", checkNote(spesa, 4).split("\n")[4] === "* [ ] batterie");
+test("due volte torna com'era", checkNote(checkNote(spesa, 1), 1) === spesa);
+test("una riga che non e' una casella non cambia", checkNote(spesa, 0) === spesa);
+test("una riga che non c'e' non cambia", checkNote(spesa, 40) === spesa);
 
 /* --- l'anteprima --------------------------------------------------------- */
 
-const crudo = testoNota("# Titolo\n**forte** e *piano*\n- [ ] da fare\n- [x] fatto\n- punto\n---\nfine");
-prova("l'anteprima perde i segni", !/[*#`]|\[[ x]\]/.test(crudo));
-prova("e tiene le caselle come simboli", crudo.includes("☐ da fare") && crudo.includes("☑ fatto"));
+const crudo = textNote("# Titolo\n**forte** e *piano*\n- [ ] da fare\n- [x] fatto\n- punto\n---\nfine");
+test("l'anteprima perde i segni", !/[*#`]|\[[ x]\]/.test(crudo));
+test("e tiene le caselle come simboli", crudo.includes("☐ da fare") && crudo.includes("☑ fatto"));
 
 console.log(falliti
-  ? `verifica-note: ${falliti} su ${fatti} falliti`
-  : `verifica-note: tutto a posto (${fatti})`);
+  ? `verifica-note: ${falliti} su ${doneCount} falliti`
+  : `verifica-note: tutto a posto (${doneCount})`);
 process.exit(falliti ? 1 : 0);

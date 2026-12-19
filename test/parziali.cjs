@@ -10,17 +10,17 @@
 const fs = require("fs");
 const path = require("path");
 
-function registraParziali(Handlebars, radice) {
+function registraPartials(Handlebars, radice) {
   const cartella = path.join(radice, "templates");
-  const nomi = [];
+  const names = [];
   for (const file of fs.readdirSync(cartella, { recursive: true }).sort()) {
     const relativo = file.split(path.sep).join("/");
     if (!relativo.includes("/") || !relativo.endsWith(".hbs")) continue;
-    const nome = `modules/cprx-agent/templates/${relativo}`;
-    Handlebars.registerPartial(nome, fs.readFileSync(path.join(cartella, file), "utf8"));
-    nomi.push(nome);
+    const name = `modules/cprx-agent/templates/${relativo}`;
+    Handlebars.registerPartial(name, fs.readFileSync(path.join(cartella, file), "utf8"));
+    names.push(name);
   }
-  return nomi;
+  return names;
 }
 
-module.exports = { registraParziali };
+module.exports = { registraPartials };
