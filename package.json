@@ -2,7 +2,7 @@
   "name": "cprx-agent",
   "private": true,
   "type": "module",
-  "description": "Strumenti di prova del modulo: non vengono caricati da Foundry.",
+  "description": "Test tools for the module: Foundry does not load them.",
   "scripts": {
     "test": "node test/all.mjs",
     "check": "node check.cjs",

@@ -1,7 +1,7 @@
 {
   "id": "cprx-agent",
   "title": "Agent — Cyberpunk RED",
-  "description": "Un Agent giocabile dentro Foundry: contatti, lavori e note salvati sul personaggio, un numero di rete per ogni Agent, messaggi e chiamate fra personaggi, e App di Black Chrome che fanno davvero qualcosa. Il giocatore proprietario e il GM possono scrivere.",
+  "description": "A playable Agent inside Foundry: contacts, jobs and notes saved on the character, a network number for every Agent, messages and calls between characters, and Black Chrome Apps that really do something. The owning player and the GM can write.",
   "version": "0.20.0",
   "authors": [
     {

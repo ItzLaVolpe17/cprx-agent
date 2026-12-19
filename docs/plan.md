@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a); Phase 1b in progress. Written 2026-12-18 at the end of a design interview
+Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a); Phase 1b done in code, review, world reset and manual round pending. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -300,15 +300,26 @@ language file `it.json` and the babele regexes, snapshots match through the
 dictionary, the test world works after the reset, and the manual round passes.
 **From here the data model is frozen.**
 
+**Where 1b stands** (branch `claude/nice-babbage-t1j88q`): steps 1–9 are
+done in code. Files, lang keys, CSS classes, actions, names and stored keys,
+test files and comments are English; the App brand lines and the App names
+moved into the lang files (`CPRX.Brand_<key>`, `CPRX.AppName_<key>`);
+`CLAUDE.md` is an English index and the per-domain reasoning lives in
+`docs/architecture/`. Stored keys changed (settings such as `requireItem`,
+`repPublic`, `buttonSpot`; flags such as `callsSeen`; fields such as the HQ's `hqPoints`), so **the
+test world must be reset** before the manual round. Still to do: the
+fresh-eyes review of the whole phase, the reset, and the manual round in
+Foundry with a dedicated test user.
+
 ### Phase 1c — Clean up
 
 Behaviour-neutral, separate from moving and translating so that a changed
 snapshot always has one cause.
 
 - Dead code, duplicated logic, leftover helpers.
-- ESLint beyond what `verifica-import.cjs` already does (`no-undef`):
+- ESLint beyond what `check-imports.cjs` already does (`no-undef`):
   `no-unused-vars` and few others.
-- **Tests for the riskiest pure logic**, in the style of `verifica-tempo.cjs` —
+- **Tests for the riskiest pure logic**, in the style of `check-time.cjs` —
   the real functions imported, never a copy, with a minimal fake `game`:
   - conversations and number hiding (trappola 15 is where it broke before);
   - current call state and the 30-minute ceiling;
