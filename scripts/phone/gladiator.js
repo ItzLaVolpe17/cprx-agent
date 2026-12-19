@@ -187,7 +187,7 @@ export const actions = {
   /* ---------------------------------------------------------------- */
 
   async _onChallenge(event, target) {
-    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const typed = this.element.querySelector('[name="dialled"]')?.value;
     const number = target.dataset.number || this.status.target || typed || this.status.dialled || "";
     if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.ArenaChooseWho"));

@@ -707,7 +707,7 @@ const views = {
     ]
   },
   viewMessagesComposer: {
-    _with: ['data-action="groupNew"', 'name="composto"'],
+    _with: ['data-action="groupNew"', 'name="dialled"'],
     viewMessages: true,
     empty: true,
     search: "",
@@ -983,7 +983,7 @@ const views = {
   // Writing: the contacts to choose from, the number, subject and text.
   viewZpostWrite: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
-    _with: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="composto"', "Wakako",
+    _with: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="dialled"', "Wakako",
       'value="Fwd: Contratto"', "testo inoltrato"],
     _without: ['data-action="zpostOpen"', "agent-zpost-to"],
     zpostAnswer: null, hasContacts: true,
@@ -995,7 +995,7 @@ const views = {
   viewZpostAnswerHidden: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
     _with: ['data-action="zpostSend"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
-    _without: ['name="composto"', 'name="zpostContacts"'],
+    _without: ['name="dialled"', 'name="zpostContacts"'],
     _forbidden: ["555-0666"],
     zpostAnswer: { name: "???" }, hasContacts: true,
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
@@ -1474,7 +1474,7 @@ const views = {
     _without: ['data-action="fileNew"', 'data-action="bdSave"', 'name="bdTitle"'],
     viewBraindance: true, bdEmpty: false, bdHasShard: true, bdCanWrite: true,
     bdTitle: "Notte all'Atlantis", bdAuthor: "EZ-8 · CONCERTO",
-    bdHalf: "REGISTRAZIONE AUTORIZZATA", bdGenre: "Legale", bdGenreKey: "legal",
+    bdCaption: "REGISTRAZIONE AUTORIZZATA", bdGenre: "Legale", bdGenreKey: "legal",
     bdIllegal: false, bdDuration: "4:00", bdWave: [40, 72, 55], bdDv: 0,
     bdNotice: "Registrazione autorizzata.", bdSeen: true,
     bdFilters: [{ key: "sight", label: "Vista", on: true },
@@ -1490,7 +1490,7 @@ const views = {
     appCurrent: "braindance", viewBraindance: true,
     _with: ["VD 15", "agent-bd-notice illegal", "agent-dot"],
     bdEmpty: false, bdHasShard: true, bdCanWrite: true,
-    bdTitle: "Ultimo respiro", bdAuthor: "SCROLLER · BD NERO", bdHalf: "SNUFF",
+    bdTitle: "Ultimo respiro", bdAuthor: "SCROLLER · BD NERO", bdCaption: "SNUFF",
     bdGenre: "Illegale", bdGenreKey: "illegal", bdIllegal: true,
     bdDuration: "2:00", bdWave: [30, 90], bdDv: 15,
     bdNotice: "BD nero: rischio di danno neurale permanente.", bdSeen: false,
@@ -2288,7 +2288,7 @@ const viewsMaster = {
     viewMasterBd: true, groups: sheets("braindance"), empty: false, entries: [],
     _with: ['name="bdTitle"', 'name="bdAuthor"', 'name="bdGenre"',
            'name="bdRecipient"', 'name="bdDuration"', 'name="bdDv"',
-           'name="bdHalf"', 'name="bdText"', 'data-action="bdSave"'],
+           'name="bdCaption"', 'name="bdText"', 'data-action="bdSave"'],
     sheet: {
       new: false, id: "1", title: "Ultimo respiro", author: "SCROLLER · BD NERO",
       meta: "SNUFF", text: "L'ultimo minuto di un corriere.", duration: 2, dv: 15,

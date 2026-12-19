@@ -41,7 +41,7 @@ const FUNCTIONS = [
   "keyGroup", "membersOf", "nameGroupDefault",
   "seeInClear", "entryPresents", "labelHidden", "numbersHidden",
   "pending", "traffic", "conversations", "conversationsSms", "messagesNotRead",
-  "callCurrent", "statusCall", "callsRecent", "callsMissed", "durationFrom"
+  "callCurrent", "statusCall", "callsRecent", "callsMissed", "clockOf", "durationFrom"
 ];
 const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "DURATION_RING", "DURATION_MAX_CALL"];
 
@@ -373,6 +373,8 @@ test("the stopwatch", () => {
   equal(f.durationFrom(T0), "01:23", "mm:ss");
   equal(f.durationFrom(null), "00:00", "no start");
   equal(f.durationFrom(T0 + MINUTE * 10), "00:00", "a start in the future is zero");
+  equal([f.clockOf(0), f.clockOf(59), f.clockOf(60), f.clockOf(3599), f.clockOf(-5)],
+    ["00:00", "00:59", "01:00", "59:59", "00:00"], "clockOf");
 });
 
 /* Recents and missed calls --------------------------------------------- */

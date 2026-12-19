@@ -25,7 +25,7 @@
         {{/each}}
       </select>
       {{/if}}
-      <input type="text" name="composto" value="" placeholder="{{#if hasContacts}}{{localize 'CPRX.StepOtherNumber'}}{{else}}{{localize 'CPRX.Number'}}{{/if}}" />
+      <input type="text" name="dialled" value="" placeholder="{{#if hasContacts}}{{localize 'CPRX.StepOtherNumber'}}{{else}}{{localize 'CPRX.Number'}}{{/if}}" />
       {{/if}}
       <p class="agent-step"><span>2</span> {{localize "CPRX.StepWhatWrite"}}</p>
       <input type="text" name="subject" value="{{zpostSubject}}" placeholder="{{localize 'CPRX.ZpostSubject'}}" />

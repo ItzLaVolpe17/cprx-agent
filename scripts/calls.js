@@ -245,7 +245,7 @@ export async function sendCall({
   idCall, status, members = [], from: fromNumber, fromActor = null, fromName = "", fromMaster = false,
   idGroup = null, nameGroup = "", duration = null, anonymous = undefined
 } = {}) {
-  const numbers = [...new Set(members.map(n => normalizeNumber(n)).filter(Boolean))];
+  const numbers = membersOf({ members });
   const myNumber = normalizeNumber(fromNumber);
   const recipients = numbers.filter(n => n !== myNumber);
   if (!recipients.length) return false;
@@ -287,11 +287,16 @@ export async function sendCall({
   return true;
 }
 
+/** "mm:ss" from a number of whole seconds; below zero reads 00:00. */
+export function clockOf(seconds) {
+  const s = Math.max(0, seconds);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
 /** "mm:ss" from an instant in real milliseconds: a phone call's stopwatch. */
 export function durationFrom(start) {
   if (!start) return "00:00";
-  const seconds = Math.max(0, Math.round((now() - start) / 1000));
-  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  return clockOf(Math.round((now() - start) / 1000));
 }
 
 /** What a phone call's outcome is called on screen. */

@@ -648,7 +648,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // dropdown is listened to on change: ApplicationV2 actions are clicks.
     this.element.querySelector('select[name="zpostContacts"]')
       ?.addEventListener("change", (event) => {
-        const field = this.element.querySelector('[name="composto"]');
+        const field = this.element.querySelector('[name="dialled"]');
         if (field) field.value = event.currentTarget.value ?? "";
       });
 

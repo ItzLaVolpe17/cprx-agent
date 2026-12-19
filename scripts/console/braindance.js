@@ -109,7 +109,7 @@ export const actions = {
     const data = {
       title,
       author: read("bdAuthor"),
-      meta: read("bdHalf"),
+      meta: read("bdCaption"),
       text: read("bdText"),
       genre: BD_GENRES[read("bdGenre")] ? read("bdGenre") : "legal",
       duration: Math.max(1, Math.floor(Number(read("bdDuration")) || 5)),

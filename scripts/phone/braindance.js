@@ -63,7 +63,7 @@ export const methods = {
       bdCanWrite: this.canWrite,
       bdTitle: current?.title ?? "",
       bdAuthor: current?.author ?? "",
-      bdHalf: current?.meta ?? "",
+      bdCaption: current?.meta ?? "",
       bdGenre: genre ? game.i18n.localize(BD_GENRES[genre].label) : "",
       bdGenreKey: genre,
       bdIllegal: genre === "illegal",

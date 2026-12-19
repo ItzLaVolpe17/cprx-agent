@@ -77,7 +77,7 @@ export async function sendToGroup({
   idGroup, nameGroup = "", members = [], text, image = "",
   from: fromNumber, fromActor = null, fromName = "", fromMaster = false
 } = {}) {
-  const numbers = [...new Set(members.map(n => normalizeNumber(n)).filter(Boolean))];
+  const numbers = membersOf({ members });
   const myNumber = normalizeNumber(fromNumber);
   const recipients = numbers.filter(n => n !== myNumber);
 

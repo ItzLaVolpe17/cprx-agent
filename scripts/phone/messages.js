@@ -335,7 +335,7 @@ export const actions = {
       return;
     }
 
-    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const typed = this.element.querySelector('[name="dialled"]')?.value;
     const number = normalizeNumber(raw || typed || "");
     if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
