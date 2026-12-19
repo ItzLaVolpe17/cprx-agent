@@ -181,13 +181,13 @@
    riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
    glifo si centra dentro con una griglia, senza spaziatura. */
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--floating {
+#cprx-agent-button.cprx-button--floating {
   letter-spacing: 0;
   gap: 0;
   font-weight: normal;
 }
 /* v12-peso */
-#cprx-agent-button.cprx-tasto--floating > i {
+#cprx-agent-button.cprx-button--floating > i {
   position: absolute;
   inset: 0;
   display: grid;

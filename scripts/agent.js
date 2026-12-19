@@ -541,7 +541,7 @@ function hookBubble(button) {
 // Lo schermo cambia misura: la bolla resta nel suo angolo e dentro i bordi.
 window.addEventListener("resize", () => {
   const button = document.getElementById("cprx-agent-button");
-  if (button?.classList.contains("cprx-tasto--floating")) placeButton(button);
+  if (button?.classList.contains("cprx-button--floating")) placeButton(button);
 });
 
 Hooks.once("ready", async () => {
