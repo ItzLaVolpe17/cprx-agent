@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phases 0, 1a and 1b done and released (`0.21.0`, manual round passed); Phase 1c done in code, manual round pending before `0.21.1`. Written 2026-12-18 at the end of a design interview
+Status: Phases 0, 1a and 1b done and released (`0.21.0`, manual round passed); Phase 1c done in code, versioned `0.21.1`, manual round pending. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -551,7 +551,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 |---|---|---|
 | `0.20.0` | Phase 0 | none: `main` catches up with `0.19.3`, plus the test tooling |
 | `0.21.0` | Phase 1a + 1b | none, apart from the English rename and the reset; released before 1c so the manual round can run on an installed module |
-| `0.21.1` | Phase 1c | none |
+| `0.21.1` | Phase 1c | none, apart from two bug fixes: the `ready` hook stopping in `0.21.0`, and rings that never expired for the receiver; released so the manual round runs on an installed module |
 | `0.22.0` | Phase 2 | motion, animation setting |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
