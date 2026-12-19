@@ -1,10 +1,10 @@
 /**
  * Brainwasher.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE
@@ -22,10 +22,9 @@ import {
 export const methods = {
 
   /**
-   * Brainwasher: un'ora al giorno per una settimana prima di cominciare la
-   * terapia, poi 1d10 — pari, la terapia dura un giorno di meno; dispari,
-   * uno di piu'. Il conto e' di giorni **di mondo**: due sessioni nello
-   * stesso giorno non contano due volte.
+   * Brainwasher: one hour a day for a week before starting therapy, then
+   * 1d10 — even, therapy lasts one day less; odd, one day more. The count
+   * is in **world** days: two sessions on the same day do not count twice.
    */
   _contextBrainwasher() {
     const status = statusBrainwasher(this.actor);
@@ -55,9 +54,9 @@ export const actions = {
   /* --- Brainwasher -------------------------------------------------- */
 
   /**
-   * Una sessione al giorno, e il giorno e' quello del mondo: senza quel
-   * controllo si preme sette volte di fila e il ciclo di una settimana si
-   * chiude in tre secondi.
+   * One session a day, and the day is the world's: without that check you
+   * press seven times in a row and a week-long cycle closes in three
+   * seconds.
    */
   async _onBrainwasherSession() {
     if (!this.canWrite) return;
@@ -81,10 +80,10 @@ export const actions = {
   },
 
   /**
-   * Il ciclo completo: 1d10. Pari, la terapia dura un giorno di meno;
-   * dispari, uno di piu' per via dei «blocchi» prodotti dall'app. E' tutto
-   * quello che il manuale dice, e il modulo non tocca la terapia — la
-   * gestisce il master, come ogni altra cosa del tempo morto.
+   * The complete cycle: 1d10. Even, therapy lasts one day less; odd, one
+   * day more because of the «blocks» the app produces. That is all the
+   * rulebook says, and the module does not touch the therapy — the GM
+   * handles it, like everything else in downtime.
    */
   async _onBrainwasherClose() {
     if (!this.canWrite) return;

@@ -1,10 +1,10 @@
 /**
- * Il calendario e il tempo morto.
+ * The calendar and downtime.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, APP_PURCHASABLE, now
@@ -27,19 +27,19 @@ import {
 export const methods = {
 
   /**
-   * Il calendario: che giorno e' nel mondo, cosa c'e' in programma, e cosa
-   * fai della settimana.
+   * The calendar: what day it is in the world, what is planned, and what
+   * you do with the week.
    *
-   * La griglia del mese e' una griglia vera — sette colonne, la settimana
-   * che comincia di lunedi' come in Europa — e i giorni che sporgono dal
-   * mese sono resi lo stesso, spenti, perche' una griglia con dei buchi si
-   * legge peggio di una piena.
+   * The month grid is a real grid — seven columns, the week starting on
+   * Monday as in Europe — and the days spilling over from other months are
+   * drawn anyway, dimmed, because a grid with holes reads worse than a
+   * full one.
    *
-   * Il giorno scelto sta in `stato.giorno`, il mese sfogliato in
-   * `stato.mese` (uno scarto in mesi da oggi, non una data). La griglia la
-   * costruisce `grigliaMese()`: qui si aggiunge solo quello che il
-   * calendario non sa da solo — qual e' oggi, qual e' aperto, dove c'e'
-   * qualcosa in programma.
+   * The chosen day lives in `status.day`, the browsed month in
+   * `status.month` (an offset in months from today, not a date). The grid is
+   * built by `gridMonth()`: here we add only what the calendar does not
+   * know by itself — which day is today, which is open, where something is
+   * planned.
    */
   _contextCalendar() {
     const today = instant();
@@ -62,8 +62,8 @@ export const methods = {
       .filter(v => v.day === chosen)
       .map(v => ({ id: v.id, title: v.title || "—", text: v.text ?? "" }));
 
-    // Il prossimo che arriva, da oggi in avanti: un calendario che non dice
-    // cosa sta per succedere non serve a niente.
+    // The next one coming, from today on: a calendar that does not say
+    // what is about to happen is useless.
     const next = calendarPublic()
       .filter(v => v.day >= keyToday)
       .sort((a, b) => a.day.localeCompare(b.day))
@@ -76,14 +76,14 @@ export const methods = {
         today: v.day === keyToday
       }));
 
-    // Le scadenze: quello che ti verra' addebitato, e quando. Non e' un
-    // elenco archiviato — si ricava da dove i numeri stanno gia': il canone
-    // dalla Casa, l'abbonamento dall'App che ce l'ha. Chi aggiunge una spesa
-    // ricorrente la aggiunga qui, non in un secondo registro.
+    // Due dates: what will be debited, and when. It is not an
+    // archived list — it is derived from where the numbers already are: the fee
+    // from Housing, the subscription from the App that has one. Whoever adds a
+    // recurring expense adds it here, not in a second log.
     const housing = statusHousing(this.actor);
-    // Il primo del mese che viene. Passa da `istante()` e non da una data
-    // costruita a mano: la data del mondo e' il contatore piu' `dataZero`,
-    // e un `new Date(worldTime * 1000)` finirebbe nel 1970.
+    // The coming first of the month. It goes through `instant()` and not a date
+    // built by hand: the world date is the counter plus `dateZero`,
+    // and a `new Date(worldTime * 1000)` would end up in 1970.
     const firstNext = instant(timeWorld() + secondsToMonthNext(today));
     const dueDates = [];
 
@@ -128,7 +128,7 @@ export const methods = {
       previous: margin - 1,
       backToday: margin !== 0,
 
-      /* --- il giorno aperto --- */
+      /* --- the open day --- */
       dayChosen: chosen,
       dayLong: formatDate(dateChoice ?? today, { weekday: "long", day: "numeric", month: "long" }),
       events,
@@ -136,16 +136,16 @@ export const methods = {
       next,
       haNext: next.length > 0,
 
-      /* --- il downtime della settimana --- */
+      /* --- the week's downtime --- */
       ...this._contextDowntime()
     };
   },
 
   /**
-   * La settimana corrente: cosa hai dichiarato di fare, e cosa ne ha detto
-   * il master. Una dichiarazione per settimana — il downtime e' la
-   * settimana, non un elenco di cose da fare dentro la settimana — e
-   * finche' il master non la chiude resta modificabile.
+   * The current week: what you declared you would do, and what the GM said
+   * about it. One declaration per week — downtime is the week, not a list
+   * of things to do inside the week — and until the GM closes it it stays
+   * editable.
    */
   _contextDowntime() {
     const week = weekOfGame();
@@ -161,7 +161,7 @@ export const methods = {
     }));
 
     return {
-      // Il numero mostrato e' quello dell'anno; `settimana` resta la chiave.
+      // The number shown is the year's; `week` stays the key.
       dtWeek: weekOfYear(),
       dtForm: this.status.declare === true && !closed,
       dtActivity: activity,
@@ -172,9 +172,9 @@ export const methods = {
         closed,
         outcome: thisOne.outcome ?? ""
       } : null,
-      // Chiusa dal master non si tocca piu': l'esito e' scritto.
+      // Closed by the GM it cannot be touched: the outcome is written.
       dtEditable: !closed,
-      // Le settimane passate, per ricordarsi cosa si e' fatto.
+      // Past weeks, to remember what was done.
       dtHistory: entries
         .filter(v => v.week !== week)
         .slice(0, 6)
@@ -195,11 +195,11 @@ export const actions = {
   /* --- calendario e downtime --- */
 
   /**
-   * Sfoglia i mesi. Lo scarto sta in `stato`, non una data: vedi il contesto.
+   * Browses the months. The offset lives in `status`, not a date: see the context.
    *
-   * Sfogliando si sposta anche il giorno aperto, al primo del mese che si
-   * apre — o a oggi, se si torna al mese corrente. Lasciarlo dov'era voleva
-   * dire aprire febbraio e leggerci sotto gli eventi del 3 gennaio.
+   * Browsing also moves the open day, to the first of the month being
+   * opened — or to today, if you return to the current month. Leaving it
+   * where it was meant opening February and reading January 3rd's events under it.
    */
   _onCalMonth(event, target) {
     const margin = Number(target.dataset.month) || 0;
@@ -229,9 +229,9 @@ export const actions = {
   },
 
   /**
-   * Dichiara — o corregge — cosa fai della settimana. Una voce per
-   * settimana: se c'e' gia' si riscrive, e finche' il master non l'ha
-   * chiusa resta tua.
+   * Declares — or corrects — what you do with the week. One entry per
+   * week: if there is one already it is rewritten, and until the GM has
+   * closed it it stays yours.
    */
   async _onDtSave() {
     if (!this.canWrite) return;
@@ -244,7 +244,7 @@ export const actions = {
     const entries = downtimeOf(this.actor);
     const thisOne = entries.find(v => v.week === week);
 
-    // Chiusa dal master non si tocca: l'esito e' gia' scritto.
+    // Closed by the GM it cannot be touched: the outcome is already written.
     if (thisOne?.status === "closed") return;
 
     const updated = [
@@ -266,7 +266,7 @@ export const actions = {
     this.render();
   },
 
-  /** Ci ho ripensato: la settimana torna libera. Solo se non e' chiusa. */
+  /** Changed my mind: the week is free again. Only if it is not closed. */
   async _onDtWithdraw() {
     if (!this.canWrite) return;
 

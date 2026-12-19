@@ -1,10 +1,10 @@
 /**
- * La Banca: saldo, registro, invii, richieste e scadenze.
+ * The Bank: balance, log, transfers, requests and due dates.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, MODULE, TYPE, findEddies
@@ -37,17 +37,17 @@ import {
 export const methods = {
 
   /**
-   * La Banca. Il saldo si legge dalla scheda, sempre: qui non c'e' un
-   * secondo saldo da tenere allineato. Quello che la Banca possiede e' il
-   * registro dei movimenti.
+   * The Bank. The balance is always read from the sheet: there is no second
+   * balance here to keep in step. What the Bank owns is the log of
+   * movements.
    */
   /**
-   * La Banca: una carta di credito in cima, il flusso della settimana, e i
-   * movimenti raggruppati per giorno.
+   * The Bank: a credit card at the top, the week's flow, and the movements
+   * grouped by day.
    *
-   * I numeri sono **tutti veri** e vengono dal registro: il flusso dei sette
-   * giorni, i totali di trenta, i totali di giornata. Non c'e' niente di
-   * riempitivo — se il registro e' vuoto, il grafico e' piatto e lo dice.
+   * The numbers are **all real** and come from the log: the seven-day
+   * flow, the thirty-day totals, the daily totals. There is no filler — if
+   * the log is empty, the chart is flat and says so.
    */
   _contextBank() {
     const eddies = findEddies(this.actor);
@@ -60,9 +60,9 @@ export const methods = {
     const day = 86400000;
     const today = todayGame();
 
-    // Sette colonne, dalla piu' vecchia, sui giorni del gioco. Entrate sopra e uscite sotto sulla
-    // stessa colonna, come nel progetto: la scala e' il giorno piu' grosso,
-    // altrimenti un solo movimento riempie il grafico.
+    // Seven columns, oldest first, on game days. Income above and spending below on the
+    // same column, as in the design: the scale is the biggest day,
+    // otherwise a single movement fills the chart.
     const week = Array.from({ length: 7 }, (_, i) => {
       const start = today - (6 - i) * day;
       const ofDay = all.filter(v => {
@@ -81,8 +81,8 @@ export const methods = {
     const incomeMonth = fromMonth.filter(v => v.amount > 0).reduce((s, v) => s + v.amount, 0);
     const outgoingMonth = fromMonth.filter(v => v.amount < 0).reduce((s, v) => s - v.amount, 0);
 
-    // Raggruppati per giorno, col totale della giornata in testa: e' come
-    // si legge un estratto conto, non come si legge una lista.
+    // Grouped by day, with the day's total on top: that is how a
+    // statement is read, not how a list is read.
     const groups = [];
     for (const v of all.slice(0, 60)) {
       if (filter === "income" && v.amount <= 0) continue;
@@ -119,15 +119,15 @@ export const methods = {
       eddiesOrigin: eddies.origin ?? game.i18n.localize("CPRX.EddiesNotFound"),
       holder: identity(this.actor).handle,
       numberMy: numberOf(this.actor),
-      // Il numero della carta non e' un dato: e' cifratura di facciata,
-      // ricavata dall'identificativo dell'attore come il seriale. Stabile,
-      // e uguale a ogni apertura.
+      // The card number is not data: it is cosmetic encryption,
+      // derived from the actor's identifier like the serial. Stable,
+      // and the same at every opening.
       numberCard: numberCard(this.actor),
       expiryCard: expiryCard(this.actor),
       target: this.status.target ?? "",
 
-      // Il pannello del bonifico si apre da un tasto: la Banca si apre per
-      // guardare il saldo, non per mandare soldi.
+      // The transfer panel opens from a button: the Bank is opened to
+      // look at the balance, not to send money.
       bankForm: this.status.bankForm ?? "",
       bankSend: this.status.bankForm === "send",
       bankRequest: this.status.bankForm === "request",
@@ -135,8 +135,8 @@ export const methods = {
       bankDueDates: this.status.bankForm === "dueDates",
       requests: this._contextRequests(),
       dueDates: this.status.bankForm === "dueDates" ? this._contextDueDates(eddies) : null,
-      // Mandare e chiedere hanno una schermata loro: carta, grafico e
-      // movimenti spariscono finche' non hai finito o annullato.
+      // Sending and requesting have a screen of their own: card, chart and
+      // movements disappear until you have finished or cancelled.
       bankSteps: ["send", "request"].includes(this.status.bankForm),
       transfer: ["send", "request"].includes(this.status.bankForm)
         ? this._contextTransfer(this.status.bankForm === "request" ? "ask" : "send")
@@ -160,7 +160,7 @@ export const methods = {
     };
   },
 
-  /** Le richieste aperte, pronte per il pannello e per il tasto. */
+  /** The open requests, ready for the panel and the button. */
   _contextRequests() {
     const hiddenNumbers = numbersHidden(this.actor);
     const open = requestsOpen(this.actor);
@@ -185,8 +185,8 @@ export const methods = {
   },
 
   /**
-   * Il pannello delle scadenze: cosa parte il primo del mese, quando, e se
-   * ci stai dentro. I conti sono quelli di `scadenzeDelMese()`.
+   * The due-dates panel: what goes out on the first of the month, when, and
+   * whether you can cover it. The maths is that of `dueDatesOfMonth()`.
    */
   _contextDueDates(eddies) {
     const sc = dueDatesOfMonth(this.actor);
@@ -237,8 +237,8 @@ export const methods = {
       missing: after !== null && after < 0 ? -after : 0,
       arrears: sc.arrears,
       arrearAmount: sc.arrearAmount,
-      // Chi non e' nel tavolo del master non lo tocca nessuno, e
-      // `mesiAuto` spento vuol dire che il mese lo riscuote il master.
+      // Whoever is not on the GM's table is touched by nobody, and
+      // `monthsAuto` off means the GM collects the month.
       auto: game.settings.get(MODULE, "monthsAuto") !== false,
       inTable: listPlayers().some(a => a.id === this.actor.id)
     };
@@ -247,7 +247,7 @@ export const methods = {
 
 export const actions = {
 
-  /** Le tre pillole sopra i movimenti: tutti, solo entrate, solo uscite. */
+  /** The three pills above the movements: all, income only, spending only. */
   _onFilterBank(event, target) {
     this.status = { ...this.status, filterBank: target.dataset.filter };
     this._scroll = 0;
@@ -255,14 +255,14 @@ export const actions = {
   },
 
   /**
-   * I quattro tasti sotto la carta. Ognuno apre un pannello e nessuno e'
-   * finto: mandare, chiedere, le richieste che ti sono arrivate, e quello
-   * che ti verra' addebitato il primo del mese. Premuto due volte richiude
-   * — sono interruttori, non pagine.
+   * The four buttons under the card. Each opens a panel and none is
+   * fake: sending, requesting, the requests you received, and what will be
+   * debited on the first of the month. Pressed twice it closes again
+   * — they are toggles, not pages.
    *
-   * Prima il terzo era «Carta», che mostrava intestatario, numero e seriale
-   * gia' scritti altrove, e il quarto «Componi», che apriva il tastierino
-   * del telefono: due tasti che in una banca non volevano dire niente.
+   * The third used to be «Card», which showed holder, number and serial
+   * already written elsewhere, and the fourth «Dial», which opened the
+   * phone keypad: two buttons that meant nothing in a bank.
    */
   _onBankPanel(event, target) {
     const which = target.dataset.panel;
@@ -279,9 +279,9 @@ export const actions = {
   },
 
   /**
-   * «Paga» su una richiesta: si apre il bonifico gia' compilato — a chi,
-   * quanto e perche' — e resta da confermare. Funziona dalla Banca e dalla
-   * bolla del messaggio, che porta lo stesso tasto.
+   * «Pay» on a request: the transfer opens already filled in — to whom,
+   * how much and why — and still has to be confirmed. It works from the
+   * Bank and from the message bubble, which carries the same button.
    */
   _onBankPayRequest(event, target) {
     const entry = requestsOpen(this.actor).find(v => v.idEntry === target.dataset.request);
@@ -296,7 +296,7 @@ export const actions = {
     });
   },
 
-  /** «Ignora»: la richiesta esce dall'elenco. Non parte niente. */
+  /** «Ignore»: the request leaves the list. Nothing is sent. */
   async _onBankIgnoreRequest(event, target) {
     if (!this.canWrite) return;
     await closeRequest(this.actor, target.dataset.request);
@@ -304,9 +304,9 @@ export const actions = {
   },
 
   /**
-   * «Richiedi»: non muove soldi, manda un messaggio. E' l'unico modo
-   * onesto — chiedere dei soldi a qualcuno non e' una transazione, e'
-   * una richiesta, e chi la riceve decide.
+   * «Request»: it moves no money, it sends a message. It is the only
+   * honest way — asking someone for money is not a transaction, it is a
+   * request, and whoever receives it decides.
    */
   async _onBankRequest() {
     if (!this.canWrite) return;
@@ -347,14 +347,14 @@ export const actions = {
   /* ---------------------------------------------------------------- */
 
   /**
-   * Bonifico da giocatore a giocatore. Il mittente possiede la propria
-   * scheda e si addebita da solo; l'accredito sulla scheda dell'altro non
-   * puo' scriverlo lui, quindi viaggia come ordine di servizio e lo applica
-   * il client eletto — la stessa strada di MedScan.
+   * Player-to-player transfer. The sender owns their own sheet and debits
+   * themselves; they cannot write the credit on the other's sheet, so it
+   * travels as a service order and the elected client applies it — the
+   * same road as MedScan.
    *
-   * L'addebito viene prima: se fallisce non parte niente. Il buco possibile
-   * e' quello gia' noto degli acquisti — soldi tolti e messaggio mai
-   * partito — e Foundry non ha transazioni per chiuderlo.
+   * The debit comes first: if it fails nothing is sent. The possible hole
+   * is the one already known from purchases — money taken and message
+   * never sent — and Foundry has no transactions to close it.
    */
   async _onBankSend() {
     await this._runTransfer("bank");

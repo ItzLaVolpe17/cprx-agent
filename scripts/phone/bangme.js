@@ -1,10 +1,10 @@
 /**
- * BangMe!, i trasferimenti fra Agent.
+ * BangMe!, transfers between Agents.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, TYPE, credit, now, findEddies
@@ -34,10 +34,10 @@ import {
 export const methods = {
 
   /**
-   * BangMe!: «trasferire denaro tra due Agent con l'app installata». I soldi
-   * sono quelli della scheda e la strada e' quella della Banca — `accredita()`
-   * da una parte, la busta con `accredito` dall'altra. Qui cambia solo il
-   * gesto: importi pronti e i destinatari presi dalla rubrica.
+   * BangMe!: «transfer money between two Agents with the app installed». The
+   * money is the sheet's and the road is the Bank's — `credit()` on one
+   * side, the envelope with `credit` on the other. Only the gesture changes
+   * here: ready-made amounts and recipients taken from the contacts.
    */
   _contextBangme() {
     const eddies = findEddies(this.actor);
@@ -50,16 +50,16 @@ export const methods = {
   },
 
   /**
-   * Mandare o chiedere soldi, in tre passi: a chi, quanto, conferma. Lo usano
-   * BangMe e i due pannelli della Banca, che prima erano tre moduli diversi
-   * per la stessa cosa — e quello della Banca erano tre campi senza nome.
+   * Sending or requesting money, in three steps: to whom, how much, confirm.
+   * BangMe and the Bank's two panels use it; they used to be three different
+   * forms for the same thing — and the Bank's was three unnamed fields.
    *
-   * Un passo alla volta: finche' non hai scelto a chi, «quanto» non c'e'.
-   * Il tasto in fondo dice tutta la frase — «Invia 200 eb a Rogue» — cosi'
-   * prima di premerlo si legge cosa succedera'.
+   * One step at a time: until you have picked whom, «how much» is not there.
+   * The button at the bottom says the whole sentence — «Send 200 E$ to
+   * Rogue» — so before pressing it you can read what will happen.
    *
-   * Il destinatario si sceglie toccando la rubrica, o scrivendo un numero.
-   * Un numero coperto resta `???`: il numero va solo in `data-numero`.
+   * The recipient is picked by tapping the contacts, or by typing a number.
+   * A hidden number stays `???`: the number goes only in `data-number`.
    */
   _contextTransfer(mode) {
     const hiddenNumbers = numbersHidden(this.actor);
@@ -96,14 +96,14 @@ export const methods = {
         chosen: amount === v
       })),
       ready: !!chosen && amount > 0,
-      // Pagando una richiesta la causale arriva gia' scritta.
+      // When paying a request the reason arrives already written.
       reason: this.status.reason ?? "",
       who: chi,
       format,
       label: amount > 0
         ? game.i18n.format(format, { howMuch: amount, who: chi })
         : game.i18n.localize("CPRX.TransferPutAmount"),
-      // Quanto ti resta dopo: chi chiede non spende niente.
+      // How much you have left afterwards: whoever requests spends nothing.
       left: mode === "ask" || left === null ? null : left,
       balance: eddies.value,
       under: mode !== "ask" && left !== null && left < 0
@@ -111,12 +111,12 @@ export const methods = {
   },
 
   /**
-   * Il trasferimento e' uno solo, per BangMe e per la Banca: mi addebito da
-   * solo, e l'accredito viaggia sulla busta perche' sulla scheda di un altro
-   * non posso scrivere — lo applica il client eletto, la stessa strada di
-   * MedScan. L'addebito viene prima: se fallisce non parte niente. Il buco
-   * possibile e' quello gia' noto degli acquisti — soldi tolti e messaggio
-   * mai partito — e Foundry non ha transazioni per chiuderlo.
+   * There is one transfer, for BangMe and for the Bank: I debit myself,
+   * and the credit travels on the envelope because I cannot write on
+   * someone else's sheet — the elected client applies it, the same road as
+   * MedScan. The debit comes first: if it fails nothing is sent. The
+   * possible hole is the one already known from purchases — money taken and
+   * message never sent — and Foundry has no transactions to close it.
    */
   async _runTransfer(app) {
     if (!this.canWrite) return;
@@ -129,8 +129,8 @@ export const methods = {
 
     const route = await this._route(this.status.target ?? "");
     if (!route) return;
-    // Il numero libero del master non ha una scheda: non c'e' dove
-    // accreditare. Prima la Banca ci provava e si rompeva a meta'.
+    // The GM's free number has no sheet: there is nowhere to
+    // credit. The Bank used to try and broke halfway.
     if (!route.actorOther) {
       ui.notifications.warn(game.i18n.localize("CPRX.TransferNoAccount"));
       return;
@@ -179,13 +179,13 @@ export const methods = {
       }
     });
 
-    // Se il bonifico paga una richiesta, e va a chi l'ha fatta, la
-    // richiesta si chiude. Cambiato il destinatario, resta aperta.
+    // If the transfer pays a request, and goes to whoever made it, the
+    // request closes. With the recipient changed, it stays open.
     if (this.status.requestId && normalizeNumber(route.other) === this.status.requestFrom) {
       await closeRequest(this.actor, this.status.requestId);
     }
 
-    // Fatto: si torna al primo passo, e la Banca torna al conto.
+    // Done: back to the first step, and the Bank goes back to the account.
     this.status = {
       ...this.status, amount: 0, target: "", bankForm: "",
       reason: "", requestId: null, requestFrom: null
@@ -194,7 +194,7 @@ export const methods = {
     this.render();
   },
 
-  /** Il campo dell'importo cambia: stato, pillole, tasto e saldo che resta. */
+  /** The amount field changes: status, pills, button and remaining balance. */
   _writeAmount(value) {
     const howMuch = Math.max(0, Math.floor(Number(value) || 0));
     this.status.amount = howMuch;
@@ -216,7 +216,7 @@ export const methods = {
     }
   },
 
-  /** L'importo del passo «quanto»: il campo vince sulla pillola. */
+  /** The amount of the «how much» step: the field wins over the pill. */
   _amountWritten() {
     const field = this.element.querySelector('[name="amount"]')?.value;
     return Math.floor(Number(field || this.status.amount || 0));
@@ -227,13 +227,13 @@ export const actions = {
 
   /* --- BangMe! ------------------------------------------------------ */
 
-  /** Passo «a chi»: tocchi una riga della rubrica. Vuoto vuol dire «cambia». */
+  /** «To whom» step: you tap a contacts row. Empty means «change». */
   _onTransferTo(event, target) {
     this.status = { ...this.status, target: target.dataset.number ?? "" };
     this.render();
   },
 
-  /** Passo «a chi», col numero scritto a mano invece che preso dalla rubrica. */
+  /** «To whom» step, with the number typed by hand instead of taken from the contacts. */
   _onTransferNumber() {
     const number = normalizeNumber(this.element.querySelector('[name="transferNumber"]')?.value ?? "");
     if (!number) {
@@ -244,16 +244,16 @@ export const actions = {
     this.render();
   },
 
-  /** Passo «quanto»: le pillole degli importi pronti. */
+  /** «How much» step: the ready-made amount pills. */
   _onTransferAmount(event, target) {
     this.status = { ...this.status, amount: Number(target.dataset.amount) || 0 };
     this.render();
   },
 
   /**
-   * Il trasferimento e' quello della Banca: mi addebito da solo, e
-   * l'accredito viaggia sulla busta perche' sulla scheda di un altro non
-   * posso scrivere. L'addebito viene prima: se fallisce non parte niente.
+   * The transfer is the Bank's: I debit myself, and the credit travels on
+   * the envelope because I cannot write on someone else's sheet. The debit
+   * comes first: if it fails nothing is sent.
    */
   async _onBangSend() {
     await this._runTransfer("bangme");

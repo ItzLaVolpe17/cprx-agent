@@ -1,10 +1,10 @@
 /**
- * La striscia di notifica che scende dall'alto, in qualunque App.
+ * The notification banner that drops from the top, in any App.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, TYPE, now
@@ -31,30 +31,31 @@ import {
 export const methods = {
 
   /**
-   * La striscia che scende dall'alto quando arriva qualcosa. Viene dal
-   * prototipo, e copre il buco che le notifiche del quadro lasciavano
-   * aperto: dentro un'App non c'era **niente** che dicesse che ti hanno
-   * scritto, e il quadro lo vedevi solo tornando indietro.
+   * The banner that drops from the top when something arrives. It comes
+   * from the prototype, and closes the hole the dashboard notifications
+   * left open: inside an App there was **nothing** saying someone had
+   * written to you, and you saw the dashboard only by going back.
    *
-   * Mostra una riga sola — la piu' recente non letta — e non e' un elenco:
-   * un telefono che impila cinque strisce sopra lo schermo non fa leggere
-   * niente. Le altre restano nelle notifiche del quadro, che e' il posto
-   * dove si guarda cos'e' successo.
+   * It shows one row only — the most recent unread — and it is not a list:
+   * a phone that stacks five banners over the screen lets you read
+   * nothing. The others stay in the dashboard notifications, which is the
+   * place where you look at what happened.
    *
-   * Scende una volta sola per messaggio: resta qualche secondo, poi si
-   * ritira da sola e viene segnata come vista (`_gestisciStriscia()`). Il
-   * pallino del non letto resta, e il quadro continua a portare la riga.
+   * It drops only once per message: it stays a few seconds, then withdraws
+   * by itself and is marked as seen (`_handleBanner()`). The unread dot
+   * stays, and the dashboard keeps carrying the row.
    *
-   * Non compare sul filo che stai gia' leggendo — ti direbbe una cosa che
-   * hai sotto gli occhi — e un numero coperto resta `???` qui come ovunque.
+   * It does not show on the thread you are already reading — it would tell
+   * you something under your eyes — and a hidden number stays `???` here as
+   * everywhere.
    */
   _contextBanner() {
     const mio = this.actor.id;
     const readMarks = this.actor.getFlag(MODULE, "readMarks") ?? {};
     const views = Number(this.actor.getFlag(MODULE, "callsViews")) || 0;
-    // Una striscia gia' vista non torna: ne' riaprendo l'Agent, ne' a ogni
-    // ridisegno. Il segno sta sulla scheda (`bannerVisto`) — sull'istanza
-    // moriva con la finestra, e la stessa notifica ricadeva a ogni apertura.
+    // A banner already seen does not come back: neither on reopening the Agent
+    // nor at every redraw. The mark lives on the sheet (`bannerSeen`) — on the
+    // instance it died with the window, and the same notification fell again at every opening.
     const closed = Math.max(Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0,
       Number(this._bannerClosed) || 0);
 
@@ -75,11 +76,11 @@ export const methods = {
 
     if (!last) return {};
 
-    // Il filo che stai leggendo non ha bisogno di una striscia che te lo
-    // annunci.
+    // The thread you are reading does not need a banner to announce it
+    // to you.
     if (this.status.app === "messages" && this.status.conversation === last.key) return {};
 
-    // Una mail ha la sua striscia: chi, l'oggetto, e toccarla la apre.
+    // A mail has its own banner: who, the subject, and tapping it opens it.
     if (last.type === TYPE.EMAIL) {
       if (this.status.app === "zpost" && this.status.email === last.idEntry) return {};
       return {
@@ -121,9 +122,9 @@ export const methods = {
   },
 
   /**
-   * La striscia appena comparsa: scende con l'animazione **solo la prima
-   * volta** — un ridisegno a ogni riga archiviata dal postino la faceva
-   * ricadere di continuo — e dopo qualche secondo si ritira da sola.
+   * The banner that just appeared: it drops with the animation **only the
+   * first time** — a redraw for every row the postman archived made it
+   * fall again and again — and after a few seconds it withdraws by itself.
    */
   _handleBanner(banner) {
     if (!banner) return;
@@ -143,9 +144,9 @@ export const methods = {
   async _markBannerView(when, { redraw = true } = {}) {
     this._bannerClosed = Math.max(Number(this._bannerClosed) || 0, when);
     const gia = Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0;
-    // La scrive chi possiede la scheda. Il master che guarda dentro il
-    // telefono di un giocatore se la tiene sull'istanza: altrimenti, solo
-    // aprendolo, la striscia sparirebbe al giocatore prima che la veda.
+    // Whoever owns the sheet writes it. The GM looking inside a player's
+    // phone keeps it on the instance: otherwise, just by opening
+    // it, the banner would disappear for the player before they see it.
     if (markForAccount(this.actor) && when > gia) {
       await this.actor.setFlag(MODULE, "bannerSeen", when);
     } else if (redraw) {
@@ -156,12 +157,12 @@ export const methods = {
 
 export const actions = {
 
-  /* --- la striscia di notifica --------------------------------------- */
+  /* --- the notification banner --------------------------------------- */
 
   /**
-   * Toccare la striscia porta dove e' successa la cosa: un filo se c'e' un
-   * numero, i recenti del telefono se era una chiamata persa. E' la stessa
-   * regola delle notifiche del quadro, e passa dagli stessi due handler.
+   * Tapping the banner leads where the thing happened: a thread if there is
+   * a number, the phone's recents if it was a missed call. It is the same
+   * rule as the dashboard notifications, and goes through the same two handlers.
    */
   async _onBannerOpen(event, target) {
     await this._markBannerView(Number(target.dataset.when) || now(), { redraw: false });
@@ -186,9 +187,9 @@ export const actions = {
   },
 
   /**
-   * Chiudere la striscia non segna niente per letto: il pallino nell'elenco
-   * resta, e il quadro continua a portare la riga. Segna solo che quella
-   * striscia l'hai vista, e non ricade piu'.
+   * Closing the banner marks nothing as read: the dot in the list stays,
+   * and the dashboard keeps carrying the row. It only marks that you saw
+   * that banner, and it does not fall again.
    */
   async _onBannerClose(event, target) {
     event.stopPropagation();

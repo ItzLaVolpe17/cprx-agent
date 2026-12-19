@@ -1,10 +1,10 @@
 /**
  * Big IAAA.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, TYPE
@@ -34,17 +34,17 @@ import {
 export const methods = {
 
   /**
-   * Big IAAA: da +2 a +3 alle Prove di Archivistica, e i dati di utilizzo
-   * alla Ziggurat. La seconda meta' non e' una battuta: e' scritta nel
-   * manuale, sta nella schermata, e non si puo' spegnere.
+   * Big IAAA: from +2 to +3 on Library Search checks, and the usage data
+   * to the Ziggurat. The second half is not a joke: it is written in the
+   * rulebook, it is on the screen, and it cannot be switched off.
    */
   _contextBigIaaa() {
     const on = statusBigIaaa(this.actor);
     const mio = normalizeNumber(numberOf(this.actor));
     const data = this.actor.getFlag(MODULE, "alex") ?? {};
 
-    // Cosa parte verso la Ziggurat. Ogni riga e' un dato che l'Agent ha
-    // davvero: niente traffico inventato, niente numeri a caso.
+    // What goes out to the Ziggurat. Every row is data the Agent really
+    // has: no invented traffic, no random numbers.
     const rows = telemetryIaaa({
       searches: Array.isArray(data.recent) ? data.recent : [],
       contacts: readEntries(this.actor, "contacts").length,
@@ -78,8 +78,8 @@ export const actions = {
   /* --- Big IAAA ----------------------------------------------------- */
 
   /**
-   * L'unico interruttore dell'App, e accende un ActiveEffect vero: il
-   * bonus ad Archivistica si somma sulla scheda, non solo qui dentro.
+   * The App's only toggle, and it switches on a real ActiveEffect: the
+   * Library Search bonus adds up on the sheet, not just in here.
    */
   async _onIaaaToggle() {
     if (!this.canWrite) return;
