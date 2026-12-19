@@ -98,7 +98,48 @@ test("whoever joined the table after the start has no invented differences",
   fresh.deltaEddies === null && fresh.deltaRep === null && fresh.enabled === false);
 test("and missing ledgers break nothing", fresh.movements.length === 0 && fresh.calls === 0);
 
-console.log(failed
-  ? `check-session: ${failed} of ${doneCount} failed`
-  : `check-session: all good (${doneCount})`);
-process.exit(failed ? 1 : 0);
+/*
+ * `sessionAutomatic()` runs in every client's `ready` hook, before the held
+ * mail is delivered: if it throws, the rest of the hook never runs. Its
+ * default argument once shadowed the `now()` it called, and threw at every
+ * start-up.
+ */
+async function automatic({ gm, postman, session, clock }) {
+  const opened = [];
+  const box = {
+    game: { user: { isGM: gm } },
+    amThePostman: () => postman,
+    sessionCurrent: () => session,
+    newSession: async () => { opened.push(true); },
+    now: () => clock
+  };
+  vm.runInNewContext(
+    [constant("SESSION_EXPIRES"), extract("sessionAutomatic")].join("\n")
+      + "\nthis.run = sessionAutomatic;",
+    box);
+  let error = null;
+  try { await box.run(); } catch (e) { error = e; }
+  return { error, opened: opened.length };
+}
+
+(async () => {
+  const HOUR = 60 * 60 * 1000;
+  const player = await automatic({ gm: false, postman: false, session: null, clock: 50 * HOUR });
+  test(`a player's start-up does not throw (${player.error?.message ?? "ok"})`, player.error === null);
+  test("a player opens no session", player.opened === 0);
+
+  const old = await automatic({ gm: true, postman: true, session: { start: 0 }, clock: 50 * HOUR });
+  test(`the postman's start-up does not throw (${old.error?.message ?? "ok"})`, old.error === null);
+  test("an old session is replaced", old.opened === 1);
+
+  const recent = await automatic({ gm: true, postman: true, session: { start: 49 * HOUR }, clock: 50 * HOUR });
+  test("the same evening's session stays", recent.error === null && recent.opened === 0);
+
+  const none = await automatic({ gm: true, postman: true, session: null, clock: 50 * HOUR });
+  test("without a session one is opened", none.error === null && none.opened === 1);
+
+  console.log(failed
+    ? `check-session: ${failed} of ${doneCount} failed`
+    : `check-session: all good (${doneCount})`);
+  process.exit(failed ? 1 : 0);
+})();
