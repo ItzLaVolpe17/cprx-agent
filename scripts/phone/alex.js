@@ -1,10 +1,10 @@
 /**
  * Ask Alex Anything.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, APP_PURCHASABLE, MODULE, now
@@ -35,18 +35,19 @@ import {
 export const methods = {
 
   /* ---------------------------------------------------------------- */
-  /* Le App del DLC «Tutto sugli Agent»                                */
+  /* The Apps of the «Tutto sugli Agent» DLC                           */
   /* ---------------------------------------------------------------- */
 
   /**
-   * Ask Alex Anything: «permette di cercare ed esaminare informazioni sulla
-   * CitiNet locale». La CitiNet locale, qui, e' il **Database Urbano** —
-   * l'archivio che il master compila dalla console. Alex non inventa un
-   * secondo archivio: cerca in quello, ed e' il motivo per cui e' gratis e
-   * utile solo a un tavolo che il database lo riempie.
+   * Ask Alex Anything: «lets you search and examine information on the
+   * local CitiNet». The local CitiNet, here, is three public archives the
+   * module already has — the **Urban Database** the GM fills in from the
+   * console, the Garden posts and the public calendar events. Alex does not
+   * invent another archive, and that is why it is free and useful only to a
+   * table that fills them.
    *
-   * Il riassunto e' il conto delle fonti, non un testo generato: quello che
-   * l'App sa dire e' quante voci ha trovato e in quali categorie.
+   * The summary is the count of the sources, not generated text: what the
+   * App can say is how many entries it found and in which categories.
    */
   _contextAlex() {
     const text = (this.status.search ?? "").trim();
@@ -61,8 +62,8 @@ export const methods = {
       garden: game.i18n.localize("CPRX.AlexSourceGarden"),
       calendar: game.i18n.localize("CPRX.AlexSourceCalendar")
     };
-    // Le fonti che hanno prodotto qualcosa: e' tutto quello che si puo'
-    // dire onestamente sulla «confidenza» di una ricerca.
+    // The sources that produced something: that is all one can honestly
+    // say about the «confidence» of a search.
     const sources = [...new Set(found.map(r => r.source))].map(f => NAMES_SOURCE[f]);
 
     const row = ({ source, entry: v }) => {
@@ -92,8 +93,8 @@ export const methods = {
       };
     };
 
-    // Prima di cercare: le categorie del Database Urbano che hanno voci, e
-    // le ultime ricerche. Un campo vuoto e basta non dice cosa c'e' dentro.
+    // Before searching: the Urban Database categories that have entries, and
+    // the latest searches. An empty field alone does not say what is inside.
     const accounts = {};
     for (const v of db) if (v.category) accounts[v.category] = (accounts[v.category] ?? 0) + 1;
     const data = this.actor.getFlag(MODULE, "alex") ?? {};
@@ -117,8 +118,8 @@ export const methods = {
       alexSources: sources.join(" · "),
       alexResults: found.slice(0, 30).map(row),
       alexTooMany: found.length > 30,
-      // L'ultimo tiro resta qui, accanto alla tabella dei VD del manuale:
-      // il VD lo sceglie il master, l'App dice dove arriva il numero.
+      // The last roll stays here, next to the rulebook's DV table:
+      // the GM picks the DV, the App says where the number reaches.
       alexLast: last ? {
         total: last.total,
         detail: `${last.die} + ${last.modifier}`,
@@ -135,19 +136,19 @@ export const methods = {
 export const actions = {
 
   /* ---------------------------------------------------------------- */
-  /* Le App del DLC «Tutto sugli Agent»                                */
+  /* The Apps of the «Tutto sugli Agent» DLC                           */
   /* ---------------------------------------------------------------- */
 
   /**
-   * Alex cerca nel Database Urbano e tira Archivistica. Il tiro e' vero —
-   * STAT + abilita' + il bonus dell'Agent — e il bonus e' +2, o +3 con Big
-   * IAAA installata.
+   * Alex searches the local CitiNet and rolls Library Search. The roll is
+   * real — STAT + skill + the Agent's bonus — and the bonus is +2, or +3
+   * with Big IAAA installed.
    */
   async _onAlexSearch() {
     this.status.search = this.element.querySelector('[name="search"]')?.value ?? "";
     this.status.alexCategory = "";
     this._scroll = 0;
-    // Le ricerche recenti stanno sulla scheda: si scrivono solo se e' tua.
+    // Recent searches live on the sheet: they are written only if it is yours.
     if (this.canWrite && this.status.search.trim()) {
       const data = this.actor.getFlag(MODULE, "alex") ?? {};
       await this.actor.setFlag(MODULE, "alex", {
@@ -157,7 +158,7 @@ export const actions = {
     this.render();
   },
 
-  /** Una categoria del Database Urbano, o una ricerca recente. */
+  /** An Urban Database category, or a recent search. */
   _onAlexShortcut(event, target) {
     if (target.dataset.category !== undefined) {
       const same = this.status.alexCategory === target.dataset.category;
@@ -171,7 +172,7 @@ export const actions = {
     this.render();
   },
 
-  /** Torna alla schermata d'apertura di Alex. */
+  /** Back to Alex's opening screen. */
   _onAlexClear() {
     this.status.search = "";
     this.status.alexCategory = "";

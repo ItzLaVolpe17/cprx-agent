@@ -1,10 +1,10 @@
 /**
- * L'App Store, e la scheda di un'App senza schermata sua.
+ * The App Store, and the card of an App without a screen of its own.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, APP_PURCHASABLE, MODULE, now, pay, findEddies
@@ -24,7 +24,7 @@ import {
 
 export const methods = {
 
-  /** App Store: si compra una volta, poi si installa e disinstalla a piacere. */
+  /** App Store: bought once, then installed and uninstalled at will. */
   _contextAppStore() {
     const eddies = findEddies(this.actor);
     const owned = appOwned(this.actor);
@@ -51,11 +51,11 @@ export const methods = {
         description: game.i18n.localize(def.description),
         owned: owned.includes(key),
         installed: installed.includes(key),
-        // Un'App di serie sta in catalogo — e' li' che si legge cosa fa —
-        // ma non ha tasti: non c'e' niente da comprare e niente da togliere.
+        // A built-in App is in the catalogue — that is where you read what it does —
+        // but has no buttons: there is nothing to buy and nothing to remove.
         ofDefault: !!def.ofDefault,
-        // Un'App che la mette il master resta in catalogo per la stessa
-        // ragione, ma i tasti li vede solo lui.
+        // An App the GM installs stays in the catalogue for the same
+        // reason, but only the GM sees the buttons.
         onlyMaster: !!def.onlyMaster && !game.user.isGm,
         tooMuchExpensive: eddies.value !== null && def.price > eddies.value
       }));
@@ -92,8 +92,8 @@ export const methods = {
 
 export const actions = {
 
-  /** La scheda di un contatto: si apre da un numero, e da qualunque lista. */
-  /** Le tre pillole dell'App Store: tutte, gratuite, a pagamento. */
+  /** A contact's card: it opens from a number, and from any list. */
+  /** The three App Store pills: all, free, paid. */
   _onBandStore(event, target) {
     this.status = { ...this.status, band: target.dataset.band };
     this._scroll = 0;
@@ -111,9 +111,9 @@ export const actions = {
     const def = APP_PURCHASABLE[key];
     if (!def) return;
 
-    // Un'App fornita dall'azienda la scarica il datore di lavoro, e al
-    // tavolo il datore di lavoro e' il master. Il tasto non c'e' nemmeno,
-    // ma da macro ci si arriva.
+    // An App supplied by the company is downloaded by the employer, and at
+    // the table the employer is the GM. The button is not even there,
+    // but a macro can get here.
     if (def.onlyMaster && !game.user.isGm) {
       ui.notifications.warn(game.i18n.localize("CPRX.StoreOnlyMaster"));
       return;
@@ -158,7 +158,7 @@ export const actions = {
       });
     }
 
-    // Comprata una volta: resta di proprieta' anche se poi la disinstalli.
+    // Bought once: it stays owned even if you uninstall it later.
     await this.actor.setFlag(MODULE, "appOwned", [...owned, key]);
     await this.actor.setFlag(MODULE, "appInstalled",
       [...new Set([...appInstalled(this.actor), key])]);
@@ -172,8 +172,8 @@ export const actions = {
     const key = target.dataset.key;
     if (!appOwned(this.actor).includes(key)) return;
 
-    // Un'App a canone si riattiva pagando il mese: altrimenti la si toglie il
-    // giorno prima del rinnovo e la si rimette il giorno dopo, gratis.
+    // A subscription App is reactivated by paying the month: otherwise you
+    // remove it the day before renewal and put it back the day after, free.
     const def = APP_PURCHASABLE[key];
     if (def?.monthly && def.price > 0 && !game.user.isGm) {
       const eddies = findEddies(this.actor);
@@ -211,10 +211,10 @@ export const actions = {
   async _onUninstallApp(event, target) {
     if (!this.canWrite) return;
     const key = target.dataset.key;
-    // Un'App di serie non si toglie: il tasto non c'e', ma da macro ci si
-    // arriva comunque, e il flag ripulito non cambierebbe niente.
+    // A built-in App cannot be removed: the button is not there, but a macro
+    // gets here anyway, and the cleaned-up flag would change nothing.
     if (APP_OF_DEFAULT.includes(key)) return;
-    // E quella che mette il datore di lavoro non se la toglie il dipendente.
+    // And the one the employer installs cannot be removed by the employee.
     if (APP_PURCHASABLE[key]?.onlyMaster && !game.user.isGm) return;
 
     await this.actor.setFlag(MODULE, "appInstalled",

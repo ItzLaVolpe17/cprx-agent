@@ -1,7 +1,7 @@
 /**
- * La finestra dell'Agent: la classe `Agent`, una vista per App.
+ * The Agent window: the `Agent` class, one view per App.
  *
- * Uno dei pezzi di `agent.js`: vedi «Struttura» in CLAUDE.md.
+ * One of the pieces of `agent.js`: see «Structure» in CLAUDE.md.
  */
 
 import {
@@ -77,7 +77,7 @@ import * as viewSentinel from "./phone/sentinel.js";
 import * as viewPatchpro from "./phone/patchpro.js";
 import * as viewBraindance from "./phone/braindance.js";
 
-/** Le viste, nell'ordine in cui stavano nella classe. */
+/** The views, in the order they had in the class. */
 const VIEWS = [
   viewHome, viewBanner, viewLock, viewSetup, viewCall,
   viewMessages, viewPhone, viewBank, viewHousing, viewCalendar,
@@ -92,10 +92,10 @@ const VIEWS = [
 /* La finestra                                                          */
 /* ------------------------------------------------------------------ */
 
-/** I campi che un ridisegno da fuori non deve toccare: non contengono testo. */
+/** The fields an outside redraw must not touch: they hold no text. */
 export const FIELDS_NOT_KEPT = new Set(["checkbox", "radio", "hidden", "file", "button", "submit", "range", "color"]);
 
-/** Quanto resta giu' la striscia prima di ritirarsi da sola. */
+/** How long the banner stays down before withdrawing by itself. */
 export const BANNER_DURATION = 6000;
 
 export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -105,16 +105,16 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.actor = actor;
     this.status = { app: null, edit: null };
     this._scroll = 0;
-    // La pagina della home sta sull'istanza, non in `stato`: entrare in
-    // un'App e tornare indietro deve riportarti dov'eri.
+    // The home page lives on the instance, not in `status`: going into
+    // an App and coming back must bring you back where you were.
     this._page = 0;
-    // A che punto sei della prima accensione. Anche questo e' dove sei
-    // adesso, non un dato del personaggio: quello che scegli si salva subito.
+    // How far you are through the first power-on. This too is where you are
+    // now, not character data: what you choose is saved straight away.
     this._setupStep = 0;
   }
 
-  // I metodi delle viste stanno in finestra/, uno per file. Si
-  // montano qui, prima di DEFAULT_OPTIONS, che nomina le azioni.
+  // The views' methods live in phone/, one per file. They are
+  // mounted here, before DEFAULT_OPTIONS, which names the actions.
   static {
     for (const view of VIEWS) {
       mix(this, view.actions);
@@ -123,17 +123,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * **La finestra non ha cornice.** Il telefono e' disegnato dentro — scocca,
-   * tacca, tasti laterali — e due cornici una dentro l'altra erano il motivo
-   * per cui il corpo del telefono non era mai stato portato dal mockup.
+   * **The window has no frame.** The phone is drawn inside — shell, notch,
+   * side buttons — and two frames one inside the other were the reason the
+   * phone body had never been carried over from the mockup.
    *
-   * Il prezzo e' che trascinamento e chiusura non ce li da' piu' Foundry: il
-   * manico e' la targhetta (`data-manico`, `_agganciaTrascinamento()`) e la
-   * chiusura e' il suo tasto, che usa l'azione `close` di ApplicationV2 —
-   * quella funziona anche senza cornice.
+   * The price is that Foundry no longer provides dragging and closing: the
+   * handle is the label (`data-grip`, `_hookDrag()`) and closing is its
+   * button, which uses ApplicationV2's `close` action — that one works even
+   * without a frame.
    *
-   * Niente `resizable`: la maniglia sta sulla cornice, e comunque un telefono
-   * ha la sua misura.
+   * No `resizable`: the resize handle sits on the frame, and in any case a
+   * phone has its own size.
    */
   static DEFAULT_OPTIONS = {
     classes: ["cprx", "cprx-agent", "cprx-agent-phone"],
@@ -154,7 +154,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       remove: Agent._onRemove,
       save: Agent._onSave,
       cancel: Agent._onCancel,
-      // Le note: si aprono per leggerle, e le caselle si spuntano da li'
+      // Notes: they open for reading, and the checkboxes are ticked from there
       notesOpen: Agent._onNoteOpen,
       notesClose: Agent._onNoteClose,
       notesCheck: Agent._onNoteCheck,
@@ -163,7 +163,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       settingsSection: Agent._onSettingsSection,
       settingsToggle: Agent._onSettingsToggle,
       settingsHide: Agent._onSettingsHide,
-      // Prima accensione
+      // First power-on
       setupNext: Agent._onSetupNext,
       setupHandle: Agent._onSetupHandle,
       setupBack: Agent._onSetupBack,
@@ -259,7 +259,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       zigguratConsult: Agent._onZigguratConsult,
       zigguratCategory: Agent._onZigguratCategory,
       zigguratSearch: Agent._onZigguratSearch,
-      // Le App del DLC «Tutto sugli Agent»
+      // The Apps of the «Tutto sugli Agent» DLC
       alexSearch: Agent._onAlexSearch,
       alexRoll: Agent._onAlexRoll,
       zpostTab: Agent._onZpostTab,
@@ -336,8 +336,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   };
 
-  // Un doppio clic non fa partire due volte la stessa azione: vedi
-  // `proteggiAzioni()`.
+  // A double click does not start the same action twice: see
+  // `protectActions()`.
   static {
     protectActions(this.DEFAULT_OPTIONS.actions, { free: ["agentImport"] });
   }
@@ -352,8 +352,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       return null;
     }
 
-    // Ultima guardia: i tasti spariscono da soli, ma da macro o dal menu
-    // contestuale si arriva comunque qui.
+    // Last guard: the buttons disappear by themselves, but a macro or the
+    // context menu still gets here.
     if (!canHaveAgent(actor)) {
       ui.notifications.warn(game.i18n.format("CPRX.WithoutAgent", { name: actor.name }));
       return null;
@@ -363,12 +363,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       win = new Agent(actor, { id: `cprx-agent-${actor.id}` });
       Agent.instances.set(actor.id, win);
     }
-    // Davanti a tutto, anche se era gia' aperto: aperto dalla scheda del
-    // personaggio finiva sotto la scheda stessa, e sembrava non aperto.
+    // In front of everything, even if it was already open: opened from the
+    // character sheet it ended up under the sheet itself, and looked unopened.
     front(win.render(true), win);
 
-    // Un Agent senza numero non e' raggiungibile: glielo si da' qui, alla
-    // prima apertura, invece di scrivere su tutte le schede del mondo.
+    // An Agent without a number cannot be reached: it gets one here, on the
+    // first opening, instead of writing to every sheet in the world.
     if (actor.isOwner && !numberOf(actor)) {
       assignNumber(actor).then(() => win.render());
     }
@@ -383,7 +383,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.actor?.isOwner === true;
   }
 
-  /** Come l'Agent chiama il proprietario nel messaggio di bentornato. */
+  /** How the Agent calls its owner in the welcome-back message. */
   get epithet() {
     const chi = identity(this.actor);
     return greetingWith(this.actor) === "name" ? chi.name : chi.handle;
@@ -401,31 +401,31 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       numberMy: numberOf(this.actor),
       eGm: game.user.isGm,
       scanlines: game.settings.get(MODULE, "scanlines") !== false,
-      // Serve alla spia nella barra di stato, che sta fuori da ogni vista:
-      // va in `base`, altrimenti l'interruttore risulta sempre spento.
+      // The status-bar indicator needs it, and that bar is outside every view:
+      // it goes in `base`, otherwise the toggle always reads off.
       gps: !!this.actor?.getFlag(MODULE, "gps"),
-      // Marca la scocca con l'App aperta: e' l'aggancio da cui ognuna
-      // prende la propria tinta.
+      // Marks the shell with the open App: it is the hook each App takes
+      // its own tint from.
       appCurrent: this.status.app ?? "home",
       welcomeBack: game.i18n.format("CPRX.WelcomeBack", { name: this.epithet }),
-      // Sulla targhetta, dove la cornice di Foundry avrebbe messo il titolo.
+      // On the label, where Foundry's frame would have put the title.
       nameActor: this.actor?.name ?? "",
-      // Lo sfondo si vede sulla home **e** sul vetro di blocco, che sono due
-      // viste diverse: come la barra di stato, sta nel contesto comune.
+      // The wallpaper shows on the home **and** on the lock glass, which are two
+      // different views: like the status bar, it lives in the common context.
       wallpaper: pathWallpaper(wallpaperOf(this.actor)),
       ...this._contextDock()
     };
 
-    // Un Agent bruciato non fa altro: la schermata di guasto copre tutto.
+    // A burnt Agent does nothing else: the fault screen covers everything.
     if (agentDestroyed(this.actor)) return { ...base, ...this._contextDestroyed() };
 
-    // Un telefono che squilla ha la precedenza su qualunque cosa tu stia
-    // facendo, vetro di blocco compreso: si risponde senza sbloccare.
+    // A ringing phone takes precedence over whatever you are doing,
+    // lock glass included: you answer without unlocking.
     //
-    // A meno che la chiamata non sia stata mandata in secondo piano: allora
-    // resta aperta, ma il telefono torna usabile e di lei resta la striscia
-    // in cima. Il permesso vale **solo** per una chiamata gia' risposta —
-    // uno squillo in arrivo prende sempre lo schermo.
+    // Unless the call has been sent to the background: then it stays
+    // open, but the phone is usable again and the call keeps only the banner
+    // at the top. The permission holds **only** for a call already answered —
+    // an incoming ring always takes the screen.
     const call = callCurrent(this.actor);
     const inWallpaper = !!call
       && this._callWallpaper === call.idCall
@@ -433,28 +433,28 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (call && !inWallpaper) return { ...base, ...this._contextCall(call) };
     if (inWallpaper) Object.assign(base, this._contextBarCall(call));
-    // La chiamata e' finita: la striscia non deve sopravviverle.
+    // The call is over: the banner must not outlive it.
     if (!call && this._callWallpaper) this._callWallpaper = null;
 
-    // Un Agent mai configurato non ha niente da mostrare: prima si accende.
-    // Sta **dopo** la chiamata e prima del vetro di blocco — un telefono che
-    // squilla si risponde comunque, ma un telefono nuovo non ha un vetro di
-    // blocco da alzare finche' non sa di chi e'.
+    // An Agent never set up has nothing to show: first it powers on.
+    // It comes **after** the call and before the lock glass — a ringing
+    // phone gets answered anyway, but a new phone has no lock glass
+    // to raise until it knows whose it is.
     //
-    // Il vincolo e' `puoScrivere`: chi non possiede la scheda non puo'
-    // rispondere alle domande, e gli si mostra il telefono com'e'.
+    // The condition is `canWrite`: whoever does not own the sheet cannot
+    // answer the questions, and is shown the phone as it is.
     if (!setupDone(this.actor) && this.canWrite) {
       return { ...base, ...this._contextSetup() };
     }
 
-    // Il vetro di blocco copre tutto il resto finche' non arriva l'impronta.
+    // The lock glass covers everything else until the fingerprint arrives.
     if (!this._unlocked) return { ...base, ...this._contextLock() };
 
-    // La striscia di notifica. Sta qui e non in `base` di proposito: le
-    // quattro viste che coprono tutto lo schermo — guasto, chiamata, setup,
-    // vetro di blocco — sono gia' uscite, e cosi' non serve spegnerla in
-    // ognuna passando `banner: null`, che e' il trucco che il dock deve
-    // usare perche' lui in `base` ci sta davvero.
+    // The notification banner. It lives here and not in `base` on purpose: the
+    // four views that cover the whole screen — fault, call, setup,
+    // lock glass — have already returned, so there is no need to switch it
+    // off in each by passing `banner: null`, which is the trick the dock has
+    // to use because it really does live in `base`.
     Object.assign(base, this._contextBanner());
 
     switch (this.status.app) {
@@ -520,21 +520,21 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const entries = readEntries(this.actor, this.status.app);
     if (this.status.edit) return { ...base, ...this._contextForm(def, entries) };
-    // Una nota aperta si legge formattata; se nel frattempo e' sparita
-    // (cancellata da un'altra finestra) si torna all'elenco.
+    // An open note is read formatted; if it has vanished in the meantime
+    // (deleted from another window) you go back to the list.
     if (def.format && this.status.noteOpen) {
       const note = entries.find(v => v.id === this.status.noteOpen);
       if (note) return { ...base, ...this._contextNote(def, note) };
       this.status.noteOpen = null;
     }
-    // I lavori hanno una schermata loro: committente, avanzamento e paga
-    // sono tre cose che l'elenco generico appiattirebbe in una riga sola.
+    // Jobs have a screen of their own: client, progress and pay are
+    // three things the generic list would flatten into a single row.
     if (this.status.app === "jobs") return { ...base, ...this._contextJobs(def, entries) };
     return { ...base, ...this._contextList(def, entries) };
   }
 
   /* ---------------------------------------------------------------- */
-  /* App acquistabili con una funzione                                 */
+  /* Purchasable Apps with a function                                  */
   /* ---------------------------------------------------------------- */
 
   _headerApp(key) {
@@ -549,9 +549,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Un numero e' coperto se lo e' il suo filo, o se la voce che lo porta
-   * arriva anonima. Un solo posto da chiamare, cosi' nessuna vista si
-   * dimentica un pezzo.
+   * A number is hidden if its thread is, or if the entry that carries it
+   * arrives anonymous. One place to call, so no view forgets a
+   * piece.
    */
   _hidden(number, anonymous = false) {
     if (seeInLight()) return false;
@@ -565,16 +565,16 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* ---------------------------------------------------------------- */
 
   /**
-   * Il ridisegno che arriva **da fuori**: il postino che archivia, un altro
-   * che ti scrive, l'orologio che avanza, il master che tocca la scheda.
+   * The redraw that comes **from outside**: the postman archiving, someone
+   * writing to you, the clock advancing, the GM touching the sheet.
    *
-   * Un ridisegno ricostruisce il DOM, quindi senza questo quello che stavi
-   * scrivendo spariva appena qualcun altro mandava un messaggio. Qui i campi
-   * si fotografano prima e si rimettono dopo, se la schermata e' la stessa.
+   * A redraw rebuilds the DOM, so without this whatever you were typing
+   * vanished as soon as someone else sent a message. Here the fields are
+   * photographed before and put back after, if the screen is the same.
    *
-   * I ridisegni delle tue azioni restano `render()` e **non** conservano
-   * niente, di proposito: dopo «invia» il campo deve tornare vuoto, e
-   * conservarlo rimetterebbe sotto le dita il messaggio appena mandato.
+   * The redraws from your own actions stay `render()` and keep **nothing**,
+   * on purpose: after «send» the field must go back to empty, and keeping
+   * it would put the message just sent back under your fingers.
    */
   refresh() {
     return redrawBatched(this);
@@ -600,7 +600,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._fieldsSaved = { key: this._keyView, values, focus };
   }
 
-  /** Rimette i campi fotografati da `_preRender`, solo sulla stessa schermata. */
+  /** Puts back the fields photographed by `_preRender`, only on the same screen. */
   _restoreFields() {
     const saved = this._fieldsSaved;
     this._fieldsSaved = null;
@@ -615,7 +615,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       const field = this.element.querySelector(`[name="${CSS.escape(saved.focus.name)}"]`);
       if (field) {
         field.focus({ preventScroll: true });
-        try { field.setSelectionRange(saved.focus.start, saved.focus.end); } catch { /* non e' un campo di testo */ }
+        try { field.setSelectionRange(saved.focus.start, saved.focus.end); } catch { /* not a text field */ }
       }
     }
   }
@@ -624,8 +624,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender?.(context, options);
     this._applyTheme();
 
-    // La schermata e' la navigazione piu' la pagina della home: se resta la
-    // stessa, i campi fotografati prima del ridisegno tornano al loro posto.
+    // The screen is the navigation plus the home page: if it stays the
+    // same, the fields photographed before the redraw go back in place.
     this._keyView = JSON.stringify([this.status, this._page ?? 0]);
     this._restoreFields();
     this._handleBanner(context.banner);
@@ -641,23 +641,23 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._startWaitingCatalog(context.loading);
     this._hookDrag();
 
-    // ZPost: scegliere dalla rubrica riempie il campo del numero, senza
-    // ridisegnare — un `render()` qui butterebbe via oggetto e testo. Una
-    // tendina si ascolta al cambio: le azioni di ApplicationV2 sono clic.
+    // ZPost: picking from the contacts fills the number field without
+    // redrawing — a `render()` here would throw away subject and text. A
+    // dropdown is listened to on change: ApplicationV2 actions are clicks.
     this.element.querySelector('select[name="zpostContacts"]')
       ?.addEventListener("change", (event) => {
         const field = this.element.querySelector('[name="composto"]');
         if (field) field.value = event.currentTarget.value ?? "";
       });
 
-    // Soldi, passo «quanto»: scrivere l'importo aggiorna la frase del tasto
-    // — «Invia 340 eb a Rogue» — senza ridisegnare, che toglierebbe il
-    // fuoco dal campo a ogni cifra.
+    // Money, «how much» step: typing the amount updates the button's phrase
+    // — «Send 340 E$ to Rogue» — without redrawing, which would take the
+    // focus off the field at every digit.
     const fieldAmount = this.element.querySelector("[data-transfer-amount]");
     fieldAmount?.addEventListener("input", () => this._writeAmount(fieldAmount.value));
 
-    // Garden e Patch Pro: il contatore dei caratteri si aggiorna scrivendo
-    // sul DOM, non ridisegnando — un render a ogni lettera toglie il fuoco.
+    // Garden and Patch Pro: the character counter updates by writing to
+    // the DOM, not by redrawing — a render at every letter steals the focus.
     for (const field of this.element.querySelectorAll("[data-count-chars]")) {
       const key = field.dataset.countChars;
       const counter = this.element.querySelector(`[data-counter="${key}"]`);
@@ -677,9 +677,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       refresh();
     }
 
-    // La creazione di un elfo tiene il conto mentre scegli, scrivendo sul
-    // DOM: un ridisegno a ogni tendina riporterebbe tutto ai valori di serie.
-    // La regola e' la stessa del salvataggio, `eloValidaCreazione()`.
+    // Creating an elf keeps count while you choose, writing to the
+    // DOM: a redraw at every dropdown would reset everything to the defaults.
+    // The rule is the same as on save, `eloValidCreation()`.
     const createElf = this.element.querySelector("[data-elo-create]");
     if (createElf) {
       const refresh = () => {
@@ -712,8 +712,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       refresh();
     }
 
-    // Salendo di Rango dal 4 in poi, le abilita' normali si scelgono a due a
-    // due: il tasto si accende con due spunte, e una terza non si mette.
+    // Going up a Rank from 4 on, normal skills are picked two at a
+    // time: the button lights up with two ticks, and a third cannot be set.
     const twoSkill = this.element.querySelector("[data-elo-two]");
     if (twoSkill) {
       const refresh = () => {
@@ -727,9 +727,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       refresh();
     }
 
-    // Scorrimento conservato: dopo un acquisto la lista deve restare dov'era.
-    // Sulla home scorre la pagina attiva, non il contenitore che le tiene
-    // affiancate — quello si muove in orizzontale e non scorre mai.
+    // Scroll kept: after a purchase the list must stay where it was.
+    // On the home the active page scrolls, not the container that holds them
+    // side by side — that one moves horizontally and never scrolls.
     const screen = this.element.querySelector(".agent-page.active")
       ?? this.element.querySelector(".agent-screen");
     if (screen) {
@@ -737,9 +737,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       screen.addEventListener("scroll", () => { this._scroll = screen.scrollTop; });
     }
 
-    // La home scorre col trascinamento e coi trattini. Le frecce no: in
-    // Foundry muovono il token selezionato — che e' proprio quello di cui
-    // hai aperto il telefono — e le prende prima dell'Agent, come il Tab.
+    // The home scrolls with dragging and with the dashes. Not the arrows: in
+    // Foundry they move the selected token — which is exactly the one whose
+    // phone you opened — and Foundry takes them before the Agent, like Tab.
     if (context.viewHome) this._hookScrollPages();
 
     const search = this.element.querySelector('[name="search"]');
@@ -753,14 +753,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
-    // Filo dei messaggi: Invio manda, Maiusc+Invio va a capo, e il filo si
-    // apre gia' in fondo, sull'ultimo messaggio arrivato.
+    // Message thread: Enter sends, Shift+Enter starts a new line, and the thread
+    // opens already at the bottom, on the last message that arrived.
     const text = this.element.querySelector('[name="text"]');
     if (text && context.viewConversation) {
       text.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.shiftKey) return;
         event.preventDefault();
-        // Dalla stessa azione del tasto, cosi' vale la stessa guardia.
+        // Through the same action as the button, so the same guard applies.
         this.options.actions.sendSms.call(this, event, text);
       });
       if (screen) {
@@ -769,8 +769,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
 
-    // Il cronometro serve anche alla striscia del secondo piano: li' la
-    // chiamata e' aperta per definizione, quindi `inCorso` e' vero.
+    // The stopwatch also serves the background banner: there the
+    // call is open by definition, so `inProgress` is true.
     this._startStopwatch(
       context.viewCall ? context.call
         : (context.callBar ? { inProgress: true, answerWhen: callCurrent(this.actor)?.answerWhen, expiresIn: 0 } : null));
@@ -783,7 +783,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._stopWaitingCatalog();
     this._detachDrag();
     this._started = false;
-    // Chiudere la finestra e' mettere via il telefono: si riblocca.
+    // Closing the window is putting the phone away: it locks again.
     this._unlocked = false;
     window.clearTimeout(this._timerBanner);
     this._timerBanner = null;
@@ -791,13 +791,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Senza cornice, il manico lo fa la targhetta. Il movimento si scrive con
-   * `setPosition()`, che funziona anche a finestra senza cornice, e gli
-   * ascoltatori stanno su `window` — quindi vanno staccati, altrimenti
-   * restano appesi come quelli delle frecce (trappola 19).
+   * Without a frame, the label is the handle. The movement is written with
+   * `setPosition()`, which works even on a frameless window, and the
+   * listeners sit on `window` — so they must be detached, otherwise they
+   * stay hanging like the arrow-key ones did (trap 19).
    *
-   * Il tasto di chiusura sta dentro la targhetta e non deve trascinare: un
-   * `closest("button")` lo esclude.
+   * The close button sits inside the label and must not drag: a
+   * `closest("button")` excludes it.
    */
   _hookDrag() {
     this._detachDrag();
@@ -831,8 +831,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       window.addEventListener("pointerup", release);
     };
 
-    // Cliccare in un punto qualunque del telefono lo porta davanti: senza
-    // cornice non lo fa piu' Foundry.
+    // Clicking anywhere on the phone brings it to the front: without a
+    // frame Foundry no longer does it.
     const inForeground = () => this.bringToFront();
 
     grip.addEventListener("pointerdown", parts);
@@ -850,12 +850,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * La home scorre di lato col trascinamento.
+   * The home scrolls sideways with dragging.
    *
-   * Durante il trascinamento la trasformazione si scrive direttamente sul
-   * nodo, senza ridisegnare: un render per movimento del dito rileggerebbe
-   * tutto il filo, e comunque perderebbe il gesto a meta'. Il ridisegno
-   * arriva una volta sola, quando si lascia.
+   * During the drag the transform is written directly on the node, without
+   * redrawing: a render per finger movement would reread the whole thread,
+   * and would lose the gesture halfway anyway. The redraw comes once,
+   * on release.
    */
   _hookScrollPages() {
     const track = this.element.querySelector("[data-track]");
@@ -872,11 +872,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     let x0 = 0, y0 = 0, axis = null, dx = 0, taken = false;
 
     track.addEventListener("pointerdown", (e) => {
-      // Solo il tasto sinistro, e mai partendo da un comando: il tocco su
-      // un'icona deve restare un clic.
+      // Left button only, and never starting from a control: a tap on
+      // an icon must stay a click.
       if (e.button !== 0 || e.target.closest("button, input, textarea, select, a")) return;
       x0 = e.clientX; y0 = e.clientY; axis = null; dx = 0; taken = true;
-      try { track.setPointerCapture(e.pointerId); } catch (error) { /* senza cattura va uguale */ }
+      try { track.setPointerCapture(e.pointerId); } catch (error) { /* works without capture too */ }
     });
 
     track.addEventListener("pointermove", (e) => {
@@ -884,14 +884,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       const ddx = e.clientX - x0;
       const ddy = e.clientY - y0;
 
-      // Finche' non e' chiaro se il gesto e' orizzontale o verticale non si
-      // muove niente: altrimenti si ruba lo scorrimento dell'elenco.
+      // Until it is clear whether the gesture is horizontal or vertical nothing
+      // moves: otherwise it steals the list's scrolling.
       if (!axis && (Math.abs(ddx) > 6 || Math.abs(ddy) > 6)) {
         axis = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
       }
       if (axis !== "x") return;
 
-      // Ai due capi il trascinamento fa resistenza invece di staccarsi.
+      // At both ends the drag resists instead of coming loose.
       const head = (this._page === 0 && ddx > 0) || (this._page === PAGES_HOME - 1 && ddx < 0);
       dx = head ? ddx * 0.28 : ddx;
       place(dx);
@@ -915,17 +915,17 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Gli orologi sono due — quello della barra di stato e quello grande del
-   * quadro — e vanno scritti tutti e due: con `querySelector` il secondo
-   * restava fermo su `--:--` per sempre.
+   * There are two clocks — the status bar one and the big one on the
+   * dashboard — and both must be written: with `querySelector` the second
+   * stayed stuck at `--:--` forever.
    */
   _startClock() {
     this._stopClock();
     const write = () => {
       const fields = this.element?.querySelectorAll("[data-clock]");
       if (!fields?.length) return;
-      // L'ora del gioco, non quella del monitor: se il master non fa
-      // avanzare il tempo, l'orologio resta fermo, ed e' giusto cosi'.
+      // Game time, not the monitor's: if the GM does not advance
+      // time, the clock stays still, and that is right.
       const ora = instant();
       const text =
         `${String(ora.getUTCHours()).padStart(2, "0")}:${String(ora.getUTCMinutes()).padStart(2, "0")}`;
@@ -951,11 +951,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  // `data-scheda` porta dritto a una linguetta di Phone: serve alle notifiche
-  // delle chiamate perse e alle tessere del dock.
+  // `data-sheet` leads straight to a Phone tab: the missed-call
+  // notifications and the dock tiles need it.
   static _onOpenApp(event, target) {
     const extra = target.dataset.sheet ? { phoneSheet: target.dataset.sheet } : {};
-    // Una notifica di posta apre la mail, non la casella.
+    // A mail notification opens the mail, not the inbox.
     if (target.dataset.email) extra.email = target.dataset.email;
     this._vai(target.dataset.app, extra);
     if (extra.phoneSheet === "recent") this._markCallsViews();
@@ -972,9 +972,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Gli interruttori della pagina di sistema si premono e basta: niente
-   * tasto di conferma, come su un telefono vero. Il proprietario e' l'unico
-   * che puo' scrivere sulla propria scheda.
+   * The system-page toggles are simply pressed: no confirm button, as on a
+   * real phone. The owner is the only one who can write on their own sheet.
    */
   static async _onToggle(event, target) {
     if (!this.canWrite) return;

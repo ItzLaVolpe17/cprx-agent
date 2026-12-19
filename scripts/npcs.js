@@ -1,6 +1,6 @@
 /**
- * I PNG del master: chi sono, il loro archivio, i loro numeri.
- * Fino alla 0.20 stava in rete.js.
+ * The GM's NPCs: who they are, their archive, their numbers.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -10,25 +10,25 @@ import {
   actorForNumber, normalizeNumber, prefixNumbers
 } from "./network.js";
 
-/* --- le identita' del master ------------------------------------------ */
+/* --- the GM's identities ---------------------------------------------- */
 
 /**
- * Il master gioca piu' PNG, e molti non hanno una scheda: il fixer, la
- * centralinista di Arasaka, il ricettatore. Ognuno e' un'**identita'** —
- * un nome e un numero — con il **suo** archivio: messaggi, chiamate, mail,
- * i letti e le richieste di soldi chiuse. Due PNG non si leggono la posta a
- * vicenda, come due telefoni.
+ * The GM plays several NPCs, and many have no sheet: the fixer, the Arasaka
+ * switchboard operator, the fence. Each is an **identity** — a name and a
+ * number — with **its own** archive: messages, calls, mail, read marks and
+ * closed money requests. Two NPCs do not read each other's mail, like two
+ * phones.
  *
- * L'impostazione `identitaMaster` tiene `{ identita: [...], attiva }`. La
- * forma vecchia — un oggetto solo con `nome`, `numero` e `filo` — si legge
- * come una lista di un'identita' con l'id fisso `libero`, cosi' chi
- * aggiorna non perde niente, e la prima scrittura la riscrive nuova.
+ * The `identityMaster` setting holds `{ identity: [...], active }`. The
+ * old shape — a single object with `name`, `number` and `thread` — reads
+ * as a list of one identity with the fixed id `free`, so whoever updates
+ * loses nothing, and the first write rewrites it in the new shape.
  *
- * `identitaMaster()` torna **quella attiva**: e' il PNG con cui la console
- * sta scrivendo, e quasi tutti i chiamanti vogliono quello. Chi instrada —
- * il postino, `#rotta()`, gli avvisi — guarda invece **tutte**, con
- * `identitaPerNumero()`: un giocatore scrive al fixer anche mentre il
- * master sta parlando come la poliziotta.
+ * `identityMaster()` returns **the active one**: it is the NPC the console
+ * is writing as, and almost every caller wants that one. Whoever routes —
+ * the postman, `_route()`, the notices — looks at **all** of them instead,
+ * with `identityForNumber()`: a player writes to the fixer even while the
+ * GM is talking as the cop.
  */
 export function cleanIdentity(data, id) {
   return {
@@ -36,18 +36,18 @@ export function cleanIdentity(data, id) {
     name: data?.name ?? "",
     number: normalizeNumber(data?.number ?? "") || "",
     thread: Array.isArray(data?.thread) ? data.thread : [],
-    // Le mail gia' aperte dalla console: la stessa regola di `zpostLette`,
-    // una per una e non per filo.
+    // The mail already opened from the console: the same rule as `zpostRead`,
+    // one by one and not per thread.
     mailRead: Array.isArray(data?.mailRead) ? data.mailRead : [],
-    // Le richieste di soldi a questo numero gia' pagate o rifiutate.
+    // The money requests to this number already paid or refused.
     requestsClosed: Array.isArray(data?.requestsClosed) ? data.requestsClosed : [],
-    // I messaggi letti dalla console, per filo: la stessa forma di `letti`
-    // su un Agent — `{ chiave: quando }`, numero o `g:<id>`.
+    // The messages read from the console, per thread: the same shape as
+    // `readMarks` on an Agent — `{ key: when }`, a number or `g:<id>`.
     readMarks: (data?.readMarks && typeof data.readMarks === "object") ? data.readMarks : {}
   };
 }
 
-/** Tutta l'impostazione, gia' nella forma nuova. */
+/** The whole setting, already in the new shape. */
 function dataMaster() {
   const raw = game.settings.get(MODULE, "identityMaster") ?? {};
   if (Array.isArray(raw.identity)) {
@@ -55,7 +55,7 @@ function dataMaster() {
     const active = identity.some(i => i.id === raw.active) ? raw.active : (identity[0]?.id ?? null);
     return { identity, active };
   }
-  // La forma di prima: un numero libero solo. Diventa la prima identita'.
+  // The old shape: a single free number. It becomes the first identity.
   const old = (raw.name || raw.number || raw.thread?.length)
     ? [cleanIdentity(raw, "free")]
     : [];
@@ -69,13 +69,13 @@ async function writeDataMaster(data) {
 }
 
 /**
- * Legge i PNG, li fa cambiare a `cambia` e li riscrive, **in coda**: il
- * postino che archivia una risposta e il master che segna letto lo stesso
- * filo riscrivevano tutti e due l'impostazione intera, e vinceva l'ultimo —
- * la risposta spariva dall'archivio del PNG. `cambia` lavora sui dati che
- * riceve e torna quello che chi chiama si aspetta; se torna `undefined`
- * senza aver cambiato niente si scrive lo stesso, e non costa niente.
- * Torna `NON_SCRIVERE` per fermarsi senza scrivere.
+ * Reads the NPCs, lets `change` modify them and writes them back, **in the
+ * queue**: the postman archiving a reply and the GM marking the same thread
+ * read both rewrote the whole setting, and the last one won — the reply
+ * vanished from the NPC's archive. `change` works on the data it receives
+ * and returns what the caller expects; if it returns `undefined` without
+ * changing anything the write happens anyway, and costs nothing.
+ * Return `NOT_WRITE` to stop without writing.
  */
 export const NOT_WRITE = Symbol("notWrite");
 
@@ -94,9 +94,9 @@ export function identityMasterAll() {
 }
 
 /**
- * L'identita' attiva, o quella con questo id. Senza identita' torna un
- * guscio vuoto — `numero: ""` — cosi' chi la legge non deve controllare
- * `null` prima di chiedere il nome.
+ * The active identity, or the one with this id. Without identities it
+ * returns an empty shell — `number: ""` — so whoever reads it need not check
+ * for `null` before asking the name.
  */
 export function identityMaster(id = null) {
   const data = dataMaster();
@@ -104,23 +104,23 @@ export function identityMaster(id = null) {
   return data.identity.find(i => i.id === search) ?? { ...cleanIdentity({}, "shell"), id: null };
 }
 
-/** L'identita' del master che ha questo numero, o `null`. */
+/** The GM identity that has this number, or `null`. */
 export function identityForNumber(raw) {
   const number = normalizeNumber(raw);
   if (!number) return null;
   return identityMasterAll().find(i => i.number === number) ?? null;
 }
 
-/** I numeri di tutti i PNG del master. */
+/** The numbers of all the GM's NPCs. */
 export function numbersMaster() {
   return new Set(identityMasterAll().map(i => i.number).filter(Boolean));
 }
 
 /**
- * Scrive su un'identita' — quella attiva se non si dice quale. Se quella
- * identita' non c'e', ne nasce una solo se la scrittura porta un numero:
- * segnare letto un filo quando non c'e' nessun PNG non deve lasciare un
- * PNG senza nome e senza numero nell'elenco.
+ * Writes to an identity — the active one unless told which. If that
+ * identity does not exist, one is created only if the write carries a
+ * number: marking a thread read when there is no NPC must not leave an NPC
+ * with no name and no number in the list.
  */
 export function writeIdentityMaster(partial, id = null) {
   return editDataMaster((data) => {
@@ -138,7 +138,7 @@ export function writeIdentityMaster(partial, id = null) {
   });
 }
 
-/** Un PNG nuovo: nasce attivo, perche' lo si crea per scriverci subito. */
+/** A new NPC: it is born active, because you create it to write as it right away. */
 export function addIdentityMaster({ name = "", number = "" } = {}) {
   return editDataMaster((data) => {
     const fresh = cleanIdentity({ name, number });
@@ -157,9 +157,9 @@ export async function activeIdentityMaster(id) {
 }
 
 /**
- * Toglie un PNG e il suo archivio. Le copie sulle schede dei giocatori
- * restano — come cancellare una chat — ma da li' quel numero non risponde
- * piu': scrivergli torna «numero inesistente».
+ * Removes an NPC and its archive. The copies on the players' sheets stay —
+ * like deleting a chat — but from then on that number no longer answers:
+ * writing to it returns «number does not exist».
  */
 export async function removeIdentityMaster(id) {
   await editDataMaster((data) => {
@@ -170,9 +170,9 @@ export async function removeIdentityMaster(id) {
 }
 
 /**
- * Un numero e' libero per un PNG se non e' di un attore e non e' gia' di
- * un altro PNG. `tranne` e' l'identita' che si sta modificando: il suo
- * numero e' gia' suo.
+ * A number is free for an NPC if it does not belong to an actor and is not
+ * already another NPC's. `except` is the identity being edited: its number
+ * is already its own.
  */
 export function numberMasterFree(number, except = null) {
   const n = normalizeNumber(number);
@@ -181,7 +181,7 @@ export function numberMasterFree(number, except = null) {
   return !identityMasterAll().some(i => i.number === n && i.id !== except);
 }
 
-/** Un numero a caso che non sia di nessuno, per un PNG nuovo. */
+/** A random number that belongs to nobody, for a new NPC. */
 export function numberMasterProposed() {
   const prefix = prefixNumbers();
   for (let step = 0; step < 10000; step++) {
@@ -192,9 +192,9 @@ export function numberMasterProposed() {
 }
 
 /**
- * La voce tocca questa identita'? Da lei, a lei, o lei fra i membri di un
- * gruppo. E' la regola con cui il postino sceglie in quale archivio
- * scrivere, e con cui `trafficoMaster()` sceglie le buste ancora in giro.
+ * Does the entry touch this identity? From it, to it, or it among a
+ * group's members. It is the rule by which the postman picks which archive
+ * to write to, and by which `trafficMaster()` picks the envelopes still around.
  */
 export function entryOfIdentity(entry, identity) {
   const mio = identity?.number;
