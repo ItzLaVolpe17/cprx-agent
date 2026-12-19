@@ -229,7 +229,7 @@
     "attesa": "waiting",
     "attiva": "active",
     "attivi": "active",
-    "attivo": "active",
+    "attivo": "enabled",
     "attore": "actor",
     "autore": "author",
     "avanti": "next",
@@ -3858,7 +3858,7 @@
     "hbs: precedenti, precedente -> previous",
     "hbs: entrate, entrata -> income",
     "hbs: prossimo, prossimi -> next",
-    "hbs: attiva, attivo, attivi -> active"
+    "hbs: attiva, attivi -> active"
   ],
   "nameShort": {
     "qg": "hq",
