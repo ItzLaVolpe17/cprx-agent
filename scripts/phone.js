@@ -46,6 +46,7 @@ import {
   PARTS_ORDER, partSignatures, partsToRender
 } from "./motion.js";
 import * as viewHome from "./phone/home.js";
+import * as viewTransitions from "./phone/transitions.js";
 import * as viewBanner from "./phone/banner.js";
 import * as viewLock from "./phone/lock.js";
 import * as viewSetup from "./phone/setup.js";
@@ -88,7 +89,7 @@ const VIEWS = [
   viewFortify, viewNcpd, viewMedscan, viewZiggurat, viewReputation,
   viewCorp, viewAlex, viewZpost, viewGarden, viewBangme, viewHustool,
   viewRoach, viewWatchbox, viewBrainwasher, viewElflines, viewBigiaaa,
-  viewSentinel, viewPatchpro, viewBraindance
+  viewSentinel, viewPatchpro, viewBraindance, viewTransitions
 ];
 
 /* ------------------------------------------------------------------ */
@@ -614,7 +615,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   async _renderHTML(context, options) {
     const next = partSignatures(context);
-    options.parts = partsToRender(this._signatures ?? null, next, options.parts);
+    // A window closed and opened again starts from an empty element: the
+    // signatures of its previous life do not count.
+    const prev = options.isFirstRender ? null : (this._signatures ?? null);
+    options.parts = partsToRender(prev, next, options.parts);
     this._signatures = next;
     return super._renderHTML(context, options);
   }
@@ -633,6 +637,15 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         if (place !== part) place.replaceWith(part);
       }
     }
+  }
+
+  /**
+   * Before Foundry swaps the screen, the transitions photograph the old
+   * one: its element, box, lit tab and bubbles (`_snapshotScreen()`).
+   */
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState?.(partId, newElement, priorElement, state);
+    if (partId === "screen") this._snapshotScreen(priorElement);
   }
 
   /**
@@ -696,6 +709,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender?.(context, options);
     this._syncShell(context);
     this._applyTheme();
+    this._hookMotionOrigin();
 
     // The screen is the navigation plus the home page: if it stays the
     // same, the fields photographed before the redraw go back in place.
@@ -847,6 +861,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._startStopwatch(
       context.viewCall ? context.call
         : (context.callBar ? { inProgress: true, answerWhen: callCurrent(this.actor)?.answerWhen, expiresIn: 0 } : null));
+
+    // Last, after every hook above has found its fields: the transition
+    // may put the old screen back as a ghost for a moment.
+    this._playTransition(context);
   }
 
   _onClose(options) {
@@ -855,6 +873,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._stopRoach();
     this._stopWaitingCatalog();
     this._detachDrag();
+    this._stopTransitions();
+    // Opened again, the window starts from no view: nothing to animate from.
+    this._view = null;
     this._started = false;
     // Closing the window is putting the phone away: it locks again.
     this._unlocked = false;

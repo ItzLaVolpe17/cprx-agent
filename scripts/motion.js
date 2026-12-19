@@ -180,3 +180,30 @@ export function keyframesFor(kind, mode, geometry = {}) {
       return null;
   }
 }
+
+/**
+ * Which side a tab comes in from: the index of the tab now lit against the
+ * one lit before, in the bar's order. Without a tab measured before there
+ * is nothing to slide from.
+ */
+export function tabDirection(priorIndex, nextIndex) {
+  if (!Number.isInteger(priorIndex) || priorIndex < 0 || !Number.isInteger(nextIndex)) return 0;
+  return Math.sign(nextIndex - priorIndex);
+}
+
+/**
+ * The blocks a tab change slides, as indices of the screen's children,
+ * each described as "header", "bar" or "other". The tab content is not one
+ * element — the blocks are flex children of the screen, and a wrapper
+ * would change the layout — so it is found by where the bar sits: with
+ * blocks after the bar (Corp Link, Patch Pro) those are the panel; with
+ * the bar at the bottom (Phone) the panel is what stands above it, minus
+ * the header. The figures above a middle bar stay still.
+ */
+export function tabPanel(kinds) {
+  const bar = kinds.indexOf("bar");
+  if (bar < 0) return [];
+  const after = kinds.map((_, i) => i).filter(i => i > bar);
+  if (after.length) return after;
+  return kinds.map((kind, i) => i).filter(i => i < bar && kinds[i] !== "header");
+}

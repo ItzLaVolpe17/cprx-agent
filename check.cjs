@@ -717,7 +717,7 @@ const views = {
   viewConversation: {
     numberOther: "555-0001", keyThread: "555-0001",
     reachable: true, inContacts: false, empty: false, hidden: false,
-    entries: [{ outgoing: true, call: false, text: "hello", time: "21:04" }]
+    entries: [{ id: "e1", outgoing: true, call: false, text: "hello", time: "21:04" }]
   },
   /* A money request in the thread: open it carries "Pay", closed it says so. */
   viewConversationRequest: {
@@ -2757,6 +2757,31 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
       errors += 1;
       console.log(`BROKEN templates/parts/screen.hbs calls ${short} ${times} times, not once`);
     }
+  }
+}
+
+// Phase 2: what the transitions hold on to. A bubble carries its entry's
+// id, so only a new one rises; each App with tabs marks its tab bar once,
+// so the slide knows its direction and which blocks are the panel.
+{
+  const render = (name) => {
+    const { _forbidden, _without, _with, ...context } = views[name];
+    return template({ ...base, [name]: true, ...context });
+  };
+  if (!render("viewConversation").includes('data-entry="e1"')) {
+    errors += 1;
+    console.log("BROKEN the conversation's bubbles do not carry data-entry");
+  }
+  for (const name of ["viewPhone", "viewPhoneRecent", "viewCorpBoard", "viewCorpGigs", "viewPatchpro", "viewPatchproPublished"]) {
+    const count = render(name).split("data-motion-tabs").length - 1;
+    if (count !== 1) {
+      errors += 1;
+      console.log(`BROKEN ${name} marks ${count} tab bars with data-motion-tabs, not one`);
+    }
+  }
+  if (render("viewBank").includes("data-motion-tabs")) {
+    errors += 1;
+    console.log("BROKEN viewBank has a tab bar for the slide, but the Bank has no tabs");
   }
 }
 

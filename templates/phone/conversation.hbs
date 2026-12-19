@@ -52,7 +52,7 @@
 
     <ul class="agent-thread">
       {{#each entries}}
-      <li class="agent-bubble {{#if this.outgoing}}mine{{/if}} {{#if this.call}}ring{{/if}}">
+      <li class="agent-bubble {{#if this.outgoing}}mine{{/if}} {{#if this.call}}ring{{/if}}" data-entry="{{this.id}}">
         {{#if this.sender}}
         <span class="agent-bubble-sender">{{this.sender}}</span>
         {{/if}}

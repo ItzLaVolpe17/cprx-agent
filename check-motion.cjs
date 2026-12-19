@@ -33,7 +33,7 @@ function constant(name) {
 
 const FUNCTIONS = [
   "motionMode", "viewOf", "pickTransition", "partSignatures", "partsToRender",
-  "newEntries", "boxTransform", "keyframesFor", "bindOnce"
+  "newEntries", "boxTransform", "keyframesFor", "bindOnce", "tabDirection", "tabPanel"
 ];
 const CONSTANTS = ["MOTION", "PARTS_ORDER", "VIEWS_NOT_APPS", "BOUND"];
 
@@ -223,6 +223,25 @@ test("keyframes per mode", () => {
       }
     }
   }
+});
+
+/* --- tabs ------------------------------------------------------------- */
+
+test("a tab slides in from the side it sits on", () => {
+  equal(f.tabDirection(0, 2), 1, "to the right");
+  equal(f.tabDirection(2, 0), -1, "to the left");
+  equal(f.tabDirection(1, 1), 0, "same tab");
+  equal(f.tabDirection(-1, 2), 0, "no tab before");
+  equal(f.tabDirection(null, 2), 0, "nothing measured");
+});
+
+test("the panel is what the tabs change, never the header or the bar", () => {
+  // Phone: the bar at the bottom, the content above it.
+  equal(f.tabPanel(["header", "other", "other", "bar"]), [1, 2], "bar at the bottom");
+  // Corp Link, Patch Pro: header, figures, the bar, then the content.
+  equal(f.tabPanel(["header", "other", "bar", "other", "other"]), [3, 4], "bar in the middle");
+  equal(f.tabPanel(["header", "other"]), [], "no bar");
+  equal(f.tabPanel(["bar"]), [], "a bar alone");
 });
 
 /* --- bindOnce ---------------------------------------------------------- */
