@@ -1,19 +1,19 @@
-/* Le due famiglie del progetto di design. Sono l'unica cosa che questo
-   modulo carica dalla rete: se il tavolo gioca senza internet, o se
-   preferisci non chiamare fuori, togli questa riga e le pile di ripiego
-   qui sotto reggono da sole — cambia il carattere, non il resto. */
+/* The design project's two families. They are the only thing this
+   module loads from the network: if the table plays without internet, or if
+   you would rather not call out, remove this line and the fallback stacks
+   below hold up by themselves — the typeface changes, nothing else. */
 @import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap");
 
 /* =====================================================================
    Agent — Cyberpunk RED
-   Strumento di lavoro, non giocattolo luminoso. La schermata principale
-   deve dire qualcosa a colpo d'occhio; gli elenchi devono restare
-   leggibili durante il gioco. Il colore d'accento e' l'unica cosa che
-   cambia tra un tema e l'altro: fondo e testo restano tarati.
+   A work tool, not a glowing toy. The main screen
+   must say something at a glance; the lists must stay
+   readable during play. The accent color is the only thing that
+   changes from one theme to another: background and text stay calibrated.
    ===================================================================== */
 
 .cprx-agent {
-  /* Tema predefinito: notte. Gli altri lo sovrascrivono piu' sotto. */
+  /* Default theme: notte. The others override it further down. */
   --agent-bg: #0c0c11;
   --agent-panel: #17171f;
   --agent-relief: #20202b;
@@ -25,29 +25,29 @@
   --agent-alarm: #e5262c;
   --agent-ok: #4fb477;
 
-  /* Il secondo colore e il colore critico servono al quadro della home:
-     ogni tema li ridefinisce solo se ha motivo di farlo. */
+  /* The second color and the critical color serve the home dashboard:
+     each theme redefines them only if it has a reason to. */
   --agent-secondary: #4fb8d4;
   --agent-critical: #e5262c;
 
-  /* Le due famiglie del progetto: il monospaziato per tutto quello che e'
-     etichetta, sigla o cifra, e Rajdhani per il testo che si legge. Le pile
-     di ripiego dietro reggono senza internet. */
+  /* The project's two families: monospace for everything that is a
+     label, code or figure, and Rajdhani for text that is read. The fallback
+     stacks behind them hold up without internet. */
   --agent-mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", "Consolas", monospace;
   --agent-titles: "Rajdhani", "Roboto Condensed", "Signika", sans-serif;
 
-  /* La forma, e qui il progetto ha cambiato lingua: non piu' schede tonde,
-     ma **pannelli squadrati** con una barra d'accento sul filo sinistro e
-     un capello bianco tutt'intorno. Il tondo resta solo dove e' un cerchio
-     vero — le iniziali di un contatto, una spia.
+  /* The shape, and here the project changed language: no more rounded cards,
+     but **square panels** with an accent bar on the left edge and
+     a white hairline all round. Round stays only where it is a real
+     circle — a contact's initials, an indicator light.
 
-     Gli spigoli vivi non sono un ripiego: la mattonella e i blocchi
-     d'apertura hanno l'angolo **tagliato** (`--agent-cut`), che e' il
-     motivo ricorrente del progetto e non si ottiene con un raggio.
+     Sharp corners are not a fallback: the tile and the opening blocks
+     have the corner **cut** (`--agent-cut`), which is the
+     project's recurring motif and cannot be done with a radius.
 
-     Il filo fra due righe e' **tratteggiato** e prende la tinta dell'App:
-     una linea piena disegnava un reticolo, e in un pannello senza cornice
-     il tratteggio dice «continua» invece di «finisce qui». */
+     The line between two rows is **dashed** and takes the App's tint:
+     a solid line drew a grid, and in a panel without a frame
+     a dash says «continues» instead of «ends here». */
   --agent-radius: 0px;
   --agent-radius-small: 2px;
   --agent-pill: 2px;
@@ -55,9 +55,9 @@
   --agent-separator: color-mix(in srgb, var(--agent-accent) 18%, transparent);
   --agent-weak: color-mix(in srgb, var(--agent-faint) 74%, var(--agent-bg));
 
-  /* Il pannello: un vetro appena piu' scuro dello schermo, non un riquadro
-     pieno. Da solo non si vedrebbe — a farlo leggere sono la barra
-     d'accento a sinistra e il capello bianco, che stanno insieme a lui in
+  /* The panel: a glass just darker than the screen, not a solid
+     box. On its own it would not show — what makes it readable is the accent
+     bar on the left and the white hairline, which sit with it in
      `--agent-rim-panel`. */
   --agent-glass: linear-gradient(180deg,
     color-mix(in srgb, var(--agent-bg) 72%, transparent),
@@ -67,25 +67,25 @@
     inset 2px 0 0 color-mix(in srgb, var(--agent-accent) 50%, transparent),
     inset 0 0 0 1px var(--agent-hairline);
 
-  /* Il fondo dei comandi scarichi — barra di ricerca, tasto lungo: un velo
-     chiaro invece di un riquadro grigio. */
+  /* The background of the unfilled controls — search bar, long button: a light
+     veil instead of a grey box. */
   --agent-veil: rgba(255, 255, 255, 0.035);
   --agent-veil-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
-/* Il testo dentro il telefono e' Rajdhani; le etichette restano
-   monospaziate una per una. Senza questa riga il contenuto restava nel
-   carattere di Foundry, ed era la differenza che si vedeva di piu' fra il
-   progetto e la resa. */
+/* The text inside the phone is Rajdhani; labels stay
+   monospace one by one. Without this line the content stayed in
+   Foundry's typeface, and it was the most visible difference between the
+   project and the rendering. */
 .cprx-agent .agent-shell { font-family: var(--agent-titles); }
 
-/* **Una variabile che ne contiene un'altra si risolve dove e' dichiarata,
-   non dove la si usa.** `--agent-separator` e `--agent-rim-panel`
-   contengono `var(--agent-accent)`: dichiarate solo sulla radice si
-   congelavano sull'accento del tema, e dentro Messaggi il filo del pannello
-   restava giallo acido invece di diventare ciano. Ridichiararle **sulla
-   scocca** — lo stesso elemento che porta `app-<chiave>` e quindi la tinta
-   dell'App — le fa ricalcolare con il colore giusto. */
+/* **A variable that contains another is resolved where it is declared,
+   not where it is used.** `--agent-separator` and `--agent-rim-panel`
+   contain `var(--agent-accent)`: declared only on the root they
+   froze on the theme's accent, and inside Messages the panel's edge
+   stayed acid yellow instead of turning cyan. Redeclaring them **on the
+   shell** — the same element that carries `app-<key>` and so the App's
+   tint — makes them recompute with the right color. */
 .cprx-agent .agent-shell {
   --agent-separator: color-mix(in srgb, var(--agent-accent) 18%, transparent);
   --agent-rim-panel:
@@ -129,9 +129,9 @@
   --agent-on-accent: #0c0912;
 }
 
-/* Il tema del progetto "Agent Phone Cyberpunk": giallo acido su nero
-   bluastro, cyan come secondo, rosa shocking per gli allarmi. E' l'unico
-   tema che porta con se' anche la propria tipografia. */
+/* The theme of the "Agent Phone Cyberpunk" project: acid yellow on bluish
+   black, cyan as second, shocking pink for alarms. It is the only
+   theme that brings its own typography along too. */
 .cprx-agent.theme-acid {
   --agent-bg: #08090d;
   --agent-panel: #0b0d12;
@@ -162,11 +162,11 @@
   --agent-ok: #2f7d4f;
 }
 
-/* --- il corpo del telefono ------------------------------------------- */
+/* --- the phone body -------------------------------------------------- */
 
-/* La finestra dell'Agent non ha cornice: la radice e' il telefono, e si
-   posiziona da sola (`setPosition()` scrive left/top/width/height). Serve
-   `position: absolute`, che senza la cornice non arriva piu' da Foundry. */
+/* The Agent window has no frame: the root is the phone, and it
+   positions itself (`setPosition()` writes left/top/width/height). It needs
+   `position: absolute`, which without the frame no longer comes from Foundry. */
 .cprx-agent.cprx-agent-phone {
   position: absolute;
   background: none;
@@ -183,7 +183,7 @@
   gap: 0.35rem;
 }
 
-/* La targhetta: il nome, e il manico per spostare il telefono. */
+/* The label: the name, and the handle to move the phone. */
 .cprx-agent .agent-plate {
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
 
 .cprx-agent button.agent-plate-close:hover { color: var(--agent-alarm); }
 
-/* Il guscio: bordi tondi, ombra, e i tasti che sporgono sui fianchi. */
+/* The shell: rounded edges, shadow, and the buttons sticking out of the sides. */
 .cprx-agent .agent-body {
   position: relative;
   flex: 1;
@@ -261,7 +261,7 @@
     color-mix(in srgb, var(--agent-accent) 35%, #000));
 }
 
-/* La tacca: sta sopra la barra di stato e non intercetta il mouse. */
+/* The notch: it sits above the status bar and does not catch the mouse. */
 .cprx-agent .agent-notch {
   position: absolute;
   top: 0;
@@ -323,25 +323,25 @@
   height: 100%;
   font-family: var(--agent-titles);
   overflow: hidden;
-  /* Lo schermo dentro il guscio: bordi tondi e fondo suo. */
+  /* The screen inside the shell: rounded edges and its own background. */
   border-radius: 1.6rem;
   background: var(--agent-bg);
   color: var(--agent-text);
 }
 
-/* Qui c'era un filo d'accento sul bordo alto della scocca. Aveva senso
-   quando la scocca era il contenuto di una finestra; adesso che il telefono
-   e' disegnato, una riga colorata sopra lo schermo non ce l'ha nessun
-   telefono, e si vedeva che era una cornice dentro un'altra. */
+/* There used to be an accent line on the shell's top edge here. It made sense
+   when the shell was the content of a window; now that the phone
+   is drawn, no phone has a colored line above the screen,
+   and it showed that it was a frame inside another. */
 
-/* La barra di stato non e' un pannello: su un telefono sta **sullo**
-   schermo, senza fondo suo e senza riga che la stacchi da quello che c'e'
-   sotto. Il padding in alto tiene le scritte fuori dalla tacca. */
-/* Sta **sopra** tutto quello che si dipinge sulla scocca: lo sfondo, il suo
-   velo, il riflesso del vetro e la spazzata sono tutti figli posizionati, e
-   una barra statica finisce sotto anche a `z-index: 0`. Era il motivo per
-   cui su home e vetro di blocco l'ora e la rete sparivano: le uniche due
-   viste dove lo sfondo si vede. */
+/* The status bar is not a panel: on a phone it sits **on** the
+   screen, with no background of its own and no line separating it from what is
+   below. The top padding keeps the text out of the notch. */
+/* It sits **above** everything painted on the shell: the wallpaper, its
+   veil, the glass reflection and the sweep are all positioned children, and
+   a static bar ends up underneath even at `z-index: 0`. It was the reason
+   the time and the network disappeared on the home and lock glass: the only two
+   views where the wallpaper shows. */
 .cprx-agent .agent-status {
   position: relative;
   z-index: 11;
@@ -360,9 +360,9 @@
 .cprx-agent .agent-network { color: var(--agent-secondary); }
 .cprx-agent .agent-os { flex: 1; opacity: 0.55; }
 
-/* Sull'Agent la campata in mezzo alla barra e' vuota, e nel prototipo ci
-   passa un filetto che sfuma. Nella console invece ci sta il numero libero,
-   quindi la regola guarda che sia vuota davvero. */
+/* On the Agent the span in the middle of the bar is empty, and in the prototype
+   a fading line runs through it. In the console the free number sits there instead,
+   so the rule checks that it really is empty. */
 .cprx-agent .agent-status .agent-os:empty {
   height: 1px;
   opacity: 1;
@@ -370,7 +370,7 @@
     color-mix(in srgb, var(--agent-secondary) 28%, transparent), transparent 65%);
 }
 
-/* La sbarretta che separa i gruppi della barra di stato. */
+/* The small bar separating the groups of the status bar. */
 .cprx-agent .agent-slash {
   width: 1px;
   height: 9px;
@@ -385,7 +385,7 @@
   letter-spacing: 0.14em;
 }
 
-/* La spia della rete: pulsa piano, e si ferma se il sistema chiede calma. */
+/* The network light: it pulses gently, and stops if the system asks for calm. */
 .cprx-agent .agent-light {
   width: 5px;
   height: 5px;
@@ -397,8 +397,8 @@
 
 @keyframes agent-pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.25 } }
 
-/* Tacche di segnale e batteria: decorazione, non misura. Sono marcate
-   aria-hidden nel template proprio perche' non dicono niente di vero. */
+/* Signal bars and battery: decoration, not measurement. They are marked
+   aria-hidden in the template precisely because they say nothing true. */
 .cprx-agent .agent-notches {
   display: flex;
   align-items: flex-end;
@@ -451,8 +451,8 @@
   text-align: left;
 }
 
-/* La macchia usa le variabili del tema che la classe stessa applica:
-   il bottone mostra il colore che sceglie. */
+/* The swatch uses the theme variables that the class itself applies:
+   the button shows the color it picks. */
 .cprx-agent .agent-theme-swatch {
   width: 16px;
   height: 16px;
@@ -460,8 +460,8 @@
   border: 1px solid var(--agent-line);
 }
 
-/* I colori vanno scritti qui: le classi dei temi valgono sull'elemento
-   radice, quindi su un bottone figlio non avrebbero alcun effetto. */
+/* The colors must be written here: theme classes apply on the root
+   element, so on a child button they would have no effect. */
 .cprx-agent .swatch-night .agent-theme-swatch     { background: #f5d90a; }
 .cprx-agent .swatch-blood .agent-theme-swatch    { background: #e5262c; }
 .cprx-agent .swatch-militech .agent-theme-swatch  { background: #c9a227; }
@@ -483,7 +483,7 @@
   margin-left: 0.15rem;
 }
 
-/* --- avvio: 0,8 s all'apertura, non torna a ogni ridisegno ---------- */
+/* --- start-up: 0.8 s on opening, does not come back on every redraw -- */
 
 .cprx-agent .agent-boot {
   position: absolute;
@@ -503,8 +503,8 @@
   animation: agent-leave 800ms steps(1, end) forwards;
 }
 
-/* Qui ci sta il saluto, che e' una frase e non una sigla: spaziatura piu'
-   stretta di quella che aveva "AGENT OS", e libero di andare a capo. */
+/* The greeting sits here, and it is a sentence, not a code: spacing tighter
+   than "AGENT OS" had, and free to wrap. */
 .cprx-agent .agent-boot-text {
   max-width: 84%;
   color: var(--agent-accent);
@@ -540,10 +540,10 @@
 .cprx-agent .agent-screen {
   flex: 1 1 auto;
   overflow-y: auto;
-  /* `overflow-y: auto` da solo non basta: per le regole del CSS l'altro
-     asse smette di valere `visible` e diventa `auto` anche lui, e un paio
-     di pixel di troppo bastavano a far comparire una barra di scorrimento
-     orizzontale in fondo allo schermo. Un telefono non scorre di lato. */
+  /* `overflow-y: auto` alone is not enough: by the CSS rules the other
+     axis stops being `visible` and becomes `auto` too, and a couple
+     of pixels too many were enough to show a horizontal scrollbar
+     at the bottom of the screen. A phone does not scroll sideways. */
   overflow-x: hidden;
   padding: 1.15rem 0.75rem 0.85rem;
   display: flex;
@@ -551,8 +551,8 @@
   gap: 0.75rem;
 }
 
-/* .agent-screen e' una colonna flessibile: senza questo, un bottone con
-   flex:1 non si allarga, si allunga in altezza fino a riempire lo schermo. */
+/* .agent-screen is a flex column: without this, a button with
+   flex:1 does not widen, it stretches in height until it fills the screen. */
 .cprx-agent .agent-screen > button,
 .cprx-agent .agent-screen > .agent-row,
 .cprx-agent .agent-screen > input { flex: 0 0 auto; }
@@ -561,8 +561,8 @@
 .cprx-agent .agent-screen::-webkit-scrollbar-track { background: var(--agent-bg); }
 .cprx-agent .agent-screen::-webkit-scrollbar-thumb { background: var(--agent-line); }
 
-/* Lo sfondo sta solo qui, e con un velo sopra: dietro gli elenchi
-   ammazzerebbe il contrasto. */
+/* The wallpaper lives only here, and with a veil over it: behind the lists
+   it would kill the contrast. */
 .cprx-agent .agent-home {
   position: relative;
   background-size: cover;
@@ -583,7 +583,7 @@
 
 .cprx-agent .agent-home > * { position: relative; z-index: 1; }
 
-/* --- schermata di blocco -------------------------------------------- */
+/* --- lock screen ------------------------------------------------------ */
 
 .cprx-agent .agent-lock {
   display: flex;
@@ -630,10 +630,10 @@
 
 /* --- sfondo ---------------------------------------------------------- */
 
-/* Sta dietro tutto e non intercetta il mouse. Il velo sopra non e'
-   decorazione: le foto sono immagini vere, e senza un velo il testo
-   bianco su un cielo chiaro non si legge. Il velo si chiude verso il
-   basso, dove stanno il dock e le notifiche. */
+/* It sits behind everything and does not catch the mouse. The veil over it is not
+   decoration: the photos are real images, and without a veil white
+   text on a bright sky cannot be read. The veil closes towards the
+   bottom, where the dock and the notifications are. */
 .cprx-agent .agent-wallpaper,
 .cprx-agent .agent-wallpaper-veil {
   position: absolute;
@@ -655,13 +655,13 @@
     color-mix(in srgb, var(--agent-bg) 90%, transparent) 100%);
 }
 
-/* Con uno sfondo dietro, le tre pagine della home non possono avere un
-   fondo pieno: sono il contenuto, non un pannello. */
+/* With a wallpaper behind, the home's three pages cannot have a
+   solid background: they are the content, not a panel. */
 .cprx-agent .agent-home,
 .cprx-agent .agent-glass-pane,
 .cprx-agent .agent-page { position: relative; background: transparent; }
 
-/* La scelta dello sfondo: anteprime verticali, come sono le immagini. */
+/* The wallpaper choice: vertical previews, as the images are. */
 .cprx-agent .agent-wallpapers {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -692,8 +692,8 @@
   box-shadow: inset 0 0 0 2px var(--agent-accent);
 }
 
-/* «Nessuno» non ha un'immagine: si riconosce dalla trama diagonale, la
-   stessa che il progetto usa per i segnaposto. */
+/* «None» has no image: it is recognized by the diagonal pattern, the
+   same one the project uses for placeholders. */
 .cprx-agent .agent-wallpaper-choice.empty {
   background-image: repeating-linear-gradient(135deg,
     var(--agent-relief) 0 5px, var(--agent-panel) 5px 10px);
@@ -739,10 +739,10 @@
   gap: 0.85rem 0.6rem;
 }
 
-/* La mattonella non e' piu' un riquadro: e' un quadrato tondo con dentro
-   l'icona, e il nome sta **fuori**, sotto. E' la differenza fra un elenco
-   di caselle e la schermata di un telefono — e sopra uno sfondo il nome
-   dentro la casella sarebbe illeggibile. */
+/* The tile is no longer a box: it is a rounded square with the icon
+   inside, and the name sits **outside**, below. It is the difference between a list
+   of boxes and a phone screen — and over a wallpaper the name
+   inside the box would be unreadable. */
 .cprx-agent .agent-shell button.agent-icon,
 .cprx-agent .agent-shell button.agent-icon:hover {
   position: relative;
@@ -760,22 +760,22 @@
   transition: transform 160ms ease;
 }
 
-/* Il quadrato tondo: sfumatura della tinta dell'App su fondo scuro, e un
-   anello interno del suo colore. La tinta arriva dallo stesso blocco che
-   marca la scocca — `app-<chiave>` sta anche qui. */
+/* The rounded square: a gradient of the App's tint on a dark background, and an
+   inner ring of its color. The tint comes from the same block that
+   marks the shell — `app-<key>` sits here too. */
 .cprx-agent .agent-icon-plate {
   display: grid;
   place-items: center;
   width: 100%;
   max-width: 3.4rem;
   aspect-ratio: 1;
-  /* Lo spigolo tagliato del prototipo, non un angolo tondo: in alto a destra
-     e in basso a sinistra. In percentuale e non in pixel perche' la
-     mattonella si stringe con la colonna, e un taglio fisso su una casella
-     piu' piccola diventa uno smusso da mezzo lato.
-     `clip-path` taglia anche le ombre: quella interna segue il profilo (ed
-     e' quello che si vuole), quella esterna sparisce — per l'alone del
-     passaggio del mouse serve un `filter`. */
+  /* The prototype's cut corner, not a rounded one: top right
+     and bottom left. In percentages and not pixels because the
+     tile shrinks with the column, and a fixed cut on a smaller
+     box turns into a half-side bevel.
+     `clip-path` cuts the shadows too: the inner one follows the outline (and
+     that is what is wanted), the outer one disappears — the mouse-over
+     glow needs a `filter`. */
   border-radius: 0;
   clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
   background:
@@ -793,15 +793,15 @@
 
 .cprx-agent .agent-shell button.agent-icon:hover { transform: translateY(-2px); }
 
-/* L'alone passa da `filter` e non da `box-shadow`: con il `clip-path` sulla
-   piastra un'ombra esterna verrebbe tagliata via e non si vedrebbe. */
+/* The glow goes through `filter` and not `box-shadow`: with the `clip-path` on the
+   plate an outer shadow would be cut away and not show. */
 .cprx-agent .agent-icon:hover .agent-icon-plate {
   box-shadow: inset 0 0 0 1px var(--app-tint, var(--agent-accent));
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--app-tint, var(--agent-accent)) 55%, transparent));
 }
 
-/* Il nome sta sopra allo sfondo, quindi si porta dietro la propria ombra:
-   senza, su una foto chiara sparisce. */
+/* The name sits over the wallpaper, so it brings its own shadow:
+   without it, it vanishes on a bright photo. */
 .cprx-agent .agent-icon-name {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
@@ -815,15 +815,15 @@
 
 .cprx-agent .agent-icon:hover .agent-icon-name { color: var(--app-tint, var(--agent-accent)); }
 
-/* Il pallino sale sul bordo della mattonella, come su un telefono. */
+/* The dot climbs onto the tile's edge, as on a phone. */
 .cprx-agent .agent-dot-small {
   position: absolute;
   top: -0.25rem;
   right: 0.15rem;
   min-width: 15px;
   padding: 0 4px;
-  /* Squadrato come nel progetto: qui la pastiglia tonda era l'ultima cosa
-     rimasta della lingua vecchia. */
+  /* Square as in the project: here the round pill was the last thing
+     left of the old language. */
   border-radius: 0;
   background: var(--agent-critical);
   color: var(--agent-bg);
@@ -835,7 +835,7 @@
   z-index: 2;
 }
 
-/* --- attivita' recente ---------------------------------------------- */
+/* --- recent activity -------------------------------------------------- */
 
 .cprx-agent .agent-section {
   margin: 0 0 0.35rem;
@@ -847,7 +847,7 @@
   color: var(--agent-faint);
 }
 
-/* --- testata delle app ---------------------------------------------- */
+/* --- app headers ------------------------------------------------------ */
 
 .cprx-agent .agent-header {
   display: flex;
@@ -870,9 +870,9 @@
 
 .cprx-agent .agent-header h3 i { color: var(--agent-accent); margin-right: 0.35rem; }
 
-/* I cliccabili sono trasparenti con un contorno. Il riempimento grigio
-   arrivava dal foglio di stile di Foundry, che vince a parita' di peso:
-   serve una specificita' maggiore, quindi si passa dalla scocca. */
+/* Clickables are transparent with an outline. The grey fill
+   came from Foundry's stylesheet, which wins at equal weight:
+   a higher specificity is needed, so the rules go through the shell. */
 /* v12-peso */
 .cprx-agent .agent-shell button,
 .cprx-agent .window-content button {
@@ -893,8 +893,8 @@
   color: var(--agent-accent);
 }
 
-/* Spento si deve vedere che e' spento, ma la scritta si deve ancora
-   leggere: a 0.3 un tasto tenue come «Salva in bozza» spariva nel nero. */
+/* Disabled must look disabled, but the text must still be
+   readable: at 0.3 a faint button like «Save as draft» vanished into the black. */
 .cprx-agent .agent-shell button[disabled],
 .cprx-agent .agent-shell button[disabled]:hover {
   opacity: 0.45;
@@ -904,9 +904,9 @@
   color: var(--agent-text);
 }
 
-/* Solo i bottoni marcati esplicitamente sono quadrati. La regola
-   precedente usava :has(> i:only-child), che matcha anche i bottoni con
-   icona PIU' testo, perche' i nodi di testo non contano come figli. */
+/* Only explicitly marked buttons are square. The previous
+   rule used :has(> i:only-child), which also matches buttons with an
+   icon PLUS text, because text nodes do not count as children. */
 .cprx-agent .agent-shell button.agent-only-icon {
   width: 28px;
   height: 28px;
@@ -938,11 +938,11 @@
 
 /* --- elenchi -------------------------------------------------------- */
 
-/* Un elenco e' **una scheda sola**, non una pila di riquadri: bordi tondi
-   fuori, righe separate da un filo dentro. E' la forma che il progetto di
-   design usa per ogni lista, dai contatti ai movimenti della banca, ed e'
-   il motivo per cui qui non c'e' piu' `gap`: due righe con uno stacco in
-   mezzo non sono una scheda, sono due schede. */
+/* A list is **one panel**, not a stack of boxes: one shape
+   outside, rows separated by a line inside. It is the shape the design
+   project uses for every list, from contacts to bank movements, and it is
+   the reason there is no more `gap` here: two rows with a gap in
+   between are not one panel, they are two. */
 .cprx-agent .agent-list {
   list-style: none;
   margin: 0;
@@ -972,9 +972,9 @@
   background: color-mix(in srgb, var(--agent-accent) 7%, transparent);
 }
 
-/* Lo stato di un lavoro resta un filo colorato a sinistra, ma dentro la
-   scheda: un `border-left` vero rientrerebbe il contenuto di tre pixel
-   solo sulle righe che ce l'hanno, e l'elenco sembrerebbe storto. */
+/* A job's status stays a colored line on the left, but inside the
+   panel: a real `border-left` would indent the content by three pixels
+   only on the rows that have it, and the list would look crooked. */
 .cprx-agent .agent-entry.status-proposed { box-shadow: inset 3px 0 0 var(--agent-accent); }
 .cprx-agent .agent-entry.status-progress    { box-shadow: inset 3px 0 0 var(--agent-alarm); }
 .cprx-agent .agent-entry.status-done { box-shadow: inset 3px 0 0 var(--agent-ok); opacity: 0.66; }
@@ -987,17 +987,17 @@
   min-width: 0;
 }
 
-/* Il testo che si legge e' Rajdhani, e va detto qui: una riga d'elenco e'
-   spesso un `<button>`, e la regola generica sui bottoni li porta tutti al
-   monospaziato. Senza questa riga il nome di una conversazione usciva
-   monospaziato mentre nel progetto e' l'unica cosa che non lo e'. */
+/* The text that is read is Rajdhani, and it must be said here: a list row is
+   often a `<button>`, and the generic button rule brings them all to
+   monospace. Without this line a conversation's name came out
+   monospace while in the project it is the one thing that is not. */
 .cprx-agent .agent-entry-title,
 .cprx-agent .agent-entry-body,
 .cprx-agent .agent-row-name,
 .cprx-agent .agent-hero-title,
-/* L'anteprima di una conversazione e' testo, non un'etichetta: nel progetto
-   e' l'unica riga di un elenco che non sia monospaziata insieme al nome.
-   Altrove `.agent-entry-under` resta mono, perche' altrove e' una sigla. */
+/* A conversation's preview is text, not a label: in the project
+   it is the only row of a list that is not monospace, together with the name.
+   Elsewhere `.agent-entry-under` stays mono, because elsewhere it is a code. */
 .cprx-agent .agent-thread-queue > .agent-entry-under {
   font-family: var(--agent-titles);
 }
@@ -1043,13 +1043,13 @@
   letter-spacing: 0.1em;
 }
 
-/* --- i pezzi che ricorrono in ogni App ------------------------------- */
+/* --- the pieces that recur in every App ------------------------------ */
 
-/* `.agent-screen` e' una colonna flessibile, e in una colonna flessibile
-   un figlio si **stringe** sotto il proprio contenuto se non glielo si
-   vieta: la carta della banca si schiacciava e tagliava la cifra a meta'.
-   E' la trappola 2 vista dall'altro verso — li' un bottone si allungava,
-   qui una scheda si accorciava. */
+/* `.agent-screen` is a flex column, and in a flex column
+   a child **shrinks** below its own content unless it is told
+   not to: the bank card got squashed and cut the figure in half.
+   It is trap 2 seen from the other side — there a button stretched,
+   here a card got shorter. */
 .cprx-agent .agent-screen > .agent-account,
 .cprx-agent .agent-screen > .agent-hero,
 .cprx-agent .agent-screen > .agent-challenge,
@@ -1058,10 +1058,10 @@
 .cprx-agent .agent-screen > .agent-figures,
 .cprx-agent .agent-screen > .agent-list { flex: 0 0 auto; }
 
-/* Sono cinque forme, e stanno qui perche' le usano tutte le App: la
-   pillola di filtro, la barra di ricerca, la scheda d'apertura, il tondo
-   con le iniziali e il tasto pieno in fondo. Un'App che ne ha bisogno le
-   riusa; nessuna se le ridisegna. */
+/* There are five shapes, and they live here because every App uses them: the
+   filter pill, the search bar, the opening card, the circle
+   with the initials and the solid button at the bottom. An App that needs them
+   reuses them; none redraws them for itself. */
 
 .cprx-agent .agent-pills {
   display: flex;
@@ -1069,10 +1069,10 @@
   gap: 0.35rem;
 }
 
-/* `width: auto` non e' decorativo: il foglio di stile di Foundry porta i
-   bottoni a larghezza piena, e in un contenitore flex quella larghezza
-   diventa la base — due pillole affiancate finivano una sotto l'altra,
-   larghe quanto lo schermo. Vale per ogni fila di bottoni piccoli. */
+/* `width: auto` is not decorative: Foundry's stylesheet makes
+   buttons full width, and in a flex container that width
+   becomes the basis — two pills side by side ended up one under the other,
+   as wide as the screen. It holds for every row of small buttons. */
 .cprx-agent .agent-shell button.agent-pill {
   flex: 0 0 auto;
   width: auto;
@@ -1094,9 +1094,9 @@
   color: var(--agent-text);
 }
 
-/* Una pillola accesa non si riempie di accento: si tinge. Il pieno e'
-   riservato al tasto principale, e se lo prendessero anche i filtri non
-   si capirebbe piu' qual e' il comando della schermata. */
+/* A lit pill does not fill with accent: it tints. The fill is
+   reserved for the main button, and if filters took it too
+   you could no longer tell which is the screen's command. */
 .cprx-agent .agent-shell button.agent-pill.active,
 .cprx-agent .agent-shell button.agent-pill.active:hover {
   background: color-mix(in srgb, var(--agent-accent) 14%, transparent);
@@ -1120,9 +1120,9 @@
   font-size: 0.7rem;
 }
 
-/* Il campo dentro la barra di ricerca perde tutto: la forma la da' la
-   barra. Senza questo si vedrebbe un rettangolo dentro una pillola —
-   la stessa trappola delle caselle di spunta. */
+/* The field inside the search bar loses everything: the shape comes from the
+   bar. Without this you would see a rectangle inside a pill —
+   the same trap as the checkboxes. */
 .cprx-agent .agent-search input,
 .cprx-agent .agent-search input:focus {
   flex: 1 1 auto;
@@ -1140,12 +1140,12 @@
 
 .cprx-agent .agent-search button { border: 0; }
 
-/* La scheda d'apertura di un'App: dice in una riga a che punto sei. Porta
-   la tinta dell'App, quindi cambia da sola passando da un'App all'altra. */
-/* Il blocco d'apertura porta l'angolo tagliato — il motivo ricorrente del
-   progetto — e la sfumatura diagonale della tinta che si spegne sul fondo.
-   Il taglio e' in percentuale: la scheda si allarga con lo schermo, e un
-   taglio in pixel su un blocco largo diventa una scheggia. */
+/* An App's opening card: it says in one line where you stand. It carries
+   the App's tint, so it changes by itself moving from one App to another. */
+/* The opening block has the cut corner — the project's recurring
+   motif — and the diagonal gradient of the tint fading into the background.
+   The cut is in percentages: the card widens with the screen, and a
+   pixel cut on a wide block turns into a splinter. */
 .cprx-agent .agent-hero {
   display: flex;
   flex-direction: column;
@@ -1168,9 +1168,9 @@
 
 .cprx-agent .agent-hero .agent-label.on { color: var(--app-tint, var(--agent-accent)); }
 
-/* Un tondo con le iniziali. Qui non ci sono ritratti per i contatti — non
-   c'e' nessun `FilePicker` e non ci sara' — quindi la lettera e' l'unica
-   cosa che distingue una riga dall'altra a colpo d'occhio. */
+/* A circle with the initials. There are no portraits for contacts here — there
+   is no `FilePicker` and there will not be — so the letter is the only
+   thing that tells one row from another at a glance. */
 .cprx-agent .agent-round-initials {
   flex: 0 0 auto;
   display: grid;
@@ -1202,9 +1202,9 @@
   transition: width 300ms ease;
 }
 
-/* Il tasto principale di una schermata: pieno, tondo, largo quanto lo
-   schermo. Ce n'e' **uno solo** per vista, ed e' la ragione per cui i
-   filtri restano tinti e non pieni. */
+/* A screen's main button: solid, rounded, as wide as the
+   screen. There is **only one** per view, and that is the reason the
+   filters stay tinted and not solid. */
 .cprx-agent .agent-shell button.agent-cta {
   width: 100%;
   flex: 0 0 auto;
@@ -1226,19 +1226,19 @@
   filter: brightness(1.1);
 }
 
-/* Due tasti affiancati si dividono la riga. Senza questo restano larghi
-   entrambi quanto lo schermo — e' la stessa trappola delle pillole: il
-   `width: 100%` di Foundry diventa la base flessibile. */
+/* Two buttons side by side share the row. Without this they both stay
+   as wide as the screen — it is the same trap as the pills: Foundry's
+   `width: 100%` becomes the flex basis. */
 .cprx-agent .agent-shell .agent-row > button.agent-cta {
   flex: 1 1 0;
   width: auto;
   min-width: 0;
 }
 
-/* Il tasto lungo e scarico che chiude un elenco: «+ nuovo messaggio»,
-   «+ nuova nota». Non e' un `.agent-cta` — quello e' il comando della
-   schermata, e in cima a un elenco di conversazioni non c'e' un comando:
-   c'e' la cosa che si fa dopo aver letto. */
+/* The long unfilled button that closes a list: «+ new message»,
+   «+ new note». It is not an `.agent-cta` — that is the screen's
+   command, and at the top of a list of conversations there is no command:
+   there is the thing you do after reading. */
 .cprx-agent .agent-shell button.agent-button-long {
   width: 100%;
   flex: 0 0 auto;
@@ -1265,9 +1265,9 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-accent) 45%, transparent);
 }
 
-/* Il tasto che cancella. Resta scarico come gli altri tasti lunghi — il
-   pieno e' del `.agent-cta` — ma si tinge di rosso: un ripristino non deve
-   somigliare a «blocca dispositivo», che sta due righe sopra. */
+/* The button that deletes. It stays unfilled like the other long buttons — the
+   fill belongs to `.agent-cta` — but it tints red: a reset must not
+   look like «lock device», which sits two rows above. */
 .cprx-agent .agent-shell button.agent-button-long.agent-danger {
   color: var(--agent-critical);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent-critical) 35%, transparent);
@@ -1278,9 +1278,9 @@
   color: var(--agent-critical);
 }
 
-/* Il marchietto in fondo a una riga: lo stato in due parole, monospaziato e
-   tenue. Non e' una pastiglia colorata — quella tira l'occhio piu' del nome
-   della riga, ed e' la stessa ragione per cui il non letto e' un punto. */
+/* The little mark at the end of a row: the status in two words, monospace and
+   faint. It is not a colored pill — that draws the eye more than the row's
+   name, and it is the same reason the unread is a dot. */
 .cprx-agent .agent-tag {
   flex: 0 0 auto;
   align-self: center;
@@ -1292,8 +1292,8 @@
   text-align: right;
 }
 
-/* La cifra in fondo a una riga d'elenco: incolonnata, tabellare, come
-   nell'estratto conto. */
+/* The figure at the end of a list row: aligned, tabular, as in
+   the bank statement. */
 .cprx-agent .agent-entry-figure {
   flex: 0 0 auto;
   align-self: center;
@@ -1303,11 +1303,11 @@
   color: var(--agent-text);
 }
 
-/* Il punto del non letto. Sostituisce il contatore: quante righe non hai
-   letto non cambia niente, che ce ne siano lo cambia. */
+/* The unread dot. It replaces the counter: how many rows you have not
+   read changes nothing, that there are some does. */
 .cprx-agent .agent-dot {
-  /* In una riga flessibile conta `flex`; fuori, dentro un testo, senza
-     `inline-block` il punto non ha misura e non si vede. */
+  /* In a flex row `flex` counts; outside, inside a text, without
+     `inline-block` the dot has no size and does not show. */
   display: inline-block;
   vertical-align: middle;
   flex: 0 0 auto;
@@ -1318,9 +1318,9 @@
   box-shadow: 0 0 10px -1px var(--agent-accent);
 }
 
-/* La riga di una conversazione: nome e ora sulla prima riga, anteprima e
-   punto sulla seconda. Serve perche' l'ora deve stare **in linea** col
-   nome, e in un elenco a due righe generico finirebbe sotto. */
+/* A conversation's row: name and time on the first line, preview and
+   dot on the second. It is needed because the time must sit **in line** with the
+   name, and in a generic two-line list it would end up below. */
 .cprx-agent .agent-thread-row .agent-entry-open {
   display: flex;
   flex-direction: column;
@@ -1328,10 +1328,10 @@
   min-width: 0;
 }
 
-/* `align-self: stretch` non e' decorativo: `.agent-entry-open` allinea i suoi
-   figli a sinistra, quindi senza questo le due righe prendono la larghezza
-   del contenuto e sbordano — l'ora e il pallino finiscono fuori dalla
-   riga invece di stare al suo margine destro. */
+/* `align-self: stretch` is not decorative: `.agent-entry-open` aligns its
+   children to the left, so without this the two lines take the width
+   of their content and overflow — the time and the dot end up outside the
+   row instead of sitting at its right edge. */
 .cprx-agent .agent-thread-header,
 .cprx-agent .agent-thread-queue {
   display: flex;
@@ -1356,8 +1356,8 @@
   color: var(--agent-faint);
 }
 
-/* La scheda d'identita' in cima alle impostazioni: la stessa forma della
-   scheda d'apertura di un'App, ma alta una riga sola. */
+/* The identity card at the top of settings: the same shape as an
+   App's opening card, but one line tall. */
 .cprx-agent .agent-identity-sheet {
   display: flex;
   align-items: center;
@@ -1378,8 +1378,8 @@
   min-width: 0;
 }
 
-/* Un'App di serie in catalogo: nessun tasto, perche' non c'e' niente da
-   comprare e niente da togliere. */
+/* A built-in App in the catalogue: no button, because there is nothing to
+   buy and nothing to remove. */
 .cprx-agent .agent-store-default {
   flex: 0 0 auto;
   font-family: var(--agent-mono);
@@ -1389,8 +1389,8 @@
   color: var(--agent-faint);
 }
 
-/* La variante scarica: stessa forma, nessun riempimento. Serve ai comandi
-   che stanno accanto al principale senza essere quello principale. */
+/* The unfilled variant: same shape, no fill. It serves the commands
+   that sit next to the main one without being the main one. */
 .cprx-agent .agent-shell button.agent-cta.download {
   background: var(--agent-panel);
   color: var(--agent-faint);
@@ -1431,9 +1431,9 @@
   gap: 0.35rem;
 }
 
-/* Le linguette di categoria sono pillole, come ogni filtro dell'App: e'
-   la stessa forma di `.agent-pill`, e sta qui perche' il template le
-   marca gia' cosi' in mezza dozzina di viste. */
+/* Category tabs are pills, like every filter of the App: it is
+   the same shape as `.agent-pill`, and it lives here because the template
+   already marks them so in half a dozen views. */
 .cprx-agent .agent-shell button.agent-tab {
   flex: 0 0 auto;
   width: auto;
@@ -1487,14 +1487,14 @@
 
 .cprx-agent .agent-under { padding-left: 0.4rem; border-left: 2px solid var(--agent-line); }
 
-/* La vetrina e' un `.agent-list` come gli altri: la scheda tonda la mette
-   quello, qui restano solo il riquadro dell'immagine e la colonna del
-   prezzo. */
+/* The shop is an `.agent-list` like the others: the panel comes from
+   that, only the image box and the price column
+   remain here. */
 .cprx-agent .agent-article.expensive { opacity: 0.42; }
 
-/* Il riquadro dell'immagine e' sempre quadrato e sempre della stessa misura,
-   anche quando l'immagine non c'e': un elenco dove le righe con l'icona
-   rientrano e le altre no sembra storto. */
+/* The image box is always square and always the same size,
+   even when there is no image: a list where the rows with the icon
+   are indented and the others are not looks crooked. */
 .cprx-agent .agent-article-photo {
   flex: 0 0 auto;
   display: grid;
@@ -1622,12 +1622,12 @@
   box-shadow: none;
 }
 
-/* Il focus da tastiera sta DENTRO il bottone. Fuori (`outline-offset`
-   positivo) lo tagliava qualunque contenitore con `overflow` — la colonna
-   della console, gli elenchi che scorrono — e lo coprivano le voci vicine:
-   di tutto il contorno restava un filo sul bordo sinistro, e navigando con
-   Tab non si capiva dove si era. Il peso doppio di `.cprx-agent` serve a
-   passare sopra le regole dei bottoni di ogni App e a quelle di Foundry. */
+/* Keyboard focus sits INSIDE the button. Outside (positive `outline-offset`)
+   any container with `overflow` cut it — the console's column,
+   the scrolling lists — and the neighbouring items covered it:
+   of the whole outline only a sliver on the left edge remained, and navigating with
+   Tab you could not tell where you were. The double weight of `.cprx-agent` serves to
+   win over every App's button rules and Foundry's. */
 .cprx-agent.cprx-agent :is(button, summary, a, [tabindex]):focus-visible {
   outline: 2px solid var(--app-tint, var(--agent-accent));
   outline-offset: -2px;
