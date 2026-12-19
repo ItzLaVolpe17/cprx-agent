@@ -55,10 +55,10 @@ for (const fn of hookInit) fn();
 await game.settings.set("cprx-agent", "dateZero", "1970-01-01");
 
 const { Agent } = game.modules.get("cprx-agent").api ?? {};
-if (!Agent) throw new Error("banco: agent.js non ha esposto api.Agent durante init");
+if (!Agent) throw new Error("bench: agent.js did not expose api.Agent during init");
 
 const THEMES = Object.keys(game.settings.settings.get("cprx-agent.theme")?.choices ?? {});
-if (!THEMES.length) throw new Error("banco: nessun tema registrato");
+if (!THEMES.length) throw new Error("bench: no theme registered");
 
 /* --- Handlebars as Foundry uses it -------------------------------------- */
 
@@ -109,7 +109,7 @@ ${SHEETS.map(f => `<link rel="stylesheet" href="${relative(path.join(ROOT, f))}"
 ${forTheBench(html)}
 </div>
 <script>
-  // L'clock lo scrive il JS della window after il render: qui e' still.
+  // The clock is written by the window's JS after the render: here it is still.
   for (const el of document.querySelectorAll("[data-clock]")) el.textContent = "02:14";
 </script>
 </body></html>`;
@@ -137,35 +137,35 @@ const errors = [];
 function compareHtml(key, html) {
   const file = path.join(REFERENCES, `${key}.html`);
   if (SNAPSHOT) return fs.writeFileSync(file, html);
-  if (!fs.existsSync(file)) return errors.push(`${key}: manca il riferimento HTML (--snapshot)`);
+  if (!fs.existsSync(file)) return errors.push(`${key}: missing the HTML reference (--snapshot)`);
   const expected = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (expected === html.replace(/\r\n/g, "\n")) return;
   const a = expected.split("\n"), b = html.split("\n");
   let row = 0;
   while (row < a.length && a[row] === b[row]) row += 1;
-  errors.push(`${key}: HTML diverso alla riga ${row + 1}\n` +
-    `    prima: ${(a[row] ?? "<end>").trim().slice(0, 120)}\n` +
-    `    ora:   ${(b[row] ?? "<end>").trim().slice(0, 120)}`);
+  errors.push(`${key}: HTML differs at line ${row + 1}\n` +
+    `    before: ${(a[row] ?? "<end>").trim().slice(0, 120)}\n` +
+    `    now:    ${(b[row] ?? "<end>").trim().slice(0, 120)}`);
 }
 
 async function compareScreenshot(name, shot) {
   const file = path.join(REFERENCES, `${name}.png`);
   if (SNAPSHOT) return fs.writeFileSync(file, shot);
-  if (!fs.existsSync(file)) return errors.push(`${name}: manca lo screenshot di riferimento (--snapshot)`);
+  if (!fs.existsSync(file)) return errors.push(`${name}: missing the reference screenshot (--snapshot)`);
 
   const { PNG } = require("pngjs");
   const { default: pixelmatch } = await import("pixelmatch");
   const first = PNG.sync.read(fs.readFileSync(file));
   const current = PNG.sync.read(shot);
   if (first.width !== current.width || first.height !== current.height) {
-    return errors.push(`${name}: misura diversa (${first.width}×${first.height} → ${current.width}×${current.height})`);
+    return errors.push(`${name}: different size (${first.width}×${first.height} → ${current.width}×${current.height})`);
   }
   const diff = new PNG({ width: current.width, height: current.height });
   const different = pixelmatch(first.data, current.data, diff.data, current.width, current.height, { threshold: 0.1 });
   if (different) {
     const where = path.join(RENDER, `${name}-diff.png`);
     fs.writeFileSync(where, PNG.sync.write(diff));
-    errors.push(`${name}: ${different} pixel diversi (vedi ${path.relative(ROOT, where)})`);
+    errors.push(`${name}: ${different} pixels differ (see ${path.relative(ROOT, where)})`);
   }
 }
 
@@ -179,16 +179,16 @@ for (const scene of SCENE) {
   try {
     const html = await renderScene(scene);
     for (const piece of scene.contains ?? []) {
-      if (!html.includes(piece)) errors.push(`${scene.key}: manca dalla resa ${piece}`);
+      if (!html.includes(piece)) errors.push(`${scene.key}: missing from the render ${piece}`);
     }
     for (const [piece, howMany] of Object.entries(scene.atLeast ?? {})) {
       const found = html.split(piece).length - 1;
-      if (found < howMany) errors.push(`${scene.key}: ${found} volte ${piece}, ne servono ${howMany}`);
+      if (found < howMany) errors.push(`${scene.key}: ${found} times ${piece}, needs ${howMany}`);
     }
     compareHtml(scene.key, html);
     renders.push({ scene, html });
   } catch (error) {
-    errors.push(`${scene.key}: la resa si e' rotta — ${error.stack?.split("\n").slice(0, 3).join(" | ")}`);
+    errors.push(`${scene.key}: the render broke — ${error.stack?.split("\n").slice(0, 3).join(" | ")}`);
   }
 }
 
@@ -198,10 +198,10 @@ function loadPlaywright() {
     return require("playwright");
   } catch (error) {
     if (error.code !== "MODULE_NOT_FOUND" || !/'playwright'/.test(error.message)) throw error;
-    console.log("banco: Playwright non c'e'. Per gli screenshot:\n" +
+    console.log("bench: Playwright is not there. For the screenshots:\n" +
       "  npm install --no-save playwright\n" +
       "  npx playwright install chromium\n" +
-      "Oppure --only-html, che controlla solo l'HTML.");
+      "Or --only-html, which checks only the HTML.");
     process.exit(1);
   }
 }
@@ -240,8 +240,8 @@ if (!ONLY_HTML) {
 
 const snaps = renders.reduce((n, { scene }) =>
   n + (SCENE_IN_EACH_THEME.includes(scene.key) ? THEMES.length : 1), 0);
-for (const error of errors) console.log(`ROTTA ${error}`);
+for (const error of errors) console.log(`BROKEN ${error}`);
 console.log(errors.length
-  ? `\n${errors.length} problemi`
-  : `banco: ${renders.length} scene${ONLY_HTML ? "" : `, ${snaps} screenshot`}${SNAPSHOT ? " fotografati" : " a posto"}`);
+  ? `\n${errors.length} problems`
+  : `bench: ${renders.length} scenes${ONLY_HTML ? "" : `, ${snaps} screenshots`}${SNAPSHOT ? " snapshotted" : " all good"}`);
 process.exit(errors.length ? 1 : 0);

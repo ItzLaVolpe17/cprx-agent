@@ -56,14 +56,14 @@ const REQUIRED = ["init", "ready", "updateActor", "updateWorldTime", "createChat
 try {
   await import("./scripts/agent.js");
 } catch (error) {
-  console.error("verifica-moduli: il modulo non si carica");
+  console.error("check-modules: the module does not load");
   console.error(error.stack.split("\n").slice(0, 6).join("\n"));
   process.exit(1);
 }
 
 const absent = REQUIRED.filter(n => !hooked.includes(n));
 if (absent.length) {
-  console.error(`verifica-moduli: hook non agganciati: ${absent.join(", ")}`);
+  console.error(`check-modules: hooks not attached: ${absent.join(", ")}`);
   process.exit(1);
 }
-console.log(`verifica-moduli: tutto a posto (${hooked.length} hook)`);
+console.log(`check-modules: all good (${hooked.length} hooks)`);

@@ -20,7 +20,7 @@ const pieces = fs.readdirSync(path.join(ROOT, "scripts"), { recursive: true })
   .map(f => f.split(path.sep).join("/"))
   .filter(f => f.endsWith(".js")).sort()
   .map(f => ({
-    name: `sintassi ${f}`,
+    name: `syntax ${f}`,
     args: ["--input-type=module", "--check"],
     stdin: fs.readFileSync(path.join(ROOT, "scripts", f))
   }));
@@ -39,8 +39,8 @@ const file = [
   "check-compat.mjs"
 ].map(f => ({ name: f, args: [f] }));
 
-const bench = { name: "banco (html)", args: ["test/bench/bench.mjs", "--only-html"] };
-const round = { name: "giro di tutte le viste", args: ["test/bench/tour.mjs"] };
+const bench = { name: "bench (html)", args: ["test/bench/bench.mjs", "--only-html"] };
+const round = { name: "tour of every view", args: ["test/bench/tour.mjs"] };
 
 for (const step of [...pieces, languages, ...file, bench, round]) {
   const outcome = spawnSync(process.execPath, step.args, {
@@ -52,10 +52,10 @@ for (const step of [...pieces, languages, ...file, bench, round]) {
   if (outcome.status !== 0) {
     process.stdout.write(outcome.stdout ?? "");
     process.stderr.write(outcome.stderr ?? "");
-    console.error(`\nFALLITO: ${step.name}`);
+    console.error(`\nFAILED: ${step.name}`);
     process.exit(outcome.status ?? 1);
   }
   const last = (outcome.stdout ?? "").trim().split("\n").pop() ?? "";
   console.log(`ok   ${step.name}${last && !last.startsWith("ok ") ? `  — ${last}` : ""}`);
 }
-console.log("\ntutto a posto");
+console.log("\nall good");

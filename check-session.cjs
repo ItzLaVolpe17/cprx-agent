@@ -15,15 +15,15 @@ const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
-  if (!m) throw new Error(`verifica-sessione: ${name}() non c'e' piu' nel modulo`);
+  if (!m) throw new Error(`check-session: ${name}() is no longer in the module`);
   const end = source.indexOf("\n}\n", m.index);
-  if (end < 0) throw new Error(`verifica-sessione: ${name}() non si chiude`);
+  if (end < 0) throw new Error(`check-session: ${name}() does not close`);
   return source.slice(m.index, end + 3);
 }
 
 function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
-  if (!m) throw new Error(`verifica-sessione: la costante ${name} non c'e' piu'`);
+  if (!m) throw new Error(`check-session: the constant ${name} is no longer there`);
   return m[0];
 }
 
@@ -40,7 +40,7 @@ function test(name, condition) {
   doneCount += 1;
   if (condition) return;
   failed += 1;
-  console.error(`FALLITO  ${name}`);
+  console.error(`FAILED  ${name}`);
 }
 
 const START = 1_000_000;
@@ -72,33 +72,33 @@ const r = summarySession({
   eddies: { start: 1000, time: 1400 }, rep: { start: 3, time: 4 }
 }, START);
 
-test("i movimenti di prima dell'inizio restano fuori", !r.movements.some(m => m.reason === "Ieri"));
-test("anche quelli senza ora", !r.movements.some(m => m.reason === "Senza ora"));
-test("un movimento a zero non conta", r.movements.length === 2);
-test("entrate e uscite", r.income === 600 && r.outgoing === 200);
-test("in ordine di tempo", r.movements[0].reason === "Paga");
-test("i messaggi si dividono per verso", r.sms.sent === 1 && r.sms.received === 1);
-test("la stessa voce passata due volte conta una volta", r.sms.sent === 1);
-test("le mail a parte", r.mail.received === 1 && r.mail.sent === 0);
-test("una chiamata e' una, non la sua catena", r.calls === 2);
-test("una sfida non e' corrispondenza da contare", r.sms.received + r.mail.received === 2);
-test("soldi e REP dalla fotografia", r.deltaEddies === 400 && r.deltaRep === 1);
-test("e' stato attivo", r.enabled === true);
+test("movements before the start stay out", !r.movements.some(m => m.reason === "Ieri"));
+test("those without a time too", !r.movements.some(m => m.reason === "Senza ora"));
+test("a zero movement does not count", r.movements.length === 2);
+test("income and outgoings", r.income === 600 && r.outgoing === 200);
+test("in time order", r.movements[0].reason === "Paga");
+test("messages split by direction", r.sms.sent === 1 && r.sms.received === 1);
+test("the same entry passed twice counts once", r.sms.sent === 1);
+test("mail apart", r.mail.received === 1 && r.mail.sent === 0);
+test("a call is one, not its chain", r.calls === 2);
+test("a challenge is not correspondence to count", r.sms.received + r.mail.received === 2);
+test("money and REP from the snapshot", r.deltaEddies === 400 && r.deltaRep === 1);
+test("was active", r.enabled === true);
 
 const still = summarySession({ id: me, bank, thread, eddies: { start: 10, time: 10 } }, START + 1000);
-test("dopo l'ultima voce non resta niente",
+test("after the last entry nothing is left",
   still.movements.length === 0 && still.calls === 0 && still.sms.sent === 0);
-test("soldi fermi non sono attivita'", still.deltaEddies === 0 && still.enabled === false);
-test("senza fotografia la REP non si sa", still.deltaRep === null);
+test("still money is not activity", still.deltaEddies === 0 && still.enabled === false);
+test("without a snapshot REP is unknown", still.deltaRep === null);
 
 const fresh = summarySession({
   id: "a9", eddies: { start: undefined, time: 500 }, rep: { start: null, time: 2 }
 }, START);
-test("chi e' entrato nel tavolo dopo l'inizio non ha differenze inventate",
+test("whoever joined the table after the start has no invented differences",
   fresh.deltaEddies === null && fresh.deltaRep === null && fresh.enabled === false);
-test("e i registri mancanti non rompono niente", fresh.movements.length === 0 && fresh.calls === 0);
+test("and missing ledgers break nothing", fresh.movements.length === 0 && fresh.calls === 0);
 
 console.log(failed
-  ? `verifica-sessione: ${failed} su ${doneCount} falliti`
-  : `verifica-sessione: tutto a posto (${doneCount})`);
+  ? `check-session: ${failed} of ${doneCount} failed`
+  : `check-session: all good (${doneCount})`);
 process.exit(failed ? 1 : 0);
