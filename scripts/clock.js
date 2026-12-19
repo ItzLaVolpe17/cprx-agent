@@ -1,6 +1,6 @@
 /**
- * L'ora che si legge: quella del gioco, ricavata da `mondo`.
- * Fino alla 0.20 stava in rete.js (`oraMondo()` in meccaniche.js).
+ * The time you read: the game's, worked out from `world`.
+ * Until 0.20 it lived in rete.js (`timeWorld()` in meccaniche.js).
  */
 
 import {
@@ -8,28 +8,28 @@ import {
 } from "./time.js";
 
 /**
- * Quando e' successa una cosa, scritto come lo scriverebbe un telefono:
- * l'orario se e' di oggi, la data corta se e' di prima. Un orario secco su
- * una riga di tre settimane fa non dice niente, e una data completa su una
- * riga di stamattina ruba lo spazio al nome.
+ * When something happened, written the way a phone would write it: the
+ * time if it is from today, the short date if it is from before. A bare
+ * time on a row from three weeks ago says nothing, and a full date on a
+ * row from this morning steals the name's room.
  *
- * E' l'ora del mondo reale, come tutto quello che il telefono mostra fuori
- * dal calendario: l'orologio di gioco sta nella console.
+ * It is real-world time, like everything the phone shows outside the
+ * calendar: the game clock lives in the console.
  */
-/* --- l'ora che si legge: quella del gioco ------------------------------
+/* --- the time you read: the game's -------------------------------------
  *
- * Ogni voce porta due tempi. `quando` e' l'ora **reale** e regge le
- * meccaniche: uno squillo scade dopo 45 secondi veri, un invito dopo dieci
- * minuti, e l'ordine delle righe e' quello in cui sono successe. Se dipendesse
- * dall'orologio del gioco, con il tempo fermo una chiamata non scadrebbe mai.
+ * Every entry carries two times. `when` is the **real** time and drives the
+ * mechanics: a ring expires after 45 real seconds, an invitation after ten
+ * minutes, and the order of the rows is the order things happened in. If it
+ * depended on the game clock, with time stopped a call would never expire.
  *
- * `mondo` e' il `worldTime` del momento in cui la voce e' nata, ed e' quello
- * che si **mostra**: sul telefono di Night City c'e' la data di Night City,
- * non quella del monitor. Le voci scritte prima che ci fosse non lo hanno, e
- * mostrano un trattino invece di inventarsi una data.
+ * `world` is the `worldTime` of the moment the entry was born, and it is
+ * what is **shown**: Night City's phone shows Night City's date, not the
+ * monitor's. Entries written before it existed do not have it, and show a
+ * dash instead of making up a date.
  */
 
-/** Il momento di gioco di una voce, in millisecondi, o null se non lo sa. */
+/** An entry's game moment, in milliseconds, or null if it does not know. */
 export function moment(entry) {
   const s = Number(entry?.world);
   return entry?.world !== undefined && entry?.world !== null && Number.isFinite(s)
@@ -37,7 +37,7 @@ export function moment(entry) {
     : null;
 }
 
-/** Il calendario e' in UTC (vedi `istante()`): ogni formato lo deve dire. */
+/** The calendar is in UTC (see `instant()`): every format must say so. */
 export function timeOf(ms) {
   if (ms === null || ms === undefined) return "—";
   return new Date(ms).toLocaleTimeString(game.i18n.lang,
@@ -55,16 +55,16 @@ export function momentText(ms) {
     { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZones: "UTC" });
 }
 
-/** Mezzanotte di oggi sul calendario del gioco, in millisecondi. */
+/** Today's midnight on the game calendar, in milliseconds. */
 export function todayGame() {
   const d = instant();
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
 /**
- * L'ora se la voce e' di oggi, la data corta se e' di prima — oggi e prima
- * sul calendario del gioco. Prende la voce, non un numero: e' lei che sa
- * quando e' successa in gioco.
+ * The time if the entry is from today, the short date if it is from
+ * before — today and before on the game calendar. It takes the entry, not
+ * a number: the entry is what knows when it happened in game.
  */
 export function labelWhen(entry) {
   const ms = moment(entry);
@@ -73,5 +73,5 @@ export function labelWhen(entry) {
   return ms >= today && ms < today + 86400000 ? timeOf(ms) : dayOf(ms);
 }
 
-/** L'orologio del mondo, con lo zero di ripiego. */
+/** The world clock, with zero as the fallback. */
 export function timeWorld() { return game.time?.worldTime ?? 0; }

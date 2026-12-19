@@ -1,24 +1,24 @@
 /**
  * Agent — Cyberpunk RED
- * Foundry VTT v12, sistema cyberpunk-red-core.
+ * Foundry VTT v12, cyberpunk-red-core system.
  *
- * Dati sull'attore (flags["cprx-agent"]):
- *   contatti, lavori, note   -> array di voci
- *   handle                   -> come l'Agent chiama il proprietario
- *   numero                   -> numero di rete dell'Agent, "555-0142"
- *   letti                    -> { numeroAltro: quando } per i pallini
- *   appPossedute             -> [chiave] App comprate, per sempre
- *   appInstallate            -> [chiave] App attualmente sulla schermata
- *   agentDistrutto           -> true dopo un duello perso
- *   agentInterno             -> l'Agent e' impiantato, non tascabile
- *   fortify, medscan, ziggurat -> stato delle App corrispondenti
+ * Data on the actor (flags["cprx-agent"]):
+ *   contacts, jobs, notes    -> arrays of entries
+ *   handle                   -> what the Agent calls its owner
+ *   number                   -> the Agent's network number, "555-0142"
+ *   readMarks                -> { numberOther: when } for the dots
+ *   appOwned                 -> [key] Apps bought, forever
+ *   appInstalled             -> [key] Apps currently on the screen
+ *   agentDestroyed           -> true after a lost duel
+ *   agentInternal            -> the Agent is implanted, not pocket-sized
+ *   fortify, medscan, ziggurat -> state of the matching Apps
  *
- * Le App NON sono oggetti dell'inventario: sono software dell'Agent.
- * Si comprano una volta sola dall'App Store e si installano o disinstallano
- * a piacere senza riacquistarle.
+ * Apps are NOT inventory items: they are the Agent's software. They are
+ * bought once from the App Store and installed or uninstalled at will
+ * without buying them again.
  *
- * Il traffico fra Agent (messaggi, chiamate, sfide, richieste) non sta nei
- * flag: vedi la sezione "Rete" per il perche'.
+ * Traffic between Agents (messages, calls, challenges, requests) does not
+ * live in the flags: see the "Network" section for why.
  */
 
 export const MODULE = "cprx-agent";
@@ -26,16 +26,16 @@ export const MODULE = "cprx-agent";
 export const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /* ------------------------------------------------------------------ */
-/* App di serie                                                         */
+/* Built-in Apps                                                        */
 /* ------------------------------------------------------------------ */
 
 export const APP = {
   contacts: {
     label: "CPRX.AppContacts",
     icon: "fa-solid fa-address-book",
-    // La rubrica non ha un'icona sua: sta dentro Phone, come su un telefono
-    // vero. `dentro` la toglie dalla griglia della home e dice dove tornare
-    // dopo aver salvato una voce.
+    // The contacts have no icon of their own: they live inside Phone, as on
+    // a real phone. `inside` removes them from the home grid and says where
+    // to go back after saving an entry.
     inside: "phone",
     new: "CPRX.NewContact",
     fields: [
@@ -44,13 +44,13 @@ export const APP = {
       { key: "role", label: "CPRX.FieldRole", type: "text" },
       { key: "handle", label: "CPRX.FieldHandle", type: "text" },
       { key: "favorite", label: "CPRX.FieldFavorite", type: "check" },
-      // Il numero si nasconde per contatto: verso questa persona, e basta.
+      // The number is hidden per contact: towards this person, and that is all.
       { key: "concealed", label: "CPRX.FieldHideNumber", type: "check" },
       { key: "notes", label: "CPRX.FieldNotes", type: "textarea" }
     ],
     title: (v) => v.name || "—",
     subtitle: (v) => [v.number, v.role, v.handle].filter(Boolean).join(" · "),
-    // I contatti con un numero si possono chiamare e messaggiare dall'elenco.
+    // Contacts with a number can be called and messaged from the list.
     contactable: (v) => !!v.number
   },
 
@@ -88,8 +88,8 @@ export const APP = {
     label: "CPRX.AppNotes",
     icon: "fa-solid fa-note-sticky",
     new: "CPRX.NewNote",
-    // Il testo si scrive coi segni di `formattaNota()` e si legge
-    // formattato: toccare una nota la apre, la matita la modifica.
+    // The text is written with the marks of `formatNote()` and read
+    // formatted: tapping a note opens it, the pencil edits it.
     format: true,
     fields: [
       { key: "title", label: "CPRX.FieldTitle", type: "text", requested: true },
@@ -104,26 +104,26 @@ export const APP = {
   phone: { label: "CPRX.AppPhone", icon: "fa-solid fa-phone", special: "phone" },
   bank: { label: "CPRX.AppBank", icon: "fa-solid fa-building-columns", special: "bank" },
   housing: { label: "CPRX.AppHome", icon: "fa-solid fa-house-chimney", special: "housing" },
-  // Il Quartier Generale ha un'App sua e non sta dentro House: un tavolo
-  // che non lo usa lo spegne dalla console, e l'icona sparisce.
+  // The Headquarters has an App of its own and does not live inside House: a
+  // table that does not use it turns it off from the console, and the icon goes.
   hq: { label: "CPRX.AppHq", icon: "fa-solid fa-warehouse", special: "hq" },
   shop: { label: "CPRX.AppShop", icon: "fa-solid fa-cart-shopping", special: "shop" },
   appstore: { label: "CPRX.AppStore", icon: "fa-solid fa-cloud-arrow-down", special: "appstore" },
-  // Le impostazioni sono un'App come le altre: l'ingranaggio nella barra di
-  // stato era un comando nascosto in un angolo, e non e' cosi' che si fa
-  // su un telefono.
+  // The settings are an App like the others: the gear in the status bar
+  // was a command hidden in a corner, and that is not how it is done on a
+  // phone.
   settings: { label: "CPRX.Settings", icon: "fa-solid fa-gear", special: "settings" }
 };
 
 /* ------------------------------------------------------------------ */
-/* App acquistabili                                                     */
-/* Software dell'Agent, non oggetti. Prezzo e Disponibilita' seguono     */
-/* Black Chrome; le descrizioni sono riassunti dell'effetto di gioco.     */
+/* Purchasable Apps                                                     */
+/* The Agent's software, not items. Price and Availability follow       */
+/* Black Chrome; the descriptions summarize the game effect.             */
 /*                                                                       */
-/* `vista` e' il nome del blocco del template che l'App accende quando   */
-/* la apri: e' li' che sta la funzione vera. Un'App senza `vista` mostra */
-/* solo la sua scheda.                                                   */
-/* Aggiungerne una significa aggiungere una voce qui.                    */
+/* `view` is the name of the template block the App turns on when you   */
+/* open it: that is where the real function lives. An App without      */
+/* `view` shows only its card.                                          */
+/* Adding one means adding an entry here.                                */
 /* ------------------------------------------------------------------ */
 
 export const APP_PURCHASABLE = {
@@ -185,9 +185,9 @@ export const APP_PURCHASABLE = {
     view: "reputation"
   },
 
-  /* --- le App del DLC «Tutto sugli Agent» --------------------------- */
-  /* Prezzo e disponibilita' sono quelli della tabella del manuale.      */
-  /* BabelChat non c'e': e' l'App Messaggi, che l'Agent ha gia'.         */
+  /* --- the Apps of the DLC "All about Agents" ------------------------ */
+  /* Price and availability are those of the rulebook's table.           */
+  /* There is no BabelChat: it is the Messages App, which the Agent has. */
 
   alex: {
     name: "Ask Alex Anything",
@@ -265,7 +265,7 @@ export const APP_PURCHASABLE = {
     availability: "CPRX.AvailExpensive",
     icon: "fa-solid fa-head-side-virus",
     description: "CPRX.DescBrainwasher",
-    // 50 E$ al mese, non una volta sola: si rinnova col canone di casa.
+    // 50 E$ a month, not once: it renews with the housing rent.
     monthly: true,
     view: "brainwasher"
   },
@@ -288,13 +288,13 @@ export const APP_PURCHASABLE = {
     view: "bigiaaa"
   },
 
-  /* --- tre App che il manuale non ha ------------------------------- */
-  /* Vengono dal prototipo, non dal DLC. Le regole per Sentinel pero'   */
-  /* ci sono: sono quelle dell'hacking di un Agent, viste dalla parte   */
-  /* di chi lo subisce. Patch Pro invece sta tutta dentro Garden, e il  */
-  /* Braindance Player appoggia sull'unica regola che il manuale da'    */
-  /* davvero su un BD: chi si mette in testa roba grezza tira           */
-  /* Resistere a Torture/Droghe.                                        */
+  /* --- three Apps the rulebook does not have ----------------------- */
+  /* They come from the prototype, not from the DLC. The rules for      */
+  /* Sentinel do exist though: they are those for hacking an Agent,     */
+  /* seen from the side of whoever suffers it. Patch Pro instead lives  */
+  /* entirely inside Garden, and the Braindance Player rests on the     */
+  /* only rule the rulebook really gives about a BD: whoever puts raw   */
+  /* stuff on their head rolls Resist Torture/Drugs.                    */
 
   sentinel: {
     name: "Netwatch Sentinel",
@@ -324,10 +324,10 @@ export const APP_PURCHASABLE = {
     view: "braindance"
   },
 
-  /* Corp Link non si compra: te la installa il datore di lavoro. Costa
-     zero, non e' di serie, e `soloMaster` dice che il tasto di scarico ce
-     l'ha solo il master — al tavolo il datore di lavoro e' lui. Un
-     giocatore non si assume in Arasaka da solo. */
+  /* Corp Link is not bought: your employer installs it. It costs nothing,
+     it is not built in, and `onlyMaster` says only the master has the
+     download button — at the table the employer is the master. A player
+     does not hire themselves at Arasaka. */
   corp: {
     name: "Corp Link",
     maker: "Corporate",
@@ -341,14 +341,14 @@ export const APP_PURCHASABLE = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Sfondi                                                               */
+/* Wallpapers                                                           */
 /*                                                                      */
-/* Un elenco **chiuso**, spedito col modulo. Non e' un `FilePicker` e    */
-/* non lo diventera': dall'Agent non si carica niente nel mondo, e la    */
-/* regola per cui l'NCPD non ha le foto vale ancora. Qui si sceglie da   */
-/* una lista, che e' un'altra cosa.                                      */
+/* A **closed** list, shipped with the module. It is not a `FilePicker`  */
+/* and will not become one: nothing is uploaded into the world from the */
+/* Agent, and the rule that keeps photos out of the NCPD still holds.   */
+/* Here you choose from a list, which is another thing.                 */
 /*                                                                      */
-/* Aggiungerne uno: il file in `assets/sfondi/`, e una riga qui.         */
+/* Adding one: the file in `assets/wallpapers/`, and one row here.      */
 /* ------------------------------------------------------------------ */
 
 export const WALLPAPERS = [
@@ -374,10 +374,10 @@ export function pathWallpaper(key) {
 }
 
 /**
- * Lo sfondo e' del personaggio, non di chi guarda: sta in un flag, come il
- * numero e la rubrica. Il tema invece resta un'impostazione client — quello
- * e' il gusto di chi ha il monitor davanti, questo e' il telefono di
- * qualcuno.
+ * The wallpaper belongs to the character, not to whoever looks: it lives in
+ * a flag, like the number and the contacts. The theme instead stays a
+ * client setting — that is the taste of whoever sits at the monitor, this
+ * is someone's phone.
  */
 export function wallpaperOf(actor) {
   const chosen = actor?.getFlag(MODULE, "wallpaper");
@@ -385,7 +385,7 @@ export function wallpaperOf(actor) {
   return WALLPAPERS.some(s => s.key === chosen) ? chosen : WALLPAPER_DEFAULT;
 }
 
-/** Temi. La chiave diventa una classe CSS: tema-notte, tema-sangue, ... */
+/** Themes. The key becomes a CSS class: theme-night, theme-blood, ... */
 export const THEMES = {
   night: "CPRX.ThemeNight",
   blood: "CPRX.ThemeBlood",
@@ -395,7 +395,7 @@ export const THEMES = {
   acid: "CPRX.ThemeAcid"
 };
 
-/** Le tre pagine della schermata principale, nell'ordine in cui scorrono. */
+/** The three pages of the home screen, in the order they scroll. */
 export const PAGES_HOME = 3;
 
 /* ------------------------------------------------------------------ */
@@ -436,17 +436,17 @@ export function findEddies(actor) {
 }
 
 /* ------------------------------------------------------------------ */
-/* L'ora e la coda                                                      */
+/* Time and the queue                                                   */
 /* ------------------------------------------------------------------ */
 
 /**
- * L'ora vera, in millisecondi, **del server**. Le scadenze — uno squillo
- * di 45 secondi, l'invito a duello, la partenza di Roach Race — si
- * misurano confrontando l'ora scritta da un client con quella di un altro:
- * con `Date.now()` un computer con l'orologio indietro di un minuto
- * riceveva le chiamate gia' scadute, e non squillavano mai. Foundry tiene
- * lo scarto fra client e server in `game.time.serverTime`; prima che sia
- * pronto si ripiega sull'ora del computer.
+ * The real time, in milliseconds, **of the server**. Deadlines — a 45-second
+ * ring, the duel invitation, the Roach Race start — are measured by
+ * comparing the time written by one client with another's: with
+ * `Date.now()` a computer whose clock was a minute behind received calls
+ * already expired, and they never rang. Foundry keeps the offset between
+ * client and server in `game.time.serverTime`; before it is ready we fall
+ * back on the computer's time.
  */
 export function now() {
   const server = Number(globalThis.game?.time?.serverTime);
@@ -454,15 +454,14 @@ export function now() {
 }
 
 /**
- * Le code: un lavoro per volta per ogni chiave. Leggere un archivio,
- * cambiarlo e riscriverlo sono tre passi, e due giri sovrapposti leggevano
- * tutti e due la versione di prima — l'ultimo a scrivere cancellava
- * l'altro. Due puntate di Roach Race arrivate insieme ne lasciavano una.
- * In coda il secondo giro legge quello che il primo ha scritto.
+ * The queues: one job at a time per key. Reading an archive, changing it
+ * and writing it back are three steps, and two overlapping rounds both read
+ * the version from before — the last to write wiped out the other. Two
+ * Roach Race bets arriving together left one. Queued, the second round
+ * reads what the first wrote.
  *
- * Mai un lavoro in coda che aspetti un altro lavoro **della stessa
- * chiave**: si aspetterebbero a vicenda per sempre. Chiavi diverse si
- * possono annidare.
+ * Never a queued job that waits for another job **of the same key**: they
+ * would wait for each other forever. Different keys can be nested.
  */
 const CODE_JOBS = new Map();
 
@@ -476,21 +475,21 @@ export function inQueue(key, work) {
 }
 
 /**
- * Quanto aspetta un ridisegno chiesto da fuori prima di partire.
+ * How long a redraw asked from outside waits before starting.
  *
- * Una busta che arriva fa scattare quattro hook in fila — la busta stessa,
- * la copia sulla scheda di chi scrive, quella di chi riceve, l'archivio
- * del PNG — e ognuno chiedeva il suo ridisegno: la console rifaceva tutto
- * il template quattro volte per un messaggio. Le richieste che cadono in
- * questa finestra diventano un ridisegno solo.
+ * An arriving envelope fires four hooks in a row — the envelope itself,
+ * the copy on the sender's sheet, the recipient's, the NPC's archive — and
+ * each asked for its own redraw: the console redid the whole template four
+ * times for one message. The requests that fall into this window become a
+ * single redraw.
  */
 export const DELAY_REFRESH = 60;
 
 /**
- * Il ridisegno da fuori di una finestra, raccolto (vedi `RITARDO_AGGIORNA`).
- * Le richieste che arrivano mentre uno e' gia' in attesa ricevono la stessa
- * promessa. Il ridisegno conserva i campi di testo (trappola 41): e' il
- * motivo per cui `aggiorna()` esiste.
+ * A window's redraw from outside, batched (see `DELAY_REFRESH`). Requests
+ * that arrive while one is already waiting get the same promise. The
+ * redraw keeps the text fields (trap 41): it is the reason `refresh()`
+ * exists.
  */
 export function redrawBatched(win) {
   if (!win.rendered) return undefined;
@@ -507,19 +506,19 @@ export function redrawBatched(win) {
 }
 
 /**
- * Un tasto, un'azione alla volta. ApplicationV2 non spegne un bottone
- * mentre la sua azione aspetta il server, e un doppio clic su «Invia 200
- * eb» la faceva partire due volte: tutti e due i giri leggevano lo stesso
- * saldo, a chi mandava i soldi uscivano una volta sola e a chi li riceveva
- * arrivavano due. Lo stesso per HusTool, l'App Store e la console.
+ * One button, one action at a time. ApplicationV2 does not disable a
+ * button while its action waits for the server, and a double click on "Send
+ * 200 eb" ran it twice: both rounds read the same balance, the money left
+ * the sender once and reached the recipient twice. The same for HusTool,
+ * the App Store and the console.
  *
- * Si avvolge ogni azione della finestra: finche' una che aspetta qualcosa
- * non ha finito, i clic sulla stessa finestra cadono nel vuoto. Un'azione
- * che non aspetta niente torna subito e non tiene occupato nessuno.
+ * Every action of the window is wrapped: until one that waits for something
+ * has finished, clicks on the same window fall into the void. An action
+ * that waits for nothing returns at once and keeps nobody busy.
  *
- * `libere` sono le azioni che aspettano una finestra del sistema — il
- * selettore di file del browser, il FilePicker — che puo' chiudersi senza
- * dire niente: in guardia, l'Agent resterebbe bloccato per sempre.
+ * `free` are the actions that wait for a system window — the browser's
+ * file picker, the FilePicker — which can close without saying anything:
+ * under the guard, the Agent would stay locked forever.
  */
 export function protectActions(actions, { free = [] } = {}) {
   for (const [name, entry] of Object.entries(actions)) {
@@ -539,24 +538,24 @@ function aToTime(handler) {
 }
 
 /**
- * Scala una somma dagli eurodollari. Restituisce false se non e' possibile.
- * Il segno lo mette lei, quindi **non serve per restituire**: un rimborso
- * passa da `accredita()` col segno piu'.
+ * Takes an amount from the eurodollars. Returns false if it cannot.
+ * It sets the sign itself, so it **is not for giving back**: a refund goes
+ * through `credit()` with a plus sign.
  */
 export async function pay(actor, amount, reason = "") {
   return credit(actor, -Math.abs(amount), reason);
 }
 
 /**
- * Muove gli eurodollari sulla scheda: positivo accredita, negativo addebita.
- * Un addebito non puo' scendere sotto zero — la Banca non fa credito.
- * Restituisce false se il percorso non e' scrivibile o i soldi non bastano,
- * cosi' chi chiama puo' fermarsi prima di scrivere il registro.
+ * Moves the eurodollars on the sheet: positive credits, negative debits.
+ * A debit cannot go below zero — the Bank gives no credit. Returns false
+ * if the path cannot be written or the money is not enough, so the caller
+ * can stop before writing the log.
  *
- * Sul percorso del sistema (`system.wealth.value`) si passa dalla sua API,
- * `deltaLedgerProperty()`, come per la reputazione: scrive il valore **e** la
- * riga nello storico degli eurodollari della scheda. Scrivere il valore a mano
- * lasciava la scheda senza traccia di dove fossero finiti i soldi.
+ * On the system's path (`system.wealth.value`) it goes through the system's
+ * API, `deltaLedgerProperty()`, as for reputation: it writes the value **and**
+ * the row in the sheet's eurodollar history. Writing the value by hand left
+ * the sheet with no trace of where the money went.
  */
 export async function credit(actor, amount, reason = "") {
   const eddies = findEddies(actor);
@@ -584,82 +583,82 @@ export async function credit(actor, amount, reason = "") {
 }
 
 /* ------------------------------------------------------------------ */
-/* Rete                                                                 */
+/* Network                                                              */
 /*                                                                      */
-/* Ogni Agent ha un numero. Messaggi, chiamate e servizi stanno nel      */
-/* flag `filo` dell'attore, insieme a tutto il resto dei suoi dati: in   */
-/* chat non deve comparire niente e niente deve restarci.                */
+/* Every Agent has a number. Messages, calls and services live in the   */
+/* actor's `mail` flag, with the rest of its data: nothing must appear  */
+/* in chat and nothing must stay there.                                 */
 /*                                                                      */
-/* Ma un giocatore non puo' scrivere sulla scheda di un altro, quindi il */
-/* messaggio ha bisogno di un mezzo per attraversare il tavolo. Quel     */
-/* mezzo e' un ChatMessage nascosto, che vive il tempo di essere         */
-/* consegnato: il client di un GM lo raccoglie, ne scrive una copia nel  */
-/* filo di tutti e due gli Agent — il GM possiede ogni scheda — e poi lo */
-/* cancella. E' un ufficio postale, non un archivio.                     */
+/* But a player cannot write on someone else's sheet, so the message    */
+/* needs a vehicle to cross the table. That vehicle is a hidden         */
+/* ChatMessage, which lives as long as it takes to be delivered: a GM's */
+/* client collects it, writes a copy into the archive of both Agents —  */
+/* the GM owns every sheet — and then deletes it. It is a post office,  */
+/* not an archive.                                                      */
 /*                                                                      */
-/* Se nessun GM e' collegato la busta resta in giacenza, invisibile,     */
-/* finche' non ne arriva uno. Nel frattempo l'Agent legge il filo e le   */
-/* buste in giacenza insieme, quindi il giro funziona lo stesso: cambia  */
-/* solo che la posta non e' ancora stata archiviata.                     */
+/* If no GM is connected the envelope stays in storage, invisible,      */
+/* until one arrives. Meanwhile the Agent reads the archive and the     */
+/* stored envelopes together, so the round works all the same: the only */
+/* difference is that the mail has not been archived yet.               */
 /*                                                                      */
-/* TRAPPOLA: non attaccare mai `rolls` a queste buste. Il getter         */
-/* `visible` di ChatMessage lascia passare i tiri anche quando sono      */
-/* sussurrati, e una busta in giacenza finirebbe sotto gli occhi di      */
-/* tutti. I tiri pubblici passano da `annuncia()`, che e' un'altra cosa. */
+/* TRAP: never attach `rolls` to these envelopes. ChatMessage's         */
+/* `visible` getter lets rolls through even when they are whispered,    */
+/* and an envelope in storage would end up in front of everyone.        */
+/* Public rolls go through `announce()`, which is another thing.        */
 /* ------------------------------------------------------------------ */
 
 export const TYPE = {
   SMS: "sms",
   CALL: "call",
   CHALLENGE: "challenge",
-  // La posta di ZPost: corrispondenza come gli SMS, ma con un oggetto e un
-  // testo lungo. Sta nello stesso filo e passa dallo stesso ufficio postale.
+  // ZPost mail: correspondence like SMS, but with a subject and a long
+  // text. It lives in the same archive and goes through the same post office.
   EMAIL: "email",
-  // Ordini di servizio: portano una conseguenza, si consumano e spariscono.
+  // Service orders: they carry a consequence, are consumed and disappear.
   OUTCOME: "outcome",
   SERVICE: "service",
-  // Un post su Garden: non e' corrispondenza e non ha un destinatario, e'
-  // una riga da appendere alla bacheca del tavolo. Si consuma anche lui.
+  // A Garden post: not correspondence and it has no recipient, it is a row
+  // to pin to the table's board. It is consumed too.
   GARDEN: "garden",
-  // Roach Race: una corsa aperta o una puntata. Va all'archivio delle corse
-  // del tavolo, come un post va alla bacheca di Garden.
+  // Roach Race: an open race or a bet. It goes to the table's race archive,
+  // as a post goes to the Garden board.
   ROACH: "roach"
 };
 
 /**
- * Cosa vale la pena tenere sulla scheda: la corrispondenza, non gli ordini
- * di servizio. Un consulto MedScan lascia il suo segno nel flag `medscan`,
- * non serve anche la ricevuta nel filo.
+ * What is worth keeping on the sheet: correspondence, not service orders.
+ * A MedScan consultation leaves its mark in the `medscan` flag, it does not
+ * need the receipt in the archive too.
  */
 export const TYPES_FROM_ARCHIVE = new Set([TYPE.SMS, TYPE.CALL, TYPE.CHALLENGE, TYPE.EMAIL]);
 
-/** Uno squillo senza risposta si spegne da solo dopo questo tempo. */
+/** An unanswered ring goes out by itself after this time. */
 export const DURATION_RING = 45000;
 
 /**
- * Tetto a una chiamata in corso. Serve perche' la chiusura e' un messaggio:
- * chi chiude il browser a meta' telefonata non lo manda mai, e senza un
- * limite la schermata di chiamata resterebbe incollata sull'Agent per sempre.
+ * A cap on a call in progress. It is needed because hanging up is a
+ * message: whoever closes the browser mid-call never sends it, and without
+ * a limit the call screen would stay stuck on the Agent forever.
  */
 export const DURATION_MAX_CALL = 30 * 60000;
 
-/** Un invito a duello scade se resta appeso troppo a lungo. */
+/** A duel invitation expires if it hangs too long. */
 export const DURATION_INVITE = 10 * 60000;
 
 export const SOUND_MESSAGE = "sounds/notify.wav";
 export const SOUND_CALL = "sounds/drums.wav";
 
 /* ------------------------------------------------------------------ */
-/* Le note formattate                                                   */
+/* Formatted notes                                                      */
 /*                                                                      */
-/* Una nota resta testo semplice sulla scheda: la formattazione e' una   */
-/* manciata di segni che si scrivono a mano e si leggono anche crudi —   */
-/* `**grassetto**`, `- elenco`, `- [ ] da fare`. Un editor vero         */
-/* (ProseMirror) triplicava il codice, e una nota scritta con quello     */
-/* fuori dall'Agent sarebbe stata HTML illeggibile.                      */
+/* A note stays plain text on the sheet: the formatting is a handful    */
+/* of marks written by hand that read fine raw too —                    */
+/* `**bold**`, `- list`, `- [ ] to do`. A real editor                   */
+/* (ProseMirror) tripled the code, and a note written with it would     */
+/* have been unreadable HTML outside the Agent.                         */
 /*                                                                      */
-/* La regola che non si tocca: si **sfugge prima** e si formatta dopo.  */
-/* Nessun segno inventato dal giocatore arriva al DOM come marcatura.   */
+/* The rule nobody touches: **escape first** and format after.          */
+/* No mark made up by the player reaches the DOM as markup.             */
 /* ------------------------------------------------------------------ */
 
 const NOTE_CHECK = /^(\s*[-*]\s+)\[( |x|X)\](\s+|$)/;
@@ -668,7 +667,7 @@ const NOTE_NUMBER = /^\s*\d+[.)]\s+(.*)$/;
 const NOTE_TITLE = /^\s*#{1,3}\s+(.*)$/;
 const NOTE_ROW = /^\s*(-{3,}|_{3,}|\*{3,})\s*$/;
 
-/** Grassetto, corsivo, barrato e codice dentro una riga già sfuggita. */
+/** Bold, italic, strikethrough and code inside an already escaped row. */
 function formatInLine(escaped) {
   return escaped
     .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -679,12 +678,12 @@ function formatInLine(escaped) {
 }
 
 /**
- * Il testo di una nota in HTML. Le caselle portano il numero della riga
- * (`data-riga`), che e' l'unico modo di sapere quale spuntare: due voci
- * uguali in una lista della spesa sono due righe diverse.
+ * A note's text as HTML. The checkboxes carry their row number
+ * (`data-row`), which is the only way to know which one to tick: two equal
+ * items on a shopping list are two different rows.
  *
- * Con `spuntabile` le caselle sono bottoni con `data-action="noteCheck"`;
- * senza, sono icone e basta — chi non puo' scrivere la nota la legge.
+ * With `checkable` the boxes are buttons with `data-action="notesCheck"`;
+ * without, they are just icons — whoever cannot write the note reads it.
  */
 export function formatNote(text, { checkable = false, id = "" } = {}) {
   const rows = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
@@ -751,9 +750,8 @@ export function formatNote(text, { checkable = false, id = "" } = {}) {
 }
 
 /**
- * La stessa nota senza segni, per l'anteprima dell'elenco e per la
- * ricerca: tre righe tagliate a meta' di un `**` si leggono peggio del
- * testo crudo.
+ * The same note without marks, for the list preview and for search: three
+ * rows cut in the middle of a `**` read worse than the raw text.
  */
 export function textNote(text) {
   return String(text ?? "").replace(/\r\n?/g, "\n").split("\n")
@@ -777,7 +775,7 @@ export function textNote(text) {
     .trim();
 }
 
-/** Quante caselle ha una nota e quante sono spuntate. */
+/** How many checkboxes a note has and how many are ticked. */
 export function checksNote(text) {
   let done = 0;
   let totals = 0;
@@ -791,9 +789,9 @@ export function checksNote(text) {
 }
 
 /**
- * Spunta o toglie la spunta alla casella di una riga. Se quella riga non
- * e' una casella torna il testo com'era: una nota cambiata da un'altra
- * parte nel frattempo non deve prendersi una `[x]` nel posto sbagliato.
+ * Ticks or unticks the checkbox on a row. If that row is not a checkbox it
+ * returns the text as it was: a note changed elsewhere in the meantime must
+ * not get an `[x]` in the wrong place.
  */
 export function checkNote(text, index) {
   const rows = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
@@ -811,10 +809,10 @@ export function esc(text) {
 }
 
 /**
- * Porta una finestra davanti alle altre appena ha finito di disegnarsi.
- * `render(true)` non lo fa: una finestra aperta dalla scheda di un
- * personaggio restava sotto la scheda, e una gia' aperta restava dov'era.
- * Se era ridotta a icona, la riapre.
+ * Brings a window in front of the others as soon as it has finished
+ * drawing. `render(true)` does not: a window opened from a character's
+ * sheet stayed under the sheet, and one already open stayed where it was.
+ * If it was minimized, it restores it.
  */
 export function front(render, win) {
   Promise.resolve(render).then(() => {
@@ -835,31 +833,31 @@ export function play(keyPath) {
 
 
 /**
- * Monta su una classe (o sul suo prototipo) i metodi di un oggetto, come se
- * fossero scritti dentro la classe: non enumerabili, getter compresi. Serve
- * alle due finestre, che tengono i metodi di ogni vista in un file suo
- * (`scripts/finestra/`, `scripts/master/`).
+ * Mounts an object's methods on a class (or on its prototype), as if they
+ * were written inside the class: non-enumerable, getters included. The two
+ * windows need it, as they keep each view's methods in a file of its own
+ * (`scripts/phone/`, `scripts/console/`).
  *
- * Due viste che portano lo stesso nome sono un errore, non un'eredita':
- * vincerebbe l'ultima montata, in silenzio. Lo stesso un nome che la classe
- * ha gia', suo o ereditato da Foundry: chi sostituisce un metodo di
- * ApplicationV2 lo scrive nella classe, dove si vede.
+ * Two views carrying the same name are an error, not an inheritance: the
+ * last one mounted would win, silently. The same for a name the class
+ * already has, its own or inherited from Foundry: whoever replaces an
+ * ApplicationV2 method writes it in the class, where it shows.
  */
 export function mix(target, source = {}) {
   for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(source))) {
-    // `in` e non `Object.hasOwn`: un nome ereditato da Foundry (`_onRender`,
-    // `_prepareContext`) sostituirebbe il suo in silenzio.
+    // `in` and not `Object.hasOwn`: a name inherited from Foundry (`_onRender`,
+    // `_prepareContext`) would replace Foundry's silently.
     if (name in target) throw new Error(`mescola: ${name} c'e' gia'`);
     Object.defineProperty(target, name, { ...descriptor, enumerable: false });
   }
 }
 
 /**
- * I parziali dei due template: una vista per file, in templates/agent/ e
- * templates/master/. agent.hbs e master.hbs li chiamano con `{{> "..."}}`,
- * e Foundry li deve avere registrati prima del primo ridisegno. Foundry non
- * puo' leggere una cartella (un giocatore non ha il FilePicker), quindi
- * l'elenco e' scritto qui; check.cjs controlla che sia uguale ai file.
+ * The partials of the two templates: one view per file, in templates/phone/
+ * and templates/console/. phone.hbs and console.hbs call them with
+ * `{{> "..."}}`, and Foundry must have them registered before the first
+ * redraw. Foundry cannot read a folder (a player has no FilePicker), so the
+ * list is written here; check.cjs checks it matches the files.
  */
 export const PARTIALS = [
   "phone/alex.hbs", "phone/appStore.hbs", "phone/bank.hbs",
@@ -886,15 +884,15 @@ export const PARTIALS = [
 let partialsLoaded = null;
 
 /**
- * Carica i parziali una volta sola. La chiama `init`, e le due finestre la
- * aspettano in `_preRender`: chi apre l'Agent prima che i file siano
- * arrivati aspetta invece di trovarsi un parziale che non c'e'.
- * `loadTemplates` in v13 sta in `foundry.applications.handlebars`.
+ * Loads the partials once. `init` calls it, and the two windows wait for
+ * it in `_preRender`: whoever opens the Agent before the files have arrived
+ * waits instead of finding a partial that is not there.
+ * `loadTemplates` in v13 lives in `foundry.applications.handlebars`.
  */
 export function loadPartials() {
   const load = foundry.applications.handlebars?.loadTemplates ?? globalThis.loadTemplates;
-  // Un caricamento fallito non resta in memoria: chiuderebbe le due finestre
-  // fino al prossimo ricaricamento della pagina. La prossima volta riprova.
+  // A failed load does not stay in memory: it would lock the two windows
+  // until the next page reload. Next time it retries.
   partialsLoaded ??= load(PARTIALS).catch((error) => {
     partialsLoaded = null;
     throw error;
