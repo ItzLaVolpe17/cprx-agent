@@ -1,17 +1,18 @@
 /* =====================================================================
-   La striscia di notifica
-   Scende dall'alto e sta **sopra** allo schermo: la scocca ha quattro figli
-   posizionati (sfondo, velo, vetro, spazzata) e senza `z-index` la striscia
-   ci finirebbe sotto — la stessa trappola della barra di stato.
+   The notification banner
+   It drops from the top and sits **above** the screen: the shell has four
+   positioned children (background, veil, glass, sweep) and without
+   `z-index` the banner would end up under them, the same trap as the
+   status bar.
    ===================================================================== */
 
-/* La regola pesa `.agent-shell button`, come tutte quelle sui bottoni: senza
-   quella specificita' il fondo del bottone resta trasparente e sotto la
-   striscia si legge la testata dell'App (trappola 4). */
+/* The rule weighs `.agent-shell button`, like all the button rules:
+   without that specificity the button's background stays transparent and
+   the app header shows through the banner (trap 4). */
 .cprx-agent .agent-shell button.agent-banner {
   position: absolute;
-  /* In cima, sopra la barra di stato: e' li' che sta su un telefono vero, ed
-     e' l'unico posto dove non copre il tasto indietro della testata. */
+  /* At the top, above the status bar: that is where it sits on a real
+     phone, and the only place it does not cover the header's back button. */
   top: 0.4rem;
   left: 0.6rem;
   right: 0.6rem;
@@ -35,8 +36,8 @@
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Il genere codifica il filo a sinistra come nelle notifiche del quadro:
-   giallo la corrispondenza, rosso quello che e' andato storto. */
+/* The kind codes the line on the left as in the dashboard notifications:
+   yellow for correspondence, red for what went wrong. */
 .cprx-agent .agent-shell button.agent-banner.sms { box-shadow: inset 3px 0 0 var(--agent-accent), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
 .cprx-agent .agent-shell button.agent-banner.missed { box-shadow: inset 3px 0 0 var(--agent-critical), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
 

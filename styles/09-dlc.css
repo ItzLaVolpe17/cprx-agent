@@ -2,7 +2,7 @@
    Braindance Player
    ===================================================================== */
 
-/* L'onda: barre decorative, altezza dal seme dello shard. */
+/* The wave: decorative bars, height from the shard's seed. */
 .cprx-agent .agent-bd-wave {
   display: flex;
   align-items: flex-end;
@@ -37,9 +37,9 @@
   margin-top: 0.7rem;
 }
 
-/* Il tasto pieno del riproduttore. Foundry porta i bottoni a larghezza
-   piena e in un contenitore flex quella larghezza diventa la base: senza
-   `width: auto` i tre comandi finiscono uno sotto l'altro. */
+/* The player's full button. Foundry makes buttons full width, and in a
+   flex container that width becomes the basis: without `width: auto` the
+   three commands end up one under the other. */
 .cprx-agent .agent-shell button.agent-bd-play {
   flex: 0 0 auto;
   width: 3rem;
@@ -77,19 +77,19 @@
 .cprx-agent .agent-bd-notice.illegal i { color: var(--agent-critical); }
 .cprx-agent .agent-bd-notice.illegal { color: var(--agent-text); }
 
-/* Il filo colorato di una riga della libreria dice il genere. Un bordo vero
-   rientrerebbe il contenuto solo sulle righe che ce l'hanno. */
+/* The coloured line of a library row tells the kind. A real border would
+   indent the content only on the rows that have one. */
 .cprx-agent .agent-bd-row.raw { box-shadow: inset 3px 0 0 var(--agent-accent); }
 .cprx-agent .agent-bd-row.illegal { box-shadow: inset 3px 0 0 var(--agent-critical); }
 .cprx-agent .agent-bd-row.current .agent-entry-title { color: var(--agent-accent); }
 
 /* =====================================================================
-   Le App del DLC riempite: WatchBox, HusTool, 4Tify, Alex, Big IAAA
-   Nessuna regola nuova: dati che il modulo ha gia' e testi di contorno.
+   The DLC apps filled in: WatchBox, HusTool, 4Tify, Alex, Big IAAA
+   No new rule: data the module already has and framing texts.
    ===================================================================== */
 
-/* WatchBox: la piantina della stanza. E' disegno — trentasei celle, una
-   accesa dall'ultimo allarme — e non una misura. */
+/* WatchBox: the room map. It is drawing (thirty-six cells, one lit by the
+   last alarm) and not a measurement. */
 .cprx-agent .agent-watch-map {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -121,7 +121,7 @@
 .cprx-agent .agent-watch-alarm { box-shadow: inset 3px 0 0 var(--agent-critical); }
 .cprx-agent .agent-watch-alarm .agent-entry-title i { color: var(--agent-critical); }
 
-/* Il campo della nota accanto a «Fai scattare», nella console. */
+/* The note field next to «Trigger», in the console. */
 .cprx-agent .agent-watch-note { min-width: 10rem; }
 
 /* HusTool: l'esito dell'ultimo lavoretto, e le tre offerte. */
@@ -151,7 +151,7 @@
   color: var(--app-on-tint, #000);
 }
 
-/* 4Tify: la marcatura e le coperture del manuale. */
+/* 4Tify: the mark and the rulebook's covers. */
 .cprx-agent .agent-fortify-hp {
   font-family: var(--agent-mono);
   font-size: 0.75rem;
@@ -205,8 +205,8 @@
   color: var(--agent-accent);
 }
 
-/* Alex: da dove viene ogni risultato, le ricerche recenti, e la scala dei
-   VD del manuale accanto all'ultimo tiro. */
+/* Alex: where each result comes from, the recent searches, and the
+   rulebook's DV ladder next to the last roll. */
 .cprx-agent .agent-alex-source {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
@@ -215,8 +215,8 @@
   color: var(--agent-accent);
 }
 
-/* Foundry centra il contenuto dei bottoni (trappola 43): una riga
-   d'elenco va agganciata a sinistra a mano. */
+/* Foundry centres button content (trap 43): a list row must be anchored
+   to the left by hand. */
 .cprx-agent .agent-shell button.agent-alex-recent {
   display: flex;
   justify-content: flex-start;
@@ -258,7 +258,7 @@
   color: var(--agent-accent);
 }
 
-/* Big IAAA: il registro di quello che parte verso la Ziggurat. */
+/* Big IAAA: the log of what leaves for the Ziggurat. */
 .cprx-agent .agent-iaaa-log .agent-entry-title i {
   width: 1.1rem;
   margin-right: 0.3rem;
@@ -274,8 +274,8 @@
 .cprx-agent .agent-iaaa-log .agent-entry.off { opacity: 0.55; }
 .cprx-agent .agent-iaaa-log .agent-entry.off .agent-iaaa-arrow { visibility: hidden; }
 
-/* Le impostazioni: un elenco di sezioni, come un telefono vero. Ogni riga
-   ha la sua tessera tinta, il nome, il valore e la freccia. */
+/* Settings: a list of sections, like a real phone. Every row has its
+   tinted tile, the name, the value and the arrow. */
 .cprx-agent .agent-shell button.agent-set-profile {
   justify-content: flex-start;
   width: 100%;

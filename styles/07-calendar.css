@@ -1,9 +1,9 @@
 /* =====================================================================
-   Calendario e tempo morto
+   Calendar and downtime
 
-   Il Calendario e' un'App di sistema: niente marchio, niente tinta propria,
-   segue il tema come Contatti o Note. Qui c'e' solo la forma — la griglia
-   del mese, che nessun'altra vista ha.
+   The Calendar's tint is in «App identity» (06-apps.css), like every
+   other app. Here is only the shape: the month grid, which no other view
+   has.
    ===================================================================== */
 
 .cprx-agent .agent-cal-today {
@@ -49,9 +49,9 @@
   color: var(--agent-faint);
 }
 
-/* Sette colonne uguali. `minmax(0, 1fr)` e non `1fr`: senza il minimo a
-   zero una cella con dentro un numero largo allarga la sua colonna e la
-   griglia smette di essere regolare. */
+/* Seven equal columns. `minmax(0, 1fr)` and not `1fr`: without the zero
+   minimum a cell holding a wide number widens its column and the grid
+   stops being regular. */
 .cprx-agent .agent-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -66,8 +66,8 @@
   padding-bottom: 0.2rem;
 }
 
-/* La cella e' un bottone: la regola generica sui bottoni della scocca gli
-   darebbe padding e bordo, quindi qui si azzera tutto e si riparte. */
+/* The cell is a button: the shell's generic button rule would give it
+   padding and border, so everything is reset here and starts over. */
 .cprx-agent .agent-shell .agent-cal-cell {
   position: relative;
   display: flex;
@@ -102,7 +102,7 @@
   border-color: var(--agent-accent);
 }
 
-/* Il punto dice «qui c'e' qualcosa» senza rubare spazio al numero. */
+/* The dot says «something is here» without taking room from the number. */
 .cprx-agent .agent-cal-dot {
   position: absolute;
   bottom: 3px;
@@ -116,9 +116,9 @@
 
 .cprx-agent .agent-cal-cell.chosen .agent-cal-dot { background: var(--agent-on-accent); }
 
-/* Data e ora affiancate: due campi stretti stanno su una riga sola, e
-   `min-width: 0` gli impedisce di sfondare la colonna con la loro larghezza
-   naturale, che per un `input[type=date]` non e' piccola. */
+/* Date and time side by side: two narrow fields fit on one line, and
+   `min-width: 0` stops them breaking the column with their natural width,
+   which for an `input[type=date]` is not small. */
 .cprx-agent .agent-time-row {
   display: flex;
   gap: 0.5rem;
@@ -130,18 +130,18 @@
   min-width: 0;
 }
 
-/* La data nella console: e' una riga di testo, non una cifra, quindi non
-   puo' tenere il corpo enorme di `.agent-account-figure`. */
+/* The date in the console: it is a line of text, not a figure, so it
+   cannot keep the huge size of `.agent-account-figure`. */
 .cprx-agent .agent-cal-figure {
   font-size: 1.15rem;
   line-height: 1.3;
   text-transform: capitalize;
 }
 
-/* --- le scadenze del calendario --------------------------------------- */
+/* --- calendar deadlines ----------------------------------------------- */
 
-/* La data a sinistra, in colonna: e' la prima cosa che si guarda in un
-   elenco di scadenze, non il titolo. */
+/* The date on the left, in a column: in a list of deadlines it is the
+   first thing you look at, not the title. */
 .cprx-agent .agent-cal-when {
   flex: 0 0 auto;
   min-width: 3.2rem;
@@ -156,10 +156,10 @@
   color: var(--agent-critical);
 }
 
-/* --- il Quartier Generale ------------------------------------------- */
+/* --- the Headquarters ------------------------------------------------- */
 
-/* Ocra da cantiere: il QG e' la cosa che la squadra si costruisce, e accanto
-   all'azzurro di House non deve sembrare la stessa App. */
+/* Building-site ochre: the HQ is what the crew builds for itself, and next
+   to House's blue it must not look like the same app. */
 .cprx-agent .agent-shell.app-hq,
 .cprx-agent .agent-icon.app-hq,
 .cprx-agent .agent-entry.app-hq {
@@ -168,8 +168,9 @@
   --app-brand: "QUARTIER GENERALE";
 }
 
-/* Una miglioria: la piega col nome e cosa fa a sinistra, il tasto a destra.
-   La piega si apre sul potenziamento, che e' la riga che si legge una volta. */
+/* An upgrade: the fold with the name and what it does on the left, the
+   button on the right. The fold opens on the boost, which is the line you
+   read once. */
 .cprx-agent .agent-hq-entry { align-items: flex-start; }
 .cprx-agent .agent-hq-entry.built {
   box-shadow: inset 3px 0 0 var(--agent-accent);
@@ -207,8 +208,8 @@
 }
 .cprx-agent .agent-hq-text { white-space: pre-line; }
 
-/* Nella console le migliorie portano tre tasti con la scritta: vanno sotto
-   il nome, non accanto, o il nome si stringe a una parola per riga. */
+/* In the console upgrades carry three labelled buttons: they go under the
+   name, not beside it, or the name shrinks to one word per line. */
 .cprx-agent .agent-hq-console .agent-entry,
 .cprx-agent .agent-console .agent-hq-console > li {
   flex-wrap: wrap;
@@ -217,10 +218,11 @@
 
 /* --- Corp Link -------------------------------------------------------- */
 
-/* La tessera. E' l'unica scheda del modulo che prende il colore da un dato
-   e non dal foglio di stile: `--corp-tint` arriva dal template col colore
-   della Corporazione, e di serie ricade sulla tinta dell'App — un badge
-   senza colore sarebbe stato un badge grigio, che non e' un badge. */
+/* The badge. It is the only panel in the module that takes its colour from
+   data and not from the stylesheet: `--corp-tint` comes from the template
+   with the Corporation's colour, and by default falls back to the app's
+   tint. A badge with no colour would have been a grey badge, which is not
+   a badge. */
 .cprx-agent .agent-corp-badge {
   --corp-tint: var(--app-tint);
   background: linear-gradient(150deg,
@@ -235,9 +237,9 @@
   gap: 0.6rem;
 }
 
-/* Il glifo della Corporazione: un carattere, non un'icona. Le aziende del
-   manuale hanno un segno loro, e disegnarne dieci in SVG sarebbe stato
-   dieci volte il lavoro per la stessa riga di testo. */
+/* The Corporation's glyph: a character, not an icon. The rulebook's
+   companies have a sign of their own, and drawing ten in SVG would have
+   been ten times the work for the same line of text. */
 .cprx-agent .agent-corp-glyph {
   flex: 0 0 auto;
   display: grid;
@@ -260,9 +262,9 @@
   color: var(--agent-critical);
 }
 
-/* Aperto e chiuso si leggono dal filo a sinistra, come lo stato di un
-   lavoro: `box-shadow` e non `border-left`, altrimenti le righe con il
-   filo rientrano e l'elenco sembra storto. */
+/* Open and closed are read from the line on the left, like a job's status:
+   `box-shadow` and not `border-left`, otherwise the rows with the line
+   indent and the list looks crooked. */
 .cprx-agent .agent-corp-access.open {
   box-shadow: inset 3px 0 0 var(--agent-ok);
 }
@@ -280,10 +282,10 @@
   color: var(--agent-ok);
 }
 
-/* --- la scala della reputazione --------------------------------------- */
+/* --- the reputation ladder -------------------------------------------- */
 
-/* Si legge dal basso, come una tacca di segnale: il gradino dove sei e'
-   acceso, gli altri restano indietro. */
+/* It reads from the bottom, like a signal meter: the step you are on is
+   lit, the others stay behind. */
 .cprx-agent .agent-rep-scale {
   display: flex;
   flex-direction: column;
@@ -317,7 +319,7 @@
 
 .cprx-agent .agent-rep-step.qui .agent-rep-threshold { color: var(--agent-accent); }
 
-/* --- il tempo morto -------------------------------------------------- */
+/* --- downtime --------------------------------------------------------- */
 
 .cprx-agent .agent-dt-entry,
 .cprx-agent .agent-dt-row {

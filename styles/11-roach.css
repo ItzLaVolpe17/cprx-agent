@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ */
-/* Roach Race: la corsa                                                 */
-/* Ogni scarafaggio porta il suo colore in `--roach-color`, scritto sul */
-/* nodo dal template: sei colori per corsa non stanno in un tema.        */
+/* Roach Race: the race                                                 */
+/* Every roach carries its colour in `--roach-color`, written on the    */
+/* node by the template: six colours per race do not fit in a theme.    */
 /* ------------------------------------------------------------------ */
 
 .cprx-agent .agent-roach-note {
@@ -22,8 +22,8 @@
 }
 .cprx-agent .agent-roach-stable > li:last-child { border-bottom: 0; }
 
-/* Una riga della stalla e' un bottone, e i bottoni della scocca hanno gia'
-   le loro regole (trappole 4 e 32): questa pesa quanto basta a rifarle. */
+/* A stable row is a button, and the shell's buttons already have their
+   rules (traps 4 and 32): this one weighs enough to redo them. */
 .cprx-agent .agent-shell button.agent-roach-choice {
   display: flex;
   align-items: center;
@@ -76,8 +76,8 @@
   color: var(--agent-text);
 }
 
-/* Quanti hanno puntato: un numero e una frase, non un elenco di nomi.
-   Il numero sale durante l'attesa — lo scrive il timer della finestra. */
+/* How many bet: a number and a sentence, not a list of names. The number
+   rises during the wait: the window's timer writes it. */
 .cprx-agent .agent-roach-people {
   font-family: var(--agent-mono);
   font-size: 0.7rem;
@@ -94,9 +94,9 @@
   color: var(--roach-color);
 }
 
-/* La pista: una corsia per scarafaggio. L'insetto si sposta con
-   `--roach-pos`, una frazione fra 0 e 1 che scrive il timer della finestra;
-   la pista utile e' la corsia meno l'insetto, cosi' al traguardo non sborda. */
+/* The track: one lane per roach. The insect moves with `--roach-pos`, a
+   fraction between 0 and 1 the window's timer writes; the usable track is
+   the lane minus the insect, so at the finish it does not overflow. */
 .cprx-agent .agent-roach-track {
   display: flex;
   flex-direction: column;
@@ -119,7 +119,7 @@
   position: relative;
   height: 1.4rem;
   border-bottom: 1px dashed color-mix(in srgb, var(--roach-color) 45%, transparent);
-  /* Il traguardo: una banda a scacchi sul filo destro. */
+  /* The finish line: a chequered band on the right edge. */
   background:
     repeating-linear-gradient(0deg, var(--agent-text) 0 4px, transparent 4px 8px)
     right / 3px 100% no-repeat;
@@ -172,8 +172,8 @@
   text-shadow: 0 0 12px var(--app-tint, var(--agent-accent));
 }
 
-/* Quanti puntano: una riga sua sotto il titolo di sezione, perche' li'
-   dentro la frase intera sbordava dallo schermo. */
+/* How many bet: a line of its own under the section title, because in
+   there the whole sentence overflowed the screen. */
 .cprx-agent .agent-roach-accounts {
   margin: -0.35rem 0 0;
   font-family: var(--agent-mono);

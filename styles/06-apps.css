@@ -1,29 +1,28 @@
 /* =====================================================================
-   Identita' delle App
+   App identity
 
-   Su un telefono vero le App di sistema seguono il tema, quelle di terze
-   parti no: hanno un marchio, e il marchio non cambia perche' tu hai messo
-   il telefono in scuro. Qui vale la stessa regola.
+   On a real phone the system apps follow the theme and third-party apps
+   do not: they have a brand, and the brand does not change because you
+   switched the phone to dark. The same rule holds here.
 
-   Ogni App ha il suo colore, e sono quelli del progetto Claude Design: le
-   App di sistema comprese, perche' anche su un telefono vero Telefono e'
-   verde e Messaggi e' azzurro a prescindere dal tema. L'accento del tema
-   resta per quello che App non e' — home, vetro di blocco, chiamata.
+   Every app has its own colour, taken from the Claude Design project,
+   system apps included, because on a real phone too Phone is green and
+   Messages is blue whatever the theme. The theme accent stays for what is
+   not an app: home, lock glass, call.
 
-   La chiave sta sulla scocca (`app-<chiave>`): tutto quello che sta sotto
-   eredita, quindi bastano le variabili — non c'e' una regola per ogni
-   elemento di ogni App.
+   The key sits on the shell (`app-<key>`): everything below inherits, so
+   the variables are enough. There is no rule per element per app.
    ===================================================================== */
 
 .cprx-agent .agent-shell {
-  /* Di serie l'App non ha marchio: usa l'accento del tema. */
+  /* By default an app has no brand: it uses the theme accent. */
   --app-tint: var(--agent-accent);
   --app-on-tint: var(--agent-on-accent);
   --app-brand: "";
 }
 
-/* Le App di marca ridefiniscono l'accento per tutto il loro schermo: bottoni,
-   icone, bordi e cifre seguono senza altre regole. */
+/* Branded apps redefine the accent for their whole screen: buttons,
+   icons, borders and figures follow with no other rule. */
 .cprx-agent .agent-shell.app-bank,
 .cprx-agent .agent-shell.app-ncpd,
 .cprx-agent .agent-shell.app-medscan,
@@ -62,9 +61,10 @@
   --agent-on-accent: var(--app-on-tint);
 }
 
-/* Il banco del master. Rosso segnale: sul telefono di un personaggio quel
-   colore non c'e', quindi basta un'occhiata per sapere quale delle due
-   finestre si ha davanti. */
+/* The master's desk. Signal red: that colour is not on any character's
+   phone. The console is no longer an Agent, and
+   `.agent-shell.agent-console.app-console` repaints it a warm white, so
+   this block is only seen if that rule goes away. */
 .cprx-agent .agent-shell.app-console,
 .cprx-agent .agent-icon.app-console,
 .cprx-agent .agent-entry.app-console {
@@ -81,9 +81,9 @@
   --app-brand: "NIGHT CITY TRUST";
 }
 
-/* Le cinque App di sistema. Nel progetto Design hanno un colore anche loro,
-   e non e' un vezzo: su un telefono il verde e' la cornetta, l'azzurro sono
-   i messaggi, e quel colore non cambia col tema. */
+/* The five system apps. They have a colour in the Design project too, and
+   it is not a whim: on a phone green is the handset, blue is messages, and
+   that colour does not change with the theme. */
 .cprx-agent .agent-shell.app-phone,
 .cprx-agent .agent-icon.app-phone,
 .cprx-agent .agent-entry.app-phone {
@@ -212,11 +212,11 @@
   --app-brand: "ZETATECH · RIPRODUTTORE BD";
 }
 
-/* --- forme che servono solo alle App del DLC -------------------------- */
+/* --- shapes only the DLC apps need ------------------------------------ */
 
-/* Una terza riga dentro una voce d'elenco: l'anteprima di un'email, il
-   testo di una voce del Database Urbano. Va a capo, a differenza delle
-   altre due — e' un testo, non un'etichetta. */
+/* A third line inside a list entry: the preview of an email, the text of
+   a City Database entry. It wraps, unlike the other two: it is text, not
+   a label. */
 .cprx-agent .agent-entry-body {
   font-size: 0.78rem;
   line-height: 1.35;
@@ -227,7 +227,7 @@
   overflow: hidden;
 }
 
-/* Il corpo di un'email aperta: qui il testo si legge tutto. */
+/* The body of an open email: here the whole text is read. */
 .cprx-agent .agent-letter {
   flex: 0 0 auto;
   margin: 0;
@@ -240,8 +240,8 @@
   overflow-wrap: anywhere;
 }
 
-/* ZPost: la schermata per scrivere. Il destinatario in risposta e' una
-   riga di testo, non un campo — vedi #onZpostRispondi. */
+/* ZPost: the compose screen. The recipient of a reply is a line of text,
+   not a field: see _onZpostAnswer. */
 .cprx-agent .agent-zpost-form { flex: 0 0 auto; }
 .cprx-agent .agent-zpost-form textarea { min-height: 9rem; }
 .cprx-agent .agent-zpost-to {
@@ -254,10 +254,10 @@
 .cprx-agent .agent-zpost-to .agent-label { margin-right: 0.35rem; }
 .cprx-agent .agent-zpost-actions { flex: 0 0 auto; }
 
-/* La console: le due linguette della posta stanno sopra a tutto. */
+/* The console: the two mail tabs sit above everything. */
 .cprx-agent .agent-console .agent-console-modes { margin-bottom: 0.35rem; }
 
-/* --- banca: la carta, il flusso, le giornate -------------------------- */
+/* --- bank: the card, the flow, the days ------------------------------- */
 
 .cprx-agent .agent-card-top {
   display: flex;
@@ -273,8 +273,9 @@
   gap: 0.15rem;
 }
 
-/* Il chip. E' decorazione dichiarata, e sta qui e non nel template perche'
-   il template non deve sapere che questa scheda finge di essere una carta. */
+/* The chip. It is declared decoration, and it lives here and not in the
+   template because the template must not know this panel pretends to be
+   a card. */
 .cprx-agent .agent-card-chip {
   flex: 0 0 auto;
   display: grid;
@@ -322,9 +323,9 @@
   color: color-mix(in srgb, var(--agent-text) 80%, var(--agent-bg));
 }
 
-/* Numero e intestatario, uno sopra l'altro: come su una carta vera, il
-   nome stampato e' quello di strada. Prima stava in un pannello a parte,
-   dietro un tasto «Carta» che sembrava non fare niente. */
+/* Number and holder, one above the other: as on a real card, the printed
+   name is the street name. It used to sit in a separate panel, behind a
+   «Card» button that seemed to do nothing. */
 .cprx-agent .agent-card-holder {
   display: flex;
   flex-direction: column;
@@ -356,7 +357,7 @@
   color: var(--agent-faint);
 }
 
-/* I quattro tasti sotto la carta. */
+/* The four buttons under the card. */
 .cprx-agent .agent-account-buttons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -380,7 +381,7 @@
 
 .cprx-agent .agent-account-button i { font-size: 0.9rem; color: var(--app-tint, var(--agent-accent)); }
 
-/* Il conto delle richieste aperte, nell'angolo del tasto. */
+/* The count of open requests, in the corner of the button. */
 .cprx-agent .agent-shell button.agent-account-button { position: relative; }
 .cprx-agent .agent-account-button-count {
   position: absolute;
@@ -398,7 +399,7 @@
   text-align: center;
 }
 
-/* Una richiesta: chi, perche', quanto, e sotto i due tasti. */
+/* A request: who, why, how much, and the two buttons below. */
 .cprx-agent .agent-request {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -422,7 +423,7 @@
 }
 .cprx-agent .agent-request-figure.faint { color: var(--agent-faint); }
 
-/* Nella bolla: il tasto per pagare, o la riga che dice che e' chiusa. */
+/* In the bubble: the button to pay, or the line saying it is closed. */
 .cprx-agent .agent-shell .agent-bubble button.agent-bubble-pay {
   display: block;
   width: auto;
@@ -452,7 +453,7 @@
   color: var(--agent-text);
 }
 
-/* Il flusso dei sette giorni. */
+/* The seven-day flow. */
 .cprx-agent .agent-flow {
   flex: 0 0 auto;
   padding: 0.8rem;
@@ -512,7 +513,7 @@
 .cprx-agent .agent-flow-legend i.inside { background: var(--app-tint, var(--agent-accent)); }
 .cprx-agent .agent-flow-legend i.outside { background: var(--agent-alarm); }
 
-/* Una giornata di movimenti: intestazione col totale, poi le righe. */
+/* A day of movements: header with the total, then the rows. */
 .cprx-agent .agent-day { flex: 0 0 auto; }
 
 .cprx-agent .agent-day-top {
@@ -532,7 +533,7 @@
 
 .cprx-agent .agent-day-balance.outgoing { color: var(--agent-alarm); }
 
-/* Il quadratino col verso del movimento, a sinistra della riga. */
+/* The little square with the direction of the movement, left of the row. */
 .cprx-agent .agent-movement-mark {
   flex: 0 0 auto;
   display: grid;
@@ -546,11 +547,11 @@
 
 .cprx-agent .agent-movement.income .agent-movement-mark { color: var(--agent-secondary); }
 
-/* --- incarichi: una scheda per lavoro --------------------------------- */
+/* --- gigs: one card per job ------------------------------------------- */
 
-/* Non un elenco: quattro righe per voce attaccate una all'altra sarebbero
-   un muro. Qui le schede sono staccate, e lo stato tinge tutto — la parola
-   a destra, il filo dell'avanzamento. */
+/* Not a list: four lines per entry stuck to each other would be a wall.
+   Here the cards stand apart, and the status tints everything: the word
+   on the right, the progress line. */
 .cprx-agent .agent-gig {
   display: flex;
   flex-direction: column;
@@ -622,14 +623,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Lo stato e' un colore solo, e tinge sia la parola sia l'avanzamento. */
+/* The status is one colour, and tints both the word and the progress. */
 .cprx-agent .agent-gig-sheet.status-proposed { --gig-tint: var(--agent-accent); }
 .cprx-agent .agent-gig-sheet.status-progress    { --gig-tint: var(--agent-secondary); }
 .cprx-agent .agent-gig-sheet.status-done { --gig-tint: var(--agent-ok); }
 .cprx-agent .agent-gig-sheet.status-failed  { --gig-tint: var(--agent-alarm); }
 
-/* I tasti compaiono col dito sopra: su una scheda che si legge, due icone
-   sempre accese rubano l'occhio al titolo. */
+/* The buttons appear under the pointer: on a card you read, two icons
+   always lit steal the eye from the title. */
 .cprx-agent .agent-gig-actions {
   position: absolute;
   right: 0.6rem;
@@ -643,19 +644,19 @@
 .cprx-agent .agent-gig-sheet:hover .agent-gig-actions,
 .cprx-agent .agent-gig-sheet:focus-within .agent-gig-actions { opacity: 1; }
 
-/* I tasti sono in posizione assoluta, quindi non spostano niente quando
-   compaiono: la riga in fondo deve tenersi il loro posto da sola, o col dito
-   sopra la paga finisce sotto le due icone. */
+/* The buttons are absolutely positioned, so they move nothing when they
+   appear: the bottom row must keep their room by itself, or under the
+   pointer the pay ends up beneath the two icons. */
 .cprx-agent .agent-gig-sheet > footer { padding-right: 4.3rem; }
 
-/* Stessa ragione sulla scheda di una nota, dove sotto al testo non c'e' una
-   riga da rientrare: i tasti stanno sopra le ultime parole. */
+/* Same reason on a note card, where there is no row under the text to
+   indent: the buttons sit over the last words. */
 .cprx-agent .agent-note-text { padding-right: 4.3rem; }
 
-/* --- App Store: una riga per App -------------------------------------- */
+/* --- App Store: one row per app --------------------------------------- */
 
-/* La mattonella colorata a sinistra: stessa forma della griglia della home,
-   e la tinta arriva da `app-<chiave>` sulla riga — un colore, un posto. */
+/* The coloured tile on the left: same shape as the home grid, and the
+   tint comes from `app-<key>` on the row. One colour, one place. */
 .cprx-agent .agent-store-icon {
   flex: 0 0 auto;
   display: grid;
@@ -675,7 +676,7 @@
 
 .cprx-agent .agent-shell button.agent-store-button[disabled] { opacity: 0.35; }
 
-/* --- note: schede, non righe ----------------------------------------- */
+/* --- notes: cards, not rows ------------------------------------------- */
 
 .cprx-agent .agent-notes {
   display: flex;
@@ -710,7 +711,7 @@
   white-space: nowrap;
 }
 
-/* Tre righe e poi si taglia: chi vuole il resto apre la nota. */
+/* Three lines and then it is cut: whoever wants the rest opens the note. */
 .cprx-agent .agent-note-text {
   margin: 0.45rem 0 0;
   font-size: 0.82rem;
@@ -724,9 +725,8 @@
 
 /* --- Le note formattate ------------------------------------------------ */
 
-/* Una nota si apre toccandola: l'anteprima tiene gli a capo (una lista
-   della spesa su una riga sola non si legge) e i segni li toglie
-   `testoNota()`. */
+/* A note opens on touch: the preview keeps line breaks (a shopping list
+   on one line cannot be read) and `textNote()` removes the marks. */
 .cprx-agent .agent-note-sheet.openable { cursor: pointer; }
 .cprx-agent .agent-note-sheet.openable .agent-note-text { white-space: pre-line; }
 
@@ -765,7 +765,7 @@
   border-bottom: 1px dashed var(--agent-separator);
 }
 
-/* Aperta, il titolo va a capo: tagliarlo aveva senso solo in elenco. */
+/* Open, the title wraps: cutting it only made sense in the list. */
 .cprx-agent .agent-note-open .agent-note-title {
   margin: 0;
   white-space: normal;
@@ -802,7 +802,7 @@
   background: var(--agent-relief);
 }
 
-/* Le caselle: una lista senza puntini, la casella al posto del puntino. */
+/* The checkboxes: a list without bullets, the box in place of the bullet. */
 .cprx-agent .agent-note-body ul.agent-note-checks { list-style: none; padding-left: 0; }
 .cprx-agent .agent-note-checks li {
   display: flex;
@@ -814,8 +814,8 @@
   text-decoration: line-through;
 }
 
-/* E' un bottone, e i bottoni della scocca hanno gia' bordo, fondo e
-   larghezza piena (trappole 31 e 32): qui si azzera tutto. */
+/* It is a button, and the shell's buttons already have border, background
+   and full width (traps 31 and 32): everything is reset here. */
 .cprx-agent .agent-note-check,
 .cprx-agent .agent-shell button.agent-note-check,
 .cprx-agent .agent-shell button.agent-note-check:hover {
@@ -833,8 +833,8 @@
   color: var(--agent-accent);
 }
 
-/* Due tasti pieni affiancati escono dallo schermo (trappola 49): in
-   colonna, il comando sopra. */
+/* Two full buttons side by side leave the screen (trap 49): in a column,
+   the command on top. */
 .cprx-agent .agent-note-controls {
   flex: 0 0 auto;
   display: flex;
@@ -843,8 +843,8 @@
   margin-top: 0.8rem;
 }
 
-/* La scheda d'apertura centrata: BangMe!, Roach Race, Big IAAA aprono su
-   una cifra sola, e una cifra sola sta in mezzo. */
+/* The centred opening panel: BangMe!, Roach Race, Big IAAA open on a
+   single figure, and a single figure goes in the middle. */
 .cprx-agent .agent-hero-center {
   align-items: center;
   text-align: center;
@@ -852,15 +852,15 @@
 
 .cprx-agent .agent-hero-center .agent-account-figure { font-size: 2.2rem; }
 
-/* La riga scelta di un elenco — un destinatario, il proprio nome in
-   classifica: si tinge, non si riempie, come una pillola accesa. */
+/* The chosen row of a list (a recipient, your own name in a ranking): it
+   is tinted, not filled, like a lit pill. */
 .cprx-agent .agent-entry.chosen {
   background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 10%, transparent);
 }
 
-/* --- le App del DLC «Tutto sugli Agent» ------------------------------- */
-/* Le tinte vengono dal progetto di design, i marchi dai produttori del    */
-/* manuale: tre sono della Ziggurat, tre della No/Brainer, e si vede.      */
+/* --- the DLC apps «Tutto sugli Agent» --------------------------------- */
+/* The tints come from the design project, the brands from the makers in  */
+/* the rulebook: three are Ziggurat's, three No/Brainer's, and it shows.   */
 
 .cprx-agent .agent-shell.app-alex,
 .cprx-agent .agent-icon.app-alex,
@@ -958,9 +958,9 @@
   --app-brand: "ZIGGURAT · STUDIO CREATORI";
 }
 
-/* Calendario. Non e' un'App di Black Chrome — e' una meccanica del modulo,
-   come Casa — ma nel prototipo ha una tinta sua, e sulla griglia stava
-   accanto a undici icone colorate come un buco grigio. */
+/* Calendar. It is not a Black Chrome app, it is a module mechanic like
+   House, but the prototype gives it a tint, and on the grid it sat beside
+   eleven coloured icons like a grey hole. */
 .cprx-agent .agent-shell.app-calendar,
 .cprx-agent .agent-icon.app-calendar,
 .cprx-agent .agent-entry.app-calendar {
@@ -969,9 +969,9 @@
   --app-brand: "AGENDA E SCADENZE";
 }
 
-/* Corp Link. La tinta di serie e' il rosso corporativo del prototipo, ma
-   e' l'unica App che se la fa cambiare da un dato: il badge porta il colore
-   della Corporazione per cui lavori, e lo passa con `--corp-tint`. */
+/* Corp Link. The default tint is the prototype's corporate red, but it is
+   the only app that lets data change it: the badge carries the colour of
+   the Corporation you work for, and passes it with `--corp-tint`. */
 .cprx-agent .agent-shell.app-corp,
 .cprx-agent .agent-icon.app-corp,
 .cprx-agent .agent-entry.app-corp {
@@ -982,18 +982,18 @@
 
 /* --- la testata diventa l'insegna dell'App ---------------------------- */
 
-/* L'insegna arriva a filo dei bordi: i margini negativi annullano il
-   padding di `.agent-screen` (1.15rem in alto, 0.75rem ai lati).
+/* The header reaches the edges: the negative margins cancel the padding of
+   `.agent-screen` (1.15rem on top, 0.75rem on the sides).
 
-   Ed e' ferma: `sticky` in cima allo schermo che scorre. Prima scorreva
-   via col contenuto, e con lei il tasto indietro — il dock non ha una
-   «home», quindi chi scorreva un elenco lungo restava senza un modo di
-   uscire finche' non tornava su. `top` e' negativo quanto il padding
-   alto dello schermo: `sticky` si ferma dentro quel padding, e con
-   `top: 0` la testata restava diciotto pixel sotto il bordo, con il
-   contenuto che passava nella fessura sopra. Il fondo pieno
-   sotto la sfumatura non e' decorazione: senza, il contenuto che le
-   scorre sotto si leggerebbe attraverso il titolo. */
+   And it stays put: `sticky` at the top of the scrolling screen. It used
+   to scroll away with the content, and the back button with it; the dock
+   has no «home», so whoever scrolled down a long list had no way out
+   until they scrolled back up. `top` is as negative as the screen's top
+   padding: `sticky` stops inside that padding, and with `top: 0` the
+   header sat eighteen pixels below the edge, with the content passing
+   through the gap above it. The solid background under the gradient is
+   not decoration: without it the content scrolling underneath would be
+   read through the title. */
 .cprx-agent .agent-screen > .agent-header {
   position: sticky;
   top: -1.15rem;
@@ -1007,12 +1007,11 @@
     var(--agent-bg);
 }
 
-/* La spia di marca. Prima qui c'era un filo lungo tutto il bordo alto:
-   sotto la tacca del telefono era una seconda riga orizzontale a due
-   millimetri dalla barra di stato, e il progetto di design al suo posto
-   mette un punto acceso in fondo a destra. Sta in basso e non a meta'
-   altezza: a meta' altezza finirebbe sotto i tasti che diverse testate
-   hanno a destra. */
+/* The brand light. Here there used to be a line along the whole top edge:
+   under the phone's notch it was a second horizontal line two millimetres
+   from the status bar, and the design project puts a lit dot bottom right
+   in its place. It sits at the bottom and not halfway up: halfway up it
+   would end under the buttons several headers have on the right. */
 .cprx-agent .agent-screen > .agent-header::before {
   content: "";
   position: absolute;
@@ -1025,9 +1024,10 @@
   pointer-events: none;
 }
 
-/* Il marchio sotto il titolo: sta nel contenuto generato, quindi non tocca
-   il template e non finisce nella resa di chi non ha marchio. Parte dopo
-   il tasto indietro, cosi' sta sotto il titolo e non sotto la freccia. */
+/* The brand under the title: it lives in generated content, so it does
+   not touch the template and does not end up in the render of apps
+   without a brand. It starts after the back button, so it sits under the
+   title and not under the arrow. */
 .cprx-agent .agent-screen > .agent-header::after {
   content: var(--app-brand);
   position: absolute;
@@ -1044,19 +1044,18 @@
 
 .cprx-agent .agent-screen > .agent-header h3 { padding-bottom: 0.45rem; }
 
-/* Il tasto indietro e' un quadrato con la tinta dell'App, come nel
-   progetto: e' l'unico comando della testata che si preme sempre. */
+/* The back button is a square in the app's tint, as in the design: it is
+   the only command in the header that is always pressed. */
 .cprx-agent .agent-screen > .agent-header .agent-back {
   border-color: var(--agent-line);
   color: var(--app-tint, var(--agent-accent));
 }
 
-/* --- Banca: un estratto conto, non un elenco ------------------------- */
+/* --- Bank: a statement, not a list ------------------------------------ */
 
-/* La Banca apre con una carta di credito, non con un riquadro: due anelli
-   di luce nell'angolo alto, la cifra grande, il numero sotto. Gli anelli
-   sono decorazione e stanno nel contenuto generato — il template non sa
-   niente di tutto questo. */
+/* The Bank opens on a credit card, not a box: two light rings in the top
+   corner, the large figure, the number below. The rings are decoration
+   and live in generated content: the template knows nothing of this. */
 .cprx-agent .agent-shell.app-bank .agent-account {
   position: relative;
   overflow: hidden;
@@ -1084,17 +1083,17 @@
 
 .cprx-agent .agent-shell.app-bank .agent-account > * { position: relative; }
 
-/* Il corpo era tarato su quattro cifre: un conto da un milione sbordava
-   dalla carta, che ha `overflow: hidden` e lo tagliava di netto. */
+/* The type size was set for four digits: a million-eddie balance overflowed
+   the card, which has `overflow: hidden` and cut it clean. */
 .cprx-agent .agent-shell.app-bank .agent-account-figure {
   font-size: 2.1rem;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
-/* Righe di registro dentro la scheda: nessuna zebratura, il filo fra due
-   righe basta. Le cifre restano tabellari — una colonna di importi che non
-   si incolonna non e' un estratto conto. */
+/* Ledger rows inside the panel: no zebra stripes, the line between two
+   rows is enough. The figures stay tabular: a column of amounts that does
+   not line up is not a statement. */
 .cprx-agent .agent-shell.app-bank .agent-movement {
   border: 0;
   border-bottom: 1px solid var(--agent-separator);
@@ -1109,7 +1108,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* --- NCPD: un terminale di polizia ----------------------------------- */
+/* --- NCPD: a police terminal ------------------------------------------ */
 
 .cprx-agent .agent-shell.app-ncpd .agent-screen,
 .cprx-agent .agent-shell.app-ncpd .agent-list { font-family: var(--agent-mono); }
@@ -1139,7 +1138,7 @@
   text-transform: uppercase;
 }
 
-/* --- MedScan: una cartella clinica ----------------------------------- */
+/* --- MedScan: a medical chart ----------------------------------------- */
 
 .cprx-agent .agent-shell.app-medscan .agent-screen > .agent-header {
   background: linear-gradient(180deg,
@@ -1184,7 +1183,7 @@
       color-mix(in srgb, var(--app-tint) 5%, transparent) 0 1px, transparent 1px 22px);
 }
 
-/* --- Ziggurat: una mappa --------------------------------------------- */
+/* --- Ziggurat: a map -------------------------------------------------- */
 
 .cprx-agent .agent-shell.app-ziggurat .agent-screen {
   background:
@@ -1206,7 +1205,7 @@
   background: color-mix(in srgb, var(--app-tint) 10%, transparent);
 }
 
-/* --- MedScan: un listino di prestazioni ------------------------------ */
+/* --- MedScan: a price list of services -------------------------------- */
 
 .cprx-agent .agent-subscriber {
   border: 1px solid color-mix(in srgb, var(--app-tint) 45%, transparent);
@@ -1315,7 +1314,7 @@
   color: var(--agent-faint);
 }
 
-/* --- Digital Gladiator: la scheda del gladiatore --------------------- */
+/* --- Digital Gladiator: the gladiator's card -------------------------- */
 
 .cprx-agent .agent-gladiator {
   display: flex;
@@ -1526,7 +1525,7 @@
   border-radius: 0;
 }
 
-/* L'immagine nella bolla non deve mai sfondare la larghezza del filo. */
+/* The image in the bubble must never break the width of the thread. */
 .cprx-agent .agent-bubble-image {
   display: block;
   max-width: 100%;
@@ -1537,15 +1536,15 @@
   margin-bottom: 0.3rem;
 }
 
-/* --- App di sistema: nessun marchio ---------------------------------- */
+/* --- system apps: no brand -------------------------------------------- */
 
-/* Qui c'era una regola che toglieva la scheda a Contatti, Lavori e Note e
-   le rimetteva come righe nude. Adesso la scheda tonda e' la forma di
-   tutti gli elenchi — regola generica in «elenchi» — e queste tre App non
-   fanno eccezione: quello che le distingue e' non avere un marchio, non
-   avere una forma diversa. */
+/* Here there was a rule that took the card away from Contacts, Gigs and
+   Notes and put them back as bare rows. Now the panel is the shape of
+   every list (the generic rule under «lists») and these three apps are no
+   exception: what sets them apart is having no brand, not a different
+   shape. */
 
-/* Lo stato di un lavoro si legge dal filo colorato a sinistra. */
+/* The status of a job is read from the coloured line on the left. */
 .cprx-agent .app-jobs .agent-entry.status-progress { box-shadow: inset 3px 0 0 var(--agent-accent); }
 .cprx-agent .app-jobs .agent-entry.status-done { box-shadow: inset 3px 0 0 var(--agent-ok); }
 .cprx-agent .app-jobs .agent-entry.status-failed { box-shadow: inset 3px 0 0 var(--agent-alarm); }
