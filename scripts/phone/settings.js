@@ -72,7 +72,7 @@ export const methods = {
       setSection: section,
       setTitle: section ? game.i18n.localize(`CPRX.SetSection_${section}`) : game.i18n.localize("CPRX.Settings"),
       setList: !section,
-      [`imp_${section ?? "list"}`]: true,
+      [`set_${section ?? "list"}`]: true,
 
       // L'elenco: tre gruppi, come le impostazioni di un telefono.
       setGroups: [
@@ -118,7 +118,7 @@ export const methods = {
       setToggles: ["sounds", "openOnCall", "notifyChanges"].map(key => ({
         key, on: toggle(key),
         name: game.i18n.localize(`CPRX.SetToggle_${key}`),
-        note: game.i18n.localize(`CPRX.SetToggleNotes_${key}`)
+        note: game.i18n.localize(`CPRX.SetToggleNote_${key}`)
       })),
 
       // Privacy: verso chi il numero esce coperto. Il segno sta sulla voce

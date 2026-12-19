@@ -2553,6 +2553,39 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
   }
 }
 
+// Every name a template reads must be produced by some script. The cases
+// above are written by hand, so a context key the JavaScript builds under
+// another name passes them: in 1b the settings sections were turned on as
+// `imp_<section>` while the template asked for `set_<section>`, and every
+// section opened empty. The test is loose (a name produced anywhere counts),
+// which is enough to catch a rename that missed one side.
+{
+  const all = (folder, extension) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
+    .filter(f => f.endsWith(extension)).map(f => fs.readFileSync(path.join(ROOT, folder, f), "utf8")).join("\n");
+  const markup = all("templates", ".hbs").replace(/\{\{!--[\s\S]*?--\}\}/g, "");
+  const code = all("scripts", ".js");
+  const keywords = new Set(["this", "else", "if", "unless", "each", "with", "localize", "lookup"]);
+  // Dead before 1b: the gladiator header has never had these. Phase 1c.
+  const known = new Set(["myStat"]);
+  const names = new Set();
+  for (const m of markup.matchAll(/\{\{\{?[#/^]?(?:if|unless|each|with)?\s*([^}]*)\}\}/g)) {
+    for (const t of m[1].split(/\s+/)) {
+      if (!t || /^["'(@]|^\d|=/.test(t)) continue;
+      const head = t.replace(/^(\.\.\/)+/, "").replace(/^this\./, "").split(".")[0];
+      if (/^[a-zA-Z_]\w*$/.test(head) && !keywords.has(head)) names.add(head);
+    }
+  }
+  // A key built as `set_${section}` produces every name with that prefix.
+  const prefixes = [...new Set([...code.matchAll(/`([A-Za-z]\w*_)\$\{/g)].map(m => m[1]))];
+  for (const name of [...names].sort()) {
+    if (known.has(name) || prefixes.some(p => name.startsWith(p))) continue;
+    const made = new RegExp(`(^|[^\\w$])${name}\\s*[:,}]|\\b${name}\\s*\\(|["'\`]${name}["'\`]|\\.${name}\\s*=[^=]`);
+    if (made.test(code)) continue;
+    errors += 1;
+    console.log(`ROTTA il template legge ${name}, che nessuno script produce`);
+  }
+}
+
 if (absent.size) {
   console.log("\nchiavi di lingua mancanti:");
   for (const key of [...absent].sort()) console.log("  " + key);

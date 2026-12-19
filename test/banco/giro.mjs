@@ -85,6 +85,10 @@ const VIEWS = [
   // Le App che hanno un ramo loro in `_prepareContext`.
   ...["settings", "shop", "appstore", "messages", "bank", "housing", "hq", "calendar"]
     .map(name => viewAgent(name, app(name))),
+  // Ogni sezione delle impostazioni: il contesto accende la sua con una
+  // chiave composta (`set_<sezione>`), che i casi scritti a mano non provano.
+  ...["profile", "look", "sounds", "privacy", "app", "device", "backup"]
+    .map(section => viewAgent(`settings-${section}`, app("settings", { setSection: section }))),
   viewAgent("messages-thread", app("messages", { conversation: "555-0001" })),
   viewAgent("messages-group-new", app("messages", { newGroup: true })),
   ...["favorites", "recent", "contacts", "keypad"]
