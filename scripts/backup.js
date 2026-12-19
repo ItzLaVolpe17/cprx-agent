@@ -1,6 +1,6 @@
 /**
- * Esportare e importare un Agent: cosa va nel file e chi importa cosa.
- * Fino alla 0.20 stava in personaggio.js.
+ * Exporting and importing an Agent: what goes in the file and who imports what.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -13,28 +13,28 @@ import {
 /* --- esportare e importare un Agent ----------------------------------- */
 
 /**
- * Un Agent si porta via in un file JSON: per un personaggio che cambia
- * mondo, per un backup prima di una sessione che finira' male, per il
- * telefono di un PNG che il master vuole riusare.
+ * An Agent can be carried away in a JSON file: for a character changing
+ * worlds, for a backup before a session that will end badly, for an NPC's
+ * phone the master wants to reuse.
  *
- * Il file e' **testo che chiunque puo' scrivere a mano**, quindi chi importa
- * non decide tutto. Le chiavi sono in tre elenchi:
+ * The file is **text anyone can write by hand**, so whoever imports does
+ * not decide everything. The keys are in three lists:
  *
- * - quelle **personali** le importa il proprietario della scheda: stanno sul
- *   dispositivo e sono sue — identita', rubrica, note, archivio, preferenze.
- *   Sono le stesse cose che il ripristino cancella, e scriverle a mano non
- *   da' niente che il giocatore non possa gia' scriversi;
- * - quelle **del master** le importa solo un GM: App comprate (sono pagate),
- *   badge della Corporazione, casa e arretrati, l'esito del tempo morto,
- *   l'account di Elflines (l'oro si compra con soldi veri);
- * - **mai**: il numero (e' la SIM di questo mondo, non i dati), le proposte
- *   per il QG (erano per un altro tavolo) e gli stati legati a un effetto
- *   sulla scheda — MedScan, Ziggurat, Big IAAA, 4Tify. L'effetto sta fra gli
- *   ActiveEffect, non nel file, e un flag senza il suo effetto direbbe una
- *   cosa che la scheda non fa.
+ * - the **personal** ones are imported by the sheet's owner: they live on
+ *   the device and are theirs — identity, contacts, notes, archive,
+ *   preferences. They are the same things the reset erases, and writing
+ *   them by hand gives nothing the player cannot already write;
+ * - the **master's** ones are imported only by a GM: bought Apps (they are
+ *   paid for), the Corporation badge, housing and arrears, the downtime
+ *   outcome, the Elflines account (gold is bought with real money);
+ * - **never**: the number (it is this world's SIM, not the data), the HQ
+ *   proposals (they were for another table) and the states tied to an effect
+ *   on the sheet — MedScan, Ziggurat, Big IAAA, 4Tify. The effect lives among
+ *   the ActiveEffects, not in the file, and a flag without its effect would
+ *   say something the sheet does not do.
  *
- * Soldi e reputazione non ci sono: stanno sulla scheda, come per il
- * ripristino. Il registro della banca viaggia, ed e' solo storia.
+ * Money and reputation are not there: they live on the sheet, as for the
+ * reset. The bank log travels, and it is only history.
  */
 export const FORMAT_BACKUP = "cprx-agent";
 export const VERSION_BACKUP = 1;
@@ -52,11 +52,11 @@ const KEYS_BACKUP_MASTER = [
   "corporate", "traumaExec", "gladiator"
 ];
 
-// La forma che ogni chiave deve avere. Una chiave scritta storta si salta,
-// invece di finire sulla scheda e rompere la vista che la legge.
+// The shape every key must have. A key written crooked is skipped,
+// instead of landing on the sheet and breaking the view that reads it.
 const SHAPE_BACKUP = {
-  // `hustool` e' una lista da sempre: prima non stava qui, e all'import
-  // lo storico dei lavoretti si scartava come «forma sbagliata».
+  // `hustool` has always been a list: it used not to be here, and on import
+  // the gig history was thrown away as "wrong shape".
   list: new Set(["contacts", "notes", "jobs", "bank", "thread", "zpostRead",
     "requestsClosed", "appOwned", "appInstalled", "hustool", "fortifyHistory"]),
   text: new Set(["handle", "nameReal", "greeting", "wallpaper", "gladiator"]),
@@ -72,15 +72,15 @@ function shapeBackupRight(key, value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-/** Il contenuto del file: solo le chiavi che un import sa rimettere. */
+/** The file's content: only the keys an import knows how to put back. */
 export function dataBackup(flag, { name = "", moduleVersion = "", when = 0 } = {}) {
   const data = {};
   for (const key of [...KEYS_BACKUP_PERSONAL, ...KEYS_BACKUP_MASTER]) {
     if (flag?.[key] !== undefined) data[key] = flag[key];
   }
-  // Nel file l'archivio resta un elenco, qualunque sia la forma sulla scheda:
-  // un file esportato da una versione e importato in un'altra si legge
-  // sempre allo stesso modo.
+  // In the file the archive stays a list, whatever its shape on the sheet:
+  // a file exported from one version and imported into another always
+  // reads the same way.
   if (flag?.thread !== undefined || flag?.mail !== undefined) data.thread = entriesThread(flag);
   return {
     format: FORMAT_BACKUP, version: VERSION_BACKUP,
@@ -89,17 +89,17 @@ export function dataBackup(flag, { name = "", moduleVersion = "", when = 0 } = {
 }
 
 /**
- * Cosa farebbe l'import di un file, senza scrivere niente. Torna
- * `{ errore }` (una chiave di lingua) se il file non e' un Agent, oppure:
+ * What importing a file would do, without writing anything. Returns
+ * `{ error }` (a language key) if the file is not an Agent, or:
  *
- * - `scrivi`: le chiavi da mettere sulla scheda, col loro valore;
- * - `togli`: le chiavi che l'importatore puo' toccare e che il file non ha.
- *   Importare **sostituisce**: una rubrica vuota nel file vuol dire una
- *   rubrica vuota, non «tieni quella di prima»;
- * - `saltate`: le chiavi del file che non si importano — per permesso, per
- *   forma, o perche' non si importano mai.
+ * - `write`: the keys to put on the sheet, with their value;
+ * - `remove`: the keys the importer may touch and the file does not have.
+ *   Importing **replaces**: empty contacts in the file mean empty contacts,
+ *   not "keep the ones from before";
+ * - `skipped`: the file's keys that are not imported — for permission, for
+ *   shape, or because they are never imported.
  *
- * Un giocatore non tocca le chiavi del master nemmeno per toglierle.
+ * A player does not touch the master's keys, not even to remove them.
  */
 export function prepareBackup(file, { master = false, limitThread = 0, gladiatorValid = () => true } = {}) {
   if (!file || typeof file !== "object" || file.format !== FORMAT_BACKUP) {
@@ -140,15 +140,15 @@ export function prepareBackup(file, { master = false, limitThread = 0, gladiator
 }
 
 /**
- * Scrive un import preparato. Due aggiornamenti e non uno: prima si
- * tolgono le chiavi, poi si scrivono. In un aggiornamento solo Foundry
- * **fonde** gli oggetti — `casa` importata si sarebbe mescolata con quella
- * di prima, e un arretrato cancellato nel file sarebbe rimasto sulla scheda.
+ * Writes a prepared import. Two updates and not one: first the keys are
+ * removed, then written. In a single update Foundry **merges** objects —
+ * an imported `housing` would have mixed with the previous one, and an arrear
+ * deleted in the file would have stayed on the sheet.
  */
 export async function importAgent(actor, { write = {}, remove = [] } = {}) {
   if (!actor?.isOwner) return false;
-  // L'archivio nel file e' l'elenco `filo`; sulla scheda e' `posta`, una
-  // voce per chiave. Toglierlo vuol dire togliere tutte e due le forme.
+  // In the file the archive is the `thread` list; on the sheet it is `mail`,
+  // one entry per key. Removing it means removing both shapes.
   const toDelete = {};
   for (const key of [...remove, ...Object.keys(write)]) {
     toDelete[`flags.${MODULE}.-=${key}`] = null;

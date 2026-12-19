@@ -1,7 +1,7 @@
 /**
- * La banca: il registro dei movimenti, le richieste di soldi e le
- * scadenze del mese. Il saldo sta sulla scheda, non qui.
- * Fino alla 0.20 stava in rete.js.
+ * The bank: the log of movements, money requests and the month's due
+ * dates. The balance lives on the sheet, not here.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -35,10 +35,10 @@ import {
 /* --- banca ------------------------------------------------------------ */
 
 /**
- * I soldi restano dove sono sempre stati: `system.wealth.value` sulla scheda.
- * La Banca non tiene un secondo saldo — sarebbe una seconda verita' destinata
- * a divergere dalla prima. Tiene il **registro**: chi ha mosso quanto, quando
- * e perche'. Il saldo si legge sempre dalla scheda.
+ * The money stays where it has always been: `system.wealth.value` on the
+ * sheet. The Bank keeps no second balance — it would be a second truth bound
+ * to drift from the first. It keeps the **log**: who moved how much, when
+ * and why. The balance is always read from the sheet.
  */
 export function movements(actor) {
   const data = actor?.getFlag(MODULE, "bank");
@@ -46,9 +46,9 @@ export function movements(actor) {
 }
 
 /**
- * Scrive un movimento sul registro di una scheda. Serve possederla: dal lato
- * di chi non la possiede il movimento viaggia come ordine di servizio e lo
- * scrive il client eletto, come per ogni altra conseguenza a distanza.
+ * Writes a movement on a sheet's log. It requires owning the sheet: from the
+ * side of whoever does not own it the movement travels as a service order
+ * and the elected client writes it, as for every other remote consequence.
  */
 export async function markMovement(actor, entry) {
   if (!actor?.isOwner) return false;
@@ -62,18 +62,17 @@ export async function markMovement(actor, entry) {
   return true;
 }
 
-/* --- le richieste di soldi ------------------------------------------- */
+/* --- money requests --------------------------------------------------- */
 
 /**
- * «Richiedi» manda un SMS, e l'SMS porta anche `richiesta: { importo,
- * causale }`: chi lo riceve trova la richiesta nella Banca e la paga con un
- * tocco, invece di ricopiare a mano numero e cifra. Pagare non e' automatico
- * — chi riceve decide — e per questo una richiesta falsa non toglie niente a
- * nessuno: riempie un modulo che va confermato.
+ * "Request" sends an SMS, and the SMS also carries `request: { amount,
+ * reason }`: whoever receives it finds the request in the Bank and pays it
+ * with a tap, instead of copying number and figure by hand. Paying is not
+ * automatic — the recipient decides — and that is why a fake request takes
+ * nothing from anyone: it fills in a form that must be confirmed.
  *
- * Il segno di chiusura (pagata o ignorata) sta in `richiesteChiuse`, un
- * elenco di `idVoce` come `zpostLette`, potato su quello che l'archivio ha
- * ancora.
+ * The closing mark (paid or ignored) lives in `requestsClosed`, a list of
+ * `idEntry` like `zpostRead`, pruned to what the archive still has.
  */
 export function requestsClosed(actor) {
   return new Set(actor?.getFlag?.(MODULE, "requestsClosed") ?? []);
@@ -84,7 +83,7 @@ export function eRequest(entry) {
     && Number(entry.request?.amount) > 0;
 }
 
-/** Le richieste ricevute e non ancora chiuse, dalla piu' recente. */
+/** The requests received and not yet closed, most recent first. */
 export function requestsOpen(actor) {
   if (!actor) return [];
   const closed = requestsClosed(actor);
@@ -104,12 +103,11 @@ export async function closeRequest(actor, idEntry) {
 }
 
 /**
- * Le richieste di soldi arrivate ai PNG del master. Un PNG non ha una
- * scheda e quindi un portafogli: «Paga» accredita direttamente chi ha
- * chiesto, come ogni pagamento del master, e il master possiede ogni
- * scheda. Senza `id` le guarda tutte, perche' la Banca della console
- * mostra le richieste di ogni PNG; ogni voce porta `_identita`, l'id del
- * PNG a cui e' arrivata.
+ * The money requests that reached the master's NPCs. An NPC has no sheet
+ * and so no wallet: "Pay" credits the requester directly, like every
+ * payment by the master, and the master owns every sheet. Without `id` it
+ * looks at all of them, because the console Bank shows the requests of
+ * every NPC; each entry carries `_identity`, the id of the NPC it reached.
  */
 export function requestsToMaster(id = null) {
   const list = id ? [identityMaster(id)] : identityMasterAll();
@@ -137,10 +135,10 @@ export async function closeRequestMaster(idEntry, id = null) {
 }
 
 /**
- * Cosa ti verra' addebitato il primo del mese: lo stesso conto di
- * `riscuotiMese()` e `rinnovaAbbonamenti()`, letto prima che succeda. Non
- * tiene niente di suo — se una di quelle due cambia, questa va cambiata con
- * loro.
+ * What will be charged on the first of the month: the same bill as
+ * `collectMonth()` and `renewSubscriptions()`, read before it happens. It
+ * keeps nothing of its own — if either of those changes, this one must
+ * change with them.
  */
 export function dueDatesOfMonth(actor) {
   const entries = [];

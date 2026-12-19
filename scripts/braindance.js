@@ -1,6 +1,6 @@
 /**
- * Braindance Player: la libreria degli shard.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Braindance Player: the shard library.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -10,17 +10,17 @@ import {
 /* --- Braindance Player ------------------------------------------------ */
 
 /**
- * Uno shard non e' di nessun personaggio: e' una registrazione che gira per
- * Night City, e chi decide cosa c'e' dentro e' il master. Quindi la libreria
- * e' il **quarto archivio condiviso** dopo il casellario NCPD, il Database
- * Urbano e l'archivio aziendale, con la stessa regola: ci scrive solo il GM,
- * dalla console, e l'App non ha un tasto di scrittura.
+ * A shard belongs to no character: it is a recording going around Night
+ * City, and the master decides what is inside. So the library is the
+ * **fourth shared archive** after the NCPD records, the City Database and
+ * the company archive, with the same rule: only the GM writes it, from the
+ * console, and the App has no write button.
  *
- *   { id, titolo, autore, genere, durata, meta, testo, vd, a, quando }
+ *   { id, title, author, genre, duration, meta, text, dv, to, when }
  *
- * `a` e' il numero a cui lo shard e' arrivato, oppure `"*"` se e' roba che
- * si trova in giro — la stessa forma di `corp: "*"` nell'archivio aziendale.
- * `durata` sono minuti, `vd` la soglia della prova (0 = nessuna prova).
+ * `to` is the number the shard reached, or `"*"` if it is stuff found
+ * around — the same shape as `corp: "*"` in the company archive.
+ * `duration` is minutes, `dv` the test threshold (0 = no test).
  */
 export const BD_GENRES = {
   legal: { label: "CPRX.BdLegal", notice: "CPRX.BdNoticeLegal", dv: 0 },
@@ -29,18 +29,18 @@ export const BD_GENRES = {
 };
 
 /**
- * I cinque filtri sensoriali. Sono **etichette, non meccaniche**, per la
- * stessa ragione delle attivita' del tempo morto: quanto pesa sentire il
- * dolore di chi ha registrato lo decide il master, non una tabella inventata
- * qui. Il modulo si limita a scrivere nella carta in chat quali sensi erano
- * accesi, che e' esattamente quello che serve al tavolo per giudicare.
+ * The five sensory filters. They are **labels, not mechanics**, for the
+ * same reason as the downtime activities: how much it weighs to feel the
+ * pain of whoever recorded it is the master's call, not a table made up
+ * here. The module only writes in the chat card which senses were on,
+ * which is exactly what the table needs to judge.
  */
 export const BD_FILTERS = ["view", "hearing", "smell", "touch", "emotions"];
 
-/** Come si chiama Resistere a Torture/Droghe sulla scheda, in ogni lingua. */
+/** What Resist Torture/Drugs is called on the sheet, in every language. */
 export const NAMES_RESIST = /tortur|folter/i;
 
-/** Quanti shard tiene la libreria condivisa: oltre, cadono i piu' vecchi. */
+/** How many shards the shared library keeps: beyond that, the oldest fall. */
 const BD_MAX = 200;
 
 export function bdArchive(number = null) {
@@ -56,15 +56,15 @@ export async function writeBdArchive(entries) {
   return game.settings.set(MODULE, "bdArchive", entries.slice(-BD_MAX));
 }
 
-/** Il genere di uno shard, con il ripiego: quello che non conosco e' legale. */
+/** A shard's genre, with the fallback: what I do not know is legal. */
 export function genreBd(entry) {
   return BD_GENRES[entry?.genre] ? entry.genre : "legal";
 }
 
 /**
- * La soglia della prova. Sta sulla voce se il master l'ha scritta, altrimenti
- * e' quella del genere: cosi' un master che aggiunge un BD nero senza toccare
- * il campo ottiene comunque la prova, e uno che vuole un numero suo lo scrive.
+ * The test threshold. It is on the entry if the master wrote it, otherwise
+ * it is the genre's: so a master who adds a black BD without touching the
+ * field still gets the test, and one who wants their own number writes it.
  */
 export function dvBd(entry) {
   const written = Number(entry?.dv);
@@ -83,11 +83,11 @@ export function statusBraindance(actor) {
 }
 
 /**
- * L'onda del riproduttore. E' decorazione, ma **stabile**: nasce
- * dall'identificativo dello shard, quindi la stessa registrazione ha sempre
- * la stessa forma. Un'onda casuale che cambia a ogni ridisegno si nota
- * subito e fa sembrare rotto tutto il resto — la stessa ragione per cui il
- * seriale nasce dall'id dell'attore.
+ * The player's waveform. It is decoration, but **stable**: it is born
+ * from the shard's identifier, so the same recording always has the same
+ * shape. A random wave that changes on every redraw is noticed at once
+ * and makes everything else look broken — the same reason the serial is
+ * born from the actor's id.
  */
 export function waveBd(id, howMany = 40) {
   const text = String(id ?? "");

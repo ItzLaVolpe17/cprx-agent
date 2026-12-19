@@ -1,6 +1,6 @@
 /**
- * Il catalogo della Vetrina.
- * Fino alla 0.20 stava in meccaniche.js.
+ * The Shop catalog.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -8,10 +8,10 @@ import {
 } from "./common.js";
 
 /* ------------------------------------------------------------------ */
-/* Catalogo della Vetrina                                               */
-/* Tutti i compendi di oggetti in un elenco solo. L'indicizzazione e'    */
-/* lenta, quindi si fa una volta per sessione: api.svuotaCatalogo() la   */
-/* rifa'.                                                                */
+/* The Shop catalog                                                     */
+/* Every item compendium in a single list. Indexing is slow, so it is   */
+/* done once per session: api.emptyCatalog() redoes it.                 */
+/*                                                                      */
 /* ------------------------------------------------------------------ */
 
 const TYPES_EXCLUDED = new Set(["skill", "role", "criticalInjury", "critical-injury"]);
@@ -22,9 +22,9 @@ export const ORDER_TYPES = [
 ];
 
 /**
- * Possibili assi di sottocategoria. Non so quale usi il sistema per ogni
- * tipo, quindi si indicizzano tutti e si sceglie a posteriori quello che
- * produce piu' gruppi distinti dentro la categoria aperta.
+ * Possible subcategory axes. I do not know which one the system uses for
+ * each type, so all are indexed and the one that produces the most
+ * distinct groups inside the open category is chosen afterwards.
  */
 const FIELDS_SUBCATEGORY = [
   "system.type", "system.category", "system.subtype",
@@ -32,11 +32,11 @@ const FIELDS_SUBCATEGORY = [
 ];
 
 /**
- * Per i tipi che conosciamo l'asse giusto e' scritto qui, e non si tira a
- * indovinare. Serviva: un pugno di cyberware sono anche armi e portano un
- * `weaponType`, che da solo produce piu' valori distinti di `system.type` —
- * e l'euristica finiva per dividere il Cyberware in "Lanciagranate" e
- * "Corpo a corpo pesante".
+ * For the types we know, the right axis is written here, with no guessing.
+ * It was needed: a handful of cyberware are also weapons and carry a
+ * `weaponType`, which alone produces more distinct values than
+ * `system.type` — and the heuristic ended up splitting Cyberware into
+ * "Grenade Launcher" and "Heavy Melee".
  */
 const FIELDS_FAVORITES = {
   weapon: "system.weaponType",
@@ -49,11 +49,11 @@ const FIELDS_FAVORITES = {
 };
 
 /**
- * L'asse su cui dividere una categoria. Si guarda prima la mappa, poi si
- * ripiega sul campo che **copre piu' articoli** — non su quello con piu'
- * valori distinti: un campo che vale per dieci pezzi su trecento puo'
- * avere dieci valori diversi e vincere lo stesso, ed e' esattamente come
- * le armi finivano dentro il cyberware.
+ * The axis to split a category on. The map is looked at first, then it
+ * falls back to the field that **covers the most items** — not the one with
+ * the most distinct values: a field that holds for ten pieces out of three
+ * hundred can have ten different values and win all the same, and that is
+ * exactly how the weapons ended up inside cyberware.
  */
 export function axisForCategory(category, articles) {
   const covers = (field) => articles.filter(a => a.under?.[field]).length;
@@ -71,8 +71,8 @@ export function axisForCategory(category, articles) {
   for (const field of FIELDS_SUBCATEGORY) {
     const c = covers(field);
     const g = distinct(field);
-    // Un asse che divide in un gruppo solo non divide niente, e uno che
-    // lascia fuori piu' di meta' della categoria confonde e basta.
+    // An axis that splits into a single group splits nothing, and one that
+    // leaves out more than half the category only confuses.
     if (g <= 1 || c < articles.length * 0.5) continue;
     if (c > bestCover || (c === bestCover && g > bestGroups)) {
       bestCover = c;
@@ -94,13 +94,13 @@ export function priceOf(entry) {
 }
 
 /**
- * I Compendi Extra rifanno in italiano **tutti** gli oggetti del sistema: il
- * Manuale Base nei `cprx-base-*` (un clone per ogni voce dei `core_*`), i DLC
- * nei compendi per categoria. Con tutti e due attivi la Vetrina mostrava ogni
- * pistola due o tre volte, una in inglese tradotta da babele e una in
- * italiano. Se il modulo c'e', di serie si tengono i suoi e si lasciano fuori
- * quelli del sistema; chi vuole un altro giro scrive i compendi a mano
- * nell'impostazione, e quella vince sempre.
+ * The Extra Compendia redo **every** system item in Italian: the Core
+ * Rulebook in `cprx-base-*` (one clone for each entry of `core_*`), the DLCs
+ * in compendia by category. With both on, the Shop showed every pistol two
+ * or three times, one in English translated by babele and one in Italian.
+ * If the module is there, by default its compendia are kept and the
+ * system's are left out; whoever wants another selection writes the
+ * compendia by hand in the setting, and that always wins.
  */
 const COMPENDIUMS_EXTRA = "cprx-compendiums";
 
@@ -112,9 +112,9 @@ function redoneGiveCompendiumsExtra(pack) {
 
 let CATALOG = null;
 let CATALOG_IN_PROGRESS = null;
-// Quanti compendi sono gia' stati letti: la Vetrina lo mostra mentre aspetta,
-// e sessanta compendi senza un numero che si muove sembrano un telefono
-// piantato.
+// How many compendia have been read: the Shop shows it while it waits,
+// and sixty compendia without a moving number look like a frozen
+// phone.
 let CATALOG_PROGRESS = { done: 0, totals: 0 };
 
 async function buildCatalog() {
@@ -168,13 +168,13 @@ async function buildCatalog() {
 }
 
 /**
- * Il catalogo, costruito una volta sola. Chi lo chiede mentre si sta
- * costruendo riceve la stessa promessa: la precarica e la Vetrina aperta
- * nello stesso momento non indicizzano due volte.
+ * The catalog, built once. Whoever asks while it is being built gets the
+ * same promise: the preload and an open Shop at the same moment do not
+ * index twice.
  *
- * Se la costruzione fallisce tutta (non un compendio: quelli si saltano)
- * si torna a niente, e la prossima richiesta riprova — una promessa
- * rifiutata tenuta in memoria avrebbe chiuso la Vetrina per la sessione.
+ * If the whole build fails (not a single compendium: those are skipped)
+ * it goes back to nothing, and the next request retries — a rejected
+ * promise kept in memory would have closed the Shop for the session.
  */
 export async function catalog() {
   if (CATALOG) return CATALOG;
@@ -196,21 +196,21 @@ export async function catalog() {
   return CATALOG_IN_PROGRESS;
 }
 
-/** Il catalogo se e' gia' pronto, altrimenti `null`: non aspetta niente. */
+/** The catalog if it is ready, otherwise `null`: it waits for nothing. */
 export function catalogReady() {
   return CATALOG;
 }
 
-/** A che punto e' la costruzione: `{ fatti, totali }` compendi. */
+/** How far the build is: `{ done, totals }` compendia. */
 export function progressCatalog() {
   return { ...CATALOG_PROGRESS };
 }
 
 /**
- * La precarica: il catalogo si costruisce in sottofondo poco dopo
- * l'avvio, cosi' la prima apertura della Vetrina non aspetta. Gira solo
- * per chi la Vetrina la puo' aprire — un GM, o un giocatore con un Agent
- * in tasca — e mai due volte.
+ * The preload: the catalog is built in the background shortly after
+ * startup, so the Shop's first opening does not wait. It runs only for
+ * whoever can open the Shop — a GM, or a player with an Agent in their
+ * pocket — and never twice.
  */
 export function preloadCatalog() {
   if (CATALOG || CATALOG_IN_PROGRESS) return;

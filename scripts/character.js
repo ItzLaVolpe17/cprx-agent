@@ -1,9 +1,8 @@
 /**
- * Il personaggio: statistiche e tiri, identita', la prima accensione, casa
- * e vitto, il Quartier Generale, Corp Link, la reputazione, il calendario e
- * il tempo morto.
+ * The character: stats and rolls, identity, first start, housing and food,
+ * the Headquarters, Corp Link, reputation, the calendar and downtime.
  *
- * Uno dei pezzi di `agent.js`: vedi «Struttura» in CLAUDE.md.
+ * One of the pieces of `agent.js`: see "Structure" in CLAUDE.md.
  */
 
 import {
@@ -13,12 +12,12 @@ import {
   instant
 } from "./time.js";
 /* ------------------------------------------------------------------ */
-/* Meccaniche delle App                                                 */
+/* App mechanics                                                        */
 /*                                                                      */
-/* Le conseguenze si applicano da sole. Ogni scrittura sulla scheda      */
-/* passa da un percorso cercato a runtime e sta dentro un try: se il     */
-/* sistema cambia nomi, l'App degrada a carta in chat invece di          */
-/* rompersi.                                                             */
+/* Consequences apply by themselves. Every write to the sheet goes      */
+/* through a path looked up at runtime and sits inside a try: if the    */
+/* system renames things, the App degrades to a chat card instead of    */
+/* breaking.                                                            */
 /* ------------------------------------------------------------------ */
 
 const PATHS_STAT = ["stats.%.value", "stats.%.max", "%.value", "%"];
@@ -31,7 +30,7 @@ export function stat(actor, name) {
   return 0;
 }
 
-/** Tiro da Cyberpunk RED: 1d10, il 10 esplode e l'1 morde. */
+/** A Cyberpunk RED roll: 1d10, the 10 explodes and the 1 bites. */
 export async function rollCpr(modifier = 0) {
   const first = await new Roll("1d10").evaluate();
   let die = first.total;
@@ -51,15 +50,15 @@ export async function rollCpr(modifier = 0) {
 }
 
 /**
- * Con che nome l'Agent si rivolge al proprietario: "handle" o "nome". Sono
- * le uniche due possibilita' — il campo libero dove scrivevi un terzo nome
- * qualsiasi non c'e' piu'.
+ * The name the Agent uses for its owner: "handle" or "name". They are the
+ * only two options — the free field where you wrote any third name is
+ * gone.
  */
 export function greetingWith(actor) {
   return actor?.getFlag(MODULE, "greeting") === "name" ? "name" : "handle";
 }
 
-/** Handle e nome vero, con i ripieghi: senza handle vale il nome dell'attore. */
+/** Handle and real name, with the fallbacks: without a handle the actor's name holds. */
 export function identity(actor) {
   const handle = (actor?.getFlag(MODULE, "handle") ?? "").trim();
   const name = (actor?.getFlag(MODULE, "nameReal") ?? "").trim();
@@ -70,15 +69,15 @@ export function identity(actor) {
 }
 
 /**
- * Numero di serie: e' flavor, ma nasce dall'id dell'attore e quindi resta
- * lo stesso per sempre. Un dato finto che cambia a ogni apertura si nota
- * subito e fa sembrare rotto tutto il resto.
+ * Serial number: it is flavor, but it is born from the actor's id and so
+ * stays the same forever. Fake data that changes on every opening is
+ * noticed at once and makes everything else look broken.
  */
 /**
- * Il numero della carta e la sua scadenza. Non sono dati: sono cifre di
- * facciata, ricavate dall'identificativo dell'attore come il seriale, e
- * quindi stabili — la stessa carta a ogni apertura. Il mezzo numero coperto
- * (`4471 ·· ·· 8820`) e' quello che una banca stampa davvero.
+ * The card number and its expiry. They are not data: they are figures for
+ * show, derived from the actor's identifier like the serial, and so
+ * stable — the same card on every opening. The half-hidden number
+ * (`4471 ·· ·· 8820`) is what a bank really prints.
  */
 export function numberCard(actor) {
   const id = actor?.id ?? "";

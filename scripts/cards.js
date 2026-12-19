@@ -1,13 +1,13 @@
 /**
- * La carta che finisce in chat.
- * Fino alla 0.20 stava in rete.js.
+ * The card that ends up in chat.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
   TYPE, esc
 } from "./common.js";
 
-/* --- la carta che finisce in chat ------------------------------------ */
+/* --- the card that ends up in chat ------------------------------------ */
 
 export function cardChat(f) {
   const T = (key, data = {}) => game.i18n.format(key, data);
@@ -19,12 +19,12 @@ export function cardChat(f) {
       ${row ? `<span class="cprx-card-row">${esc(row)}</span>` : ""}
     </header>`;
 
-  // Il mittente coperto resta coperto anche qui dentro: la busta e' nascosta
-  // e viene cancellata, ma finche' esiste il suo contenuto sta sui client di
-  // tutti, e scriverci il numero sarebbe stato darlo via.
+  // A hidden sender stays hidden in here too: the envelope is hidden and
+  // gets deleted, but while it exists its content is on everyone's
+  // clients, and writing the number in it would have given it away.
   const sender = f.anonymous ? T("CPRX.Unknown") : (f.fromName || f.from);
-  // In un gruppo il capo dall'altra parte non e' un numero ma un elenco: la
-  // scia dice il nome del gruppo e quanti sono.
+  // In a group the other party is not a number but a list: the trail says
+  // the group's name and how many they are.
   const head = f.idGroup
     ? `${f.nameGroup || T("CPRX.GroupTitle")} (${(f.members ?? []).length})`
     : (f.to ?? T("CPRX.Service"));

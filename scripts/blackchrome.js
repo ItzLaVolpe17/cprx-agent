@@ -1,6 +1,6 @@
 /**
- * Le App di Black Chrome con uno stato: 4Tify, MedScan, Ziggurat.
- * Fino alla 0.20 stava in meccaniche.js.
+ * The Black Chrome Apps with a state: 4Tify, MedScan, Ziggurat.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -19,22 +19,21 @@ export function statusFortify(actor) {
 /* --- MedScan --------------------------------------------------------- */
 
 /**
- * MedScan, dal manuale: 100 E$ per un'ora di specialista in linea, +1 alle
- * prove di Pronto Soccorso e Paramedico per Stabilizzare o fare un
- * Trattamento Rapido; 500 E$ per quattro ore, +1 a Chirurgia o Tecnologia
- * Medica — il tempo che serve a un trattamento, un'installazione, una
- * bioscultura o un intervento.
+ * MedScan, from the rulebook: 100 E$ for an hour of a specialist on the
+ * line, +1 to First Aid and Paramedic checks to Stabilize or perform a
+ * Quick Fix; 500 E$ for four hours, +1 to Surgery or Medical Tech — the
+ * time a treatment, an installation, a bodysculpt or an operation takes.
  *
- * `abilita` sono i nomi da cercare sulla scheda: il consulto vale per
- * quelle e per nessun'altra, ed e' quello che l'App deve dire in chiaro
- * invece di limitarsi a un timer.
+ * `uses` is the language key that names the skills the consultation helps
+ * with: it applies to those and no other, and that is what the App must say
+ * plainly instead of just showing a timer.
  */
 export const MEDSCAN_LEVELS = {
   ready: {
     price: 100, hours: 1, bonus: 1,
     label: "CPRX.MedscanReady",
     uses: "CPRX.MedscanUsesReady",
-    // Le chiavi vengono dal sistema, non da un'ipotesi: vedi EFFETTI.
+    // The keys come from the system, not from a guess: see EFFECTS.
     changes: [
       { key: "bonuses.firstAid", mode: 2, value: "1", priority: null },
       { key: "bonuses.paramedic", mode: 2, value: "1", priority: null }
@@ -58,9 +57,9 @@ export function statusMedscan(actor) {
 }
 
 /**
- * Un abbonato Trauma Team Executive usa l'App senza pagare. Il manuale
- * avverte che abusarne puo' costare l'abbonamento: quella e' una faccenda
- * da tavolo, non da codice — l'App si limita a non chiedere soldi.
+ * A Trauma Team Executive subscriber uses the App without paying. The
+ * rulebook warns that abusing it can cost the subscription: that is a table
+ * matter, not a code one — the App simply does not ask for money.
  */
 export function subscriberTrauma(actor) {
   if (actor?.getFlag(MODULE, "traumaExec")) return true;
@@ -71,8 +70,8 @@ export function subscriberTrauma(actor) {
 /* --- Ziggurat -------------------------------------------------------- */
 
 export const NAMES_EXPERT_LOCALE = /local expert|esperto locale|conoscenza locale/i;
-// Black Chrome, p. 14: +1 alle Prove di Conoscenza della Zona sui quartieri e
-// le comunita' della citta' coperta. Era +2, che non sta nel manuale.
+// Black Chrome, p. 14: +1 to Local Expert checks on the districts and
+// communities of the covered city. It was +2, which is not in the rulebook.
 export const ZIGGURAT_BONUS = 1;
 
 export function statusZiggurat(actor) {
@@ -81,13 +80,13 @@ export function statusZiggurat(actor) {
 }
 
 /**
- * Il Database Urbano del manuale: "uno sportello unico per informazioni su
- * una citta', dai ristoranti ai concerti al sex working". Quindi non un
- * bonus e basta — un elenco vero, che il master compila dalla sua console e
- * chi ha l'App consulta.
+ * The rulebook's City Database: "a one-stop shop for information on a
+ * city, from restaurants to concerts to sex work". So not just a bonus —
+ * a real list, which the master fills in from the console and whoever has
+ * the App consults.
  *
- * E' un'impostazione di mondo per la stessa ragione del casellario NCPD:
- * non appartiene a nessun personaggio, e vale per tutto il tavolo.
+ * It is a world setting for the same reason as the NCPD records: it
+ * belongs to no character, and holds for the whole table.
  */
 export const ZIGGURAT_CATEGORIES = {
   venues: "CPRX.ZigCatVenues",

@@ -1,7 +1,7 @@
 /**
- * Le chiamate: lo stato ricavato dalla catena, quelle dei PNG, i
- * recenti e le perse, e la sfida aperta dell'arena.
- * Fino alla 0.20 stava in rete.js.
+ * Calls: the state worked out from the chain, the NPCs' calls, the recents
+ * and the missed ones, and the arena's open challenge.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -26,38 +26,37 @@ import {
 } from "./traffic.js";
 
 /**
- * Lo stato della chiamata non e' scritto da nessuna parte: si ricava
- * dall'ultima catena di voci con lo stesso `idChiamata`. Cosi' uno squillo
- * senza risposta scade da solo, senza timer da fermare quando la finestra
- * si chiude.
+ * The call's state is written nowhere: it is worked out from the last
+ * chain of entries with the same `idCall`. That way an unanswered ring
+ * expires by itself, with no timer to stop when the window closes.
  *
- * **I capi sono N.** Una chiamata di gruppo e' la stessa cosa con dentro
- * `membri` — gli stessi numeri che portano i messaggi di gruppo — e lo stato
- * di ognuno si legge dalle sue voci: chi ha risposto, chi ha rifiutato, chi
- * ha riagganciato. Chi non compare sta ancora squillando.
+ * **There are N parties.** A group call is the same thing with `members`
+ * inside — the same numbers group messages carry — and each party's state
+ * is read from their entries: who answered, who declined, who hung up.
+ * Whoever does not appear is still ringing.
  *
- * La chiamata e' finita per me quando ho chiuso io, o quando non e' rimasto
- * nessun altro in linea.
+ * The call is over for me when I hung up, or when nobody else is left on
+ * the line.
  */
 export function callCurrent(actor) {
   return statusCall(traffic(actor), numberOf(actor), {
     hiddenNumbers: numbersHidden(actor),
-    // Un PNG del master non ha una scheda: quando chiama, sul display va
-    // il nome che il master gli ha dato, non dieci cifre.
+    // A master's NPC has no sheet: when it calls, the display shows the name
+    // the master gave it, not ten digits.
     nameOf: (n) => nameForNumber(actor, n) || actorForNumber(n)?.name
       || identityForNumber(n)?.name || n
   });
 }
 
 /**
- * La chiamata di un PNG del master. Stessa macchina di un Agent — le voci
- * sono le stesse, cambia solo da dove si leggono — e nessuna copertura: la
- * console vede i nomi, come per i messaggi.
+ * A master's NPC's call. The same machine as an Agent — the entries are the
+ * same, only where they are read from changes — and no hiding: the console
+ * sees the names, as for messages.
  *
- * Senza `id` cerca su **tutti** i PNG, prima quello attivo: il fixer
- * squilla anche mentre il master sta scrivendo come la poliziotta, e la
- * striscia deve dire a chi stanno telefonando. La chiamata porta
- * `identita`, l'id del PNG che risponde.
+ * Without `id` it searches **all** the NPCs, the active one first: the
+ * fixer rings even while the master is writing as the policewoman, and the
+ * strip must say who is being called. The call carries `identity`, the id
+ * of the NPC that answers.
  */
 export function callMaster(id = null) {
   const active = identityMaster();
@@ -76,10 +75,10 @@ export function callMaster(id = null) {
 }
 
 /**
- * Il traffico di un PNG del master: il suo archivio nell'impostazione di
- * mondo piu' le buste ancora in giro che lo toccano, come `traffico()` per
- * un attore. Senza le buste uno squillo al master si vedrebbe solo dopo
- * che il postino l'ha archiviato — e dopo 45 secondi non squilla piu'.
+ * A master's NPC's traffic: its archive in the world setting plus the
+ * envelopes still around that touch it, like `traffic()` for an actor.
+ * Without the envelopes a ring to the master would show only after the
+ * postman archived it — and after 45 seconds it no longer rings.
  */
 export function trafficMaster(id = null) {
   const master = identityMaster(id);
@@ -105,11 +104,11 @@ export function trafficMaster(id = null) {
 }
 
 /**
- * Quanto c'e' di nuovo per un PNG: messaggi non letti (per filo, con la
- * mappa `letti`) e mail non aperte. E' il pallino accanto al suo nome nella
- * console, e la somma su tutti e' il numero accanto alla voce Posta: un
- * giocatore che scrive al fixer mentre il master parla come la poliziotta
- * deve vedersi lo stesso.
+ * How much is new for an NPC: unread messages (per thread, with the
+ * `readMarks` map) and unopened mails. It is the dot next to its name in
+ * the console, and the sum over all is the number next to the Mail entry:
+ * a player writing to the fixer while the master speaks as the policewoman
+ * must show all the same.
  */
 export function newMaster(id = null) {
   const master = identityMaster(id);
@@ -131,9 +130,9 @@ export function newMaster(id = null) {
 }
 
 /**
- * Lo stato di una chiamata letto da una lista di voci, dal punto di vista
- * del numero `mio`. Non sa di chi sia il telefono: `chiamataCorrente()` gli
- * passa un Agent, `chiamataMaster()` il numero libero.
+ * A call's state read from a list of entries, from the point of view of
+ * the number `mine`. It does not know whose phone it is: `callCurrent()`
+ * passes it an Agent, `callMaster()` an NPC's number.
  */
 function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, nameOf = (n) => n } = {}) {
   const calls = entries.filter(v => v.type === TYPE.CALL);
@@ -143,8 +142,8 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
   const events = calls.filter(v => v.idCall === idCall);
   const opening = events[0];
 
-  // I membri sono quelli dell'ultima voce che li porta: chi si aggiunge in
-  // corsa manda una voce con l'elenco allargato.
+  // The members are those of the last entry that carries them: whoever joins
+  // midway sends an entry with the widened list.
   let members = [];
   for (const v of events) {
     const list = membersOf(v);
@@ -152,8 +151,8 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
   }
   if (!members.length) members = [opening.from, opening.to].filter(Boolean);
 
-  // `persa` la scrive chi annulla uno squillo a cui non ha risposto nessuno:
-  // vale per tutta la chiamata, non per un capo solo.
+  // `missed` is written by whoever cancels a ring nobody answered: it holds
+  // for the whole call, not for one party only.
   if (events.some(v => v.status === "missed")) return null;
 
   const statusOf = (number) => {
@@ -161,7 +160,7 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
     for (let i = his.length - 1; i >= 0; i -= 1) {
       if (["answer", "declined", "closed"].includes(his[i].status)) return his[i].status;
     }
-    // Chi ha aperto la chiamata e' in linea dal primo squillo.
+    // Whoever opened the call is on the line from the first ring.
     return normalizeNumber(opening.from) === number ? "answer" : "ring";
   };
 
@@ -172,7 +171,7 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
   const inLine = others.filter(a => a.status === "answer");
   const ring = others.filter(a => a.status === "ring");
 
-  // Nessuno in linea e nessuno che squilla piu': la chiamata e' finita.
+  // Nobody on the line and nobody ringing any more: the call is over.
   if (!inLine.length && !ring.length) return null;
 
   const answer = events.find(v => v.status === "answer");
@@ -184,20 +183,20 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
   const inIncoming = !outgoing && myStatus === "ring";
   const group = members.length > 2;
 
-  // Il capo di una chiamata a due: e' quello che finisce sul display.
+  // The other party of a two-way call: the one that ends up on the display.
   const number = outgoing ? (others[0]?.number ?? opening.to) : opening.from;
 
-  // Coperta se squilla anonima, ma anche se sto richiamando un filo coperto:
-  // il numero non lo conosco, e il display non deve insegnarmelo. In un
-  // gruppo non si copre niente: entrarci vuol dire mostrarsi.
+  // Hidden if it rings anonymously, but also if I am calling back a hidden
+  // thread: I do not know the number, and the display must not teach it to
+  // me. In a group nothing is hidden: joining means showing yourself.
   const hidden = covers && !group && !seeInLight()
     && ((!outgoing && !!opening.anonymous) || hiddenNumbers.has(number));
 
   return {
     idCall,
-    // «In linea» vuol dire che c'e' qualcun altro dall'altra parte: chi ha
-    // chiamato e' in linea per definizione, ma finche' non risponde nessuno
-    // la sua schermata deve dire «sto chiamando».
+    // "On the line" means someone else is at the other end: the caller is on
+    // the line by definition, but until someone answers their screen must
+    // say "calling".
     status: inLine.length ? "answer" : "ring",
     connected: inLine.length > 0 && myStatus === "answer",
     myStatus,
@@ -207,8 +206,8 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
     hidden,
     number,
     members,
-    // Chi ha riagganciato sparisce dall'elenco: e' uscito dalla stanza, e
-    // lasciarlo scritto farebbe sembrare che ci sia ancora.
+    // Whoever hung up leaves the list: they left the room, and leaving them
+    // written would make it look as if they were still there.
     participants: others.filter(a => a.status !== "closed" && a.status !== "declined").map(a => ({
       number: a.number,
       status: a.status,
@@ -218,8 +217,8 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
       labelNumber: (!group && hidden) ? "" : a.number
     })),
     labelNumber: hidden ? "" : (group ? "" : number),
-    // Il nome di una chiamata di gruppo conta chi c'e' adesso, non chi c'era
-    // all'inizio: se due se ne vanno, «Gruppo · 5» sarebbe una bugia.
+    // A group call's name counts who is there now, not who was there at the
+    // start: if two leave, "Group · 5" would be a lie.
     name: group
       ? (opening.nameGroup
           || nameGroupDefault([mio, ...inLine.map(a => a.number), ...ring.map(a => a.number)]))
@@ -233,9 +232,9 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
 }
 
 /**
- * Manda una voce di chiamata a tutti i capi: una busta sola, come per i
- * messaggi di gruppo. Vale anche per la telefonata a due — li' `membri` ha
- * due numeri e cambia solo quello.
+ * Sends a call entry to every party: one envelope, as for group messages.
+ * It holds for a two-way call too — there `members` has two numbers and
+ * only that changes.
  */
 export async function sendCall({
   idCall, status, members = [], from: da, fromActor = null, fromName = "", fromMaster = false,
@@ -264,8 +263,8 @@ export async function sendCall({
     status,
     idCall,
     from: mio,
-    // A due capi il destinatario resta scritto: e' quello che leggono le
-    // viste vecchie e il registro di sistema.
+    // With two parties the recipient stays written: it is what the old views
+    // and the system log read.
     to: group ? null : recipients[0],
     members: numbers,
     idGroup,
@@ -277,20 +276,20 @@ export async function sendCall({
     toActor: group ? null : actors[0] ?? null,
     toActors: group ? actors : actors.slice(1),
     toMaster,
-    // In un gruppo il numero non si copre, come per i messaggi.
+    // In a group the number is not hidden, as for messages.
     anonymous: group ? false : anonymous
   });
   return true;
 }
 
-/** «mm:ss» da un istante in millisecondi veri: il cronometro di una telefonata. */
+/** "mm:ss" from an instant in real milliseconds: a phone call's stopwatch. */
 export function durationFrom(da) {
   if (!da) return "00:00";
   const seconds = Math.max(0, Math.round((now() - da) / 1000));
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** Come si chiama, a schermo, l'esito di una telefonata. */
+/** What a phone call's outcome is called on screen. */
 export const OUTCOME_CALL = {
   done: "CPRX.CallDone",
   received: "CPRX.CallReceived",
@@ -298,12 +297,12 @@ export const OUTCOME_CALL = {
 };
 
 /**
- * Lo storico delle chiamate, dalla piu' recente. Una telefonata e' fatta di
- * piu' voci con lo stesso `idChiamata`: qui diventano una riga sola, con
- * l'esito ricavato dalla catena — persa se non c'e' mai stata una risposta.
+ * The call history, most recent first. A phone call is made of several
+ * entries with the same `idCall`: here they become one row, with the
+ * outcome worked out from the chain — missed if there never was an answer.
  *
- * Sta qui e non nei messaggi: su un telefono le chiamate stanno nel telefono.
- * La copertura la applica chi rende (`#coperto()`), come ovunque.
+ * It lives here and not in the messages: on a phone, calls live in the
+ * phone. Hiding is applied by whoever renders (`_hidden()`), as everywhere.
  */
 export function callsRecent(actor, howMany = 40) {
   const rows = new Map();
@@ -349,7 +348,7 @@ export function callsRecent(actor, howMany = 40) {
     }));
 }
 
-/** Quante chiamate perse non ancora guardate: il pallino sull'icona Phone. */
+/** How many missed calls not yet seen: the dot on the Phone icon. */
 export function callsMissed(actor) {
   const seen = Number(actor?.getFlag(MODULE, "callsViews")) || 0;
   return callsRecent(actor)

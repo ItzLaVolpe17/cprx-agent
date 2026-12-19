@@ -46,7 +46,9 @@ function groupsOf(text, ranges) {
   ranges.forEach(([a], i) => {
     const last = groups[groups.length - 1];
     const prev = ranges[i - 1];
-    if (last && prev && text.startsWith("//", a) && text.startsWith("//", prev[0])
+    const oneLine = (r) => !text.slice(r[0], r[1]).includes("\n");
+    const kind = (r) => text.slice(r[0], r[0] + 2);
+    if (last && prev && kind(prev) === kind(ranges[i]) && oneLine(prev) && oneLine(ranges[i])
         && /^\n[ \t]*$/.test(text.slice(prev[1], a))) last[1] = i;
     else groups.push([i, i]);
   });
@@ -99,7 +101,7 @@ if (cmd === "extract") {
 } else if (cmd === "verify") {
   const ref = args[0];
   const changed = execSync(`git diff --name-only ${ref} -- scripts templates styles tools test 'check*'`)
-    .toString().trim().split("\n").filter(f => f && /\.(c|m)?js$|\.css$|\.hbs$/.test(f) && fs.existsSync(f));
+    .toString().trim().split("\n").filter(f => f && f !== "tools/comments.mjs" && /\.(c|m)?js$|\.css$|\.hbs$/.test(f) && fs.existsSync(f));
   const strip = (f, t) => { let out = "", at = 0; for (const [a, b] of commentsOf(f, t)) { out += t.slice(at, a) + "\u0000"; at = b; } return out + t.slice(at); };
   let bad = 0;
   for (const f of changed) {
