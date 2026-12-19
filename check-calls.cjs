@@ -368,6 +368,41 @@ test("a group call: who answered, who rings, who left", () => {
   equal(f.callCurrent(V), null, "nobody on the line and the ring expired");
 });
 
+test("a group ring expires for every callee when nobody answers", () => {
+  const members = ["555-0001", "555-0002", "555-0003"];
+  V.entries = [call("k8", "ring", "555-0002", "555-0003", T0, { members })];
+  world.clock = T0 + 10 * SECOND;
+  const c = f.callCurrent(V);
+  equal([c.group, c.inIncoming, c.expiresIn], [true, true, f.DURATION_RING - 10 * SECOND], "ringing");
+  world.clock = T0 + f.DURATION_RING + 1;
+  equal(f.callCurrent(V), null, "after the ring time");
+});
+
+test("a group ring keeps ringing while someone else is on the line", () => {
+  const members = ["555-0001", "555-0002", "555-0003"];
+  V.entries = [
+    call("k9", "ring", "555-0002", "555-0003", T0, { members }),
+    call("k9", "answer", "555-0003", "555-0002", T0 + SECOND, { members })
+  ];
+  world.clock = T0 + 5 * MINUTE;
+  const c = f.callCurrent(V);
+  equal([c.inIncoming, c.expiresIn], [true, 0], "still ringing, no expiry");
+});
+
+test("when the only one who answered leaves, the ring is over for everybody", () => {
+  const members = ["555-0001", "555-0002", "555-0003"];
+  const chain = [
+    call("k10", "ring", "555-0002", "555-0003", T0, { members }),
+    call("k10", "answer", "555-0003", "555-0002", T0 + 5 * SECOND, { members }),
+    call("k10", "closed", "555-0003", "555-0002", T0 + 2 * MINUTE, { members })
+  ];
+  world.clock = T0 + 2 * MINUTE + SECOND;
+  V.entries = chain;
+  equal(f.callCurrent(V), null, "the callee still ringing");
+  JUDY.entries = chain;
+  equal(f.callCurrent(JUDY), null, "the caller");
+});
+
 test("the stopwatch", () => {
   world.clock = T0 + 83 * SECOND;
   equal(f.durationFrom(T0), "01:23", "mm:ss");

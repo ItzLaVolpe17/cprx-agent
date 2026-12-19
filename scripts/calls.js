@@ -174,12 +174,16 @@ function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = tru
   // Nobody on the line and nobody ringing any more: the call is over.
   if (!inLine.length && !ring.length) return null;
 
-  // Until somebody answers the call rings, on every phone: the caller counts
-  // as on the line from the first ring, so `inLine` alone never let the
-  // receiver's ring expire. After DURATION_RING it is over everywhere with
-  // no message needed — the caller may have closed the browser (trap 10).
+  // The call only rings until somebody other than the caller is on the line
+  // — now, me included, not "somebody answered once": the caller counts as
+  // on the line from the first ring, and in a group whoever answered may
+  // have left. While nobody else is there, DURATION_RING ends the call on
+  // every phone with no message needed: the caller may have closed the
+  // browser (trap 10).
   const answer = events.find(v => v.status === "answer");
-  const ringing = !inLine.length || !answer;
+  const caller = normalizeNumber(opening.from);
+  const ringing = ![...others, { number: myNumber, status: myStatus }]
+    .some(a => a.status === "answer" && a.number !== caller);
   const expired = ringing && now() - opening.when > DURATION_RING;
   if (expired) return null;
   if (answer && now() - answer.when > DURATION_MAX_CALL) return null;
