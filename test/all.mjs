@@ -32,15 +32,15 @@ const languages = {
 };
 
 const file = [
-  "verifica-moduli.mjs", "verifica-import.cjs", "verifica.cjs", "verifica-tempo.cjs",
-  "verifica-soldi.cjs", "verifica-roach.cjs", "verifica-garden.cjs", "verifica-elflines.cjs",
-  "verifica-png.cjs", "verifica-qg.cjs", "verifica-note.cjs", "verifica-backup.cjs",
-  "verifica-sessione.cjs", "verifica-dlc.cjs", "verifica-code.cjs",
-  "verifica-compat.mjs"
+  "check-modules.mjs", "check-imports.cjs", "check.cjs", "check-time.cjs",
+  "check-money.cjs", "check-roach.cjs", "check-garden.cjs", "check-elflines.cjs",
+  "check-npc.cjs", "check-hq.cjs", "check-notes.cjs", "check-backup.cjs",
+  "check-session.cjs", "check-dlc.cjs", "check-queues.cjs",
+  "check-compat.mjs"
 ].map(f => ({ name: f, args: [f] }));
 
-const bench = { name: "banco (html)", args: ["test/banco/banco.mjs", "--only-html"] };
-const round = { name: "giro di tutte le viste", args: ["test/banco/giro.mjs"] };
+const bench = { name: "banco (html)", args: ["test/bench/bench.mjs", "--only-html"] };
+const round = { name: "giro di tutte le viste", args: ["test/bench/tour.mjs"] };
 
 for (const step of [...pieces, languages, ...file, bench, round]) {
   const outcome = spawnSync(process.execPath, step.args, {

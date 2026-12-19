@@ -11,7 +11,7 @@
  * ESLint non sta nel repository, come Handlebars: si installa fuori e si
  * passa con NODE_PATH.
  *
- *     NODE_PATH=<cartella>/node_modules node verifica-import.cjs
+ *     NODE_PATH=<cartella>/node_modules node check-imports.cjs
  */
 
 const fs = require("fs");

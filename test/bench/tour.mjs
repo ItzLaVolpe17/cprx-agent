@@ -2,7 +2,7 @@
  * Il giro di tutte le viste: il contesto di ogni schermata, costruito dal
  * vero codice del modulo e reso col vero template.
  *
- * Il banco visivo (`banco.mjs`) fotografa quattordici scene scelte, con gli
+ * Il banco visivo (`bench.mjs`) fotografa quattordici scene scelte, con gli
  * screenshot. Questo giro non fa screenshot ma passa da **tutte**: ogni App
  * dell'Agent, i moduli delle App con elenco, le linguette di Phone, le viste
  * che coprono lo schermo (guasto, setup, blocco), e ogni linguetta della
@@ -10,8 +10,8 @@
  * spostato male in una vista che il banco non fotografa lo prende questo
  * giro, con un errore o con un HTML diverso.
  *
- *   node test/banco/giro.mjs              confronta con test/visivo/giro/
- *   node test/banco/giro.mjs --fotografa  riscrive i riferimenti
+ *   node test/bench/tour.mjs              confronta con test/visual/tour/
+ *   node test/bench/tour.mjs --fotografa  riscrive i riferimenti
  *
  * Una vista che oggi si rompe non si nasconde: il riferimento registra
  * l'errore, e lo spostamento deve romperla allo stesso modo.
@@ -23,13 +23,13 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { installFoundry } from "./foundry-finto.mjs";
-import { createOthers, createZero } from "./scene.mjs";
+import { installFoundry } from "./fake-foundry.mjs";
+import { createOthers, createZero } from "./scenes.mjs";
 
 const require = createRequire(import.meta.url);
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(QUI, "../..");
-const REFERENCES = path.join(ROOT, "test/visivo/giro");
+const REFERENCES = path.join(ROOT, "test/visual/tour");
 const SNAPSHOT = process.argv.includes("--snapshot");
 
 const { hookInit } = installFoundry({ root: ROOT, language: "en" });
@@ -56,7 +56,7 @@ Handlebars.registerHelper("localize", (key, options) => {
   return Object.keys(data).length ? game.i18n.format(key, data) : game.i18n.localize(key);
 });
 const read = (name) => fs.readFileSync(path.join(ROOT, "templates", name), "utf8");
-require("../parziali.cjs").registerPartials(Handlebars, ROOT);
+require("../partials.cjs").registerPartials(Handlebars, ROOT);
 const templateAgent = Handlebars.compile(read("phone.hbs"));
 const templateMaster = Handlebars.compile(read("console.hbs"));
 

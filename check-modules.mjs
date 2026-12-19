@@ -15,7 +15,7 @@
  * Non prova niente di quello che succede dopo il caricamento: i globali
  * finti rispondono a tutto e non fanno niente.
  *
- *     node verifica-moduli.mjs
+ *     node check-modules.mjs
  */
 
 const hooked = [];

@@ -2,17 +2,17 @@
  * Prova il giro dei soldi fuori da Foundry: addebiti, rimborsi, accrediti
  * che viaggiano sulla busta, abbonamenti mensili.
  *
- * Come `verifica-tempo.cjs`, **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle, dentro un mondo finto che ha solo quello
+ * Come `check-time.cjs`, **non ricopia niente**: le funzioni si estraggono
+ * dal modulo (`check-source.cjs`) e si eseguono quelle, dentro un mondo finto che ha solo quello
  * che serve — un attore con `system.wealth`, i suoi flag e, a scelta,
  * `deltaLedgerProperty()` come lo espone `cyberpunk-red-core`.
  *
- *     node verifica-soldi.cjs
+ *     node check-money.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 /** Da `function` (o `async function`) fino alla graffa in colonna zero. */
 function extract(name) {

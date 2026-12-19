@@ -4,10 +4,10 @@
  *
  * I dati sono **voluti**: una rubrica di otto voci, un filo con bolle mie e
  * altrui, chiamate perse e rifiutate, notifiche di ogni genere. Con i dati
- * minimi di `verifica.cjs` le schermate escono vuote, e una schermata vuota
+ * minimi di `check.cjs` le schermate escono vuote, e una schermata vuota
  * non dice niente su come sta il CSS.
  */
-import { NOW, ActorFake } from "./foundry-finto.mjs";
+import { NOW, ActorFake } from "./fake-foundry.mjs";
 
 const MINUTE = 60_000;
 const ORA = 60 * MINUTE;

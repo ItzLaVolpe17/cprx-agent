@@ -4,16 +4,16 @@
  * IAAA, le coperture di 4Tify e la scala dei VD.
  *
  * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle.
+ * dal modulo (`check-source.cjs`) e si eseguono quelle.
  *
- *     node verifica-dlc.cjs
+ *     node check-dlc.cjs
  */
 
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);

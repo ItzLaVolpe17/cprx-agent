@@ -4,14 +4,14 @@
  * volte non cambi niente — una busta in giacenza puo' passare due volte.
  *
  * Come le altre verifiche **non ricopia niente**: `opGarden()` si estrae dal
- * modulo (`verifica-sorgente.cjs`) e si esegue quella.
+ * modulo (`check-source.cjs`) e si esegue quella.
  *
- *     node verifica-garden.cjs
+ *     node check-garden.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);

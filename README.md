@@ -40,7 +40,7 @@ L'elenco completo, e cosa prova ognuna, sta in CLAUDE.md alla sezione
 «Verifiche prima di consegnare una modifica». Lo stesso giro lo fa il
 workflow di release: una versione che non passa non esce.
 
-`verifica.cjs` ha bisogno di Handlebars e `verifica-import.cjs` di ESLint.
+`check.cjs` ha bisogno di Handlebars e `check-imports.cjs` di ESLint.
 Nessuno dei due sta nel repository: si installano fuori
 (`npm install --prefix <cartella> handlebars@4.7.8 eslint@9.17.0`) e si
 passano con `NODE_PATH=<cartella>/node_modules`. Su Windows Handlebars lo

@@ -149,7 +149,7 @@ export function installFoundry({ root, language = "en" }) {
     messages: new Collection(),
     packs: new Collection(),
     // Il contatore del mondo vale l'ora del banco in secondi: con `dataZero`
-    // al 1970 (lo mette banco.mjs) la data di Night City e' quella di `ADESSO`.
+    // al 1970 (lo mette bench.mjs) la data di Night City e' quella di `ADESSO`.
     time: { worldTime: Math.floor(NOW / 1000), advance: async () => {} },
     system: { id: "cyberpunk-red-core" },
     modules: new Map([["cprx-agent", { id: "cprx-agent", active: true }]])
@@ -169,7 +169,7 @@ export function installFoundry({ root, language = "en" }) {
   globalThis.CONFIG = {};
   // Il browser, quanto ne tocca `agent.js` mentre si carica: un ascoltatore
   // sul ridimensionamento della finestra, che qui non scatta mai.
-  // I parziali li registra il banco da se' (test/parziali.cjs).
+  // I parziali li registra il banco da se' (test/partials.cjs).
   globalThis.loadTemplates = async () => {};
   globalThis.window = globalThis;
   globalThis.addEventListener = silence;

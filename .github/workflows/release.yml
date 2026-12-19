@@ -51,7 +51,7 @@ jobs:
           # Handlebars 4.7.8 (quella di Foundry v12), ESLint e il resto stanno
           # in package.json, alle versioni esatte del lockfile.
           npm ci --ignore-scripts
-          # Tutto il giro di test/tutto.mjs: sintassi dei pezzi, prove sulle
+          # Tutto il giro di test/all.mjs: sintassi dei pezzi, prove sulle
           # funzioni pure, fotografie dei template e banco senza screenshot.
           npm test
 

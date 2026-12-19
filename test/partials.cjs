@@ -2,7 +2,7 @@
  * Registra in Handlebars i parziali dei template, con il nome che hanno in
  * Foundry (`modules/cprx-agent/templates/phone/bank.hbs`): le viste stanno
  * in sottocartelle di templates/, e agent.hbs e master.hbs le chiamano con
- * `{{> "..."}}`. Lo usano verifica.cjs, il banco e il giro.
+ * `{{> "..."}}`. Lo usano check.cjs, il banco e il giro.
  *
  * Torna l'elenco dei nomi registrati, che deve essere uguale a PARZIALI in
  * comune.js: e' quello che Foundry carica davvero.

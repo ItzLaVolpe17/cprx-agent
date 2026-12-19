@@ -3,16 +3,16 @@
  * crearli, sceglierli, toglierli, e soprattutto che la posta di uno non
  * finisca nell'archivio di un altro.
  *
- * Come `verifica-soldi.cjs`, **non ricopia niente**: le funzioni si
- * estraggono dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle, dentro un mondo finto con
+ * Come `check-money.cjs`, **non ricopia niente**: le funzioni si
+ * estraggono dal modulo (`check-source.cjs`) e si eseguono quelle, dentro un mondo finto con
  * un'impostazione `identitaMaster` vera e un paio di attori con un numero.
  *
- *     node verifica-png.cjs
+ *     node check-npc.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);

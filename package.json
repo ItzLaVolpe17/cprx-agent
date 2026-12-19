@@ -4,12 +4,12 @@
   "type": "module",
   "description": "Strumenti di prova del modulo: non vengono caricati da Foundry.",
   "scripts": {
-    "test": "node test/tutto.mjs",
-    "verifica": "node verifica.cjs",
-    "verifica-tempo": "node verifica-tempo.cjs",
-    "fotografa": "node verifica.cjs --fotografa",
-    "banco": "node test/banco/banco.mjs",
-    "banco:fotografa": "node test/banco/banco.mjs --fotografa"
+    "test": "node test/all.mjs",
+    "check": "node check.cjs",
+    "check-time": "node check-time.cjs",
+    "snapshot": "node check.cjs --snapshot",
+    "bench": "node test/bench/bench.mjs",
+    "bench:snapshot": "node test/bench/bench.mjs --snapshot"
   },
   "devDependencies": {
     "@fontsource/rajdhani": "5.1.0",

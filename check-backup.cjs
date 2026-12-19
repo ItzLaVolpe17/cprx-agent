@@ -4,14 +4,14 @@
  * scritto a mano non porti sulla scheda niente di storto.
  *
  * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`verifica-sorgente.cjs`) e si esegue quelle.
+ * dal modulo (`check-source.cjs`) e si esegue quelle.
  *
- *     node verifica-backup.cjs
+ *     node check-backup.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);

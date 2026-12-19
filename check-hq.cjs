@@ -6,14 +6,14 @@
  * categoria piu' in basso e i livelli del Sostegno che si rimpiazzano.
  *
  * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`verifica-sorgente.cjs`) e si esegue quelle.
+ * dal modulo (`check-source.cjs`) e si esegue quelle.
  *
- *     node verifica-qg.cjs
+ *     node check-hq.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);

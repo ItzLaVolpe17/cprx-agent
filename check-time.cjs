@@ -1,7 +1,7 @@
 /**
  * Prova l'aritmetica del calendario fuori da Foundry.
  *
- * Le funzioni **non sono ricopiate qui**: si estraggono dal modulo (`verifica-sorgente.cjs`) e si
+ * Le funzioni **non sono ricopiate qui**: si estraggono dal modulo (`check-source.cjs`) e si
  * eseguono quelle. Una copia si sarebbe scollata dal codice vero al primo
  * ritocco, e una prova che passa mentre il modulo e' rotto e' peggio di
  * nessuna prova.
@@ -10,12 +10,12 @@
  * `Date` e un'impostazione. Il resto del modulo non viene caricato: qui non
  * c'e' Foundry, e non serve.
  *
- *     node verifica-tempo.cjs
+ *     node check-time.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 /**
  * Le funzioni da provare, prese per nome dal sorgente. Si taglia dalla

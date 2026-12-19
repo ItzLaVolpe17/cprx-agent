@@ -34,7 +34,7 @@ scripts/<dominio>.js   un file per dominio, trentasei: la rete (rete, png,
                        incarichi, sessione) e le meccaniche (effetti,
                        arena, blackchrome, dlc, roach, elflines, garden,
                        sentinel, braindance, catalogo, dati). L'elenco in
-                       ordine sta in verifica-sorgente.cjs
+                       ordine sta in check-source.cjs
 scripts/phone.js    la classe Agent: ciclo di vita, smistamento delle viste
 scripts/finestra/      i metodi dell'Agent, un file per vista, montati
                        sulla classe con mescola()
@@ -49,29 +49,29 @@ styles/NN-*.css        temi e presentazione, diciotto fogli: il numero
                        davanti e' l'ordine della cascata
 lang/it.json           testi italiani
 lang/en.json           testi inglesi
-verifica.cjs           rende ogni vista fuori da Foundry, non viene caricato
-verifica-tempo.cjs     prova l'aritmetica del calendario, sempre fuori
-verifica-soldi.cjs     prova il giro dei soldi, sempre fuori
-verifica-roach.cjs     prova il motore di Roach Race, sempre fuori
-verifica-garden.cjs    prova la bacheca di Garden, sempre fuori
-verifica-elflines.cjs  prova le regole di Elflines Online, sempre fuori
-verifica-png.cjs       prova i PNG del master e dove va la loro posta
-verifica-qg.cjs        prova le regole del Quartier Generale
-verifica-note.cjs      prova la formattazione delle note
-verifica-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
-verifica-sessione.cjs  prova il riepilogo della sessione
-verifica-dlc.cjs       prova HusTool, Alex, Big IAAA e le coperture di 4Tify
-verifica-code.cjs      prova le code, la guardia sul doppio clic, l'ora del server e i ridisegni raccolti
-verifica-compat.mjs    prova le quattro funzioni di compat.js con le forme di Foundry
-verifica-sorgente.cjs  rimette in fila i pezzi per le verifiche qui sopra
-verifica-moduli.mjs    carica il modulo vero con globali finti
-verifica-import.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
+check.cjs           rende ogni vista fuori da Foundry, non viene caricato
+check-time.cjs     prova l'aritmetica del calendario, sempre fuori
+check-money.cjs     prova il giro dei soldi, sempre fuori
+check-roach.cjs     prova il motore di Roach Race, sempre fuori
+check-garden.cjs    prova la bacheca di Garden, sempre fuori
+check-elflines.cjs  prova le regole di Elflines Online, sempre fuori
+check-npc.cjs       prova i PNG del master e dove va la loro posta
+check-hq.cjs        prova le regole del Quartier Generale
+check-notes.cjs      prova la formattazione delle note
+check-backup.cjs    prova cosa viaggia in un Agent esportato e chi lo importa
+check-session.cjs  prova il riepilogo della sessione
+check-dlc.cjs       prova HusTool, Alex, Big IAAA e le coperture di 4Tify
+check-queues.cjs      prova le code, la guardia sul doppio clic, l'ora del server e i ridisegni raccolti
+check-compat.mjs    prova le quattro funzioni di compat.js con le forme di Foundry
+check-source.cjs  rimette in fila i pezzi per le verifiche qui sopra
+check-modules.mjs    carica il modulo vero con globali finti
+check-imports.cjs    ogni pezzo importa quello che usa (ESLint, no-undef)
 package.json           solo strumenti di prova: Foundry non lo legge
-test/tutto.mjs         tutte le verifiche in fila: `npm test`
-test/banco/giro.mjs    il contesto di ogni vista, reso e confrontato
-test/istantanee/       le fotografie dell'HTML di verifica.cjs
-test/banco/            il banco visivo: Foundry finto, scene, giro
-test/visivo/           riferimenti del banco: HTML e screenshot
+test/all.mjs         tutte le verifiche in fila: `npm test`
+test/bench/tour.mjs    il contesto di ogni vista, reso e confrontato
+test/snapshots/       le fotografie dell'HTML di check.cjs
+test/bench/            il banco visivo: Foundry finto, scene, giro
+test/visual/           riferimenti del banco: HTML e screenshot
 docs/plan.md           il piano del refactor, della traduzione e del restyling
 assets/sfondi/         gli sfondi: un elenco chiuso, niente FilePicker
 ```
@@ -92,7 +92,7 @@ Le regole:
 
 - **nel manifest c'è solo `agent.js`**: gli altri li carica lui con gli
   `import`. Un pezzo nuovo non va in `esmodules`, va importato — e va
-  aggiunto all'elenco di `verifica-sorgente.cjs`, che si rifiuta di partire
+  aggiunto all'elenco di `check-source.cjs`, che si rifiuta di partire
   se in `scripts/` c'è un file che non conosce. L'ordine di quell'elenco
   conta per le prove: i `verifica-*.cjs` eseguono i pezzi in fila, e una
   costante deve venire prima di chi la usa al primo livello;
@@ -102,7 +102,7 @@ Le regole:
   di primo livello calcolata chiamando un altro pezzo (`const X =
   funzioneDiAltrove()`) può trovare quel pezzo non ancora caricato. Si
   calcola dentro una funzione, o si mette nel pezzo che la usa. È il caso
-  che `verifica-moduli.mjs` prende;
+  che `check-modules.mjs` prende;
 - **un import si legge e basta**: un `let` di primo livello si riassegna
   solo nel suo file (`CATALOGO` in `catalogo.js`). Da fuori si passa da
   una funzione, come `api.svuotaCatalogo()`;
@@ -312,7 +312,7 @@ l'ultima è cominciata più di dodici ore prima (`SESSIONE_SCADE`): un master
 che si scorda di premere non deve trovarsi il riepilogo di tre serate
 insieme. Il tasto «Nuova sessione» c'è comunque.
 
-I conti sono di `riassuntoSessione()`, pura, che `verifica-sessione.cjs`
+I conti sono di `riassuntoSessione()`, pura, che `check-session.cjs`
 prova: una chiamata conta una volta anche se nel filo è una catena di
 squillo, risposta e chiusura, e una voce passata due volte dalla giacenza
 conta una volta sola (`idVoce`).
@@ -434,7 +434,7 @@ stato saltato. Il nome nel file si sfugge prima di finire nella conferma, che
 aggiornamenti — prima toglie, poi scrive — perché in uno solo Foundry fonde
 gli oggetti, e una `casa` importata si sarebbe mescolata con quella di
 prima. Il file porta `formato` e `versione`: un file di una versione più
-nuova del modulo si rifiuta invece di indovinare. `verifica-backup.cjs`
+nuova del modulo si rifiuta invece di indovinare. `check-backup.cjs`
 prova tutti questi casi.
 
 ## La schermata di blocco
@@ -528,7 +528,7 @@ Banca della console.
 casa e vitto, le App a canone installate, l'abbonamento a Elflines (a zero
 se il vitto lo comprende). `scadenzeDelMese()` rifà gli stessi conti di
 `riscuotiMese()` e `rinnovaAbbonamenti()` senza scrivere niente — chi
-cambia una di quelle due cambia anche questa, e `verifica-soldi.cjs`
+cambia una di quelle due cambia anche questa, e `check-money.cjs`
 controlla che la cifra annunciata sia quella addebitata. Il pannello dice
 se i soldi non bastano, se c'è un arretrato (col tasto per House), se il
 master riscuote a mano (`mesiAuto` spento) o se il personaggio non è nel
@@ -689,7 +689,7 @@ tutti al monospaziato.
 **Nessun testo sotto i 10 pixel** (`0.625rem`). Etichette e sigle in
 monospaziato maiuscolo scendevano fino a 6: su un monitor da 1080p non si
 leggevano, e su un Mac sembravano a posto (trappola 56). Lo controlla
-`verifica.cjs`, quindi una misura nuova più piccola non passa.
+`check.cjs`, quindi una misura nuova più piccola non passa.
 
 Otto pezzi ricorrono ovunque e stanno in un posto solo, sotto «i pezzi che
 ricorrono in ogni App»:
@@ -1163,7 +1163,7 @@ Ogni cambiamento è un ordine e passa da una funzione pura sola,
 `opQg(qg, ordine)`, che torna `{ qg }` o `{ errore }` — come `opGarden()`.
 La usano la console (`_eseguiQg()`, che scrive e avvisa il tavolo) e
 l'App, a secco, per non far partire una proposta che non passerebbe.
-`verifica-qg.cjs` la prova.
+`check-hq.cjs` la prova.
 
 Gli avvisi passano da `segnaAvviso()` con `app: "qg"`: punti arrivati e
 migliorie nuove squillano a tutto il tavolo, una proposta rifiutata lo
@@ -1391,7 +1391,7 @@ sbagliato.
 quindi nessun segno scritto dal giocatore arriva al DOM come marcatura. È
 l'unico posto dove il template usa la triplice graffa su un testo di un
 giocatore (vedi la trappola 52). Le regole stanno in `comune.js` accanto a
-`esc()`, e `verifica-note.cjs` prova anche i tag scritti a mano.
+`esc()`, e `check-notes.cjs` prova anche i tag scritti a mano.
 
 `formatta: true` sulla voce di `APP` accende tutto questo: un'altra App a
 elenco che lo volesse lo aggiunge lì.
@@ -2035,7 +2035,7 @@ Detto questo, la regola che vale è: **il numero coperto non finisce mai in
 qualcosa che l'utente legge.** Nei `data-numero` sì — servono a instradare —
 ma mai in un testo reso, e mai dentro un campo di modulo. Per questo i
 recenti del telefono aprono il filo invece di riempire il display: scriverci
-dentro il numero sarebbe stato mostrarlo. `verifica.cjs` controlla proprio
+dentro il numero sarebbe stato mostrarlo. `check.cjs` controlla proprio
 questo: toglie gli attributi `data-numero` dalla resa e cerca il numero in
 quello che resta (`_vietato`).
 
@@ -2449,7 +2449,7 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
 56. **Sul Retina il testo minuscolo sembra leggibile.** Uno schermo a
     densità doppia disegna nitida anche una scritta da 7 pixel, e una
     revisione fatta guardando un Mac non la segnala. Il minimo è
-    **0.625rem (10 pixel)**, e lo controlla `verifica.cjs` sul foglio di
+    **0.625rem (10 pixel)**, e lo controlla `check.cjs` sul foglio di
     stile: una regola sotto quella misura fa fallire la verifica. L'unica
     eccezione sono le lettere sotto le cifre del tastierino, che sono
     decorazione.
@@ -2505,7 +2505,7 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     chiama con `{{> "modules/cprx-agent/templates/..."}}` a **colonna zero**:
     un parziale chiamato con degli spazi davanti viene rientrato riga per
     riga, e la resa cambia. Foundry non può leggere una cartella, quindi il
-    file va anche in `PARZIALI` (`comune.js`): `verifica.cjs` controlla che
+    file va anche in `PARZIALI` (`comune.js`): `check.cjs` controlla che
     l'elenco e i file coincidano. Le finestre aspettano `caricaParziali()` in
     `_preRender`, così chi apre l'Agent appena caricato il mondo non trova
     un parziale che non è ancora arrivato.
@@ -2517,7 +2517,7 @@ contante. C'è un'impostazione di mondo per forzare il percorso a mano.
     nell'ordine di `styles` in `module.json`, e a parità di peso vince la
     regola che viene dopo: spostare un blocco da un file a un altro più
     avanti o più indietro può cambiare chi vince (trappole 4, 32, 36). Il
-    numero davanti al nome è l'ordine, e `verifica.cjs` controlla che il
+    numero davanti al nome è l'ordine, e `check.cjs` controlla che il
     manifest li elenchi tutti e in quell'ordine. Un foglio nuovo prende il
     numero del posto dove deve stare. L'`@import` dei caratteri deve
     restare in cima a `01-base.css`: un `@import` dopo una regola non vale.
@@ -2634,7 +2634,7 @@ Le regole, e dove stanno nel codice (`ELO_*` in `elflines.js`):
   consumano una a testa. La Breccia ne dà una a settimana di gioco
   (`settimanaDiGioco()`). Il nome della pietra sono le sillabe in elfico
   antico, in ordine alfabetico **inverso del nome inglese** — l'esempio del
-  manuale, Zazzowavifizz, sta in `verifica-elflines.cjs`. I nomi degli
+  manuale, Zazzowavifizz, sta in `check-elflines.cjs`. I nomi degli
   incantesimi sono tradotti; l'ordine resta quello inglese, altrimenti la
   stessa pietra avrebbe due nomi.
 
@@ -2797,7 +2797,7 @@ Il conto alla rovescia e le corsie si muovono scrivendo sul DOM
 c'è solo quando cambia la fase — al via e all'arrivo. È lo stesso schema
 degli orologi, e l'intervallo va fermato alla chiusura.
 
-`verifica-roach.cjs` prova le funzioni pure: stesso seme stessa corsa, la
+`check-roach.cjs` prova le funzioni pure: stesso seme stessa corsa, la
 gara che finisce sempre fra 10 e 60 secondi, almeno quattro puntate per
 scarafaggio dall'apertura, la rete che cresce durante l'attesa e si ferma al
 via, le puntate tardive scartate.
@@ -3038,8 +3038,8 @@ Le regole, tutte in `archivio.js`:
 
 Dove i conti erano a mano, ora li fa `cambiPerArchiviare()`, pura: cosa
 mandare per aggiungere una voce e togliere le più vecchie, o `null` se la
-voce c'è già o è lei quella di troppo. La provano `verifica-backup.cjs` e,
-con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
+voce c'è già o è lei quella di troppo. La provano `check-backup.cjs` e,
+con una scheda finta che aggiorna come Foundry, `check-queues.cjs`.
 
 ## Limiti noti
 
@@ -3098,7 +3098,7 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   `azioni`, la sua riga in `VISTE` (`finestra.js`), la riga corrispondente
   nello `switch` di `_prepareContext`, e un parziale
   `templates/agent/nome.hbs` col blocco `{{#if vistaNome}}`, chiamato dalla
-  scocca e messo in `PARZIALI`. E una voce nel giro (`test/banco/giro.mjs`).
+  scocca e messo in `PARZIALI`. E una voce nel giro (`test/bench/tour.mjs`).
   Senza `vista` l'App mostra solo la sua scheda.
 - **Nuovo tipo di traffico:** una voce in `TIPO` (`comune.js`), e la decisione se sta in
   `TIPI_DA_ARCHIVIARE` (resta nel filo) o se è un ordine di servizio che si
@@ -3115,34 +3115,34 @@ con una scheda finta che aggiorna come Foundry, `verifica-code.cjs`.
   l'unico che si porta dietro anche la propria tipografia.
 - **Una funzione nuova usata da un altro pezzo:** `export` davanti, e
   l'`import` nel pezzo che la usa. Un export dimenticato lo trova
-  `verifica-moduli.mjs`, un import dimenticato `verifica-import.cjs`.
+  `check-modules.mjs`, un import dimenticato `check-imports.cjs`.
 
 ## Verifiche prima di consegnare una modifica
 
 ```bash
 npm install          # una volta: Handlebars, ESLint, caratteri, Font Awesome
 for f in scripts/*.js; do node --input-type=module --check < "$f"; done
-node verifica-moduli.mjs
-node verifica-import.cjs
+node check-modules.mjs
+node check-imports.cjs
 python3 -c "import json; [json.load(open(f)) for f in ['module.json','lang/it.json','lang/en.json']]"
-node verifica.cjs
-node verifica-tempo.cjs
-node verifica-soldi.cjs
-node verifica-roach.cjs
-node verifica-garden.cjs
-node verifica-elflines.cjs
-node verifica-png.cjs
-node verifica-qg.cjs
-node verifica-note.cjs
-node verifica-backup.cjs
-node verifica-sessione.cjs
-node verifica-dlc.cjs
-node verifica-code.cjs
-node verifica-compat.mjs
-node test/banco/banco.mjs
+node check.cjs
+node check-time.cjs
+node check-money.cjs
+node check-roach.cjs
+node check-garden.cjs
+node check-elflines.cjs
+node check-npc.cjs
+node check-hq.cjs
+node check-notes.cjs
+node check-backup.cjs
+node check-session.cjs
+node check-dlc.cjs
+node check-queues.cjs
+node check-compat.mjs
+node test/bench/bench.mjs
 ```
 
-`npm test` (`test/tutto.mjs`) fa tutto il giro in fila e si ferma alla
+`npm test` (`test/all.mjs`) fa tutto il giro in fila e si ferma alla
 prima che fallisce, tranne gli screenshot del banco (`--solo-html`), che
 dipendono da Playwright e dalla macchina. È in Node e non in bash perché
 deve girare anche su Windows.
@@ -3156,41 +3156,41 @@ Lo stesso `npm test` lo fa il workflow di release prima di pubblicare, con
 `npm ci` e **la stessa Node del banco** (`22.23.5`, fissata nel workflow):
 le ore passano da `toLocale*`, e una Node con altri dati ICU cambierebbe le
 fotografie. Una versione che non passa non esce. Chi aggiunge un file di
-prova lo aggiunge all'elenco in `test/tutto.mjs`, altrimenti il workflow non
+prova lo aggiunge all'elenco in `test/all.mjs`, altrimenti il workflow non
 lo lancia.
 
-`verifica.cjs` compila il template e lo rende una volta per ogni vista: gli
+`check.cjs` compila il template e lo rende una volta per ogni vista: gli
 errori di blocchi non chiusi (`{{#unless}}` chiuso con `{{/if}}`) non si vedono
 altrimenti fino a runtime. Il suo helper `localize` segna anche le chiavi di
 lingua dimenticate. Handlebars arriva da `npm install`; `HANDLEBARS=<percorso>`
 punta a un'altra copia, per esempio quella dentro Foundry.
 
-**Ogni caso si confronta con la sua fotografia** in `test/istantanee/`, e una
+**Ogni caso si confronta con la sua fotografia** in `test/snapshots/`, e una
 riga diversa fa fallire la prova. Uno spostamento giusto non cambia la resa;
-una modifica voluta al template si accompagna a `node verifica.cjs
+una modifica voluta al template si accompagna a `node check.cjs
 --fotografa` nello stesso commit, e la differenza si legge nel diff.
 
 ### Il banco di prova visivo
 
-`verifica.cjs` prova i template con contesti scritti a mano: **non vede il
+`check.cjs` prova i template con contesti scritti a mano: **non vede il
 JavaScript** che i contesti li costruisce. Provato: spostare di un minuto
 l'ora delle notifiche dentro `_contestoHome()` lo lascia passare.
 
-`test/banco/banco.mjs` chiude quel buco. Fa girare il **vero** `agent.js`
-dentro un Foundry finto (`test/banco/foundry-finto.mjs`), con un tavolo di
-dati realistici (`test/banco/scene.mjs`: rubrica di otto voci, un filo con
+`test/bench/bench.mjs` chiude quel buco. Fa girare il **vero** `agent.js`
+dentro un Foundry finto (`test/bench/fake-foundry.mjs`), con un tavolo di
+dati realistici (`test/bench/scenes.mjs`: rubrica di otto voci, un filo con
 chiamate perse e rifiutate, registro della banca, App comprate), chiede alla
 finestra il contesto di ogni schermata principale e lo rende. Poi:
 
-- confronta l'HTML con `test/visivo/<scena>.html` — copre il JavaScript, e
+- confronta l'HTML con `test/visual/<scena>.html` — copre il JavaScript, e
   non dipende dalla macchina;
 - scatta lo screenshot a 400×720 e lo confronta pixel per pixel con
-  `test/visivo/<scena>-<tema>.png` — copre il CSS. Tutte le scene in
+  `test/visual/<scena>-<tema>.png` — copre il CSS. Tutte le scene in
   `notte`, tre (`SCENE_IN_OGNI_TEMA`) anche negli altri cinque temi.
 
 Senza rete: i caratteri di Google arrivano da `@fontsource`, Font Awesome dal
 suo pacchetto, e ogni altra richiesta viene bloccata. L'orologio è fermo
-(`ADESSO` in `foundry-finto.mjs`), le animazioni sono spente.
+(`ADESSO` in `fake-foundry.mjs`), le animazioni sono spente.
 
 **`package.json` dice `"type": "module"`, e non va tolto.** Foundry carica
 `agent.js` come modulo ES, quindi in modo strict; senza quella riga Node lo
@@ -3221,15 +3221,15 @@ Limiti da sapere:
 **Ogni voce della scena porta `mondo`.** È l'ora di gioco, ed è quella che
 il telefono mostra: una voce senza esce con un trattino al posto dell'ora.
 Il banco mette `dataZero` al 1970 e `worldTime` sull'ora del banco, così i
-due tempi coincidono e `conOraDelMondo()` in `scene.mjs` ricava `mondo` da
+due tempi coincidono e `conOraDelMondo()` in `scenes.mjs` ricava `mondo` da
 `quando`. Chi aggiunge una sorgente con un altro nome per il tempo la
 aggiunge lì.
 
-**Il giro di tutte le viste** (`test/banco/giro.mjs`) usa lo stesso Foundry
+**Il giro di tutte le viste** (`test/bench/tour.mjs`) usa lo stesso Foundry
 finto ma non fa screenshot: chiede il contesto di **ogni** schermata — ogni
 App, i moduli delle App con elenco, le linguette di Phone, guasto, setup e
 blocco, e ognuna delle quattordici linguette della console — e confronta
-l'HTML con `test/visivo/giro/`. Il banco ne fotografa quattordici; il giro
+l'HTML con `test/visual/tour/`. Il banco ne fotografa quattordici; il giro
 è quello che prende un metodo spostato male in una vista che il banco non
 guarda. Una vista che si rompe finisce nel riferimento come `ERRORE ...`:
 non si nasconde, e uno spostamento deve romperla allo stesso modo. Chi
@@ -3239,13 +3239,13 @@ Il Foundry finto risponde solo alle domande che `agent.js` fa. Se una
 funzione nuova tocca un pezzo di `game` che lì non c'è, il banco si ferma
 con un errore che lo nomina: si aggiunge al finto, non si aggira.
 
-Le rese correnti e le differenze finiscono in `test/banco/resa/`, che non si
+Le rese correnti e le differenze finiscono in `test/bench/output/`, che non si
 versiona. `--fotografa` riscrive i riferimenti.
 
 ### Le prove sulle funzioni pure
 
 Dodici file, e nessuno tiene una copia del codice: **estraggono le funzioni dal
-modulo con `vm` ed eseguono quelle** — il testo lo dà `verifica-sorgente.cjs`,
+modulo con `vm` ed eseguono quelle** — il testo lo dà `check-source.cjs`,
 che rimette in fila i pezzi senza import ed `export`. Una copia si sarebbe scollata dal
 codice vero al primo ritocco, e una prova che passa mentre il modulo è rotto è
 peggio di nessuna prova. Il prezzo è che rinominare una funzione fa fallire
@@ -3253,29 +3253,29 @@ l'estrazione con un errore esplicito — che è il comportamento giusto.
 
 | file | cosa prova |
 |---|---|
-| `verifica-tempo.cjs` | il calendario: bisestili, mesi a cavallo d'anno, griglie di venticinque mesi di fila, il salto al mese prossimo ripetuto dodici volte, i due numeri di settimana, le date di gioco delle voci. Ottantadue casi |
-| `verifica-soldi.cjs` | il giro dei soldi in un mondo finto con un attore e `deltaLedgerProperty()`: addebiti, rimborsi, accrediti sulla busta, abbonamenti, che le scadenze annunciate dalla Banca siano quelle che il mese addebita — e le buste false: un accredito negativo, un `applica` su un flag che non è MedScan o con i `changes` scritti a mano, un esito di duello senza sfida, con una sfida scritta da altri o amichevole |
-| `verifica-roach.cjs` | il motore di Roach Race, deterministico dal seme: quattrocento semi di fila, e per ognuno la gara deve finire, l'ordine d'arrivo essere completo e coerente coi tempi, la rete stare nei limiti — almeno quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via |
-| `verifica-garden.cjs` | `opGarden()`: chi può cancellare cosa (il proprio sì, quello di un altro no, il master tutto), i commenti sotto il post giusto, il tetto dei commenti, e che ogni ordine rifatto due volte torni `null` |
-| `verifica-elflines.cjs` | le regole di Elflines contro i personaggi pronti di Expansion Pack 1: la creazione del Sage e del Warmheart con 50 e 60 punti, i punti ferita (40, 30, 50), la salita di Rango che rifiuta tutto quello che il manuale non permette, i titoli, il nome della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un incantesimo che c'era già |
-| `verifica-png.cjs` | i PNG del master: la forma vecchia letta e riscritta senza perdere la posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce vada solo al PNG che tocca — busta in giro compresa — i non letti e le richieste per PNG, e che senza PNG una scrittura senza numero non ne crei uno vuoto |
-| `verifica-qg.cjs` | il Quartier Generale contro il DLC: dodici migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto, il Sostegno fino a dieci), i punti che non tornano togliendo, la Postazione di Lavoro persa, l'affitto una categoria più in basso saltando gli alloggi della Corp, i livelli del Sostegno che si rimpiazzano |
-| `verifica-note.cjs` | la formattazione delle note: ogni segno, i tag scritti a mano che escono sfuggiti, l'anteprima senza segni, il conto delle caselle, e che spuntare tocchi solo la riga giusta e solo se è ancora una casella |
-| `verifica-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è, e l'archivio della posta: le due forme lette insieme senza doppioni, la conversione che tiene le più recenti, l'aggiunta che manda solo la voce nuova e toglie la più vecchia, il file che resta un elenco |
-| `verifica-sessione.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
-| `verifica-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco, anche oltre il sessantesimo lavoretto), lo storico che si ferma a sessanta tenendo i guai aperti, la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
-| `verifica-code.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) `adesso()` con e senza l'ora del server, e i ridisegni raccolti (`ridisegnoRaccolto()`: quattro richieste fanno un ridisegno, una finestra chiusa nel frattempo non si ridisegna), e chi scrive l'archivio della posta, su una scheda finta che aggiorna come Foundry (`-=`, un giro di ritardo): un aggiornamento con la sola voce nuova, il taglio oltre il limite, due voci insieme, la conversione della forma vecchia in un colpo solo, `togliDalFilo()` |
+| `check-time.cjs` | il calendario: bisestili, mesi a cavallo d'anno, griglie di venticinque mesi di fila, il salto al mese prossimo ripetuto dodici volte, i due numeri di settimana, le date di gioco delle voci. Ottantadue casi |
+| `check-money.cjs` | il giro dei soldi in un mondo finto con un attore e `deltaLedgerProperty()`: addebiti, rimborsi, accrediti sulla busta, abbonamenti, che le scadenze annunciate dalla Banca siano quelle che il mese addebita — e le buste false: un accredito negativo, un `applica` su un flag che non è MedScan o con i `changes` scritti a mano, un esito di duello senza sfida, con una sfida scritta da altri o amichevole |
+| `check-roach.cjs` | il motore di Roach Race, deterministico dal seme: quattrocento semi di fila, e per ognuno la gara deve finire, l'ordine d'arrivo essere completo e coerente coi tempi, la rete stare nei limiti — almeno quattro per scarafaggio all'apertura, mai più di dodici, ferma dopo il via |
+| `check-garden.cjs` | `opGarden()`: chi può cancellare cosa (il proprio sì, quello di un altro no, il master tutto), i commenti sotto il post giusto, il tetto dei commenti, e che ogni ordine rifatto due volte torni `null` |
+| `check-elflines.cjs` | le regole di Elflines contro i personaggi pronti di Expansion Pack 1: la creazione del Sage e del Warmheart con 50 e 60 punti, i punti ferita (40, 30, 50), la salita di Rango che rifiuta tutto quello che il manuale non permette, i titoli, il nome della pietra dell'esempio, e che far evolvere la pietra non ritiri mai un incantesimo che c'era già |
+| `check-npc.cjs` | i PNG del master: la forma vecchia letta e riscritta senza perdere la posta, il PNG nuovo che nasce scelto, i numeri già presi, che una voce vada solo al PNG che tocca — busta in giro compresa — i non letti e le richieste per PNG, e che senza PNG una scrittura senza numero non ne crei uno vuoto |
+| `check-hq.cjs` | il Quartier Generale contro il DLC: dodici migliorie da 40, una volta sola, un potenziamento (la Riduzione per letto, il Sostegno fino a dieci), i punti che non tornano togliendo, la Postazione di Lavoro persa, l'affitto una categoria più in basso saltando gli alloggi della Corp, i livelli del Sostegno che si rimpiazzano |
+| `check-notes.cjs` | la formattazione delle note: ogni segno, i tag scritti a mano che escono sfuggiti, l'anteprima senza segni, il conto delle caselle, e che spuntare tocchi solo la riga giusta e solo se è ancora una casella |
+| `check-backup.cjs` | l'esportazione: cosa va nel file e cosa no, chi importa cosa — un giocatore non tocca le chiavi del master nemmeno per toglierle, un GM sì — le chiavi con la forma sbagliata saltate, il file di un altro modulo o di una versione più nuova rifiutato, il gladiatore che nel mondo non c'è, e l'archivio della posta: le due forme lette insieme senza doppioni, la conversione che tiene le più recenti, l'aggiunta che manda solo la voce nuova e toglie la più vecchia, il file che resta un elenco |
+| `check-session.cjs` | `riassuntoSessione()`: il taglio sull'ora d'inizio, entrate e uscite, la differenza di eddies e REP solo con la fotografia, una chiamata contata una volta sola, una voce doppia contata una volta |
+| `check-dlc.cjs` | le offerte di HusTool (tre, diverse, stabili, che girano e coprono tutto l'elenco, anche oltre il sessantesimo lavoretto), lo storico che si ferma a sessanta tenendo i guai aperti, la CitiNet di Alex sulle tre fonti e il filtro per categoria, le ricerche recenti, il registro di Big IAAA, i PF delle ventidue coperture contro la tabella del manuale, la scala dei VD, e i testi in tutte e due le lingue |
+| `check-queues.cjs` | le code (`inCoda()`: senza, due scritture sovrapposte se ne mangiano una; con, girano in fila, una che fallisce non ferma le altre, chiavi diverse vanno in parallelo), la guardia sul doppio clic (`proteggiAzioni()`: un'azione sola per finestra, le sincrone e le `libere` non bloccano, un errore libera la finestra) `adesso()` con e senza l'ora del server, e i ridisegni raccolti (`ridisegnoRaccolto()`: quattro richieste fanno un ridisegno, una finestra chiusa nel frattempo non si ridisegna), e chi scrive l'archivio della posta, su una scheda finta che aggiorna come Foundry (`-=`, un giro di ritardo): un aggiornamento con la sola voce nuova, il taglio oltre il limite, due voci insieme, la conversione della forma vecchia in un colpo solo, `togliDalFilo()` |
 
-`verifica-moduli.mjs` fa l'opposto: non estrae niente, **carica il modulo
+`check-modules.mjs` fa l'opposto: non estrae niente, **carica il modulo
 vero** con dei globali finti che rispondono a tutto. Prende quello che le
 estrazioni non vedono — un import di un nome che un pezzo non esporta, una
 costante usata prima che il suo pezzo sia caricato, un hook che non si
 aggancia più. Il controllo di sintassi va fatto come sopra, da stdin e come
 modulo: vedi la trappola 51.
 
-Quello che `verifica-moduli.mjs` non può vedere è un **import dimenticato**:
+Quello che `check-modules.mjs` non può vedere è un **import dimenticato**:
 il modulo si carica lo stesso, e il nome manca solo quando gira la funzione
-che lo usa. Lo prende `verifica-import.cjs`, che passa ogni pezzo da ESLint
+che lo usa. Lo prende `check-imports.cjs`, che passa ogni pezzo da ESLint
 con la sola regola `no-undef`: un nome né dichiarato né importato, e fuori
 dall'elenco dei globali di Foundry e del browser che il modulo usa davvero,
 è un import che manca. ESLint, come Handlebars, si installa fuori dal
@@ -3286,7 +3286,7 @@ nuovo lo aggiunge a `GLOBALI` lì dentro.
 pure stanno fuori dalle finestre apposta: `grigliaMese()` è nata dentro
 `_contestoCalendario()` e ne è stata tirata fuori proprio per poterla provare.
 
-### Le schermate: `verifica.cjs`
+### Le schermate: `check.cjs`
 
 Compila **tutti e due** i template, `agent.hbs` e `master.hbs`, e li rende una
 volta per caso: gli errori di blocchi non chiusi (`{{#unless}}` chiuso con

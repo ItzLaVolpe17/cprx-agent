@@ -4,14 +4,14 @@
  * Tre cose che non si vedono finche' al tavolo non ci sono due persone che
  * fanno la stessa cosa nello stesso momento, o una persona che clicca due
  * volte. Come le altre prove, niente copie: le funzioni si estraggono dal
- * modulo (`verifica-sorgente.cjs`) e si eseguono quelle.
+ * modulo (`check-source.cjs`) e si eseguono quelle.
  *
- *   node verifica-code.cjs
+ *   node check-queues.cjs
  */
 "use strict";
 
 const vm = require("vm");
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(export )?(async )?function ${name}\\(`, "m").exec(source);

@@ -5,7 +5,7 @@
  * Gli errori di blocchi non chiusi ({{#unless}} chiuso con {{/if}}) e le
  * chiavi di lingua dimenticate non si vedono altrimenti fino a runtime.
  *
- *   node verifica.cjs
+ *   node check.cjs
  *
  * Handlebars arriva da `npm install` (la 4.7.8, quella di Foundry v12), cosi'
  * la prova gira su qualunque macchina. HANDLEBARS=<percorso> punta a un'altra
@@ -52,7 +52,7 @@ Handlebars.registerHelper("localize", (key) => {
 // registrano col nome che hanno in Foundry, e devono essere quelli che il
 // modulo carica (PARZIALI in comune.js).
 let partialsWrong = false;
-const partialsOnDisk = require("./test/parziali.cjs").registerPartials(Handlebars, ROOT);
+const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebars, ROOT);
 {
   const text = fs.readFileSync(path.join(ROOT, "scripts/common.js"), "utf8");
   const list = /export const PARTIALS = \[([\s\S]*?)\]\.map/.exec(text);
@@ -2423,14 +2423,14 @@ const viewsMaster = {
 let errors = 0;
 
 /*
- * Le fotografie: l'HTML di ogni caso, salvato in test/istantanee/. Sono il
+ * Le fotografie: l'HTML di ogni caso, salvato in test/snapshots/. Sono il
  * riferimento del refactor — uno spostamento giusto non cambia una virgola
- * della resa. `node verifica.cjs --fotografa` le riscrive; senza, ogni caso
+ * della resa. `node check.cjs --fotografa` le riscrive; senza, ogni caso
  * si confronta con la sua e una differenza fa fallire la prova.
  * I fine riga non contano: Foundry non li vede, e su Windows un editor li
  * cambia senza chiedere.
  */
-const SNAPSHOTS = path.join(ROOT, "test/istantanee");
+const SNAPSHOTS = path.join(ROOT, "test/snapshots");
 const SNAPSHOT = process.argv.includes("--snapshot");
 if (SNAPSHOT) fs.mkdirSync(SNAPSHOTS, { recursive: true });
 
@@ -2441,7 +2441,7 @@ function compareSnapshot(name, html) {
     return;
   }
   if (!fs.existsSync(file)) {
-    throw new Error("manca la fotografia: lancia `node verifica.cjs --fotografa`");
+    throw new Error("manca la fotografia: lancia `node check.cjs --fotografa`");
   }
   const waiting = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (waiting === html.replace(/\r\n/g, "\n")) return;

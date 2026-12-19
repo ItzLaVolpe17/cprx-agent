@@ -4,14 +4,14 @@
  * filo e' una catena, che soldi e REP si leggano dalla fotografia.
  *
  * Come le altre verifiche **non ricopia niente**: `riassuntoSessione()` si
- * estrae dal modulo (`verifica-sorgente.cjs`) e si esegue quella.
+ * estrae dal modulo (`check-source.cjs`) e si esegue quella.
  *
- *     node verifica-sessione.cjs
+ *     node check-session.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);

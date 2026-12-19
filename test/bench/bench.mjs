@@ -2,21 +2,21 @@
  * Il banco di prova visivo.
  *
  * Fa girare il vero `agent.js` dentro un Foundry finto, mette la finestra in
- * ogni scena di `scene.mjs`, le chiede il contesto e rende `agent.hbs` con
+ * ogni scena di `scenes.mjs`, le chiede il contesto e rende `agent.hbs` con
  * quello. Poi due controlli:
  *
- * 1. **L'HTML di ogni scena** contro `test/visivo/<scena>.html`. E' il
- *    controllo che copre il JavaScript: `verifica.cjs` prova i template con
+ * 1. **L'HTML di ogni scena** contro `test/visual/<scena>.html`. E' il
+ *    controllo che copre il JavaScript: `check.cjs` prova i template con
  *    contesti scritti a mano, questo prova le funzioni che i contesti li
  *    costruiscono. Non dipende dalla macchina.
  * 2. **Lo screenshot** di ogni scena, 400×720 come la finestra vera, contro
- *    `test/visivo/<scena>-<tema>.png`, pixel per pixel. Copre il CSS. I
+ *    `test/visual/<scena>-<tema>.png`, pixel per pixel. Copre il CSS. I
  *    riferimenti sono fatti su Linux con il Chromium del container: altrove
  *    i caratteri si disegnano un po' diversi e il confronto va solo letto.
  *
- *   node test/banco/banco.mjs              confronta
- *   node test/banco/banco.mjs --fotografa  riscrive i riferimenti
- *   node test/banco/banco.mjs --only-html  salta gli screenshot (senza Playwright)
+ *   node test/bench/bench.mjs              confronta
+ *   node test/bench/bench.mjs --fotografa  riscrive i riferimenti
+ *   node test/bench/bench.mjs --only-html  salta gli screenshot (senza Playwright)
  *
  * Quello che il banco NON vede: il foglio di stile di Foundry. Le guerre di
  * specificita' delle trappole 4, 32 e 36 si vedono solo dentro Foundry.
@@ -28,16 +28,16 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { installFoundry } from "./foundry-finto.mjs";
-import { createOthers, createZero, SCENE, SCENE_IN_EACH_THEME } from "./scene.mjs";
+import { installFoundry } from "./fake-foundry.mjs";
+import { createOthers, createZero, SCENE, SCENE_IN_EACH_THEME } from "./scenes.mjs";
 
 const require = createRequire(import.meta.url);
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(QUI, "../..");
 // I fogli di stile nell'ordine del manifest: e' l'ordine della cascata.
 const SHEETS = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8")).styles;
-const REFERENCES = path.join(ROOT, "test/visivo");
-const RENDER = path.join(QUI, "render");
+const REFERENCES = path.join(ROOT, "test/visual");
+const RENDER = path.join(QUI, "output");
 
 const SNAPSHOT = process.argv.includes("--snapshot");
 const ONLY_HTML = process.argv.includes("--only-html");
@@ -66,7 +66,7 @@ Handlebars.registerHelper("localize", (key, options) => {
   const data = options?.hash ?? {};
   return Object.keys(data).length ? game.i18n.format(key, data) : game.i18n.localize(key);
 });
-require("../parziali.cjs").registerPartials(Handlebars, ROOT);
+require("../partials.cjs").registerPartials(Handlebars, ROOT);
 const template = Handlebars.compile(
   fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8"));
 
@@ -85,7 +85,7 @@ async function renderScene(scene) {
   return template(context);
 }
 
-/** I percorsi di Foundry (`modules/cprx-agent/...`) diventano relativi a `resa/`. */
+/** I percorsi di Foundry (`modules/cprx-agent/...`) diventano relativi a `output/`. */
 function forTheBench(html) {
   const root = path.relative(RENDER, ROOT).split(path.sep).join("/");
   return html.replaceAll("modules/cprx-agent/", `${root}/`);

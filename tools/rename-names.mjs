@@ -415,7 +415,7 @@ for (const [ns, keys] of Object.entries(NAMESPACES)) {
     seen.set(t, k);
   }
 }
-const GLOBAL_NAMES = new Set([...RESERVED, ...fs.readFileSync(path.join(ROOT, "verifica-import.cjs"), "utf8").match(/const GLOBAL[IS] = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map(x => x.slice(1, -1))]);
+const GLOBAL_NAMES = new Set([...RESERVED, ...fs.readFileSync(path.join(ROOT, "check-imports.cjs"), "utf8").match(/const GLOBAL[IS] = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map(x => x.slice(1, -1))]);
 /* the two windows: a name that becomes a member of ApplicationV2 would
    override Foundry's (this.opzioni -> this.options, _onChiudi -> _onClose) */
 const APPV2 = new Set(("options tabGroups position classList id title element minimized rendered state hasFrame window render _renderHTML close setPosition " +

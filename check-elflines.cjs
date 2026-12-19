@@ -8,14 +8,14 @@
  * se il modulo e il manuale non danno lo stesso numero, sbaglia il modulo.
  *
  * Come le altre verifiche **non ricopia niente**: costanti e funzioni si
- * estraggono dal modulo (`verifica-sorgente.cjs`) e si eseguono quelle.
+ * estraggono dal modulo (`check-source.cjs`) e si eseguono quelle.
  *
- *     node verifica-elflines.cjs
+ *     node check-elflines.cjs
  */
 
 const vm = require("vm");
 
-const source = require("./verifica-sorgente.cjs");
+const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^function ${name}\\(`, "m").exec(source);

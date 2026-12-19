@@ -4211,7 +4211,7 @@
     "scripts/backup.js": {
       "modulo": "module"
     },
-    "verifica-backup.cjs": {
+    "check-backup.cjs": {
       "modulo": "module"
     },
     "scripts/hq.js": {

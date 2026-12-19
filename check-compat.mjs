@@ -5,7 +5,7 @@
  * la barra degli strumenti, anche con quella di v13: e' l'unico caso dove
  * normalizzare costa una riga e non vuol dire migrare.
  *
- *   node verifica-compat.mjs
+ *   node check-compat.mjs
  */
 
 const hooked = new Map();

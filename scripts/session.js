@@ -67,7 +67,7 @@ export async function sessionAutomatic(now = now()) {
 
 /**
  * Il riassunto di un personaggio da un istante in poi. Pura: riceve i
- * registri gia' letti, e `verifica-sessione.cjs` la prova cosi'.
+ * registri gia' letti, e `check-session.cjs` la prova cosi'.
  *
  * Tutto si taglia su `quando` — l'ora vera — e non su `mondo`: la sessione
  * e' una serata al tavolo, e in una serata il master puo' far passare un

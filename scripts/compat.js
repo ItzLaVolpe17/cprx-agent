@@ -16,7 +16,7 @@
  * - `getActorSheetHeaderButtons` vale solo finche' la scheda del sistema e'
  *   ApplicationV1: dipende da cosa fa `cyberpunk-red-core` in v13.
  *
- * Non importa niente dagli altri pezzi, cosi' verifica-compat.mjs lo prova
+ * Non importa niente dagli altri pezzi, cosi' check-compat.mjs lo prova
  * da solo.
  */
 

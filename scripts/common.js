@@ -859,7 +859,7 @@ export function mix(target, source = {}) {
  * templates/master/. agent.hbs e master.hbs li chiamano con `{{> "..."}}`,
  * e Foundry li deve avere registrati prima del primo ridisegno. Foundry non
  * puo' leggere una cartella (un giocatore non ha il FilePicker), quindi
- * l'elenco e' scritto qui; verifica.cjs controlla che sia uguale ai file.
+ * l'elenco e' scritto qui; check.cjs controlla che sia uguale ai file.
  */
 export const PARTIALS = [
   "phone/alex.hbs", "phone/appStore.hbs", "phone/bank.hbs",

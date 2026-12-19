@@ -154,7 +154,7 @@ export const ACTIVITY = {
  * -1 dicembre di quello prima, senza un `if` in vista.
  *
  * Sta fuori dalla finestra perche' e' una funzione pura, e una funzione
- * pura si puo' provare: `verifica-tempo.cjs` la esegue davvero, questa,
+ * pura si puo' provare: `check-time.cjs` la esegue davvero, questa,
  * non una sua copia.
  */
 export function gridMonth(margin = 0, reference = null) {

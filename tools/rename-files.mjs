@@ -66,7 +66,7 @@ for (const [from, to] of moves) {
 pairs.sort((a, b) => b[0].length - a[0].length);
 const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).trim().split("\n");
 const textual = tracked.filter(f => /\.(js|mjs|cjs|hbs|json|md|yml|css)$/.test(f))
-  .filter(f => !f.startsWith("test/istantanee/") && !f.startsWith("test/visivo/") && f !== "tools/dictionary.json");
+  .filter(f => !f.startsWith("test/snapshots/") && !f.startsWith("test/visual/") && f !== "tools/dictionary.json");
 let changed = 0;
 for (const f of textual) {
   const full = path.join(ROOT, f);
