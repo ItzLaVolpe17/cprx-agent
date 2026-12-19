@@ -155,7 +155,7 @@ function langKey(text, offset, out) {
 function stringPieces(value, offset, out, role) {
   if (value.startsWith("CPRX.")) return langKey(value, offset, out);
   if (isPath(value)) return; /* a file or folder of the repository: step 7 renames the test ones */
-  const markup = /[<[]|="|^\s*[.#]/.test(value);
+  const markup = /[<[]|="|^\s*[.#]/.test(value) || (/^[a-z0-9 _-]+$/.test(value) && /\b(agent|cprx)-/.test(value));
   if (/\s/.test(value) && !markup) return; /* prose */
   if (markup) return markupPieces(value, offset, out, role);
   pieces(value, offset, out, role);
@@ -213,6 +213,11 @@ function scanJs(file, text) {
       const raw = text.slice(n.start + 1, n.end - 1);
       if (raw.includes("\\")) { if (!/\s/.test(n.value)) pieces(raw, n.start + 1, out, "str"); return; }
       stringPieces(raw, n.start + 1, out, "str");
+    } else if (n.regex && !file.startsWith("scripts/")) {
+      /* a check that reads the source with a regex: /export const PARZIALI = .../
+         (in scripts/ a regex matches the players' text, babele names: left alone) */
+      const pattern = n.regex.pattern.replace(/\\[a-zA-Z]/g, "  ");
+      pieces(pattern, n.start + 1, out, "str");
     } else if (n.type === "TemplateElement") {
       const raw = n.value.raw;
       stringPieces(raw, n.start, out, "str");
