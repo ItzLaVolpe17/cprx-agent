@@ -318,6 +318,8 @@ function scanCss(text) {
 function scanLang(text) {
   const out = [];
   for (const m of text.matchAll(/^\s*"(CPRX\.[^"]+)"\s*:/gm)) langKey(m[1], m.index + m[0].indexOf(m[1]), out);
+  /* the placeholders of game.i18n.format() and of {{localize "X" n=...}} are the keys of the data passed in */
+  for (const m of text.matchAll(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g)) out.push({ start: m.index + 1, end: m.index + 1 + m[1].length, text: m[1], role: "prop" });
   return out;
 }
 
