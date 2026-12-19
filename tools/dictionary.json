@@ -3783,7 +3783,10 @@
     "sessioneCopia": "sessionCopy"
   },
   "nameOverrides": {},
-  "nameProtected": [],
+  "nameProtected": [
+    "meta",
+    "externalData"
+  ],
   "nameBindOverrides": {
     "finestra": "win",
     "nuovi": "added",

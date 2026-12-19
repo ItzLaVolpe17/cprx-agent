@@ -45,7 +45,12 @@ const FILE = path.join(ROOT, "tools/dictionary.json");
 const dict = JSON.parse(fs.readFileSync(FILE, "utf8"));
 const WORDS = Object.assign(Object.create(null), dict.words);
 const OVERRIDES = Object.assign(Object.create(null), dict.nameOverrides ?? {});
-const PROTECTED = new Set(["data", ...(dict.nameProtected ?? [])]);
+/* names of the browser and of JavaScript (every property along the prototype
+   chains of window, document, elements, events and the built-ins, dumped from
+   Chromium into tools/api-names.json): `isFinite` must not become `isFinished`
+   because "finite" is also an Italian word */
+const API = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/api-names.json"), "utf8"));
+const PROTECTED = new Set(["data", ...API, ...(dict.nameProtected ?? [])]);
 const PLAN = process.argv.includes("--plan");
 /* a word that is a reserved word or a global as a local gets another name there */
 const BIND = Object.assign(Object.create(null), dict.nameBindOverrides ?? {});
@@ -122,11 +127,18 @@ function pieces(text, offset, out, role) {
   for (const m of text.matchAll(NAME)) if (!WORDLIKE.test(m[0])) out.push({ start: offset + m.index, end: offset + m.index + m[0].length, text: m[0], role });
 }
 
-/** a lang key: lower-case segments, and every segment that holds Italian words */
+/* the data words that runtime-built keys carry capitalised: CPRX.State${cap(s)} */
+const KEY_DATA = ["Bozze", "Pubblicate", "Risposte", "Proposto", "Corso", "Concluso", "Fallito", "Vista", "Udito", "Olfatto", "Tatto", "Emozioni", "Bene", "Male", "Guai"];
+/** a lang key: its capitalised segments are English since step 2; the
+    lower-case ones are data, and so is a capitalised data word at the end */
 function langKey(text, offset, out) {
   let pos = 0;
   for (const seg of text.split(/([._])/)) {
-    if (seg && seg !== "." && seg !== "_" && /^[A-Za-z0-9-]+$/.test(seg)) out.push({ start: offset + pos, end: offset + pos + seg.length, text: seg, role: "langkey" });
+    if (seg && /^[a-z][A-Za-z0-9-]*$/.test(seg)) out.push({ start: offset + pos, end: offset + pos + seg.length, text: seg, role: "langkey" });
+    else if (seg && /^[A-Z]/.test(seg)) {
+      const tail = KEY_DATA.find(w => seg.endsWith(w) && seg.length > w.length);
+      if (tail) out.push({ start: offset + pos + seg.length - tail.length, end: offset + pos + seg.length, text: tail, role: "langkey" });
+    }
     pos += seg.length;
   }
 }
@@ -370,7 +382,9 @@ fs.writeFileSync(FILE, JSON.stringify(dict, null, 2) + "\n");
 
 const report = path.join(process.env.SCRATCH ?? "/tmp", "rename-names-report.txt");
 const single = Object.entries(map).filter(([s]) => split(s.replace(PREFIX, "")).length === 1).map(([s, t]) => `${s}->${t}[${[...all.get(s)].join("/")}]`);
-fs.writeFileSync(report, [`names ${Object.keys(map).length}`, `problems ${problems.length}`, ...problems, "", "single-word renames:", single.join(" "), "", ...info].join("\n"));
+const VOCAB = new Set(API.flatMap(n => split(n).map(w => w.toLowerCase())));
+const englishLooking = Object.entries(map).filter(([s]) => split(s.replace(PREFIX, "").replace(/^data-/, "")).every(w => VOCAB.has(w.toLowerCase()))).map(([s, t]) => `${s}->${t}`);
+fs.writeFileSync(report, ["english-looking: " + englishLooking.join(" "), "", `names ${Object.keys(map).length}`, `problems ${problems.length}`, ...problems, "", "single-word renames:", single.join(" "), "", ...info].join("\n"));
 console.log(`names: ${Object.keys(map).length}, problems: ${problems.length}, report: ${report}`);
 if (problems.length) process.exit(PLAN ? 0 : 1);
 if (PLAN) process.exit(0);
@@ -381,8 +395,8 @@ let changed = 0;
 for (const [f, p] of found) {
   const file = path.join(ROOT, f);
   let text = fs.readFileSync(file, "utf8");
-  const local = BYFILE[f] ?? {};
-  const target = (e) => local[e.text] ?? (e.role === "bind" && BIND[e.text]) ?? map[e.text];
+  const local = Object.assign(Object.create(null), BYFILE[f] ?? {});
+  const target = (e) => local[e.text] ?? (e.role === "bind" ? BIND[e.text] : undefined) ?? map[e.text];
   const edits = p.filter(x => x.text in map || x.text in local).sort((a, b) => b.start - a.start || (a.role === "prop" ? -1 : 1));
   let last = Infinity;
   for (let i = 0; i < edits.length; i++) {
