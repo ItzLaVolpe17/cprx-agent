@@ -1,10 +1,10 @@
 /* =====================================================================
-   Scheda del dispositivo, banca, console del master
+   Device card, bank, GM console
    ===================================================================== */
 
-/* Le tre cifre del quadro: rubrica, lavori aperti, street cred. Sono tre
-   celle attaccate con un filo in mezzo — quello che nel progetto di design
-   sta sotto il blocco dell'identita'. */
+/* The dashboard's three figures: contacts, open jobs, street cred. They are three
+   cells joined with a line in between — what in the design project
+   sits under the identity block. */
 .cprx-agent .agent-figures {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -73,21 +73,21 @@
   min-width: 0;
 }
 
-/* Un effetto gia' scaduto ma ancora scritto sulla scheda: si vede che e'
-   morto, e si spegne con lo stesso tasto. */
+/* An effect already expired but still written on the sheet: you can see it is
+   dead, and it is switched off with the same button. */
 .cprx-agent .agent-entry.expired {
   opacity: 0.62;
   box-shadow: inset 3px 0 0 var(--agent-faint);
 }
 
-/* --- il dock ---------------------------------------------------------- */
+/* --- the dock --------------------------------------------------------- */
 
-/* Quattro tessere fisse sotto lo schermo. Sta sopra la barretta, quindi si
-   lascia lo spazio in fondo: senza, la barretta ci finisce sopra. */
-/* Il dock segue lo schermo: angoli smussati come la scocca, niente reticolo
-   grigio fra le tessere e niente striscia sotto — sono le due cose che lo
-   facevano sembrare un rettangolo appoggiato li'. Lo spazio in fondo serve
-   alla barretta, e ha lo stesso fondo dello schermo. */
+/* Four fixed tiles under the screen. It sits above the home bar, so
+   room is left at the bottom: without it, the home bar ends up on top. */
+/* The dock follows the screen: bevelled corners like the shell, no grey
+   grid between the tiles and no strip underneath — those were the two things that
+   made it look like a rectangle set down there. The room at the bottom is for
+   the home bar, and has the same background as the screen. */
 .cprx-agent .agent-dock {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -139,7 +139,7 @@
   right: 20%;
 }
 
-/* --- console del master: vedi in fondo, «La console a due colonne» --- */
+/* --- GM console: see at the bottom, «The two-column console» --------- */
 
 .cprx-agent .agent-gps { color: var(--agent-accent); flex: 0 0 auto; }
 

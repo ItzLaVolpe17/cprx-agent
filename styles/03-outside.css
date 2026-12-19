@@ -1,21 +1,21 @@
 /* =====================================================================
-   Le carte in chat
-   Qui non passa corrispondenza: messaggi e chiamate restano nell'Agent,
-   e le buste che li trasportano sono nascoste sempre. Restano solo le
-   carte pubbliche delle App — un tiro, un duello, una scansione — che
-   vivono fuori dalla finestra dell'Agent e quindi non vedono le
-   variabili del tema: se le portano dietro.
+   The chat cards
+   No correspondence goes through here: messages and calls stay in the Agent,
+   and the envelopes carrying them are always hidden. Only the Apps'
+   public cards remain — a roll, a duel, a scan — which
+   live outside the Agent window and so do not see the
+   theme variables: they bring them along.
    ===================================================================== */
 
-/* La busta e' un mezzo di trasporto, non qualcosa da leggere. La nasconde
-   gia' l'hook su renderChatMessage; questa regola serve a non farla
-   lampeggiare nell'istante fra la resa e l'hook. */
+/* The envelope is a means of transport, not something to read. The
+   renderChatMessage hook already hides it; this rule keeps it from
+   flashing in the instant between rendering and the hook. */
 .chat-message:has(.cprx-envelope) { display: none; }
 
-/* La carta si porta dietro fondo e testo, non li eredita: fuori di qui il
-   colore del testo lo decide il tema di Foundry, e in scuro finiva testo
-   scuro su fondo scuro. Un pannello che si dipinge da solo e' leggibile in
-   tutti e due i temi, e somiglia anche di piu' allo schermo dell'Agent. */
+/* The card brings its own background and text, it does not inherit them: outside here the
+   text color is decided by Foundry's theme, and in dark it ended up as dark text
+   on a dark background. A panel that paints itself is readable in
+   both themes, and looks even more like the Agent's screen. */
 .cprx-card {
   --card-bg: #14141b;
   --card-line: #2e2e3c;
@@ -35,7 +35,7 @@
   font-family: "Roboto Condensed", "Signika", "Arial Narrow", sans-serif;
 }
 
-/* Foundry colora i discendenti della chat: qui dentro vince la carta. */
+/* Foundry colors the chat's descendants: in here the card wins. */
 .cprx-card,
 .cprx-card p,
 .cprx-card span { color: var(--card-text); }
@@ -89,11 +89,11 @@
 }
 
 /* =====================================================================
-   Il tasto fuori dalla finestra
+   The button outside the window
    ===================================================================== */
 
-/* L'id serve a battere le regole di Foundry su #ui-top, che altrimenti
-   allargano il bottone a tutta la barra. */
+/* The id is there to beat Foundry's rules on #ui-top, which would otherwise
+   widen the button to the whole bar. */
 /* v12-peso */
 #cprx-agent-button.cprx-button {
   display: inline-flex;
@@ -130,10 +130,10 @@
   margin: 0.25rem auto 0 0.5rem;
 }
 
-/* La bolla: tonda, grande quanto un dito, e si trascina dove da' meno
-   fastidio. La posizione la scrive il codice in `left`/`top`; qui c'e'
-   solo la forma. `touch-action: none` serve al trascinamento su tablet:
-   senza, il browser si prende il gesto per scorrere la pagina. */
+/* The bubble: round, as big as a finger, and dragged wherever it is least
+   in the way. The code writes the position in `left`/`top`; here there is
+   only the shape. `touch-action: none` is for dragging on tablets:
+   without it, the browser takes the gesture to scroll the page. */
 /* v12-peso */
 #cprx-agent-button.cprx-button--floating {
   position: fixed;

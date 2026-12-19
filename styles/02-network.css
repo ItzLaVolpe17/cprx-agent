@@ -28,7 +28,7 @@
 .cprx-agent .agent-broken .agent-installed-text { text-align: center; }
 .cprx-agent .agent-broken button { padding: 0.42rem 0.9rem; font-size: 0.72rem; }
 
-/* --- schermata di chiamata ------------------------------------------ */
+/* --- call screen ------------------------------------------------------ */
 
 .cprx-agent .agent-call {
   align-items: center;
@@ -74,9 +74,9 @@
   margin-top: 1.1rem;
 }
 
-/* I comandi secondari della chiamata: una griglia di tessere sopra il
-   tasto rosso. Nel progetto ce ne sono sei — muto, vivavoce, registra —
-   ma qui ci vanno solo quelli che fanno davvero qualcosa. */
+/* The call's secondary controls: a grid of tiles above the
+   red button. The project has six of them — mute, speaker, record —
+   but only the ones that really do something go here. */
 .cprx-agent .agent-call-controls {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -114,8 +114,8 @@
   text-align: center;
 }
 
-/* Il tondo con le iniziali: qui non ci sono immagini, e un cerchio vuoto
-   sarebbe peggio di due lettere. */
+/* The circle with the initials: there are no pictures here, and an empty circle
+   would be worse than two letters. */
 .cprx-agent .agent-call-round {
   display: grid;
   place-items: center;
@@ -130,7 +130,7 @@
   box-shadow: 0 0 32px -12px var(--agent-accent);
 }
 
-/* Chi c'e' in una chiamata di gruppo, e chi sta ancora squillando. */
+/* Who is in a group call, and who is still ringing. */
 .cprx-agent .agent-call-people {
   list-style: none;
   margin: 0.4rem 0 0;
@@ -159,8 +159,8 @@
   text-align: left;
 }
 
-/* La striscia della chiamata in secondo piano: sta sopra tutto, sotto la
-   barra di stato, e riporta dentro con un tocco. */
+/* The banner of the background call: it sits above everything, below the
+   status bar, and takes you back in with one tap. */
 .cprx-agent .agent-shell button.agent-call-banner {
   display: flex;
   align-items: center;
@@ -198,13 +198,13 @@
 
 /* --- elenco conversazioni ------------------------------------------- */
 
-/* Un filo non letto non si segna piu' col bordo a sinistra — quel posto
-   adesso e' dentro la scheda e lo usa lo stato di un lavoro. Si segna
-   dove lo segna un telefono: il nome piu' acceso e il pallino a destra. */
+/* An unread thread is no longer marked by the left border — that place
+   is now inside the panel and a job's status uses it. It is marked
+   where a phone marks it: the name brighter and the dot on the right. */
 .cprx-agent .agent-entry.new .agent-entry-title { color: var(--agent-text); }
 .cprx-agent .agent-entry:not(.new) .agent-entry-title { color: color-mix(in srgb, var(--agent-text) 78%, var(--agent-bg)); }
 
-/* Il bottone occupa tutta la riga: il contorno lo da' gia' la voce. */
+/* The button takes the whole row: the entry already gives the outline. */
 .cprx-agent .agent-shell button.agent-entry-open,
 .cprx-agent .agent-shell button.agent-entry-open:hover {
   flex: 1;
@@ -243,7 +243,7 @@
   text-align: center;
 }
 
-/* --- filo dei messaggi ---------------------------------------------- */
+/* --- message thread --------------------------------------------------- */
 
 .cprx-agent .agent-thread {
   list-style: none;
@@ -254,10 +254,10 @@
   gap: 0.3rem;
 }
 
-/* La bolla e' l'unica cosa che nel progetto resta tonda per intero, e con
-   l'angolo dalla parte di chi parla squadrato — e' quello che fa la coda.
-   Il resto dell'App e' squadrato, ma un filo di messaggi con le bolle a
-   spigolo vivo non somiglia piu' a una conversazione. */
+/* The bubble is the only thing in the project that stays fully rounded, with
+   the corner on the speaker's side squared — that is what makes the tail.
+   The rest of the App is square, but a message thread with
+   sharp-cornered bubbles no longer looks like a conversation. */
 .cprx-agent .agent-bubble {
   display: flex;
   flex-direction: column;
@@ -270,7 +270,7 @@
   box-shadow: var(--agent-veil-rim);
 }
 
-/* Le mie stanno a destra e portano il colore d'accento. */
+/* Mine sit on the right and carry the accent color. */
 .cprx-agent .agent-bubble.mine {
   align-self: flex-end;
   border-radius: 14px 14px 4px 14px;
@@ -304,8 +304,8 @@
   color: var(--agent-faint);
 }
 
-/* In un gruppo ogni bolla dice chi ha parlato: senza, sei fili diversi
-   dentro lo stesso filo e non si capisce chi ti sta scrivendo. */
+/* In a group each bubble says who spoke: without it, six different threads
+   inside the same thread and you cannot tell who is writing to you. */
 .cprx-agent .agent-bubble-sender {
   font-family: var(--agent-mono);
   font-size: 0.625rem;
@@ -315,7 +315,7 @@
   margin-bottom: 0.12rem;
 }
 
-/* La riga dei membri sotto la testata di un gruppo. */
+/* The members line under a group's header. */
 .cprx-agent .agent-group-members {
   display: flex;
   align-items: baseline;
@@ -330,13 +330,13 @@
 .cprx-agent .agent-group-members i { font-size: 0.625rem; }
 .cprx-agent .agent-group-members span { overflow-wrap: anywhere; }
 
-/* Un elenco di caselle: la spunta a sinistra, il nome accanto.
-   ATTENZIONE: la regola generica piu' sotto **nasconde** ogni checkbox
-   (`opacity: 0`, `position: absolute`, larghezza zero) perche' di serie le
-   caselle qui dentro diventano levette con un `.agent-toggle` accanto. Una
-   lista da spuntare non e' una fila di interruttori, quindi qui la casella
-   torna visibile — e vanno rimessi **anche** `position` e `opacity`, non
-   solo le misure. */
+/* A list of checkboxes: the tick on the left, the name next to it.
+   WARNING: the generic rule further down **hides** every checkbox
+   (`opacity: 0`, `position: absolute`, zero width) because by default
+   checkboxes in here become toggles with an `.agent-toggle` next to them. A
+   list to tick is not a row of switches, so here the checkbox
+   becomes visible again — and `position` and `opacity` must be reset **too**, not
+   only the sizes. */
 .cprx-agent .agent-choices .agent-entry { padding: 0.4rem 0.6rem; }
 
 .cprx-agent .agent-choice {
@@ -393,10 +393,10 @@
   background: var(--agent-bg);
 }
 
-/* La barra di scrittura del prototipo: il campo e' una pillola senza bordo
-   e l'invio e' un tondo pieno con la tinta dell'App. Un rettangolo con
-   dentro una freccia, in fondo a un filo di bolle tonde, era l'unico
-   spigolo rimasto sullo schermo. */
+/* The prototype's compose bar: the field is a borderless pill
+   and send is a solid circle in the App's tint. A rectangle with
+   an arrow inside, at the bottom of a thread of round bubbles, was the only
+   sharp corner left on screen. */
 .cprx-agent .agent-write textarea {
   flex: 1 1 auto;
   min-width: 0;
@@ -428,8 +428,8 @@
 
 /* --- Phone: display, tastierino, linguette in basso ------------------- */
 
-/* Il numero composto sta grande e in mezzo: e' il display di un telefono,
-   non un campo di un modulo. */
+/* The dialled number sits large and centred: it is a phone's display,
+   not a form field. */
 .cprx-agent .agent-display {
   display: flex;
   flex-direction: column;
@@ -464,9 +464,9 @@
   color: var(--app-tint, var(--agent-accent));
 }
 
-/* La larghezza va scritta: con i margini automatici dentro la colonna
-   flessibile dello schermo la griglia si stringe sul contenuto, e i dodici
-   tasti diventavano pallini da 28 pixel ammucchiati in mezzo. */
+/* The width must be written: with automatic margins inside the screen's flex
+   column the grid shrinks to its content, and the twelve
+   keys became 28-pixel dots piled up in the middle. */
 .cprx-agent .agent-keypad {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -509,14 +509,14 @@
   min-height: 0.6em;
 }
 
-/* Verde in mezzo, cancellazione a destra, e a sinistra un vuoto della
-   stessa misura: senza, il tasto di chiamata scivola fuori asse. */
-/* La riga del verde e' la stessa griglia del tastierino: tre colonne
-   uguali, larghe quanto quelle sopra. Il verde sta nella colonna di mezzo e
-   si centra li', sotto lo 0, qualunque misura prenda il tasto accanto.
-   Prima era una riga flessibile con un vuoto a sinistra largo quanto la
-   cancellazione: bastava che una regola desse al tasto di cancellazione
-   sei pixel in piu' per spostare il verde di tre. */
+/* Green in the middle, delete on the right, and on the left a gap of the
+   same size: without it, the call button slides off axis. */
+/* The green button's row is the same grid as the keypad: three equal
+   columns, as wide as the ones above. Green sits in the middle column and
+   centres there, under the 0, whatever size the button next to it takes.
+   It used to be a flex row with a gap on the left as wide as the
+   delete key: it was enough for a rule to give the delete key
+   six more pixels to move the green one by three. */
 .cprx-agent .agent-call-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -534,7 +534,7 @@
 .cprx-agent .agent-shell .agent-call-row button.agent-round-green { grid-column: 2; }
 .cprx-agent .agent-shell .agent-call-row button.agent-round-bare { grid-column: 3; }
 
-/* Sul tastierino il verde e' grande quanto un tasto: e' il tasto. */
+/* On the keypad the green button is as big as a key: it is the key. */
 .cprx-agent .agent-shell .agent-call-row button.agent-round-green {
   width: 3.8rem;
   height: 3.8rem;
@@ -558,8 +558,8 @@
   color: var(--agent-text);
 }
 
-/* Il tasto di chiamata e' tondo e verde in tutti i temi: e' l'unico comando
-   di questa schermata, e su un telefono quel tasto e' sempre quello. */
+/* The call button is round and green in every theme: it is the only command
+   on this screen, and on a phone that button is always that button. */
 .cprx-agent .agent-shell button.agent-round {
   width: 3.1rem;
   height: 3.1rem;
@@ -592,9 +592,9 @@
   border-color: #ff5185;
 }
 
-/* Il tastino tondo in fondo a una riga: chiama, apri la scheda. Non e' un
-   bottone quadrato con un contorno — dentro una scheda quel contorno
-   diventerebbe un reticolo di riquadri. */
+/* The little round button at the end of a row: call, open the card. It is not a
+   square button with an outline — inside a panel that outline
+   would become a grid of boxes. */
 .cprx-agent .agent-shell button.agent-round-small {
   width: 30px;
   height: 30px;
@@ -617,7 +617,7 @@
   color: var(--app-tint, var(--agent-accent));
 }
 
-/* --- la scheda di un contatto ---------------------------------------- */
+/* --- a contact's card ------------------------------------------------- */
 
 .cprx-agent .agent-contact {
   display: flex;
@@ -687,8 +687,8 @@
   color: var(--agent-secondary);
 }
 
-/* La stella e' spenta finche' non la accendi: e' l'unico comando di questa
-   fila che ha uno stato, e si vede da qui se il contatto e' un preferito. */
+/* The star is off until you turn it on: it is the only command in this
+   row that has a state, and you see from here whether the contact is a favorite. */
 .cprx-agent .agent-control-circle.stella {
   background: var(--agent-panel);
   color: var(--agent-faint);
@@ -703,22 +703,22 @@
   background: color-mix(in srgb, var(--app-tint, var(--agent-accent)) 26%, transparent);
 }
 
-/* Una chiamata persa si riconosce dal rosso, come su un telefono vero. */
+/* A missed call is recognized by the red, as on a real phone. */
 .cprx-agent .agent-recent-icon { flex: 0 0 auto; color: var(--agent-faint); }
 .cprx-agent .agent-entry.missed .agent-recent-icon,
 .cprx-agent .agent-entry.missed .agent-entry-title { color: var(--agent-alarm); }
 
-/* Le linguette in fondo all'App. Non sono un reticolo di caselle: sono
-   quattro tessere tonde su un fondo unico, come il dock — e la linguetta
-   accesa si riempie invece di prendere un filo sotto. */
+/* The tabs at the bottom of the App. They are not a grid of boxes: they are
+   four round tiles on a single background, like the dock — and the lit
+   tab fills instead of getting an underline. */
 .cprx-agent .agent-tabs-basso {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 0.15rem;
-  /* I margini negativi annullano il padding di `.agent-screen`, che in
-     basso e' 0.85rem e non 1.15rem: con -1.15rem la barra sporgeva di
-     cinque pixel oltre lo schermo e ci compariva la barra di scorrimento. */
+  /* The negative margins cancel `.agent-screen`'s padding, which at the
+     bottom is 0.85rem and not 1.15rem: with -1.15rem the bar stuck out by
+     five pixels past the screen and the scrollbar appeared. */
   margin: auto -0.75rem -0.85rem;
   padding: 0.3rem 0.4rem 0.5rem;
   border-top: 1px dashed var(--agent-separator);
@@ -734,9 +734,9 @@
   gap: 0.22rem;
   padding: 0.45rem 0.2rem;
   border: 0;
-  /* La tessera della linguetta resta tonda: nel progetto e' l'unico
-     rettangolo con un raggio vero, e serve a staccare quella accesa dalla
-     barra squadrata che la contiene. */
+  /* The tab tile stays rounded: in the project it is the only
+     rectangle with a real radius, and it serves to set the lit one apart from the
+     square bar that contains it. */
   border-radius: 12px;
   background: transparent;
   color: var(--agent-faint);
@@ -768,10 +768,10 @@
   right: 22%;
 }
 
-/* --- riquadro di stato delle App ------------------------------------ */
+/* --- App status box --------------------------------------------------- */
 
-/* Il riquadro di stato di un'App e' la stessa scheda d'apertura di
-   `.agent-hero`, centrata: porta la tinta dell'App e nessuna cornice. */
+/* An App's status box is the same opening card as
+   `.agent-hero`, centred: it carries the App's tint and no frame. */
 .cprx-agent .agent-challenge {
   display: flex;
   flex-direction: column;
@@ -798,10 +798,10 @@
 
 .cprx-agent .agent-alarm-row i { color: var(--agent-alarm); margin-right: 0.3rem; }
 
-/* La regola generica sugli input mette bordo, fondo e padding a QUALUNQUE
-   input, checkbox comprese — che il riquadro ce l'hanno gia' loro. Erano
-   due riquadri annidati, e il padding scentrava quello interno. Le caselle
-   si tolgono da quella regola e diventano una levetta vera. */
+/* The generic input rule gives border, background and padding to ANY
+   input, checkboxes included — which already have their own box. They were
+   two nested boxes, and the padding off-centred the inner one. Checkboxes
+   are taken out of that rule and become a real toggle. */
 .cprx-agent input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
@@ -826,7 +826,7 @@
 
 .cprx-agent .agent-switch-name { min-width: 0; }
 
-/* La levetta: un binario e un cursore, gli stessi della pagina di sistema. */
+/* The toggle: a track and a knob, the same as the system page. */
 .cprx-agent .agent-toggle {
   width: 36px;
   height: 18px;

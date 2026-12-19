@@ -1,14 +1,14 @@
 /* =====================================================================
-   Il vetro e la schermata principale
-   Dal progetto "Agent Phone Cyberpunk". La scocca del telefono, la
-   tacca e i tasti laterali del mockup non ci sono: qui la finestra di
-   Foundry e' gia' il telefono, e disegnarne un altro dentro avrebbe
-   voluto dire due cornici. Resta tutto il resto — vetro, tipografia
-   monospaziata, filetti, pagine che scorrono.
+   The glass and the main screen
+   From the "Agent Phone Cyberpunk" project. The window has no Foundry
+   frame: the phone is drawn here — shell, notch, side buttons —
+   because two frames one inside the other were the reason the body had never
+   been carried over. With it come the rest — glass, monospace
+   typography, hairlines, scrolling pages.
    ===================================================================== */
 
-/* Righe di scansione sempre presenti, spazzata luminosa opzionale.
-   Nessuna delle due intercetta il mouse. */
+/* Scanlines always present, bright sweep optional.
+   Neither catches the mouse. */
 .cprx-agent .agent-glass,
 .cprx-agent .agent-sweep {
   position: absolute;
@@ -36,12 +36,12 @@
   100% { transform: translateY(120%) }
 }
 
-/* Il tema chiaro non regge le righe di scansione: su fondo pallido
-   diventano sporcizia invece che vetro. */
+/* The light theme cannot carry the scanlines: on a pale background
+   they become dirt instead of glass. */
 .cprx-agent.theme-light .agent-glass,
 .cprx-agent.theme-light .agent-sweep { display: none; }
 
-/* --- l'impianto della home ------------------------------------------ */
+/* --- the home layout -------------------------------------------------- */
 
 .cprx-agent .agent-home {
   position: relative;
@@ -53,7 +53,7 @@
   overflow: hidden;
 }
 
-/* Finestra sulle pagine: qui non si scorre mai, ne' in su ne' di lato. */
+/* Window onto the pages: it never scrolls here, neither up nor sideways. */
 .cprx-agent .agent-glass-pane {
   flex: 1;
   min-height: 0;
@@ -71,8 +71,8 @@
 
 .cprx-agent .agent-track:active { cursor: grabbing; }
 
-/* Ogni pagina scorre per conto suo. La larghezza e' un terzo della
-   pista, non della finestra. */
+/* Each page scrolls by itself. The width is a third of the
+   track, not of the window. */
 .cprx-agent .agent-page {
   width: 33.3333%;
   height: 100%;
@@ -83,26 +83,26 @@
   background-position: center;
 }
 
-/* Il quadro non scorre: e' una schermata di blocco, non una lista. Quello
-   che non ci sta viene tagliato via — le notifiche in fondo spariscono
-   invece di allungare la pagina. */
+/* The dashboard does not scroll: it is a lock screen, not a list. What
+   does not fit is cut away — the notifications at the bottom disappear
+   instead of lengthening the page. */
 .cprx-agent .agent-page.dashboard {
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-/* L'elenco prende lo spazio che avanza e nasconde il resto. `min-height:0`
-   serve: senza, un figlio flex non si stringe sotto il proprio contenuto e
-   la pagina cresce lo stesso. */
+/* The list takes the space left over and hides the rest. `min-height:0`
+   is needed: without it, a flex child does not shrink below its own content and
+   the page grows anyway. */
 .cprx-agent .agent-page.dashboard .agent-notices {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
 }
 
-/* Una riga tagliata a meta' e' peggio di una riga in meno: l'ultima
-   visibile sfuma invece di essere mozzata. */
+/* A row cut in half is worse than one row fewer: the last
+   visible one fades instead of being chopped. */
 .cprx-agent .agent-page.dashboard .agent-notices::after {
   content: "";
   position: absolute;
@@ -139,18 +139,18 @@
   margin: 1.15rem 0 0.55rem;
 }
 
-/* Le parentesi quadre del prototipo. Le prende **solo** l'etichetta che apre
-   una riga di sezione — quella con il filetto accanto: le etichette sciolte
-   dentro un'App (FILTRI SENSORIALI, LIBRERIA) nel prototipo non le hanno, e
-   metterle a tutte avrebbe fatto sembrare tutto un titolo. Stanno nel CSS e
-   non nel testo perche' non sono una parola: sono la forma del titolo, e nei
-   file di lingua sarebbero finite dentro duecento chiavi. */
+/* The prototype's square brackets. **Only** the label that opens
+   a section row gets them — the one with the hairline next to it: loose labels
+   inside an App (SENSORY FILTERS, LIBRARY) do not have them in the prototype, and
+   putting them on all of them would have made everything look like a title. They live in the CSS and
+   not in the text because they are not a word: they are the shape of the title, and in the
+   language files they would have ended up inside two hundred keys. */
 .cprx-agent .agent-section-row > .agent-label:first-child::before { content: "[ "; }
 .cprx-agent .agent-section-row > .agent-label:first-child::after { content: " ]"; }
 
-/* Il filetto prende la tinta dell'App, come nel prototipo: su fondo scuro un
-   grigio a un pixel non si vede, ed era il motivo per cui la riga sembrava
-   un'etichetta sospesa invece di un titolo di sezione. */
+/* The hairline takes the App's tint, as in the prototype: on a dark background a
+   one-pixel grey cannot be seen, and it was the reason the row looked like
+   a floating label instead of a section title. */
 .cprx-agent .agent-rule {
   flex: 1;
   height: 1px;
@@ -189,8 +189,8 @@
     transparent 65%);
 }
 
-/* Le due squadrette agli angoli del ritratto: sono il segno del
-   progetto, e costano due pseudo-elementi. */
+/* The two corner brackets of the portrait: they are the project's
+   mark, and they cost two pseudo-elements. */
 .cprx-agent .agent-portrait-frame {
   position: relative;
   width: 54px;
@@ -264,7 +264,7 @@
 
 .cprx-agent .agent-lock-row::before { content: "● "; }
 
-/* Il conto: la cifra e' l'unica cosa grande della pagina. */
+/* The count: the figure is the only big thing on the page. */
 .cprx-agent .agent-account {
   margin-top: 0.7rem;
   padding: 0.95rem 0.85rem;
@@ -297,7 +297,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tre celle separate da un filo solo: e' il fondo che passa in mezzo. */
+/* Three cells separated by a single line: it is the background showing through. */
 .cprx-agent .agent-cells {
   display: flex;
   gap: 1px;
@@ -333,7 +333,7 @@
   white-space: nowrap;
 }
 
-/* --- avvisi (i recenti, nella forma del progetto) -------------------- */
+/* --- notices (the recents, in the project's shape) -------------------- */
 
 .cprx-agent .agent-notices {
   list-style: none;
@@ -363,9 +363,9 @@
   border-left-color: var(--agent-accent);
 }
 
-/* Il bordo a sinistra dice di che notifica si tratta, senza scriverlo:
-   giallo la corrispondenza, cyan i soldi in entrata e il master, rosso
-   quello che e' andato storto. */
+/* The left border says what kind of notification it is, without writing it:
+   yellow for correspondence, cyan for incoming money and the GM, red for
+   what went wrong. */
 .cprx-agent .agent-notice.genre-sms,
 .cprx-agent .agent-notice.genre-group,
 .cprx-agent .agent-notice.genre-mail,
@@ -382,7 +382,7 @@
 .cprx-agent .agent-notice.genre-challenge .agent-notice-icon { color: var(--agent-critical); }
 .cprx-agent .agent-notice.genre-outgoing .agent-notice-icon { color: var(--agent-faint); }
 
-/* Non letta: il titolo pesa di piu' e un punto d'accento la marca. */
+/* Unread: the title weighs more and an accent dot marks it. */
 .cprx-agent .agent-notice.new .agent-notice-title { color: var(--agent-accent); }
 
 .cprx-agent .agent-notice.new .agent-notice-title::after {
@@ -496,8 +496,8 @@
   background: var(--agent-secondary);
 }
 
-/* Le righe di specifica sono lo stesso pannello degli elenchi: barra
-   d'accento a sinistra, capello attorno, tratteggio in mezzo. */
+/* The spec rows are the same panel as the lists: accent bar
+   on the left, hairline around, dashes in between. */
 .cprx-agent .agent-rows {
   margin-top: 0.5rem;
   border: 0;
@@ -529,8 +529,8 @@
   color: var(--agent-accent);
 }
 
-/* Le righe della pagina di sistema che sono bottoni: si premono e
-   commutano subito, senza tasto di conferma. */
+/* The system-page rows that are buttons: they are pressed and
+   toggle straight away, with no confirm button. */
 .cprx-agent .agent-shell button.agent-row-status {
   width: 100%;
   border: 0;
@@ -546,8 +546,8 @@
 .cprx-agent .agent-shell button.agent-row-status:disabled { cursor: default; opacity: 0.6; }
 .cprx-agent .agent-rows > :last-child { border-bottom: 0; }
 
-/* Una riga che porta da un'altra parte, non un interruttore: la freccia a
-   destra e' l'unica cosa che le distingue, e basta. */
+/* A row that leads somewhere else, not a switch: the arrow on the
+   right is the only thing that sets them apart, and that is enough. */
 .cprx-agent .agent-row-go > i {
   flex: 0 0 auto;
   color: var(--agent-faint);
@@ -579,8 +579,8 @@
   flex: 0 0 auto;
 }
 
-/* Il bersaglio del clic e' alto quanto un dito, la riga visibile e'
-   sottile: sta nel figlio, non nel bottone. */
+/* The click target is as tall as a finger, the visible line is
+   thin: it lives in the child, not in the button. */
 .cprx-agent .agent-shell .agent-dot-page {
   width: 26px;
   height: 14px;
@@ -610,11 +610,11 @@
 }
 
 /* =====================================================================
-   Prima accensione
+   First power-on
 
-   Non e' un'App e non ha una testata: e' la schermata che viene prima di
-   tutto, e per questo prende l'accento del tema — come la home e il vetro
-   di blocco, e per la stessa ragione. Qui l'Agent non ha ancora una marca.
+   It is not an App and has no header: it is the screen that comes before
+   everything, and that is why it takes the theme's accent — like the home and the lock
+   glass, and for the same reason. Here the Agent has no brand yet.
    ===================================================================== */
 
 .cprx-agent .agent-setup {
@@ -623,8 +623,8 @@
   gap: 0.15rem;
 }
 
-/* I punti dei passi: dove sei, non quanto manca. Un «3 di 5» sarebbe stato
-   un numero da leggere in una schermata dove non si legge niente. */
+/* The step dots: where you are, not how much is left. A «3 of 5» would have been
+   a number to read on a screen where nothing is read. */
 .cprx-agent .agent-setup-steps {
   display: flex;
   justify-content: center;
@@ -676,8 +676,8 @@
   color: var(--agent-faint);
 }
 
-/* La frase che vedrai all'accensione, mentre la scegli. Senza, «saluto col
-   nome» e' un interruttore che non si capisce cosa accende. */
+/* The sentence you will see at power-on, while you choose it. Without it, «greeting by
+   name» is a switch whose effect cannot be understood. */
 .cprx-agent .agent-setup-preview {
   margin: 0.7rem 0 0;
   padding: 0.7rem 0.9rem;
@@ -690,16 +690,16 @@
   text-align: center;
 }
 
-/* I due tasti in fondo. `margin-top: auto` li tiene giu' anche quando il
-   passo e' corto: una schermata di setup con il tasto a meta' schermo
-   sembra caricata male.
-   E restano **appiccicati** al fondo, perche' il passo dell'aspetto e' piu'
-   alto dello schermo: senza, «avanti» finisce sotto la piega e per uscire
-   dal setup bisogna indovinare che si scorre. Il velo sotto non e'
-   decorazione — sono tasti sopra del contenuto che scorre.
-   `bottom: -0.85rem` annulla il padding basso di `.agent-screen`: e' la
-   stessa misura della barra delle linguette, e se quel padding cambia
-   cambia anche questa. */
+/* The two buttons at the bottom. `margin-top: auto` keeps them down even when the
+   step is short: a setup screen with the button halfway up the screen
+   looks badly loaded.
+   And they stay **stuck** to the bottom, because the look step is
+   taller than the screen: without it, «next» ends up below the fold and to leave
+   setup you have to guess that it scrolls. The veil underneath is not
+   decoration — they are buttons over scrolling content.
+   `bottom: -0.85rem` cancels `.agent-screen`'s bottom padding: it is the
+   same measure as the tab bar, and if that padding changes
+   this changes too. */
 .cprx-agent .agent-setup-bottom {
   position: sticky;
   bottom: -0.85rem;
@@ -713,7 +713,7 @@
 }
 
 /* =====================================================================
-   Schermata di blocco
+   Lock screen
    ===================================================================== */
 
 .cprx-agent .agent-lock-glass {
@@ -765,8 +765,8 @@
 
 .cprx-agent .agent-lock-notice i { color: var(--agent-accent); }
 
-/* L'impronta sta in basso, dove sta il dito. Il margine automatico la
-   spinge in fondo senza bisogno di posizionarla. */
+/* The fingerprint sits at the bottom, where the finger is. The automatic margin
+   pushes it down without needing to position it. */
 .cprx-agent .agent-shell button.agent-fingerprint {
   margin-top: auto;
   width: 74px;
@@ -797,8 +797,8 @@
   color: var(--agent-faint);
 }
 
-/* Un lampo d'accento quando l'impronta prende: dura meno di mezzo secondo
-   e non lascia niente attaccato. */
+/* A flash of accent when the fingerprint takes: it lasts less than half a second
+   and leaves nothing behind. */
 .cprx-agent.in-unlock .agent-shell::after {
   content: "";
   position: absolute;
