@@ -3793,9 +3793,12 @@
     "nuove": "added",
     "nuovo": "fresh",
     "nuova": "fresh",
-    "cancella": "remove",
+    "cancella": "toDelete",
     "privato": "isPrivate",
-    "importa": "importFile"
+    "importa": "importFile",
+    "data": "date",
+    "percorso": "keyPath",
+    "fatti": "doneCount"
   },
   "nameExact": {
     "MODULO": "MODULE",
@@ -3808,7 +3811,10 @@
     "postaElenco": "mailListView",
     "postaNuovo": "mailComposeView",
     "mailNuove": "mailUnread",
-    "gardenCommenta": "gardenCommenting"
+    "gardenCommenta": "gardenCommenting",
+    "nascosto": "concealed",
+    "cibo": "foodCost",
+    "_contestoPosta": "_contextInbox"
   },
   "nameFileOverrides": {
     "scripts/backup.js": {

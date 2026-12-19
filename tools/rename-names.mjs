@@ -396,8 +396,8 @@ for (const [f, p] of found) {
   const file = path.join(ROOT, f);
   let text = fs.readFileSync(file, "utf8");
   const local = Object.assign(Object.create(null), BYFILE[f] ?? {});
-  const target = (e) => local[e.text] ?? (e.role === "bind" ? BIND[e.text] : undefined) ?? map[e.text];
-  const edits = p.filter(x => x.text in map || x.text in local).sort((a, b) => b.start - a.start || (a.role === "prop" ? -1 : 1));
+  const target = (e) => local[e.text] ?? (e.role === "bind" ? BIND[e.text] : undefined) ?? map[e.text] ?? e.text;
+  const edits = p.filter(x => x.text in map || x.text in local || (x.role === "bind" && x.text in BIND)).sort((a, b) => b.start - a.start || (a.role === "prop" ? -1 : 1));
   let last = Infinity;
   for (let i = 0; i < edits.length; i++) {
     const e = edits[i];
