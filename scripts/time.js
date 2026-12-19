@@ -1,7 +1,7 @@
 /**
- * Il calendario, il tempo morto, gli avvisi e le conseguenze del tempo
- * che passa.
- * Fino alla 0.20 stava in personaggio.js (`avanzaTempo()` in meccaniche.js).
+ * The calendar, downtime, the notices and the consequences of time
+ * passing.
+ * Until 0.20 it lived in personaggio.js (`advanceTime()` in meccaniche.js).
  */
 
 import {
@@ -27,20 +27,20 @@ export const DAY = 24 * ORA;
 export const WEEK = 7 * DAY;
 
 /**
- * Foundry conta il tempo in secondi da uno zero senza data: `worldTime` e'
- * un contatore, non un calendario. La data la fa questo blocco, mettendo
- * quello zero su un giorno vero — l'impostazione `dataZero`, di serie il
- * primo gennaio 2045, che e' l'anno in cui comincia Cyberpunk RED.
+ * Foundry counts time in seconds from a zero with no date: `worldTime` is
+ * a counter, not a calendar. This block makes the date, putting
+ * that zero on a real day — the `dateZero` setting, by default
+ * January 1st 2045, the year Cyberpunk RED begins.
  *
- * I conti si fanno **in UTC**, e non e' pignoleria: con l'ora locale un
- * mondo giocato a cavallo del cambio dell'ora legale sposta la mezzanotte
- * di sessanta minuti, e i giorni cominciano a scivolare. `Date.UTC` piu' i
- * `getUTC*` tengono i giorni larghi esattamente 86400 secondi.
+ * The maths is done **in UTC**, and it is not pedantry: with local time a
+ * world played across a daylight-saving change moves midnight by
+ * sixty minutes, and the days start to slip. `Date.UTC` plus the
+ * `getUTC*` keep days exactly 86400 seconds wide.
  *
- * Il resto — quanti giorni ha febbraio, i bisestili, che giorno della
- * settimana era — lo sa gia' `Date`. Non c'e' nessuna aritmetica di
- * calendario scritta a mano qui, ed e' voluto: e' il genere di codice che
- * sembra giusto per anni e poi sbaglia un anno su quattro.
+ * The rest — how many days February has, leap years, what day of the
+ * week it was — `Date` already knows. There is no hand-written calendar
+ * arithmetic here, on purpose: it is the kind of code that
+ * looks right for years and then gets one year in four wrong.
  */
 export function dateZero() {
   const label = String(game.settings.get(MODULE, "dateZero") ?? "").trim();
@@ -49,13 +49,13 @@ export function dateZero() {
   return Date.UTC(Number(pieces[1]), Number(pieces[2]) - 1, Number(pieces[3]));
 }
 
-/** La data del mondo, come oggetto `Date` da leggere con i `getUTC*`. */
+/** The world date, as a `Date` object to read with the `getUTC*`. */
 export function instant(seconds = null) {
   const t = seconds === null ? (game.time?.worldTime ?? 0) : seconds;
   return new Date(dateZero() + t * 1000);
 }
 
-/** `YYYY-MM-DD`: la chiave con cui un evento si aggancia a un giorno. */
+/** `YYYY-MM-DD`: the key by which an event hooks onto a day. */
 export function keyDay(date) {
   const m = String(date.getUTCMonth() + 1).padStart(2, "0");
   const g = String(date.getUTCDate()).padStart(2, "0");
@@ -69,14 +69,14 @@ export function fromKeyDay(key) {
 }
 
 /**
- * L'identificativo della settimana: quante settimane sono passate dallo
- * zero dell'orologio. Serve al downtime, che si dichiara "a settimana" e ha
- * bisogno di una chiave stabile su cui appoggiarsi.
+ * The week's identifier: how many weeks have passed since the clock's
+ * zero. Downtime needs it, being declared "per week" and needing
+ * a stable key to lean on.
  *
- * **Non e' un numero da mostrare.** In un mondo dove qualcuno ha gia'
- * spostato `worldTime` — e capita, basta un modulo di calendario passato di
- * li' una volta — questo vale cinquemila, e «settimana 5492» non dice
- * niente a nessuno. Per l'utente c'e' `settimanaDellAnno()`.
+ * **It is not a number to show.** In a world where someone has already
+ * moved `worldTime` — and it happens, a calendar module passing through
+ * once is enough — this is five thousand, and «week 5492» means
+ * nothing to anyone. For the user there is `weekOfYear()`.
  */
 export function weekOfGame(seconds = null) {
   const t = seconds === null ? (game.time?.worldTime ?? 0) : seconds;
@@ -84,20 +84,20 @@ export function weekOfGame(seconds = null) {
 }
 
 /**
- * La settimana dell'anno, contata come ISO 8601: la settimana 1 e' quella
- * che contiene il primo giovedi' dell'anno. E' il numero che si mostra —
- * sta sempre fra 1 e 53, e non dipende da dove qualcuno ha lasciato
- * l'orologio del mondo.
+ * The week of the year, counted as ISO 8601: week 1 is the one
+ * that contains the year's first Thursday. It is the number that is shown —
+ * always between 1 and 53, and independent of where someone left
+ * the world clock.
  *
- * Si conta sul giovedi' della settimana proprio per questo: il giovedi' e'
- * l'unico giorno che cade sempre nell'anno a cui la settimana appartiene,
- * anche quando la settimana sta a cavallo di due anni.
+ * It is counted on the week's Thursday for exactly this reason: Thursday is
+ * the only day that always falls in the year the week belongs to,
+ * even when the week straddles two years.
  */
 export function weekOfYear(date = null) {
   const d = date ?? instant();
   const g = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
-  // Al giovedi' della stessa settimana, con la settimana che parte lunedi'.
+  // To the Thursday of the same week, with the week starting on Monday.
   g.setUTCDate(g.getUTCDate() - ((g.getUTCDay() + 6) % 7) + 3);
 
   const firstThursday = new Date(Date.UTC(g.getUTCFullYear(), 0, 4));
@@ -108,9 +108,9 @@ export function weekOfYear(date = null) {
 }
 
 /**
- * Il numero da mostrare per una chiave di settimana gia' archiviata: si
- * torna al suo primo istante e si legge che settimana dell'anno era. Cosi'
- * lo storico del downtime non mostra chiavi a cinque cifre.
+ * The number to show for an already archived week key: go back
+ * to its first instant and read which week of the year it was. So
+ * the downtime history does not show five-digit keys.
  */
 export function labelWeek(key) {
   return weekOfYear(instant((Number(key) - 1) * WEEK));
@@ -121,15 +121,15 @@ export function formatDate(date, options = { weekday: "long", day: "numeric", mo
 }
 
 /**
- * Le attivita' di downtime. Sono **etichette, non meccaniche**: il modulo
- * non tira niente e non tocca la scheda. Il giocatore dichiara cosa fa
- * nella settimana, il master legge, decide e scrive l'esito.
+ * The downtime activities. They are **labels, not mechanics**: the module
+ * rolls nothing and does not touch the sheet. The player declares what they do
+ * in the week, the GM reads, decides and writes the outcome.
  *
- * E' deliberato. Automatizzare la cura, gli IP o la paga voleva dire
- * indovinare dove stanno sulla scheda, che e' la trappola gia' pagata con
- * gli effetti: quando il sistema rinomina un campo, l'automatismo smette di
- * funzionare senza dirlo. Qui non c'e' niente che possa rompersi in
- * silenzio, perche' non c'e' niente di automatico.
+ * It is deliberate. Automating healing, IP or pay meant
+ * guessing where they are on the sheet, which is the trap already paid for with
+ * the effects: when the system renames a field, the automation stops
+ * working without saying so. Here there is nothing that can break in
+ * silence, because there is nothing automatic.
  */
 export const ACTIVITY = {
   rest: { label: "CPRX.DtRest", icon: "fa-solid fa-bed" },
@@ -144,30 +144,30 @@ export const ACTIVITY = {
 };
 
 /**
- * La griglia di un mese: sette colonne, la settimana che comincia di
- * lunedi' come in Europa, e i giorni che sporgono dal mese resi lo stesso —
- * spenti — perche' una griglia con dei buchi si legge peggio di una piena.
+ * A month's grid: seven columns, the week starting on
+ * Monday as in Europe, and the days spilling over from the month drawn anyway —
+ * dimmed — because a grid with holes reads worse than a full one.
  *
- * `scarto` e' in mesi da adesso, non una data: sfogliare avanti e indietro
- * non deve sapere quanti giorni ha il mese in cui sei. `Date.UTC`
- * normalizza da solo, quindi mese 12 diventa gennaio dell'anno dopo e mese
- * -1 dicembre di quello prima, senza un `if` in vista.
+ * `margin` is in months from now, not a date: browsing back and forth
+ * must not know how many days the current month has. `Date.UTC`
+ * normalizes by itself, so month 12 becomes January of the next year and month
+ * -1 December of the previous one, without an `if` in sight.
  *
- * Sta fuori dalla finestra perche' e' una funzione pura, e una funzione
- * pura si puo' provare: `check-time.cjs` la esegue davvero, questa,
- * non una sua copia.
+ * It lives outside the window because it is a pure function, and a pure
+ * function can be tested: `check-time.cjs` really runs this one,
+ * not a copy of it.
  */
 export function gridMonth(margin = 0, reference = null) {
   const today = reference ?? instant();
   const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + margin, 1));
 
-  // Il giorno zero del mese seguente e' l'ultimo di questo: e' cosi' che si
-  // chiede a `Date` quanti giorni ha un mese senza saperlo.
+  // Day zero of the following month is the last of this one: that is how you
+  // ask `Date` how many days a month has without knowing.
   const daysInMonth = new Date(Date.UTC(
     first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
 
-  // `getUTCDay()` mette la domenica a 0: qui la settimana comincia di
-  // lunedi', quindi si ruota.
+  // `getUTCDay()` puts Sunday at 0: here the week starts on
+  // Monday, so it is rotated.
   const firstBox = (first.getUTCDay() + 6) % 7;
   const cells = [];
 
@@ -184,8 +184,8 @@ export function gridMonth(margin = 0, reference = null) {
     cells.push({ key: keyDay(date), number: g });
   }
 
-  // La coda si riempie fino a chiudere l'ultima riga, cosi' la griglia
-  // resta rettangolare invece di finire a scaletta.
+  // The tail fills up until the last row is closed, so the grid
+  // stays rectangular instead of ending in a staircase.
   while (cells.length % 7 !== 0) {
     const date = cell(cells.length);
     cells.push({ key: keyDay(date), number: date.getUTCDate(), outside: true });
@@ -195,13 +195,13 @@ export function gridMonth(margin = 0, reference = null) {
 }
 
 /**
- * Il `worldTime` che corrisponde a una data e un'ora scritte a mano.
- * L'inverso di `istante()`: la data e' quella che si legge nel calendario,
- * il numero e' quello che Foundry tiene.
+ * The `worldTime` that matches a date and time written by hand.
+ * The inverse of `instant()`: the date is what you read in the calendar,
+ * the number is what Foundry keeps.
  *
- * Torna `null` se la data non sta in piedi, invece di ripiegare su
- * qualcosa: qui un ripiego silenzioso vorrebbe dire spostare la campagna a
- * un anno che nessuno ha chiesto.
+ * Returns `null` if the date does not hold up, instead of falling back on
+ * something: here a silent fallback would mean moving the campaign to
+ * a year nobody asked for.
  */
 export function timeFromDate(day, hour = "00:00") {
   const date = fromKeyDay(day);
@@ -216,10 +216,10 @@ export function timeFromDate(day, hour = "00:00") {
 }
 
 /**
- * Quanti secondi mancano al primo del mese prossimo. Un mese **non e'** un
- * numero fisso di secondi: saltare "trenta giorni" fa scivolare la data di
- * qualche giorno all'anno, e dopo un po' il primo del mese non cade piu' il
- * primo del mese.
+ * How many seconds are left until the first of next month. A month **is not** a
+ * fixed number of seconds: jumping "thirty days" makes the date slip by
+ * a few days a year, and after a while the first of the month no longer falls on the
+ * first of the month.
  */
 export function secondsToMonthNext(reference = null) {
   const ora = reference ?? instant();
@@ -228,26 +228,26 @@ export function secondsToMonthNext(reference = null) {
 }
 
 /**
- * Le iniziali sopra la griglia. Sono chiavi di lingua e non
- * `toLocaleDateString`: una lettera sola va scelta a mano lingua per lingua
- * — in italiano M vale per martedi' e mercoledi', e vanno distinte.
+ * The initials above the grid. They are language keys and not
+ * `toLocaleDateString`: a single letter has to be chosen by hand language by language
+ * — in Italian M stands for both martedì and mercoledì, and they must be told apart.
  */
 export const DAYS_INITIALS = [
   "CPRX.DayMon", "CPRX.DayTue", "CPRX.DayWed",
   "CPRX.DayThu", "CPRX.DayFri", "CPRX.DaySat", "CPRX.DaySun"
 ];
 
-/** Il calendario condiviso: lo compila il master, lo legge il tavolo. */
+/** The shared calendar: the GM fills it in, the table reads it. */
 export function calendarEntries() {
   const data = game.settings.get(MODULE, "calendar");
   return Array.isArray(data?.entries) ? data.entries : [];
 }
 
 /**
- * Quello che il tavolo vede. Un evento `privato` e' un appunto del master —
- * «qui arriva la retata», «scade il debito con Rogue» — e dal telefono di un
- * giocatore non si legge. Gli eventi scritti prima che la scelta esistesse
- * non hanno la chiave, ed erano pubblici: restano pubblici.
+ * What the table sees. A `private` event is a GM's note —
+ * «the raid comes here», «the debt with Rogue falls due» — and it cannot be read from a
+ * player's phone. Events written before the choice existed
+ * do not have the key, and were public: they stay public.
  */
 export function calendarPublic() {
   return calendarEntries().filter(v => !v.private);
@@ -257,7 +257,7 @@ export async function writeCalendar(entries) {
   return game.settings.set(MODULE, "calendar", { entries });
 }
 
-/** Le dichiarazioni di downtime di un personaggio, dalla piu' recente. */
+/** A character's downtime declarations, most recent first. */
 export function downtimeOf(actor) {
   const entries = actor?.getFlag(MODULE, "downtime");
   return Array.isArray(entries) ? [...entries].sort((a, b) => b.week - a.week) : [];
@@ -268,23 +268,23 @@ export async function writeDowntime(actor, entries) {
 }
 
 /**
- * Gli avvisi del calendario: «nuova settimana», «nuovo mese, canone
- * addebitato». Non passano dal filo — non sono corrispondenza, non hanno un
- * mittente e non si risponde — quindi hanno un flag loro, che le notifiche
- * della home leggono come quarta sorgente.
+ * The calendar notices: «new week», «new month, fee
+ * debited». They do not go through the thread — they are not correspondence, have no
+ * sender and cannot be answered — so they have a flag of their own, which the home
+ * notifications read as their fourth source.
  */
 const NOTICES_MAX = 20;
 
 /**
- * Un avviso puo' venire anche da fuori del calendario — un commento sotto
- * il tuo post di Garden, un evento che il master ha reso pubblico — e
- * allora porta `app` e `icona` suoi. Con `squilla: true` chi possiede la
- * scheda lo sente anche: la riga nel quadro da sola non la vede nessuno
- * finche' non torna alla home (vedi l'hook `updateActor`).
+ * A notice can also come from outside the calendar — a comment under
+ * your Garden post, an event the GM made public — and
+ * then it carries its own `app` and `icon`. With `ring: true` whoever owns the
+ * sheet hears it too: the row on the dashboard alone is seen by nobody
+ * until they go back to the home (see the `updateActor` hook).
  */
 export function markNotice(actor, notice) {
-  // In coda per scheda: due avvisi scritti insieme — un incarico nuovo
-  // mentre scatta il mese — leggevano lo stesso elenco, e uno spariva.
+  // Queued per sheet: two notices written together — a new gig
+  // while the month ticks over — read the same list, and one vanished.
   return inQueue(`notices:${actor?.id ?? ""}`, () => {
     const current = actor.getFlag(MODULE, "calendar")?.notices ?? [];
     const notices = [...(Array.isArray(current) ? current : []), {
@@ -303,9 +303,9 @@ export function noticesOf(actor) {
 }
 
 /**
- * Quante volte, andando da `prima` a `dopo`, si e' scavalcato il primo del
- * mese. Serve a sapere quanti canoni addebitare quando il master salta un
- * trimestre in un colpo solo.
+ * How many times, going from `first` to `after`, the first of the
+ * month was crossed. It tells how many fees to debit when the GM skips a
+ * quarter in one go.
  */
 function monthsCrossed(first, after) {
   const a = instant(first);
@@ -314,26 +314,26 @@ function monthsCrossed(first, after) {
 }
 
 /**
- * Il tempo e' avanzato: si guarda cosa e' stato scavalcato e si tirano le
- * conseguenze. Gira su **un GM solo** — lo stesso eletto che fa il postino —
- * altrimenti con tre GM collegati l'affitto si pagherebbe tre volte.
+ * Time has advanced: look at what was crossed and draw the
+ * consequences. It runs on **one GM only** — the same one elected as postman —
+ * otherwise with three GMs connected the rent would be paid three times.
  *
- * Solo in avanti: se il master riporta indietro l'orologio non succede
- * niente, e riavanzando il mese **riscatta**. Rimettere indietro il tempo e'
- * una correzione, e correggere non deve svuotare i portafogli.
+ * Forwards only: if the GM winds the clock back nothing
+ * happens, and moving forward again the month **ticks again**. Winding time back is
+ * a correction, and correcting must not empty wallets.
  */
 const MONTHS_MAX_IN_A_HIT = 12;
 
 /**
- * La marca che dice «questo non e' tempo che passa, e' la data che viene
- * messa a mano». Viaggia nelle opzioni di `game.time.advance()`, che
- * Foundry porta fino all'hook su tutti i client (`GameTime.onUpdateWorldTime`
- * gliele passa come terzo argomento).
+ * The mark that says «this is not time passing, it is the date being
+ * set by hand». It travels in the options of `game.time.advance()`, which
+ * Foundry carries all the way to the hook on every client (`GameTime.onUpdateWorldTime`
+ * passes them as the third argument).
  *
- * Serve perche' spostare la campagna dal 2075 al 2045 sono trent'anni di
- * scarto: senza la marca, l'hook conterebbe trecentosessanta primi del mese
- * e scalerebbe dodici canoni a gente che non ha ancora giocato un turno.
- * Impostare la data e' configurazione, non tempo che passa.
+ * It is needed because moving the campaign from 2075 to 2045 is thirty years
+ * apart: without the mark, the hook would count three hundred and sixty firsts of the month
+ * and deduct twelve fees from people who have not played a turn yet.
+ * Setting the date is configuration, not time passing.
  */
 export const JUMP_MANUAL = "cprxJump";
 
@@ -374,7 +374,7 @@ export async function timeAdvanced(fresh, delta, options = {}) {
   }
 }
 
-/** Fa avanzare il tempo del mondo, ma solo se chi agisce e' un GM. */
+/** Advances world time, but only if whoever acts is a GM. */
 export async function advanceTime(seconds) {
   if (!game.user.isGM) return false;
   if (!game.settings.get(MODULE, "advanceTime")) return false;

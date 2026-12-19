@@ -1,6 +1,6 @@
 /**
- * La posta di ZPost: cosa e' gia' stato letto, cancellare, rispondere.
- * Fino alla 0.20 stava in rete.js.
+ * ZPost mail: what has already been read, deleting, replying.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -13,21 +13,21 @@ import {
   markForAccount, traffic
 } from "./traffic.js";
 
-/* --- la posta di ZPost: cosa e' gia' stato letto ---------------------- */
+/* --- ZPost mail: what has already been read ---------------------------- */
 
 /**
- * Una mail si legge una alla volta, non per filo: la posta non ha fili, e
- * aprire la casella non vuol dire aver letto tutto quello che c'e' dentro.
- * Per questo il segno non sta in `letti` (una soglia per filo) ma in un
- * elenco di identificativi, `zpostLette`, potato a ogni scrittura su
- * quelli che l'archivio ha ancora: una mail caduta oltre `limiteFilo` non
- * ha bisogno di restare segnata.
+ * A mail is read one at a time, not per thread: mail has no threads, and
+ * opening the inbox does not mean having read everything in it.
+ * That is why the mark is not in `readMarks` (a threshold per thread) but in a
+ * list of identifiers, `zpostRead`, pruned at every write to
+ * those the archive still has: a mail that dropped beyond `limitThread` does not
+ * need to stay marked.
  */
 export function mailRead(actor) {
   return new Set(actor?.getFlag(MODULE, "zpostRead") ?? []);
 }
 
-/** Le mail in arrivo non ancora aperte, dalla piu' vecchia. */
+/** Incoming mail not opened yet, oldest first. */
 export function mailNotRead(actor) {
   if (!actor) return [];
   const read = mailRead(actor);
@@ -47,13 +47,13 @@ export async function markMailRead(actor, idEntry) {
   await actor.setFlag(MODULE, "zpostRead", stays);
 }
 
-/** Toglie una mail sola dalla propria scheda: la copia dell'altro resta. */
+/** Removes a single mail from one's own sheet: the other's copy stays. */
 export async function deleteMail(actor, idEntry) {
   if (!actor?.isOwner || !idEntry) return;
   await removeFromThread(actor, v => v.idEntry === idEntry);
 }
 
-/** «Re: » una volta sola, anche dopo dieci risposte. */
+/** «Re: » only once, even after ten replies. */
 export function subjectAnswer(subject) {
   const clean = String(subject ?? "").replace(/^\s*((re|r|ri)\s*:\s*)+/i, "").trim();
   return clean ? `Re: ${clean}` : "";

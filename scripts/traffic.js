@@ -1,7 +1,7 @@
 /**
- * Invio e lettura: spedire una busta, leggere il traffico, le
- * conversazioni e i non letti.
- * Fino alla 0.20 stava in rete.js.
+ * Sending and reading: sending an envelope, reading the traffic, the
+ * conversations and the unread ones.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -44,17 +44,17 @@ export async function send(data) {
     toActors: toActors.map(a => a.id),
     fromName: data.fromName ?? fromActor?.name ?? (data.fromMaster ? (identityForNumber(data.from)?.name ?? "") : ""),
     toName: data.toName ?? toActor?.name ?? (data.toMaster ? (identityForNumber(data.to)?.name ?? "") : ""),
-    // In un gruppo il numero non si copre: entrarci vuol dire mostrarlo a
-    // tutti quelli che ci sono dentro, e un `???` in mezzo a sei persone
-    // non sarebbe copertura, sarebbe un buco nell'elenco dei membri.
+    // In a group the number is not hidden: joining means showing it to
+    // everyone inside, and a `???` among six people
+    // would not be hiding, it would be a hole in the member list.
     anonymous: data.idGroup ? false : (data.anonymous ?? hideWith(fromActor, data.to)),
     when: now(), world: timeWorld()
   };
 
-  // La classe sulla busta serve al foglio di stile: nasconde la riga in
-  // chat senza aspettare l'hook, cosi' non lampeggia nemmeno per un frame.
-  // Nell'intestazione il numero non ci va se e' coperto: la busta e'
-  // nascosta e dura un istante, ma quell'istante arriva a tutti i client.
+  // The class on the envelope is for the stylesheet: it hides the row in
+  // chat without waiting for the hook, so it does not flash even for one frame.
+  // The number does not go in the header if it is hidden: the envelope is
+  // hidden and lasts an instant, but that instant reaches every client.
   return ChatMessage.create({
     speaker: { alias: payload.anonymous ? "AGENT" : `AGENT ${payload.from ?? ""}`.trim() },
     content: `<div class="cprx-envelope">${cardChat(payload)}</div>`,
@@ -64,14 +64,14 @@ export async function send(data) {
 }
 
 /**
- * Una riga dentro un gruppo: **una busta sola** per tutti i membri, e il
- * postino ne scrive una copia sulla scheda di ognuno.
+ * A line inside a group: **one envelope** for all the members, and the
+ * postman writes a copy of it on each member's sheet.
  *
- * Chi manda non e' per forza un attore: dal numero libero del master il
- * mittente e' `daMaster`, e il numero del master fra i membri diventa
- * `aMaster` — cosi' il postino archivia anche nell'impostazione di mondo.
+ * Whoever sends is not necessarily an actor: from the GM's free number the
+ * sender is `fromMaster`, and the GM's number among the members becomes
+ * `toMaster` — so the postman also archives into the world setting.
  *
- * Torna `false` (e avvisa) se non e' rimasto nessuno a cui consegnare.
+ * Returns `false` (and warns) if nobody is left to deliver to.
  */
 export async function sendToGroup({
   idGroup, nameGroup = "", members = [], text, image = "",
@@ -104,8 +104,8 @@ export async function sendToGroup({
     return false;
   }
 
-  // Un numero spento non ferma il gruppo: gli altri il messaggio lo devono
-  // ricevere lo stesso, e chi scrive deve sapere chi e' rimasto fuori.
+  // A number that is off does not stop the group: the others must
+  // receive the message all the same, and whoever writes must know who was left out.
   if (off.length) {
     ui.notifications.warn(game.i18n.format("CPRX.GroupNumbersOff",
       { numbers: off.join(", ") }));
@@ -131,8 +131,8 @@ export async function sendToGroup({
 }
 
 /**
- * Carta pubblica: quello che l'App fa al tavolo lo vedono tutti. Serve per le
- * azioni che hanno un effetto sulla scena, non per la corrispondenza privata.
+ * Public card: what the App does at the table is seen by everyone. It is for
+ * actions that have an effect on the scene, not for private correspondence.
  */
 export async function announce(actor, icon, title, text, rolls = []) {
   return ChatMessage.create({
@@ -148,7 +148,7 @@ export async function announce(actor, icon, title, text, rolls = []) {
   });
 }
 
-/** Le buste ancora in giacenza che toccano questo Agent. */
+/** The envelopes still in storage that touch this Agent. */
 export function pending(actor) {
   const id = actor?.id;
   if (!id) return [];
@@ -165,9 +165,9 @@ export function pending(actor) {
 }
 
 /**
- * Tutto il traffico che tocca questo Agent, dal piu' vecchio al piu' nuovo:
- * quello gia' archiviato sulla scheda piu' quello ancora in giacenza, senza
- * doppioni. Cosi' il giro funziona anche mentre nessun GM e' collegato.
+ * All the traffic that touches this Agent, oldest to newest:
+ * what is already archived on the sheet plus what is still in storage, without
+ * duplicates. So the round works even while no GM is connected.
  */
 export function traffic(actor) {
   if (!actor) return [];
@@ -187,10 +187,10 @@ export function traffic(actor) {
 }
 
 /**
- * I fili di questo Agent: uno per numero, piu' uno per ogni gruppo.
+ * This Agent's threads: one per number, plus one for each group.
  *
- * La chiave e' il numero dell'altro capo, oppure `g:<id>` per un gruppo —
- * e' quella che finisce in `stato.conversazione` e nella mappa `letti`.
+ * The key is the other end's number, or `g:<id>` for a group —
+ * it is the one that ends up in `status.conversation` and in the `readMarks` map.
  */
 export function conversations(actor) {
   const readMarks = actor.getFlag(MODULE, "readMarks") ?? {};
@@ -211,27 +211,27 @@ export function conversations(actor) {
            members: [], nameGroup: "",
            entries: [], last: 0, notRead: 0, presentations: 0, inLight: 0 };
 
-    // L'elenco dei membri e il nome sono quelli dell'ultima voce arrivata:
-    // chi entra o esce lo fa scrivendo una riga nuova con l'elenco cambiato.
+    // The member list and the name are those of the last entry that arrived:
+    // whoever joins or leaves does so by writing a new line with the changed list.
     if (ofGroup) {
       const members = membersOf(entry);
       if (members.length) group.members = members;
       if (entry.nameGroup) group.nameGroup = entry.nameGroup;
     }
 
-    // La copertura si conta qui, sulle voci grezze, prima che le chiamate si
-    // accorpino: una chiamata e' fatta di piu' messaggi e gli ultimi sono
-    // spesso miei, quindi la riga accorpata direbbe "in chiaro" anche quando
-    // a chiamare era un numero coperto.
-    // Un gruppo non si copre: chi ci scrive dentro mostra il numero a tutti
-    // quelli che ci sono, e il conto della copertura qui non si fa nemmeno.
+    // Hiding is counted here, on the raw entries, before calls are
+    // merged: a call is made of several messages and the last ones are
+    // often mine, so the merged row would say "in clear" even when
+    // the caller was a hidden number.
+    // A group is not hidden: whoever writes in it shows the number to everyone
+    // inside, and the hiding count is not even done here.
     if (!ofGroup && !outgoing && entryPresents(entry)) {
       group.presentations += 1;
       if (!entry.anonymous) group.inLight += 1;
     }
 
-    // Una chiamata e' fatta di piu' messaggi (squillo, risposta, chiusura) ma
-    // nel filo deve restare una riga sola, quella con lo stato piu' recente.
+    // A call is made of several messages (ring, answer, hang-up) but
+    // in the thread it must stay a single row, the one with the most recent state.
     const previous = entry.type === TYPE.CALL
       ? group.entries.findIndex(v => v.idCall === entry.idCall)
       : -1;
@@ -255,27 +255,27 @@ export function conversations(actor) {
       continue;
     }
 
-    // Coperto finche' nessuno si e' presentato in chiaro: le proprie risposte
-    // non scoprono niente, una riga in chiaro dell'altro si'.
+    // Hidden until someone has introduced themselves in clear: one's own answers
+    // reveal nothing, a line in clear from the other does.
     group.hidden = group.presentations > 0 && group.inLight === 0 && !seeInLight();
     group.name = group.hidden
       ? labelHidden()
       : (nameForNumber(actor, group.number) || group.number);
-    // Coperto vuol dire coperto: il numero non si mostra da nessuna parte.
+    // Hidden means hidden: the number is shown nowhere.
     group.labelNumber = group.hidden ? "" : group.number;
   }
   return [...groups.values()].sort((a, b) => b.last - a.last);
 }
 
 /**
- * I fili da mostrare in Messaggi: quelli con almeno un SMS, e senza le voci
- * delle chiamate.
+ * The threads to show in Messages: those with at least one SMS, and without the
+ * call entries.
  *
- * **`conversazioni()` continua a leggere anche le chiamate**, e non e' una
- * dimenticanza: e' li' che si conta la copertura, e uno squillo anonimo e'
- * una presentazione a tutti gli effetti (`vocePresenta()`). Togliere le
- * chiamate da quella funzione aprirebbe un filo coperto. Si filtra qui, dove
- * si mostra.
+ * **`conversations()` keeps reading the calls too**, and it is not an
+ * oversight: that is where hiding is counted, and an anonymous ring is
+ * an introduction in every respect (`entryPresents()`). Removing the
+ * calls from that function would open a hidden thread. The filter is here, where
+ * things are shown.
  */
 export function conversationsSms(actor) {
   return conversations(actor)
@@ -291,13 +291,13 @@ export function messagesNotRead(actor) {
   }, 0);
 }
 
-/** `chiave` e' un numero, oppure `g:<id>` per un gruppo. */
+/** `key` is a number, or `g:<id>` for a group. */
 /**
- * I segni di «gia' visto» — letti, mail aperte, chiamate perse guardate,
- * la striscia — sono di chi ha il telefono in mano. Il GM possiede ogni
- * scheda, e prima bastava che curiosasse nell'Agent di un giocatore per
- * spegnergli i pallini del non letto. Il GM li scrive solo sugli Agent che
- * nessun giocatore possiede: i suoi PNG con una scheda.
+ * The «already seen» marks — read marks, opened mail, missed calls looked at,
+ * the banner — belong to whoever holds the phone. The GM owns every
+ * sheet, and it used to be enough for them to peek into a player's Agent to
+ * switch off that player's unread dots. The GM writes them only on Agents that
+ * no player owns: their NPCs with a sheet.
  */
 export function markForAccount(actor) {
   return !!actor?.isOwner && !(game.user?.isGM && actor.hasPlayerOwner);
