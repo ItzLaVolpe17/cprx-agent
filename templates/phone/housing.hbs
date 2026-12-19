@@ -8,10 +8,10 @@
       {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
     </header>
 
-    {{!-- La scheda d'apertura: dove vivi e quanto costa il mese. Le tre
-          celle sotto scompongono la cifra grande, e quando una miglioria
-          sconta qualcosa lo dice: un totale che non torna con le righe che
-          lo compongono e' un totale che nessuno crede. --}}
+    {{!-- The opening panel: where you live and what the month costs. The
+          three cells below break down the big figure, and when an upgrade
+          discounts something it says so: a total that does not add up with
+          the rows that make it is a total nobody believes. --}}
     <div class="agent-account">
       <div class="agent-account-top">
         <span class="agent-label">{{localize "CPRX.HomeFeeMonthly"}}</span>
@@ -52,9 +52,9 @@
     <p class="agent-note agent-arena-notice">{{localize "CPRX.HomeInLate"}}</p>
     {{/if}}
 
-    {{!-- Il canone puo' non scattare col calendario: se il tavolo ha spento
-          l'automatismo va detto, altrimenti uno aspetta un addebito che non
-          arrivera' mai. --}}
+    {{!-- The rent may not fire with the calendar: if the table switched the
+          automation off it must be said, otherwise someone waits for a
+          charge that will never come. --}}
     {{#unless monthsAuto}}
     <p class="agent-note">{{localize "CPRX.HomeFeeByHand"}}</p>
     {{/unless}}
@@ -66,9 +66,9 @@
       </div>
     </div>
 
-    {{!-- Alloggio e vitto sono pillole e non due menu a tendina: sono
-          quattro voci per uno, e una tendina per quattro voci nasconde la
-          scelta dietro un clic in piu'. Si salvano premendole. --}}
+    {{!-- Lodging and food are pills and not two dropdowns: they have four
+          options each, and a dropdown for four options hides the choice
+          behind one more click. Pressing them saves. --}}
     {{#unless corporate}}
     {{#if canWrite}}
     <div class="agent-section-row">

@@ -1,11 +1,11 @@
 /**
- * Tutte le verifiche in fila, come le fa il workflow di release prima di
- * pubblicare: `npm test`. Si ferma alla prima che fallisce.
+ * Every check in a row, as the release workflow runs them before
+ * publishing: `npm test`. It stops at the first one that fails.
  *
- * Gli screenshot del banco restano fuori (`--only-html`): dipendono da
- * Playwright e dalla macchina. Si lanciano a parte con `npm run banco`.
+ * The bench screenshots stay out (`--only-html`): they depend on
+ * Playwright and on the machine. They run separately with `npm run bench`.
  *
- * E' in Node e non in bash perche' deve girare anche su Windows.
+ * It is in Node and not bash because it must run on Windows too.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// I pezzi sono moduli ES: `node --check file.js` esce con 0 anche con un
-// errore di sintassi (trappola 51). Letto da stdin come modulo, lo trova.
+// The pieces are ES modules: `node --check file.js` exits 0 even with a
+// syntax error (trap 51). Read from stdin as a module, it finds it.
 const pieces = fs.readdirSync(path.join(ROOT, "scripts"), { recursive: true })
   .map(f => f.split(path.sep).join("/"))
   .filter(f => f.endsWith(".js")).sort()

@@ -9,9 +9,8 @@
     </header>
 
     {{#if zpostWrite}}
-    {{!-- Scrivere ha una schermata sua. In risposta il destinatario e' un
-          nome e basta: il numero non sta in nessun campo, perche' poteva
-          essere coperto. --}}
+    {{!-- Composing has its own screen. In a reply the recipient is just a
+          name: the number sits in no field, because it could be hidden. --}}
     <p class="agent-step-title">{{#if zpostAnswer}}{{localize "CPRX.ZpostAnswer"}}{{else}}{{localize "CPRX.ZpostWrite"}}{{/if}}</p>
     <div class="agent-form agent-zpost-form">
       <p class="agent-step {{#if zpostAnswer}}done{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>

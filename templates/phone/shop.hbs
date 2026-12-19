@@ -8,9 +8,8 @@
       {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
     </header>
 
-    {{!-- La ricerca sta sempre in cima e funziona anche senza aver scelto
-          una categoria: prima bisognava aprire un menu per fare qualunque
-          cosa. --}}
+    {{!-- The search is always at the top and works without choosing a
+          category: before, you had to open a menu to do anything at all. --}}
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" name="search" value="{{search}}" placeholder="{{localize 'CPRX.Search'}}" />
@@ -20,9 +19,9 @@
     </div>
 
     {{#if loading}}
-    {{!-- Il catalogo si sta ancora costruendo: la Vetrina dice a che punto
-          e' e si ridisegna da sola quando ha finito. I numeri li aggiorna
-          un timer sul DOM, non un ridisegno. --}}
+    {{!-- The catalogue is still being built: the Shop says how far along it
+          is and redraws by itself when done. A timer updates the numbers on
+          the DOM, not a redraw. --}}
     <div class="agent-shop-waiting">
       <i class="fa-solid fa-circle-notch fa-spin"></i>
       <p>{{localize "CPRX.IndexingCatalogs"}}</p>
@@ -44,7 +43,7 @@
     {{/if}}
 
     {{#if atCounter}}
-    {{!-- Banco: le categorie come mattonelle, non come trenta linguette. --}}
+    {{!-- Counter: the categories as tiles, not as thirty tabs. --}}
     <div class="agent-bench">
       {{#each categories}}
       <button type="button" class="agent-department" data-action="chooseCategory" data-type="{{this.type}}">
@@ -55,7 +54,7 @@
     </div>
     {{else}}
 
-    {{!-- Briciola: dove sei e come torni indietro. --}}
+    {{!-- Breadcrumb: where you are and how to go back. --}}
     <div class="agent-crumb">
       <button type="button" class="agent-crumb-on" data-action="chooseCategory" data-type="">
         <i class="fa-solid fa-chevron-left"></i>
@@ -89,10 +88,10 @@
     </div>
     {{/if}}
 
-    {{!-- Una riga per articolo dentro una scheda sola: il riquadro
-          dell'immagine a sinistra, prezzo e disponibilita' incolonnati a
-          destra. La disponibilita' sta sotto il prezzo perche' sono la
-          stessa domanda: quanto costa e se lo trovi. --}}
+    {{!-- One row per item inside a single panel: the image box on the left,
+          price and availability in a column on the right. Availability sits
+          under the price because they are the same question: how much it
+          costs and whether you can find it. --}}
     <ul class="agent-list agent-shop">
       {{#each articles}}
       <li class="agent-entry agent-article {{#if this.tooMuchExpensive}}expensive{{/if}}">

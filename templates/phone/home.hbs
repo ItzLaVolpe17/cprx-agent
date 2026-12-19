@@ -21,8 +21,8 @@
             </div>
           </header>
 
-          {{!-- Tre cifre e basta: rubrica, lavori aperti, il tuo nome sulla
-                strada. Il dispositivo sta nella pagina di sistema. --}}
+          {{!-- Three figures and that is all: contacts, open gigs, your name on
+                the street. The device is on the system page. --}}
           <div class="agent-figures">
             {{#each counts}}
             <div class="agent-figure">
@@ -72,9 +72,9 @@
             <span class="agent-label">{{howManyApp}}</span>
           </div>
 
-          {{!-- La classe `app-<chiave>` non e' decorativa: da li' la
-                mattonella prende la tinta dell'App, dallo stesso blocco che
-                la da' alla scocca quando l'App si apre. --}}
+          {{!-- The `app-<key>` class is not decorative: from it the tile
+                takes the app's tint, from the same block that gives it to
+                the shell when the app opens. --}}
           <div class="agent-grid">
             {{#each app}}
             <button type="button" class="agent-icon app-{{this.key}}"
@@ -116,7 +116,7 @@
             </div>
           </div>
 
-          {{!-- Interruttori veri: si premono e cambiano il flag subito. --}}
+          {{!-- Real switches: pressed, they change the flag at once. --}}
           <div class="agent-rows">
             <button type="button" class="agent-row-status" data-action="toggle" data-flag="agentInternal"
                     {{#unless canWrite}}disabled{{/unless}}>
@@ -134,8 +134,8 @@
             </div>
           </div>
 
-          {{!-- Due scorciatoie che su un telefono ci sono sempre: le
-                impostazioni per intero, e il blocco. --}}
+          {{!-- Two shortcuts a phone always has: the full settings, and the
+                lock. --}}
           <div class="agent-rows">
             <button type="button" class="agent-row-status agent-row-go"
                     data-action="openApp" data-app="settings">
@@ -189,7 +189,7 @@
       {{/each}}
     </div>
 
-    {{!-- La barra che stava qui adesso e' il dock, in fondo alla scocca:
-          c'e' in ogni schermata, non solo sulla home. --}}
+    {{!-- The bar that was here is now the dock, at the bottom of the shell:
+          it is on every screen, not only home. --}}
   </div>
   {{/if}}

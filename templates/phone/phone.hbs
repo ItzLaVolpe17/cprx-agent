@@ -9,9 +9,9 @@
     </header>
 
     {{!-- ------------------------- tastierino ------------------------- --}}
-    {{!-- Il display e' un campo, non una scritta: il numero si compone col
-          tastierino ma si puo' anche scrivere a mano, e il tastierino lo
-          rilegge prima di aggiungere una cifra (trappola 11). --}}
+    {{!-- The display is a field, not a label: the number is dialled with
+          the keypad but can also be typed, and the keypad reads it again
+          before adding a digit (trap 11). --}}
     {{#if sheetKeypad}}
     <div class="agent-display">
       <input type="text" name="composto" value="{{composto}}" placeholder="— — —" />
@@ -27,8 +27,8 @@
       {{/each}}
     </div>
 
-    {{!-- Il verde sta in mezzo, la cancellazione di fianco: il vuoto a
-          sinistra serve a tenerlo in centro, non e' un buco. --}}
+    {{!-- Green in the middle, delete beside it: the empty slot on the left
+          keeps it centred, it is not a hole. --}}
     <div class="agent-call-row">
       <span class="agent-call-empty" aria-hidden="true"></span>
       {{#if canWrite}}
@@ -77,9 +77,9 @@
     {{/if}}
     {{/if}}
 
-    {{!-- -------------------- contatti e preferiti --------------------
-          Una lista sola per due linguette: i preferiti sono contatti
-          filtrati, non un'altra cosa. --}}
+    {{!-- -------------------- contacts and favourites -------------------
+          One list for two tabs: favourites are filtered contacts, not
+          another thing. --}}
     {{#if showContacts}}
     {{#if canWrite}}
     {{#unless onlyFavorites}}
@@ -125,7 +125,7 @@
     {{/if}}
     {{/if}}
 
-    {{!-- --------------------- scheda di un contatto ------------------- --}}
+    {{!-- ----------------------- a contact's card ---------------------- --}}
     {{#if sheetContact}}
     <div class="agent-contact">
       <span class="agent-round-initials big">{{contact.initial}}</span>
@@ -134,8 +134,8 @@
 
       <div class="agent-contact-controls">
         {{#if canWrite}}
-        {{!-- Chiamare e scrivere funzionano anche su un numero coperto: il
-              collegamento passa da `data-numero`, che non si legge. --}}
+        {{!-- Calling and writing work on a hidden number too: the link goes
+              through `data-number`, which is not displayed. --}}
         <button type="button" class="agent-control-round" data-action="call"
                 data-number="{{contact.number}}">
           <span class="agent-control-circle"><i class="fa-solid fa-phone"></i></span>

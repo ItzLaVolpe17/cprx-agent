@@ -8,15 +8,15 @@
     </header>
 
     {{#if bankSteps}}
-    {{!-- Mandare e chiedere: una schermata loro, coi passi. --}}
+    {{!-- Sending and requesting: a screen of their own, with the steps. --}}
     <div class="agent-step-head">
       <button type="button" class="agent-button-long" data-action="bankPanel" data-panel="{{bankForm}}">
         <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.StepBackAccount"}}
       </button>
       <span class="agent-step-title">{{#if bankRequest}}{{localize "CPRX.BankRequest"}}{{else}}{{localize "CPRX.BankSend"}}{{/if}}</span>
     </div>
-    {{!-- I tre passi dei soldi: a chi, quanto, conferma. Lo stesso blocco
-          sta in BangMe e nella Banca; il contesto e' #contestoTrasferimento(). --}}
+    {{!-- The three money steps: to whom, how much, confirm. The same block
+          sits in BangMe and in the Bank; the context is _contextTransfer(). --}}
     <p class="agent-step {{#if transfer.chosen}}done{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
     {{#if transfer.chosen}}
     <div class="agent-step-choice">
@@ -73,9 +73,9 @@
     <p class="agent-step off"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
     {{/if}}
     {{else}}
-    {{!-- La carta. Il numero e la scadenza sono cifre di facciata ricavate
-          dall'identificativo dell'attore, come il seriale: stabili, e non
-          sono un dato che qualcuno debba tenere aggiornato. --}}
+    {{!-- The card. Number and expiry are display digits derived from the
+          actor's id, like the serial: stable, and not data anyone has to
+          keep up to date. --}}
     <div class="agent-account" title="{{eddiesOrigin}}">
       <div class="agent-card-top">
         <span class="agent-card-brand">
@@ -103,7 +103,7 @@
       </div>
     </div>
 
-    {{!-- Quattro tasti, e nessuno e' finto: aprono un pannello. --}}
+    {{!-- Four buttons, and none is fake: they open a panel. --}}
     <div class="agent-account-buttons">
       <button type="button" class="agent-account-button {{#if bankSend}}enabled{{/if}}"
               data-action="bankPanel" data-panel="send"
@@ -131,8 +131,8 @@
     </div>
 
     {{#if bankRequests}}
-    {{!-- Le richieste di soldi arrivate per messaggio: si pagano da qui, col
-          bonifico gia' compilato, o si ignorano. --}}
+    {{!-- Money requests that came by message: paid from here, with the
+          transfer already filled in, or ignored. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.BankRequests"}}</span>
       <span class="agent-rule"></span>
@@ -164,8 +164,8 @@
     {{/if}}
 
     {{#if bankDueDates}}
-    {{!-- Il primo del mese, letto prima che arrivi: lo stesso conto di
-          riscuotiMese() e rinnovaAbbonamenti(). --}}
+    {{!-- The first of the month, read before it comes: the same sum as
+          collectMonth() and renewSubscriptions(). --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.BankDueDates"}}</span>
       <span class="agent-rule"></span>
@@ -215,9 +215,9 @@
     {{/unless}}
     {{/if}}
 
-    {{!-- Il flusso della settimana: entrate sopra, uscite sotto, e la scala
-          e' il giorno piu' grosso — con un solo movimento la prima colonna
-          riempirebbe il grafico. --}}
+    {{!-- The week's flow: income above, spending below, and the scale is the
+          biggest day; with a single movement the first column would fill
+          the chart. --}}
     <div class="agent-flow">
       <div class="agent-flow-top">
         <span class="agent-label">{{localize "CPRX.BankFlow"}}</span>

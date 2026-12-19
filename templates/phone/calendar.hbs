@@ -15,8 +15,8 @@
       </span>
     </div>
 
-    {{!-- La griglia del mese. Le celle sono bottoni: toccarne una apre il
-          suo giorno qui sotto. --}}
+    {{!-- The month grid. The cells are buttons: touching one opens its day
+          below. --}}
     <div class="agent-cal-bar">
       <button type="button" class="agent-only-icon" data-action="calMonth"
               data-month="{{previous}}" title="{{localize 'CPRX.CalPrevious'}}">
@@ -92,9 +92,9 @@
     </ul>
     {{/if}}
 
-    {{!-- Le scadenze: quello che ti verra' addebitato, e quando. Non e' un
-          elenco archiviato — il canone lo sa Casa, l'abbonamento lo sa
-          l'App che ce l'ha, e qui si leggono. --}}
+    {{!-- The deadlines: what you will be charged, and when. It is not a
+          stored list: House knows the rent, the app that has one knows the
+          subscription, and here they are read. --}}
     {{#if haDueDates}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.CalDueDates"}}</span>

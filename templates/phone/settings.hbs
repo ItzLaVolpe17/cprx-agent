@@ -16,8 +16,8 @@
 
     {{!-- ======================== L'ELENCO ========================== --}}
     {{#if setList}}
-    {{!-- Chi sei, in cima: e' la prima riga delle impostazioni di qualunque
-          telefono. Si tocca e si cambiano i nomi. --}}
+    {{!-- Who you are, at the top: it is the first row of any phone's
+          settings. Touch it to change the names. --}}
     <button type="button" class="agent-identity-sheet agent-set-profile" data-action="settingsSection" data-section="profile">
       <span class="agent-round-initials">{{initial}}</span>
       <span class="agent-identity-text">
@@ -50,8 +50,8 @@
     {{/if}}
 
     {{!-- ======================== PROFILO =========================== --}}
-    {{!-- Handle e nome vero. Il saluto usa l'uno o l'altro: non c'e' un
-          terzo nome da inventare. --}}
+    {{!-- Handle and real name. The greeting uses one or the other: there is
+          no third name to invent. --}}
     {{#if set_profile}}
     <div class="agent-identity-sheet">
       <span class="agent-round-initials">{{initial}}</span>
@@ -96,9 +96,9 @@
       {{/each}}
     </div>
 
-    {{!-- Lo sfondo: una lista chiusa, spedita col modulo. Qui non si carica
-          niente — vale ancora la regola per cui dall'Agent nel mondo non
-          entrano immagini. --}}
+    {{!-- The wallpaper: a closed list, shipped with the module. Nothing is
+          uploaded here: the rule still holds that no images enter the
+          world through the Agent. --}}
     <h4 class="agent-section">{{localize "CPRX.Wallpaper"}}</h4>
     <div class="agent-row-status">
       <span class="agent-row-name">{{localize "CPRX.WallpaperNote"}}</span>
@@ -168,8 +168,9 @@
       </button>
     </div>
 
-    {{!-- Verso chi il numero esce coperto. Il segno sta sulla voce di
-          rubrica: qui si vede tutto insieme e si cambia con un tocco. --}}
+    {{!-- Towards whom the number goes out hidden. The mark sits on the
+          contact entry: here you see it all together and change it with a
+          touch. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.SetNumberHidden"}}</span>
       <span class="agent-rule"></span>
@@ -242,10 +243,10 @@
     {{/if}}
 
     {{!-- ==================== BACKUP E RIPRISTINO ==================== --}}
-    {{!-- Il telefono in un file, e un file nel telefono. Cosa viaggia e chi
-          lo importa lo decide `preparaBackup()`: qui ci sono solo i tasti.
-          Il ripristino riporta il telefono alla prima accensione e non
-          tocca le App comprate ne' i soldi. --}}
+    {{!-- The phone into a file, and a file into the phone. What travels and
+          who imports it is decided by `prepareBackup()`: here are only the
+          buttons. The reset takes the phone back to first boot and touches
+          neither the bought apps nor the money. --}}
     {{#if set_backup}}
     {{#if canWrite}}
     <h4 class="agent-section">{{localize "CPRX.Backup"}}</h4>

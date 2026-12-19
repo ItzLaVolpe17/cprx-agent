@@ -7,8 +7,8 @@
       <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
     </header>
 
-    {{!-- L'ultimo lavoretto, letto qui: prima l'esito stava solo nella
-          carta in chat. --}}
+    {{!-- The last gig, read here: before, the outcome was only in the chat
+          card. --}}
     {{#if husLast}}
     <div class="agent-hero agent-hus-outcome {{#if husLast.bad}}bad{{/if}} {{#if husLast.trouble}}trouble{{/if}}">
       <span class="agent-label on">{{localize "CPRX.HusLast"}} · {{husLast.when}}</span>
@@ -18,8 +18,8 @@
     </div>
     {{/if}}
 
-    {{!-- Tre offerte da un elenco chiuso. Sono titoli: ognuna dura
-          mezz'ora, paga dieci e si decide col d10 del manuale. --}}
+    {{!-- Three offers from a closed list. They are titles: each lasts half
+          an hour, pays ten and is decided by the rulebook's d10. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HusTitle"}}</span>
       <span class="agent-rule"></span>

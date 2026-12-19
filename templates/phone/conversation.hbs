@@ -6,8 +6,8 @@
       </button>
       <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
       {{#if canWrite}}
-      {{!-- In un gruppo non c'e' un numero da chiamare ne' da salvare in
-            rubrica: si esce, e basta. --}}
+      {{!-- In a group there is no number to call or to save in contacts:
+            you leave, and that is all. --}}
       {{#if group}}
       <button type="button" class="agent-only-icon" data-action="groupCall"
               title="{{localize 'CPRX.GroupCall'}}">
@@ -20,7 +20,7 @@
       {{else}}
       <button type="button" class="agent-only-icon" data-action="call" data-number="{{numberOther}}"
               title="{{localize 'CPRX.Call'}}"><i class="fa-solid fa-phone"></i></button>
-      {{!-- Un numero coperto non si salva: in rubrica ci finirebbe scritto. --}}
+      {{!-- A hidden number is not saved: in contacts it would be written out. --}}
       {{#unless hidden}}
       {{#unless inContacts}}
       <button type="button" class="agent-only-icon" data-action="saveContact" data-number="{{numberOther}}"

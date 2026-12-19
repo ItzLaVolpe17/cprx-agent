@@ -16,8 +16,8 @@
     {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.ListEmpty"}}</p>
     {{else}}
-    {{!-- Schede staccate, non righe: una nota si legge dall'elenco, e tre
-          righe di testo dicono molto piu' di un titolo. --}}
+    {{!-- Separate cards, not rows: a note reads from the list, and three
+          lines of text say much more than a title. --}}
     <div class="agent-notes">
       {{#each entries}}
       <article class="agent-note-sheet{{#if ../formatted}} openable{{/if}}"
@@ -53,8 +53,8 @@
     </div>
     {{/if}}
 
-    {{!-- Il tasto per aggiungere sta in fondo, dove finisce la lettura, e
-          non e' piu' un piu' in un angolo della testata. --}}
+    {{!-- The add button sits at the bottom, where reading ends, and is no
+          longer a plus in a corner of the header. --}}
     {{#if canWrite}}
     <button type="button" class="agent-button-long" data-action="new">{{labelNew}}</button>
     {{/if}}

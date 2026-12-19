@@ -46,8 +46,8 @@
       {{/if}}
     {{else}}
 
-      {{!-- La scheda del gladiatore: un Solitario di Grado 4 a parte, non
-            il personaggio che lo pilota. --}}
+      {{!-- The gladiator's sheet: a separate Grade 4 Solo, not the character
+            piloting it. --}}
       {{#if gladiator}}
       <div class="agent-gladiator">
         <img class="agent-gladiator-portrait" src="{{gladiator.image}}" alt="" />
@@ -129,8 +129,8 @@
       {{/if}}
 
       {{#if transfer.chosen}}
-      {{!-- Due modi: l'amichevole non brucia niente, la classificata si'.
-            La posta vale solo per l'amichevole, e sta li' accanto. --}}
+      {{!-- Two modes: friendly burns nothing, ranked does. The stake applies
+            only to friendly, and sits right next to it. --}}
       <p class="agent-step"><span>3</span> {{localize "CPRX.StepHowChallenge"}}</p>
       <input type="text" name="stake" value="{{stake}}"
              placeholder="{{localize 'CPRX.ArenaMailNote'}}" />

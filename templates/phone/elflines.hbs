@@ -99,7 +99,7 @@
 
     {{#unless eloCreate}}{{#unless eloForm}}
     {{#if eloLinked}}
-    {{!-- La testata: chi e', il Rango, il titolo. --}}
+    {{!-- The header: who they are, the Rank, the title. --}}
     <div class="agent-hero agent-elf-hero">
       <span class="agent-elf-crest"><b>{{elo.rank}}</b></span>
       <span class="agent-elf-who">
@@ -161,7 +161,7 @@
     </div>
 
     {{#if eloRankUp}}
-    {{!-- Salire di Rango: ai primi tre una STAT, poi abilita'. --}}
+    {{!-- Ranking up: a STAT at the first three, then skills. --}}
     <div class="agent-elo-rank-up">
       <p class="agent-step done"><span>{{eloRankUp.next}}</span> {{localize "CPRX.EloRankUpTitle"}}</p>
       <p class="agent-note">{{eloRankUp.note}}</p>
@@ -247,7 +247,7 @@
     {{/if}}
     {{/if}}
 
-    {{!-- -------------------------- abilita' --------------------------- --}}
+    {{!-- --------------------------- skills ---------------------------- --}}
     {{#if eloInSkill}}
     <ul class="agent-list agent-elo-skill">
       {{#each eloSkillUsed}}
@@ -390,7 +390,7 @@
     {{/if}}
 
     {{else}}
-    {{!-- Nessun account, o uno della versione inventata. --}}
+    {{!-- No account, or one from the invented version. --}}
     <div class="agent-hero agent-hero-center">
       <span class="agent-elf-crest big"><i class="fa-solid fa-dungeon"></i></span>
       <span class="agent-hero-title">{{#if eloOld}}{{localize "CPRX.EloOld"}}{{else}}{{localize "CPRX.EloNoAccount"}}{{/if}}</span>

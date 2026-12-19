@@ -1,25 +1,26 @@
 /**
- * Il banco di prova visivo.
+ * The visual test bench.
  *
- * Fa girare il vero `agent.js` dentro un Foundry finto, mette la finestra in
- * ogni scena di `scenes.mjs`, le chiede il contesto e rende `agent.hbs` con
- * quello. Poi due controlli:
+ * It runs the real `agent.js` inside a fake Foundry, puts the window in
+ * every scene of `scenes.mjs`, asks it for the context and renders the
+ * phone template with it. Then two checks:
  *
- * 1. **L'HTML di ogni scena** contro `test/visual/<scena>.html`. E' il
- *    controllo che copre il JavaScript: `check.cjs` prova i template con
- *    contesti scritti a mano, questo prova le funzioni che i contesti li
- *    costruiscono. Non dipende dalla macchina.
- * 2. **Lo screenshot** di ogni scena, 400×720 come la finestra vera, contro
- *    `test/visual/<scena>-<tema>.png`, pixel per pixel. Copre il CSS. I
- *    riferimenti sono fatti su Linux con il Chromium del container: altrove
- *    i caratteri si disegnano un po' diversi e il confronto va solo letto.
+ * 1. **Each scene's HTML** against `test/visual/<scene>.html`. This is the
+ *    check that covers the JavaScript: `check.cjs` tests the templates with
+ *    hand-written contexts, this tests the functions that build them. It
+ *    does not depend on the machine.
+ * 2. **The screenshot** of each scene, 400×720 like the real window,
+ *    against `test/visual/<scene>-<theme>.png`, pixel by pixel. It covers
+ *    the CSS. The references are made on Linux with the container's
+ *    Chromium: elsewhere fonts draw a little differently and the
+ *    comparison must only be read.
  *
- *   node test/bench/bench.mjs              confronta
- *   node test/bench/bench.mjs --fotografa  riscrive i riferimenti
- *   node test/bench/bench.mjs --only-html  salta gli screenshot (senza Playwright)
+ *   node test/bench/bench.mjs              compares
+ *   node test/bench/bench.mjs --snapshot   rewrites the references
+ *   node test/bench/bench.mjs --only-html  skips the screenshots (no Playwright)
  *
- * Quello che il banco NON vede: il foglio di stile di Foundry. Le guerre di
- * specificita' delle trappole 4, 32 e 36 si vedono solo dentro Foundry.
+ * What the bench does NOT see: Foundry's stylesheet. The specificity wars
+ * of traps 4, 32 and 36 only show inside Foundry.
  */
 process.env.TZ = "UTC";
 
@@ -34,7 +35,7 @@ import { createOthers, createZero, SCENE, SCENE_IN_EACH_THEME } from "./scenes.m
 const require = createRequire(import.meta.url);
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(QUI, "../..");
-// I fogli di stile nell'ordine del manifest: e' l'ordine della cascata.
+// The stylesheets in manifest order: that is the cascade order.
 const SHEETS = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8")).styles;
 const REFERENCES = path.join(ROOT, "test/visual");
 const RENDER = path.join(QUI, "output");
@@ -45,12 +46,12 @@ const ONLY_HTML = process.argv.includes("--only-html");
 const WIDTH = 400;
 const HEIGHT = 720;
 
-/* --- il modulo vero, dentro il Foundry finto ---------------------------- */
+/* --- the real module, inside the fake Foundry --------------------------- */
 
 const { hookInit } = installFoundry({ root: ROOT, language: "en" });
 await import(pathToFileURL(path.join(ROOT, "scripts/agent.js")).href);
 for (const fn of hookInit) fn();
-// Il calendario del banco parte dal 1970: vedi `worldTime` nel Foundry finto.
+// The bench calendar starts from 1970: see `worldTime` in the fake Foundry.
 await game.settings.set("cprx-agent", "dateZero", "1970-01-01");
 
 const { Agent } = game.modules.get("cprx-agent").api ?? {};
@@ -59,7 +60,7 @@ if (!Agent) throw new Error("banco: agent.js non ha esposto api.Agent durante in
 const THEMES = Object.keys(game.settings.settings.get("cprx-agent.theme")?.choices ?? {});
 if (!THEMES.length) throw new Error("banco: nessun tema registrato");
 
-/* --- Handlebars come lo usa Foundry ------------------------------------- */
+/* --- Handlebars as Foundry uses it -------------------------------------- */
 
 const Handlebars = require("handlebars");
 Handlebars.registerHelper("localize", (key, options) => {
@@ -85,7 +86,7 @@ async function renderScene(scene) {
   return template(context);
 }
 
-/** I percorsi di Foundry (`modules/cprx-agent/...`) diventano relativi a `output/`. */
+/** Foundry paths (`modules/cprx-agent/...`) become relative to `output/`. */
 function forTheBench(html) {
   const root = path.relative(RENDER, ROOT).split(path.sep).join("/");
   return html.replaceAll("modules/cprx-agent/", `${root}/`);
@@ -114,7 +115,7 @@ ${forTheBench(html)}
 </body></html>`;
 }
 
-/* --- i caratteri, senza rete --------------------------------------------- */
+/* --- the fonts, without network ------------------------------------------ */
 
 function cssChars() {
   const file = (pack, name) => pathToFileURL(
@@ -191,7 +192,7 @@ for (const scene of SCENE) {
   }
 }
 
-/** Playwright non e' una dipendenza del progetto: se manca, lo si dice. */
+/** Playwright is not a project dependency: if it is missing, say so. */
 function loadPlaywright() {
   try {
     return require("playwright");
@@ -213,7 +214,7 @@ if (!ONLY_HTML) {
     deviceScaleFactor: 1,
     reducedMotion: "reduce"
   });
-  // Niente rete: i caratteri di Google arrivano dai pacchetti locali.
+  // No network: Google's fonts come from the local packages.
   const chars = cssChars();
   await context.route(/^https?:/, (request) =>
     request.request().url().startsWith("https://fonts.googleapis.com/")

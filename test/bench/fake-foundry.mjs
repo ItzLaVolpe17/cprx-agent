@@ -1,22 +1,22 @@
 /**
- * Un Foundry v12 finto, quanto basta per far girare il vero `agent.js` fuori
- * dal browser e chiedergli il contesto di una vista.
+ * A fake Foundry v12, just enough to run the real `agent.js` outside the
+ * browser and ask it for a view's context.
  *
- * Non simula Foundry: risponde alle sole domande che `agent.js` fa quando
- * costruisce una schermata. Se un giorno `agent.js` comincia a usare un
- * pezzo di `game` che qui non c'e', il banco si ferma con un errore che lo
- * nomina — ed e' il comportamento giusto: un ripiego silenzioso renderebbe
- * una schermata che in Foundry non esiste.
+ * It does not simulate Foundry: it answers only the questions `agent.js`
+ * asks while building a screen. If one day `agent.js` starts using a part
+ * of `game` that is not here, the bench stops with an error naming it, and
+ * that is the right behaviour: a silent fallback would render a screen
+ * that does not exist in Foundry.
  */
 import fs from "node:fs";
 import path from "node:path";
 
-/** L'istante fisso del banco: tutte le fotografie sono scattate qui. */
+/** The bench's fixed instant: every snapshot is taken here. */
 export const NOW = Date.UTC(2077, 2, 31, 2, 14, 0);
 
 /**
- * `Date` con l'orologio fermo. Solo `Date.now()` e `new Date()` senza
- * argomenti cambiano: una data costruita da un numero resta quella.
+ * `Date` with the clock stopped. Only `Date.now()` and `new Date()` with no
+ * arguments change: a date built from a number stays what it is.
  */
 function stopClock() {
   const Real = globalThis.Date;
@@ -29,14 +29,14 @@ function stopClock() {
   globalThis.Date = DateStop;
 }
 
-/** Una Collection di Foundry, ridotta: un array con `get` e `getName`. */
+/** A Foundry Collection, reduced: an array with `get` and `getName`. */
 export class Collection extends Array {
   get(id) { return this.find(x => x.id === id); }
   getName(name) { return this.find(x => x.name === name); }
   get contents() { return [...this]; }
 }
 
-/** Un attore: flag in memoria, sempre posseduto da chi guarda. */
+/** An actor: flags in memory, always owned by whoever looks. */
 export class ActorFake {
   constructor({ id, name, img = "", type = "character", system = {}, items = [], flags = {} }) {
     this.id = id;
@@ -62,7 +62,7 @@ export class ActorFake {
   testUserPermission() { return true; }
 }
 
-/** I file di lingua del modulo, letti come li leggerebbe Foundry. */
+/** The module's language files, read as Foundry would read them. */
 function loadLanguage(root, language) {
   return JSON.parse(fs.readFileSync(path.join(root, "lang", `${language}.json`), "utf8"));
 }
@@ -73,8 +73,8 @@ function format(text, data = {}) {
 }
 
 /**
- * Mette in `globalThis` quello che `agent.js` si aspetta di trovare.
- * Torna gli hook di `init` registrati, da chiamare dopo l'import.
+ * Puts in `globalThis` what `agent.js` expects to find.
+ * Returns the registered `init` hooks, to call after the import.
  */
 export function installFoundry({ root, language = "en" }) {
   stopClock();
@@ -105,7 +105,7 @@ export function installFoundry({ root, language = "en" }) {
       getProperty(subject, keyPath) {
         return String(keyPath).split(".").reduce((o, k) => o?.[k], subject);
       },
-      // Identificativi stabili: due giri del banco devono dare la stessa resa.
+      // Stable ids: two runs of the bench must give the same render.
       randomID(length = 16) {
         counter += 1;
         return `bench${String(counter).padStart(length - 5, "0")}`.slice(0, length);
@@ -148,8 +148,8 @@ export function installFoundry({ root, language = "en" }) {
     actors: new Collection(),
     messages: new Collection(),
     packs: new Collection(),
-    // Il contatore del mondo vale l'ora del banco in secondi: con `dataZero`
-    // al 1970 (lo mette bench.mjs) la data di Night City e' quella di `ADESSO`.
+    // The world counter is the bench time in seconds: with `dateZero` at
+    // 1970 (bench.mjs sets it) the Night City date is that of `NOW`.
     time: { worldTime: Math.floor(NOW / 1000), advance: async () => {} },
     system: { id: "cyberpunk-red-core" },
     modules: new Map([["cprx-agent", { id: "cprx-agent", active: true }]])
@@ -167,9 +167,9 @@ export function installFoundry({ root, language = "en" }) {
   };
   globalThis.ChatMessage = { create: async () => null, getSpeaker: () => ({}) };
   globalThis.CONFIG = {};
-  // Il browser, quanto ne tocca `agent.js` mentre si carica: un ascoltatore
-  // sul ridimensionamento della finestra, che qui non scatta mai.
-  // I parziali li registra il banco da se' (test/partials.cjs).
+  // The browser, as much of it as `agent.js` touches while loading: a
+  // listener on window resize, which never fires here.
+  // The bench registers the partials itself (test/partials.cjs).
   globalThis.loadTemplates = async () => {};
   globalThis.window = globalThis;
   globalThis.addEventListener = silence;

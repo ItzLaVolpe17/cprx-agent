@@ -1,8 +1,8 @@
   {{#if viewNote}}
-  {{!-- Una nota aperta: il testo formattato per intero. L'HTML viene da
-        `formattaNota()`, che sfugge tutto quello che il giocatore ha scritto
-        prima di aggiungere i suoi tag: per questo e' l'unico posto dove la
-        triplice graffa e' ammessa su un testo di un giocatore. --}}
+  {{!-- An open note: the whole formatted text. The HTML comes from
+        `formatNote()`, which escapes everything the player wrote before
+        adding its own tags: that is why this is the only place where the
+        triple brace is allowed on a player's text. --}}
   <div class="agent-screen">
     <header class="agent-header">
       <button type="button" class="agent-back agent-only-icon" data-action="notesClose">

@@ -42,7 +42,7 @@
     </ul>
     {{/if}}
 
-    {{!-- La gara: le corsie si muovono dal timer, senza ridisegnare. --}}
+    {{!-- The race: the lanes move by the timer, without redrawing. --}}
     {{#if roachRace}}
     <div class="agent-roach-note">
       {{#if roachHaveBetOn}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachWatch"}}{{/if}}
@@ -61,7 +61,7 @@
     </div>
     {{/if}}
 
-    {{!-- L'ultima corsa: chi e' arrivato e chi ha vinto. --}}
+    {{!-- The last race: who finished and who won. --}}
     {{#if roachFinished}}
     <div class="agent-hero agent-hero-center agent-roach-outcome {{#if roachHaveWon}}won{{/if}}">
       <span class="agent-label on">{{localize "CPRX.RoachLastRace"}}</span>

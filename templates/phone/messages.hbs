@@ -24,8 +24,8 @@
     {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.NoConversation"}}</p>
     {{else}}
-    {{!-- Il non letto e' un punto, non un contatore: quante righe non hai
-          letto non cambia niente, che ce ne siano lo cambia. --}}
+    {{!-- Unread is a dot, not a counter: how many rows you have not read
+          changes nothing, that there are some does. --}}
     <ul class="agent-list">
       {{#each conversations}}
       <li class="agent-entry agent-thread-row {{#if this.notRead}}new{{/if}} {{#if this.group}}of-group{{/if}}">
@@ -58,11 +58,11 @@
     </ul>
     {{/if}}
 
-    {{!-- Aprire un filo nuovo sta in fondo, non in cima: la cosa che si fa
-          entrando nei messaggi e' leggere quelli che ci sono. Il numero si
-          scrive quando serve — di solito si scrive a chi ti ha gia' scritto,
-          e il campo sempre aperto era una riga di modulo in mezzo a un
-          elenco. --}}
+    {{!-- Opening a new thread sits at the bottom, not the top: what you do
+          entering messages is read the ones there. The number is written
+          when needed (you usually write to someone who already wrote to
+          you) and the always-open field was a form row in the middle of a
+          list. --}}
     {{#if canWrite}}
     {{#if composer}}
     <div class="agent-row">

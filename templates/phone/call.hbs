@@ -11,7 +11,7 @@
     <span class="agent-call-number">{{call.labelNumber}}</span>
     <span class="agent-call-duration" data-duration>{{call.durationText}}</span>
 
-    {{!-- In un gruppo si vede chi c'e' dentro e chi sta ancora squillando. --}}
+    {{!-- In a group you see who is in and who is still ringing. --}}
     {{#if call.group}}
     <ul class="agent-call-people">
       {{#each call.participants}}
@@ -45,10 +45,10 @@
     </div>
     {{/if}}
 
-    {{!-- I comandi secondari stanno in una griglia sopra il tasto rosso,
-          come nel progetto di design. Sono **solo quelli veri**: muto,
-          vivavoce e registrazione qui non esisterebbero, e un tasto che non
-          fa niente e' peggio di un tasto che manca. --}}
+    {{!-- The secondary commands sit in a grid above the red button, as in
+          the design project. They are **only the real ones**: mute,
+          speaker and recording would not exist here, and a button that does
+          nothing is worse than a missing one. --}}
     {{#if canAdd}}
     <div class="agent-call-controls">
       <button type="button" class="agent-call-control" data-action="callAdd">

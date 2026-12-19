@@ -8,9 +8,9 @@
     </header>
 
     {{#if corpWithoutBadge}}
-    {{!-- Nessun badge: non c'e' niente da mostrare e niente da fare. Il
-          master legge dove si assegna, il giocatore legge che non e' cosa
-          sua. --}}
+    {{!-- No badge: nothing to show and nothing to do. The master reads
+          where it is assigned, the player reads that it is not their
+          business. --}}
     <div class="agent-hero agent-corp-badge">
       <div class="agent-corp-head">
         <span class="agent-corp-glyph big">?</span>
@@ -25,8 +25,8 @@
     {{/if}}
     {{else}}
 
-    {{!-- Il badge. La tinta la porta la Corporazione, non il tema: due
-          dipendenti di due aziende diverse non hanno la stessa tessera. --}}
+    {{!-- The badge. The Corporation carries the tint, not the theme: two
+          employees of two different companies do not have the same card. --}}
     <div class="agent-hero agent-corp-badge" style="--corp-tint: {{corp.color}}">
       <div class="agent-corp-head">
         <span class="agent-corp-glyph big">{{corp.glyph}}</span>
@@ -94,9 +94,9 @@
     </div>
     {{/if}}
 
-    {{!-- Gli incarichi li mette l'azienda, come gli avvisi: qui si leggono
-          e basta. Chi li vuole seguire se li segna nella sua App Incarichi,
-          che e' un'altra cosa e sta sul suo telefono. --}}
+    {{!-- The company sets the gigs, like the notices: here they are only
+          read. Whoever wants to follow one writes it in their Gigs app,
+          which is another thing and lives on their phone. --}}
     {{#if corpGigsOpen}}
     {{#if haGigs}}
     <div class="agent-list">

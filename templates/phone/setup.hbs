@@ -38,9 +38,9 @@
       <input type="text" name="handle" value="{{handle}}" placeholder="{{nameActor}}" />
     </label>
 
-    {{!-- Sei nomi di strada da cui pescare, sempre gli stessi per questo
-          personaggio. Riempiono il campo e basta: il nome vero lo si scrive
-          lo stesso, e il salvataggio resta quello del passo. --}}
+    {{!-- Six street names to pick from, always the same for this character.
+          They fill the field and that is all: the real name is written
+          anyway, and the step still does the saving. --}}
     <p class="agent-note">{{localize "CPRX.SetupOrChoose"}}</p>
     <div class="agent-pills">
       {{#each handleChoices}}
