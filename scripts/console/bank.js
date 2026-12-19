@@ -1,10 +1,10 @@
 /**
- * La linguetta Banca della console: pagamenti, richieste, canoni e tabelle della casa.
+ * The console's Bank tab: payments, requests, rents and housing tables.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   MODULE, TYPE, credit, now, findEddies
@@ -45,7 +45,7 @@ import {
 
 export const methods = {
 
-  /** La banca del master: paga o addebita chiunque sia in rubrica. */
+  /** The master's bank: pays or charges anyone at the table. */
   _contextBank() {
     const players = listPlayers();
     const expenses = players.map(a => statusHousing(a));
@@ -59,7 +59,7 @@ export const methods = {
         return {
           id: v.idEntry,
           name: chi ? identity(chi).handle : (v.fromName || v.from),
-          // A quale PNG l'hanno chiesta: con un PNG solo non serve dirlo.
+          // Which NPC they asked: with a single NPC there is no need to say.
           npc: identityMasterAll().length > 1
             ? (identityMaster(v._identity).name || identityMaster(v._identity).number)
             : "",
@@ -78,7 +78,7 @@ export const methods = {
           eddies: eddies.value === null ? "—" : eddies.value,
           eddiesKnown: eddies.value !== null,
           monthly: expenses[i].total,
-          // Dove vive e quanto costa, in una riga che si legge a riga chiusa.
+          // Where they live and what it costs, in a row you read with the row closed.
           housingRow: expenses[i].corporate
             ? `${labelHousing(tabLodgings[expenses[i].lodging])} · ${game.i18n.localize("CPRX.ConsoleHomePaid")}`
             : `${labelHousing(tabLodgings[expenses[i].lodging])} · ${expenses[i].total} eb/${game.i18n.localize("CPRX.ConsoleMonth")}`,
@@ -95,8 +95,8 @@ export const methods = {
           arrears: expenses[i].arrears
         };
       }),
-      // Il canone di tutti insieme: e' il numero che serve per decidere se
-      // far scattare il mese.
+      // Everyone's rent together: it is the number you need to decide whether
+      // to trigger the month.
       feeTable: expenses.reduce((t, s) => t + s.total, 0),
       empty: players.length === 0,
       monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
@@ -105,11 +105,12 @@ export const methods = {
   },
 
   /**
-   * Alloggi e vitto: le righe del manuale col canone modificabile, piu' le
-   * voci homebrew. Sta nella Banca perche' e' li' che si riscuote il mese.
+   * Housing and food: the rulebook rows with editable rent, plus the
+   * homebrew entries. It lives in the Bank because that is where the month
+   * is collected.
    *
-   * Il canone di serie resta scritto accanto a quello in vigore: chi cambia
-   * un prezzo deve poter vedere da cosa e' partito, e rimetterlo a posto.
+   * The default rent stays written next to the one in force: whoever changes
+   * a price must be able to see where it started from, and put it back.
    */
   _contextTablesHousing() {
     const row = (key, def, cost) => {
@@ -121,8 +122,8 @@ export const methods = {
         base: def.base ?? null,
         changed,
         homebrew: !!def.homebrew,
-        // Il tasto toglie una voce homebrew o rimette il prezzo di serie:
-        // su una riga del manuale mai toccata non c'e' niente da fare.
+        // The button removes a homebrew entry or restores the default price:
+        // on a rulebook row never touched there is nothing to do.
         removable: !!def.homebrew || changed
       };
     };
@@ -149,10 +150,10 @@ export const methods = {
 export const actions = {
 
   /**
-   * Fa scattare il mese a mano. Il conto sta in `riscuotiMese()`, che ha
-   * due chiamanti: questo tasto e il calendario. Il tasto resta anche col
-   * canone automatico acceso — un mese si puo' sempre voler far pagare
-   * fuori tempo.
+   * Triggers the month by hand. The bill lives in `collectMonth()`, which
+   * has two callers: this button and the calendar. The button stays even
+   * with automatic rent on — you may always want to charge a month out of
+   * schedule.
    */
   async _onCollectMonth() {
     const confirm = await AgentMaster._askConfirm(
@@ -166,7 +167,7 @@ export const actions = {
     this.render();
   },
 
-  /** Azzera gli arretrati di uno: ha saldato, o il master ha condonato. */
+  /** Clears someone's arrears: they paid, or the master forgave them. */
   async _onForgive(event, target) {
     const actor = game.actors.get(target.dataset.id);
     if (!actor) return;
@@ -180,10 +181,9 @@ export const actions = {
   /* --- alloggi e vitto: manuale e homebrew --- */
 
   /**
-   * Cambia il prezzo di una riga. Per una voce del manuale scrive uno
-   * scostamento in `canoni` — la tabella in codice non si tocca, cosi'
-   * rimettere il prezzo di serie e' togliere una chiave; per una homebrew
-   * riscrive nome e costo.
+   * Changes a row's price. For a rulebook entry it writes an override in
+   * `fees` — the table in code is not touched, so restoring the default
+   * price is removing a key; for a homebrew one it rewrites name and cost.
    */
   async _onHomeSaveEntry(event, target) {
     const key = target.dataset.key;
@@ -217,7 +217,7 @@ export const actions = {
     const list = target.dataset.list === "foods" ? "foods" : "lodgings";
     const data = housingExtra();
 
-    // Una voce del manuale non si cancella: si rimette il prezzo di serie.
+    // A rulebook entry is not deleted: its default price is restored.
     if (data[list].some(v => v.key === key)) {
       await writeHousingExtra({ [list]: data[list].filter(v => v.key !== key) });
     } else {
@@ -253,8 +253,8 @@ export const actions = {
   },
 
   /**
-   * Il master accredita o addebita direttamente: possiede ogni scheda,
-   * quindi non serve nessuna busta — scrive e basta, e segna il registro.
+   * The master credits or charges directly: they own every sheet, so no
+   * envelope is needed — it just writes, and marks the log.
    */
   async _onPay(event, target) {
     const actor = game.actors.get(target.dataset.id);
@@ -292,10 +292,10 @@ export const actions = {
   },
 
   /**
-   * «Paga» su una richiesta arrivata al numero libero. Il numero libero
-   * non ha soldi suoi: il master accredita chi ha chiesto, scrive la riga
-   * nel suo registro e gli risponde nel filo, cosi' il giocatore sa che e'
-   * arrivato e da chi.
+   * "Pay" on a request that reached an NPC. The NPC has no money of its
+   * own: the master credits whoever asked, writes the row in their log and
+   * answers them in the thread, so the player knows it arrived and from
+   * whom.
    */
   async _onRequestPay(event, target) {
     const entry = requestsToMaster().find(v => v.idEntry === target.dataset.request);
@@ -304,7 +304,7 @@ export const actions = {
     const howMuch = Math.floor(Number(entry.request.amount));
     if (!actor || !(howMuch > 0)) return;
 
-    // Paga e risponde il PNG a cui l'hanno chiesta, non quello attivo.
+    // The NPC they asked pays and answers, not the active one.
     const master = identityMaster(entry._identity);
     const reason = entry.request.reason || game.i18n.localize("CPRX.BankWithoutReason");
     if (!(await credit(actor, howMuch, reason))) {
@@ -339,7 +339,7 @@ export const actions = {
     this.render();
   },
 
-  /** «Rifiuta»: la richiesta si chiude e non si muove niente. */
+  /** "Refuse": the request closes and nothing moves. */
   async _onRequestDecline(event, target) {
     const entry = requestsToMaster().find(v => v.idEntry === target.dataset.request);
     if (entry) await closeRequestMaster(entry.idEntry, entry._identity);

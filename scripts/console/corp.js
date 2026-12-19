@@ -1,10 +1,10 @@
 /**
- * Corp Link: archivio aziendale, badge, installazione.
+ * Corp Link: company archive, badges, installation.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   MODULE, now
@@ -32,20 +32,21 @@ import {
 export const methods = {
 
   /**
-   * L'archivio aziendale e i badge del tavolo. **Corp Link si governa tutta
-   * da qui**: nell'App non c'e' un solo tasto di scrittura.
+   * The company archive and the table's badges. **Corp Link is run entirely
+   * from here**: the App has not a single write button.
    *
-   * Terzo archivio condiviso dopo il casellario NCPD e il Database Urbano, e
-   * per la stessa ragione: un avviso di Arasaka non e' di nessun
-   * personaggio. Ci scrive solo il master — un giocatore che chiamasse
-   * `scriviCorpArchivio()` fallirebbe in silenzio.
+   * The third shared archive after the NCPD records and the City Database,
+   * and for the same reason: an Arasaka notice belongs to no character.
+   * Only the master writes it — a player calling `writeCorpArchive()`
+   * would fail silently.
    *
-   * Tre generi in un archivio solo: avvisi in bacheca, aree con la loro
-   * soglia di livello, incarichi con la loro paga. Tenerli in tre
-   * impostazioni voleva dire tre volte lo stesso codice.
+   * Three kinds in one archive: notices on the board, areas with their level
+   * threshold, assignments with their pay. Keeping them in three settings
+   * meant the same code three times.
    *
-   * Sotto, chi ha un badge — e li' si assegna: Corporazione, livello,
-   * sospensione. Un giocatore non si assume in Arasaka da solo.
+   * Below, whoever has a badge — and that is where it is assigned:
+   * Corporation, level, suspension. A player does not hire themselves at
+   * Arasaka.
    */
   _contextCorp() {
     const entries = corpArchive();
@@ -57,9 +58,9 @@ export const methods = {
       key === "*" ? game.i18n.localize("CPRX.CorpAll")
         : (CORPORATIONS[key]?.name ?? key);
 
-    // L'elenco delle Corporazioni serve due volte — nel modulo dell'archivio
-    // e su ogni riga di badge — e in tutte e due i casi con la voce vuota in
-    // cima: li' vuol dire «nessuna», qui «a tutte».
+    // The list of Corporations is needed twice — in the archive form and on
+    // every badge row — and in both cases with the empty entry at the top:
+    // there it means "none", here "all of them".
     const listCorp = (choice, first) => [
       first,
       ...Object.entries(CORPORATIONS).map(([key, def]) => ({
@@ -77,7 +78,7 @@ export const methods = {
         haCorp: corp.choice,
         number: corp.badge,
         enabled: corp.enabled,
-        // Chi ha l'App installata: senza, il badge non lo vede nessuno.
+        // Who has the App installed: without it, nobody sees the badge.
         haApp: appInstalled(actor).includes("corp"),
         corporations: listCorp(corp.key, {
           key: "",
@@ -116,8 +117,8 @@ export const methods = {
           label: game.i18n.localize(def.label),
           chosen: key === (open.type ?? "notice")
         })),
-        // «Tutte» in cima: un avviso che riguarda chiunque abbia un badge e'
-        // il caso piu' frequente, non un'eccezione.
+        // "All" at the top: a notice concerning anyone with a badge is the most
+        // frequent case, not an exception.
         corporations: listCorp(open.corp, {
           key: "*",
           name: game.i18n.localize("CPRX.CorpAll"),
@@ -147,9 +148,9 @@ export const actions = {
       text: read("corpText"),
       tag: read("corpTag"),
       corp: read("corpRecipient") || "*",
-      // Un accesso porta la soglia, un incarico la paga: le due chiavi
-      // restano sulla voce anche quando non le legge nessuno, e costano
-      // meno di tre archivi da tenere allineati.
+      // An access carries the threshold, an assignment the pay: the two keys
+      // stay on the entry even when nobody reads them, and they cost less
+      // than three archives to keep in line.
       level: Math.max(1, Math.min(LEVEL_CORP_MAX, Number(read("corpLevelArea")) || 1)),
       amount: Math.max(0, Math.floor(Number(read("corpAmount")) || 0))
     };
@@ -176,13 +177,12 @@ export const actions = {
 
 
   /**
-   * Assegna il badge: Corporazione e livello. Il master possiede ogni
-   * scheda, quindi scrive diretto — nessuna busta, come per l'accredito
-   * della banca.
+   * Assigns the badge: Corporation and level. The master owns every sheet,
+   * so it writes directly — no envelope, as for the bank's credit.
    *
-   * Il nome scritto a mano vince sull'elenco: se hai preso la penna, e'
-   * quello che volevi. Con l'elenco su «nessuna» e il campo vuoto il badge
-   * si toglie del tutto.
+   * The name written by hand wins over the list: if you took up the pen, it
+   * is what you wanted. With the list on "none" and the field empty the
+   * badge is removed altogether.
    */
   async _onCorpAssign(event, target) {
     const actor = game.actors.get(target.dataset.actor);
@@ -208,8 +208,9 @@ export const actions = {
   },
 
   /**
-   * Sospende o riattiva un badge. Un badge sospeso non apre piu' niente: e'
-   * il senso di sospenderlo, e lo fa l'azienda — che al tavolo e' il master.
+   * Suspends or reactivates a badge. A suspended badge opens nothing any
+   * more: that is the point of suspending it, and the company does it —
+   * which at the table is the master.
    */
   async _onCorpSuspend(event, target) {
     const actor = game.actors.get(target.dataset.actor);
@@ -222,10 +223,10 @@ export const actions = {
   },
 
   /**
-   * Installa o toglie Corp Link sull'Agent di qualcuno. E' l'App che mette
-   * il datore di lavoro, quindi il tasto sta qui e non nello Store del
-   * giocatore. Resta comprata per sempre, come tutte: toglierla e' toglierla
-   * dalla schermata.
+   * Installs or removes Corp Link on someone's Agent. It is the App the
+   * employer puts there, so the button lives here and not in the player's
+   * Store. It stays bought forever, like every App: removing it is removing
+   * it from the screen.
    */
   async _onCorpApp(event, target) {
     const actor = game.actors.get(target.dataset.actor);

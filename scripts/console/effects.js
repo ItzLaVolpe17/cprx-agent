@@ -1,10 +1,10 @@
 /**
- * Gli effetti attivi delle App, e il tasto per spegnerli.
+ * The Apps' active effects, and the button to turn them off.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE
@@ -52,8 +52,8 @@ export const methods = {
           flag: "medscan",
           name: APP_PURCHASABLE.medscan.name,
           text: game.i18n.localize(def?.label ?? "CPRX.MedscanReady"),
-          // Un consulto gia' scaduto resta scritto sulla scheda finche'
-          // qualcuno non lo toglie: qui si vede, e si toglie.
+          // A consultation already expired stays written on the sheet until
+          // someone removes it: here it shows, and gets removed.
           expired: medscan.expired,
           note: medscan.expired
             ? game.i18n.localize("CPRX.StatesExpired")
@@ -78,26 +78,26 @@ export const methods = {
           name: APP_PURCHASABLE.ziggurat.name,
           text: ziggurat.city,
           note: game.i18n.localize("CPRX.StatesNotExpires"),
-          // Si vede, ma non si spegne: e' l'App comprata, non un buff.
+          // It shows, but it does not turn off: it is the bought App, not a buff.
           fixed: true
         });
       }
 
-      // Le App del DLC che lasciano uno stato scritto sulla scheda. Due si
-      // spengono da qui, una no: Big IAAA e' l'App comprata, come Ziggurat.
+      // The DLC Apps that leave a state written on the sheet. Two turn off
+      // from here, one does not: Big IAAA is the bought App, like Ziggurat.
       if (statusWatchbox(actor)) {
         states.push({
           flag: "watchbox",
           name: APP_PURCHASABLE.watchbox.name,
           text: statusWatchbox(actor).room,
           note: game.i18n.format("CPRX.StatesWatch", { dv: WATCHBOX_DV_STEALTH }),
-          // Il master sa se qualcuno e' entrato nella stanza: da qui suona.
+          // The master knows if someone entered the room: it rings from here.
           trigger: true
         });
       }
 
-      // I guai di HusTool: con un 10 il manuale manda il master alla
-      // tabella degli incontri. Restano qui finche' non li segna fatti.
+      // HusTool trouble: on a 10 the rulebook sends the master to the
+      // encounter table. It stays here until they mark it done.
       for (const entry of troubleHustool(actor)) {
         states.push({
           flag: "hustool",
@@ -147,15 +147,15 @@ export const methods = {
 export const actions = {
 
   /**
-   * Spegne un effetto. Il master possiede ogni scheda, quindi scrive
-   * diretto — nessuna busta, nessun client eletto.
+   * Turns an effect off. The master owns every sheet, so it writes
+   * directly — no envelope, no elected client.
    */
   async _onRevokeStatus(event, target) {
     const actor = game.actors.get(target.dataset.id);
     const flag = target.dataset.flag;
 
-    // Ziggurat e Big IAAA non sono in elenco di proposito: sono le App
-    // comprate, non buff che qualcuno ti stacca.
+    // Ziggurat and Big IAAA are left off the list on purpose: they are the
+    // bought Apps, not buffs someone strips from you.
     if (!actor || !["medscan", "fortify", "watchbox", "brainwasher"].includes(flag)) return;
 
     try {
@@ -172,9 +172,9 @@ export const actions = {
   },
 
   /**
-   * Fa scattare WatchBox: il telefono del proprietario squilla e la stanza
-   * prende una riga nel registro. La nota, se c'e', e' quello che il
-   * proprietario legge — «passi nel corridoio», «la porta si e' aperta».
+   * Triggers WatchBox: the owner's phone rings and the room gets a row in
+   * the log. The note, if any, is what the owner reads — "steps in the
+   * corridor", "the door opened".
    */
   async _onWatchTrigger(event, target) {
     const actor = game.actors.get(target.dataset.id);
@@ -185,7 +185,7 @@ export const actions = {
     this.render();
   },
 
-  /** Un guaio di HusTool e' stato sistemato al tavolo. */
+  /** A HusTool trouble was settled at the table. */
   async _onHusHandled(event, target) {
     const actor = game.actors.get(target.dataset.id);
     const id = target.dataset.entry;

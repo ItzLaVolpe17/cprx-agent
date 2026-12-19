@@ -1,10 +1,10 @@
 /**
- * Garden visto dal master.
+ * Garden seen by the master.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   now
@@ -25,10 +25,10 @@ import {
 export const methods = {
 
   /**
-   * Garden visto dal banco: la bacheca intera, con il cestino su ogni post
-   * e su ogni commento. Il master ci scrive diretto — l'impostazione e' di
-   * mondo — e firma col nome che sceglie: su una bacheca pubblica parla un
-   * PNG, non «il master».
+   * Garden seen from the desk: the whole board, with the bin on every post
+   * and every comment. The master writes directly — the setting is a world
+   * one — and signs with the name they choose: on a public board an NPC
+   * speaks, not "the master".
    */
   _contextGarden() {
     const when = (entry) => momentText(moment(entry));
@@ -58,7 +58,7 @@ export const methods = {
     };
   },
 
-  /** La firma del master su Garden: quella usata l'ultima volta, o il numero libero. */
+  /** The master's Garden signature: the one used last time, or the NPC's. */
   _signatureGarden() {
     return this.status.gardenSignature
       || identityMaster().name
@@ -67,7 +67,7 @@ export const methods = {
 
   /* --- Garden ------------------------------------------------------- */
 
-  /** La firma si rilegge dal campo a ogni gesto, e resta per il prossimo. */
+  /** The signature is read again from the field at every gesture, and kept for the next. */
   _readSignature() {
     const field = this.element.querySelector('[name="gardenSignature"]');
     const signature = (field?.value ?? "").trim();

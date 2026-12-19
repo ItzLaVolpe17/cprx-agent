@@ -1,10 +1,10 @@
 /**
- * L'arena: i gladiatori collegati e gli Agent da riparare.
+ * The arena: the linked gladiators and the Agents to repair.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   MODULE
@@ -31,8 +31,8 @@ import {
 export const methods = {
 
   /**
-   * L'arena vista dal banco: chi ha un gladiatore, come sta andando, e la
-   * possibilita' di staccare la spina a un Agent bruciato per sbaglio.
+   * The arena seen from the desk: who has a gladiator, how it is going, and
+   * the chance to pull the plug on an Agent burned by mistake.
    */
   _contextArena() {
     const rows = listPlayers().map(a => {
@@ -59,7 +59,7 @@ export const methods = {
 
 export const actions = {
 
-  /** Rimette in piedi un Agent bruciato: il master non paga il prezzo. */
+  /** Puts a burned Agent back on its feet: the master does not pay the price. */
   async _onRepairFromConsole(event, target) {
     const actor = game.actors.get(target.dataset.id);
     if (!actor) return;

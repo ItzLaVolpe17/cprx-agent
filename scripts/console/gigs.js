@@ -1,10 +1,10 @@
 /**
- * Gli incarichi del tavolo.
+ * The table's gigs.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   APP, now
@@ -29,10 +29,10 @@ import {
 export const methods = {
 
   /**
-   * Gli incarichi del tavolo. Elenco (aperti o chiusi), e il modulo a tre
-   * passi: per chi, cosa, paga e stato. Lo stato si cambia anche dalla riga,
-   * con una tendina che scrive appena cambia — e' la cosa che il master
-   * tocca a ogni sessione, e aprire il modulo per quello era un giro.
+   * The table's gigs. A list (open or closed), and the three-step form: for
+   * whom, what, pay and status. The status also changes from the row, with
+   * a dropdown that writes as soon as it changes — it is what the master
+   * touches every session, and opening the form for that was a detour.
    */
   _contextGigs() {
     const closed = this.status.gigFilter === "closed";
@@ -66,9 +66,9 @@ export const methods = {
       const fresh = this.status.file === "new";
       const entry = fresh ? {} : gigsEntries().find(v => v.id === this.status.file) ?? {};
       const per = entry.for ?? "*";
-      // Per chi: tutto il tavolo, o uno dei personaggi del tavolo. Se
-      // l'incarico e' di qualcuno che dal tavolo e' stato tolto, la sua
-      // voce resta nella tendina: aprire il modulo non deve riassegnarlo.
+      // For whom: the whole table, or one of the table's characters. If the
+      // gig belongs to someone removed from the table, their entry stays in
+      // the dropdown: opening the form must not reassign it.
       const people = listPlayers().map(a => ({ value: a.id, name: a.name }));
       if (per !== "*" && !people.some(p => p.value === per) && game.actors.get(per)) {
         people.push({ value: per, name: game.actors.get(per).name });
@@ -105,9 +105,9 @@ export const actions = {
   /* --- Incarichi ---------------------------------------------------- */
 
   /**
-   * Avvisa chi ha l'incarico: tutto il tavolo o la scheda a cui e' dato.
-   * Un incarico nuovo squilla; un cambio di stato lascia solo la riga nel
-   * quadro — chi gioca lo deve sapere, ma non serve suonargli il telefono.
+   * Notifies whoever has the gig: the whole table or the sheet it is given
+   * to. A new gig rings; a status change leaves only the row on the
+   * dashboard — the player must know, but there is no need to ring their phone.
    */
   async _notifyGig(entry, key, { ring = false, people = null } = {}) {
     const title = game.i18n.format(key, {
@@ -151,8 +151,8 @@ export const actions = {
       entries[index] = entry;
       await writeGigs(entries);
 
-      // Chi lo riceve adesso e prima non l'aveva lo sente come nuovo; chi
-      // l'aveva gia' sente solo il cambio di stato, se c'e' stato.
+      // Whoever receives it now and did not have it before hears it as new;
+      // whoever already had it hears only the status change, if there was one.
       const firstIds = new Set(recipientsGig(first).map(a => a.id));
       const added = recipientsGig(entry).filter(a => !firstIds.has(a.id));
       if (added.length) {
@@ -167,7 +167,7 @@ export const actions = {
     this.render();
   },
 
-  /** La tendina dello stato su una riga: scrive appena cambia. */
+  /** The status dropdown on a row: it writes as soon as it changes. */
   async _gigStatus(dropdown) {
     const status = dropdown.value;
     if (!GIG_STATES.includes(status)) return;

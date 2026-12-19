@@ -1,7 +1,7 @@
 /**
- * La console del master: la classe `AgentMaster`.
+ * The master's console: the `AgentMaster` class.
  *
- * Uno dei pezzi di `agent.js`: vedi «Struttura» in CLAUDE.md.
+ * One of the pieces of `agent.js`: see "Structure" in CLAUDE.md.
  */
 
 import {
@@ -44,7 +44,7 @@ import * as viewGigs from "./console/gigs.js";
 import * as viewHq from "./console/hq.js";
 import * as viewSession from "./console/session.js";
 
-/** Le viste, nell'ordine in cui stavano nella classe. */
+/** The views, in the order they had in the class. */
 const VIEWS = [
   viewBank, viewNcpd, viewMail, viewTable, viewZiggurat, viewArena,
   viewTime, viewStates, viewCorp, viewBraindance, viewGarden,
@@ -53,16 +53,16 @@ const VIEWS = [
 
 
 /* ------------------------------------------------------------------ */
-/* La console del master                                                */
+/* The master's console                                                 */
 /*                                                                      */
-/* Si apre quando un GM chiede l'Agent senza avere un token selezionato: */
-/* non e' il telefono di nessuno, e' il banco da cui il master gestisce  */
-/* il tavolo. Tre cose: la banca, il casellario NCPD e la posta.         */
+/* It opens when a GM asks for the Agent without a token selected: it   */
+/* is nobody's phone, it is the desk from which the master runs the     */
+/* table. Three things: the bank, the NCPD records and the mail.        */
 /*                                                                      */
-/* Per scrivere, il master ha due strade — impersonare un attore del     */
-/* mondo (e allora e' il suo Agent, con il suo numero, senza niente di   */
-/* nuovo sotto) oppure il numero libero, che non ha una scheda dietro e  */
-/* il cui archivio e' un'impostazione di mondo.                          */
+/* To write, the master has two roads — impersonate an actor of the     */
+/* world (and then it is that actor's Agent, with their number, nothing */
+/* new underneath) or an NPC, which has no sheet behind it and whose    */
+/* archive is a world setting.                                          */
 /* ------------------------------------------------------------------ */
 
 /** «2 h 15 min»: quanto dura la serata finora. */
@@ -73,9 +73,8 @@ export function durationSession(ms) {
 }
 
 /**
- * Il riepilogo in testo semplice, da incollare negli appunti della
- * campagna. Gli stessi dati della scheda, senza icone: un elenco che si
- * legge anche fuori da Foundry.
+ * The summary as plain text, to paste into the campaign notes. The same
+ * data as the tab, without icons: a list that reads outside Foundry too.
  */
 export function textSession(context, people) {
   const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -111,19 +110,19 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
 
   constructor(options = {}) {
     super(options);
-    // `scheda` e' la linguetta aperta, `fascicolo` la scheda NCPD in
-    // lavorazione: due cose diverse, due chiavi diverse.
-    // La linguetta di partenza si sceglie alla prima resa: con il tavolo
-    // vuoto si apre «Tavolo», perche' quasi tutto il resto lavora sui
-    // personaggi che ci sono dentro.
+    // `sheet` is the open tab, `file` the NCPD record being worked on:
+    // two different things, two different keys.
+    // The starting tab is chosen at the first render: with the table
+    // empty "Table" opens, because almost everything else works on the
+    // characters in it.
     this.status = {
       sheet: null, target: "", conversation: null, file: null,
       groupName: ""
     };
   }
 
-  // I metodi delle viste stanno in master/, uno per file. Si
-  // montano qui, prima di DEFAULT_OPTIONS, che nomina le azioni.
+  // The view methods live in console/, one per file. They are
+  // mounted here, before DEFAULT_OPTIONS, which names the actions.
   static {
     for (const view of VIEWS) {
       mix(this, view.actions);
@@ -141,8 +140,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       resizable: true,
       minimizable: true
     },
-    // Larga quanto serve a due colonne: le voci scritte a sinistra, e a
-    // destra righe con tre campi e due tasti.
+    // As wide as two columns need: the written entries on the left, and on
+    // the right rows with three fields and two buttons.
     position: { width: 720, height: 720 },
     actions: {
       sheet: AgentMaster._onSheet,
@@ -159,10 +158,10 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       corpAssign: AgentMaster._onCorpAssign,
       corpSuspend: AgentMaster._onCorpSuspend,
       corpApp: AgentMaster._onCorpApp,
-      // Braindance: la libreria degli shard
+      // Braindance: the shard library
       bdSave: AgentMaster._onBdSave,
       bdRemove: AgentMaster._onBdRemove,
-      // Garden: la bacheca, con il cestino del moderatore
+      // Garden: the board, with the moderator's bin
       gardenMPublish: AgentMaster._onGardenMPublish,
       gardenMCommentOpen: AgentMaster._onGardenMCommentOpen,
       gardenMComment: AgentMaster._onGardenMComment,
@@ -222,11 +221,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       identityRemove: AgentMaster._onIdentityRemove,
       consoleMailDelete: AgentMaster._onConsoleMailDelete,
       openThread: AgentMaster._onOpenThread,
-      // Le chiamate del numero libero
+      // The NPCs' calls
       masterAnswer: AgentMaster._onMasterAnswer,
       masterHangUp: AgentMaster._onMasterHangUp,
       masterCall: AgentMaster._onMasterCall,
-      // La posta di ZPost dal numero libero
+      // ZPost mail from the NPCs
       mailMode: AgentMaster._onMailMode,
       mailOpen: AgentMaster._onMailOpen,
       mailClose: AgentMaster._onMailClose,
@@ -234,14 +233,14 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       mailAnswer: AgentMaster._onMailAnswer,
       mailSend: AgentMaster._onMailSend,
       mailDelete: AgentMaster._onMailDelete,
-      // Il riepilogo della sessione
+      // The session summary
       sessionNew: AgentMaster._onSessionNew,
       sessionCopy: AgentMaster._onSessionCopy
     }
   };
 
-  // Un doppio clic non fa partire due volte la stessa azione: vedi
-  // `proteggiAzioni()`.
+  // A double click does not run the same action twice: see
+  // `protectActions()`.
   static {
     protectActions(this.DEFAULT_OPTIONS.actions, { free: ["sendImage"] });
   }
@@ -260,8 +259,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     return AgentMaster.instance;
   }
 
-  // Il titolo dice cos'e' e basta: non e' un Agent, e «Agent — Console GM»
-  // accanto ad «Agent — Zero» faceva pensare al telefono di qualcuno.
+  // The title says what it is and nothing more: it is not an Agent, and
+  // "Agent — GM Console" next to "Agent — Zero" made it look like someone's phone.
   get title() {
     return game.i18n.localize("CPRX.ConsoleMaster");
   }
@@ -270,17 +269,17 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender?.(context, options);
     applyThemeTo(this.element);
 
-    // Lo scorrimento si conserva: chiudere un fascicolo o pagare qualcuno
-    // non deve riportare la lista in cima.
+    // Scrolling is kept: closing a record or paying someone must not bring
+    // the list back to the top.
     const screen = this.element.querySelector(".agent-screen");
     if (screen) {
       screen.scrollTop = this._scroll ?? 0;
       screen.addEventListener("scroll", () => { this._scroll = screen.scrollTop; });
     }
 
-    // Le righe della banca aperte restano aperte dopo un pagamento: il
-    // ridisegno rifa' il DOM, e una riga che si richiude da sola a ogni
-    // tasto costringe a riaprirla ogni volta.
+    // The bank rows left open stay open after a payment: the redraw redoes
+    // the DOM, and a row that closes by itself on every button forces you
+    // to reopen it every time.
     this.status.accountsOpen ??= new Set();
     for (const fold of this.element.querySelectorAll("details[data-row-id]")) {
       fold.addEventListener("toggle", () => {
@@ -289,18 +288,18 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
-    // Alloggio e vitto si scrivono appena cambiano: sono due tendine, e un
-    // tasto «salva» accanto a ognuna sarebbe un passo che si dimentica.
+    // Housing and food are written as soon as they change: they are two
+    // dropdowns, and a "save" button next to each would be a step you forget.
     for (const dropdown of this.element.querySelectorAll("select[data-housing]")) {
       dropdown.addEventListener("change", () => AgentMaster._housingChange.call(this, dropdown));
     }
-    // Lo stato di un incarico, dalla riga: stessa idea di casa e vitto.
+    // A gig's status, from the row: the same idea as housing and food.
     for (const dropdown of this.element.querySelectorAll("select[data-gig-status]")) {
       dropdown.addEventListener("change", () => AgentMaster._gigStatus.call(this, dropdown));
     }
 
-    // Una conversazione appena aperta parte dal fondo: l'ultima riga e'
-    // quella a cui si risponde.
+    // A conversation just opened starts from the bottom: the last row is
+    // the one you answer.
     const threadOpen = this.element.querySelector("[data-thread-open]")?.dataset.threadOpen ?? null;
     if (screen && threadOpen && threadOpen !== this._threadLast) {
       screen.scrollTop = screen.scrollHeight;
@@ -315,11 +314,11 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Un ridisegno che non nasce da un gesto del master — un messaggio in
-   * arrivo, il postino che archivia, il tempo che passa — non deve buttare
-   * via quello che sta scrivendo. E' la trappola 41 dell'Agent, e la console
-   * ci cadeva uguale: adesso che ci arrivano chiamate e risposte, ci cadeva
-   * di continuo.
+   * A redraw that does not come from a gesture of the master — an incoming
+   * message, the postman archiving, time passing — must not throw away
+   * what they are writing. It is the Agent's trap 41, and the console fell
+   * into it just the same: now that calls and replies arrive there, it fell
+   * into it all the time.
    */
   refresh() {
     return redrawBatched(this);
@@ -364,16 +363,16 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       const field = find(saved.focus.name);
       if (field) {
         field.focus({ preventScroll: true });
-        try { field.setSelectionRange(saved.focus.start, saved.focus.end); } catch { /* non e' testo */ }
+        try { field.setSelectionRange(saved.focus.start, saved.focus.end); } catch { /* not text */ }
       }
     }
   }
 
   /**
-   * La chiamata del numero libero vive nel tempo: uno squillo scade dopo
-   * 45 secondi, una telefonata conta i suoi minuti. Un intervallo solo, che
-   * scrive il cronometro sul DOM e ridisegna soltanto quando la chiamata
-   * cambia faccia — arriva, risponde qualcuno, finisce.
+   * The NPC's call lives in time: a ring expires after 45 seconds, a phone
+   * call counts its minutes. A single interval, which writes the stopwatch
+   * on the DOM and redraws only when the call changes face — it arrives,
+   * someone answers, it ends.
    */
   _startRing(call) {
     this._faceCall = AgentMaster._faceCall(call);
@@ -406,7 +405,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onClose?.(options);
   }
 
-  /** La striscia della chiamata: sopra a tutte le schede, perche' squilla adesso. */
+  /** The call strip: above every tab, because it is ringing now. */
   _contextCall() {
     const c = callMaster();
     if (!c) return null;
@@ -415,18 +414,18 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       inLine: c.connected,
       calling: c.outgoing && !c.connected,
       name: c.name,
-      // Con piu' PNG la striscia dice chi stanno chiamando: il master deve
-      // sapere con che voce rispondere prima di premere.
+      // With several NPCs the strip says who is being called: the master must
+      // know with which voice to answer before pressing.
       npc: identityMasterAll().length > 1 ? c.identityName : "",
       duration: durationFrom(c.answerWhen)
     };
   }
 
   /**
-   * Il master trasloca un personaggio o gli cambia il vitto. Scrive diretto:
-   * possiede ogni scheda. Vale anche per un Corporativo — e' il master a
-   * decidere dove l'azienda lo mette — e il canone resta zero finche' resta
-   * Corporativo.
+   * The master moves a character house or changes their food. It writes
+   * directly: it owns every sheet. It holds for a Corporate too — the master
+   * decides where the company puts them — and the rent stays zero as long as
+   * they stay Corporate.
    */
   static async _housingChange(dropdown) {
     const actor = game.actors.get(dropdown.dataset.id);
@@ -440,8 +439,8 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Le linguette che lavorano sui personaggi del tavolo: con il tavolo
-   * vuoto, in cima a queste compare l'avviso con il tasto per riempirlo.
+   * The tabs that work on the table's characters: with the table empty, the
+   * notice with the button to fill it appears at the top of these.
    */
   static NEEDS_TABLE = new Set(["bank", "mail", "arena", "states", "corp", "session"]);
 
@@ -450,10 +449,10 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
     this.status.sheet ??= tableEmpty ? "table" : "bank";
     const sheet = this.status.sheet;
 
-    // L'ordine e' quello dell'uso: prima chi c'e' al tavolo e le cose che
-    // si fanno a ogni sessione (scrivere, pagare, far passare il tempo),
-    // poi quello che si controlla, poi gli archivi che si compilano una
-    // volta e si toccano di rado.
+    // The order is the order of use: first who is at the table and the things
+    // done every session (writing, paying, moving time), then what is
+    // checked, then the archives that are filled in once and touched
+    // rarely.
     const entry = (key, label, icon, count = 0) => ({
       key, label, icon, count, active: sheet === key
     });
@@ -484,14 +483,14 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       groups,
       call: this._contextCall(),
       titleSheet: open?.label ?? "",
-      // Una riga sotto le linguette che dice a cosa serve quella aperta:
-      // dieci linguette con un'icona e una parola non bastano a capirlo.
+      // A row under the tabs that says what the open one is for: ten tabs
+      // with an icon and a word are not enough to understand it.
       guideSheet: game.i18n.localize(`CPRX.Guide.${sheet}`),
       noticeTable: tableEmpty && AgentMaster.NEEDS_TABLE.has(sheet)
     };
 
-    // Un colore solo per tutte le linguette: la banca verde, l'NCPD blu e
-    // l'arena arancione facevano dieci schermate di dieci colori.
+    // One colour for every tab: the green bank, the blue NCPD and the orange
+    // arena made ten screens in ten colours.
     base.appCurrent = "console";
 
     switch (sheet) {

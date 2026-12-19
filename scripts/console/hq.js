@@ -1,10 +1,10 @@
 /**
- * Il Quartier Generale della squadra.
+ * The team's Headquarters.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   APP, MODULE, now
@@ -38,11 +38,11 @@ import {
 export const methods = {
 
   /**
-   * Il Quartier Generale dal banco. Qui si fa tutto quello che il telefono
-   * di un giocatore non fa: dare i PMQG alla squadra, approvare le proposte,
-   * comprare e togliere migliorie, dire chi ci vive, scrivere com'e' fatto.
-   * Spento, la scheda ha solo l'interruttore: un tavolo che non usa il QG
-   * non deve vedersi dodici migliorie davanti.
+   * The Headquarters from the desk. Here happens everything a player's
+   * phone does not do: giving the team HQ points, approving proposals,
+   * buying and removing upgrades, saying who lives there, writing what it
+   * is like. Off, the tab has only the switch: a table that does not use
+   * the HQ must not see twelve upgrades in front of it.
    */
   _contextHq() {
     const qg = statusHq();
@@ -52,8 +52,8 @@ export const methods = {
         id: p.id, actor: p.actorId, who: p.who,
         what: game.i18n.format(p.type === "upgrade" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
           { name: game.i18n.localize(`CPRX.Hq_${p.key}`) }),
-        // Una proposta che adesso non passa resta in elenco, col perche':
-        // i punti possono arrivare dopo.
+        // A proposal that does not pass now stays listed, with why:
+        // the points may come later.
         lock: test.error ? game.i18n.localize(`CPRX.HqError_${test.error}`) : ""
       };
     });
@@ -98,9 +98,9 @@ export const methods = {
   },
 
   /**
-   * Esegue un ordine sul QG, lo scrive e avvisa il tavolo quando c'e' da
-   * avvisare: punti arrivati, una miglioria nuova. Torna il risultato di
-   * `opQg()`, cosi' chi chiama sa se e' andata.
+   * Runs an order on the HQ, writes it and notifies the table when there is
+   * something to say: points arrived, a new upgrade. It returns the result
+   * of `opHq()`, so the caller knows how it went.
    */
   async _runHq(order, { who: chi = "" } = {}) {
     const outcome = opHq(statusHq(), { ...order, who: chi, ora: { when: now(), world: timeWorld() } });
@@ -140,7 +140,7 @@ export const actions = {
     this.render();
   },
 
-  /** Dare o togliere PMQG: l'importo dal campo, o quello scritto sul tasto. */
+  /** Giving or taking HQ points: the amount from the field, or the one written on the button. */
   async _onHqPoints(event, target) {
     const field = this.element.querySelector('[name="hqAmount"]');
     const amount = Math.abs(Math.floor(Number(target.dataset.amount ?? field?.value) || 0));
@@ -156,7 +156,7 @@ export const actions = {
     this.render();
   },
 
-  /** Approvare una proposta e' comprarla a nome di chi l'ha fatta, e chiuderla. */
+  /** Approving a proposal is buying it in the name of whoever made it, and closing it. */
   async _onHqApprove(event, target) {
     const actor = game.actors.get(target.dataset.actor);
     const list = actor?.getFlag(MODULE, "hqProposals") ?? [];
@@ -183,7 +183,7 @@ export const actions = {
     this.render();
   },
 
-  /** Il master compra o potenzia da se': la squadra ha deciso al tavolo. */
+  /** The master buys or boosts directly: the team decided at the table. */
   async _onHqBuy(event, target) {
     const type = target.dataset.type === "upgrade" ? "upgrade" : "buy";
     await this._runHq({ action: type, key: target.dataset.key });
@@ -191,8 +191,9 @@ export const actions = {
   },
 
   /**
-   * Togliere una miglioria e' perderla: distrutta, sgomberata, rubata. I
-   * punti non tornano, ed e' il manuale — per questo chiede conferma.
+   * Removing an upgrade is losing it: destroyed, evicted, stolen. The
+   * points do not come back, and that is the rulebook — so it asks for
+   * confirmation.
    */
   async _onHqRemove(event, target) {
     const name = game.i18n.localize(`CPRX.Hq_${target.dataset.key}`);
@@ -222,7 +223,7 @@ export const actions = {
     this.render();
   },
 
-  /** Chi vive nel QG: lo dice il giocatore dall'App, o il master da qui. */
+  /** Who lives in the HQ: the player says so from the App, or the master from here. */
   async _onHqInHqMaster(event, target) {
     const actor = game.actors.get(target.dataset.id);
     if (!actor) return;

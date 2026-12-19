@@ -1,10 +1,10 @@
 /**
- * La libreria degli shard braindance.
+ * The braindance shard library.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   now
@@ -25,16 +25,16 @@ import {
 export const methods = {
 
   /**
-   * La libreria degli shard braindance. Quarto archivio condiviso, e vale la
-   * stessa regola degli altri tre: cosa c'e' dentro una registrazione lo
-   * scrive il master, e nell'App non c'e' un tasto per aggiungerne.
+   * The braindance shard library. The fourth shared archive, and the same
+   * rule as the other three holds: what is inside a recording is written by
+   * the master, and the App has no button to add one.
    *
-   * Uno shard puo' girare per la citta' (`a: "*"`) oppure essere arrivato a
-   * un numero solo — la stessa forma dell'archivio aziendale, dove una voce
-   * con `corp: "*"` vale per chiunque abbia un badge.
+   * A shard can go around the city (`to: "*"`) or have reached a single
+   * number — the same shape as the company archive, where an entry with
+   * `corp: "*"` holds for anyone with a badge.
    *
-   * Il VD e' facoltativo: lasciato a zero vale quello del genere, e un BD
-   * nero aggiunto di fretta chiede comunque la prova.
+   * The DV is optional: left at zero the genre's holds, and a black BD
+   * added in a hurry still asks for the test.
    */
   _contextBraindance() {
     const entries = bdArchive();
@@ -42,8 +42,8 @@ export const methods = {
       ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
-    // I numeri del tavolo, piu' «a chiunque» in cima: uno shard che gira per
-    // la citta' e' il caso normale, non l'eccezione.
+    // The table's numbers, plus "to anyone" at the top: a shard going round
+    // the city is the normal case, not the exception.
     const recipients = [
       { key: "*", name: game.i18n.localize("CPRX.BdAnyone"), choice: (open?.to ?? "*") === "*" }
     ];
@@ -67,8 +67,8 @@ export const methods = {
       entries: entries.map(v => ({
         id: v.id,
         title: v.title || "—",
-        // «VD 0» su una registrazione legale non e' un dato, e' rumore: la
-        // soglia si scrive solo quando c'e'.
+        // "DV 0" on a legal recording is not data, it is noise: the threshold
+        // is written only when there is one.
         row: [game.i18n.localize(BD_GENRES[genreBd(v)].label),
                `${Math.max(1, Math.floor(Number(v.duration) || 1))}′`,
                dvBd(v) ? `VD ${dvBd(v)}` : null,
@@ -96,7 +96,7 @@ export const methods = {
 
 export const actions = {
 
-  /* --- Braindance: la libreria degli shard --- */
+  /* --- Braindance: the shard library --- */
 
   async _onBdSave() {
     const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
@@ -113,8 +113,8 @@ export const actions = {
       text: read("bdText"),
       genre: BD_GENRES[read("bdGenre")] ? read("bdGenre") : "legal",
       duration: Math.max(1, Math.floor(Number(read("bdDuration")) || 5)),
-      // Zero vuol dire «quello del genere»: `vdBd()` ci pensa, e un BD nero
-      // aggiunto senza toccare il campo chiede comunque la prova.
+      // Zero means "the genre's": `dvBd()` takes care of it, and a black BD
+      // added without touching the field still asks for the test.
       dv: Math.max(0, Math.floor(Number(read("bdDv")) || 0)),
       to: read("bdRecipient") || "*"
     };
