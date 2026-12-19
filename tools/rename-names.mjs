@@ -230,7 +230,10 @@ function scanJs(file, text) {
          (in scripts/ a regex matches the players' text, babele names: left alone) */
       const pattern = n.regex.pattern.replace(/\\[a-zA-Z]/g, "  ");
       pieces(pattern, n.start + 1, out, "str");
-    } else if (n.type === "TemplateElement") {
+    } else if (n.type === "TemplateLiteral" && n.quasis[0].value.raw.startsWith("CPRX.")) {
+      /* `CPRX.Hq_${k}_Note`: every piece is part of a lang key */
+      for (const q of n.quasis) { langKey(q.value.raw, q.start, out); q.done = true; }
+    } else if (n.type === "TemplateElement" && !n.done) {
       const raw = n.value.raw;
       stringPieces(raw, n.start, out, "str");
     }
