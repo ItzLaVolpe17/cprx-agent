@@ -93,7 +93,7 @@ const english = (v) => split(v).map(w => w.toLowerCase());
 
 /** The English name, or null when the name has no Italian word in it. */
 function translate(token, inCompound = false) {
-  if (!token || PROTECTED.has(token)) return null;
+  if (!token || PROTECTED.has(token) || token.startsWith("fa-")) return null; /* Font Awesome */
   if (token in EXACT) return EXACT[token] === token ? null : EXACT[token];
   if (token in ACTIONS) return ACTIONS[token] === token ? null : ACTIONS[token];
   if (/^data-./.test(token)) { const rest = translate(token.slice(5)); return rest ? "data-" + rest : null; }
@@ -451,7 +451,7 @@ for (const f of [...tracked.filter(f => /^test\/(istantanee|visivo)\//.test(f)),
   const dir = f.startsWith("assets/") ? path.dirname(f).split("/").map(d => translate(d) ?? d).join("/") : path.dirname(f);
   const ext = path.extname(f);
   const base = path.basename(f, ext);
-  const nb = base.split("-").map(w => translate(w) ?? w).join("-");
+  const nb = translate(base) ?? base;
   const nf = path.join(dir, nb + ext);
   if (nf !== f) {
     fs.mkdirSync(path.join(ROOT, dir), { recursive: true });
