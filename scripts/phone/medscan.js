@@ -62,7 +62,7 @@ export const methods = {
         hours: l.hours,
         chosen: key === choice,
         // L'abbonato non paga: il prezzo non puo' fermarlo.
-        tooMuchCaro: !subscriber && eddies.value !== null && l.price > eddies.value
+        tooMuchExpensive: !subscriber && eddies.value !== null && l.price > eddies.value
       })),
       medChoice: choice,
       medForOther: forOther,
@@ -132,7 +132,7 @@ export const actions = {
         game.i18n.format("CPRX.ConfirmPurchaseText", {
           subject: game.i18n.localize(def.label),
           price: def.price,
-          residuo: eddies.value - def.price
+          leftover: eddies.value - def.price
         })
       );
       if (!confirm) return;

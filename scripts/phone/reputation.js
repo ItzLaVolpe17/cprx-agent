@@ -27,13 +27,13 @@ export const methods = {
    */
   _contextReputation() {
     const { value, log } = findReputation(this.actor);
-    const noto = value === null ? null : levelRep(value);
+    const known = value === null ? null : levelRep(value);
 
     return {
       viewReputation: true,
       repNote: value !== null,
       repValue: value,
-      repLevel: noto ? game.i18n.localize(noto.label) : "",
+      repLevel: known ? game.i18n.localize(known.label) : "",
       // Quanto lontano arriva il nome: sopra la soglia gira da solo.
       repPublish: repPublish(value),
       repRange: game.i18n.localize(
@@ -44,7 +44,7 @@ export const methods = {
       repScale: [...LEVELS_REP].reverse().map(l => ({
         label: game.i18n.localize(l.label),
         from: l.from > -99 ? l.from : 0,
-        qui: noto === l
+        qui: known === l
       })),
 
       // Ogni transazione del sistema e' `[frase, motivo]`. La frase e' gia'

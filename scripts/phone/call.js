@@ -13,7 +13,7 @@ import {
   assignNumber, normalizeNumber, numberOf
 } from "../network.js";
 import {
-  initials, nascondoWith
+  initials, hideWith
 } from "../hiding.js";
 import {
   conversations
@@ -36,14 +36,14 @@ export const methods = {
       : 0;
 
     const inProgress = call.connected;
-    const fromRispondere = call.inIncoming;
+    const fromReply = call.inIncoming;
 
     // Le tre etichette si decidono qui: nel template diventerebbero tre
     // {{#if}} annidati per una parola.
     const labelStatus = inProgress ? "CPRX.CallConnected"
-      : (fromRispondere ? "CPRX.CallInIncoming" : "CPRX.CallInOutgoing");
+      : (fromReply ? "CPRX.CallInIncoming" : "CPRX.CallInOutgoing");
     const labelClose = inProgress ? "CPRX.HangUp"
-      : (fromRispondere ? "CPRX.Decline" : "CPRX.Cancel");
+      : (fromReply ? "CPRX.Decline" : "CPRX.Cancel");
 
     return {
       viewCall: true,
@@ -58,7 +58,7 @@ export const methods = {
         ...call,
         name: call.name || call.number,
         inProgress,
-        fromRispondere,
+        fromReply,
         // Le iniziali al posto della faccia: qui non ci sono immagini, e un
         // cerchio vuoto sarebbe peggio di due lettere.
         initials: initials(call.name || call.number),
@@ -82,7 +82,7 @@ export const methods = {
       .filter(v => v.number)
       .map(v => ({ number: normalizeNumber(v.number), name: v.name || v.number }))
       .filter(v => v.number && !inside.has(v.number) && !this._hidden(v.number)
-        && !nascondoWith(this.actor, v.number));
+        && !hideWith(this.actor, v.number));
 
     return {
       invite: true,
@@ -156,8 +156,8 @@ export const actions = {
   },
 
   async _onCall(event, target) {
-    const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const route = await this._route(target.dataset.number ?? digitato ?? this.status.composto ?? "");
+    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const route = await this._route(target.dataset.number ?? typed ?? this.status.composto ?? "");
     if (!route) return;
 
     await sendCall({
@@ -278,12 +278,12 @@ export const actions = {
       .filter(c => c.checked)
       .map(c => normalizeNumber(c.name.slice("invite-".length)));
 
-    const scritti = (this.element.querySelector('[name="inviteNumbers"]')?.value ?? "")
+    const written = (this.element.querySelector('[name="inviteNumbers"]')?.value ?? "")
       .split(/[,;\s]+/)
       .map(n => normalizeNumber(n))
       .filter(Boolean);
 
-    const added = [...new Set([...checked, ...scritti])]
+    const added = [...new Set([...checked, ...written])]
       .filter(n => n && !call.members.includes(n));
 
     if (!added.length) {
@@ -293,7 +293,7 @@ export const actions = {
 
     // Chi nasconde il numero verso qualcuno non se lo puo' portare in
     // chiamata di gruppo: li' dentro il numero si vede, come nei gruppi.
-    if (added.some(n => nascondoWith(this.actor, n))) {
+    if (added.some(n => hideWith(this.actor, n))) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
     }

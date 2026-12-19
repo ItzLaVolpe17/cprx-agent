@@ -41,22 +41,22 @@ import {
  * mese. Il conto e' lo stesso in tutti e due i casi.
  */
 export async function collectMonth({ reason = null } = {}) {
-  let pagati = 0;
-  let morosi = 0;
+  let paid = 0;
+  let defaulters = 0;
 
   for (const actor of listPlayers()) {
     // Prima degli abbonamenti, e prima del `continue`: un Corporativo la casa
     // non la paga, ma Brainwasher si'.
-    await rinnovaAbbonamenti(actor);
+    await renewSubscriptions(actor);
 
     const status = statusHousing(actor);
     if (status.total <= 0) continue;
 
     const eddies = findEddies(actor);
-    const canPagare = eddies.value !== null && eddies.value >= status.total;
+    const canPay = eddies.value !== null && eddies.value >= status.total;
     const current = actor.getFlag(MODULE, "housing") ?? {};
 
-    if (canPagare && await credit(actor, -status.total, reason ?? game.i18n.localize("CPRX.HomeReason"))) {
+    if (canPay && await credit(actor, -status.total, reason ?? game.i18n.localize("CPRX.HomeReason"))) {
       await markMovement(actor, {
         id: foundry.utils.randomID(),
         when: now(), world: timeWorld(),
@@ -65,19 +65,19 @@ export async function collectMonth({ reason = null } = {}) {
         counterpart: game.i18n.localize("CPRX.HomeLandlord")
       });
       await actor.setFlag(MODULE, "housing", { ...current, lastPayment: now(), lastPaymentWorld: timeWorld() });
-      pagati += 1;
+      paid += 1;
     } else {
       await actor.setFlag(MODULE, "housing", {
         ...current,
         arrears: (Number(current.arrears) || 0) + 1
       });
-      morosi += 1;
+      defaulters += 1;
     }
 
     Agent.instances.get(actor.id)?.refresh();
   }
 
-  return { pagati, morosi };
+  return { paid, defaulters };
 }
 
 /**
@@ -87,7 +87,7 @@ export async function collectMonth({ reason = null } = {}) {
  * l'affitto: l'abbonamento decade e l'App si disinstalla. Resta comprata —
  * reinstallarla paga il mese, ed e' cosi' che si riattiva.
  */
-async function rinnovaAbbonamenti(actor) {
+async function renewSubscriptions(actor) {
   const installed = appInstalled(actor);
   for (const key of installed) {
     const def = APP_PURCHASABLE[key];

@@ -15,12 +15,12 @@
     </div>
 
     {{#if canWrite}}
-    {{#if bwCompleto}}
+    {{#if bwComplete}}
     <button type="button" class="agent-cta" data-action="bwClose">
       {{localize "CPRX.BwClose"}}
     </button>
     {{else}}
-    <button type="button" class="agent-cta {{#if bwTodayDone}}scarica{{/if}}"
+    <button type="button" class="agent-cta {{#if bwTodayDone}}download{{/if}}"
             data-action="bwSession">
       {{#if bwTodayDone}}{{localize "CPRX.BwAlreadyToday"}}{{else}}{{localize "CPRX.BwSessionToday"}}{{/if}}
     </button>

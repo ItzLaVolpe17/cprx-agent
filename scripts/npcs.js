@@ -49,15 +49,15 @@ export function cleanIdentity(data, id) {
 
 /** Tutta l'impostazione, gia' nella forma nuova. */
 function dataMaster() {
-  const grezzi = game.settings.get(MODULE, "identityMaster") ?? {};
-  if (Array.isArray(grezzi.identity)) {
-    const identity = grezzi.identity.map(d => cleanIdentity(d));
-    const active = identity.some(i => i.id === grezzi.active) ? grezzi.active : (identity[0]?.id ?? null);
+  const raw = game.settings.get(MODULE, "identityMaster") ?? {};
+  if (Array.isArray(raw.identity)) {
+    const identity = raw.identity.map(d => cleanIdentity(d));
+    const active = identity.some(i => i.id === raw.active) ? raw.active : (identity[0]?.id ?? null);
     return { identity, active };
   }
   // La forma di prima: un numero libero solo. Diventa la prima identita'.
-  const old = (grezzi.name || grezzi.number || grezzi.thread?.length)
-    ? [cleanIdentity(grezzi, "free")]
+  const old = (raw.name || raw.number || raw.thread?.length)
+    ? [cleanIdentity(raw, "free")]
     : [];
   return { identity: old, active: old[0]?.id ?? null };
 }
@@ -101,7 +101,7 @@ export function identityMasterAll() {
 export function identityMaster(id = null) {
   const data = dataMaster();
   const search = id ?? data.active;
-  return data.identity.find(i => i.id === search) ?? { ...cleanIdentity({}, "guscio"), id: null };
+  return data.identity.find(i => i.id === search) ?? { ...cleanIdentity({}, "shell"), id: null };
 }
 
 /** L'identita' del master che ha questo numero, o `null`. */
@@ -122,16 +122,16 @@ export function numbersMaster() {
  * segnare letto un filo quando non c'e' nessun PNG non deve lasciare un
  * PNG senza nome e senza numero nell'elenco.
  */
-export function writeIdentityMaster(parziale, id = null) {
+export function writeIdentityMaster(partial, id = null) {
   return editDataMaster((data) => {
     const search = id ?? data.active;
     const index = data.identity.findIndex(i => i.id === search);
     if (index >= 0) {
-      data.identity[index] = cleanIdentity({ ...data.identity[index], ...parziale });
+      data.identity[index] = cleanIdentity({ ...data.identity[index], ...partial });
       return undefined;
     }
-    if (!normalizeNumber(parziale?.number)) return NOT_WRITE;
-    const fresh = cleanIdentity({ ...parziale, id: search ?? undefined });
+    if (!normalizeNumber(partial?.number)) return NOT_WRITE;
+    const fresh = cleanIdentity({ ...partial, id: search ?? undefined });
     data.identity.push(fresh);
     if (!data.active) data.active = fresh.id;
     return undefined;
@@ -174,11 +174,11 @@ export async function removeIdentityMaster(id) {
  * un altro PNG. `tranne` e' l'identita' che si sta modificando: il suo
  * numero e' gia' suo.
  */
-export function numberMasterFree(number, tranne = null) {
+export function numberMasterFree(number, except = null) {
   const n = normalizeNumber(number);
   if (!n) return false;
   if (actorForNumber(n)) return false;
-  return !identityMasterAll().some(i => i.number === n && i.id !== tranne);
+  return !identityMasterAll().some(i => i.number === n && i.id !== except);
 }
 
 /** Un numero a caso che non sia di nessuno, per un PNG nuovo. */

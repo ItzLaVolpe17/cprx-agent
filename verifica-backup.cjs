@@ -13,7 +13,7 @@ const vm = require("vm");
 
 const source = require("./verifica-sorgente.cjs");
 
-function estrai(name) {
+function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-backup: ${name}() non c'e' piu' nel modulo`);
   const end = source.indexOf("\n}\n", m.index);
@@ -21,7 +21,7 @@ function estrai(name) {
   return source.slice(m.index, end + 3);
 }
 
-function costante(name) {
+function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
   if (!m) throw new Error(`verifica-backup: la costante ${name} non c'e' piu'`);
   return m[0];
@@ -31,19 +31,19 @@ const context = {};
 vm.runInNewContext(
   [
     ...["FORMAT_BACKUP", "VERSION_BACKUP", "KEYS_BACKUP_PERSONAL", "KEYS_BACKUP_MASTER",
-      "SHAPE_BACKUP"].map(costante),
+      "SHAPE_BACKUP"].map(constant),
     ...["shapeBackupRight", "dataBackup", "prepareBackup",
-      "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive"].map(estrai)
+      "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive"].map(extract)
   ].join("\n") + "\nthis.export = { dataBackup, prepareBackup, VERSION_BACKUP, keyEntry, entriesThread, mailFromEntries, changesForArchive };",
   context);
 const { dataBackup, prepareBackup, VERSION_BACKUP, keyEntry, entriesThread, mailFromEntries, changesForArchive } = context.export;
 
-let falliti = 0;
+let failed = 0;
 let doneCount = 0;
 function test(name, condition) {
   doneCount += 1;
   if (condition) return;
-  falliti += 1;
+  failed += 1;
   console.error(`FALLITO  ${name}`);
 }
 
@@ -51,7 +51,7 @@ const flag = {
   number: "555-0142", handle: "Zero", gps: true, contacts: [{ id: "c1", name: "Rogue" }],
   notes: [], thread: [1, 2, 3, 4, 5].map(n => ({ idEntry: `v${n}`, when: n })), appOwned: ["ncpd"], appInstalled: ["ncpd"],
   housing: { lodging: "conapt", arrears: 2 }, hqProposals: [{ id: "q" }],
-  medscan: { until: 9 }, ziggurat: { city: "Night City" }, sconosciuta: 1
+  medscan: { until: 9 }, ziggurat: { city: "Night City" }, unknown: 1
 };
 
 /* --- il file ------------------------------------------------------------- */
@@ -62,7 +62,7 @@ test("il numero non si esporta", !("number" in file.data));
 test("gli stati legati a un effetto non si esportano",
   !("medscan" in file.data) && !("ziggurat" in file.data));
 test("le proposte del QG e le chiavi sconosciute non si esportano",
-  !("hqProposals" in file.data) && !("sconosciuta" in file.data));
+  !("hqProposals" in file.data) && !("unknown" in file.data));
 test("il resto si esporta", file.data.handle === "Zero" && file.data.housing.arrears === 2
   && file.data.appOwned[0] === "ncpd");
 
@@ -98,14 +98,14 @@ test("un gladiatore che in questo mondo non c'e' si salta",
 
 // HusTool e lo storico di 4Tify sono liste: prima la forma si aspettava
 // un oggetto e lo storico dei lavoretti si scartava sempre.
-const liste = { ...bed, data: { ...bed.data,
+const lists = { ...bed, data: { ...bed.data,
   hustool: [{ id: "h1", outcome: "good", pay: 10 }],
-  fortifyHistory: [{ id: "f1", target: "muretto" }],
+  fortifyHistory: [{ id: "f1", target: "lowWall" }],
   alex: { recent: [{ text: "afterlife" }] } } };
-const withListe = prepareBackup(liste, { master: false });
-test("lo storico di HusTool si importa", Array.isArray(withListe.write.hustool) && !withListe.skipped.includes("hustool"));
-test("lo storico di 4Tify si importa", Array.isArray(withListe.write.fortifyHistory));
-test("le ricerche di Alex si importano", !!withListe.write.alex);
+const withLists = prepareBackup(lists, { master: false });
+test("lo storico di HusTool si importa", Array.isArray(withLists.write.hustool) && !withLists.skipped.includes("hustool"));
+test("lo storico di 4Tify si importa", Array.isArray(withLists.write.fortifyHistory));
+test("le ricerche di Alex si importano", !!withLists.write.alex);
 test("un HusTool scritto storto si salta",
   prepareBackup({ ...bed, data: { ...bed.data, hustool: { to: 1 } } }, { master: false }).skipped.includes("hustool"));
 
@@ -115,13 +115,13 @@ test("un file di una versione futura",
   prepareBackup({ ...bed, version: VERSION_BACKUP + 1 }).error === "CPRX.BackupTooMuchNew");
 test("dati che non sono un oggetto", prepareBackup({ ...bed, data: [1] }).error === "CPRX.BackupNotValid");
 
-const storto = prepareBackup({ ...bed, data: {
-  contacts: "non una lista", handle: 42, gps: "si", housing: [1], callsViews: "ieri", notes: []
+const crooked = prepareBackup({ ...bed, data: {
+  contacts: "non una lista", handle: 42, gps: "si", housing: [1], callsViews: "yesterday", notes: []
 } }, { master: true });
 test("una chiave con la forma sbagliata si salta",
-  ["contacts", "handle", "gps", "housing", "callsViews"].every(k => storto.skipped.includes(k) && !(k in storto.write)));
-test("e quelle giuste passano", Array.isArray(storto.write.notes));
-test("una chiave saltata per forma non si toglie", !storto.remove.includes("contacts"));
+  ["contacts", "handle", "gps", "housing", "callsViews"].every(k => crooked.skipped.includes(k) && !(k in crooked.write)));
+test("e quelle giuste passano", Array.isArray(crooked.write.notes));
+test("una chiave saltata per forma non si toglie", !crooked.remove.includes("contacts"));
 
 /* --- l'archivio: una voce per chiave ------------------------------------ */
 
@@ -154,7 +154,7 @@ const fresh = dataBackup({ mail: { v2: old(2), v1: old(1) } });
 test("nel file l'archivio resta un elenco, anche dalla forma nuova",
   Array.isArray(fresh.data.thread) && fresh.data.thread.map(v => v.idEntry).join() === "v1,v2");
 
-console.log(falliti
-  ? `verifica-backup: ${falliti} su ${doneCount} falliti`
+console.log(failed
+  ? `verifica-backup: ${failed} su ${doneCount} falliti`
   : `verifica-backup: tutto a posto (${doneCount})`);
-process.exit(falliti ? 1 : 0);
+process.exit(failed ? 1 : 0);

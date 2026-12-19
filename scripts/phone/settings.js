@@ -56,7 +56,7 @@ export const methods = {
     const section = this.status.setSection ?? null;
     const contacts = readEntries(this.actor, "contacts");
     const hiddenNumbers = contacts.filter(c => c.concealed).length;
-    const comprate = appInstalled(this.actor).filter(k => APP_PURCHASABLE[k] && !APP_PURCHASABLE[k].ofDefault);
+    const bought = appInstalled(this.actor).filter(k => APP_PURCHASABLE[k] && !APP_PURCHASABLE[k].ofDefault);
     const limit = Math.max(1, Number(game.settings.get(MODULE, "limitThread")) || 300);
     const archive = thread(this.actor).length;
     const toggle = (key) => !!game.settings.get(MODULE, key);
@@ -83,7 +83,7 @@ export const methods = {
         { name: game.i18n.localize("CPRX.SetGroupNetwork"), entries: [
           entry("privacy", "fa-solid fa-user-secret",
             hiddenNumbers ? game.i18n.format("CPRX.SetHidden", { n: hiddenNumbers }) : numberOf(this.actor)),
-          entry("app", "fa-solid fa-table-cells", String(comprate.length))
+          entry("app", "fa-solid fa-table-cells", String(bought.length))
         ] },
         { name: game.i18n.localize("CPRX.SetGroupDevice"), entries: [
           entry("device", "fa-solid fa-microchip", this._templateAgent()),
@@ -105,8 +105,8 @@ export const methods = {
       number: numberOf(this.actor),
       // La scheda d'identita' in cima: chi sei e su che linea, come sul
       // telefono vero.
-      initial: initials(this.appellativo),
-      identityName: this.appellativo,
+      initial: initials(this.epithet),
+      identityName: this.epithet,
       identityRow: `${this._templateAgent()} · ${numberOf(this.actor)}`,
       agentInternal: !!this.actor.getFlag(MODULE, "agentInternal"),
       gps: !!this.actor.getFlag(MODULE, "gps"),
@@ -115,7 +115,7 @@ export const methods = {
       // chi ha il monitor davanti, non per il personaggio — e la sezione
       // lo dice.
       scanlines: toggle("scanlines"),
-      setLeve: ["sounds", "openOnCall", "notifyChanges"].map(key => ({
+      setToggles: ["sounds", "openOnCall", "notifyChanges"].map(key => ({
         key, on: toggle(key),
         name: game.i18n.localize(`CPRX.SetToggle_${key}`),
         note: game.i18n.localize(`CPRX.SetToggleNotes_${key}`)
@@ -130,13 +130,13 @@ export const methods = {
 
       // Le App comprate e installate: quelle di serie non si tolgono e
       // non stanno qui.
-      setApp: comprate.map(k => ({
+      setApp: bought.map(k => ({
         key: k,
         name: nameAppFor(this.actor, k),
         maker: APP_PURCHASABLE[k].maker ?? "",
         icon: APP_PURCHASABLE[k].icon,
         monthly: !!APP_PURCHASABLE[k].monthly,
-        fissa: !!APP_PURCHASABLE[k].onlyMaster && !game.user.isGm
+        fixed: !!APP_PURCHASABLE[k].onlyMaster && !game.user.isGm
       })),
 
       // Info dispositivo: solo cose che l'Agent sa di se'.
@@ -195,7 +195,7 @@ export const actions = {
     );
     if (!confirm) return;
 
-    await assignNumber(this.actor, { forza: true });
+    await assignNumber(this.actor, { strength: true });
     this.render();
   },
 
@@ -248,14 +248,14 @@ export const actions = {
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "agent"}.json`;
     const blob = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
-    const indirizzo = URL.createObjectURL(blob);
-    const collegamento = document.createElement("a");
-    collegamento.href = indirizzo;
-    collegamento.download = nameFile;
-    document.body.appendChild(collegamento);
-    collegamento.click();
-    collegamento.remove();
-    window.setTimeout(() => URL.revokeObjectURL(indirizzo), 1000);
+    const address = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = address;
+    link.download = nameFile;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(address), 1000);
     ui.notifications.info(game.i18n.format("CPRX.BackupExported", { file: nameFile }));
   },
 

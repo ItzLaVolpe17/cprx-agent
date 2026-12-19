@@ -33,7 +33,7 @@ export const methods = {
     const band = ["free", "payment"].includes(this.status.band)
       ? this.status.band
       : "all";
-    const search = (this.status.ricerca ?? "").trim().toLowerCase();
+    const search = (this.status.search ?? "").trim().toLowerCase();
 
     const catalog = Object.entries(APP_PURCHASABLE)
       .filter(([, def]) => band === "all"
@@ -57,7 +57,7 @@ export const methods = {
         // Un'App che la mette il master resta in catalogo per la stessa
         // ragione, ma i tasti li vede solo lui.
         onlyMaster: !!def.onlyMaster && !game.user.isGm,
-        tooMuchCara: eddies.value !== null && def.price > eddies.value
+        tooMuchExpensive: eddies.value !== null && def.price > eddies.value
       }));
 
     return {
@@ -66,8 +66,8 @@ export const methods = {
       iconApp: APP.appstore.icon,
       eddies: eddies.value,
       eddiesKnown: eddies.value !== null,
-      ricerca: this.status.ricerca ?? "",
-      fasce: [
+      search: this.status.search ?? "",
+      bands: [
         { key: "all", label: game.i18n.localize("CPRX.FilterAll"), active: band === "all" },
         { key: "free", label: game.i18n.localize("CPRX.StoreFree"), active: band === "free" },
         { key: "payment", label: game.i18n.localize("CPRX.StorePaid"), active: band === "payment" }
@@ -138,7 +138,7 @@ export const actions = {
     const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
       game.i18n.format("CPRX.ConfirmPurchaseText", {
-        subject: def.name, price: def.price, residuo: eddies.value - def.price
+        subject: def.name, price: def.price, leftover: eddies.value - def.price
       })
     );
     if (!confirm) return;
@@ -184,7 +184,7 @@ export const actions = {
       const confirm = await Agent._askConfirm(
         game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
         game.i18n.format("CPRX.ConfirmPurchaseText", {
-          subject: def.name, price: def.price, residuo: eddies.value - def.price
+          subject: def.name, price: def.price, leftover: eddies.value - def.price
         })
       );
       if (!confirm) return;

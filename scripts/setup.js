@@ -51,13 +51,13 @@ export function handleSuggested(actor) {
   let seed = 7;
   for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 2147483647;
 
-  const rimasti = HANDLE_SUGGESTED.slice();
-  const scelti = [];
-  while (scelti.length < HANDLE_HOW_MANY && rimasti.length) {
+  const remaining = HANDLE_SUGGESTED.slice();
+  const chosen = [];
+  while (chosen.length < HANDLE_HOW_MANY && remaining.length) {
     seed = (seed * 1103515245 + 12345) % 2147483648;
-    scelti.push(rimasti.splice(seed % rimasti.length, 1)[0]);
+    chosen.push(remaining.splice(seed % remaining.length, 1)[0]);
   }
-  return scelti;
+  return chosen;
 }
 
 export function setupDone(actor) {

@@ -15,7 +15,7 @@ const vm = require("vm");
 
 const source = require("./verifica-sorgente.cjs");
 
-function estrai(name) {
+function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-dlc: ${name}() non c'e' piu' nel modulo`);
   const end = source.indexOf("\n}\n", m.index);
@@ -23,57 +23,57 @@ function estrai(name) {
   return source.slice(m.index, end + 3);
 }
 
-function costante(name) {
+function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
   if (!m) throw new Error(`verifica-dlc: la costante ${name} non c'e' piu'`);
   return m[0];
 }
 
 const NAMES = ["offersHustool", "roundHustool", "addHustool", "searchCitinet", "addRecent", "telemetryIaaa"];
-const COSTANTI = ["HUSTOOL_JOBS", "HUSTOOL_HISTORY", "HUSTOOL_OFFERS", "COVERS", "ALEX_RECENT", "DV_LEVELS"];
+const CONSTANTS = ["HUSTOOL_JOBS", "HUSTOOL_HISTORY", "HUSTOOL_OFFERS", "COVERS", "ALEX_RECENT", "DV_LEVELS"];
 
 const context = {};
 vm.runInNewContext(
-  [...COSTANTI.map(costante), ...NAMES.map(estrai)].join("\n")
-    + `\nthis.export = { ${[...NAMES, ...COSTANTI].join(", ")} };`,
+  [...CONSTANTS.map(constant), ...NAMES.map(extract)].join("\n")
+    + `\nthis.export = { ${[...NAMES, ...CONSTANTS].join(", ")} };`,
   context);
 const {
   offersHustool, roundHustool, addHustool, searchCitinet, addRecent, telemetryIaaa,
   HUSTOOL_JOBS, HUSTOOL_HISTORY, HUSTOOL_OFFERS, COVERS, ALEX_RECENT, DV_LEVELS
 } = context.export;
 
-let falliti = 0;
+let failed = 0;
 let doneCount = 0;
 function test(name, condition) {
   doneCount += 1;
   if (condition) return;
-  falliti += 1;
+  failed += 1;
   console.error(`FALLITO  ${name}`);
 }
 
 /* --- HusTool: tre offerte, sempre le stesse finche' non ne prendi una ---- */
 
-const prime = offersHustool("actorTo", 0);
-test("tre offerte", prime.length === HUSTOOL_OFFERS && HUSTOOL_OFFERS === 3);
-test("offerte tutte diverse", new Set(prime).size === prime.length);
-test("offerte tutte dall'elenco chiuso", prime.every(k => HUSTOOL_JOBS.includes(k)));
+const firstBatch = offersHustool("actorTo", 0);
+test("tre offerte", firstBatch.length === HUSTOOL_OFFERS && HUSTOOL_OFFERS === 3);
+test("offerte tutte diverse", new Set(firstBatch).size === firstBatch.length);
+test("offerte tutte dall'elenco chiuso", firstBatch.every(k => HUSTOOL_JOBS.includes(k)));
 test("stesso seme, stesse offerte",
-  JSON.stringify(offersHustool("actorTo", 0)) === JSON.stringify(prime));
+  JSON.stringify(offersHustool("actorTo", 0)) === JSON.stringify(firstBatch));
 
 // Su cento lavoretti di fila le offerte devono girare: un elenco che non
 // cambia mai sarebbe un tasto con tre scritte sopra.
 const views = new Set();
-let cambiate = 0;
-let first = prime;
+let changed = 0;
+let first = firstBatch;
 for (let n = 1; n <= 100; n++) {
   const ora = offersHustool("actorTo", n);
-  if (JSON.stringify(ora) !== JSON.stringify(first)) cambiate += 1;
+  if (JSON.stringify(ora) !== JSON.stringify(first)) changed += 1;
   ora.forEach(k => views.add(k));
   test(`offerte valide al lavoretto ${n}`,
     ora.length === 3 && new Set(ora).size === 3 && ora.every(k => HUSTOOL_JOBS.includes(k)));
   first = ora;
 }
-test("le offerte cambiano prendendone una", cambiate >= 90);
+test("le offerte cambiano prendendone una", changed >= 90);
 test("in cento lavoretti esce tutto l'elenco", views.size === HUSTOOL_JOBS.length);
 test("due personaggi non hanno le stesse offerte in tutto",
   [0, 1, 2, 3, 4].some(n => JSON.stringify(offersHustool("actorTo", n)) !== JSON.stringify(offersHustool("actorB", n))));
@@ -81,16 +81,16 @@ test("due personaggi non hanno le stesse offerte in tutto",
 // Lo storico si ferma a HUSTOOL_STORICO: prima le offerte nascevano dalla
 // sua lunghezza, e da li' in poi restavano le stesse per sempre.
 let history = [];
-let giriFermi = 0;
+let roundsStill = 0;
 let previous = offersHustool("actorTo", roundHustool(history));
 for (let n = 1; n <= HUSTOOL_HISTORY + 40; n++) {
   history = addHustool(history, { id: `l${n}`, outcome: "good" });
   const ora = offersHustool("actorTo", roundHustool(history));
-  if (n > HUSTOOL_HISTORY && JSON.stringify(ora) === JSON.stringify(previous)) giriFermi += 1;
+  if (n > HUSTOOL_HISTORY && JSON.stringify(ora) === JSON.stringify(previous)) roundsStill += 1;
   previous = ora;
 }
 test("lo storico resta a HUSTOOL_STORICO", history.length === HUSTOOL_HISTORY);
-test("a storico pieno le offerte girano ancora", giriFermi <= 8);
+test("a storico pieno le offerte girano ancora", roundsStill <= 8);
 test("il giro e' lo stesso a ogni ridisegno",
   roundHustool(history) === roundHustool([...history]));
 
@@ -142,9 +142,9 @@ test("un flag rovinato non rompe niente", addRecent("x", "a", 1).length === 1);
 
 /* --- Big IAAA: il registro ----------------------------------------------- */
 
-const rows = telemetryIaaa({ ricerche: [{ text: "afterlife", world: 5 }], contacts: 4, mail: 2, post: 1, gps: false });
+const rows = telemetryIaaa({ searches: [{ text: "afterlife", world: 5 }], contacts: 4, mail: 2, post: 1, gps: false });
 test("una riga per ricerca, poi rubrica, posta, Garden e GPS",
-  rows.map(x => x.type).join(",") === "ricerca,contacts,mail,garden,gpsOff");
+  rows.map(x => x.type).join(",") === "search,contacts,mail,garden,gpsOff");
 test("i conti passano come sono",
   rows.find(x => x.type === "contacts").n === 4 && rows.find(x => x.type === "mail").n === 2);
 test("GPS acceso", telemetryIaaa({ gps: true }).some(x => x.type === "gps"));
@@ -153,16 +153,16 @@ test("GPS acceso", telemetryIaaa({ gps: true }).some(x => x.type === "gps"));
 
 // La tabella degli esempi, coi PF: se qualcuno ritocca un numero, se ne
 // accorge qui.
-const ATTESI = {
-  albero: "20", bancone: "20", motore: "50", container: "25", dataterm: "25",
-  divano: "15", finestrino: "15/30", frigorifero: "25", guardaroba: "5", idrante: "50",
-  macigno: "40", muro: "15", lampione: "25", capanna: "20", caveau: "50",
-  portalegno: "5", portametallo: "20", portiera: "25", statua: "20", table: "5",
-  vetrata: "30", parlatorio: "15"
+const EXPECTED = {
+  tree: "20", counter: "20", engine: "50", container: "25", dataterm: "25",
+  couch: "15", carWindow: "15/30", fridge: "25", wardrobe: "5", hydrant: "50",
+  boulder: "40", wall: "15", streetlight: "25", hut: "20", vault: "50",
+  woodDoor: "5", metalDoor: "20", carDoor: "25", statue: "20", table: "5",
+  glassPane: "30", parlor: "15"
 };
-test("ventidue coperture", COVERS.length === Object.keys(ATTESI).length);
+test("ventidue coperture", COVERS.length === Object.keys(EXPECTED).length);
 test("chiavi senza doppioni", new Set(COVERS.map(c => c.key)).size === COVERS.length);
-for (const c of COVERS) test(`PF della copertura ${c.key}`, ATTESI[c.key] === c.hp);
+for (const c of COVERS) test(`PF della copertura ${c.key}`, EXPECTED[c.key] === c.hp);
 test("nessuna copertura a zero PF", COVERS.every(c => !/^0/.test(c.hp)));
 
 /* --- la scala dei VD ----------------------------------------------------- */
@@ -173,18 +173,18 @@ test("i sette VD del manuale",
 /* --- i testi ci sono, in tutte e due le lingue --------------------------- */
 
 for (const file of ["lang/it.json", "lang/en.json"]) {
-  const lingua = JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"));
-  for (const c of COVERS) test(`${file}: CPRX.Cover_${c.key}`, !!lingua[`CPRX.Cover_${c.key}`]);
-  for (const k of HUSTOOL_JOBS) test(`${file}: CPRX.HusJob_${k}`, !!lingua[`CPRX.HusJob_${k}`]);
-  for (const l of DV_LEVELS) test(`${file}: ${l.key}`, !!lingua[l.key]);
-  for (const e of ["good", "bad", "trouble"]) test(`${file}: CPRX.HusPhrase_${e}`, !!lingua[`CPRX.HusPhrase_${e}`]);
-  for (const t of ["ricerca", "contacts", "mail", "garden", "gps", "gpsOff"]) {
-    test(`${file}: CPRX.IaaaTelemetry_${t}`, !!lingua[`CPRX.IaaaTelemetry_${t}`]);
+  const language = JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"));
+  for (const c of COVERS) test(`${file}: CPRX.Cover_${c.key}`, !!language[`CPRX.Cover_${c.key}`]);
+  for (const k of HUSTOOL_JOBS) test(`${file}: CPRX.HusJob_${k}`, !!language[`CPRX.HusJob_${k}`]);
+  for (const l of DV_LEVELS) test(`${file}: ${l.key}`, !!language[l.key]);
+  for (const e of ["good", "bad", "trouble"]) test(`${file}: CPRX.HusPhrase_${e}`, !!language[`CPRX.HusPhrase_${e}`]);
+  for (const t of ["search", "contacts", "mail", "garden", "gps", "gpsOff"]) {
+    test(`${file}: CPRX.IaaaTelemetry_${t}`, !!language[`CPRX.IaaaTelemetry_${t}`]);
   }
 }
 
-if (falliti) {
-  console.error(`verifica-dlc: ${falliti} su ${doneCount} prove fallite`);
+if (failed) {
+  console.error(`verifica-dlc: ${failed} su ${doneCount} prove fallite`);
   process.exit(1);
 }
 console.log(`verifica-dlc: ${doneCount} prove passate`);

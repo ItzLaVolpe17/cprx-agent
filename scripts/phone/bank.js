@@ -107,7 +107,7 @@ export const methods = {
     }
     for (const g of groups) {
       g.balanceText = `${g.balance > 0 ? "+" : g.balance < 0 ? "−" : ""}${Math.abs(g.balance)}`;
-      g.positivo = g.balance >= 0;
+      g.positive = g.balance >= 0;
     }
 
     return {
@@ -117,7 +117,7 @@ export const methods = {
       eddies: eddies.value === null ? "—" : eddies.value,
       eddiesKnown: eddies.value !== null,
       eddiesOrigin: eddies.origin ?? game.i18n.localize("CPRX.EddiesNotFound"),
-      intestatario: identity(this.actor).handle,
+      holder: identity(this.actor).handle,
       numberMy: numberOf(this.actor),
       // Il numero della carta non e' un dato: e' cifratura di facciata,
       // ricavata dall'identificativo dell'attore come il seriale. Stabile,

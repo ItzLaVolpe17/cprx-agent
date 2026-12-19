@@ -82,13 +82,13 @@ export const methods = {
           app: "phone", icon: APP.phone.icon,
           label: game.i18n.localize("CPRX.AppPhone"),
           active: app === "phone" && sheet !== "contacts",
-          conteggio: callsMissed(this.actor)
+          count: callsMissed(this.actor)
         },
         {
           app: "messages", icon: APP.messages.icon,
           label: game.i18n.localize("CPRX.AppMessages"),
           active: app === "messages",
-          conteggio: messagesNotRead(this.actor)
+          count: messagesNotRead(this.actor)
         },
         {
           // La rubrica nel dock non ci sta: sta dentro Phone, a un tocco di
@@ -96,7 +96,7 @@ export const methods = {
           app: "bank", icon: APP.bank.icon,
           label: game.i18n.localize("CPRX.AppBank"),
           active: app === "bank",
-          conteggio: requestsOpen(this.actor).length
+          count: requestsOpen(this.actor).length
         },
         {
           app: "jobs", icon: APP.jobs.icon,
@@ -124,7 +124,7 @@ export const methods = {
         label: nameAppFor(this.actor, key),
         // Le App comprate non contavano niente: una mail nuova non lasciava
         // traccia sull'icona di ZPost.
-        conteggio: key === "zpost" ? mailNotRead(this.actor).length : 0
+        count: key === "zpost" ? mailNotRead(this.actor).length : 0
       }));
 
     const page = Math.min(PAGES_HOME - 1, Math.max(0, this._page ?? 0));
@@ -146,7 +146,7 @@ export const methods = {
       /* --- pagina 0: quadro e scheda del dispositivo --- */
       dateLong: formatDate(instant(),
         { weekday: "short", day: "2-digit", month: "short" }).toUpperCase(),
-      handle: this.appellativo,
+      handle: this.epithet,
       nameUnder: greetingWith(this.actor) === "name"
         ? identity(this.actor).handle
         : identity(this.actor).name,
@@ -160,7 +160,7 @@ export const methods = {
         key,
         icon: def.icon,
         label: game.i18n.localize(def.label),
-        conteggio: key === "messages"
+        count: key === "messages"
           ? messagesNotRead(this.actor)
           : (key === "phone"
               ? callsMissed(this.actor)
@@ -197,7 +197,7 @@ export const methods = {
 
     return {
       templateAgent: this._templateAgent(),
-      conteggi: [
+      counts: [
         {
           value: readEntries(this.actor, "contacts").length,
           label: game.i18n.localize("CPRX.AppContacts")
@@ -256,8 +256,8 @@ export const methods = {
         });
       } else if (v.type === TYPE.CALL && v.status === "ring") {
         // Persa se nella catena non c'e' mai stata una risposta.
-        const catena = traffic(this.actor).filter(x => x.idCall === v.idCall);
-        const answer = catena.some(x => x.status === "answer");
+        const chain = traffic(this.actor).filter(x => x.idCall === v.idCall);
+        const answer = chain.some(x => x.status === "answer");
         notices.push({
           genre: answer ? "call" : "missed",
           icon: answer ? "fa-solid fa-phone" : "fa-solid fa-phone-slash",

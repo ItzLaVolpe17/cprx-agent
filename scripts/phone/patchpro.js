@@ -52,7 +52,7 @@ export const methods = {
     // non e' pubblico.
     const repliesOf = (v) => (Array.isArray(v.comments) ? v.comments : [])
       .filter(c => c.number !== mio);
-    const coinvolgimento = (v) => heartsOf(v) + repliesOf(v).length;
+    const engagement = (v) => heartsOf(v) + repliesOf(v).length;
 
     const heartsTotals = mine.reduce((sum, v) => sum + heartsOf(v), 0);
     const repliesTotals = mine.reduce((sum, v) => sum + repliesOf(v).length, 0);
@@ -91,8 +91,8 @@ export const methods = {
       replies: repliesOf(v).length
     });
 
-    const ranking = [...mine].sort((a, b) => coinvolgimento(b) - coinvolgimento(a)).slice(0, 10);
-    const best = Math.max(1, ...ranking.map(coinvolgimento));
+    const ranking = [...mine].sort((a, b) => engagement(b) - engagement(a)).slice(0, 10);
+    const best = Math.max(1, ...ranking.map(engagement));
 
     const lists = {
       drafts: [...drafts].reverse().map(v => ({
@@ -107,8 +107,8 @@ export const methods = {
         ...published(v),
         spot: i + 1,
         text: preview(v.text),
-        points: coinvolgimento(v),
-        pct: Math.round(coinvolgimento(v) / best * 100)
+        points: engagement(v),
+        pct: Math.round(engagement(v) / best * 100)
       })),
       replies: [...allReplies]
         .sort((a, b) => (moment(b) ?? b.when ?? 0) - (moment(a) ?? a.when ?? 0))

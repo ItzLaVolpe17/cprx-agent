@@ -13,7 +13,7 @@ import {
   identity
 } from "../character.js";
 import {
-  ROACH_WAITING, ROACH_TRAGUARDO, countBetsRoach, raceRoachActive,
+  ROACH_WAITING, ROACH_FINISH, countBetsRoach, raceRoachActive,
   racesRoach, phaseRaceRoach, sendRoach, trackRoach, positionsRoach,
   betsRoach, statusRoach, lastRaceRoach
 } from "../roach.js";
@@ -37,7 +37,7 @@ export const methods = {
 
     // Il timer della finestra legge da qui: conto alla rovescia e corsie.
     this._roach = active ? {
-      id: active.id, seed: active.seed, creata: active.creata, start: active.start,
+      id: active.id, seed: active.seed, created: active.created, start: active.start,
       bets: betsRoach(active, active.bets)
     } : null;
     this._countRacesRoach(races, ora);
@@ -48,7 +48,7 @@ export const methods = {
       roachWaiting: phase === "waiting",
       roachRace: phase === "race",
       roachFinished: phase === "finished",
-      roachCanPuntare: phase === "waiting" && this.canWrite
+      roachCanBet: phase === "waiting" && this.canWrite
     };
 
     if (race) {
@@ -69,7 +69,7 @@ export const methods = {
         spot: spot.get(i),
         // Una frazione e non una percentuale: il CSS la moltiplica per la
         // pista meno l'insetto, cosi' al traguardo non sborda.
-        pos: positions ? (positions[i] / ROACH_TRAGUARDO).toFixed(3) : (phase === "finished" ? 1 : 0)
+        pos: positions ? (positions[i] / ROACH_FINISH).toFixed(3) : (phase === "finished" ? 1 : 0)
       }));
 
       const first = rows[track.arrivals[0]];
@@ -77,11 +77,11 @@ export const methods = {
         roachSeconds: Math.max(0, Math.ceil((race.start - ora) / 1000)),
         roachOpenFrom: race.openFrom?.name || "—",
         roachRows: rows,
-        roachPodio: track.arrivals.slice(0, 3).map(i => rows[i]),
+        roachPodium: track.arrivals.slice(0, 3).map(i => rows[i]),
         roachArrivals: track.arrivals.map(i => rows[i]),
         roachTot: accounts.reduce((sum, n) => sum + n, 0),
         roachPlayers: bets.length,
-        roachHavePuntato: !!mia,
+        roachHaveBetOn: !!mia,
         roachMy: mia ? rows[mia.roach]?.name ?? "" : "",
         roachMySpot: mia ? spot.get(mia.roach) : null,
         roachHaveWon: !!mia && mia.roach === track.arrivals[0],
@@ -113,30 +113,30 @@ export const methods = {
    * posto suo, e poi il giocatore non avrebbe piu' niente da contare.
    */
   async _countRacesRoach(races, ora) {
-    if (this._roachContando || !this.actor.isOwner) return;
+    if (this._roachCounting || !this.actor.isOwner) return;
     if (game.user.isGm && this.actor.hasPlayerOwner) return;
 
     const status = statusRoach(this.actor);
-    let { races: total, won, contate } = status;
+    let { races: total, won, counted } = status;
     let changed = false;
     for (const race of races) {
-      if (contate.includes(race.id) || phaseRaceRoach(race, ora) !== "finished") continue;
+      if (counted.includes(race.id) || phaseRaceRoach(race, ora) !== "finished") continue;
       const mia = betsRoach(race, race.bets).find(p => p.actorId === this.actor.id);
       if (!mia) continue;
       total += 1;
       if (trackRoach(race.seed).arrivals[0] === mia.roach) won += 1;
-      contate = [...contate, race.id].slice(-30);
+      counted = [...counted, race.id].slice(-30);
       changed = true;
     }
     if (!changed) return;
 
     // Un ridisegno arrivato mentre la scrittura e' in volo conterebbe la
     // stessa corsa una seconda volta.
-    this._roachContando = true;
+    this._roachCounting = true;
     try {
-      await this.actor.setFlag(MODULE, "roachrace", { races: total, won, contate });
+      await this.actor.setFlag(MODULE, "roachrace", { races: total, won, counted });
     } finally {
-      this._roachContando = false;
+      this._roachCounting = false;
     }
   },
 
@@ -151,7 +151,7 @@ export const methods = {
     if (!race || this.status.app !== "roachrace") return;
 
     const phaseStart = phaseRaceRoach(race, now());
-    const batti = () => {
+    const beat = () => {
       if (!this.rendered || !this.element) return this._stopRoach();
       const ora = now();
       if (phaseRaceRoach(race, ora) !== phaseStart) {
@@ -175,11 +175,11 @@ export const methods = {
       const positions = positionsRoach(race, ora);
       for (const node of this.element.querySelectorAll("[data-lane]")) {
         const k = Number(node.dataset.lane);
-        node.style.setProperty("--roach-pos", ((positions[k] ?? 0) / ROACH_TRAGUARDO).toFixed(3));
+        node.style.setProperty("--roach-pos", ((positions[k] ?? 0) / ROACH_FINISH).toFixed(3));
       }
     };
-    batti();
-    this._timerRoach = window.setInterval(batti, 200);
+    beat();
+    this._timerRoach = window.setInterval(beat, 200);
   },
 
   _stopRoach() {
@@ -208,7 +208,7 @@ export const actions = {
       race: {
         id: foundry.utils.randomID(),
         seed: foundry.utils.randomID(),
-        creata: ora,
+        created: ora,
         start: ora + ROACH_WAITING,
         openFrom: { name: identity(this.actor).handle, actorId: this.actor.id }
       }
@@ -231,7 +231,7 @@ export const actions = {
     await sendRoach({
       fromActor: this.actor.id,
       fromName: identity(this.actor).handle,
-      puntata: {
+      bet: {
         idRace: race.id,
         actorId: this.actor.id,
         name: identity(this.actor).handle,

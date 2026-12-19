@@ -90,7 +90,7 @@ export const methods = {
       empty: recipients.length === 0,
       chosen: chosen ? { name: chi, initial: initials(chi) } : null,
       amount: amount || "",
-      importi: [50, 200, 1000, 5000].map(v => ({
+      amounts: [50, 200, 1000, 5000].map(v => ({
         value: v,
         label: v >= 1000 ? `${v / 1000}K` : String(v),
         chosen: amount === v
@@ -206,7 +206,7 @@ export const methods = {
       cta.textContent = howMuch > 0
         ? game.i18n.format(cta.dataset.format, { howMuch, who: cta.dataset.who })
         : game.i18n.localize("CPRX.TransferPutAmount");
-      cta.classList.toggle("scarica", howMuch <= 0);
+      cta.classList.toggle("download", howMuch <= 0);
     }
     const rest = this.element.querySelector("[data-transfer-left]");
     if (rest) {

@@ -12,7 +12,7 @@
         {{#if sentClean}}{{localize "CPRX.SentClean"}}{{else}}{{localize "CPRX.SentExposed"}}{{/if}}
       </span>
       <span class="agent-hero-title">
-        {{#if sentClean}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentEsposti}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
+        {{#if sentClean}}{{localize "CPRX.SentPerimeter"}}{{else}}{{sentExposed}} · {{localize "CPRX.SentFromWatch"}}{{/if}}
       </span>
       <span class="agent-label">{{localize "CPRX.SentNetwork"}}</span>
     </div>
@@ -87,7 +87,7 @@
       {{#if sentReboot}}<span class="agent-label">{{sentReboot}}</span>{{/if}}
     </div>
     <p class="agent-note">{{localize "CPRX.SentRebootNote"}}</p>
-    <button type="button" class="agent-cta scarica" data-action="sentReboot">
+    <button type="button" class="agent-cta download" data-action="sentReboot">
       {{localize "CPRX.SentRebootNow"}} · {{sentMinutes}}′
     </button>
     {{/if}}

@@ -384,7 +384,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Come l'Agent chiama il proprietario nel messaggio di bentornato. */
-  get appellativo() {
+  get epithet() {
     const chi = identity(this.actor);
     return greetingWith(this.actor) === "name" ? chi.name : chi.handle;
   }
@@ -407,7 +407,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Marca la scocca con l'App aperta: e' l'aggancio da cui ognuna
       // prende la propria tinta.
       appCurrent: this.status.app ?? "home",
-      welcomeBack: game.i18n.format("CPRX.WelcomeBack", { name: this.appellativo }),
+      welcomeBack: game.i18n.format("CPRX.WelcomeBack", { name: this.epithet }),
       // Sulla targhetta, dove la cornice di Foundry avrebbe messo il titolo.
       nameActor: this.actor?.name ?? "",
       // Lo sfondo si vede sulla home **e** sul vetro di blocco, che sono due
@@ -487,7 +487,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // App acquistata e installata.
     if (APP_PURCHASABLE[this.status.app]) {
       const view = APP_PURCHASABLE[this.status.app].view;
-      const costruttori = {
+      const builders = {
         gladiator: () => this._contextGladiator(),
         fortify: () => this._contextFortify(),
         ncpd: () => this._contextNcpd(),
@@ -509,8 +509,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         braindance: () => this._contextBraindance(),
         corp: () => this._contextCorp()
       };
-      if (costruttori[view]) {
-        return { ...base, ...this._headerApp(this.status.app), ...costruttori[view]() };
+      if (builders[view]) {
+        return { ...base, ...this._headerApp(this.status.app), ...builders[view]() };
       }
       return { ...base, ...this._contextAppInstalled(this.status.app) };
     }
@@ -630,15 +630,15 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._restoreFields();
     this._handleBanner(context.banner);
 
-    if (!this._avviato) {
-      this._avviato = true;
+    if (!this._started) {
+      this._started = true;
       this.element.classList.add("in-boot");
       window.setTimeout(() => this.element?.classList.remove("in-boot"), 800);
     }
 
     this._startClock();
     this._startRoach();
-    this._startWaitingCatalog(context.caricamento);
+    this._startWaitingCatalog(context.loading);
     this._hookDrag();
 
     // ZPost: scegliere dalla rubrica riempie il campo del numero, senza
@@ -666,7 +666,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         const left = max - field.value.length;
         if (counter) {
           counter.textContent = String(left);
-          counter.classList.toggle("poco", left <= 20);
+          counter.classList.toggle("little", left <= 20);
           counter.style.setProperty("--full", `${Math.min(100, field.value.length / max * 100)}%`);
         }
         for (const button of this.element.querySelectorAll(`[data-needs-text="${key}"]`)) {
@@ -693,12 +693,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         const stat = Object.fromEntries(ELO_STAT.map(k => [k, value(`eloStat-${k}`)]));
         const skill = Object.fromEntries(ELO_SKILL.map(a => [a.key, value(`eloSkill-${a.key}`)]));
         const outcome = eloValidCreation({ stat, skill, stone });
-        const write = (key, usati, total, right) => {
+        const write = (key, used, total, right) => {
           const element = createElf.querySelector(`[data-elo-count="${key}"]`);
           if (!element) return;
-          element.textContent = `${usati} / ${total}`;
+          element.textContent = `${used} / ${total}`;
           element.classList.toggle("right", right);
-          element.classList.toggle("tooMuch", usati > total);
+          element.classList.toggle("tooMuch", used > total);
         };
         write("stat", outcome.pointsStat, ELO_CREATION.pointsStat, outcome.pointsStat === ELO_CREATION.pointsStat);
         write("skill", outcome.pointsSkill, ELO_CREATION.pointsSkill, outcome.pointsSkill === ELO_CREATION.pointsSkill);
@@ -717,11 +717,11 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const twoSkill = this.element.querySelector("[data-elo-two]");
     if (twoSkill) {
       const refresh = () => {
-        const spuntate = twoSkill.querySelectorAll('[name="eloTwo"]:checked').length;
+        const checked = twoSkill.querySelectorAll('[name="eloTwo"]:checked').length;
         for (const box of twoSkill.querySelectorAll('[name="eloTwo"]')) {
-          box.disabled = !box.checked && spuntate >= 2;
+          box.disabled = !box.checked && checked >= 2;
         }
-        for (const button of twoSkill.querySelectorAll('[data-action="eloRankUp"]')) button.disabled = spuntate !== 2;
+        for (const button of twoSkill.querySelectorAll('[data-action="eloRankUp"]')) button.disabled = checked !== 2;
       };
       twoSkill.addEventListener("change", refresh);
       refresh();
@@ -742,12 +742,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // hai aperto il telefono — e le prende prima dell'Agent, come il Tab.
     if (context.viewHome) this._hookScrollPages();
 
-    const ricerca = this.element.querySelector('[name="ricerca"]');
-    if (ricerca) {
-      ricerca.addEventListener("keydown", (event) => {
+    const search = this.element.querySelector('[name="search"]');
+    if (search) {
+      search.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();
-        this.status.ricerca = ricerca.value;
+        this.status.search = search.value;
         this._scroll = 0;
         this.render();
       });
@@ -781,8 +781,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._stopStopwatch();
     this._stopRoach();
     this._stopWaitingCatalog();
-    this._staccaDrag();
-    this._avviato = false;
+    this._detachDrag();
+    this._started = false;
     // Chiudere la finestra e' mettere via il telefono: si riblocca.
     this._unlocked = false;
     window.clearTimeout(this._timerBanner);
@@ -800,7 +800,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
    * `closest("button")` lo esclude.
    */
   _hookDrag() {
-    this._staccaDrag();
+    this._detachDrag();
 
     const grip = this.element?.querySelector("[data-grip]");
     if (!grip) return;
@@ -822,13 +822,13 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         top: start.top + (e.clientY - start.y)
       });
 
-      const molla = () => {
+      const release = () => {
         window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", molla);
+        window.removeEventListener("pointerup", release);
       };
 
       window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", molla);
+      window.addEventListener("pointerup", release);
     };
 
     // Cliccare in un punto qualunque del telefono lo porta davanti: senza
@@ -838,15 +838,15 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     grip.addEventListener("pointerdown", parts);
     this.element.addEventListener("pointerdown", inForeground);
 
-    this._sganciaGrip = () => {
+    this._unhookGrip = () => {
       grip.removeEventListener("pointerdown", parts);
       this.element?.removeEventListener("pointerdown", inForeground);
     };
   }
 
-  _staccaDrag() {
-    this._sganciaGrip?.();
-    this._sganciaGrip = null;
+  _detachDrag() {
+    this._unhookGrip?.();
+    this._unhookGrip = null;
   }
 
   /**
@@ -862,7 +862,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!track) return;
 
     const step = 100 / PAGES_HOME;
-    const posa = (px) => {
+    const place = (px) => {
       track.style.transition = px === null ? "" : "none";
       track.style.transform = px === null
         ? `translateX(-${this._page * step}%)`
@@ -894,14 +894,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // Ai due capi il trascinamento fa resistenza invece di staccarsi.
       const head = (this._page === 0 && ddx > 0) || (this._page === PAGES_HOME - 1 && ddx < 0);
       dx = head ? ddx * 0.28 : ddx;
-      posa(dx);
+      place(dx);
     });
 
     const leave = () => {
       if (!taken) return;
       taken = false;
       const choice = dx < -60 ? this._page + 1 : (dx > 60 ? this._page - 1 : this._page);
-      posa(null);
+      place(null);
       dx = 0;
       this._goPage(choice);
     };
@@ -965,8 +965,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   static _onHome() { this._vai(null); }
 
   static _onSearch() {
-    const field = this.element.querySelector('[name="ricerca"]');
-    this.status.ricerca = field?.value ?? "";
+    const field = this.element.querySelector('[name="search"]');
+    this.status.search = field?.value ?? "";
     this._scroll = 0;
     this.render();
   }

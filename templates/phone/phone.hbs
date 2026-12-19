@@ -80,12 +80,12 @@
     {{!-- -------------------- contatti e preferiti --------------------
           Una lista sola per due linguette: i preferiti sono contatti
           filtrati, non un'altra cosa. --}}
-    {{#if mostraContacts}}
+    {{#if showContacts}}
     {{#if canWrite}}
     {{#unless onlyFavorites}}
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" name="ricerca" value="{{ricerca}}"
+      <input type="text" name="search" value="{{search}}"
              placeholder="{{localize 'CPRX.Search'}}" />
     </div>
     {{/unless}}
@@ -118,7 +118,7 @@
 
     {{#if canWrite}}
     {{#unless onlyFavorites}}
-    <button type="button" class="agent-cta scarica" data-action="new" data-app="contacts">
+    <button type="button" class="agent-cta download" data-action="new" data-app="contacts">
       <i class="fa-solid fa-user-plus"></i> {{localize "CPRX.New"}}
     </button>
     {{/unless}}
@@ -192,7 +192,7 @@
       {{/if}}
 
       <div class="agent-row">
-        <button type="button" class="agent-cta scarica" data-action="closeContact">
+        <button type="button" class="agent-cta download" data-action="closeContact">
           {{localize "CPRX.Back"}}
         </button>
         {{#if canWrite}}
@@ -217,7 +217,7 @@
               data-action="phoneSheet" data-sheet="{{this.key}}">
         <i class="{{this.icon}}"></i>
         <span>{{this.label}}</span>
-        {{#if this.conteggio}}<b class="agent-count">{{this.conteggio}}</b>{{/if}}
+        {{#if this.count}}<b class="agent-count">{{this.count}}</b>{{/if}}
       </button>
       {{/each}}
     </nav>

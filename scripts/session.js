@@ -104,10 +104,10 @@ export function summarySession({ id, bank = [], thread = [], eddies = {}, rep = 
     else if (v.type === TYPE.CALL && v.idCall) calls.add(v.idCall);
   }
 
-  const differenza = (first, now) =>
+  const difference = (first, now) =>
     Number.isFinite(first) && Number.isFinite(now) ? now - first : null;
-  const deltaEddies = differenza(eddies.start, eddies.ora);
-  const deltaRep = differenza(rep.start, rep.ora);
+  const deltaEddies = difference(eddies.start, eddies.ora);
+  const deltaRep = difference(rep.start, rep.ora);
 
   return {
     movements, income, outgoing, deltaEddies, deltaRep, sms, mail,

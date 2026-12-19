@@ -52,22 +52,22 @@ export const methods = {
         iconApp: APP.shop.icon,
         eddies: eddies.value,
         eddiesKnown: eddies.value !== null,
-        caricamento: { done: doneCount, totals }
+        loading: { done: doneCount, totals }
       };
     }
-    const search = (this.status.ricerca ?? "").trim().toLowerCase();
+    const search = (this.status.search ?? "").trim().toLowerCase();
     const category = this.status.category ?? null;
 
-    const conteggi = new Map();
-    for (const a of all) conteggi.set(a.type, (conteggi.get(a.type) ?? 0) + 1);
+    const counts = new Map();
+    for (const a of all) counts.set(a.type, (counts.get(a.type) ?? 0) + 1);
 
-    const categories = [...conteggi.keys()].sort((a, b) => {
+    const categories = [...counts.keys()].sort((a, b) => {
       const ia = ORDER_TYPES.indexOf(a), ib = ORDER_TYPES.indexOf(b);
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     }).map(type => ({
       type,
       label: labelType(type),
-      conteggio: conteggi.get(type),
+      count: counts.get(type),
       active: category === type
     }));
 
@@ -76,7 +76,7 @@ export const methods = {
       : (search ? all : []);
 
     // Sottocategorie: si sceglie l'asse che divide meglio la categoria aperta.
-    let sottocategorie = [];
+    let subcategories = [];
     let fieldUnder = null;
 
     if (category) {
@@ -88,12 +88,12 @@ export const methods = {
           const v = a.under?.[fieldUnder];
           if (v) groups.set(v, (groups.get(v) ?? 0) + 1);
         }
-        sottocategorie = [...groups.entries()]
+        subcategories = [...groups.entries()]
           .sort((a, b) => a[0].localeCompare(b[0]))
-          .map(([value, conteggio]) => ({
+          .map(([value, count]) => ({
             value,
             label: readable(value),
-            conteggio,
+            count,
             active: this.status.under === value
           }));
       }
@@ -118,26 +118,26 @@ export const methods = {
       labelApp: game.i18n.localize("CPRX.AppShop"),
       iconApp: APP.shop.icon,
       categories,
-      sottocategorie,
-      haUnder: sottocategorie.length > 0,
+      subcategories,
+      haUnder: subcategories.length > 0,
       categoryOpen: category ? labelType(category) : null,
       // Due schermate: il banco delle categorie, oppure la merce.
       atCounter: !category && !search,
       underOpen: this.status.under ? readable(this.status.under) : null,
-      ricerca: this.status.ricerca ?? "",
+      search: this.status.search ?? "",
       onlyAffordable: !!this.status.onlyAffordable,
       eddies: eddies.value,
       eddiesKnown: eddies.value !== null,
-      howManyMostrati: Math.min(total, limit),
+      howManyShown: Math.min(total, limit),
       total,
       articles: articles.slice(0, limit).map(a => ({
         ...a,
         labelType: labelType(a.type),
         priceText: a.price === null ? "—" : `${a.price} eb`,
-        tooMuchCaro: eddies.value !== null && a.price !== null && a.price > eddies.value,
-        acquistabile: a.price !== null
+        tooMuchExpensive: eddies.value !== null && a.price !== null && a.price > eddies.value,
+        purchasable: a.price !== null
       })),
-      troncato: total > limit,
+      truncated: total > limit,
       empty: total === 0 && (!!category || !!search)
     };
   },
@@ -147,9 +147,9 @@ export const methods = {
    * scrive sul DOM: un ridisegno per compendio rifarebbe la schermata
    * sessanta volte. Quando il catalogo e' pronto ridisegna `catalogo()`.
    */
-  _startWaitingCatalog(caricamento) {
+  _startWaitingCatalog(loading) {
     this._stopWaitingCatalog();
-    if (!caricamento) return;
+    if (!loading) return;
     this._timerCatalog = window.setInterval(() => {
       if (!this.rendered || !this.element) return this._stopWaitingCatalog();
       const { done: doneCount, totals } = progressCatalog();
@@ -182,7 +182,7 @@ export const actions = {
     if (!type) {
       this.status.category = null;
       this.status.under = null;
-      this.status.ricerca = "";
+      this.status.search = "";
     } else {
       this.status.category = this.status.category === type ? null : type;
       this.status.under = null;
@@ -211,13 +211,13 @@ export const actions = {
   async _onBuy(event, target) {
     if (!this.canWrite) return;
 
-    const documento = await fromUuid(target.dataset.uuid);
-    if (!documento) {
+    const doc = await fromUuid(target.dataset.uuid);
+    if (!doc) {
       ui.notifications.error(game.i18n.localize("CPRX.SubjectNotFound"));
       return;
     }
 
-    const price = priceOf(documento) ?? 0;
+    const price = priceOf(doc) ?? 0;
     const eddies = findEddies(this.actor);
 
     if (eddies.value === null) {
@@ -232,22 +232,22 @@ export const actions = {
     const confirm = await Agent._askConfirm(
       game.i18n.localize("CPRX.ConfirmPurchaseTitle"),
       game.i18n.format("CPRX.ConfirmPurchaseText", {
-        subject: documento.name, price, residuo: eddies.value - price
+        subject: doc.name, price, leftover: eddies.value - price
       })
     );
     if (!confirm) return;
 
-    if (!(await pay(this.actor, price, documento.name))) {
+    if (!(await pay(this.actor, price, doc.name))) {
       ui.notifications.error(game.i18n.localize("CPRX.EddiesNotWritable"));
       return;
     }
 
     try {
-      await this.actor.createEmbeddedDocuments("Item", [documento.toObject()]);
+      await this.actor.createEmbeddedDocuments("Item", [doc.toObject()]);
     } catch (error) {
       // `accredita` col segno piu': `paga()` il segno lo mette lei, e con
       // `paga(-prezzo)` il "rimborso" addebitava il prezzo una seconda volta.
-      await credit(this.actor, price, game.i18n.format("CPRX.Refund", { subject: documento.name }));
+      await credit(this.actor, price, game.i18n.format("CPRX.Refund", { subject: doc.name }));
       console.error("cprx-agent | acquisto fallito, soldi restituiti:", error);
       ui.notifications.error(game.i18n.localize("CPRX.PurchaseFailed"));
       return;
@@ -258,12 +258,12 @@ export const actions = {
         id: foundry.utils.randomID(),
         when: now(), world: timeWorld(),
         amount: -price,
-        reason: documento.name,
+        reason: doc.name,
         counterpart: game.i18n.localize("CPRX.AppShop")
       });
     }
 
-    ui.notifications.info(game.i18n.format("CPRX.Purchased", { subject: documento.name }));
+    ui.notifications.info(game.i18n.format("CPRX.Purchased", { subject: doc.name }));
     this.render();
   },
 };

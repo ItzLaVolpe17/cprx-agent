@@ -37,7 +37,7 @@ export const methods = {
       bwDays: BRAINWASHER_DAYS,
       bwDone: done,
       bwPercent: Math.round((done / BRAINWASHER_DAYS) * 100),
-      bwCompleto: done >= BRAINWASHER_DAYS,
+      bwComplete: done >= BRAINWASHER_DAYS,
       bwTodayDone: todayDone,
       bwOutcome: status.outcome,
       bwFirst: status.outcome === "first",
@@ -93,15 +93,15 @@ export const actions = {
     if (status.sessions < BRAINWASHER_DAYS) return;
 
     const die = await new Roll("1d10").evaluate();
-    const pari = die.total % 2 === 0;
-    const outcome = pari ? "first" : "after";
+    const even = die.total % 2 === 0;
+    const outcome = even ? "first" : "after";
 
     await this.actor.setFlag(MODULE, "brainwasher",
       { sessions: 0, last: null, outcome });
 
     await announce(this.actor, "fa-solid fa-head-side-virus",
       APP_PURCHASABLE.brainwasher.name,
-      game.i18n.format(pari ? "CPRX.BwOutcomeFirst" : "CPRX.BwOutcomeAfter", { die: die.total }),
+      game.i18n.format(even ? "CPRX.BwOutcomeFirst" : "CPRX.BwOutcomeAfter", { die: die.total }),
       [die]);
 
     this.render();

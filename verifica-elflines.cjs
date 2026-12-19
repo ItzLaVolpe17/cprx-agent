@@ -17,7 +17,7 @@ const vm = require("vm");
 
 const source = require("./verifica-sorgente.cjs");
 
-function estrai(name) {
+function extract(name) {
   const m = new RegExp(`^function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-elflines: ${name}() non c'e' piu' nel modulo`);
   const end = source.indexOf("\n}\n", m.index);
@@ -26,32 +26,32 @@ function estrai(name) {
 }
 
 /** Una costante, anche su piu' righe: finisce al primo `;` a fine riga. */
-function costante(name) {
+function constant(name) {
   const m = new RegExp(`^const ${name} = `, "m").exec(source);
   if (!m) throw new Error(`verifica-elflines: la costante ${name} non c'e' piu'`);
   const end = source.indexOf(";\n", m.index);
   return source.slice(m.index, end + 2);
 }
 
-const COSTANTI = ["ELO_STAT", "ELO_CREATION", "ELO_RANK_MAX", "ELO_RANGHI_STAT", "ELO_CAP",
+const CONSTANTS = ["ELO_STAT", "ELO_CREATION", "ELO_RANK_MAX", "ELO_RANKS_STAT", "ELO_CAP",
   "ELO_SKILL", "ELO_TITLES", "ELO_SPELLS_KNOWN", "ELO_SPELLS"];
-const FUNZIONI = ["eloRank", "eloStatCurrent", "eloSkillCurrent", "eloTitle", "eloHp",
-  "eloCostSkill", "eloValidCreation", "eloHaMagic", "eloChoicesSalita", "eloRankUp",
+const FUNCTIONS = ["eloRank", "eloStatCurrent", "eloSkillCurrent", "eloTitle", "eloHp",
+  "eloCostSkill", "eloValidCreation", "eloHaMagic", "eloChoicesRankUp", "eloRankUp",
   "eloNameStone", "eloRollSpells", "eloEvolve"];
 
 const context = {};
 vm.runInNewContext(
-  [...COSTANTI.map(costante), ...FUNZIONI.map(estrai)].join("\n")
-    + `\nthis.export = { ${[...COSTANTI, ...FUNZIONI].join(", ")} };`,
+  [...CONSTANTS.map(constant), ...FUNCTIONS.map(extract)].join("\n")
+    + `\nthis.export = { ${[...CONSTANTS, ...FUNCTIONS].join(", ")} };`,
   context);
 const E = context.export;
 
-let falliti = 0;
+let failed = 0;
 let doneCount = 0;
 function test(name, condition) {
   doneCount += 1;
   if (condition) return;
-  falliti += 1;
+  failed += 1;
   console.error(`FALLITO  ${name}`);
 }
 
@@ -63,19 +63,19 @@ test("quaranta incantesimi", E.ELO_SPELLS.length === 40);
 test("le chiavi degli incantesimi non si ripetono",
   new Set(E.ELO_SPELLS.map(i => i[0])).size === 40);
 test("le abilita' x2 sono Arco, Evasione, Medicina e Mischia",
-  E.ELO_SKILL.filter(a => a.x2).map(a => a.key).sort().join() === "arco,evasione,medicina,mischia");
+  E.ELO_SKILL.filter(a => a.x2).map(a => a.key).sort().join() === "bow,evasion,medicine,melee");
 
 /* --- i personaggi pronti di Expansion Pack 1 -------------------------- */
 
 const SAGE = {
   stat: { int: 8, ref: 6, dex: 8, tech: 3, cool: 3, will: 6, move: 6, body: 5, emp: 5 },
-  skill: { rissa: 4, dialing: 6, resistenza: 6, evasione: 6, elfico: 6, mischia: 6,
-             percezione: 6, persuasione: 6, sopravvivenza: 6 }
+  skill: { brawling: 4, dialing: 6, endurance: 6, evasion: 6, elvish: 6, melee: 6,
+             perception: 6, persuasion: 6, survival: 6 }
 };
 const WARMHEART = {
   stat: { int: 7, ref: 3, dex: 8, tech: 6, cool: 8, will: 3, move: 3, body: 4, emp: 8 },
-  skill: { tecnica: 6, dialing: 6, evasione: 6, elfico: 4, mischia: 6, percezione: 6,
-             persuasione: 6, strumento: 6, cavalcare: 6 }
+  skill: { technique: 6, dialing: 6, evasion: 6, elvish: 4, melee: 6, perception: 6,
+             persuasion: 6, instrument: 6, riding: 6 }
 };
 const WILDBLOOD = { int: 3, ref: 3, dex: 8, tech: 6, cool: 3, will: 8, move: 8, body: 8, emp: 3 };
 
@@ -99,75 +99,75 @@ test("CORPO+VOLONTA' dispari arrotonda in su (5+4 -> 35, ferito 18)",
 const base = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
 test("tutte a 6 e 5 fanno 50", E.eloValidCreation({ stat: base, skill: {} }).ok);
 test("49 punti STAT non bastano",
-  E.eloValidCreation({ stat: { ...base, emp: 4 }, skill: {} }).errori.includes("pointsStat"));
+  E.eloValidCreation({ stat: { ...base, emp: 4 }, skill: {} }).errors.includes("pointsStat"));
 test("una STAT a 9 e' troppo",
-  E.eloValidCreation({ stat: { ...base, int: 9, emp: 2 }, skill: {} }).errori.includes("stat"));
+  E.eloValidCreation({ stat: { ...base, int: 9, emp: 2 }, skill: {} }).errors.includes("stat"));
 test("una STAT a 2 e' troppo poco",
-  E.eloValidCreation({ stat: { ...base, int: 2, ref: 10 }, skill: {} }).errori.includes("stat"));
-test("l'Elfico a 4 non costa niente", E.eloCostSkill({ elfico: 4 }) === 0);
-test("l'Elfico a 6 costa due punti", E.eloCostSkill({ elfico: 6 }) === 2);
+  E.eloValidCreation({ stat: { ...base, int: 2, ref: 10 }, skill: {} }).errors.includes("stat"));
+test("l'Elfico a 4 non costa niente", E.eloCostSkill({ elvish: 4 }) === 0);
+test("l'Elfico a 6 costa due punti", E.eloCostSkill({ elvish: 6 }) === 2);
 test("l'Elfico sotto 4 non si puo'",
-  E.eloValidCreation({ stat: base, skill: { elfico: 2 } }).errori.includes("skill"));
-test("un'abilita' x2 costa doppio", E.eloCostSkill({ arco: 6 }) === 12);
+  E.eloValidCreation({ stat: base, skill: { elvish: 2 } }).errors.includes("skill"));
+test("un'abilita' x2 costa doppio", E.eloCostSkill({ bow: 6 }) === 12);
 test("un'abilita' a 7 alla creazione no",
-  E.eloValidCreation({ stat: base, skill: { percezione: 7 } }).errori.includes("skill"));
+  E.eloValidCreation({ stat: base, skill: { perception: 7 } }).errors.includes("skill"));
 test("61 punti abilita' sono troppi",
-  E.eloValidCreation({ stat: base, skill: { ...SAGE.skill, tracce: 1 } }).errori.includes("pointsSkill"));
+  E.eloValidCreation({ stat: base, skill: { ...SAGE.skill, tracking: 1 } }).errors.includes("pointsSkill"));
 test("meno di 60 punti va bene (il Wayfarer ne lascia due)",
-  E.eloValidCreation({ stat: base, skill: { percezione: 6 } }).ok);
+  E.eloValidCreation({ stat: base, skill: { perception: 6 } }).ok);
 test("la Magia senza pietra no",
-  E.eloValidCreation({ stat: base, skill: { magic: 2 } }).errori.includes("magic"));
+  E.eloValidCreation({ stat: base, skill: { magic: 2 } }).errors.includes("magic"));
 test("la Magia con la pietra si'",
   E.eloValidCreation({ stat: base, skill: { magic: 2 }, stone: true }).ok);
 
 /* --- la salita di Rango ------------------------------------------------ */
 
-let elf = { stat: SAGE.stat, skill: SAGE.skill, progressi: [] };
-let choices = E.eloChoicesSalita(elf);
+let elf = { stat: SAGE.stat, skill: SAGE.skill, progress: [] };
+let choices = E.eloChoicesRankUp(elf);
 test("dal Rango 0 si sale con una STAT", choices.type === "stat" && choices.next === 1);
-test("un'abilita' ai Ranghi 1-3 si rifiuta", E.eloRankUp(elf, { skill: ["percezione", "tracce"] }) === null);
-elf = { ...elf, progressi: E.eloRankUp(elf, { stat: "int" }) };
+test("un'abilita' ai Ranghi 1-3 si rifiuta", E.eloRankUp(elf, { skill: ["perception", "tracking"] }) === null);
+elf = { ...elf, progress: E.eloRankUp(elf, { stat: "int" }) };
 test("la STAT sale di uno", E.eloStatCurrent(elf).int === 9 && E.eloRank(elf) === 1);
 test("prima del Rango 3 non c'e' titolo", E.eloTitle(elf) === null);
-elf = { ...elf, progressi: E.eloRankUp(elf, { stat: "int" }) };
-elf = { ...elf, progressi: E.eloRankUp(elf, { stat: "dex" }) };
+elf = { ...elf, progress: E.eloRankUp(elf, { stat: "int" }) };
+elf = { ...elf, progress: E.eloRankUp(elf, { stat: "dex" }) };
 test("INT due volte e DES una: Sage", E.ELO_TITLES[E.eloTitle(elf)] === "Sage");
 test("INT arriva a 10 e non oltre", E.eloStatCurrent(elf).int === 10);
 
-choices = E.eloChoicesSalita(elf);
+choices = E.eloChoicesRankUp(elf);
 test("dal Rango 4 si sale con le abilita'", choices.type === "skill" && choices.next === 4);
 test("una STAT dopo il Rango 3 si rifiuta", E.eloRankUp(elf, { stat: "body" }) === null);
-test("un'abilita' normale da sola no", E.eloRankUp(elf, { skill: ["percezione"] }) === null);
-test("la stessa abilita' due volte no", E.eloRankUp(elf, { skill: ["tracce", "tracce"] }) === null);
-test("due abilita' x2 insieme no", E.eloRankUp(elf, { skill: ["arco", "mischia"] }) === null);
-test("la Magia senza sintonia non si offre", !choices.singole.includes("magic"));
-const withDouble = E.eloRankUp(elf, { skill: ["arco"] });
-test("una x2 da sola si'", withDouble && E.eloSkillCurrent({ ...elf, progressi: withDouble }).arco === 2);
-const withTwo = E.eloRankUp(elf, { skill: ["tracce", "percezione"] });
-const after = E.eloSkillCurrent({ ...elf, progressi: withTwo });
-test("due normali, +2 ciascuna", after.tracce === 2 && after.percezione === 8);
+test("un'abilita' normale da sola no", E.eloRankUp(elf, { skill: ["perception"] }) === null);
+test("la stessa abilita' due volte no", E.eloRankUp(elf, { skill: ["tracking", "tracking"] }) === null);
+test("due abilita' x2 insieme no", E.eloRankUp(elf, { skill: ["bow", "melee"] }) === null);
+test("la Magia senza sintonia non si offre", !choices.single.includes("magic"));
+const withDouble = E.eloRankUp(elf, { skill: ["bow"] });
+test("una x2 da sola si'", withDouble && E.eloSkillCurrent({ ...elf, progress: withDouble }).bow === 2);
+const withTwo = E.eloRankUp(elf, { skill: ["tracking", "perception"] });
+const after = E.eloSkillCurrent({ ...elf, progress: withTwo });
+test("due normali, +2 ciascuna", after.tracking === 2 && after.perception === 8);
 
 /* Percezione parte da 6: 8 al Rango 4, 10 al 5, e al 6 non si offre piu'. */
-elf = { ...elf, progressi: withTwo };
-elf = { ...elf, progressi: E.eloRankUp(elf, { skill: ["percezione", "tracce"] }) };
-test("Percezione arriva a 10", E.eloSkillCurrent(elf).percezione === 10);
-test("un'abilita' a 10 non si offre piu'", !E.eloChoicesSalita(elf).singole.includes("percezione"));
-test("oltre 10 si rifiuta", E.eloRankUp(elf, { skill: ["percezione", "tracce"] }) === null);
+elf = { ...elf, progress: withTwo };
+elf = { ...elf, progress: E.eloRankUp(elf, { skill: ["perception", "tracking"] }) };
+test("Percezione arriva a 10", E.eloSkillCurrent(elf).perception === 10);
+test("un'abilita' a 10 non si offre piu'", !E.eloChoicesRankUp(elf).single.includes("perception"));
+test("oltre 10 si rifiuta", E.eloRankUp(elf, { skill: ["perception", "tracking"] }) === null);
 while (E.eloRank(elf) < 10) {
-  elf = { ...elf, progressi: E.eloRankUp(elf, { skill: ["evasione"] }) ?? E.eloRankUp(elf, { skill: ["arco"] }) };
+  elf = { ...elf, progress: E.eloRankUp(elf, { skill: ["evasion"] }) ?? E.eloRankUp(elf, { skill: ["bow"] }) };
 }
 test("si arriva al Rango 10", E.eloRank(elf) === 10);
-test("dal Rango 10 non si sale", E.eloChoicesSalita(elf) === null && E.eloRankUp(elf, { skill: ["arco"] }) === null);
+test("dal Rango 10 non si sale", E.eloChoicesRankUp(elf) === null && E.eloRankUp(elf, { skill: ["bow"] }) === null);
 
 /* Il titolo: tre STAT diverse fanno Wayfarer, tre volte la stessa no. */
-const title = (...stat) => E.ELO_TITLES[E.eloTitle({ progressi: stat.map(s => ({ stat: s })) })];
+const title = (...stat) => E.ELO_TITLES[E.eloTitle({ progress: stat.map(s => ({ stat: s })) })];
 test("tre STAT diverse: Wayfarer", title("int", "ref", "dex") === "Wayfarer");
 test("CORPO tre volte: Barkshield", title("body", "body", "body") === "Barkshield");
 test("EMP due volte e MOV una: Druid", title("move", "emp", "emp") === "Druid");
 
 test("con la sintonia la Magia si offre",
-  E.eloChoicesSalita({ stat: base, progressi: [{ stat: "int" }, { stat: "int" }, { stat: "ref" }],
-                      magic: { sintonia: { spells: [] } } }).singole.includes("magic"));
+  E.eloChoicesRankUp({ stat: base, progress: [{ stat: "int" }, { stat: "int" }, { stat: "ref" }],
+                      magic: { attunement: { spells: [] } } }).single.includes("magic"));
 
 /* --- la Pietra incantata ---------------------------------------------- */
 
@@ -179,24 +179,24 @@ test("il potenziato cambia la sua sillaba",
   E.eloNameStone(["dazzlingStars", "miasmaWave", "zazzoliteAura"], "dazzlingStars") === "Zazzowavifizzizzi");
 
 let seed = 7;
-const caso = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const scenario = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 for (let round = 0; round < 200; round++) {
-  const tre = E.eloRollSpells(3, [], caso);
+  const tre = E.eloRollSpells(3, [], scenario);
   if (tre.length !== 3 || new Set(tre).size !== 3) { test(`tre incantesimi diversi (giro ${round})`, false); break; }
-  const evoluta = E.eloEvolve({ spells: tre, upgraded: tre[1] }, tre[0], caso);
-  const added = evoluta.spells.slice(1);
-  if (evoluta.spells[0] !== tre[0] || added.length !== 2 || added.some(k => tre.includes(k))
-      || evoluta.upgraded !== null) {
+  const evolved = E.eloEvolve({ spells: tre, upgraded: tre[1] }, tre[0], scenario);
+  const added = evolved.spells.slice(1);
+  if (evolved.spells[0] !== tre[0] || added.length !== 2 || added.some(k => tre.includes(k))
+      || evolved.upgraded !== null) {
     test(`evolvere tiene il primo e cambia gli altri (giro ${round})`, false);
     break;
   }
 }
 test("si tirano tre incantesimi diversi", true);
 test("evolvere su un incantesimo che non c'e' si rifiuta",
-  E.eloEvolve({ spells: ["miasmaWave"] }, "dazzlingStars", caso) === null);
+  E.eloEvolve({ spells: ["miasmaWave"] }, "dazzlingStars", scenario) === null);
 test("evolvere tenendo il potenziato lo lascia potenziato",
   E.eloEvolve({ spells: ["miasmaWave", "dazzlingStars", "zazzoliteAura"], upgraded: "miasmaWave" },
-              "miasmaWave", caso).upgraded === "miasmaWave");
+              "miasmaWave", scenario).upgraded === "miasmaWave");
 
-console.log(`verifica-elflines: ${doneCount - falliti}/${doneCount} casi`);
-if (falliti) process.exit(1);
+console.log(`verifica-elflines: ${doneCount - failed}/${doneCount} casi`);
+if (failed) process.exit(1);

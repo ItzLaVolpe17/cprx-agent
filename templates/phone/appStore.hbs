@@ -10,12 +10,12 @@
 
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" name="ricerca" value="{{ricerca}}"
+      <input type="text" name="search" value="{{search}}"
              placeholder="{{localize 'CPRX.StoreSearch'}}" />
     </div>
 
     <div class="agent-pills">
-      {{#each fasce}}
+      {{#each bands}}
       <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
               data-action="bandStore" data-band="{{this.key}}">{{this.label}}</button>
       {{/each}}
@@ -45,7 +45,7 @@
         {{else if ../canWrite}}
         {{#unless this.owned}}
         <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
-                data-key="{{this.key}}" {{#if this.tooMuchCara}}disabled{{/if}}>
+                data-key="{{this.key}}" {{#if this.tooMuchExpensive}}disabled{{/if}}>
           {{#if this.free}}{{localize "CPRX.StoreGet"}}{{else}}{{this.price}} eb{{/if}}
         </button>
         {{else}}

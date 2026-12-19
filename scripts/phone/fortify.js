@@ -140,7 +140,7 @@ export const actions = {
     if (!this.canWrite) return;
     const status = statusFortify(this.actor);
     await this.actor.unsetFlag(MODULE, "fortify");
-    await this._closeMarking(status?.id, "scartato");
+    await this._closeMarking(status?.id, "discarded");
     this.render();
   },
 };

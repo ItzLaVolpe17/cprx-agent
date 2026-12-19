@@ -150,14 +150,14 @@ export const methods = {
   _contextDowntime() {
     const week = weekOfGame();
     const entries = downtimeOf(this.actor);
-    const questa = entries.find(v => v.week === week) ?? null;
-    const closed = questa?.status === "closed";
+    const thisOne = entries.find(v => v.week === week) ?? null;
+    const closed = thisOne?.status === "closed";
 
     const activity = Object.entries(ACTIVITY).map(([key, def]) => ({
       key,
       label: game.i18n.localize(def.label),
       icon: def.icon,
-      choice: key === (questa?.activity ?? "rest")
+      choice: key === (thisOne?.activity ?? "rest")
     }));
 
     return {
@@ -165,12 +165,12 @@ export const methods = {
       dtWeek: weekOfYear(),
       dtForm: this.status.declare === true && !closed,
       dtActivity: activity,
-      dtEntry: questa ? {
-        label: game.i18n.localize(ACTIVITY[questa.activity]?.label ?? "CPRX.DtBusiness"),
-        icon: ACTIVITY[questa.activity]?.icon ?? ACTIVITY.business.icon,
-        note: questa.note ?? "",
+      dtEntry: thisOne ? {
+        label: game.i18n.localize(ACTIVITY[thisOne.activity]?.label ?? "CPRX.DtBusiness"),
+        icon: ACTIVITY[thisOne.activity]?.icon ?? ACTIVITY.business.icon,
+        note: thisOne.note ?? "",
         closed,
-        outcome: questa.outcome ?? ""
+        outcome: thisOne.outcome ?? ""
       } : null,
       // Chiusa dal master non si tocca piu': l'esito e' scritto.
       dtEditable: !closed,
@@ -242,17 +242,17 @@ export const actions = {
     const note = (this.element.querySelector('[name="dtNote"]')?.value ?? "").trim();
     const week = weekOfGame();
     const entries = downtimeOf(this.actor);
-    const questa = entries.find(v => v.week === week);
+    const thisOne = entries.find(v => v.week === week);
 
     // Chiusa dal master non si tocca: l'esito e' gia' scritto.
-    if (questa?.status === "closed") return;
+    if (thisOne?.status === "closed") return;
 
-    const aggiornate = [
+    const updated = [
       ...entries.filter(v => v.week !== week),
       {
-        id: questa?.id ?? foundry.utils.randomID(),
-        created: questa?.created ?? now(),
-        world: questa?.world ?? timeWorld(),
+        id: thisOne?.id ?? foundry.utils.randomID(),
+        created: thisOne?.created ?? now(),
+        world: thisOne?.world ?? timeWorld(),
         week,
         activity,
         note,
@@ -261,7 +261,7 @@ export const actions = {
       }
     ];
 
-    await writeDowntime(this.actor, aggiornate);
+    await writeDowntime(this.actor, updated);
     this.status.declare = false;
     this.render();
   },

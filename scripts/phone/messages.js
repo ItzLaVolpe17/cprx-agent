@@ -19,7 +19,7 @@ import {
   eRequest, requestsClosed
 } from "../bank.js";
 import {
-  labelHidden, initials, nascondoWith
+  labelHidden, initials, hideWith
 } from "../hiding.js";
 import {
   labelWhen, moment, timeOf, timeWorld
@@ -48,7 +48,7 @@ export const methods = {
   _contextMessages() {
     // Solo SMS: lo storico delle chiamate sta in Phone, sotto «recenti».
     const onlyNew = this.status.filterMsg === "new";
-    const search = (this.status.ricerca ?? "").trim().toLowerCase();
+    const search = (this.status.search ?? "").trim().toLowerCase();
 
     const list = conversationsSms(this.actor)
       .filter(c => !onlyNew || c.notRead)
@@ -65,7 +65,7 @@ export const methods = {
       // sull'istanza come `_pagina`: entrare in un filo e tornare indietro
       // non deve lasciarlo aperto.
       composer: !!this._composer,
-      ricerca: this.status.ricerca ?? "",
+      search: this.status.search ?? "",
       filtersMsg: [
         { key: "all", label: game.i18n.localize("CPRX.FilterAll"), active: !onlyNew },
         { key: "new", label: game.i18n.localize("CPRX.FilterNotRead"), active: onlyNew }
@@ -335,8 +335,8 @@ export const actions = {
       return;
     }
 
-    const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const number = normalizeNumber(raw || digitato || "");
+    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const number = normalizeNumber(raw || typed || "");
     if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return;
@@ -407,7 +407,7 @@ export const actions = {
     const mio = await assignNumber(this.actor);
     if (!mio) return;
 
-    const scelti = [...this.element.querySelectorAll('[name^="groupM-"]')]
+    const chosen = [...this.element.querySelectorAll('[name^="groupM-"]')]
       .filter(c => c.checked)
       .map(c => normalizeNumber(c.name.slice("groupM-".length)));
 
@@ -416,15 +416,15 @@ export const actions = {
       .map(n => normalizeNumber(n))
       .filter(Boolean);
 
-    const others = [...new Set([...scelti, ...loose])].filter(n => n && n !== mio);
+    const others = [...new Set([...chosen, ...loose])].filter(n => n && n !== mio);
     if (others.length < 2) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
     }
 
     // Verso qualcuno di questi nascondo il numero: nel gruppo si vedrebbe.
-    const nascosti = others.filter(n => nascondoWith(this.actor, n));
-    if (nascosti.length) {
+    const concealed = others.filter(n => hideWith(this.actor, n));
+    if (concealed.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
     }

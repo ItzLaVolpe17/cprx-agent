@@ -57,7 +57,7 @@ const ROACH_IN_TRACK = 6;
 export const ROACH_WAITING = 60000;
 /** Quanto dura un passo della gara, in millisecondi. */
 const ROACH_STEP = 500;
-export const ROACH_TRAGUARDO = 100;
+export const ROACH_FINISH = 100;
 /** Un tetto ai passi: una gara che non finisce non deve esistere. */
 const ROACH_STEPS_MAX = 240;
 /**
@@ -75,7 +75,7 @@ const ROACH_RACES_KEPT = 6;
  * Gli orologi dei client non sono allineati al millisecondo: una scelta
  * fatta all'ultimo secondo su un client un po' avanti non va buttata.
  */
-const ROACH_TOLLERANZA = 3000;
+const ROACH_TOLERANCE = 3000;
 
 /** Un numero da una stringa (FNV-1a): lo stesso seme da' sempre la stessa corsa. */
 function seedRoach(text) {
@@ -89,7 +89,7 @@ function seedRoach(text) {
 }
 
 /** Un generatore deterministico (mulberry32): da 0 a 1, sempre la stessa fila. */
-function casualeRoach(seed) {
+function randomRoach(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6D2B79F5) >>> 0;
@@ -100,7 +100,7 @@ function casualeRoach(seed) {
   };
 }
 
-const PISTE_ROACH = new Map();
+const TRACKS_ROACH = new Map();
 
 /**
  * La corsa intera, dal seme: chi corre, chi sono i bot e su chi puntano, e
@@ -110,15 +110,15 @@ const PISTE_ROACH = new Map();
  */
 export function trackRoach(seed) {
   const key = String(seed ?? "");
-  if (PISTE_ROACH.has(key)) return PISTE_ROACH.get(key);
+  if (TRACKS_ROACH.has(key)) return TRACKS_ROACH.get(key);
 
-  const r = casualeRoach(seedRoach(key));
+  const r = randomRoach(seedRoach(key));
 
   // La stalla: sei su dodici, ogni corsa una formazione diversa.
-  const rimasti = ROACH_STABLE.map((s, i) => ({ ...s, origin: i }));
+  const remaining = ROACH_STABLE.map((s, i) => ({ ...s, origin: i }));
   const scarafaggi = [];
-  while (scarafaggi.length < ROACH_IN_TRACK && rimasti.length) {
-    scarafaggi.push(rimasti.splice(Math.floor(r() * rimasti.length), 1)[0]);
+  while (scarafaggi.length < ROACH_IN_TRACK && remaining.length) {
+    scarafaggi.push(remaining.splice(Math.floor(r() * remaining.length), 1)[0]);
   }
 
   // La rete: i primi quattro su ognuno ci sono gia' all'apertura, gli altri
@@ -128,7 +128,7 @@ export function trackRoach(seed) {
   for (let k = 0; k < scarafaggi.length; k++) {
     const howMany = ROACH_NETWORK_MIN + Math.floor(r() * (ROACH_NETWORK_MAX - ROACH_NETWORK_MIN + 1));
     for (let j = 0; j < howMany; j++) {
-      bot.push({ roach: k, entra: j < ROACH_NETWORK_MIN ? 0 : 0.05 + r() * 0.9 });
+      bot.push({ roach: k, enters: j < ROACH_NETWORK_MIN ? 0 : 0.05 + r() * 0.9 });
     }
   }
 
@@ -137,32 +137,32 @@ export function trackRoach(seed) {
   const step = scarafaggi.map(() => 2.2 + r() * 0.8);
   const positions = scarafaggi.map(() => 0);
   const incoming = scarafaggi.map(() => null);
-  const quadri = [positions.slice()];
+  const frames = [positions.slice()];
 
   for (let p = 1; p <= ROACH_STEPS_MAX && incoming.some(a => a === null); p++) {
     for (let i = 0; i < scarafaggi.length; i++) {
       if (incoming[i] !== null) continue;
-      const sorte = r();
+      const fate = r();
       let advance = step[i] * (0.4 + r() * 1.2);
-      if (sorte < 0.06) advance = 0;
-      else if (sorte > 0.95) advance += 6;
+      if (fate < 0.06) advance = 0;
+      else if (fate > 0.95) advance += 6;
       const first = positions[i];
-      positions[i] = Math.min(ROACH_TRAGUARDO, first + advance);
-      if (positions[i] >= ROACH_TRAGUARDO) {
+      positions[i] = Math.min(ROACH_FINISH, first + advance);
+      if (positions[i] >= ROACH_FINISH) {
         // Il momento esatto dentro il passo: due arrivi nello stesso passo
         // si separano qui, non con l'ordine dell'elenco.
-        incoming[i] = p - 1 + (ROACH_TRAGUARDO - first) / Math.max(advance, 1e-6);
+        incoming[i] = p - 1 + (ROACH_FINISH - first) / Math.max(advance, 1e-6);
       }
     }
-    quadri.push(positions.map(x => Math.round(x * 10) / 10));
+    frames.push(positions.map(x => Math.round(x * 10) / 10));
   }
   for (let i = 0; i < incoming.length; i++) if (incoming[i] === null) incoming[i] = ROACH_STEPS_MAX;
 
   const arrivals = scarafaggi.map((_, i) => i).sort((a, b) => (incoming[a] - incoming[b]) || (a - b));
-  const track = { scarafaggi, bot, quadri, incoming, arrivals, steps: quadri.length - 1 };
+  const track = { scarafaggi, bot, frames, incoming, arrivals, steps: frames.length - 1 };
 
-  if (PISTE_ROACH.size > 20) PISTE_ROACH.clear();
-  PISTE_ROACH.set(key, track);
+  if (TRACKS_ROACH.size > 20) TRACKS_ROACH.clear();
+  TRACKS_ROACH.set(key, track);
   return track;
 }
 
@@ -189,7 +189,7 @@ export function positionsRoach(race, ora) {
   const i = Math.min(track.steps, Math.floor(t));
   const j = Math.min(track.steps, i + 1);
   const f = t - Math.floor(t);
-  return track.quadri[i].map((x, k) => x + (track.quadri[j][k] - x) * (i === j ? 0 : f));
+  return track.frames[i].map((x, k) => x + (track.frames[j][k] - x) * (i === j ? 0 : f));
 }
 
 /**
@@ -198,14 +198,14 @@ export function positionsRoach(race, ora) {
  * dopo il via (con la tolleranza degli orologi) non conta.
  */
 export function betsRoach(race, bets) {
-  const ultime = new Map();
+  const last = new Map();
   for (const p of bets ?? []) {
     if (!p?.actorId) continue;
-    if (Number(p.when) >= race.start + ROACH_TOLLERANZA) continue;
-    const first = ultime.get(p.actorId);
-    if (!first || Number(p.when) >= Number(first.when)) ultime.set(p.actorId, p);
+    if (Number(p.when) >= race.start + ROACH_TOLERANCE) continue;
+    const first = last.get(p.actorId);
+    if (!first || Number(p.when) >= Number(first.when)) last.set(p.actorId, p);
   }
-  return [...ultime.values()].sort((a, b) => a.when - b.when);
+  return [...last.values()].sort((a, b) => a.when - b.when);
 }
 
 /**
@@ -214,17 +214,17 @@ export function betsRoach(race, bets) {
  */
 export function countBetsRoach(race, bets, ora) {
   const track = trackRoach(race.seed);
-  const duration = Math.max(1, race.start - race.creata);
-  const trascorso = Math.min(1, Math.max(0, (ora - race.creata) / duration));
+  const duration = Math.max(1, race.start - race.created);
+  const elapsed = Math.min(1, Math.max(0, (ora - race.created) / duration));
   const accounts = track.scarafaggi.map(() => 0);
-  for (const b of track.bot) if (b.entra <= trascorso) accounts[b.roach] += 1;
+  for (const b of track.bot) if (b.enters <= elapsed) accounts[b.roach] += 1;
   for (const p of bets ?? []) if (accounts[p.roach] !== undefined) accounts[p.roach] += 1;
   return accounts;
 }
 
 /** La corsa da mostrare: la prima aperta ancora in corso, se ce n'e' una. */
 export function raceRoachActive(races, ora) {
-  return [...races].sort((a, b) => a.creata - b.creata)
+  return [...races].sort((a, b) => a.created - b.created)
     .find(c => phaseRaceRoach(c, ora) !== "finished") ?? null;
 }
 
@@ -244,7 +244,7 @@ export function statusRoach(actor) {
   return {
     races: Number(status.races) || 0,
     won: Number(status.won) || 0,
-    contate: Array.isArray(status.contate) ? status.contate : []
+    counted: Array.isArray(status.counted) ? status.counted : []
   };
 }
 
@@ -264,14 +264,14 @@ function archiveRoach() {
 export function racesRoach() {
   const races = new Map(archiveRoach().map(c =>
     [c.id, { ...c, bets: [...(c.bets ?? [])] }]));
-  const sospese = [];
+  const suspended = [];
   for (const message of game.messages) {
     const f = message.flags?.[MODULE];
     if (f?.type !== TYPE.ROACH) continue;
     if (f.race?.id && !races.has(f.race.id)) races.set(f.race.id, { ...f.race, bets: [] });
-    if (f.puntata?.idRace) sospese.push(f.puntata);
+    if (f.bet?.idRace) suspended.push(f.bet);
   }
-  for (const puntata of sospese) races.get(puntata.idRace)?.bets.push(puntata);
+  for (const bet of suspended) races.get(bet.idRace)?.bets.push(bet);
   return [...races.values()];
 }
 
@@ -287,11 +287,11 @@ async function depositRoachTime(f) {
   if (f.race?.id && !races.some(c => c.id === f.race.id)) {
     races = [...races, { ...f.race, bets: [] }];
   }
-  if (f.puntata?.idRace) {
-    races = races.map(c => (c.id !== f.puntata.idRace ? c
-      : { ...c, bets: betsRoach(c, [...(c.bets ?? []), f.puntata]) }));
+  if (f.bet?.idRace) {
+    races = races.map(c => (c.id !== f.bet.idRace ? c
+      : { ...c, bets: betsRoach(c, [...(c.bets ?? []), f.bet]) }));
   }
-  races.sort((a, b) => a.creata - b.creata);
+  races.sort((a, b) => a.created - b.created);
   return game.settings.set(MODULE, "roachRaces", { races: races.slice(-ROACH_RACES_KEPT) });
 }
 
@@ -302,7 +302,7 @@ async function depositRoachTime(f) {
  * per cui Roach Race e' stata rifatta.
  */
 export async function sendRoach(data) {
-  const carico = {
+  const payload = {
     type: TYPE.ROACH,
     idEntry: foundry.utils.randomID(),
     anonymous: false,
@@ -311,9 +311,9 @@ export async function sendRoach(data) {
   };
   return ChatMessage.create({
     speaker: { alias: "AGENT" },
-    content: `<div class="cprx-envelope">${cardChat(carico)}</div>`,
+    content: `<div class="cprx-envelope">${cardChat(payload)}</div>`,
     whisper: game.users.map(u => u.id),
-    flags: { [MODULE]: carico }
+    flags: { [MODULE]: payload }
   });
 }
 

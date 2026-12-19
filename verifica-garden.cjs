@@ -13,7 +13,7 @@ const vm = require("vm");
 
 const source = require("./verifica-sorgente.cjs");
 
-function estrai(name) {
+function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-garden: ${name}() non c'e' piu' nel modulo`);
   const end = source.indexOf("\n}\n", m.index);
@@ -21,7 +21,7 @@ function estrai(name) {
   return source.slice(m.index, end + 3);
 }
 
-function costante(name) {
+function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
   if (!m) throw new Error(`verifica-garden: la costante ${name} non c'e' piu'`);
   return m[0];
@@ -29,17 +29,17 @@ function costante(name) {
 
 const context = {};
 vm.runInNewContext(
-  [costante("GARDEN_COMMENTS_MAX"), estrai("opGarden")].join("\n")
+  [constant("GARDEN_COMMENTS_MAX"), extract("opGarden")].join("\n")
     + "\nthis.export = { opGarden, GARDEN_COMMENTS_MAX };",
   context);
 const { opGarden, GARDEN_COMMENTS_MAX } = context.export;
 
-let falliti = 0;
+let failed = 0;
 let doneCount = 0;
 function test(name, condition) {
   doneCount += 1;
   if (condition) return;
-  falliti += 1;
+  failed += 1;
   console.error(`FALLITO  ${name}`);
 }
 
@@ -48,12 +48,12 @@ const B = "555-0002";
 
 /* --- pubblicare -------------------------------------------------------- */
 
-let entries = opGarden([], { action: "publish", id: "p1", author: "EZ", number: A, text: "ciao" });
+let entries = opGarden([], { action: "publish", id: "p1", author: "EZ", number: A, text: "hello" });
 test("si pubblica", entries?.length === 1 && entries[0].number === A);
 test("il post nasce con cuori e commenti vuoti",
   Array.isArray(entries[0].hearts) && Array.isArray(entries[0].comments));
 test("lo stesso post due volte non si raddoppia",
-  opGarden(entries, { action: "publish", id: "p1", author: "EZ", number: A, text: "ciao" }) === null);
+  opGarden(entries, { action: "publish", id: "p1", author: "EZ", number: A, text: "hello" }) === null);
 test("un post vuoto non si pubblica",
   opGarden(entries, { action: "publish", id: "p2", number: A, text: "   " }) === null);
 entries = opGarden(entries, { action: "publish", id: "p2", author: "Nix", number: B, text: "second" });
@@ -120,10 +120,10 @@ test("un cuore senza numero non conta",
   opGarden(entries, { action: "heart", id: "p1", on: true }) === null);
 
 test("un ordine sconosciuto non cambia niente",
-  opGarden(entries, { action: "esplodi", id: "p1", master: true }) === null);
+  opGarden(entries, { action: "explode", id: "p1", master: true }) === null);
 
-if (falliti) {
-  console.error(`\n${falliti} su ${doneCount} falliti`);
+if (failed) {
+  console.error(`\n${failed} su ${doneCount} falliti`);
   process.exit(1);
 }
 console.log(`verifica-garden: tutto a posto (${doneCount})`);

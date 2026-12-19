@@ -19,10 +19,10 @@ export const NOW = Date.UTC(2077, 2, 31, 2, 14, 0);
  * argomenti cambiano: una data costruita da un numero resta quella.
  */
 function stopClock() {
-  const Vera = globalThis.Date;
-  class DateStop extends Vera {
-    constructor(...argomenti) {
-      super(...(argomenti.length ? argomenti : [NOW]));
+  const Real = globalThis.Date;
+  class DateStop extends Real {
+    constructor(...args) {
+      super(...(args.length ? args : [NOW]));
     }
     static now() { return NOW; }
   }
@@ -30,14 +30,14 @@ function stopClock() {
 }
 
 /** Una Collection di Foundry, ridotta: un array con `get` e `getName`. */
-export class Raccolta extends Array {
+export class Collection extends Array {
   get(id) { return this.find(x => x.id === id); }
   getName(name) { return this.find(x => x.name === name); }
   get contents() { return [...this]; }
 }
 
 /** Un attore: flag in memoria, sempre posseduto da chi guarda. */
-export class ActorFinto {
+export class ActorFake {
   constructor({ id, name, img = "", type = "character", system = {}, items = [], flags = {} }) {
     this.id = id;
     this._id = id;
@@ -45,40 +45,40 @@ export class ActorFinto {
     this.img = img;
     this.type = type;
     this.system = system;
-    this.items = Raccolta.from(items);
-    this.effects = new Raccolta();
+    this.items = Collection.from(items);
+    this.effects = new Collection();
     this.flags = { "cprx-agent": { ...flags } };
     this.isOwner = true;
   }
-  getFlag(ambito, key) { return this.flags[ambito]?.[key]; }
-  async setFlag(ambito, key, value) {
-    (this.flags[ambito] ??= {})[key] = value;
+  getFlag(scope, key) { return this.flags[scope]?.[key]; }
+  async setFlag(scope, key, value) {
+    (this.flags[scope] ??= {})[key] = value;
     return this;
   }
-  async unsetFlag(ambito, key) {
-    delete this.flags[ambito]?.[key];
+  async unsetFlag(scope, key) {
+    delete this.flags[scope]?.[key];
     return this;
   }
   testUserPermission() { return true; }
 }
 
 /** I file di lingua del modulo, letti come li leggerebbe Foundry. */
-function loadLingua(radice, lingua) {
-  return JSON.parse(fs.readFileSync(path.join(radice, "lang", `${lingua}.json`), "utf8"));
+function loadLanguage(root, language) {
+  return JSON.parse(fs.readFileSync(path.join(root, "lang", `${language}.json`), "utf8"));
 }
 
 function format(text, data = {}) {
-  return String(text).replace(/\{(\w+)\}/g, (tutto, key) =>
-    key in data ? String(data[key]) : tutto);
+  return String(text).replace(/\{(\w+)\}/g, (all, key) =>
+    key in data ? String(data[key]) : all);
 }
 
 /**
  * Mette in `globalThis` quello che `agent.js` si aspetta di trovare.
  * Torna gli hook di `init` registrati, da chiamare dopo l'import.
  */
-export function installFoundry({ radice, lingua = "en" }) {
+export function installFoundry({ root, language = "en" }) {
   stopClock();
-  const testi = loadLingua(radice, lingua);
+  const texts = loadLanguage(root, language);
   const hookInit = [];
   const settings = new Map();
   let counter = 0;
@@ -106,9 +106,9 @@ export function installFoundry({ radice, lingua = "en" }) {
         return String(keyPath).split(".").reduce((o, k) => o?.[k], subject);
       },
       // Identificativi stabili: due giri del banco devono dare la stessa resa.
-      randomID(lunghezza = 16) {
+      randomID(length = 16) {
         counter += 1;
-        return `bench${String(counter).padStart(lunghezza - 5, "0")}`.slice(0, lunghezza);
+        return `bench${String(counter).padStart(length - 5, "0")}`.slice(0, length);
       }
     },
     audio: { AudioHelper: { play() {} } }
@@ -119,17 +119,17 @@ export function installFoundry({ radice, lingua = "en" }) {
 
   globalThis.game = {
     i18n: {
-      lang: lingua,
-      localize: (key) => testi[key] ?? key,
-      format: (key, data) => format(testi[key] ?? key, data),
-      has: (key) => key in testi
+      lang: language,
+      localize: (key) => texts[key] ?? key,
+      format: (key, data) => format(texts[key] ?? key, data),
+      has: (key) => key in texts
     },
     settings: {
       // Come in Foundry: le definizioni registrate, per chiave completa.
       settings: new Map(),
-      register(form, key, definizione) {
-        settings.set(`${form}.${key}`, { definizione, value: definizione.default });
-        this.settings.set(`${form}.${key}`, { key: key, namespace: form, ...definizione });
+      register(form, key, definition) {
+        settings.set(`${form}.${key}`, { definition, value: definition.default });
+        this.settings.set(`${form}.${key}`, { key: key, namespace: form, ...definition });
       },
       get(form, key) {
         const entry = settings.get(`${form}.${key}`);
@@ -144,10 +144,10 @@ export function installFoundry({ radice, lingua = "en" }) {
       }
     },
     user: user,
-    users: Raccolta.from([user, master]),
-    actors: new Raccolta(),
-    messages: new Raccolta(),
-    packs: new Raccolta(),
+    users: Collection.from([user, master]),
+    actors: new Collection(),
+    messages: new Collection(),
+    packs: new Collection(),
     // Il contatore del mondo vale l'ora del banco in secondi: con `dataZero`
     // al 1970 (lo mette banco.mjs) la data di Night City e' quella di `ADESSO`.
     time: { worldTime: Math.floor(NOW / 1000), advance: async () => {} },
@@ -155,15 +155,15 @@ export function installFoundry({ radice, lingua = "en" }) {
     modules: new Map([["cprx-agent", { id: "cprx-agent", active: true }]])
   };
 
-  const silenzio = () => {};
+  const silence = () => {};
   globalThis.ui = {
-    notifications: { info: silenzio, warn: silenzio, error: silenzio },
+    notifications: { info: silence, warn: silence, error: silence },
     activeWindow: null
   };
   globalThis.Hooks = {
-    on: silenzio,
-    once(name, funzione) { if (name === "init") hookInit.push(funzione); },
-    callAll: silenzio
+    on: silence,
+    once(name, fn) { if (name === "init") hookInit.push(fn); },
+    callAll: silence
   };
   globalThis.ChatMessage = { create: async () => null, getSpeaker: () => ({}) };
   globalThis.CONFIG = {};
@@ -172,8 +172,8 @@ export function installFoundry({ radice, lingua = "en" }) {
   // I parziali li registra il banco da se' (test/parziali.cjs).
   globalThis.loadTemplates = async () => {};
   globalThis.window = globalThis;
-  globalThis.addEventListener = silenzio;
-  globalThis.removeEventListener = silenzio;
+  globalThis.addEventListener = silence;
+  globalThis.removeEventListener = silence;
 
   return { hookInit };
 }

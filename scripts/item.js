@@ -76,9 +76,9 @@ export async function applyConcussion(actor) {
     if (!entry) continue;
 
     try {
-      const documento = await pack.getDocument(entry._id);
-      await actor.createEmbeddedDocuments("Item", [documento.toObject()]);
-      return documento.name;
+      const doc = await pack.getDocument(entry._id);
+      await actor.createEmbeddedDocuments("Item", [doc.toObject()]);
+      return doc.name;
     } catch (error) {
       console.warn("cprx-agent | ferita critica non applicabile:", error);
       return null;

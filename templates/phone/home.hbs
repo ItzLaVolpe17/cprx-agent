@@ -24,7 +24,7 @@
           {{!-- Tre cifre e basta: rubrica, lavori aperti, il tuo nome sulla
                 strada. Il dispositivo sta nella pagina di sistema. --}}
           <div class="agent-figures">
-            {{#each conteggi}}
+            {{#each counts}}
             <div class="agent-figure">
               <span class="agent-figure-value">{{this.value}}</span>
               <span class="agent-label">{{this.label}}</span>
@@ -81,7 +81,7 @@
                     data-action="openApp" data-app="{{this.key}}">
               <span class="agent-icon-plate"><i class="{{this.icon}}"></i></span>
               <span class="agent-icon-name">{{this.label}}</span>
-              {{#if this.conteggio}}<span class="agent-dot-small">{{this.conteggio}}</span>{{/if}}
+              {{#if this.count}}<span class="agent-dot-small">{{this.count}}</span>{{/if}}
             </button>
             {{/each}}
 
@@ -90,7 +90,7 @@
                     data-action="openApp" data-app="{{this.key}}">
               <span class="agent-icon-plate"><i class="{{this.icon}}"></i></span>
               <span class="agent-icon-name">{{this.label}}</span>
-              {{#if this.conteggio}}<span class="agent-dot-small">{{this.conteggio}}</span>{{/if}}
+              {{#if this.count}}<span class="agent-dot-small">{{this.count}}</span>{{/if}}
             </button>
             {{/each}}
           </div>

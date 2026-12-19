@@ -161,8 +161,8 @@
 }
 .cprx-agent .agent-elo-hp-figure small { font-size: 0.7rem; color: var(--agent-faint); }
 .cprx-agent .agent-elo-hp .agent-elf-bar > i { background: #5ef2a0; }
-.cprx-agent .agent-elo-hp.ferito { box-shadow: inset 3px 0 0 #ffb02e; }
-.cprx-agent .agent-elo-hp.ferito .agent-elf-bar > i { background: #ffb02e; }
+.cprx-agent .agent-elo-hp.wounded { box-shadow: inset 3px 0 0 #ffb02e; }
+.cprx-agent .agent-elo-hp.wounded .agent-elf-bar > i { background: #ffb02e; }
 .cprx-agent .agent-elo-hp.zero { box-shadow: inset 3px 0 0 var(--agent-critical, #ff3b52); }
 .cprx-agent .agent-elo-hp-thresholds {
   grid-column: 1 / -1;
@@ -202,8 +202,8 @@
   letter-spacing: 0.08em;
   color: var(--agent-faint);
 }
-.cprx-agent .agent-elo-stat-entry.cresciuta > b { color: var(--agent-accent); }
-.cprx-agent .agent-elo-stat-entry.malata > b { color: var(--agent-critical, #ff3b52); }
+.cprx-agent .agent-elo-stat-entry.grown > b { color: var(--agent-accent); }
+.cprx-agent .agent-elo-stat-entry.sick > b { color: var(--agent-critical, #ff3b52); }
 .cprx-agent .agent-shell button.agent-elo-stat-entry:hover:not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--agent-accent);
 }
@@ -262,7 +262,7 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.cprx-agent .agent-elo-skill > li.cresciuta .agent-elo-skill-level { color: var(--agent-accent); }
+.cprx-agent .agent-elo-skill > li.grown .agent-elo-skill-level { color: var(--agent-accent); }
 .cprx-agent .agent-elo-fold > summary {
   cursor: pointer;
   font-family: var(--agent-mono);
@@ -306,7 +306,7 @@
   white-space: nowrap;
 }
 .cprx-agent .agent-elo-armory-price small { color: var(--agent-faint); }
-.cprx-agent .agent-elo-armory > li.posseduto { box-shadow: inset 3px 0 0 #ffd76a; }
+.cprx-agent .agent-elo-armory > li.owned { box-shadow: inset 3px 0 0 #ffd76a; }
 .cprx-agent .agent-shell .agent-elo-armory button:disabled { opacity: 0.3; }
 .cprx-agent .agent-shell .agent-elo-spells > li > button { width: auto; flex: 0 0 auto; }
 .cprx-agent .agent-elo-spells > li.upgraded { box-shadow: inset 3px 0 0 var(--agent-accent); }

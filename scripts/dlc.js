@@ -58,9 +58,9 @@ export const HUSTOOL_PAY = 10;
  * cambiarne il conto. Chiavi di lingua `CPRX.HusJob_<chiave>`.
  */
 export const HUSTOOL_JOBS = [
-  "fila", "trasloco", "parcel", "cane", "volantini", "shop",
-  "queue", "pulizie", "mobili", "spesa", "ripetizioni", "autista",
-  "piante", "inventario", "comparsa", "sondaggio"
+  "row", "moving", "parcel", "dog", "flyers", "shop",
+  "queue", "cleaning", "furniture", "expense", "tutoring", "driver",
+  "plants", "inventory", "extra", "survey"
 ];
 export const HUSTOOL_OFFERS = 3;
 
@@ -72,11 +72,11 @@ export const HUSTOOL_OFFERS = 3;
 export function offersHustool(seed, doneCount) {
   let h = 2166136261;
   for (const c of `${seed}:${doneCount}`) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
-  const restanti = [...HUSTOOL_JOBS];
+  const remaining = [...HUSTOOL_JOBS];
   const choices = [];
-  while (choices.length < HUSTOOL_OFFERS && restanti.length) {
+  while (choices.length < HUSTOOL_OFFERS && remaining.length) {
     h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    choices.push(restanti.splice(h % restanti.length, 1)[0]);
+    choices.push(remaining.splice(h % remaining.length, 1)[0]);
   }
   return choices;
 }
@@ -122,28 +122,28 @@ export function troubleHustool(actor) {
  * Il finestrino blindato vale 15 o 30 secondo lo spessore, e lo dice.
  */
 export const COVERS = [
-  { key: "albero", hp: "20" },
-  { key: "bancone", hp: "20" },
-  { key: "motore", hp: "50" },
+  { key: "tree", hp: "20" },
+  { key: "counter", hp: "20" },
+  { key: "engine", hp: "50" },
   { key: "container", hp: "25" },
   { key: "dataterm", hp: "25" },
-  { key: "divano", hp: "15" },
-  { key: "finestrino", hp: "15/30" },
-  { key: "frigorifero", hp: "25" },
-  { key: "guardaroba", hp: "5" },
-  { key: "idrante", hp: "50" },
-  { key: "macigno", hp: "40" },
-  { key: "muro", hp: "15" },
-  { key: "lampione", hp: "25" },
-  { key: "capanna", hp: "20" },
-  { key: "caveau", hp: "50" },
-  { key: "portalegno", hp: "5" },
-  { key: "portametallo", hp: "20" },
-  { key: "portiera", hp: "25" },
-  { key: "statua", hp: "20" },
+  { key: "couch", hp: "15" },
+  { key: "carWindow", hp: "15/30" },
+  { key: "fridge", hp: "25" },
+  { key: "wardrobe", hp: "5" },
+  { key: "hydrant", hp: "50" },
+  { key: "boulder", hp: "40" },
+  { key: "wall", hp: "15" },
+  { key: "streetlight", hp: "25" },
+  { key: "hut", hp: "20" },
+  { key: "vault", hp: "50" },
+  { key: "woodDoor", hp: "5" },
+  { key: "metalDoor", hp: "20" },
+  { key: "carDoor", hp: "25" },
+  { key: "statue", hp: "20" },
   { key: "table", hp: "5" },
-  { key: "vetrata", hp: "30" },
-  { key: "parlatorio", hp: "15" }
+  { key: "glassPane", hp: "30" },
+  { key: "parlor", hp: "15" }
 ];
 
 /** Le marcature passate di 4Tify, dalla piu' vecchia. */
@@ -186,14 +186,14 @@ export function searchCitinet({ text = "", category = "", db = [], garden = [], 
   const touch = (...fields) => !search || fields.filter(Boolean).join(" ").toLowerCase().includes(search);
   if (!search && !category) return [];
 
-  const urbano = db
+  const urban = db
     .filter(v => !category || v.category === category)
     .filter(v => touch(v.name, v.text, v.zone, v.city))
     .map(v => ({ source: "db", entry: v }));
-  if (category) return urbano;
+  if (category) return urban;
 
   return [
-    ...urbano,
+    ...urban,
     ...garden.filter(v => touch(v.text, v.author)).map(v => ({ source: "garden", entry: v })),
     ...calendar.filter(v => touch(v.title, v.text)).map(v => ({ source: "calendar", entry: v }))
   ];
@@ -204,9 +204,9 @@ export const ALEX_RECENT = 6;
 export function addRecent(recent, text, world) {
   const clean = String(text ?? "").trim();
   if (!clean) return Array.isArray(recent) ? recent : [];
-  const altre = (Array.isArray(recent) ? recent : [])
+  const other = (Array.isArray(recent) ? recent : [])
     .filter(r => String(r.text).toLowerCase() !== clean.toLowerCase());
-  return [{ text: clean, world }, ...altre].slice(0, ALEX_RECENT);
+  return [{ text: clean, world }, ...other].slice(0, ALEX_RECENT);
 }
 
 /**
@@ -216,9 +216,9 @@ export function addRecent(recent, text, world) {
  */
 export const DV_LEVELS = [
   { dv: 9, key: "CPRX.Dv_semplice" },
-  { dv: 13, key: "CPRX.Dv_quotidiano" },
+  { dv: 13, key: "CPRX.Dv_daily" },
   { dv: 15, key: "CPRX.Dv_difficile" },
-  { dv: 17, key: "CPRX.Dv_professionale" },
+  { dv: 17, key: "CPRX.Dv_professional" },
   { dv: 21, key: "CPRX.Dv_eroico" },
   { dv: 24, key: "CPRX.Dv_incredibile" },
   { dv: 29, key: "CPRX.Dv_leggendario" }
@@ -230,8 +230,8 @@ export const DV_LEVELS = [
  * Alex, la rubrica, la posta uscita, i post su Garden, il GPS. Pura: riceve
  * i conti e torna le righe; i testi li mette chi la chiama.
  */
-export function telemetryIaaa({ ricerche = [], contacts = 0, mail = 0, post = 0, gps = false }) {
-  const rows = ricerche.map(r => ({ type: "ricerca", text: r.text, world: r.world ?? null }));
+export function telemetryIaaa({ searches = [], contacts = 0, mail = 0, post = 0, gps = false }) {
+  const rows = searches.map(r => ({ type: "search", text: r.text, world: r.world ?? null }));
   rows.push({ type: "contacts", n: contacts });
   rows.push({ type: "mail", n: mail });
   rows.push({ type: "garden", n: post });

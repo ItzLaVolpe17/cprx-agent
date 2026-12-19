@@ -34,7 +34,7 @@ export const methods = {
     // Un contatto che tiene il numero coperto non mostra niente: ne' nome,
     // ne' recapito, ne' numero. Resta la riga, e resta il collegamento.
     const hiddenNumbers = def.contactable ? numbersHidden(this.actor) : new Set();
-    const search = (this.status.ricerca ?? "").trim().toLowerCase();
+    const search = (this.status.search ?? "").trim().toLowerCase();
 
     const rows = entries.map(v => {
       // I contatti con un numero si chiamano e si messaggiano dall'elenco.
@@ -66,13 +66,13 @@ export const methods = {
 
     return {
       viewList: true,
-      formattato: !!def.format,
+      formatted: !!def.format,
       labelApp: game.i18n.localize(def.label),
       iconApp: def.icon,
       // Il tasto in fondo dice cosa aggiunge, non «nuova voce»: in Note e'
       // una nota, in rubrica un contatto.
       labelNew: game.i18n.localize(def.new ?? "CPRX.NewEntry"),
-      ricerca: this.status.ricerca ?? "",
+      search: this.status.search ?? "",
       empty: rows.length === 0,
       entries: rows
     };
@@ -135,7 +135,7 @@ export const methods = {
   },
 
   _contextForm(def, entries) {
-    const esistente = this.status.edit === "new"
+    const existing = this.status.edit === "new"
       ? {}
       : entries.find(v => v.id === this.status.edit) ?? {};
 
@@ -147,7 +147,7 @@ export const methods = {
         key: c.key,
         label: game.i18n.localize(c.label),
         requested: !!c.requested,
-        value: esistente[c.key] ?? c.default ?? "",
+        value: existing[c.key] ?? c.default ?? "",
         eText: c.type === "text",
         eNumber: c.type === "number",
         eArea: c.type === "textarea",
@@ -155,11 +155,11 @@ export const methods = {
         help: c.help ? game.i18n.localize(c.help) : "",
         eSelect: c.type === "select",
         eCheck: c.type === "check",
-        on: c.type === "check" && !!esistente[c.key],
+        on: c.type === "check" && !!existing[c.key],
         options: (c.options ?? []).map(o => ({
           value: o.value,
           label: game.i18n.localize(o.label),
-          selezionato: (esistente[c.key] ?? c.default) === o.value
+          selected: (existing[c.key] ?? c.default) === o.value
         }))
       }))
     };

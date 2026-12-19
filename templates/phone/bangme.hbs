@@ -50,7 +50,7 @@
     {{#if transfer.chosen}}
     <p class="agent-step {{#if transfer.amount}}done{{/if}}"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
     <div class="agent-pills">
-      {{#each transfer.importi}}
+      {{#each transfer.amounts}}
       <button type="button" class="agent-pill {{#if this.chosen}}active{{/if}}"
               data-action="transferAmount" data-amount="{{this.value}}">{{this.label}}</button>
       {{/each}}
@@ -63,7 +63,7 @@
     {{/if}}
     {{/unless}}
     
-    <button type="button" class="agent-cta {{#unless transfer.ready}}scarica{{/unless}}" data-action="bangSend"
+    <button type="button" class="agent-cta {{#unless transfer.ready}}download{{/unless}}" data-action="bangSend"
             data-transfer-cta data-format="{{transfer.format}}" data-chi="{{transfer.who}}">{{transfer.label}}</button>
     {{#if transfer.ask}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}

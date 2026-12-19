@@ -252,7 +252,7 @@
 
 .cprx-agent .agent-alex-threshold b { color: var(--agent-text); }
 
-.cprx-agent .agent-alex-threshold.superata {
+.cprx-agent .agent-alex-threshold.passed {
   border-style: solid;
   border-color: var(--agent-accent);
   color: var(--agent-accent);

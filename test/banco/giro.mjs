@@ -28,13 +28,13 @@ import { createOthers, createZero } from "./scene.mjs";
 
 const require = createRequire(import.meta.url);
 const QUI = path.dirname(fileURLToPath(import.meta.url));
-const RADICE = path.resolve(QUI, "../..");
-const RIFERIMENTI = path.join(RADICE, "test/visivo/giro");
-const FOTOGRAFA = process.argv.includes("--fotografa");
+const ROOT = path.resolve(QUI, "../..");
+const REFERENCES = path.join(ROOT, "test/visivo/giro");
+const SNAPSHOT = process.argv.includes("--snapshot");
 
-const { hookInit } = installFoundry({ radice: RADICE, lingua: "en" });
-await import(pathToFileURL(path.join(RADICE, "scripts/agent.js")).href);
-for (const funzione of hookInit) funzione();
+const { hookInit } = installFoundry({ root: ROOT, language: "en" });
+await import(pathToFileURL(path.join(ROOT, "scripts/agent.js")).href);
+for (const fn of hookInit) fn();
 await game.settings.set("cprx-agent", "dateZero", "1970-01-01");
 
 const { Agent, AgentMaster, APP, APP_PURCHASABLE } = game.modules.get("cprx-agent").api;
@@ -42,10 +42,10 @@ const { Agent, AgentMaster, APP, APP_PURCHASABLE } = game.modules.get("cprx-agen
 // Le azioni nominano metodi che stanno nei file delle viste e si montano
 // sulla classe: un'azione che punta a un nome non montato e' `undefined`, e
 // il tasto non fa niente senza dire niente. Qui si ferma tutto.
-for (const Classe of [Agent, AgentMaster]) {
-  for (const [name, action] of Object.entries(Classe.DEFAULT_OPTIONS.actions)) {
+for (const Kind of [Agent, AgentMaster]) {
+  for (const [name, action] of Object.entries(Kind.DEFAULT_OPTIONS.actions)) {
     if (typeof (action?.handler ?? action) !== "function") {
-      throw new Error(`giro: l'azione ${name} di ${Classe.name} non e' una funzione`);
+      throw new Error(`giro: l'azione ${name} di ${Kind.name} non e' una funzione`);
     }
   }
 }
@@ -55,8 +55,8 @@ Handlebars.registerHelper("localize", (key, options) => {
   const data = options?.hash ?? {};
   return Object.keys(data).length ? game.i18n.format(key, data) : game.i18n.localize(key);
 });
-const read = (name) => fs.readFileSync(path.join(RADICE, "templates", name), "utf8");
-require("../parziali.cjs").registraPartials(Handlebars, RADICE);
+const read = (name) => fs.readFileSync(path.join(ROOT, "templates", name), "utf8");
+require("../parziali.cjs").registerPartials(Handlebars, ROOT);
 const templateAgent = Handlebars.compile(read("phone.hbs"));
 const templateMaster = Handlebars.compile(read("console.hbs"));
 
@@ -117,7 +117,7 @@ function prepareTable(actor = {}) {
   return zero;
 }
 
-async function rendiAgent(view) {
+async function renderAgent(view) {
   game.user = view.user;
   const zero = prepareTable(view.actor);
   const win = new Agent(zero);
@@ -127,7 +127,7 @@ async function rendiAgent(view) {
   return view.template(await win._prepareContext({}));
 }
 
-async function rendiMaster(sheet) {
+async function renderMaster(sheet) {
   game.user = master;
   prepareTable();
   const win = new AgentMaster();
@@ -146,16 +146,16 @@ async function render(work) {
 
 /* --- confronto ----------------------------------------------------------- */
 
-if (FOTOGRAFA) {
-  fs.rmSync(RIFERIMENTI, { recursive: true, force: true });
-  fs.mkdirSync(RIFERIMENTI, { recursive: true });
+if (SNAPSHOT) {
+  fs.rmSync(REFERENCES, { recursive: true, force: true });
+  fs.mkdirSync(REFERENCES, { recursive: true });
 }
 
-const errori = [];
-const rotte = [];
+const errors = [];
+const routes = [];
 const jobs = [
-  ...VIEWS.map(v => [v.key, () => rendiAgent(v)]),
-  ...SHEETS_MASTER.map(s => [`console-${s}`, () => rendiMaster(s)])
+  ...VIEWS.map(v => [v.key, () => renderAgent(v)]),
+  ...SHEETS_MASTER.map(s => [`console-${s}`, () => renderMaster(s)])
 ];
 
 const keys = new Set();
@@ -163,27 +163,27 @@ for (const [key, work] of jobs) {
   if (keys.has(key)) throw new Error(`giro: vista doppia ${key}`);
   keys.add(key);
   const html = await render(work);
-  if (html.startsWith("ERRORE ")) rotte.push(`${key}: ${html.trim()}`);
-  const file = path.join(RIFERIMENTI, `${key}.html`);
-  if (FOTOGRAFA) { fs.writeFileSync(file, html); continue; }
-  if (!fs.existsSync(file)) { errori.push(`${key}: manca il riferimento (--fotografa)`); continue; }
-  const atteso = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-  if (atteso === html) continue;
-  const a = atteso.split("\n"), b = html.split("\n");
+  if (html.startsWith("ERRORE ")) routes.push(`${key}: ${html.trim()}`);
+  const file = path.join(REFERENCES, `${key}.html`);
+  if (SNAPSHOT) { fs.writeFileSync(file, html); continue; }
+  if (!fs.existsSync(file)) { errors.push(`${key}: manca il riferimento (--fotografa)`); continue; }
+  const expected = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+  if (expected === html) continue;
+  const a = expected.split("\n"), b = html.split("\n");
   let row = 0;
   while (row < a.length && a[row] === b[row]) row += 1;
-  errori.push(`${key}: diverso alla riga ${row + 1}\n    prima: ${(a[row] ?? "").trim()}\n    ora:   ${(b[row] ?? "").trim()}`);
+  errors.push(`${key}: diverso alla riga ${row + 1}\n    prima: ${(a[row] ?? "").trim()}\n    ora:   ${(b[row] ?? "").trim()}`);
 }
 
 // Un riferimento che nessuna vista produce piu' e' una vista persa per strada.
-if (!FOTOGRAFA) {
-  for (const file of fs.readdirSync(RIFERIMENTI)) {
-    if (!keys.has(file.replace(/\.html$/, ""))) errori.push(`${file}: riferimento senza vista`);
+if (!SNAPSHOT) {
+  for (const file of fs.readdirSync(REFERENCES)) {
+    if (!keys.has(file.replace(/\.html$/, ""))) errors.push(`${file}: riferimento senza vista`);
   }
 }
 
-for (const r of rotte) console.log(`vista rotta (registrata) ${r}`);
-for (const e of errori) console.log(`ROTTA ${e}`);
-if (errori.length) process.exit(1);
-console.log(`giro: ${keys.size} viste ${FOTOGRAFA ? "fotografate" : "a posto"}` +
-  (rotte.length ? `, ${rotte.length} rotte anche nel riferimento` : ""));
+for (const r of routes) console.log(`vista rotta (registrata) ${r}`);
+for (const e of errors) console.log(`ROTTA ${e}`);
+if (errors.length) process.exit(1);
+console.log(`giro: ${keys.size} viste ${SNAPSHOT ? "snapshotted" : "a posto"}` +
+  (routes.length ? `, ${routes.length} rotte anche nel riferimento` : ""));

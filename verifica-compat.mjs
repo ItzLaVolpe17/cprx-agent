@@ -8,19 +8,19 @@
  *   node verifica-compat.mjs
  */
 
-const agganciati = new Map();
-globalThis.Hooks = { on: (name, fn) => agganciati.set(name, fn) };
+const hooked = new Map();
+globalThis.Hooks = { on: (name, fn) => hooked.set(name, fn) };
 const actors = new Map([["a1", { id: "a1", name: "Zero" }]]);
 globalThis.game = { actors: { get: (id) => actors.get(id) } };
 
 const compat = await import("./scripts/compat.js");
 
-let errori = 0;
-let casi = 0;
+let errors = 0;
+let cases = 0;
 function test(name, real) {
-  casi += 1;
+  cases += 1;
   if (real) return;
-  errori += 1;
+  errors += 1;
   console.error(`verifica-compat: ROTTO ${name}`);
 }
 
@@ -29,7 +29,7 @@ function test(name, real) {
   const button = { name: "cprx-agent", title: "T", icon: "i", button: true, onClick() {} };
   let on = true;
   compat.buttonBar(() => (on ? button : null));
-  const hook = agganciati.get("getSceneControlButtons");
+  const hook = hooked.get("getSceneControlButtons");
   test("barra: hook agganciato col nome di v12", typeof hook === "function");
 
   const v12 = [{ name: "notes", tools: [] }, { name: "token", tools: [{ name: "select" }] }];
@@ -57,7 +57,7 @@ function test(name, real) {
 {
   const seen = [];
   compat.messageRendered((message, element) => seen.push([message, element]));
-  const hook = agganciati.get("renderChatMessage");
+  const hook = hooked.get("renderChatMessage");
   test("chat: hook agganciato col nome di v12", typeof hook === "function");
 
   const el = { style: {} };
@@ -77,19 +77,19 @@ function test(name, real) {
     condition: (actor) => actor?.name === "Zero",
     action: (actor) => open.push(actor)
   });
-  const hook = agganciati.get("getActorDirectoryEntryContext");
+  const hook = hooked.get("getActorDirectoryEntryContext");
   test("rubrica: hook agganciato col nome di v12", typeof hook === "function");
 
   const entries = [];
   hook({}, entries);
   const [entry] = entries;
   test("rubrica: una voce con nome e icona", entries.length === 1 && entry.name === "Apri" && entry.icon === "<i></i>");
-  let traduzione = "first";
-  compat.entryContactsActors({ name: () => traduzione, icon: "", condition: () => true, action() {} });
-  traduzione = "after";
-  const altre = [];
-  agganciati.get("getActorDirectoryEntryContext")({}, altre);
-  test("rubrica: un nome-funzione si chiede quando il menu si apre", altre[0]?.name === "after");
+  let translation = "first";
+  compat.entryContactsActors({ name: () => translation, icon: "", condition: () => true, action() {} });
+  translation = "after";
+  const other = [];
+  hooked.get("getActorDirectoryEntryContext")({}, other);
+  test("rubrica: un nome-funzione si chiede quando il menu si apre", other[0]?.name === "after");
   const li = (id) => ({ data: (key) => (key === "documentId" ? id : undefined) });
   test("rubrica: la condizione riceve l'attore", entry.condition(li("a1")) === true);
   test("rubrica: la condizione su un attore che non c'e' e' falsa", entry.condition(li("zz")) === false);
@@ -101,7 +101,7 @@ function test(name, real) {
 {
   let dai = true;
   compat.buttonSheet((actor) => (dai ? { label: "Agent", class: "c", icon: "i", action: () => actor } : null));
-  const hook = agganciati.get("getActorSheetHeaderButtons");
+  const hook = hooked.get("getActorSheetHeaderButtons");
   test("scheda: hook agganciato col nome di v12", typeof hook === "function");
 
   const buttons = [{ label: "Chiudi" }];
@@ -120,5 +120,5 @@ function test(name, real) {
   test("scheda: se chi crea il tasto torna null non si aggiunge niente", nothing.length === 0);
 }
 
-if (errori) process.exit(1);
-console.log(`verifica-compat: tutto a posto (${casi})`);
+if (errors) process.exit(1);
+console.log(`verifica-compat: tutto a posto (${cases})`);

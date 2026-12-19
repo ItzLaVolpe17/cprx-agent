@@ -136,7 +136,7 @@
     {{!-- ==================== SUONI E NOTIFICHE ====================== --}}
     {{#if set_sounds}}
     <div class="agent-rows">
-      {{#each setLeve}}
+      {{#each setToggles}}
       <button type="button" class="agent-row-status agent-set-toggle" data-action="settingsToggle" data-key="{{this.key}}">
         <span class="agent-set-toggle-text">
           <span class="agent-row-name">{{this.name}}</span>
@@ -202,7 +202,7 @@
           <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">{{this.maker}}{{#if this.monthly}} · {{localize "CPRX.SetMonthly"}}{{/if}}</span>
         </div>
-        {{#if ../canWrite}}{{#unless this.fissa}}
+        {{#if ../canWrite}}{{#unless this.fixed}}
         <div class="agent-entry-actions">
           <button type="button" data-action="uninstallApp" data-key="{{this.key}}">
             {{localize "CPRX.Uninstall"}}

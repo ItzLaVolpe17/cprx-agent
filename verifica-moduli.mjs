@@ -18,27 +18,27 @@
  *     node verifica-moduli.mjs
  */
 
-const agganciati = [];
+const hooked = [];
 
 /** Un oggetto che risponde a qualunque proprieta' e chiamata, senza fare niente. */
-const finto = (name) => new Proxy(function () {}, {
+const fake = (name) => new Proxy(function () {}, {
   get: (_, k) => {
     if (k === "then") return undefined;
     if (k === Symbol.toPrimitive) return () => "";
-    return finto(`${name}.${String(k)}`);
+    return fake(`${name}.${String(k)}`);
   },
-  apply: () => finto(`${name}()`),
-  construct: () => finto(`new ${name}`)
+  apply: () => fake(`${name}()`),
+  construct: () => fake(`new ${name}`)
 });
 
 class ApplicationV2 {}
 const api = { ApplicationV2, HandlebarsApplicationMixin: (Base) => class extends Base {} };
 globalThis.foundry = new Proxy({ applications: { api } }, {
-  get: (t, k) => (k in t ? t[k] : finto(`foundry.${String(k)}`))
+  get: (t, k) => (k in t ? t[k] : fake(`foundry.${String(k)}`))
 });
 globalThis.Hooks = {
-  on: (name) => agganciati.push(name),
-  once: (name) => agganciati.push(name),
+  on: (name) => hooked.push(name),
+  once: (name) => hooked.push(name),
   call() {},
   callAll() {}
 };
@@ -46,10 +46,10 @@ globalThis.window = globalThis;
 globalThis.addEventListener = () => {};
 for (const g of ["game", "ui", "CONFIG", "document", "canvas", "ChatMessage", "Actor",
   "Item", "Dialog", "TextEditor", "Roll", "AudioHelper", "renderTemplate", "fromUuid"]) {
-  if (!(g in globalThis)) globalThis[g] = finto(g);
+  if (!(g in globalThis)) globalThis[g] = fake(g);
 }
 
-const NECESSARI = ["init", "ready", "updateActor", "updateWorldTime", "createChatMessage",
+const REQUIRED = ["init", "ready", "updateActor", "updateWorldTime", "createChatMessage",
   "renderChatMessage", "getSceneControlButtons", "getActorDirectoryEntryContext",
   "getActorSheetHeaderButtons"];
 
@@ -61,9 +61,9 @@ try {
   process.exit(1);
 }
 
-const mancanti = NECESSARI.filter(n => !agganciati.includes(n));
-if (mancanti.length) {
-  console.error(`verifica-moduli: hook non agganciati: ${mancanti.join(", ")}`);
+const absent = REQUIRED.filter(n => !hooked.includes(n));
+if (absent.length) {
+  console.error(`verifica-moduli: hook non agganciati: ${absent.join(", ")}`);
   process.exit(1);
 }
-console.log(`verifica-moduli: tutto a posto (${agganciati.length} hook)`);
+console.log(`verifica-moduli: tutto a posto (${hooked.length} hook)`);

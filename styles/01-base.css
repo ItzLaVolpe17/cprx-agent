@@ -1391,13 +1391,13 @@
 
 /* La variante scarica: stessa forma, nessun riempimento. Serve ai comandi
    che stanno accanto al principale senza essere quello principale. */
-.cprx-agent .agent-shell button.agent-cta.scarica {
+.cprx-agent .agent-shell button.agent-cta.download {
   background: var(--agent-panel);
   color: var(--agent-faint);
   box-shadow: none;
 }
 
-.cprx-agent .agent-shell button.agent-cta.scarica:hover {
+.cprx-agent .agent-shell button.agent-cta.download:hover {
   background: var(--agent-relief);
   color: var(--agent-text);
   filter: none;
@@ -1490,7 +1490,7 @@
 /* La vetrina e' un `.agent-list` come gli altri: la scheda tonda la mette
    quello, qui restano solo il riquadro dell'immagine e la colonna del
    prezzo. */
-.cprx-agent .agent-article.caro { opacity: 0.42; }
+.cprx-agent .agent-article.expensive { opacity: 0.42; }
 
 /* Il riquadro dell'immagine e' sempre quadrato e sempre della stessa misura,
    anche quando l'immagine non c'e': un elenco dove le righe con l'icona

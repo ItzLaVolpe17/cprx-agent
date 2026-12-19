@@ -45,7 +45,7 @@ export function amThePostman() {
 }
 
 /** Le buste che ha cancellato il postino, dopo averle consegnate. */
-const CONSEGNATE = new Set();
+const DELIVERED = new Set();
 
 /**
  * Una busta cancellata da qualcun altro prima che il postino la consegnasse.
@@ -61,7 +61,7 @@ const CONSEGNATE = new Set();
 export async function saveEnvelopeDeleted(message) {
   const f = message.flags?.[MODULE];
   if (!f?.type || !amThePostman()) return false;
-  if (CONSEGNATE.delete(message.id)) return false;
+  if (DELIVERED.delete(message.id)) return false;
   await inQueue("postman", async () => {
     if (f.credit?.target) await applyCredit(f);
     if (f.apply?.target) await applyRemote(f);
@@ -114,13 +114,13 @@ export async function deliver(message) {
     // Una sfida archiviata ricorda se l'ha scritta davvero chi la firma: e'
     // quello che `esitoAutentico()` controlla prima di bruciare un Agent.
     // Il valore lo mette il postino, mai la busta.
-    delete entry.autentica;
-    if (f.type === TYPE.CHALLENGE) entry.autentica = labelFrom(message, f.fromActor);
+    delete entry.authentic;
+    if (f.type === TYPE.CHALLENGE) entry.authentic = labelFrom(message, f.fromActor);
 
     // In un gruppo i capi sono piu' di due: `aAttori` porta tutti gli altri
     // destinatari, e la copia va scritta sulla scheda di ognuno.
-    const coinvolti = [f.fromActor, f.toActor, ...(Array.isArray(f.toActors) ? f.toActors : [])];
-    for (const id of new Set(coinvolti.filter(Boolean))) {
+    const involved = [f.fromActor, f.toActor, ...(Array.isArray(f.toActors) ? f.toActors : [])];
+    for (const id of new Set(involved.filter(Boolean))) {
       const actor = game.actors.get(id);
       if (actor) await archive(actor, entry);
     }
@@ -151,11 +151,11 @@ export async function deliver(message) {
   // Una busta salvata dopo che qualcuno l'aveva gia' cancellata (vedi
   // `salvaBustaCancellata()`) non c'e' piu' da cancellare.
   if (!game.messages.has(message.id)) return;
-  CONSEGNATE.add(message.id);
+  DELIVERED.add(message.id);
   try {
     await message.delete();
   } catch (error) {
-    CONSEGNATE.delete(message.id);
+    DELIVERED.delete(message.id);
     console.warn("cprx-agent | busta non cancellabile:", error);
   }
 }
@@ -284,7 +284,7 @@ export function outcomeAuthentic(message, f) {
   for (const m of game.messages) {
     if (right(m.flags?.[MODULE]) && labelFrom(m, f.loser)) return true;
   }
-  return thread(game.actors.get(f.loser)).some(v => right(v) && v.autentica === true);
+  return thread(game.actors.get(f.loser)).some(v => right(v) && v.authentic === true);
 }
 
 /**

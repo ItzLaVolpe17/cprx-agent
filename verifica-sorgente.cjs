@@ -26,18 +26,18 @@ const PIECES = [
   "phone.js", "console.js", "compat.js", "agent.js"
 ];
 
-const CARTELLA = path.join(__dirname, "scripts");
+const FOLDER = path.join(__dirname, "scripts");
 
-const present = fs.readdirSync(CARTELLA).filter(f => f.endsWith(".js")).sort();
-const elencati = [...PIECES].sort();
-if (JSON.stringify(present) !== JSON.stringify(elencati)) {
+const present = fs.readdirSync(FOLDER).filter(f => f.endsWith(".js")).sort();
+const listed = [...PIECES].sort();
+if (JSON.stringify(present) !== JSON.stringify(listed)) {
   throw new Error(`verifica-sorgente: in scripts/ ci sono ${present.join(", ")}, `
-    + `ma l'elenco dei pezzi e' ${elencati.join(", ")}`);
+    + `ma l'elenco dei pezzi e' ${listed.join(", ")}`);
 }
 
 /** Un pezzo senza la testata e gli import, e senza `export`. */
 function body(file) {
-  let text = fs.readFileSync(path.join(CARTELLA, file), "utf8");
+  let text = fs.readFileSync(path.join(FOLDER, file), "utf8");
   const endImport = /^\} from "\.\/[^"]+";\n/gm;
   let last = null;
   for (let m; (m = endImport.exec(text));) last = m;

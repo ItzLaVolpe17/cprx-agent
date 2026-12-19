@@ -66,11 +66,11 @@ function flagChangesCpr(changes, category = "skill") {
   return { [game.system.id]: { changes: { cats, situational } } };
 }
 
-const EFFETTI = {
+const EFFECTS = {
   medscan: {
     icon: "icons/svg/regen.svg",
     label: "CPRX.EffectMedscan",
-    revocabile: true,
+    revocable: true,
     // I changes veri li mette il livello del consulto, non l'App.
     changes: () => []
   },
@@ -79,7 +79,7 @@ const EFFETTI = {
     label: "CPRX.EffectZiggurat",
     // La guida della citta' ce l'hai o non ce l'hai: non e' un buff a
     // tempo che qualcuno ti toglie, e' l'App che hai comprato.
-    revocabile: false,
+    revocable: false,
     changes: () => [
       { key: "bonuses.localExpert", mode: SUM, value: String(ZIGGURAT_BONUS), priority: null }
     ]
@@ -88,7 +88,7 @@ const EFFETTI = {
     icon: "icons/svg/book.svg",
     label: "CPRX.EffectBigIaaa",
     // Come Ziggurat: e' l'App che hai comprato, non un buff a tempo.
-    revocabile: false,
+    revocable: false,
     // Scrive la **differenza**, non il totale: il +2 di serie ce l'ha gia'
     // chi ha un Agent in mano, e non lo mette questo modulo. Sommare 3
     // qui vorrebbe dire +5 al tavolo.
@@ -116,10 +116,10 @@ function effectNostro(actor, key) {
 export async function turnOnEffect(actor, key, {
   description = "", seconds = null, changes = null
 } = {}) {
-  const def = EFFETTI[key];
+  const def = EFFECTS[key];
   if (!def || !actor?.isOwner) return false;
 
-  await turnOffEffect(actor, key, { forza: true });
+  await turnOffEffect(actor, key, { strength: true });
 
   const data = {
     img: def.icon,
@@ -153,8 +153,8 @@ export async function turnOnEffect(actor, key, {
   }
 }
 
-export async function turnOffEffect(actor, key, { forza = false } = {}) {
-  if (!forza && EFFETTI[key]?.revocabile === false) return false;
+export async function turnOffEffect(actor, key, { strength = false } = {}) {
+  if (!strength && EFFECTS[key]?.revocable === false) return false;
   const effect = effectNostro(actor, key);
   if (!effect || !actor?.isOwner) return false;
 
@@ -181,9 +181,9 @@ export async function burnAgent(actor) {
 
   if (!haAgentInternal(actor)) return consequences;
 
-  const ferita = await applyConcussion(actor);
-  consequences.push(ferita
-    ? game.i18n.format("CPRX.OutcomeConcussion", { name: actor.name, ferita })
+  const wound = await applyConcussion(actor);
+  consequences.push(wound
+    ? game.i18n.format("CPRX.OutcomeConcussion", { name: actor.name, wound })
     : game.i18n.format("CPRX.OutcomeConcussionByHand", { name: actor.name }));
   return consequences;
 }

@@ -46,14 +46,14 @@ export const methods = {
     // Cosa parte verso la Ziggurat. Ogni riga e' un dato che l'Agent ha
     // davvero: niente traffico inventato, niente numeri a caso.
     const rows = telemetryIaaa({
-      ricerche: Array.isArray(data.recent) ? data.recent : [],
+      searches: Array.isArray(data.recent) ? data.recent : [],
       contacts: readEntries(this.actor, "contacts").length,
       mail: thread(this.actor).filter(v => v.type === TYPE.EMAIL && normalizeNumber(v.from) === mio).length,
       post: mio ? gardenPatch().filter(v => normalizeNumber(v.number) === mio).length : 0,
       gps: !!this.actor.getFlag(MODULE, "gps")
     }).map(r => ({
       icon: {
-        ricerca: "fa-solid fa-magnifying-glass", contacts: "fa-solid fa-address-book",
+        search: "fa-solid fa-magnifying-glass", contacts: "fa-solid fa-address-book",
         mail: "fa-solid fa-envelope", garden: APP_PURCHASABLE.garden.icon,
         gps: "fa-solid fa-location-dot", gpsOff: "fa-solid fa-location-dot"
       }[r.type],
@@ -88,7 +88,7 @@ export const actions = {
     await this.actor.setFlag(MODULE, "bigiaaa", { on });
 
     if (on) await turnOnEffect(this.actor, "bigiaaa");
-    else await turnOffEffect(this.actor, "bigiaaa", { forza: true });
+    else await turnOffEffect(this.actor, "bigiaaa", { strength: true });
 
     this.render();
   },

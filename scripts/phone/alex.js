@@ -49,7 +49,7 @@ export const methods = {
    * l'App sa dire e' quante voci ha trovato e in quali categorie.
    */
   _contextAlex() {
-    const text = (this.status.ricerca ?? "").trim();
+    const text = (this.status.search ?? "").trim();
     const category = this.status.alexCategory ?? "";
     const db = zigguratDb();
     const garden = gardenPatch();
@@ -101,7 +101,7 @@ export const methods = {
 
     return {
       viewAlex: true,
-      ricerca: this.status.ricerca ?? "",
+      search: this.status.search ?? "",
       alexBonus: bonusLibrarySearch(this.actor),
       alexBig: statusBigIaaa(this.actor),
       alexHaDb: db.length + garden.length + calendar.length > 0,
@@ -121,11 +121,11 @@ export const methods = {
       // il VD lo sceglie il master, l'App dice dove arriva il numero.
       alexLast: last ? {
         total: last.total,
-        dettaglio: `${last.die} + ${last.modifier}`,
+        detail: `${last.die} + ${last.modifier}`,
         search: last.search,
         when: momentText(moment(last)),
         thresholds: DV_LEVELS.map(l => ({
-          dv: l.dv, name: game.i18n.localize(l.key), superata: last.total >= l.dv
+          dv: l.dv, name: game.i18n.localize(l.key), passed: last.total >= l.dv
         }))
       } : null
     };
@@ -144,14 +144,14 @@ export const actions = {
    * IAAA installata.
    */
   async _onAlexSearch() {
-    this.status.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
+    this.status.search = this.element.querySelector('[name="search"]')?.value ?? "";
     this.status.alexCategory = "";
     this._scroll = 0;
     // Le ricerche recenti stanno sulla scheda: si scrivono solo se e' tua.
-    if (this.canWrite && this.status.ricerca.trim()) {
+    if (this.canWrite && this.status.search.trim()) {
       const data = this.actor.getFlag(MODULE, "alex") ?? {};
       await this.actor.setFlag(MODULE, "alex", {
-        ...data, recent: addRecent(data.recent, this.status.ricerca, timeWorld())
+        ...data, recent: addRecent(data.recent, this.status.search, timeWorld())
       });
     }
     this.render();
@@ -160,11 +160,11 @@ export const actions = {
   /** Una categoria del Database Urbano, o una ricerca recente. */
   _onAlexShortcut(event, target) {
     if (target.dataset.category !== undefined) {
-      const stessa = this.status.alexCategory === target.dataset.category;
-      this.status.alexCategory = stessa ? "" : target.dataset.category;
-      this.status.ricerca = "";
+      const same = this.status.alexCategory === target.dataset.category;
+      this.status.alexCategory = same ? "" : target.dataset.category;
+      this.status.search = "";
     } else {
-      this.status.ricerca = target.dataset.text ?? "";
+      this.status.search = target.dataset.text ?? "";
       this.status.alexCategory = "";
     }
     this._scroll = 0;
@@ -173,7 +173,7 @@ export const actions = {
 
   /** Torna alla schermata d'apertura di Alex. */
   _onAlexClear() {
-    this.status.ricerca = "";
+    this.status.search = "";
     this.status.alexCategory = "";
     this._scroll = 0;
     this.render();
@@ -192,14 +192,14 @@ export const actions = {
       const data = this.actor.getFlag(MODULE, "alex") ?? {};
       await this.actor.setFlag(MODULE, "alex", { ...data, last: {
         total: roll.total, die: roll.die, modifier: roll.modifier, bonus,
-        search: (this.status.ricerca ?? "").trim(), when: now(), world: timeWorld()
+        search: (this.status.search ?? "").trim(), when: now(), world: timeWorld()
       } });
     }
 
     await announce(this.actor, "fa-solid fa-magnifying-glass-chart",
       APP_PURCHASABLE.alex.name,
       game.i18n.format("CPRX.AlexRollResult", {
-        search: (this.status.ricerca ?? "").trim() || game.i18n.localize("CPRX.AlexWithoutKey"),
+        search: (this.status.search ?? "").trim() || game.i18n.localize("CPRX.AlexWithoutKey"),
         total: roll.total,
         die: roll.die,
         modifier: roll.modifier,

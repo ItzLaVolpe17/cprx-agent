@@ -160,13 +160,13 @@ export const actions = {
     const minutes = Math.max(1, Math.floor(Number(shard.duration) || 1));
     const advanced = await advanceTime(minutes * 60);
 
-    const accesi = BD_FILTERS.filter(c => status.filters[c])
+    const lit = BD_FILTERS.filter(c => status.filters[c])
       .map(c => game.i18n.localize(`CPRX.BdFilter${c.charAt(0).toUpperCase()}${c.slice(1)}`));
 
     const rows = [
       shard.text || game.i18n.localize("CPRX.BdWithoutText"),
       game.i18n.format("CPRX.BdSenses", {
-        senses: accesi.length ? accesi.join(", ") : game.i18n.localize("CPRX.BdNoSense")
+        senses: lit.length ? lit.join(", ") : game.i18n.localize("CPRX.BdNoSense")
       })
     ];
 

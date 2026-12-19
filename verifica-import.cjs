@@ -22,7 +22,7 @@ try {
   ({ Linter } = require("eslint"));
 } catch {
   console.error("verifica-import: ESLint non trovato. Installalo fuori dal repository "
-    + "(npm install --prefix <cartella> eslint@9.17.0) e passalo con NODE_PATH.");
+    + "(npm install --prefix <folder> eslint@9.17.0) e passalo con NODE_PATH.");
   process.exit(1);
 }
 
@@ -31,37 +31,37 @@ try {
  * unico, prima della divisione. Chi ne usa uno nuovo (`setTimeout`,
  * `navigator`…) lo aggiunge qui.
  */
-const GLOBALI = [
+const GLOBALS = [
   "foundry", "game", "ui", "canvas", "Hooks", "ChatMessage", "Roll",
   "FilePicker", "fromUuid", "CSS", "console", "document", "window",
   // Del browser: il file dell'esportazione e gli appunti del riepilogo.
   "Blob", "URL", "navigator"
 ];
 
-const cartella = path.join(__dirname, "scripts");
+const folder = path.join(__dirname, "scripts");
 const linter = new Linter({ configType: "flat" });
-const configurazione = [{
+const configuration = [{
   languageOptions: {
     ecmaVersion: 2024,
     sourceType: "module",
-    globals: Object.fromEntries(GLOBALI.map(g => [g, "readonly"]))
+    globals: Object.fromEntries(GLOBALS.map(g => [g, "readonly"]))
   },
   rules: { "no-undef": "error" }
 }];
 
-let errori = 0;
+let errors = 0;
 // Anche le sottocartelle: i metodi delle finestre stanno in scripts/finestra/
 // e scripts/master/, e un import che manca li' e' lo stesso import che manca.
-const pieces = fs.readdirSync(cartella, { recursive: true })
+const pieces = fs.readdirSync(folder, { recursive: true })
   .map(f => f.split(path.sep).join("/"))
   .filter(f => f.endsWith(".js")).sort();
 for (const file of pieces) {
-  const messages = linter.verify(fs.readFileSync(path.join(cartella, file), "utf8"), configurazione);
+  const messages = linter.verify(fs.readFileSync(path.join(folder, file), "utf8"), configuration);
   for (const m of messages) {
-    errori += 1;
+    errors += 1;
     console.error(`${file}:${m.line} ${m.fatal ? "error" : "manca l'import di"} ${m.fatal ? m.message : m.message.split("'")[1]}`);
   }
 }
 
-if (errori) process.exit(1);
+if (errors) process.exit(1);
 console.log("verifica-import: tutto a posto");

@@ -74,7 +74,7 @@ export const methods = {
     // stato cancellato si torna al feed.
     const open = openId ? all.find(v => v.id === openId) : null;
     if (open) {
-      const principale = post(open);
+      const main = post(open);
       const replies = (Array.isArray(open.comments) ? open.comments : []).map(c => ({
         id: c.id,
         ...author(c),
@@ -85,7 +85,7 @@ export const methods = {
       return {
         viewGarden: true,
         gardenOpen: true,
-        gardenPost: { ...principale, data: momentText(moment(open)) },
+        gardenPost: { ...main, data: momentText(moment(open)) },
         gardenReplies: replies,
         gardenHaReplies: replies.length > 0,
         gardenCanWrite: puo,

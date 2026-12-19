@@ -50,7 +50,7 @@
     {{#if transfer.chosen}}
     <p class="agent-step {{#if transfer.amount}}done{{/if}}"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
     <div class="agent-pills">
-      {{#each transfer.importi}}
+      {{#each transfer.amounts}}
       <button type="button" class="agent-pill {{#if this.chosen}}active{{/if}}"
               data-action="transferAmount" data-amount="{{this.value}}">{{this.label}}</button>
       {{/each}}
@@ -66,7 +66,7 @@
     <p class="agent-step"><span>3</span> {{localize "CPRX.StepWhy"}}</p>
     <input type="text" name="reason" value="{{transfer.reason}}" placeholder="{{localize 'CPRX.StepWhyNote'}}" />
 
-    <button type="button" class="agent-cta {{#unless transfer.ready}}scarica{{/unless}}" data-action="{{#if bankRequest}}bankRequest{{else}}bankSend{{/if}}"
+    <button type="button" class="agent-cta {{#unless transfer.ready}}download{{/unless}}" data-action="{{#if bankRequest}}bankRequest{{else}}bankSend{{/if}}"
             data-transfer-cta data-format="{{transfer.format}}" data-chi="{{transfer.who}}">{{transfer.label}}</button>
     {{#if transfer.ask}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}
@@ -94,7 +94,7 @@
       <div class="agent-card-basso">
         <span class="agent-card-holder">
           <span class="agent-card-number">{{numberCard}}</span>
-          <span class="agent-card-name">{{intestatario}}</span>
+          <span class="agent-card-name">{{holder}}</span>
         </span>
         <span class="agent-card-expiry">
           <span class="agent-label">{{localize "CPRX.BankExpiry"}}</span>
@@ -268,7 +268,7 @@
     <div class="agent-day">
       <div class="agent-day-top">
         <span class="agent-label">{{this.day}}</span>
-        <span class="agent-day-balance {{#unless this.positivo}}outgoing{{/unless}}">{{this.balanceText}}</span>
+        <span class="agent-day-balance {{#unless this.positive}}outgoing{{/unless}}">{{this.balanceText}}</span>
       </div>
       <ul class="agent-list">
         {{#each this.rows}}

@@ -13,7 +13,7 @@ const vm = require("vm");
 
 const source = require("./verifica-sorgente.cjs");
 
-function estrai(name) {
+function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-sessione: ${name}() non c'e' piu' nel modulo`);
   const end = source.indexOf("\n}\n", m.index);
@@ -21,7 +21,7 @@ function estrai(name) {
   return source.slice(m.index, end + 3);
 }
 
-function costante(name) {
+function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
   if (!m) throw new Error(`verifica-sessione: la costante ${name} non c'e' piu'`);
   return m[0];
@@ -29,17 +29,17 @@ function costante(name) {
 
 const context = {};
 vm.runInNewContext(
-  [costante("TYPE"), estrai("summarySession")].join("\n")
+  [constant("TYPE"), extract("summarySession")].join("\n")
     + "\nthis.export = { summarySession };",
   context);
 const { summarySession } = context.export;
 
-let falliti = 0;
+let failed = 0;
 let doneCount = 0;
 function test(name, condition) {
   doneCount += 1;
   if (condition) return;
-  falliti += 1;
+  failed += 1;
   console.error(`FALLITO  ${name}`);
 }
 
@@ -85,11 +85,11 @@ test("una sfida non e' corrispondenza da contare", r.sms.received + r.mail.recei
 test("soldi e REP dalla fotografia", r.deltaEddies === 400 && r.deltaRep === 1);
 test("e' stato attivo", r.enabled === true);
 
-const fermo = summarySession({ id: io, bank, thread, eddies: { start: 10, ora: 10 } }, START + 1000);
+const still = summarySession({ id: io, bank, thread, eddies: { start: 10, ora: 10 } }, START + 1000);
 test("dopo l'ultima voce non resta niente",
-  fermo.movements.length === 0 && fermo.calls === 0 && fermo.sms.sent === 0);
-test("soldi fermi non sono attivita'", fermo.deltaEddies === 0 && fermo.enabled === false);
-test("senza fotografia la REP non si sa", fermo.deltaRep === null);
+  still.movements.length === 0 && still.calls === 0 && still.sms.sent === 0);
+test("soldi fermi non sono attivita'", still.deltaEddies === 0 && still.enabled === false);
+test("senza fotografia la REP non si sa", still.deltaRep === null);
 
 const fresh = summarySession({
   id: "a9", eddies: { start: undefined, ora: 500 }, rep: { start: null, ora: 2 }
@@ -98,7 +98,7 @@ test("chi e' entrato nel tavolo dopo l'inizio non ha differenze inventate",
   fresh.deltaEddies === null && fresh.deltaRep === null && fresh.enabled === false);
 test("e i registri mancanti non rompono niente", fresh.movements.length === 0 && fresh.calls === 0);
 
-console.log(falliti
-  ? `verifica-sessione: ${falliti} su ${doneCount} falliti`
+console.log(failed
+  ? `verifica-sessione: ${failed} su ${doneCount} falliti`
   : `verifica-sessione: tutto a posto (${doneCount})`);
-process.exit(falliti ? 1 : 0);
+process.exit(failed ? 1 : 0);

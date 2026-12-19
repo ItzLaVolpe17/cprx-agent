@@ -124,8 +124,8 @@ function opGarden(entries, op) {
       const entry = find();
       if (!entry || !op.number) return null;
       const hearts = Array.isArray(entry.hearts) ? entry.hearts : [];
-      const presente = hearts.includes(op.number);
-      if (!!op.on === presente) return null;
+      const present = hearts.includes(op.number);
+      if (!!op.on === present) return null;
       const added = op.on ? [...hearts, op.number] : hearts.filter(n => n !== op.number);
       return entries.map(v => (v.id === entry.id ? { ...v, hearts: added } : v));
     }

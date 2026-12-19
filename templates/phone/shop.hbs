@@ -13,13 +13,13 @@
           cosa. --}}
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" name="ricerca" value="{{ricerca}}" placeholder="{{localize 'CPRX.Search'}}" />
+      <input type="text" name="search" value="{{search}}" placeholder="{{localize 'CPRX.Search'}}" />
       <button type="button" class="agent-only-icon" data-action="search" title="{{localize 'CPRX.Search'}}">
         <i class="fa-solid fa-arrow-right"></i>
       </button>
     </div>
 
-    {{#if caricamento}}
+    {{#if loading}}
     {{!-- Il catalogo si sta ancora costruendo: la Vetrina dice a che punto
           e' e si ridisegna da sola quando ha finito. I numeri li aggiorna
           un timer sul DOM, non un ridisegno. --}}
@@ -28,7 +28,7 @@
       <p>{{localize "CPRX.IndexingCatalogs"}}</p>
       <div class="agent-shop-bar" data-catalog-bar style="--full: 0%"><span></span></div>
       <span class="agent-label">
-        <span data-catalog-done>{{caricamento.done}}</span> / <span data-catalog-totals>{{caricamento.totals}}</span>
+        <span data-catalog-done>{{loading.done}}</span> / <span data-catalog-totals>{{loading.totals}}</span>
         {{localize "CPRX.ShopCompendiums"}}
       </span>
     </div>
@@ -49,7 +49,7 @@
       {{#each categories}}
       <button type="button" class="agent-department" data-action="chooseCategory" data-type="{{this.type}}">
         <span class="agent-department-name">{{this.label}}</span>
-        <span class="agent-department-count">{{this.conteggio}}</span>
+        <span class="agent-department-count">{{this.count}}</span>
       </button>
       {{/each}}
     </div>
@@ -73,9 +73,9 @@
 
     {{#if haUnder}}
     <div class="agent-packs agent-under">
-      {{#each sottocategorie}}
+      {{#each subcategories}}
       <button type="button" class="agent-tab {{#if this.active}}active{{/if}}"
-              data-action="chooseSubcategory" data-under="{{this.value}}">{{this.label}} <b>{{this.conteggio}}</b></button>
+              data-action="chooseSubcategory" data-under="{{this.value}}">{{this.label}} <b>{{this.count}}</b></button>
       {{/each}}
     </div>
     {{/if}}
@@ -84,7 +84,7 @@
     <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
     {{else}}
     <div class="agent-section-row">
-      <span class="agent-label">{{howManyMostrati}} / {{total}}</span>
+      <span class="agent-label">{{howManyShown}} / {{total}}</span>
       <span class="agent-rule"></span>
     </div>
     {{/if}}
@@ -95,7 +95,7 @@
           stessa domanda: quanto costa e se lo trovi. --}}
     <ul class="agent-list agent-shop">
       {{#each articles}}
-      <li class="agent-entry agent-article {{#if this.tooMuchCaro}}caro{{/if}}">
+      <li class="agent-entry agent-article {{#if this.tooMuchExpensive}}expensive{{/if}}">
         <span class="agent-article-photo">
           {{#if this.image}}<img src="{{this.image}}" alt="" />{{else}}IMG{{/if}}
         </span>
@@ -112,7 +112,7 @@
         {{#if ../canWrite}}
         <button type="button" class="agent-only-icon agent-round-small" data-action="buy" data-uuid="{{this.uuid}}"
                 title="{{localize 'CPRX.Buy'}}"
-                {{#unless this.acquistabile}}disabled{{/unless}}{{#if this.tooMuchCaro}} disabled{{/if}}>
+                {{#unless this.purchasable}}disabled{{/unless}}{{#if this.tooMuchExpensive}} disabled{{/if}}>
           <i class="fa-solid fa-cart-plus"></i>
         </button>
         {{/if}}
@@ -120,7 +120,7 @@
       {{/each}}
     </ul>
 
-    {{#if troncato}}
+    {{#if truncated}}
     <p class="agent-empty">{{localize "CPRX.TooManyResults"}}</p>
     {{/if}}
     {{/if}}

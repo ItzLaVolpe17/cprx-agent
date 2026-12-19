@@ -36,7 +36,7 @@
     <div class="agent-pricelist">
       {{#each levels}}
       <button type="button" class="agent-pricelist-entry {{#if this.chosen}}chosen{{/if}}"
-              data-action="medscanLevel" data-level="{{this.key}}" {{#if this.tooMuchCaro}}disabled{{/if}}>
+              data-action="medscanLevel" data-level="{{this.key}}" {{#if this.tooMuchExpensive}}disabled{{/if}}>
         <span class="agent-pricelist-head">
           <span class="agent-pricelist-name">{{this.label}}</span>
           <span class="agent-pricelist-price">
@@ -44,7 +44,7 @@
           </span>
         </span>
         <span class="agent-pricelist-uses">{{this.uses}}</span>
-        <span class="agent-label">+{{this.bonus}} · {{this.hours}} h{{#if this.tooMuchCaro}} · {{localize "CPRX.MoneyInsufficient"}}{{/if}}</span>
+        <span class="agent-label">+{{this.bonus}} · {{this.hours}} h{{#if this.tooMuchExpensive}} · {{localize "CPRX.MoneyInsufficient"}}{{/if}}</span>
       </button>
       {{/each}}
     </div>
@@ -88,7 +88,7 @@
     {{/if}}
     {{/if}}
 
-    <button type="button" class="agent-cta {{#unless medReady}}scarica{{/unless}}"
+    <button type="button" class="agent-cta {{#unless medReady}}download{{/unless}}"
             data-action="medscanRequest" data-level="{{medChoice}}">
       <i class="fa-solid fa-kit-medical"></i> {{medLabel}}
     </button>

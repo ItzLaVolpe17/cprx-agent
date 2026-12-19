@@ -100,11 +100,11 @@ export function weekOfYear(date = null) {
   // Al giovedi' della stessa settimana, con la settimana che parte lunedi'.
   g.setUTCDate(g.getUTCDate() - ((g.getUTCDay() + 6) % 7) + 3);
 
-  const firstGiovedi = new Date(Date.UTC(g.getUTCFullYear(), 0, 4));
-  firstGiovedi.setUTCDate(
-    firstGiovedi.getUTCDate() - ((firstGiovedi.getUTCDay() + 6) % 7) + 3);
+  const firstThursday = new Date(Date.UTC(g.getUTCFullYear(), 0, 4));
+  firstThursday.setUTCDate(
+    firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3);
 
-  return 1 + Math.round((g - firstGiovedi) / (7 * 86400000));
+  return 1 + Math.round((g - firstThursday) / (7 * 86400000));
 }
 
 /**
@@ -157,8 +157,8 @@ export const ACTIVITY = {
  * pura si puo' provare: `verifica-tempo.cjs` la esegue davvero, questa,
  * non una sua copia.
  */
-export function gridMonth(margin = 0, riferimento = null) {
-  const today = riferimento ?? instant();
+export function gridMonth(margin = 0, reference = null) {
+  const today = reference ?? instant();
   const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + margin, 1));
 
   // Il giorno zero del mese seguente e' l'ultimo di questo: e' cosi' che si
@@ -221,8 +221,8 @@ export function timeFromDate(day, hour = "00:00") {
  * qualche giorno all'anno, e dopo un po' il primo del mese non cade piu' il
  * primo del mese.
  */
-export function secondsToMonthNext(riferimento = null) {
-  const ora = riferimento ?? instant();
+export function secondsToMonthNext(reference = null) {
+  const ora = reference ?? instant();
   const next = Date.UTC(ora.getUTCFullYear(), ora.getUTCMonth() + 1, 1);
   return Math.round((next - ora.getTime()) / 1000);
 }
@@ -307,7 +307,7 @@ export function noticesOf(actor) {
  * mese. Serve a sapere quanti canoni addebitare quando il master salta un
  * trimestre in un colpo solo.
  */
-function monthsScavalcati(first, after) {
+function monthsCrossed(first, after) {
   const a = instant(first);
   const b = instant(after);
   return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth());
@@ -343,26 +343,26 @@ export async function timeAdvanced(fresh, delta, options = {}) {
   if (!(delta > 0)) return;
 
   const first = fresh - delta;
-  const settimane = weekOfGame(fresh) - weekOfGame(first);
-  const months = Math.min(monthsScavalcati(first, fresh), MONTHS_MAX_IN_A_HIT);
-  const automatico = game.settings.get(MODULE, "monthsAuto") !== false;
+  const weeks = weekOfGame(fresh) - weekOfGame(first);
+  const months = Math.min(monthsCrossed(first, fresh), MONTHS_MAX_IN_A_HIT);
+  const automatic = game.settings.get(MODULE, "monthsAuto") !== false;
 
-  for (let i = 0; i < months && automatico; i += 1) {
+  for (let i = 0; i < months && automatic; i += 1) {
     const outcome = await collectMonth({ reason: game.i18n.localize("CPRX.HomeReason") });
     ui.notifications.info(game.i18n.format("CPRX.HomeCollected", outcome));
   }
 
-  if (settimane <= 0 && !(months > 0 && automatico)) return;
+  if (weeks <= 0 && !(months > 0 && automatic)) return;
 
   const date = formatDate(instant(fresh));
   for (const actor of listPlayers()) {
-    if (months > 0 && automatico) {
+    if (months > 0 && automatic) {
       await markNotice(actor, {
         genre: "month",
         title: game.i18n.localize("CPRX.NoticeMonth"),
         text: game.i18n.format("CPRX.NoticeMonthText", { date })
       });
-    } else if (settimane > 0) {
+    } else if (weeks > 0) {
       await markNotice(actor, {
         genre: "week",
         title: game.i18n.localize("CPRX.NoticeWeek"),

@@ -128,8 +128,8 @@ export const methods = {
   _handleBanner(banner) {
     if (!banner) return;
     const node = this.element.querySelector(".agent-banner");
-    if (this._bannerAnimata === banner.when) node?.classList.add("stop");
-    this._bannerAnimata = banner.when;
+    if (this._bannerAnimated === banner.when) node?.classList.add("stop");
+    this._bannerAnimated = banner.when;
 
     if (this._timerBanner && this._timerBannerFor === banner.when) return;
     window.clearTimeout(this._timerBanner);

@@ -19,7 +19,7 @@ import {
   lodgings, eCorporate, labelHousing, statusHousing, foods
 } from "../housing.js";
 import {
-  HQ_COST, HQ_UPGRADES, HQ_PROPOSALS_MASSIME, bonusMorale, opHq,
+  HQ_COST, HQ_UPGRADES, HQ_PROPOSALS_MAX, bonusMorale, opHq,
   boostsMax, proposalsHq, statusHq, textLogHq
 } from "../hq.js";
 
@@ -63,8 +63,8 @@ export const methods = {
         built,
         level,
         max,
-        multiplo: max > 1,
-        completa: built && level >= max,
+        multiple: max > 1,
+        complete: built && level >= max,
         type,
         // Il tasto dice cosa fai: proporre di costruire, di potenziare, o
         // che la proposta c'e' gia' (di chi).
@@ -106,7 +106,7 @@ export const methods = {
           { name: game.i18n.localize(`CPRX.Hq_${p.key}`) })
       })),
       haProposals: proposals.length > 0,
-      tooManyProposals: mie.length >= HQ_PROPOSALS_MASSIME,
+      tooManyProposals: mie.length >= HQ_PROPOSALS_MAX,
       log,
       haLog: log.length > 0
     };
@@ -146,7 +146,7 @@ export const methods = {
 
       // Il mese si paga anche a mano: con l'automatismo spento e' l'unico
       // modo, e con l'automatismo acceso serve a saldare un arretrato.
-      canPagare: this.canWrite && !status.corporate && status.total > 0
+      canPay: this.canWrite && !status.corporate && status.total > 0
         && (eddies.value ?? 0) >= status.total,
       // Il canone puo' non scattare da solo: se il tavolo ha spento
       // l'automatismo va detto qui, altrimenti uno guarda il totale e si
@@ -168,7 +168,7 @@ export const methods = {
       })),
       eddies: eddies.value,
       eddiesKnown: eddies.value !== null,
-      scoperto: eddies.value !== null && status.total > eddies.value,
+      uncovered: eddies.value !== null && status.total > eddies.value,
       haArrears: status.arrears > 0,
       lastText: status.lastPayment
         ? dayOf(moment({ world: status.lastPaymentWorld }),
@@ -228,7 +228,7 @@ export const actions = {
     if (proposalsHq().some(p => p.key === key && p.type === type)) return;
 
     const current = this.actor.getFlag(MODULE, "hqProposals") ?? [];
-    if (current.length >= HQ_PROPOSALS_MASSIME) {
+    if (current.length >= HQ_PROPOSALS_MAX) {
       ui.notifications.warn(game.i18n.localize("CPRX.HqTooManyProposals"));
       return;
     }

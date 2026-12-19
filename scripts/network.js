@@ -60,24 +60,24 @@ export function nameForNumber(actor, number) {
  * lo stesso, a meno che nel frattempo qualcuno non se lo sia preso. Con
  * `forza` si pesca a caso, per cambiare numero dopo che ti hanno scoperto.
  */
-export async function assignNumber(actor, { forza = false } = {}) {
+export async function assignNumber(actor, { strength = false } = {}) {
   if (!actor?.isOwner) return numberOf(actor);
-  if (!forza && numberOf(actor)) return numberOf(actor);
+  if (!strength && numberOf(actor)) return numberOf(actor);
 
-  const usati = contactsNumbers();
-  usati.delete(numberOf(actor));
+  const used = contactsNumbers();
+  used.delete(numberOf(actor));
   // I numeri dei PNG del master non hanno una scheda, ma sono presi lo
   // stesso: due capi con un numero solo vorrebbero dire posta a caso.
-  for (const n of numbersMaster()) usati.set(n, null);
+  for (const n of numbersMaster()) used.set(n, null);
 
   let seed = 0;
   for (const char of actor.id) seed = (seed * 31 + char.charCodeAt(0)) % 10000;
-  if (forza) seed = Math.floor(Math.random() * 10000);
+  if (strength) seed = Math.floor(Math.random() * 10000);
 
   const prefix = prefixNumbers();
   for (let step = 0; step < 10000; step++) {
     const candidate = `${prefix}-${String((seed + step) % 10000).padStart(4, "0")}`;
-    if (usati.has(candidate)) continue;
+    if (used.has(candidate)) continue;
     await actor.setFlag(MODULE, "number", candidate);
     return candidate;
   }
@@ -99,8 +99,8 @@ export async function assignNumber(actor, { forza = false } = {}) {
 export function applyThemeTo(element) {
   if (!element) return;
 
-  for (const classe of [...element.classList]) {
-    if (classe.startsWith("theme-")) element.classList.remove(classe);
+  for (const kind of [...element.classList]) {
+    if (kind.startsWith("theme-")) element.classList.remove(kind);
   }
   const theme = game.settings.get(MODULE, "theme");
   element.classList.add(`theme-${THEMES[theme] ? theme : "night"}`);
@@ -111,7 +111,7 @@ export function applyThemeTo(element) {
 }
 
 /** Utenti che devono vedere il messaggio: i GM piu' i proprietari coinvolti. */
-export function ascoltatori(...actors) {
+export function listeners(...actors) {
   const ids = new Set();
   for (const user of game.users) {
     if (user.isGm) { ids.add(user.id); continue; }

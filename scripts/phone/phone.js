@@ -65,7 +65,7 @@ export const methods = {
       sheetFavorites: !openContact && sheet === "favorites",
       phoneSheets: [
         { key: "favorites", icon: "fa-solid fa-star", label: game.i18n.localize("CPRX.PhoneFavorites"), active: !openContact && sheet === "favorites" },
-        { key: "recent", icon: "fa-solid fa-clock-rotate-left", label: game.i18n.localize("CPRX.Recent"), active: !openContact && sheet === "recent", conteggio: callsMissed(this.actor) },
+        { key: "recent", icon: "fa-solid fa-clock-rotate-left", label: game.i18n.localize("CPRX.Recent"), active: !openContact && sheet === "recent", count: callsMissed(this.actor) },
         { key: "contacts", icon: APP.contacts.icon, label: game.i18n.localize("CPRX.AppContacts"), active: !openContact && sheet === "contacts" },
         { key: "keypad", icon: "fa-solid fa-grip", label: game.i18n.localize("CPRX.PhoneKeypad"), active: !openContact && sheet === "keypad" }
       ]
@@ -138,7 +138,7 @@ export const methods = {
    */
   _contextContacts(onlyFavorites = false) {
     const hiddenNumbers = numbersHidden(this.actor);
-    const search = onlyFavorites ? "" : (this.status.ricerca ?? "").trim().toLowerCase();
+    const search = onlyFavorites ? "" : (this.status.search ?? "").trim().toLowerCase();
 
     const contacts = readEntries(this.actor, "contacts")
       .filter(v => !onlyFavorites || v.favorite)
@@ -164,9 +164,9 @@ export const methods = {
     return {
       contacts,
       haContacts: contacts.length > 0,
-      mostraContacts: true,
+      showContacts: true,
       onlyFavorites,
-      ricerca: search ? (this.status.ricerca ?? "") : "",
+      search: search ? (this.status.search ?? "") : "",
       // Due elenchi vuoti diversi: «non hai contatti» e «non ne hai messo
       // nessuno fra i preferiti» non sono lo stesso problema.
       emptyContacts: game.i18n.localize(

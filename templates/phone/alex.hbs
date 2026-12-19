@@ -10,7 +10,7 @@
 
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" name="ricerca" value="{{ricerca}}"
+      <input type="text" name="search" value="{{search}}"
              placeholder="{{localize 'CPRX.AlexSearch'}}" />
       <button type="button" class="agent-only-icon" data-action="alexSearch"
               title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-arrow-right"></i></button>
@@ -85,10 +85,10 @@
       <span class="agent-rule"></span>
       <span class="agent-label on">{{alexLast.total}}</span>
     </div>
-    <p class="agent-note">{{#if alexLast.search}}«{{alexLast.search}}» · {{/if}}{{alexLast.dettaglio}} · {{alexLast.when}}</p>
+    <p class="agent-note">{{#if alexLast.search}}«{{alexLast.search}}» · {{/if}}{{alexLast.detail}} · {{alexLast.when}}</p>
     <div class="agent-alex-thresholds">
       {{#each alexLast.thresholds}}
-      <span class="agent-alex-threshold {{#if this.superata}}superata{{/if}}">
+      <span class="agent-alex-threshold {{#if this.passed}}passed{{/if}}">
         <b>{{this.dv}}</b> {{this.name}}
       </span>
       {{/each}}

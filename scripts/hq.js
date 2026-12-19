@@ -39,26 +39,26 @@ import {
 export const HQ_COST = 40;
 
 export const HQ_UPGRADES = {
-  autorimessa: { boosts: 1 },
-  addestramento: { boosts: 1 },
-  infermeria: { boosts: 1 },
-  laboratorio: { boosts: 1 },
-  lavagna: { boosts: 1 },
+  garage: { boosts: 1 },
+  training: { boosts: 1 },
+  infirmary: { boosts: 1 },
+  laboratory: { boosts: 1 },
+  whiteboard: { boosts: 1 },
   workstation: { boosts: 1 },
-  prigione: { boosts: 1 },
+  prison: { boosts: 1 },
   reduction: { boosts: "beds" },
   server: { boosts: 1 },
-  salotto: { boosts: 1 },
+  lounge: { boosts: 1 },
   morale: { boosts: 10 },
   studio: { boosts: 1 }
 };
 
 /** Quali livelli del Sostegno Morale rimpiazzano un livello piu' basso. */
-const HQ_MORALE_SOSTITUISCE = { 4: 1, 8: 6, 9: 4 };
+const HQ_MORALE_REPLACES = { 4: 1, 8: 6, 9: 4 };
 export const HQ_DISCOUNT_MORALE = 50;
 const HQ_CAPSULE = 100;
 const HQ_LOG_MAX = 40;
-export const HQ_PROPOSALS_MASSIME = 5;
+export const HQ_PROPOSALS_MAX = 5;
 
 /**
  * Il QG come sta nell'impostazione di mondo `qg`, ripulito: chiavi che non
@@ -104,7 +104,7 @@ export function boostsMax(qg, key) {
 export function bonusMorale(n) {
   const until = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
   const levels = Array.from({ length: until }, (_, i) => i + 1);
-  const off = new Set(levels.map(l => HQ_MORALE_SOSTITUISCE[l]).filter(Boolean));
+  const off = new Set(levels.map(l => HQ_MORALE_REPLACES[l]).filter(Boolean));
   return levels.filter(l => !off.has(l));
 }
 
@@ -114,12 +114,12 @@ export function bonusMorale(n) {
  * zero. Chi sta gia' nel piu' economico paga quanto un Hotel a Capsule
  * ridotto, cioe' 100 eb, se pagava di piu'.
  */
-export function feeRidotto(fee, table) {
+export function feeReduced(fee, table) {
   if (!(fee > 0)) return fee;
-  const moreBassi = Object.values(table ?? {})
+  const moreLow = Object.values(table ?? {})
     .filter(d => !d.corporate && d.fee > 0 && d.fee < fee)
     .map(d => d.fee);
-  return moreBassi.length ? Math.max(...moreBassi) : Math.min(fee, HQ_CAPSULE);
+  return moreLow.length ? Math.max(...moreLow) : Math.min(fee, HQ_CAPSULE);
 }
 
 /**
@@ -274,19 +274,19 @@ export function textLogHq(r) {
  */
 export async function migrateHqOld() {
   if (game.settings.get(MODULE, "hq")?.version) return;
-  const vecchie = { reduction: "reduction", infermeria: "infermeria", salotto: "salotto" };
+  const old = { reduction: "reduction", infirmary: "infirmary", lounge: "lounge" };
   const qg = cleanHq({});
-  let trovato = false;
+  let found = false;
   for (const actor of game.actors.contents) {
     const housing = actor.getFlag(MODULE, "housing");
     if (!housing) continue;
     const points = Math.max(0, Math.floor(Number(housing.pmqg) || 0));
     const done = Array.isArray(housing.upgrades) ? housing.upgrades : [];
     if (!points && !done.length) continue;
-    trovato = true;
+    found = true;
     qg.pmqg += points;
     for (const m of done) {
-      const fresh = vecchie[m];
+      const fresh = old[m];
       if (fresh && !(fresh in qg.upgrades)) qg.upgrades[fresh] = 0;
       else qg.pmqg += HQ_COST;
     }
@@ -294,6 +294,6 @@ export async function migrateHqOld() {
       await actor.setFlag(MODULE, "housing", { ...housing, inHq: true });
     }
   }
-  if (trovato) await writeHq(qg);
+  if (found) await writeHq(qg);
   else await game.settings.set(MODULE, "hq", { ...game.settings.get(MODULE, "hq"), version: 1 });
 }

@@ -24,7 +24,7 @@ export const QUALITY_AGENT = {
 export const SENTINEL_REBOOT = 300;
 
 /** Come si chiama Elettronica e Sicurezza sulla scheda, in ogni lingua. */
-export const NAMES_ELETTRONICA = /electronics|security tech|elettronica|sicurezza|elektronik/i;
+export const NAMES_ELECTRONICS = /electronics|security tech|elettronica|sicurezza|elektronik/i;
 
 export function statusSentinel(actor) {
   const status = actor.getFlag(MODULE, "sentinel") ?? {};

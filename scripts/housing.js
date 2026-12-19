@@ -8,7 +8,7 @@ import {
   MODULE
 } from "./common.js";
 import {
-  HQ_DISCOUNT_MORALE, feeRidotto, hqInForce, statusHq
+  HQ_DISCOUNT_MORALE, feeReduced, hqInForce, statusHq
 } from "./hq.js";
 
 /* --- casa e vitto ----------------------------------------------------- */
@@ -73,10 +73,10 @@ function tableHousing(base, keyCost, list) {
   const fuse = {};
 
   for (const [key, def] of Object.entries(base)) {
-    const scostamento = Number(extra.fees?.[key]);
+    const offset = Number(extra.fees?.[key]);
     fuse[key] = {
       ...def,
-      [keyCost]: Number.isFinite(scostamento) ? Math.max(0, scostamento) : def[keyCost],
+      [keyCost]: Number.isFinite(offset) ? Math.max(0, offset) : def[keyCost],
       // Il canone di serie serve alla console, per dire cosa e' stato cambiato.
       base: def[keyCost]
     };
@@ -128,7 +128,7 @@ export function statusHousing(actor) {
   const force = hqInForce(qg);
   const inHq = !!status.inHq;
   const fee = force && inHq && "reduction" in qg.upgrades
-    ? feeRidotto(feeFull, tableLodgings) : feeFull;
+    ? feeReduced(feeFull, tableLodgings) : feeFull;
   const foodCost = force && "morale" in qg.upgrades
     ? Math.max(0, foodFull - HQ_DISCOUNT_MORALE) : foodFull;
 

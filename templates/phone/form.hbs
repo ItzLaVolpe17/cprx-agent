@@ -32,7 +32,7 @@
         {{#if this.eSelect}}
         <select name="{{this.key}}" {{#unless ../canWrite}}disabled{{/unless}}>
           {{#each this.options}}
-          <option value="{{this.value}}" {{#if this.selezionato}}selected{{/if}}>{{this.label}}</option>
+          <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
           {{/each}}
         </select>
         {{/if}}

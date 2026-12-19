@@ -12,22 +12,22 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // I pezzi sono moduli ES: `node --check file.js` esce con 0 anche con un
 // errore di sintassi (trappola 51). Letto da stdin come modulo, lo trova.
-const pieces = fs.readdirSync(path.join(RADICE, "scripts"), { recursive: true })
+const pieces = fs.readdirSync(path.join(ROOT, "scripts"), { recursive: true })
   .map(f => f.split(path.sep).join("/"))
   .filter(f => f.endsWith(".js")).sort()
   .map(f => ({
     name: `sintassi ${f}`,
-    argomenti: ["--input-type=module", "--check"],
-    stdin: fs.readFileSync(path.join(RADICE, "scripts", f))
+    args: ["--input-type=module", "--check"],
+    stdin: fs.readFileSync(path.join(ROOT, "scripts", f))
   }));
 
-const lingue = {
+const languages = {
   name: "json",
-  argomenti: ["-e", "for (const f of ['module.json','lang/it.json','lang/en.json']) " +
+  args: ["-e", "for (const f of ['module.json','lang/it.json','lang/en.json']) " +
     "JSON.parse(require('fs').readFileSync(f, 'utf8'))"]
 };
 
@@ -37,14 +37,14 @@ const file = [
   "verifica-png.cjs", "verifica-qg.cjs", "verifica-note.cjs", "verifica-backup.cjs",
   "verifica-sessione.cjs", "verifica-dlc.cjs", "verifica-code.cjs",
   "verifica-compat.mjs"
-].map(f => ({ name: f, argomenti: [f] }));
+].map(f => ({ name: f, args: [f] }));
 
-const bench = { name: "banco (html)", argomenti: ["test/banco/banco.mjs", "--only-html"] };
-const round = { name: "giro di tutte le viste", argomenti: ["test/banco/giro.mjs"] };
+const bench = { name: "banco (html)", args: ["test/banco/banco.mjs", "--only-html"] };
+const round = { name: "giro di tutte le viste", args: ["test/banco/giro.mjs"] };
 
-for (const step of [...pieces, lingue, ...file, bench, round]) {
-  const outcome = spawnSync(process.execPath, step.argomenti, {
-    cwd: RADICE,
+for (const step of [...pieces, languages, ...file, bench, round]) {
+  const outcome = spawnSync(process.execPath, step.args, {
+    cwd: ROOT,
     input: step.stdin,
     stdio: [step.stdin ? "pipe" : "inherit", "pipe", "pipe"],
     encoding: "utf8"

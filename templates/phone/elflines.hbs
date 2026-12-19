@@ -29,7 +29,7 @@
       <div class="agent-elo-stat-form">
         {{#each eloStatForm}}
         <label class="agent-field">
-          <span class="agent-field-name">{{this.sigla}}</span>
+          <span class="agent-field-name">{{this.code}}</span>
           <select name="eloStat-{{this.key}}">
             {{#each this.options}}<option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.value}}</option>{{/each}}
           </select>
@@ -48,7 +48,7 @@
       <ul class="agent-elo-skill-form">
         {{#each eloSkillForm}}
         <li>
-          <span class="agent-elo-skill-name">{{this.name}}{{#if this.x2}} <em>×2</em>{{/if}}{{#if this.lingua}} <em>{{localize "CPRX.EloFree"}}</em>{{/if}}</span>
+          <span class="agent-elo-skill-name">{{this.name}}{{#if this.x2}} <em>×2</em>{{/if}}{{#if this.language}} <em>{{localize "CPRX.EloFree"}}</em>{{/if}}</span>
           <span class="agent-elo-skill-stat">{{this.stat}}</span>
           <select name="eloSkill-{{this.key}}" {{#if this.magic}}disabled{{/if}}>
             {{#each this.options}}<option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.value}}</option>{{/each}}
@@ -137,7 +137,7 @@
     </div>
     {{/if}}
 
-    <div class="agent-elo-hp {{#if eloHp.ferito}}ferito{{/if}} {{#if eloHp.zero}}zero{{/if}}">
+    <div class="agent-elo-hp {{#if eloHp.wounded}}wounded{{/if}} {{#if eloHp.zero}}zero{{/if}}">
       <span class="agent-label">{{localize "CPRX.EloHp"}}</span>
       <span class="agent-elo-hp-figure">{{eloHp.current}}<small>/{{eloHp.max}}</small></span>
       <span class="agent-elf-bar"><i style="width: {{eloHp.pct}}%"></i></span>
@@ -154,8 +154,8 @@
 
     <div class="agent-elo-stat">
       {{#each eloStat}}
-      <span class="agent-elo-stat-entry {{#if this.cresciuta}}cresciuta{{/if}} {{#if this.malata}}malata{{/if}}">
-        <b>{{this.value}}</b><small>{{this.sigla}}</small>
+      <span class="agent-elo-stat-entry {{#if this.grown}}grown{{/if}} {{#if this.sick}}sick{{/if}}">
+        <b>{{this.value}}</b><small>{{this.code}}</small>
       </span>
       {{/each}}
     </div>
@@ -169,8 +169,8 @@
       <div class="agent-elo-stat agent-elo-stat-choice">
         {{#each eloRankUp.entries}}
         <button type="button" class="agent-elo-stat-entry" data-action="eloRankUp" data-stat="{{this.key}}"
-                {{#unless this.possibile}}disabled{{/unless}}>
-          <b>{{this.value}}<i class="fa-solid fa-arrow-up"></i></b><small>{{this.sigla}}</small>
+                {{#unless this.possible}}disabled{{/unless}}>
+          <b>{{this.value}}<i class="fa-solid fa-arrow-up"></i></b><small>{{this.code}}</small>
         </button>
         {{/each}}
       </div>
@@ -178,7 +178,7 @@
       {{else}}
       <span class="agent-label">{{localize "CPRX.EloRankUpDouble"}}</span>
       <div class="agent-elo-pills">
-        {{#each eloRankUp.doppie}}
+        {{#each eloRankUp.double}}
         <button type="button" class="agent-pill" data-action="eloRankUp" data-skill="{{this.key}}">
           {{this.name}} {{this.level}}→{{this.after}}
         </button>
@@ -187,7 +187,7 @@
       <span class="agent-label">{{localize "CPRX.EloRankUpTwo"}}</span>
       <div class="agent-elo-two" data-elo-two>
         <ul class="agent-list">
-          {{#each eloRankUp.singole}}
+          {{#each eloRankUp.single}}
           <li>
             <label class="agent-choice">
               <input type="checkbox" name="eloTwo" value="{{this.key}}" />
@@ -238,7 +238,7 @@
       <button type="button" class="agent-button-long" data-action="eloEdit">
         <i class="fa-solid fa-pen"></i> {{localize "CPRX.EloEditTitle"}}
       </button>
-      {{#if eloCanScendere}}
+      {{#if eloCanDescend}}
       <button type="button" class="agent-button-long" data-action="eloRankDown">
         <i class="fa-solid fa-rotate-left"></i> {{localize "CPRX.EloRankDown"}}
       </button>
@@ -250,8 +250,8 @@
     {{!-- -------------------------- abilita' --------------------------- --}}
     {{#if eloInSkill}}
     <ul class="agent-list agent-elo-skill">
-      {{#each eloSkillUsate}}
-      <li class="{{#if this.cresciuta}}cresciuta{{/if}}">
+      {{#each eloSkillUsed}}
+      <li class="{{#if this.grown}}grown{{/if}}">
         <span class="agent-elo-skill-name">{{this.name}}{{#if this.x2}} <em>×2</em>{{/if}}</span>
         <span class="agent-elo-skill-stat">{{this.stat}}</span>
         <span class="agent-elo-skill-level">{{this.level}}</span>
@@ -302,12 +302,12 @@
     </div>
     <ul class="agent-list agent-elo-armory">
       {{#each eloArmory}}
-      <li class="{{#if this.howMany}}posseduto{{/if}}">
+      <li class="{{#if this.howMany}}owned{{/if}}">
         <span class="agent-elo-armory-who">
           <span class="agent-entry-title">{{this.name}}{{#if this.howMany}} <em>×{{this.howMany}}</em>{{/if}}</span>
           <span class="agent-label faint">{{this.cpr}}</span>
         </span>
-        <span class="agent-elo-armory-price">{{this.price}} gp{{#if this.lotto}} <small>/{{this.lotto}}</small>{{/if}}</span>
+        <span class="agent-elo-armory-price">{{this.price}} gp{{#if this.lot}} <small>/{{this.lot}}</small>{{/if}}</span>
         {{#if ../canWrite}}
         <span class="agent-elf-more-less">
           {{#if this.howMany}}<button type="button" data-action="eloTakeOff" data-key="{{this.key}}" title="−1">−</button>{{/if}}
@@ -324,7 +324,7 @@
     <div class="agent-elo-stone {{#if eloMagic.corrupted}}corrupted{{/if}}">
       <span class="agent-elo-stone-gem"><i class="fa-solid fa-gem"></i></span>
       <span class="agent-elf-who">
-        {{#if eloMagic.sintonia}}
+        {{#if eloMagic.attunement}}
         <span class="agent-hero-title">{{eloMagic.nameStone}}</span>
         <span class="agent-label">{{localize "CPRX.EloMagicSkill"}} {{eloMagic.level}} · {{localize "CPRX.EloBase"}} {{eloMagic.base}}</span>
         {{else}}
@@ -335,13 +335,13 @@
       </span>
     </div>
 
-    {{#if eloMagic.sintonia}}
+    {{#if eloMagic.attunement}}
     <ul class="agent-list agent-elo-spells">
       {{#each eloMagic.spells}}
       <li class="{{#if this.upgraded}}upgraded{{/if}}">
         <span class="agent-elo-armory-who">
           <span class="agent-entry-title">{{this.name}}{{#if this.upgraded}} <em>{{localize "CPRX.EloUpgraded"}}</em>{{/if}}</span>
-          <span class="agent-label faint">{{this.sillaba}}</span>
+          <span class="agent-label faint">{{this.syllable}}</span>
         </span>
         {{#if ../eloMagicUpgrade}}
         <button type="button" class="agent-pill" data-action="eloUpgrade" data-key="{{this.key}}">
@@ -360,14 +360,14 @@
 
     {{#if canWrite}}
     <div class="agent-elo-pills">
-      {{#if eloMagic.canSintonizzare}}
+      {{#if eloMagic.canAttune}}
       <button type="button" class="agent-cta" data-action="eloAttune"><i class="fa-solid fa-gem"></i> {{localize "CPRX.EloAttune"}}</button>
       {{/if}}
       {{#if eloMagic.canChange}}
       <button type="button" class="agent-pill {{#if eloMagicUpgrade}}active{{/if}}" data-action="eloMagicMode" data-mode="upgrade">{{localize "CPRX.EloUpgrade"}}</button>
       <button type="button" class="agent-pill {{#if eloMagicEvolve}}active{{/if}}" data-action="eloMagicMode" data-mode="evolve">{{localize "CPRX.EloEvolve"}}</button>
       {{/if}}
-      {{#if eloMagic.sintonia}}
+      {{#if eloMagic.attunement}}
       <button type="button" class="agent-pill" data-action="eloCorrupted">
         {{#if eloMagic.corrupted}}{{localize "CPRX.EloPurify"}}{{else}}{{localize "CPRX.EloCorrupt"}}{{/if}}
       </button>
@@ -381,7 +381,7 @@
     <div class="agent-elo-pills">
       <button type="button" class="agent-pill" data-action="eloStones" data-parcel="1">1 · {{eloMagic.price}} eb</button>
       <button type="button" class="agent-pill" data-action="eloStones" data-parcel="10">{{eloMagic.parcel.howMany}} · {{eloMagic.parcel.price}} eb</button>
-      <button type="button" class="agent-pill" data-action="eloBreach" {{#if eloMagic.breachPresa}}disabled{{/if}}>
+      <button type="button" class="agent-pill" data-action="eloBreach" {{#if eloMagic.breachTaken}}disabled{{/if}}>
         <i class="fa-solid fa-burst"></i> {{localize "CPRX.EloBreach"}}
       </button>
     </div>

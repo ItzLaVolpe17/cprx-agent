@@ -69,8 +69,8 @@ export const methods = {
     /* --- accessi: le aree le scrive il master, il confronto lo fa il badge.
        Finche' non ne ha scritta nessuna valgono le cinque di serie: un'App
        che si apre vuota non dice cos'e'. --}} */
-    const scritti = corpArchive(mio, "access");
-    const areas = scritti.length ? scritti.map(v => ({
+    const written = corpArchive(mio, "access");
+    const areas = written.length ? written.map(v => ({
       key: v.id,
       name: v.title || "—",
       note: v.text ?? "",

@@ -18,8 +18,8 @@ const path = require("path");
 function loadHandlebars() {
   // Un percorso chiesto a mano non ripiega: se e' sbagliato, lo si deve sapere.
   // FOUNDRY_HANDLEBARS e' il nome che usava la prova prima di npm.
-  const chiesto = process.env.HANDLEBARS || process.env.FOUNDRY_HANDLEBARS;
-  if (chiesto) return require(chiesto);
+  const asked = process.env.HANDLEBARS || process.env.FOUNDRY_HANDLEBARS;
+  if (asked) return require(asked);
   // "handlebars" lo trova anche da NODE_PATH, come fa il workflow di release.
   const candidates = [
     "handlebars",
@@ -37,32 +37,32 @@ function loadHandlebars() {
 
 const Handlebars = loadHandlebars();
 
-const RADICE = __dirname;
-const source = fs.readFileSync(path.join(RADICE, "templates/phone.hbs"), "utf8");
-const it = JSON.parse(fs.readFileSync(path.join(RADICE, "lang/it.json"), "utf8"));
+const ROOT = __dirname;
+const source = fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8");
+const it = JSON.parse(fs.readFileSync(path.join(ROOT, "lang/it.json"), "utf8"));
 
-const mancanti = new Set();
+const absent = new Set();
 Handlebars.registerHelper("localize", (key) => {
   if (typeof key !== "string") return "";
-  if (!(key in it)) mancanti.add(key);
+  if (!(key in it)) absent.add(key);
   return it[key] ?? key;
 });
 
 // Le viste stanno in parziali (templates/agent/, templates/master/): si
 // registrano col nome che hanno in Foundry, e devono essere quelli che il
 // modulo carica (PARZIALI in comune.js).
-let partialsSbagliati = false;
-const partialsOnDisco = require("./test/parziali.cjs").registraPartials(Handlebars, RADICE);
+let partialsWrong = false;
+const partialsOnDisk = require("./test/parziali.cjs").registerPartials(Handlebars, ROOT);
 {
-  const text = fs.readFileSync(path.join(RADICE, "scripts/common.js"), "utf8");
+  const text = fs.readFileSync(path.join(ROOT, "scripts/common.js"), "utf8");
   const list = /export const PARTIALS = \[([\s\S]*?)\]\.map/.exec(text);
-  const dichiarati = list ? [...list[1].matchAll(/"([^"]+)"/g)].map(m => m[1]) : [];
-  const paths = dichiarati.map(p => p.startsWith("modules/") ? p : `modules/cprx-agent/templates/${p}`);
-  const mancano = partialsOnDisco.filter(p => !paths.includes(p));
-  const inMore = paths.filter(p => !partialsOnDisco.includes(p));
-  if (mancano.length || inMore.length) {
-    console.log(`ROTTA PARZIALI in comune.js non corrisponde a templates/: mancano ${mancano.join(", ") || "-"}; in piu' ${inMore.join(", ") || "-"}`);
-    partialsSbagliati = true;
+  const declared = list ? [...list[1].matchAll(/"([^"]+)"/g)].map(m => m[1]) : [];
+  const paths = declared.map(p => p.startsWith("modules/") ? p : `modules/cprx-agent/templates/${p}`);
+  const missing = partialsOnDisk.filter(p => !paths.includes(p));
+  const inMore = paths.filter(p => !partialsOnDisk.includes(p));
+  if (missing.length || inMore.length) {
+    console.log(`ROTTA PARZIALI in comune.js non corrisponde a templates/: mancano ${missing.join(", ") || "-"}; in piu' ${inMore.join(", ") || "-"}`);
+    partialsWrong = true;
   }
 }
 
@@ -72,7 +72,7 @@ const base = {
   nameActor: "Zero", image: "a.png", canWrite: true, eGm: true,
   // Il dock sta fuori dalle viste: come la barra di stato, legge da qui.
   dock: [
-    { app: "phone", icon: "i", label: "Phone", active: true, conteggio: 1 },
+    { app: "phone", icon: "i", label: "Phone", active: true, count: 1 },
     { app: "messages", icon: "i", label: "Messaggi", active: false },
     { app: "phone", sheet: "contacts", icon: "i", label: "Contatti", active: false },
     { app: "jobs", icon: "i", label: "Incarichi", active: false }
@@ -91,15 +91,15 @@ const setBase = () => ({
   accent: "#fff", handle: "Zero", nameReal: "Anastasia Laskowska", greetingHandle: true,
   initial: "ZE", identityName: "Zero", identityRow: "AGENT · POCKET · 555-0142",
   number: "555-0142", agentInternal: true, gps: false, scanlines: true,
-  setLeve: [
+  setToggles: [
     { key: "sounds", on: true, name: "Suoni", note: "Messaggi, chiamate e avvisi" },
     { key: "openOnCall", on: false, name: "Apri", note: "Una chiamata" }
   ],
   setContacts: [{ id: "c1", name: "Rogue", concealed: true }, { id: "c2", name: "Kiwi", concealed: false }],
   setHidden: 1,
   setApp: [
-    { key: "medscan", name: "MedScan", maker: "Trauma Team", icon: "i", monthly: false, fissa: false },
-    { key: "corp", name: "Arasaka", maker: "Corporate", icon: "i", monthly: false, fissa: true }
+    { key: "medscan", name: "MedScan", maker: "Trauma Team", icon: "i", monthly: false, fixed: false },
+    { key: "corp", name: "Arasaka", maker: "Corporate", icon: "i", monthly: false, fixed: true }
   ],
   setInfo: [{ name: "Numero di serie", value: "CR-0A1-B2C" }],
   setArchivePercent: 12,
@@ -189,7 +189,7 @@ const views = {
     _without: ['data-panel="card"', "fa-qrcode"],
     requests: { count: 2, empty: false, rows: [] },
     eddies: 999280, eddiesKnown: true, eddiesOrigin: "system.wealth.value",
-    intestatario: "Zero", numberMy: "555-0142", target: "",
+    holder: "Zero", numberMy: "555-0142", target: "",
     numberCard: "4471 \u00b7\u00b7 \u00b7\u00b7 8820", expiryCard: "08/79", serial: "CR-I77-ZRV",
     bankForm: "", bankSend: false, bankRequest: false, bankRequests: false,
     week: [{ label: "GIO", inside: 40, outside: 10 }, { label: "VEN", inside: 0, outside: 100 }],
@@ -200,7 +200,7 @@ const views = {
     ],
     empty: false,
     days: [{
-      day: "VEN 08 AGO", balanceText: "+1900", positivo: true,
+      day: "VEN 08 AGO", balanceText: "+1900", positive: true,
       rows: [
         { income: true, amount: "+2400", mark: "i", reason: "Lavoro Watson", counterpart: "Fixer", ora: "01:52" },
         { income: false, amount: "\u2212500", mark: "i", reason: "MedScan", counterpart: "", ora: "22:10" }
@@ -213,13 +213,13 @@ const views = {
     // Mandare ha una schermata sua: la carta e i movimenti non ci sono.
     _con: ['data-action="bankSend"', 'name="reason"', "agent-step-head"],
     _without: ["agent-account-buttons", "agent-flow"],
-    eddies: 4000, intestatario: "Zero", numberMy: "555-0142",
+    eddies: 4000, holder: "Zero", numberMy: "555-0142",
     target: "", numberCard: "0000 \u00b7\u00b7 \u00b7\u00b7 0000", expiryCard: "01/79",
     serial: "CR-000-000", bankForm: "send", bankSend: true,
     bankRequest: false, bankRequests: false, bankSteps: true, eddiesKnown: true,
     transfer: { ask: false, recipients: [], empty: false,
       chosen: { name: "Rogue", initial: "R" }, amount: 200,
-      importi: [{ value: 50, label: "50", chosen: false }, { value: 200, label: "200", chosen: true }],
+      amounts: [{ value: 50, label: "50", chosen: false }, { value: 200, label: "200", chosen: true }],
       ready: true, who: "Rogue", format: "CPRX.TransferSend", label: "Invia 200 eb a Rogue",
       left: 3800, balance: 4000, under: false },
     week: [], netWeek: 0, incomeMonth: 0, outgoingMonth: 0,
@@ -231,7 +231,7 @@ const views = {
     _without: ["Sul conto ti restano", "agent-account-buttons"],
     eddies: 4000, eddiesKnown: true, bankForm: "request", bankRequest: true, bankSteps: true,
     transfer: { ask: true, recipients: [], empty: false, chosen: { name: "Rogue", initial: "R" },
-      amount: "", importi: [], ready: false, who: "Rogue", format: "CPRX.TransferAsk",
+      amount: "", amounts: [], ready: false, who: "Rogue", format: "CPRX.TransferAsk",
       label: "Chiedi a Rogue", left: null, balance: 4000, under: false },
     week: [], filtersBank: [], empty: true, days: []
   },
@@ -242,8 +242,8 @@ const views = {
     viewBank: true, appCurrent: "bank",
     _con: ['data-action="bankPayRequest"', 'data-action="bankIgnoreRequest"',
            "Affitto del garage", "300 eb", "???"],
-    _vietato: ["555-0099"],
-    eddies: 4000, eddiesKnown: true, intestatario: "Zero", bankForm: "requests", bankRequests: true,
+    _forbidden: ["555-0099"],
+    eddies: 4000, eddiesKnown: true, holder: "Zero", bankForm: "requests", bankRequests: true,
     requests: { count: 2, empty: false, rows: [
       { id: "r1", name: "Rogue", initial: "R", amount: 300, reason: "Affitto del garage", when: "21:04" },
       { id: "r2", name: "???", initial: "?", amount: 50, reason: "Senza causale", when: "12 ago" }
@@ -295,7 +295,7 @@ const views = {
   },
 
   viewBankEmpty: {
-    viewBank: true, eddies: "\u2014", eddiesKnown: false, intestatario: "Zero",
+    viewBank: true, eddies: "\u2014", eddiesKnown: false, holder: "Zero",
     numberMy: "555-0142", target: "", numberCard: "0000 \u00b7\u00b7 \u00b7\u00b7 0000",
     expiryCard: "01/79", serial: "CR-000-000", bankForm: "", bankSend: false,
     bankRequest: false, bankRequests: false,
@@ -394,26 +394,26 @@ const views = {
     appCurrent: "housing",
     // Il QG non sta piu' qui: ha un'App sua.
     _con: ["app-housing", 'data-action="homeChoose"', 'data-action="homePay"'],
-    _without: ["housingMiglioria", "PMQG", "agent-hq"],
+    _without: ["housingUpgrade", "PMQG", "agent-hq"],
     lodging: "conapt", food: "generic", corporate: false,
     fee: 1000, foodCost: 500, total: 1500, arrears: 0, discount: 0, haDiscount: false,
     labelLodging: "Conapt", labelFood: "Cibo generico",
     lodgings: [{ key: "conapt", label: "Conapt", fee: 1000, chosen: true }],
     foods: [{ key: "generic", label: "Cibo generico", cost: 500, chosen: true }],
-    eddies: 9000, eddiesKnown: true, scoperto: false, haArrears: false,
-    canPagare: true,
+    eddies: 9000, eddiesKnown: true, uncovered: false, haArrears: false,
+    canPay: true,
     history: [], haHistory: false,
     lastText: "08/08/2077"
   },
   /* Con una miglioria che sconta, il totale non torna con le tabelle: la
      riga che lo dice deve esserci, altrimenti sembra un errore. */
-  viewHousingScontata: {
+  viewHousingDiscounted: {
     viewHousing: true, lodging: "conapt", food: "generic", corporate: false,
     _con: ["agent-row-status"],
     fee: 670, foodCost: 400, total: 1070, arrears: 0, discount: 430, haDiscount: true,
     labelLodging: "Conapt", labelFood: "Cibo generico",
-    lodgings: [], foods: [], eddies: 9000, eddiesKnown: true, scoperto: false,
-    haArrears: false, canPagare: true,
+    lodgings: [], foods: [], eddies: 9000, eddiesKnown: true, uncovered: false,
+    haArrears: false, canPay: true,
     history: [{ when: "01/08", amount: -1070, counterpart: "Padrone di casa" }],
     haHistory: true, lastText: "01/08/2077"
   },
@@ -423,11 +423,11 @@ const views = {
     labelLodging: "Conapt corporativo", labelFood: "Cibo buono",
     lodgings: [{ key: "conaptCorp", label: "Conapt corporativo", fee: 2000, chosen: true }],
     foods: [{ key: "good", label: "Cibo buono", cost: 1000, chosen: true }],
-    eddies: 500, eddiesKnown: true, scoperto: false, haArrears: false,
+    eddies: 500, eddiesKnown: true, uncovered: false, haArrears: false,
     // Un Corporativo non sceglie dove vive e non paga: casa e vitto glieli
     // da' l'azienda.
     _without: ['data-action="homeChoose"', 'data-action="homePay"'],
-    canPagare: false,
+    canPay: false,
     history: [], haHistory: false,
     lastText: "mai"
   },
@@ -436,18 +436,18 @@ const views = {
     fee: 200, foodCost: 100, total: 300, arrears: 3,
     labelLodging: "Cubicolo", labelFood: "Kibble",
     lodgings: [], foods: [], eddies: 12, eddiesKnown: true,
-    scoperto: true, haArrears: true, lastText: "mai"
+    uncovered: true, haArrears: true, lastText: "mai"
   },
   /* Affitto non automatico: la riga che lo dice, e un alloggio homebrew
      nell'elenco (arriva col suo nome, non con una chiave di lingua). */
-  viewHousingToMano: {
+  viewHousingToHand: {
     viewHousing: true, lodging: "x-capsule", food: "generic", corporate: false,
     monthsAuto: false,
     fee: 80, foodCost: 500, total: 580, arrears: 0,
     labelLodging: "Hotel capsula", labelFood: "Cibo generico",
     lodgings: [{ key: "x-capsule", label: "Hotel capsula", fee: 80, chosen: true }],
     foods: [{ key: "generic", label: "Cibo generico", cost: 500, chosen: true }],
-    eddies: 900, eddiesKnown: true, scoperto: false, haArrears: false,
+    eddies: 900, eddiesKnown: true, uncovered: false, haArrears: false,
     lastText: "mai"
   },
   /* Il calendario. La griglia si prova piena: un mese che comincia di
@@ -469,15 +469,15 @@ const views = {
     pmqg: 120, howManyBuilt: 1, cost: 40, workstationMissed: false, inHq: true,
     haReduction: false, tooManyProposals: false,
     built: [{ key: "morale", name: "Sostegno Morale", note: "50 eb in meno", boost: "Fino a dieci",
-      built: true, level: 3, max: 10, multiplo: true, completa: false, type: "upgrade",
+      built: true, level: 3, max: 10, multiple: true, complete: false, type: "upgrade",
       proposalOf: "", proposalMy: "", affordable: true,
       morale: [{ n: 2, text: "Si guarisce" }, { n: 3, text: "FORTUNA +1 a tutti" }] }],
     available: [
       { key: "studio", name: "Studio", note: "Rocker +2", boost: "Progetto", built: false,
         level: 0, max: 1, type: "buy", proposalOf: "Kiwi", proposalMy: "", affordable: true, morale: [] },
-      { key: "laboratorio", name: "Laboratorio", note: "Due progetti", boost: "Tre", built: false,
+      { key: "laboratory", name: "Laboratorio", note: "Due progetti", boost: "Tre", built: false,
         level: 0, max: 1, type: "buy", proposalOf: "Zero", proposalMy: "pm1", affordable: true, morale: [] },
-      { key: "prigione", name: "Prigione", note: "Un prigioniero", boost: "Tre celle", built: false,
+      { key: "prison", name: "Prigione", note: "Un prigioniero", boost: "Tre celle", built: false,
         level: 0, max: 1, type: "buy", proposalOf: "", proposalMy: "", affordable: true, morale: [] }
     ],
     proposals: [{ id: "pk", who: "Kiwi", mine: false, what: "Costruire: Studio" },
@@ -585,7 +585,7 @@ const views = {
         ora: "IERI", app: "jobs", action: "openApp" }
     ],
     notRead: 3, howManyApp: 8,
-    app: [{ key: "contacts", icon: "i", label: "Contatti", conteggio: 2 }],
+    app: [{ key: "contacts", icon: "i", label: "Contatti", count: 2 }],
     installed: [{ key: "ncpd", icon: "i", label: "NCPD" }],
     numberSystem: "555-0142", agentInternal: true,
     archive: 42, archiveLimit: 300, archivePercent: 14,
@@ -596,7 +596,7 @@ const views = {
     page: 1, pageApp: true, track: "translateX(-33.3333%)",
     pages: [{ index: 0, active: false }, { index: 1, active: true }, { index: 2, active: false }],
     specifiche: [], notRead: 0, howManyApp: 2,
-    app: [{ key: "messages", icon: "i", label: "Messaggi", conteggio: 0 }],
+    app: [{ key: "messages", icon: "i", label: "Messaggi", count: 0 }],
     installed: [{ key: "ziggurat", icon: "i", label: "Ziggurat" }],
     log: [], haLog: false, notifications: [], haNotifications: false
   },
@@ -613,21 +613,21 @@ const views = {
     ],
     haLog: true, notifications: [], haNotifications: false
   },
-  viewDestroyed: { priceAgent: 100, eddies: 500, canRiparare: true },
+  viewDestroyed: { priceAgent: 100, eddies: 500, canRepair: true },
   viewCall: {
     _con: ['data-action="answerCall"', 'agent-call-round'],
     call: {
       name: "Rogue", number: "555-0001", labelNumber: "555-0001",
-      initials: "RO", inProgress: false, fromRispondere: true,
+      initials: "RO", inProgress: false, fromReply: true,
       labelStatus: "In arrivo", labelClose: "Rifiuta", durationText: "00:00"
     }
   },
   viewCallHidden: {
-    _vietato: ["555-0001"],
+    _forbidden: ["555-0001"],
     viewCall: true,
     call: {
       name: "???", number: "555-0001", labelNumber: "",
-      initials: "??", hidden: true, inProgress: true, fromRispondere: false,
+      initials: "??", hidden: true, inProgress: true, fromReply: false,
       labelStatus: "In linea", labelClose: "Riaggancia", durationText: "01:12"
     },
     // A chiamata aperta si puo' aggiungere gente e mandarla in secondo piano.
@@ -640,7 +640,7 @@ const views = {
     _con: ['agent-call-people', 'data-action="callInvite"', 'name="invite-555-0003"'],
     call: {
       name: "La banda", group: true, labelNumber: "", initials: "LA",
-      inProgress: true, fromRispondere: false,
+      inProgress: true, fromReply: false,
       labelStatus: "In linea", labelClose: "Riaggancia", durationText: "02:41",
       participants: [
         { number: "555-0001", name: "Rogue", inLine: true, ring: false },
@@ -669,14 +669,14 @@ const views = {
     _con: ['data-action="composer"', "agent-search", 'data-action="filterMsg"', "agent-dot"],
     _without: ['data-action="groupNew"'],
     empty: false,
-    ricerca: "",
+    search: "",
     composer: false,
     filtersMsg: [
       { key: "all", label: "Tutte", active: true },
       { key: "new", label: "Non lette", active: false }
     ],
     conversations: [
-      { number: "555-0001", name: "Rogue", initial: "R", notRead: 2, preview: "ciao",
+      { number: "555-0001", name: "Rogue", initial: "R", notRead: 2, preview: "hello",
         outgoing: false, when: "21:04" },
       { number: "g:abc123", group: true, name: "La banda", initial: "LB", notRead: 1,
         preview: "Rogue: si parte", outgoing: false, when: "12/03" }
@@ -686,7 +686,7 @@ const views = {
     _con: ['data-action="groupNew"', 'name="composto"'],
     viewMessages: true,
     empty: true,
-    ricerca: "",
+    search: "",
     composer: true,
     filtersMsg: [{ key: "all", label: "Tutte", active: true }],
     conversations: []
@@ -694,7 +694,7 @@ const views = {
   viewConversation: {
     numberOther: "555-0001", keyThread: "555-0001",
     reachable: true, inContacts: false, empty: false, hidden: false,
-    entries: [{ outgoing: true, call: false, text: "ciao", ora: "21:04" }]
+    entries: [{ outgoing: true, call: false, text: "hello", ora: "21:04" }]
   },
   /* Una richiesta di soldi nel filo: aperta porta «Paga», chiusa lo dice. */
   viewConversationRequest: {
@@ -710,7 +710,7 @@ const views = {
     ]
   },
   viewConversationHidden: {
-    _vietato: ["555-0001"],
+    _forbidden: ["555-0001"],
     _without: ['data-action="saveContact"'],
     viewConversation: true,
     numberOther: "555-0001", keyThread: "555-0001",
@@ -756,7 +756,7 @@ const views = {
     phoneSheet: "keypad",
     phoneSheets: [
       { key: "keypad", icon: "i", label: "Tastierino", active: true },
-      { key: "recent", icon: "i", label: "Recenti", active: false, conteggio: 2 },
+      { key: "recent", icon: "i", label: "Recenti", active: false, count: 2 },
       { key: "contacts", icon: "i", label: "Contatti", active: false }
     ],
     composto: "5550001",
@@ -765,7 +765,7 @@ const views = {
   /* Nei recenti un numero coperto non si scrive, come in ogni altra vista. */
   viewPhoneRecent: {
     viewPhone: true,
-    _vietato: ["555-0002"],
+    _forbidden: ["555-0002"],
     _without: ["agent-keypad"],
     sheetKeypad: false, sheetRecent: true, sheetContacts: false,
     phoneSheet: "recent", phoneSheets: [],
@@ -786,11 +786,11 @@ const views = {
      numero coperto che non compare da nessuna parte. */
   viewPhoneContacts: {
     viewPhone: true,
-    _vietato: ["555-0002"],
+    _forbidden: ["555-0002"],
     _con: ['data-action="new"', 'data-app="contacts"', "agent-search", 'data-action="openContact"'],
     sheetKeypad: false, sheetRecent: false, sheetContacts: true,
-    phoneSheet: "contacts", phoneSheets: [], mostraContacts: true,
-    onlyFavorites: false, ricerca: "", emptyContacts: "Rubrica vuota.",
+    phoneSheet: "contacts", phoneSheets: [], showContacts: true,
+    onlyFavorites: false, search: "", emptyContacts: "Rubrica vuota.",
     contacts: [
       { id: "1", name: "Rogue", initial: "R", number: "555-0001", under: "555-0001", callable: true, hidden: false },
       { id: "2", name: "???", initial: "?", number: "555-0002", under: "", callable: true, hidden: true }
@@ -804,7 +804,7 @@ const views = {
     _without: ["agent-search", 'data-action="new"'],
     sheetKeypad: false, sheetRecent: false, sheetContacts: false,
     sheetFavorites: true, phoneSheet: "favorites", phoneSheets: [],
-    mostraContacts: true, onlyFavorites: true, ricerca: "",
+    showContacts: true, onlyFavorites: true, search: "",
     emptyContacts: "Nessun preferito.",
     contacts: [
       { id: "1", name: "Rogue", initial: "R", number: "555-0001", under: "555-0001",
@@ -815,7 +815,7 @@ const views = {
   viewPhoneFavoritesEmpty: {
     viewPhone: true,
     sheetFavorites: true, phoneSheet: "favorites", phoneSheets: [],
-    mostraContacts: true, onlyFavorites: true, ricerca: "",
+    showContacts: true, onlyFavorites: true, search: "",
     emptyContacts: "Nessun preferito.", contacts: [], haContacts: false
   },
   /* La scheda di un contatto: i tre comandi tondi, i dati, la cronologia.
@@ -838,7 +838,7 @@ const views = {
      salvarlo in rubrica e non ha la stella. */
   viewPhoneSheetHidden: {
     viewPhone: true,
-    _vietato: ["555-0002"],
+    _forbidden: ["555-0002"],
     _without: ['data-action="saveContact"', 'data-action="contactFavorite"'],
     sheetContact: true, phoneSheet: "recent", phoneSheets: [],
     contact: {
@@ -864,7 +864,7 @@ const views = {
     candidates: [{ id: "g", name: "Ronin", chosen: true }], haCandidates: true, glChoose: false,
     transfer: { recipients: [], empty: false, chosen: { name: "Kiwi", initial: "K" } },
     balance: { duels: 4, won: 3, lost: 1 }, haHistory: true,
-    history: [{ id: "1", avversario: "Kiwi", won: true, round: 5,
+    history: [{ id: "1", opponent: "Kiwi", won: true, round: 5,
                 labelMode: "Classificata", when: "08/08" }]
   },
   // Gladiatore collegato, nessuno scelto da sfidare: niente tasti di sfida.
@@ -892,18 +892,18 @@ const views = {
     target: "", marking: { target: "Portiera d'auto", hp: "25", when: "21:04" },
     covers: [], fortifyHistory: [
       { target: "Portiera d'auto", hp: "25", when: "08/08 21:04", outcome: "marcata, dado pronto" },
-      { target: "muretto", hp: null, when: "07/08 20:00", outcome: "dado speso: 4" }
+      { target: "lowWall", hp: null, when: "07/08 20:00", outcome: "dado speso: 4" }
     ]
   },
   /* Senza marcatura: le coperture del manuale coi loro PF, da toccare. */
   viewFortifyCovers: {
     appCurrent: "fortify", viewFortify: true,
-    _con: ['data-action="fortifyCover"', 'data-cover="motore"', "agent-fortify-cover choice",
+    _con: ['data-action="fortifyCover"', 'data-cover="engine"', "agent-fortify-cover choice",
            'data-action="fortifyScan"'],
     target: "Blocco motore", marking: null, fortifyHistory: [],
     covers: [
-      { key: "motore", name: "Blocco motore", hp: "50", choice: true },
-      { key: "finestrino", name: "Finestrino blindato", hp: "15/30", choice: false }
+      { key: "engine", name: "Blocco motore", hp: "50", choice: true },
+      { key: "carWindow", name: "Finestrino blindato", hp: "15/30", choice: false }
     ]
   },
 
@@ -912,7 +912,7 @@ const views = {
   viewAlex: {
     appCurrent: "alex", _con: ["app-alex", "agent-search", 'data-action="alexRoll"', "agent-alex-source",
       'data-action="alexClear"'],
-    viewAlex: true, ricerca: "watson", alexBonus: 3, alexBig: true,
+    viewAlex: true, search: "watson", alexBonus: 3, alexBig: true,
     alexHaDb: true, alexSearched: true, alexHowMany: 3, alexSources: "Database Urbano · Garden",
     alexResults: [
       { source: "Database Urbano", icon: "i", name: "Afterlife", row: "Locali · Watson", text: "Il bar dei solitari." },
@@ -924,19 +924,19 @@ const views = {
   /* Prima di cercare: le categorie che hanno voci, le ricerche recenti e
      l'ultimo tiro con la scala dei VD. */
   viewAlexOpening: {
-    appCurrent: "alex", viewAlex: true, ricerca: "",
+    appCurrent: "alex", viewAlex: true, search: "",
     _con: ['data-action="alexShortcut"', 'data-category="venues"', 'data-text="afterlife"',
-           "agent-alex-threshold superata", 'data-action="home"'],
+           "agent-alex-threshold passed", 'data-action="home"'],
     _without: ['data-action="alexClear"'],
     alexBonus: 2, alexHaDb: true, alexSearched: false, alexHowMany: 0, alexSources: "",
     alexResults: [], alexTooMany: false,
     alexCategories: [{ key: "venues", name: "Locali", account: 4, active: false }],
     alexRecent: [{ text: "afterlife" }],
-    alexLast: { total: 16, dettaglio: "7 + 9", search: "afterlife", when: "08/08 21:04",
-      thresholds: [{ dv: 13, name: "Quotidiano", superata: true }, { dv: 17, name: "Professionale", superata: false }] }
+    alexLast: { total: 16, detail: "7 + 9", search: "afterlife", when: "08/08 21:04",
+      thresholds: [{ dv: 13, name: "Quotidiano", passed: true }, { dv: 17, name: "Professionale", passed: false }] }
   },
   viewAlexWithoutDb: {
-    appCurrent: "alex", viewAlex: true, ricerca: "",
+    appCurrent: "alex", viewAlex: true, search: "",
     alexBonus: 2, alexHaDb: false, alexSearched: false,
     alexHowMany: 0, alexSources: "", alexResults: [], alexTooMany: false
   },
@@ -972,7 +972,7 @@ const views = {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
     _con: ['data-action="zpostSend"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
     _without: ['name="composto"', 'name="zpostContacts"'],
-    _vietato: ["555-0666"],
+    _forbidden: ["555-0666"],
     zpostAnswer: { name: "???" }, haContacts: true,
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
     zpostSubject: "Re: Lavoro", zpostText: ""
@@ -982,7 +982,7 @@ const views = {
     appCurrent: "zpost",
     _con: ['data-action="zpostAnswer"', 'data-action="zpostForward"', 'data-action="zpostDelete"'],
     _without: ['data-action="zpostOpen"'],
-    _vietato: ["555-0001"],
+    _forbidden: ["555-0001"],
     viewZpost: true,
     zpostOpen: {
       idEntry: "a", subject: "Contratto", text: "Ci vediamo alle due.",
@@ -1005,7 +1005,7 @@ const views = {
            'data-action="gardenOpen"', 'data-action="gardenWrite"', 'data-action="gardenDelete"',
            "agent-x-post", "@ez_8", "Stasera all", "fa-solid fa-heart"],
     _without: ['name="text"', 'name="gardenComment"'],
-    _vietato: ["555-0142"],
+    _forbidden: ["555-0142"],
     viewGarden: true, gardenFeed: true, gardenCanWrite: true, gardenEmpty: false,
     gardenSheets: [{ key: "all", label: "Per te", active: true },
                    { key: "mine", label: "I tuoi post", active: false }],
@@ -1015,7 +1015,7 @@ const views = {
     ]
   },
   // Il post di un altro: niente cestino, cuore spento.
-  viewGardenAltrui: {
+  viewGardenOthers: {
     appCurrent: "garden", viewGarden: true, gardenFeed: true, gardenCanWrite: true, gardenEmpty: false,
     _con: ['data-action="gardenOpen"', "fa-regular fa-heart"],
     _without: ['data-action="gardenDelete"'],
@@ -1063,7 +1063,7 @@ const views = {
     viewBangme: true, eddies: 4000, eddiesKnown: true,
     transfer: { ask: false, recipients: [], empty: false,
       chosen: { name: "Rogue", initial: "R" }, amount: 200,
-      importi: [{ value: 50, label: "50", chosen: false }, { value: 200, label: "200", chosen: true }],
+      amounts: [{ value: 50, label: "50", chosen: false }, { value: 200, label: "200", chosen: true }],
       ready: true, who: "Rogue", format: "CPRX.TransferSend", label: "Invia 200 eb a Rogue",
       left: 3800, balance: 4000, under: false }
   },
@@ -1073,22 +1073,22 @@ const views = {
     viewBangme: true, appCurrent: "bangme", eddies: 4000, eddiesKnown: true,
     _con: ['data-action="transferTo"', 'data-action="transferNumber"', "agent-step off"],
     _without: ['data-action="bangSend"', 'data-action="transferAmount"'],
-    _vietato: ["555-0666"],
+    _forbidden: ["555-0666"],
     transfer: { ask: false, recipients: [
         { number: "555-0001", name: "Rogue", initial: "R", under: "555-0001" },
         { number: "555-0666", name: "???", initial: "?", under: "" }
-      ], empty: false, chosen: null, amount: "", importi: [], ready: false,
+      ], empty: false, chosen: null, amount: "", amounts: [], ready: false,
       who: "", format: "CPRX.TransferSend", label: "Scegli quanto", left: null, balance: 4000, under: false }
   },
 
   viewHustool: {
-    appCurrent: "hustool", _con: ["app-hustool", 'data-action="husJob"', 'data-work="fila"',
+    appCurrent: "hustool", _con: ["app-hustool", 'data-action="husJob"', 'data-work="row"',
       "agent-hus-outcome", "agent-hus-phrase"],
     viewHustool: true, husPay: 10, husMinutes: 30, husEmpty: false, husTotal: 20,
     husOffers: [
-      { key: "fila", name: "Fare la fila all'ufficio permessi" },
-      { key: "cane", name: "Portare fuori un cane cyber" },
-      { key: "spesa", name: "Fare la spesa per un anziano" }
+      { key: "row", name: "Fare la fila all'ufficio permessi" },
+      { key: "dog", name: "Portare fuori un cane cyber" },
+      { key: "expense", name: "Fare la spesa per un anziano" }
     ],
     husLast: { name: "Portare fuori un cane cyber", outcome: "Lavoretto concluso",
       phrase: "Fatto e pagato.", payText: "+10 eb", bad: false, trouble: false, when: "08/08 11:04" },
@@ -1110,28 +1110,28 @@ const views = {
     appCurrent: "hustool", viewHustool: true, husPay: 10, husMinutes: 30,
     _con: ['data-action="husJob"'], _without: ["agent-hus-outcome"],
     husEmpty: true, husTotal: 0, husHistory: [], husLast: null,
-    husOffers: [{ key: "fila", name: "Fila" }]
+    husOffers: [{ key: "row", name: "Fila" }]
   },
   viewRoachWaiting: {
     appCurrent: "roachrace", _con: ["app-roachrace", 'data-action="roachBet"', "data-roach-account", 'data-roach-howMany="0"', "data-roach-tot"],
     _without: ['data-action="roachOpen"', "disabled"],
-    viewRoach: true, roachWaiting: true, roachCanPuntare: true, roachSeconds: 42,
+    viewRoach: true, roachWaiting: true, roachCanBet: true, roachSeconds: 42,
     roachOpenFrom: "Zero", roachRows: [
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
     ],
-    roachTot: 4, roachPlayers: 1, roachHavePuntato: true, roachMy: "Blattarella",
+    roachTot: 4, roachPlayers: 1, roachHaveBetOn: true, roachMy: "Blattarella",
     roachRaces: 3, roachWon: 1, roachHaRanking: true,
     roachRanking: [{ name: "Zero", races: 3, won: 1, io: true }]
   },
   viewRoachClosed: {
     appCurrent: "roachrace", _con: ["disabled"],
-    viewRoach: true, roachWaiting: true, roachCanPuntare: false, roachSeconds: 3,
+    viewRoach: true, roachWaiting: true, roachCanBet: false, roachSeconds: 3,
     roachOpenFrom: "Zero", roachRows: [
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
     ],
-    roachTot: 4, roachPlayers: 1, roachHavePuntato: false,
+    roachTot: 4, roachPlayers: 1, roachHaveBetOn: false,
     roachRaces: 0, roachWon: 0, roachHaRanking: false, roachRanking: []
   },
   viewRoachRace: {
@@ -1141,7 +1141,7 @@ const views = {
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
     ],
-    roachHavePuntato: true, roachMy: "Blattarella",
+    roachHaveBetOn: true, roachMy: "Blattarella",
     roachRaces: 3, roachWon: 1, roachHaRanking: false, roachRanking: []
   },
   viewRoachFinished: {
@@ -1153,12 +1153,12 @@ const views = {
     roachArrivals: [
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
-    ], roachPodio: [], roachFirst: "Glitch",
-    roachTot: 4, roachPlayers: 1, roachHavePuntato: true, roachHaveWon: false,
+    ], roachPodium: [], roachFirst: "Glitch",
+    roachTot: 4, roachPlayers: 1, roachHaveBetOn: true, roachHaveWon: false,
     roachMy: "Blattarella", roachMySpot: 2,
     roachRaces: 3, roachWon: 1, roachHaRanking: false, roachRanking: []
   },
-  viewRoachVergine: {
+  viewRoachBlank: {
     appCurrent: "roachrace", _con: ['data-action="roachOpen"'],
     _without: ["data-roach-account", "data-lane"],
     viewRoach: true, roachNo: true, roachRaces: 0, roachWon: 0,
@@ -1180,7 +1180,7 @@ const views = {
     watchCells: Array.from({ length: 36 }, (_, i) => ({ on: i === 14 }))
   },
   /* Accesa e senza allarmi: la stanza e' tranquilla, e lo dice. */
-  viewWatchboxQuieta: {
+  viewWatchboxQuiet: {
     appCurrent: "watchbox", _without: ["agent-watch-alarm", "agent-watch-cell on"],
     viewWatchbox: true, watchInternal: false, watchSide: 20, watchDv: 13,
     watchMinutes: 5, watchRoom: "", watchEnabled: true,
@@ -1196,18 +1196,18 @@ const views = {
   viewBrainwasher: {
     appCurrent: "brainwasher", _con: ["app-brainwasher", 'data-action="bwSession"'],
     viewBrainwasher: true, bwDays: 7, bwDone: 4, bwPercent: 57,
-    bwCompleto: false, bwTodayDone: false, bwOutcome: null, bwFirst: false,
+    bwComplete: false, bwTodayDone: false, bwOutcome: null, bwFirst: false,
     bwSessions: [
       { number: 1, done: true, today: false },
       { number: 5, done: false, today: true },
       { number: 6, done: false, today: false }
     ]
   },
-  viewBrainwasherCompleto: {
+  viewBrainwasherComplete: {
     appCurrent: "brainwasher", _con: ['data-action="bwClose"'],
     _without: ['data-action="bwSession"'],
     viewBrainwasher: true, bwDays: 7, bwDone: 7, bwPercent: 100,
-    bwCompleto: true, bwTodayDone: true, bwOutcome: "first", bwFirst: true,
+    bwComplete: true, bwTodayDone: true, bwOutcome: "first", bwFirst: true,
     bwSessions: [{ number: 1, done: true, today: false }]
   },
   /* Elflines con le regole del manuale. La creazione: nove STAT a tendina
@@ -1219,18 +1219,18 @@ const views = {
     _con: ["data-elo-create", 'data-action="eloCreate"', 'name="eloName"', 'name="eloStat-int"',
            'name="eloStat-emp"', '<option value="3" >3</option>', '<option value="8" >8</option>',
            'data-elo-count="stat"', 'data-elo-count="skill"', 'name="eloStone"',
-           'name="eloSkill-elfico"', 'name="eloSkill-magic" disabled', "data-elo-hp", 'data-action="eloCancel"'],
-    _without: ['name="eloStat-luck"', 'name="elfClasse"', 'name="elfLevel"', 'type="text" name="eloStat'],
+           'name="eloSkill-elvish"', 'name="eloSkill-magic" disabled', "data-elo-hp", 'data-action="eloCancel"'],
+    _without: ['name="eloStat-luck"', 'name="elfKind"', 'name="elfLevel"', 'type="text" name="eloStat'],
     viewElflines: true, eloCreate: true, eloName: "", eloElfline: "",
     eloRules: "rules", eloPointsStat: 50, eloPointsSkill: 60, eloStonePrice: 10,
     eloTitles: [{ value: "", label: "Nessuno", chosen: true }, { value: "ref", label: "Bowmaster", chosen: false }],
     eloStatForm: [
-      { key: "int", sigla: "INT", options: [{ value: 3, chosen: false }, { value: 6, chosen: true }, { value: 8, chosen: false }] },
-      { key: "emp", sigla: "EMP", options: [{ value: 5, chosen: true }] }
+      { key: "int", code: "INT", options: [{ value: 3, chosen: false }, { value: 6, chosen: true }, { value: 8, chosen: false }] },
+      { key: "emp", code: "EMP", options: [{ value: 5, chosen: true }] }
     ],
     eloSkillForm: [
-      { key: "elfico", name: "Lingua (Elfico)", stat: "INT", lingua: true, options: [{ value: 4, chosen: true }, { value: 6, chosen: false }] },
-      { key: "arco", name: "Tiro con l'Arco", stat: "RIF", x2: true, options: [{ value: 0, chosen: true }] },
+      { key: "elvish", name: "Lingua (Elfico)", stat: "INT", language: true, options: [{ value: 4, chosen: true }, { value: 6, chosen: false }] },
+      { key: "bow", name: "Tiro con l'Arco", stat: "RIF", x2: true, options: [{ value: 0, chosen: true }] },
       { key: "magic", name: "Magia", stat: "INT", magic: true, options: [{ value: 0, chosen: true }] }
     ]
   },
@@ -1239,11 +1239,11 @@ const views = {
   viewElflinesOld: {
     appCurrent: "elflines", _con: ['data-action="eloNew"', "Account da rifare"],
     _without: ["agent-elo-stat", 'data-action="eloSheet"'],
-    viewElflines: true, eloLinked: false, eloOld: true, eloRequirements: "visore"
+    viewElflines: true, eloLinked: false, eloOld: true, eloRequirements: "visor"
   },
   viewElflinesEmpty: {
-    appCurrent: "elflines", _con: ['data-action="eloNew"', "visore"],
-    viewElflines: true, eloLinked: false, eloOld: false, eloRequirements: "visore"
+    appCurrent: "elflines", _con: ['data-action="eloNew"', "visor"],
+    viewElflines: true, eloLinked: false, eloOld: false, eloRequirements: "visor"
   },
   viewElflines: {
     appCurrent: "elflines",
@@ -1257,9 +1257,9 @@ const views = {
     elo: { name: "Daeric Sylar", initial: "DS", elfline: "Nature_Thorns", server: "Night City Airgap",
            field: "Razorfire Caverns", rank: 4, rankMax: 10, rankPct: 40, title: "Bowmaster", gold: "1.250" },
     eloHp: { current: 32, max: 40, serious: 20, death: 5, pct: 80 },
-    eloStat: [{ key: "int", sigla: "INT", value: 5 }, { key: "ref", sigla: "RIF", value: 10, cresciuta: true }],
+    eloStat: [{ key: "int", code: "INT", value: 5 }, { key: "ref", code: "RIF", value: 10, grown: true }],
     eloSubscription: { included: false, enabled: true, text: "Attivo · 20 eb al mese" },
-    eloCanRankUp: true, eloCanScendere: true
+    eloCanRankUp: true, eloCanDescend: true
   },
   /* Salire dal Rango 3 in giu': una STAT, le altre spente se gia' a 10. */
   viewElflinesRankUpStat: {
@@ -1270,48 +1270,48 @@ const views = {
     elo: { name: "Nyx", rank: 2, rankMax: 10, title: "", aims: "Bladedancer" },
     eloHp: { current: 40, max: 40 }, eloStat: [], eloSubscription: { included: true, text: "Compreso" },
     eloRankUp: { next: 3, stat: true, note: "note", titleInIncoming: true,
-               entries: [{ key: "ref", sigla: "RIF", value: 8, possibile: true },
-                      { key: "dex", sigla: "DES", value: 10, possibile: false }] }
+               entries: [{ key: "ref", code: "RIF", value: 8, possible: true },
+                      { key: "dex", code: "DES", value: 10, possible: false }] }
   },
   /* Dal Rango 4: un'abilita' x2, o due normali spuntate. */
   viewElflinesRankUpSkill: {
     appCurrent: "elflines",
-    _con: ['data-action="eloRankUp" data-skill="arco"', "data-elo-two", 'name="eloTwo" value="percezione"', "6→8"],
+    _con: ['data-action="eloRankUp" data-skill="bow"', "data-elo-two", 'name="eloTwo" value="perception"', "6→8"],
     _without: ["data-stat="],
     viewElflines: true, eloLinked: true, eloInElf: true, canWrite: true,
     elo: { name: "Nyx", rank: 4, rankMax: 10, title: "Bladedancer" },
     eloHp: { current: 40, max: 40 }, eloStat: [], eloSubscription: { included: true, text: "Compreso" },
     eloRankUp: { next: 5, stat: false, note: "note",
-               doppie: [{ key: "arco", name: "Tiro con l'Arco", level: 6, after: 8 }],
-               singole: [{ key: "percezione", name: "Percezione", level: 2, after: 4 }] }
+               double: [{ key: "bow", name: "Tiro con l'Arco", level: 6, after: 8 }],
+               single: [{ key: "perception", name: "Percezione", level: 2, after: 4 }] }
   },
-  viewElflinesMalato: {
-    appCurrent: "elflines", _con: ['data-action="eloHeal"', "malata", "Revive"],
+  viewElflinesSick: {
+    appCurrent: "elflines", _con: ['data-action="eloHeal"', "sick", "Revive"],
     viewElflines: true, eloLinked: true, eloInElf: true, canWrite: true,
     elo: { name: "Bur", rank: 2, rankMax: 10, sickness: true },
     eloTax: "2.000",
     eloHp: { current: 25, max: 25 },
-    eloStat: [{ key: "move", sigla: "MOV", value: 1, malata: true }],
+    eloStat: [{ key: "move", code: "MOV", value: 1, sick: true }],
     eloSubscription: { included: true, text: "Compreso" }
   },
   viewElflinesSkill: {
     appCurrent: "elflines", _con: ["agent-elo-skill-base", "Tiro con l", "×2", "agent-elo-fold"],
     viewElflines: true, eloLinked: true, eloInSkill: true, canWrite: true,
     elo: { name: "Daeric", rank: 4, rankMax: 10 },
-    eloSkillUsate: [{ key: "arco", name: "Tiro con l'Arco", stat: "RIF", level: 8, base: 18, x2: true, cresciuta: true }],
-    eloSkillEmpty: [{ key: "navigare", name: "Pilotare", stat: "RIF", level: 0, base: 10 }]
+    eloSkillUsed: [{ key: "bow", name: "Tiro con l'Arco", stat: "RIF", level: 8, base: 18, x2: true, grown: true }],
+    eloSkillEmpty: [{ key: "navigation", name: "Pilotare", stat: "RIF", level: 0, base: 10 }]
   },
   viewElflinesBackpack: {
     appCurrent: "elflines",
-    _con: ['data-action="eloBuy" data-key="arco"', 'data-action="eloTakeOff" data-key="arrow"',
+    _con: ['data-action="eloBuy" data-key="bow"', 'data-action="eloTakeOff" data-key="arrow"',
            'data-action="eloBuyGp" data-eb="20"', 'name="eloGoldAmount"', "/10", "Speedheal"],
     viewElflines: true, eloLinked: true, eloInBackpack: true, canWrite: true,
     elo: { name: "Daeric", rank: 4, rankMax: 10, gold: "180" },
     eloParcels: [{ eb: 20, gp: "2.000" }],
     eloArmory: [
-      { key: "arco", name: "Arco", cpr: "Arco", price: "100", howMany: 0, canBuy: true },
-      { key: "arrow", name: "Frecce", cpr: "Freccia base", price: "10", lotto: 10, howMany: 20, canBuy: true },
-      { key: "erbe", name: "Erbe Sacre", cpr: "Speedheal", price: "50", howMany: 0, canBuy: false }
+      { key: "bow", name: "Arco", cpr: "Arco", price: "100", howMany: 0, canBuy: true },
+      { key: "arrow", name: "Frecce", cpr: "Freccia base", price: "10", lot: 10, howMany: 20, canBuy: true },
+      { key: "herbs", name: "Erbe Sacre", cpr: "Speedheal", price: "50", howMany: 0, canBuy: false }
     ]
   },
   /* La magia sintonizzata, in modo «evolvi»: un «tieni» per incantesimo. */
@@ -1322,9 +1322,9 @@ const views = {
     _without: ['data-action="eloAttune"', 'data-action="eloUpgrade"'],
     viewElflines: true, eloLinked: true, eloInMagic: true, canWrite: true,
     elo: { name: "ElfYou", rank: 1, rankMax: 10 },
-    eloMagic: { stones: 2, sintonia: true, nameStone: "Zazzowavinfizz", level: 2, base: 10,
+    eloMagic: { stones: 2, attunement: true, nameStone: "Zazzowavinfizz", level: 2, base: 10,
                 canChange: true, price: 10, parcel: { howMany: 10, price: 80 },
-                spells: [{ key: "miasmaWave", name: "Onda di Miasma", sillaba: "wavin", upgraded: true }] },
+                spells: [{ key: "miasmaWave", name: "Onda di Miasma", syllable: "wavin", upgraded: true }] },
     eloMagicEvolve: true
   },
   viewElflinesMagicWithout: {
@@ -1332,7 +1332,7 @@ const views = {
     _without: ['data-action="eloEvolve"', 'data-action="eloCorrupted"'],
     viewElflines: true, eloLinked: true, eloInMagic: true, canWrite: true,
     elo: { name: "ElfYou", rank: 0, rankMax: 10 },
-    eloMagic: { stones: 1, sintonia: false, canSintonizzare: true, price: 10, parcel: { howMany: 10, price: 80 } }
+    eloMagic: { stones: 1, attunement: false, canAttune: true, price: 10, parcel: { howMany: 10, price: 80 } }
   },
   viewElflinesForm: {
     appCurrent: "elflines",
@@ -1367,7 +1367,7 @@ const views = {
       { name: "Questo Agent", meta: "Un Breacher a 20 m lo apre con VD 21", safe: false, status: "Esposto" },
       { name: "Big IAAA", meta: "Trasmissione continua", safe: false, status: "Esposto" }
     ],
-    sentClean: false, sentEsposti: 2, sentReboot: "08/08 01:12", sentMinutes: 5,
+    sentClean: false, sentExposed: 2, sentReboot: "08/08 01:12", sentMinutes: 5,
     sentLog: [{ when: "08/08 01:12", text: "controscansione: 19", good: false }],
     sentHaLog: true
   },
@@ -1378,7 +1378,7 @@ const views = {
     sentQuality: "high", sentQualityName: "Alta qualita'",
     sentDvRemote: 24, sentDvDirect: 21, sentQualityChoices: [],
     sentNodes: [{ name: "Questo Agent", meta: "Interno", safe: true, status: "Sicuro" }],
-    sentClean: true, sentEsposti: 0, sentReboot: "", sentMinutes: 5,
+    sentClean: true, sentExposed: 0, sentReboot: "", sentMinutes: 5,
     sentLog: [], sentHaLog: false
   },
   /* Patch Pro: le bozze hanno i tasti pubblica ed elimina, le altre no. */
@@ -1462,7 +1462,7 @@ const views = {
   },
   /* Uno shard con una soglia: la riga della prova c'e', e il filo rosso
      della riga marca il BD nero. */
-  viewBraindanceNero: {
+  viewBraindanceBlack: {
     appCurrent: "braindance", viewBraindance: true,
     _con: ["VD 15", "agent-bd-notice illegal", "agent-dot"],
     bdEmpty: false, bdHaShard: true, bdCanWrite: true,
@@ -1499,7 +1499,7 @@ const views = {
   },
   viewBannerHidden: {
     viewFortify: true, target: "", marking: null,
-    _vietato: ["555-0177"],
+    _forbidden: ["555-0177"],
     banner: {
       title: "???", text: "Chiamata persa", app: "Telefono",
       icon: "fa-solid fa-phone-slash", genre: "missed",
@@ -1529,9 +1529,9 @@ const views = {
     composto: "", eddies: 900, eddiesKnown: true, subscriber: false,
     levels: [
       { key: "ready", label: "Pronto soccorso", uses: "+1 a Pronto Soccorso.",
-        price: 100, bonus: 1, hours: 1, tooMuchCaro: false },
+        price: 100, bonus: 1, hours: 1, tooMuchExpensive: false },
       { key: "surgery", label: "Chirurgia", uses: "+1 a Chirurgia.",
-        price: 500, bonus: 1, hours: 4, tooMuchCaro: true }
+        price: 500, bonus: 1, hours: 4, tooMuchExpensive: true }
     ],
     consult: { label: "Pronto soccorso", uses: "+1 a Pronto Soccorso.",
                 bonus: 1, for: "Zero", left: 45 }
@@ -1541,9 +1541,9 @@ const views = {
   viewMedscanForOther: {
     viewMedscan: true, appCurrent: "medscan", eddies: 900, eddiesKnown: true, subscriber: false,
     _con: ['data-action="medscanFor"', 'data-action="transferTo"', 'data-action="medscanRequest"',
-           "agent-pricelist-entry chosen", "agent-cta scarica"],
+           "agent-pricelist-entry chosen", "agent-cta download"],
     levels: [{ key: "ready", label: "Pronto soccorso", uses: "+1.", price: 100,
-                bonus: 1, hours: 1, chosen: true, tooMuchCaro: false }],
+                bonus: 1, hours: 1, chosen: true, tooMuchExpensive: false }],
     medChoice: "ready", medForOther: true, medReady: false,
     medLabel: "Collega per … · Pronto soccorso · 100 eb",
     transfer: { recipients: [{ number: "555-0001", name: "Rogue", initial: "R", under: "555-0001" }],
@@ -1554,19 +1554,19 @@ const views = {
   viewMedscanSubscriber: {
     viewMedscan: true, composto: "", eddies: 0, eddiesKnown: true, subscriber: true,
     levels: [{ key: "ready", label: "Pronto soccorso", uses: "+1.",
-                price: 0, bonus: 1, hours: 1, tooMuchCaro: false }],
+                price: 0, bonus: 1, hours: 1, tooMuchExpensive: false }],
     consult: null
   },
   viewZiggurat: {
     appCurrent: "ziggurat", _con: ["app-ziggurat"],
-    city: "Night City", bonus: 2, active: true, ricerca: "", filterEnabled: false,
-    categories: [{ key: "venues", label: "Locali", active: false, conteggio: 2 }],
+    city: "Night City", bonus: 2, active: true, search: "", filterEnabled: false,
+    categories: [{ key: "venues", label: "Locali", active: false, count: 2 }],
     entries: [{ id: "1", name: "Afterlife", category: "Locali", zone: "Watson",
              text: "Il bar dei Solo." }],
     empty: false, dbEmpty: false
   },
   viewZigguratEmpty: {
-    viewZiggurat: true, city: "", bonus: 2, active: false, ricerca: "",
+    viewZiggurat: true, city: "", bonus: 2, active: false, search: "",
     filterEnabled: false, categories: [], entries: [], empty: true, dbEmpty: true
   },
   viewReputation: {
@@ -1584,7 +1584,7 @@ const views = {
     _con: ['app-reputation', 'agent-rep-step qui']
   },
   /* Una scheda che la reputazione non ce l'ha: un avviso, e nient'altro. */
-  viewReputationMuta: {
+  viewReputationMute: {
     viewReputation: true, appCurrent: "reputation",
     labelApp: "StreetWire", iconApp: "i",
     repNote: false, repValue: null, repLevel: "", repPublish: false,
@@ -1594,7 +1594,7 @@ const views = {
   // Il catalogo non e' ancora pronto: niente banco, niente merce, la barra.
   viewShopWaiting: {
     viewShop: true, appCurrent: "shop", eddiesKnown: true, eddies: 900,
-    caricamento: { done: 12, totals: 60 },
+    loading: { done: 12, totals: 60 },
     _con: ["data-catalog-bar", "data-catalog-done", "agent-shop-waiting"],
     _without: ['data-action="affordable"']
   },
@@ -1603,43 +1603,43 @@ const views = {
     _con: ['data-action="chooseCategory"'],
     _without: ['data-action="chooseSubcategory"'],
     categories: [
-      { type: "gear", label: "Equipaggiamento", conteggio: 120, active: false },
-      { type: "cyberware", label: "Cyberware", conteggio: 88, active: false }
+      { type: "gear", label: "Equipaggiamento", count: 120, active: false },
+      { type: "cyberware", label: "Cyberware", count: 88, active: false }
     ],
-    sottocategorie: [], haUnder: false, categoryOpen: null, atCounter: true,
-    underOpen: null, ricerca: "", onlyAffordable: false,
-    eddies: 100, eddiesKnown: true, howManyMostrati: 0, total: 0,
-    articles: [], troncato: false, empty: false
+    subcategories: [], haUnder: false, categoryOpen: null, atCounter: true,
+    underOpen: null, search: "", onlyAffordable: false,
+    eddies: 100, eddiesKnown: true, howManyShown: 0, total: 0,
+    articles: [], truncated: false, empty: false
   },
   viewShop: {
     appCurrent: "shop", _con: ["app-shop", "agent-crumb", "agent-article-photo", "agent-article-stock"],
-    categories: [{ type: "gear", label: "Equip", conteggio: 3, active: true }],
-    sottocategorie: [{ value: "v", label: "V", conteggio: 1, active: false }],
+    categories: [{ type: "gear", label: "Equip", count: 3, active: true }],
+    subcategories: [{ value: "v", label: "V", count: 1, active: false }],
     haUnder: true, categoryOpen: "Equip", atCounter: false, underOpen: "V",
-    ricerca: "", howManyMostrati: 1, total: 1,
+    search: "", howManyShown: 1, total: 1,
     onlyAffordable: false, eddies: 100, eddiesKnown: true,
     articles: [{ uuid: "u", name: "N", image: "i.png", labelType: "T", source: "F",
-                 availability: "D", priceText: "10 eb", tooMuchCaro: false, acquistabile: true }],
-    troncato: true, empty: false
+                 availability: "D", priceText: "10 eb", tooMuchExpensive: false, purchasable: true }],
+    truncated: true, empty: false
   },
   viewAppStore: {
-    ricerca: "", empty: false,
-    fasce: [{ key: "all", label: "Tutte", active: true }],
+    search: "", empty: false,
+    bands: [{ key: "all", label: "Tutte", active: true }],
     appCurrent: "appstore", _con: ['app-appstore', "agent-store-default"],
     // Due righe senza tasto per due ragioni diverse: di serie e fornita
     // dall'azienda. Il tasto d'acquisto resta solo sulla terza.
     _without: ['data-key="corp"'],
     eddies: 100, eddiesKnown: true,
     catalog: [{ key: "ncpd", name: "NCPD", maker: "P", icon: "i", price: 500,
-                 availability: "D", description: "d", owned: true, installed: false, tooMuchCara: false },
+                 availability: "D", description: "d", owned: true, installed: false, tooMuchExpensive: false },
                { key: "garden", name: "Garden", maker: "Ziggurat", icon: "i", price: 0,
                  availability: "D", description: "d", owned: true, installed: true,
-                 ofDefault: true, free: true, tooMuchCara: false },
+                 ofDefault: true, free: true, tooMuchExpensive: false },
                // Corp Link resta in catalogo — e' li' che si legge cosa fa —
                // ma il tasto per scaricarla ce l'ha solo il master.
                { key: "corp", name: "Corp Link", maker: "Corporate", icon: "i", price: 0,
                  availability: "D", description: "d", owned: false, installed: false,
-                 onlyMaster: true, free: true, tooMuchCara: false }]
+                 onlyMaster: true, free: true, tooMuchExpensive: false }]
   },
   viewInstalled: {},
   /* Le impostazioni sono un elenco di sezioni: la scheda del profilo in
@@ -1708,7 +1708,7 @@ const views = {
     viewHome: true, wallpaper: "", wallpaperVisible: false,
     _without: ["agent-wallpaper-veil"],
     dateLong: "MER 08 AGO", handle: "Zero", nameUnder: "Anastasia",
-    conteggi: [], notifications: [], haNotifications: false, notRead: 0,
+    counts: [], notifications: [], haNotifications: false, notRead: 0,
     page: 0, pageDashboard: true, track: "translateX(0%)",
     pages: [{ index: 0, active: true }], app: [], installed: [], howManyApp: 0,
     numberSystem: "555-0142", archive: 0, archiveLimit: 300, archivePercent: 0,
@@ -1749,7 +1749,7 @@ const views = {
     filtersGig: [], jobs: []
   },
   viewList: {
-    _vietato: ["555-0002"],
+    _forbidden: ["555-0002"],
     _con: ['data-action="new"'],
     labelNew: "+ Nuova nota",
     _without: ['data-action="edit" data-id="2"'],
@@ -1763,8 +1763,8 @@ const views = {
   // Le note: l'elenco si apre toccando la scheda e porta il conto delle
   // caselle; aperta, la nota e' formattata e le caselle si spuntano.
   viewListNotes: {
-    viewList: true, formattato: true, labelNew: "+ Nuova nota", empty: false,
-    _con: ['data-action="notesOpen" data-id="n1"', "agent-note-account", "1/3", "apribile"],
+    viewList: true, formatted: true, labelNew: "+ Nuova nota", empty: false,
+    _con: ['data-action="notesOpen" data-id="n1"', "agent-note-account", "1/3", "openable"],
     entries: [{ id: "n1", title: "Spesa", body: "☐ kibble\n☑ munizioni", when: "08 AGO",
       checks: { done: 1, totals: 3 } }]
   },
@@ -1797,7 +1797,7 @@ const views = {
       { key: "name", label: "Nome", requested: true, value: "x", eText: true, options: [] },
       { key: "concealed", label: "Nascondi", eCheck: true, on: true, options: [] },
       { key: "status", label: "Stato", eSelect: true,
-        options: [{ value: "a", label: "A", selezionato: true }] }
+        options: [{ value: "a", label: "A", selected: true }] }
     ]
   }
 };
@@ -1807,13 +1807,13 @@ const views = {
  * mai in qualcosa che l'utente legge. Si toglie l'attributo dalla resa e si
  * cerca il numero in quello che resta: se salta fuori, e' un testo.
  */
-function withoutInstradamento(html) {
+function withoutRouting(html) {
   return html.replace(/data-number="[^"]*"/g, "");
 }
 
 /* La console del master ha un template suo: stesse regole, stesso giro. */
 const templateMaster = Handlebars.compile(
-  fs.readFileSync(path.join(RADICE, "templates/console.hbs"), "utf8"));
+  fs.readFileSync(path.join(ROOT, "templates/console.hbs"), "utf8"));
 
 const SESSION = ["table", "mail", "gigs", "bank", "hq", "time", "states", "arena", "session"];
 const ARCHIVES = ["ncpd", "ziggurat", "corp", "braindance", "garden"];
@@ -1901,7 +1901,7 @@ const viewsMaster = {
            'data-action="hqInHqMaster"', 'data-action="hqAccess"', 'data-action="hqSaveDate"',
            'name="hqBeds"', 'value="Mighty Manor"', "agent-overdue", "Alla squadra non bastano",
            "Postazione di Lavoro è andata persa", 'data-action="hqLeave"'],
-    _without: ['data-type="upgrade" data-key="autorimessa"'],
+    _without: ['data-type="upgrade" data-key="garage"'],
     hqEnabled: true, hqAccess: true, pmqg: 80, cost: 40,
     hqName: "Mighty Manor", hqPlace: "Santo Domingo", hqDescription: "", hqNotes: "", hqBeds: 2,
     workstationMissed: true,
@@ -1913,7 +1913,7 @@ const viewsMaster = {
     built: [
       { key: "morale", name: "Sostegno Morale", note: "n", built: true, level: 3, max: 10,
         upgradable: true, haBoosts: true, affordable: true },
-      { key: "autorimessa", name: "Autorimessa", note: "n", built: true, level: 1, max: 1,
+      { key: "garage", name: "Autorimessa", note: "n", built: true, level: 1, max: 1,
         upgradable: false, haBoosts: true, affordable: true }
     ],
     available: [{ key: "studio", name: "Studio", note: "n", built: false, affordable: true }],
@@ -2376,7 +2376,7 @@ const viewsMaster = {
       states: [
         { flag: "medscan", name: "MedScan", text: "Pronto soccorso",
           expired: false, note: "restano 45 min" },
-        { flag: "fortify", name: "4Tify", text: "muretto",
+        { flag: "fortify", name: "4Tify", text: "lowWall",
           note: "dado di danno in piu' non ancora speso" },
         { flag: "ziggurat", name: "Ziggurat", text: "Night City", note: "non scade", fixed: true }
       ]
@@ -2420,7 +2420,7 @@ const viewsMaster = {
   }
 };
 
-let errori = 0;
+let errors = 0;
 
 /*
  * Le fotografie: l'HTML di ogni caso, salvato in test/istantanee/. Sono il
@@ -2430,13 +2430,13 @@ let errori = 0;
  * I fine riga non contano: Foundry non li vede, e su Windows un editor li
  * cambia senza chiedere.
  */
-const ISTANTANEE = path.join(RADICE, "test/istantanee");
-const FOTOGRAFA = process.argv.includes("--fotografa");
-if (FOTOGRAFA) fs.mkdirSync(ISTANTANEE, { recursive: true });
+const SNAPSHOTS = path.join(ROOT, "test/istantanee");
+const SNAPSHOT = process.argv.includes("--snapshot");
+if (SNAPSHOT) fs.mkdirSync(SNAPSHOTS, { recursive: true });
 
-function confrontaFotografia(name, html) {
-  const file = path.join(ISTANTANEE, `${name}.html`);
-  if (FOTOGRAFA) {
+function compareSnapshot(name, html) {
+  const file = path.join(SNAPSHOTS, `${name}.html`);
+  if (SNAPSHOT) {
     fs.writeFileSync(file, html);
     return;
   }
@@ -2461,41 +2461,41 @@ for (const [name, data] of Object.entries(viewsMaster)) {
     // La marca sta sulla scocca: se qualcuno toglie `app-{{appCorrente}}`
     // dalla console, saltano tutti i casi insieme.
     if (!/agent-console app-\w+/.test(html)) throw new Error("scocca senza marca");
-    for (const pezzo of _without) {
-      if (html.includes(pezzo)) throw new Error(`presente ma non dovrebbe: ${pezzo}`);
+    for (const piece of _without) {
+      if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
     }
-    for (const pezzo of _con) {
-      if (!html.includes(pezzo)) throw new Error(`manca dalla resa: ${pezzo}`);
+    for (const piece of _con) {
+      if (!html.includes(piece)) throw new Error(`manca dalla resa: ${piece}`);
     }
-    confrontaFotografia(name, html);
+    compareSnapshot(name, html);
     console.log(`ok   ${name}`);
   } catch (error) {
-    errori += 1;
+    errors += 1;
     console.log(`ROTTA ${name}: ${error.message}`);
   }
 }
 
 for (const [name, data] of Object.entries(views)) {
   try {
-    const { _vietato = [], _without = [], _con = [], ...context } = data;
+    const { _forbidden = [], _without = [], _con = [], ...context } = data;
     const html = template({ ...base, [name]: true, ...context });
     if (!html.includes("agent-shell")) throw new Error("resa vuota");
 
-    const readable = withoutInstradamento(html);
-    for (const number of _vietato) {
+    const readable = withoutRouting(html);
+    for (const number of _forbidden) {
       if (readable.includes(number)) throw new Error(`numero coperto reso: ${number}`);
     }
-    for (const pezzo of _without) {
-      if (html.includes(pezzo)) throw new Error(`presente ma non dovrebbe: ${pezzo}`);
+    for (const piece of _without) {
+      if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
     }
-    for (const pezzo of _con) {
-      if (!html.includes(pezzo)) throw new Error(`manca dalla resa: ${pezzo}`);
+    for (const piece of _con) {
+      if (!html.includes(piece)) throw new Error(`manca dalla resa: ${piece}`);
     }
 
-    confrontaFotografia(name, html);
+    compareSnapshot(name, html);
     console.log(`ok   ${name}`);
   } catch (error) {
-    errori += 1;
+    errors += 1;
     console.log(`ROTTA ${name}: ${error.message}`);
   }
 }
@@ -2508,25 +2508,25 @@ for (const [name, data] of Object.entries(views)) {
 // Il foglio di stile e' diviso in piu' file, e Foundry li carica nell'ordine
 // del manifest: l'ordine e' la cascata. I nomi portano un numero davanti
 // proprio per questo, e il manifest deve elencarli tutti e in quell'ordine.
-const FOGLI = JSON.parse(fs.readFileSync(path.join(RADICE, "module.json"), "utf8")).styles;
+const SHEETS = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8")).styles;
 {
-  const onDisco = fs.readdirSync(path.join(RADICE, "styles"))
+  const onDisk = fs.readdirSync(path.join(ROOT, "styles"))
     .filter(f => f.endsWith(".css")).sort().map(f => `styles/${f}`);
-  if (JSON.stringify(FOGLI) !== JSON.stringify(onDisco)) {
-    errori += 1;
-    console.log(`ROTTI i fogli di stile del manifest: ${JSON.stringify(FOGLI)} contro ${JSON.stringify(onDisco)}`);
+  if (JSON.stringify(SHEETS) !== JSON.stringify(onDisk)) {
+    errors += 1;
+    console.log(`ROTTI i fogli di stile del manifest: ${JSON.stringify(SHEETS)} contro ${JSON.stringify(onDisk)}`);
   }
 }
-const foglioInteger = () => FOGLI.map(f => fs.readFileSync(path.join(RADICE, f), "utf8")).join("");
+const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("");
 
 {
-  const foglio = foglioInteger();
-  const ECCEZIONI = [".agent-button-letters"];
-  for (const m of foglio.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const sheet = sheetInteger();
+  const EXCEPTIONS = [".agent-button-letters"];
+  for (const m of sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const dim = /font-size:\s*([0-9.]+)rem/.exec(m[2]);
     if (!dim || Number(dim[1]) >= 0.625) continue;
-    if (ECCEZIONI.some(e => m[1].includes(e))) continue;
-    errori += 1;
+    if (EXCEPTIONS.some(e => m[1].includes(e))) continue;
+    errors += 1;
     console.log(`ROTTA testo minuscolo: ${dim[1]}rem in ${m[1].trim().split("\n").pop()}`);
   }
 }
@@ -2538,25 +2538,25 @@ const foglioInteger = () => FOGLI.map(f => fs.readFileSync(path.join(RADICE, f),
 // `genere-` e le altre nascono da un nome (`app-{{chiave}}`) e non si
 // possono cercare cosi'.
 {
-  const foglio = foglioInteger()
+  const sheet = sheetInteger()
     .replace(/\/\*[\s\S]*?\*\//g, "");
   // Anche le sottocartelle: le viste delle finestre stanno in scripts/finestra/.
-  const all = (cartella, estensione) => fs.readdirSync(path.join(RADICE, cartella), { recursive: true })
-    .filter(f => f.endsWith(estensione)).map(f => path.join(RADICE, cartella, f));
-  const sorgenti = [...all("templates", ".hbs"), ...all("scripts", ".js")]
+  const all = (folder, extension) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
+    .filter(f => f.endsWith(extension)).map(f => path.join(ROOT, folder, f));
+  const sources = [...all("templates", ".hbs"), ...all("scripts", ".js")]
     .map(f => fs.readFileSync(f, "utf8")).join("\n");
-  const classi = new Set([...foglio.matchAll(/\.(agent-[\w-]+)/g)].map(m => m[1]));
-  for (const classe of [...classi].sort()) {
-    if (sorgenti.includes(classe)) continue;
-    errori += 1;
-    console.log(`ROTTA classe mai usata: .${classe}`);
+  const classes = new Set([...sheet.matchAll(/\.(agent-[\w-]+)/g)].map(m => m[1]));
+  for (const kind of [...classes].sort()) {
+    if (sources.includes(kind)) continue;
+    errors += 1;
+    console.log(`ROTTA classe mai usata: .${kind}`);
   }
 }
 
-if (mancanti.size) {
+if (absent.size) {
   console.log("\nchiavi di lingua mancanti:");
-  for (const key of [...mancanti].sort()) console.log("  " + key);
-  errori += mancanti.size;
+  for (const key of [...absent].sort()) console.log("  " + key);
+  errors += absent.size;
 }
 
-process.exit(errori || partialsSbagliati ? 1 : 0);
+process.exit(errors || partialsWrong ? 1 : 0);

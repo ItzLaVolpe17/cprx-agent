@@ -8,13 +8,13 @@ import {
   MODULE, TYPES_FROM_ARCHIVE, TYPE, now, esc
 } from "./common.js";
 import {
-  ascoltatori, actorForNumber, nameForNumber, normalizeNumber
+  listeners, actorForNumber, nameForNumber, normalizeNumber
 } from "./network.js";
 import {
   identityForNumber, numbersMaster
 } from "./npcs.js";
 import {
-  labelHidden, nascondoWith, seeInLight, entryPresenta
+  labelHidden, hideWith, seeInLight, entryPresents
 } from "./hiding.js";
 import {
   timeWorld
@@ -36,7 +36,7 @@ export async function send(data) {
   const toActor = data.toActor ?? null;
   const toActors = (Array.isArray(data.toActors) ? data.toActors : []).filter(Boolean);
 
-  const carico = {
+  const payload = {
     ...data,
     idEntry: foundry.utils.randomID(),
     fromActor: fromActor?.id ?? null,
@@ -47,7 +47,7 @@ export async function send(data) {
     // In un gruppo il numero non si copre: entrarci vuol dire mostrarlo a
     // tutti quelli che ci sono dentro, e un `???` in mezzo a sei persone
     // non sarebbe copertura, sarebbe un buco nell'elenco dei membri.
-    anonymous: data.idGroup ? false : (data.anonymous ?? nascondoWith(fromActor, data.to)),
+    anonymous: data.idGroup ? false : (data.anonymous ?? hideWith(fromActor, data.to)),
     when: now(), world: timeWorld()
   };
 
@@ -56,10 +56,10 @@ export async function send(data) {
   // Nell'intestazione il numero non ci va se e' coperto: la busta e'
   // nascosta e dura un istante, ma quell'istante arriva a tutti i client.
   return ChatMessage.create({
-    speaker: { alias: carico.anonymous ? "AGENT" : `AGENT ${carico.from ?? ""}`.trim() },
-    content: `<div class="cprx-envelope">${cardChat(carico)}</div>`,
-    whisper: ascoltatori(fromActor, toActor, ...toActors),
-    flags: { [MODULE]: carico }
+    speaker: { alias: payload.anonymous ? "AGENT" : `AGENT ${payload.from ?? ""}`.trim() },
+    content: `<div class="cprx-envelope">${cardChat(payload)}</div>`,
+    whisper: listeners(fromActor, toActor, ...toActors),
+    flags: { [MODULE]: payload }
   });
 }
 
@@ -134,7 +134,7 @@ export async function sendToGroup({
  * Carta pubblica: quello che l'App fa al tavolo lo vedono tutti. Serve per le
  * azioni che hanno un effetto sulla scena, non per la corrispondenza privata.
  */
-export async function announce(actor, icon, title, text, tiri = []) {
+export async function announce(actor, icon, title, text, rolls = []) {
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: actor }),
     content: `<div class="cprx-card">
@@ -144,7 +144,7 @@ export async function announce(actor, icon, title, text, tiri = []) {
       </header>
       <p class="cprx-card-text">${esc(text)}</p>
     </div>`,
-    rolls: tiri
+    rolls: rolls
   });
 }
 
@@ -209,7 +209,7 @@ export function conversations(actor) {
     const group = groups.get(key)
       ?? { key, number, group: ofGroup, idGroup: entry.idGroup ?? null,
            members: [], nameGroup: "",
-           entries: [], last: 0, notRead: 0, presentazioni: 0, inLight: 0 };
+           entries: [], last: 0, notRead: 0, presentations: 0, inLight: 0 };
 
     // L'elenco dei membri e il nome sono quelli dell'ultima voce arrivata:
     // chi entra o esce lo fa scrivendo una riga nuova con l'elenco cambiato.
@@ -225,8 +225,8 @@ export function conversations(actor) {
     // a chiamare era un numero coperto.
     // Un gruppo non si copre: chi ci scrive dentro mostra il numero a tutti
     // quelli che ci sono, e il conto della copertura qui non si fa nemmeno.
-    if (!ofGroup && !outgoing && entryPresenta(entry)) {
-      group.presentazioni += 1;
+    if (!ofGroup && !outgoing && entryPresents(entry)) {
+      group.presentations += 1;
       if (!entry.anonymous) group.inLight += 1;
     }
 
@@ -257,7 +257,7 @@ export function conversations(actor) {
 
     // Coperto finche' nessuno si e' presentato in chiaro: le proprie risposte
     // non scoprono niente, una riga in chiaro dell'altro si'.
-    group.hidden = group.presentazioni > 0 && group.inLight === 0 && !seeInLight();
+    group.hidden = group.presentations > 0 && group.inLight === 0 && !seeInLight();
     group.name = group.hidden
       ? labelHidden()
       : (nameForNumber(actor, group.number) || group.number);

@@ -23,11 +23,11 @@ import {
 } from "../time.js";
 import {
   ELO_SUBSCRIPTION, ELO_SKILL, ELO_ARMORY, ELO_CREATION, ELO_GP_FOR_EB,
-  ELO_SPELLS, ELO_SPELLS_KNOWN, ELO_LUOGHI, ELO_PARCELS_GP,
-  ELO_STONE_PRICE, ELO_STONES_PARCEL, ELO_RANGHI_STAT, ELO_RANK_MAX,
+  ELO_SPELLS, ELO_SPELLS_KNOWN, ELO_PLACES, ELO_PARCELS_GP,
+  ELO_STONE_PRICE, ELO_STONES_PARCEL, ELO_RANKS_STAT, ELO_RANK_MAX,
   ELO_SERVER, ELO_STAT, ELO_TAX_DEATH, ELO_TITLES, ELO_VALUE_RANK_10,
   eloSubscriptionIncluded, eloSkillCurrent, eloEvolve, eloHaMagic,
-  eloNameStone, eloHp, eloRank, eloRankUp, eloChoicesSalita, eloStatCurrent,
+  eloNameStone, eloHp, eloRank, eloRankUp, eloChoicesRankUp, eloStatCurrent,
   eloRollSpells, eloTitle, eloValidCreation, integerIn, statusElflines
 } from "../elflines.js";
 import {
@@ -45,7 +45,7 @@ export const methods = {
   _contextElflines() {
     const status = statusElflines(this.actor);
     const t = (key) => game.i18n.localize(key);
-    const sigla = (k) => t(`CPRX.EloStat_${k}`);
+    const code = (k) => t(`CPRX.EloStat_${k}`);
     const nameSkill = (k) => t(`CPRX.EloSkill_${k}`);
     const nameTitle = (k) => (k ? ELO_TITLES[k] : "");
     const valid = status && !status.old;
@@ -80,14 +80,14 @@ export const methods = {
         eloPointsStat: ELO_CREATION.pointsStat,
         eloPointsSkill: ELO_CREATION.pointsSkill,
         eloStatForm: ELO_STAT.map(k => ({
-          key: k, sigla: sigla(k),
+          key: k, code: code(k),
           options: options(ELO_CREATION.statMin, ELO_CREATION.statMax, statDefault[k])
         })),
         eloSkillForm: ELO_SKILL.map(a => {
-          const min = a.lingua ? ELO_CREATION.lingua : 0;
+          const min = a.language ? ELO_CREATION.language : 0;
           return {
-            key: a.key, name: nameSkill(a.key), stat: sigla(a.stat),
-            x2: !!a.x2, lingua: !!a.lingua, magic: !!a.magic,
+            key: a.key, name: nameSkill(a.key), stat: code(a.stat),
+            x2: !!a.x2, language: !!a.language, magic: !!a.magic,
             cost: a.x2 ? 2 : 1, free: min,
             options: options(min, ELO_CREATION.skillMax, min)
           };
@@ -103,7 +103,7 @@ export const methods = {
         eloForm: true,
         eloName: status.name,
         eloElfline: status.elfline,
-        eloFields: ELO_LUOGHI.map(v => ({ value: v, label: v, chosen: v === status.field })),
+        eloFields: ELO_PLACES.map(v => ({ value: v, label: v, chosen: v === status.field })),
         eloTitles: [{ value: "", label: t("CPRX.EloNoTitle"), chosen: !status.aims },
           ...Object.keys(ELO_TITLES).map(k => ({ value: k, label: ELO_TITLES[k], chosen: k === status.aims }))],
         eloHaTitle: !!eloTitle(status)
@@ -147,18 +147,18 @@ export const methods = {
     };
 
     if (sheet === "elf") {
-      const malato = status.sickness;
+      const sick = status.sickness;
       context.eloHp = {
         current: hpCurrent, max: pf.max, serious: pf.serious, death: pf.death,
         pct: pf.max ? Math.round(hpCurrent / pf.max * 100) : 0,
-        ferito: hpCurrent > 0 && hpCurrent <= pf.serious,
+        wounded: hpCurrent > 0 && hpCurrent <= pf.serious,
         zero: hpCurrent <= 0
       };
       context.eloStat = ELO_STAT.map(k => ({
-        key: k, sigla: sigla(k),
-        value: k === "move" && malato ? 1 : statTime[k],
-        cresciuta: statTime[k] > status.stat[k],
-        malata: k === "move" && malato
+        key: k, code: code(k),
+        value: k === "move" && sick ? 1 : statTime[k],
+        grown: statTime[k] > status.stat[k],
+        sick: k === "move" && sick
       }));
       const included = eloSubscriptionIncluded(this.actor);
       context.eloSubscription = {
@@ -169,23 +169,23 @@ export const methods = {
       };
       context.eloTax = number(ELO_TAX_DEATH);
 
-      const choices = eloChoicesSalita(status);
+      const choices = eloChoicesRankUp(status);
       context.eloCanRankUp = !!choices;
-      context.eloCanScendere = status.progressi.length > 0;
+      context.eloCanDescend = status.progress.length > 0;
       if (choices && this.status.eloRankUp) {
         context.eloRankUp = {
           next: choices.next,
           stat: choices.type === "stat",
           note: game.i18n.format(choices.type === "stat" ? "CPRX.EloRankUpStatNote" : "CPRX.EloRankUpSkillNote",
             { rank: choices.next }),
-          titleInIncoming: choices.next === ELO_RANGHI_STAT,
+          titleInIncoming: choices.next === ELO_RANKS_STAT,
           entries: choices.type === "stat"
             ? ELO_STAT.map(k => ({
-              key: k, sigla: sigla(k), value: statTime[k], possibile: choices.stat.includes(k)
+              key: k, code: code(k), value: statTime[k], possible: choices.stat.includes(k)
             }))
             : [],
-          doppie: (choices.doppie ?? []).map(k => ({ key: k, name: nameSkill(k), level: skillTime[k], after: skillTime[k] + 2 })),
-          singole: (choices.singole ?? []).map(k => ({ key: k, name: nameSkill(k), level: skillTime[k], after: skillTime[k] + 2 }))
+          double: (choices.double ?? []).map(k => ({ key: k, name: nameSkill(k), level: skillTime[k], after: skillTime[k] + 2 })),
+          single: (choices.single ?? []).map(k => ({ key: k, name: nameSkill(k), level: skillTime[k], after: skillTime[k] + 2 }))
         };
       }
     }
@@ -194,26 +194,26 @@ export const methods = {
       const rows = ELO_SKILL
         .filter(a => !a.magic || eloHaMagic(status))
         .map(a => ({
-          key: a.key, name: nameSkill(a.key), stat: sigla(a.stat),
+          key: a.key, name: nameSkill(a.key), stat: code(a.stat),
           level: skillTime[a.key],
           base: statTime[a.stat] + skillTime[a.key],
-          x2: !!a.x2, cresciuta: skillTime[a.key] > status.skill[a.key]
+          x2: !!a.x2, grown: skillTime[a.key] > status.skill[a.key]
         }));
-      context.eloSkillUsate = rows.filter(r => r.level > 0);
+      context.eloSkillUsed = rows.filter(r => r.level > 0);
       context.eloSkillEmpty = rows.filter(r => r.level === 0);
     }
 
     if (sheet === "backpack") {
       context.eloArmory = ELO_ARMORY.map(v => {
-        const lotto = v.lotto ?? 1;
+        const lot = v.lot ?? 1;
         return {
           key: v.key,
           name: t(`CPRX.EloArmory_${v.key}`),
           cpr: t(`CPRX.EloArmoryCpr_${v.key}`),
-          price: number(v.price * lotto),
-          lotto: lotto > 1 ? lotto : 0,
+          price: number(v.price * lot),
+          lot: lot > 1 ? lot : 0,
           howMany: status.backpack[v.key],
-          canBuy: status.gold >= v.price * lotto
+          canBuy: status.gold >= v.price * lot
         };
       });
       context.eloParcels = ELO_PARCELS_GP.map(eb => ({ eb, gp: number(eb * ELO_GP_FOR_EB) }));
@@ -222,29 +222,29 @@ export const methods = {
 
     if (sheet === "magic") {
       const magic = status.magic;
-      const sintonia = magic.sintonia;
+      const attunement = magic.attunement;
       const week = weekOfGame();
       context.eloMagic = {
         stones: magic.stones,
-        sintonia: !!sintonia,
-        nameStone: sintonia ? eloNameStone(sintonia.spells, sintonia.upgraded) : "",
+        attunement: !!attunement,
+        nameStone: attunement ? eloNameStone(attunement.spells, attunement.upgraded) : "",
         corrupted: magic.corrupted,
         level: skillTime.magic,
         base: statTime.int + skillTime.magic,
-        spells: (sintonia?.spells ?? []).map(k => {
+        spells: (attunement?.spells ?? []).map(k => {
           const entry = ELO_SPELLS.find(i => i[0] === k);
-          const upgraded = sintonia.upgraded === k;
+          const upgraded = attunement.upgraded === k;
           return {
             key: k,
             name: t(`CPRX.EloSpell_${k}`),
-            sillaba: upgraded ? entry[3] : entry[2],
+            syllable: upgraded ? entry[3] : entry[2],
             upgraded
           };
         }),
-        mode: sintonia && magic.stones > 0 ? (this.status.eloMagicMode ?? null) : null,
-        canSintonizzare: !sintonia && magic.stones > 0,
-        canChange: !!sintonia && magic.stones > 0,
-        breachPresa: magic.breach === week,
+        mode: attunement && magic.stones > 0 ? (this.status.eloMagicMode ?? null) : null,
+        canAttune: !attunement && magic.stones > 0,
+        canChange: !!attunement && magic.stones > 0,
+        breachTaken: magic.breach === week,
         price: ELO_STONE_PRICE,
         parcel: ELO_STONES_PARCEL
       };
@@ -267,7 +267,7 @@ export const methods = {
    * Gli eurodollari veri che entrano nel gioco: gp, pietre, l'abbonamento.
    * Passano dalla Banca come tutto il resto, con la riga nel registro.
    */
-  async _spendiEb(amount, reason) {
+  async _spendEb(amount, reason) {
     if (!(await pay(this.actor, amount, reason))) {
       ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
       return false;
@@ -312,8 +312,8 @@ export const actions = {
    */
   async _onEloCreate() {
     if (!this.canWrite) return;
-    const radice = this.element;
-    const read = (name) => (radice.querySelector(`[name="${name}"]`)?.value ?? "").trim();
+    const root = this.element;
+    const read = (name) => (root.querySelector(`[name="${name}"]`)?.value ?? "").trim();
     const name = read("eloName");
     if (!name) {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
@@ -321,7 +321,7 @@ export const actions = {
     }
     const stat = Object.fromEntries(ELO_STAT.map(k => [k, Number.parseInt(read(`eloStat-${k}`), 10)]));
     const skill = Object.fromEntries(ELO_SKILL.map(a => [a.key, Number.parseInt(read(`eloSkill-${a.key}`), 10) || 0]));
-    const stone = !!radice.querySelector('[name="eloStone"]')?.checked;
+    const stone = !!root.querySelector('[name="eloStone"]')?.checked;
     if (!stone) skill.magic = 0;
 
     const outcome = eloValidCreation({ stat, skill, stone });
@@ -332,22 +332,22 @@ export const actions = {
       }));
       return;
     }
-    if (stone && !(await this._spendiEb(ELO_STONE_PRICE, game.i18n.localize("CPRX.EloReasonStones")))) return;
+    if (stone && !(await this._spendEb(ELO_STONE_PRICE, game.i18n.localize("CPRX.EloReasonStones")))) return;
 
     const aims = read("eloAims");
     await this._writeElflines({
       name,
       elfline: read("eloElfline"),
       aims: ELO_TITLES[aims] ? aims : "",
-      field: ELO_LUOGHI[0],
+      field: ELO_PLACES[0],
       stat, skill,
-      progressi: [],
+      progress: [],
       gold: ELO_CREATION.gold,
       hp: null,
       sickness: false,
       backpack: {},
       subscription: true,
-      magic: { stones: stone ? 1 : 0, sintonia: null, corrupted: false, breach: null },
+      magic: { stones: stone ? 1 : 0, attunement: null, corrupted: false, breach: null },
       created: now()
     });
     this.status = { ...this.status, eloCreate: false, eloSheet: "backpack" };
@@ -371,7 +371,7 @@ export const actions = {
       name,
       elfline: read("eloElfline"),
       aims: ELO_TITLES[aims] ? aims : "",
-      field: ELO_LUOGHI.includes(field) ? field : status.field
+      field: ELO_PLACES.includes(field) ? field : status.field
     });
     this.status = { ...this.status, edit: null };
     this.render();
@@ -408,15 +408,15 @@ export const actions = {
     if (target.dataset.stat) choice = { stat: target.dataset.stat };
     else if (target.dataset.skill) choice = { skill: [target.dataset.skill] };
     else {
-      const spuntate = [...this.element.querySelectorAll('[name="eloTwo"]:checked')].map(c => c.value);
-      choice = { skill: spuntate };
+      const checked = [...this.element.querySelectorAll('[name="eloTwo"]:checked')].map(c => c.value);
+      choice = { skill: checked };
     }
-    const progressi = eloRankUp(status, choice);
-    if (!progressi) {
+    const progress = eloRankUp(status, choice);
+    if (!progress) {
       ui.notifications.warn(game.i18n.localize("CPRX.EloRankUpNotValid"));
       return;
     }
-    await this.actor.setFlag(MODULE, "elflines", { progressi });
+    await this.actor.setFlag(MODULE, "elflines", { progress });
     this.status = { ...this.status, eloRankUp: false };
     this.render();
   },
@@ -425,12 +425,12 @@ export const actions = {
   async _onEloRankDown() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
-    if (!status || status.old || !status.progressi.length) return;
+    if (!status || status.old || !status.progress.length) return;
     const ok = await Agent._askConfirm(
       game.i18n.localize("CPRX.EloRankDown"),
-      game.i18n.format("CPRX.EloRankDownConfirm", { rank: status.progressi.length }));
+      game.i18n.format("CPRX.EloRankDownConfirm", { rank: status.progress.length }));
     if (!ok) return;
-    await this.actor.setFlag(MODULE, "elflines", { progressi: status.progressi.slice(0, -1) });
+    await this.actor.setFlag(MODULE, "elflines", { progress: status.progress.slice(0, -1) });
     this.render();
   },
 
@@ -511,7 +511,7 @@ export const actions = {
     const eb = Number.parseInt(target.dataset.eb, 10);
     if (!status || status.old || !ELO_PARCELS_GP.includes(eb)) return;
     const reason = game.i18n.format("CPRX.EloReasonGp", { gp: eb * ELO_GP_FOR_EB });
-    if (!(await this._spendiEb(eb, reason))) return;
+    if (!(await this._spendEb(eb, reason))) return;
     const after = statusElflines(this.actor);
     await this.actor.setFlag(MODULE, "elflines", { gold: after.gold + eb * ELO_GP_FOR_EB });
     this.render();
@@ -523,15 +523,15 @@ export const actions = {
     const status = statusElflines(this.actor);
     const entry = ELO_ARMORY.find(v => v.key === target.dataset.key);
     if (!status || status.old || !entry) return;
-    const lotto = entry.lotto ?? 1;
-    const cost = entry.price * lotto;
+    const lot = entry.lot ?? 1;
+    const cost = entry.price * lot;
     if (status.gold < cost) {
       ui.notifications.warn(game.i18n.format("CPRX.EloGoldNotEnough", { gp: cost }));
       return;
     }
     await this.actor.setFlag(MODULE, "elflines", {
       gold: status.gold - cost,
-      backpack: { ...status.backpack, [entry.key]: status.backpack[entry.key] + lotto }
+      backpack: { ...status.backpack, [entry.key]: status.backpack[entry.key] + lot }
     });
     this.render();
   },
@@ -557,7 +557,7 @@ export const actions = {
     const status = statusElflines(this.actor);
     if (!status || status.old) return;
     if (!status.subscription && !eloSubscriptionIncluded(this.actor)) {
-      if (!(await this._spendiEb(ELO_SUBSCRIPTION, game.i18n.localize("CPRX.EloSubscriptionReason")))) return;
+      if (!(await this._spendEb(ELO_SUBSCRIPTION, game.i18n.localize("CPRX.EloSubscriptionReason")))) return;
     }
     await this.actor.setFlag(MODULE, "elflines", { subscription: !status.subscription });
     this.render();
@@ -571,7 +571,7 @@ export const actions = {
     const parcel = target.dataset.parcel === "10";
     const howMany = parcel ? ELO_STONES_PARCEL.howMany : 1;
     const price = parcel ? ELO_STONES_PARCEL.price : ELO_STONE_PRICE;
-    if (!(await this._spendiEb(price, game.i18n.localize("CPRX.EloReasonStones")))) return;
+    if (!(await this._spendEb(price, game.i18n.localize("CPRX.EloReasonStones")))) return;
     const after = statusElflines(this.actor);
     await this.actor.setFlag(MODULE, "elflines", { magic: { ...after.magic, stones: after.magic.stones + howMany } });
     this.render();
@@ -598,10 +598,10 @@ export const actions = {
   async _onEloAttune() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
-    if (!status || status.old || status.magic.sintonia || status.magic.stones < 1) return;
+    if (!status || status.old || status.magic.attunement || status.magic.stones < 1) return;
     const spells = eloRollSpells(ELO_SPELLS_KNOWN);
     await this.actor.setFlag(MODULE, "elflines", {
-      magic: { ...status.magic, stones: status.magic.stones - 1, sintonia: { spells, upgraded: null } }
+      magic: { ...status.magic, stones: status.magic.stones - 1, attunement: { spells, upgraded: null } }
     });
     this.render();
   },
@@ -620,14 +620,14 @@ export const actions = {
   async _onEloUpgrade(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
-    const sintonia = status?.magic?.sintonia;
+    const attunement = status?.magic?.attunement;
     const key = target.dataset.key;
-    if (!sintonia || status.magic.stones < 1 || !sintonia.spells.includes(key)) return;
+    if (!attunement || status.magic.stones < 1 || !attunement.spells.includes(key)) return;
     await this.actor.setFlag(MODULE, "elflines", {
       magic: {
         ...status.magic,
         stones: status.magic.stones - 1,
-        sintonia: { ...sintonia, upgraded: sintonia.upgraded === key ? null : key }
+        attunement: { ...attunement, upgraded: attunement.upgraded === key ? null : key }
       }
     });
     this.status = { ...this.status, eloMagicMode: null };
@@ -637,12 +637,12 @@ export const actions = {
   async _onEloEvolve(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
-    const sintonia = status?.magic?.sintonia;
-    if (!sintonia || status.magic.stones < 1) return;
-    const fresh = eloEvolve(sintonia, target.dataset.key);
+    const attunement = status?.magic?.attunement;
+    if (!attunement || status.magic.stones < 1) return;
+    const fresh = eloEvolve(attunement, target.dataset.key);
     if (!fresh) return;
     await this.actor.setFlag(MODULE, "elflines", {
-      magic: { ...status.magic, stones: status.magic.stones - 1, sintonia: fresh }
+      magic: { ...status.magic, stones: status.magic.stones - 1, attunement: fresh }
     });
     this.status = { ...this.status, eloMagicMode: null };
     this.render();
@@ -652,7 +652,7 @@ export const actions = {
   async _onEloCorrupted() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
-    if (!status?.magic?.sintonia) return;
+    if (!status?.magic?.attunement) return;
     await this.actor.setFlag(MODULE, "elflines", { magic: { ...status.magic, corrupted: !status.magic.corrupted } });
     this.render();
   },

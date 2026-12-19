@@ -13,14 +13,14 @@
 const vm = require("vm");
 const source = require("./verifica-sorgente.cjs");
 
-function estrai(name) {
+function extract(name) {
   const m = new RegExp(`^(export )?(async )?function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-code: la funzione ${name} non c'e' piu'`);
   const end = source.indexOf("\n}\n", m.index);
   return source.slice(m.index, end + 3);
 }
 
-function costante(name) {
+function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
   if (!m) throw new Error(`verifica-code: la costante ${name} non c'e' piu'`);
   return m[0];
@@ -33,10 +33,10 @@ const NAMES = ["now", "inQueue", "protectActions", "aToTime", "redrawBatched",
 const context = { Date, Promise, setTimeout, structuredClone, console, game: undefined };
 vm.createContext(context);
 const f = vm.runInContext(
-  [costante("CODE_JOBS"), costante("DELAY_REFRESH"), costante("MODULE"), ...NAMES.map(estrai)].join("\n") + `\n({ ${NAMES.join(", ")} });`,
+  [constant("CODE_JOBS"), constant("DELAY_REFRESH"), constant("MODULE"), ...NAMES.map(extract)].join("\n") + `\n({ ${NAMES.join(", ")} });`,
   context);
 
-let falliti = 0;
+let failed = 0;
 let doneCount = 0;
 async function test(name, body) {
   doneCount += 1;
@@ -44,14 +44,14 @@ async function test(name, body) {
     await body();
     console.log(`ok   ${name}`);
   } catch (error) {
-    falliti += 1;
+    failed += 1;
     console.log(`NO   ${name}\n     ${error.message}`);
   }
 }
 function real(condition, what) {
   if (!condition) throw new Error(what);
 }
-const pausa = (ms) => new Promise(r => setTimeout(r, ms));
+const pause = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   /* --- l'ora del server ------------------------------------------------ */
@@ -98,10 +98,10 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
 
   await test("un lavoro che fallisce non ferma la coda", async () => {
     archive.entries = [];
-    const rotto = f.inQueue("test", async () => { throw new Error("rotto"); });
+    const broken = f.inQueue("test", async () => { throw new Error("broken"); });
     const after = f.inQueue("test", () => add("D"));
     let taken = false;
-    await rotto.catch(() => { taken = true; });
+    await broken.catch(() => { taken = true; });
     await after;
     real(taken, "l'errore arriva a chi l'ha messo in coda");
     real(archive.entries.join("") === "D", `voci ${archive.entries}`);
@@ -109,10 +109,10 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
 
   await test("chiavi diverse non si aspettano", async () => {
     const order = [];
-    const lento = f.inQueue("lenta", async () => { await pausa(40); order.push("lento"); });
-    const veloce = f.inQueue("veloce", async () => { order.push("veloce"); });
-    await Promise.all([lento, veloce]);
-    real(order.join(",") === "veloce,lento", order.join(","));
+    const slow = f.inQueue("slow", async () => { await pause(40); order.push("slow"); });
+    const fast = f.inQueue("fast", async () => { order.push("fast"); });
+    await Promise.all([slow, fast]);
+    real(order.join(",") === "fast,slow", order.join(","));
   });
 
   await test("una coda si annida in una coda di un'altra chiave", async () => {
@@ -123,21 +123,21 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   /* --- la guardia sul doppio clic -------------------------------------- */
 
   await test("un doppio clic su un'azione che aspetta la fa partire una volta", async () => {
-    let giri = 0;
-    const actions = f.protectActions({ send: async function () { giri += 1; await pausa(30); } });
+    let rounds = 0;
+    const actions = f.protectActions({ send: async function () { rounds += 1; await pause(30); } });
     const win = {};
     actions.send.call(win);
     actions.send.call(win);
-    await pausa(50);
-    real(giri === 1, `giri ${giri}`);
+    await pause(50);
+    real(rounds === 1, `giri ${rounds}`);
     await actions.send.call(win);
-    real(giri === 2, "finita la prima, il tasto torna a funzionare");
+    real(rounds === 2, "finita la prima, il tasto torna a funzionare");
   });
 
   await test("mentre un'azione aspetta, i clic sulle altre della stessa finestra cadono", async () => {
     const done = [];
     const actions = f.protectActions({
-      pay: async function () { await pausa(30); done.push("pay"); },
+      pay: async function () { await pause(30); done.push("pay"); },
       cancel: function () { done.push("cancel"); }
     });
     const win = {};
@@ -149,18 +149,18 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   });
 
   await test("due finestre diverse non si bloccano fra loro", async () => {
-    let giri = 0;
-    const actions = f.protectActions({ send: async function () { giri += 1; await pausa(20); } });
+    let rounds = 0;
+    const actions = f.protectActions({ send: async function () { rounds += 1; await pause(20); } });
     await Promise.all([actions.send.call({}), actions.send.call({})]);
-    real(giri === 2, `giri ${giri}`);
+    real(rounds === 2, `giri ${rounds}`);
   });
 
   await test("un'azione che non aspetta niente non tiene occupato nessuno", async () => {
-    let giri = 0;
-    const actions = f.protectActions({ figure: function () { giri += 1; return "x"; } });
+    let rounds = 0;
+    const actions = f.protectActions({ figure: function () { rounds += 1; return "x"; } });
     const win = {};
-    const esiti = [actions.figure.call(win), actions.figure.call(win), actions.figure.call(win)];
-    real(giri === 3 && esiti.every(e => e === "x"), `giri ${giri}`);
+    const outcomes = [actions.figure.call(win), actions.figure.call(win), actions.figure.call(win)];
+    real(rounds === 3 && outcomes.every(e => e === "x"), `giri ${rounds}`);
   });
 
   await test("un'azione che fallisce libera la finestra", async () => {
@@ -172,9 +172,9 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
 
   await test("le azioni libere non passano dalla guardia", async () => {
     const importFile = async function () {};
-    const actions = f.protectActions({ import: importFile, altra: async function () {} }, { free: ["import"] });
+    const actions = f.protectActions({ import: importFile, other: async function () {} }, { free: ["import"] });
     real(actions.import === importFile, "l'azione libera e' stata avvolta");
-    real(actions.altra !== importFile, "l'altra non e' stata avvolta");
+    real(actions.other !== importFile, "l'altra non e' stata avvolta");
   });
 
   await test("la guardia passes event e target e il this della window", async () => {
@@ -187,33 +187,33 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
 
   /* --- i ridisegni raccolti ------------------------------------------- */
 
-  function windowFinta() {
-    return { rendered: true, disegni: 0, render() { this.disegni += 1; return this.disegni; } };
+  function windowFake() {
+    return { rendered: true, drawings: 0, render() { this.drawings += 1; return this.drawings; } };
   }
 
   await test("quattro richieste di ridisegno fanno un ridisegno solo", async () => {
-    const win = windowFinta();
-    const promesse = [1, 2, 3, 4].map(() => f.redrawBatched(win));
-    real(promesse.every(p => p === promesse[0]), "promesse diverse");
-    real(win.disegni === 0, "ha ridisegnato subito");
-    await promesse[0];
-    real(win.disegni === 1, `disegni ${win.disegni}`);
+    const win = windowFake();
+    const promises = [1, 2, 3, 4].map(() => f.redrawBatched(win));
+    real(promises.every(p => p === promises[0]), "promesse diverse");
+    real(win.drawings === 0, "ha ridisegnato subito");
+    await promises[0];
+    real(win.drawings === 1, `disegni ${win.drawings}`);
     real(win._keepFields === true, "il ridisegno non conserva i campi");
   });
 
   await test("una richiesta dopo il ridisegno ne fa un altro", async () => {
-    const win = windowFinta();
+    const win = windowFake();
     await f.redrawBatched(win);
     await f.redrawBatched(win);
-    real(win.disegni === 2, `disegni ${win.disegni}`);
+    real(win.drawings === 2, `disegni ${win.drawings}`);
   });
 
   await test("una finestra chiusa nel frattempo non si ridisegna", async () => {
-    const win = windowFinta();
+    const win = windowFake();
     const waiting = f.redrawBatched(win);
     win.rendered = false;
     await waiting;
-    real(win.disegni === 0, "ha ridisegnato una finestra chiusa");
+    real(win.drawings === 0, "ha ridisegnato una finestra chiusa");
     real(f.redrawBatched(win) === undefined, "chiusa, chiede lo stesso");
   });
 
@@ -221,14 +221,14 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
 
   // Una scheda finta che aggiorna come Foundry: percorsi a punti, `-=` per
   // togliere una chiave, e il cambiamento che arriva dopo un giro dal server.
-  function sheetFinta(flag = {}, delay = 15) {
+  function sheetFake(flag = {}, delay = 15) {
     const a = {
-      id: "A1", isOwner: true, aggiornamenti: [],
+      id: "A1", isOwner: true, updates: [],
       flags: { "cprx-agent": structuredClone(flag) },
       getFlag(_m, k) { return this.flags["cprx-agent"][k]; },
       async update(changes) {
-        this.aggiornamenti.push(changes);
-        await pausa(delay);
+        this.updates.push(changes);
+        await pause(delay);
         for (const [keyPath, value] of Object.entries(changes)) {
           const parts = keyPath.split(".");
           let o = this;
@@ -245,71 +245,71 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   context.game = { settings: { get: () => 3 } };
 
   await test("archiviare manda solo la voce nuova, non l'archivio", async () => {
-    const a = sheetFinta({ mail: { v1: entry(1), v2: entry(2) } });
+    const a = sheetFake({ mail: { v1: entry(1), v2: entry(2) } });
     await f.archive(a, entry(3));
-    real(a.aggiornamenti.length === 1, `aggiornamenti ${a.aggiornamenti.length}`);
-    real(Object.keys(a.aggiornamenti[0]).join() === "flags.cprx-agent.mail.v3", Object.keys(a.aggiornamenti[0]).join());
+    real(a.updates.length === 1, `aggiornamenti ${a.updates.length}`);
+    real(Object.keys(a.updates[0]).join() === "flags.cprx-agent.mail.v3", Object.keys(a.updates[0]).join());
     real(f.thread(a).map(v => v.idEntry).join() === "v1,v2,v3", "archivio sbagliato");
   });
 
   await test("oltre il limite cade la piu' vecchia", async () => {
-    const a = sheetFinta({ mail: { v1: entry(1), v2: entry(2), v3: entry(3) } });
+    const a = sheetFake({ mail: { v1: entry(1), v2: entry(2), v3: entry(3) } });
     await f.archive(a, entry(4));
     real(f.thread(a).map(v => v.idEntry).join() === "v2,v3,v4", f.thread(a).map(v => v.idEntry).join());
   });
 
   await test("due voci archiviate insieme restano tutte e due", async () => {
-    const a = sheetFinta({});
+    const a = sheetFake({});
     await Promise.all([f.archive(a, entry(1)), f.archive(a, entry(2))]);
     real(f.thread(a).length === 2, `voci ${f.thread(a).length}`);
   });
 
   await test("la forma vecchia si converte in un aggiornamento solo", async () => {
-    const a = sheetFinta({ thread: [entry(1), entry(2), entry(3), entry(4)] });
+    const a = sheetFake({ thread: [entry(1), entry(2), entry(3), entry(4)] });
     real(await f.migrateThread(a) === true, "non convertita");
-    real(a.aggiornamenti.length === 1, `aggiornamenti ${a.aggiornamenti.length}`);
+    real(a.updates.length === 1, `aggiornamenti ${a.updates.length}`);
     real(a.getFlag("cprx-agent", "thread") === undefined, "il flag vecchio resta");
     real(Object.keys(a.getFlag("cprx-agent", "mail")).join() === "v2,v3,v4", "limite non applicato");
     real(await f.migrateThread(a) === false, "convertita due volte");
   });
 
   await test("archiviare su una scheda vecchia la converte prima", async () => {
-    const a = sheetFinta({ thread: [entry(1)] });
+    const a = sheetFake({ thread: [entry(1)] });
     await f.archive(a, entry(2));
     real(a.getFlag("cprx-agent", "thread") === undefined, "il flag vecchio resta");
     real(f.thread(a).map(v => v.idEntry).join() === "v1,v2", "voci perse");
   });
 
   await test("togliere una chat toglie solo quelle voci", async () => {
-    const a = sheetFinta({ mail: { v1: entry(1), v2: { ...entry(2), type: "email" }, v3: entry(3) } });
+    const a = sheetFake({ mail: { v1: entry(1), v2: { ...entry(2), type: "email" }, v3: entry(3) } });
     await f.removeFromThread(a, v => v.type === "sms");
     real(f.thread(a).map(v => v.idEntry).join() === "v2", f.thread(a).map(v => v.idEntry).join());
   });
 
   await test("chi non possiede la scheda non scrive", async () => {
-    const a = sheetFinta({});
+    const a = sheetFake({});
     a.isOwner = false;
     real(await f.archive(a, entry(1)) === false, "ha scritto");
-    real(a.aggiornamenti.length === 0, "ha mandato un aggiornamento");
+    real(a.updates.length === 0, "ha mandato un aggiornamento");
   });
   context.game = undefined;
 
   /* --- le finestre divise: mescola() e i parziali -------------------------- */
 
-  const montaggio = { Promise, foundry: undefined, globalThis: {} };
-  vm.createContext(montaggio);
-  const m = vm.runInContext([costante("MODULE"), costante("PARTIALS"), "let partialsLoaded = null;",
-    estrai("mix"), estrai("loadPartials"), "({ mix, loadPartials, PARTIALS });"].join("\n"), montaggio);
+  const mounting = { Promise, foundry: undefined, globalThis: {} };
+  vm.createContext(mounting);
+  const m = vm.runInContext([constant("MODULE"), constant("PARTIALS"), "let partialsLoaded = null;",
+    extract("mix"), extract("loadPartials"), "({ mix, loadPartials, PARTIALS });"].join("\n"), mounting);
 
   await test("l'elenco dei parziali non ha buchi", async () => {
-    const buchi = m.PARTIALS.length - Object.keys(m.PARTIALS).length;
-    real(buchi === 0, `${buchi} buchi su ${m.PARTIALS.length}`);
+    const holes = m.PARTIALS.length - Object.keys(m.PARTIALS).length;
+    real(holes === 0, `${holes} buchi su ${m.PARTIALS.length}`);
     real(m.PARTIALS.every(p => typeof p === "string" && p.endsWith(".hbs")), "una voce non e' un percorso");
   });
 
   await test("un caricamento dei parziali fallito si riprova", async () => {
     let calls = 0;
-    montaggio.foundry = { applications: { handlebars: { loadTemplates: async () => {
+    mounting.foundry = { applications: { handlebars: { loadTemplates: async () => {
       calls += 1;
       if (calls === 1) throw new Error("rete giu'");
       return [];
@@ -326,15 +326,15 @@ const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   await test("mescola rifiuta un nome che la classe ha gia', anche ereditato", async () => {
     class Base { _onRender() {} }
     class Window extends Base { _mio() {} }
-    let proprio = false, ereditato = false;
-    try { m.mix(Window.prototype, { _mio() {} }); } catch { proprio = true; }
-    try { m.mix(Window.prototype, { _onRender() {} }); } catch { ereditato = true; }
-    real(proprio, "un nome della classe passa");
-    real(ereditato, "un nome ereditato passa e sostituisce quello di Foundry");
+    let own = false, inherited = false;
+    try { m.mix(Window.prototype, { _mio() {} }); } catch { own = true; }
+    try { m.mix(Window.prototype, { _onRender() {} }); } catch { inherited = true; }
+    real(own, "un nome della classe passa");
+    real(inherited, "un nome ereditato passa e sostituisce quello di Foundry");
     m.mix(Window.prototype, { _new() { return 1; } });
     real(new Window()._new() === 1, "un nome nuovo non si monta");
   });
 
-  console.log(falliti ? `\n${falliti} su ${doneCount} non passano` : `\nverifica-code: tutto a posto (${doneCount})`);
-  process.exit(falliti ? 1 : 0);
+  console.log(failed ? `\n${failed} su ${doneCount} non passano` : `\nverifica-code: tutto a posto (${doneCount})`);
+  process.exit(failed ? 1 : 0);
 })();

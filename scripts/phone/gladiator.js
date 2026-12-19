@@ -49,7 +49,7 @@ export const methods = {
       dock: null,
       priceAgent: game.settings.get(MODULE, "priceAgent"),
       eddies: findEddies(this.actor).value,
-      canRiparare: game.user.isGm
+      canRepair: game.user.isGm
         || (this.canWrite && (findEddies(this.actor).value ?? 0) >= game.settings.get(MODULE, "priceAgent"))
     };
   },
@@ -121,14 +121,14 @@ export const methods = {
       id: foundry.utils.randomID(),
       when: now(), world: timeWorld(),
       mode: friendly ? "friendly" : "ranked",
-      avversario: (winsMy ? outcome.loser : outcome.winner).name,
+      opponent: (winsMy ? outcome.loser : outcome.winner).name,
       won: winsMy,
       round: outcome.round
     };
 
-    const storia = [...arenaHistory(this.actor), entry].slice(-40);
+    const history = [...arenaHistory(this.actor), entry].slice(-40);
     try {
-      await this.actor.setFlag(MODULE, "arena", storia);
+      await this.actor.setFlag(MODULE, "arena", history);
     } catch (error) {
       console.warn("cprx-agent | classifica non scrivibile:", error);
     }
@@ -156,7 +156,7 @@ export const actions = {
 
       const confirm = await Agent._askConfirm(
         game.i18n.localize("CPRX.ReplaceAgent"),
-        game.i18n.format("CPRX.ReplaceAgentText", { price, residuo: eddies.value - price })
+        game.i18n.format("CPRX.ReplaceAgentText", { price, leftover: eddies.value - price })
       );
       if (!confirm) return;
 
@@ -187,8 +187,8 @@ export const actions = {
   /* ---------------------------------------------------------------- */
 
   async _onChallenge(event, target) {
-    const digitato = this.element.querySelector('[name="composto"]')?.value;
-    const number = target.dataset.number || this.status.target || digitato || this.status.composto || "";
+    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const number = target.dataset.number || this.status.target || typed || this.status.composto || "";
     if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.ArenaChooseWho"));
       return;

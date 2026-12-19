@@ -9,7 +9,7 @@
 
     <div class="agent-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" name="ricerca" value="{{ricerca}}"
+      <input type="text" name="search" value="{{search}}"
              placeholder="{{localize 'CPRX.Search'}}" />
     </div>
 
@@ -20,8 +20,8 @@
           righe di testo dicono molto piu' di un titolo. --}}
     <div class="agent-notes">
       {{#each entries}}
-      <article class="agent-note-sheet{{#if ../formattato}} apribile{{/if}}"
-               {{#if ../formattato}}data-action="notesOpen" data-id="{{this.id}}"{{/if}}>
+      <article class="agent-note-sheet{{#if ../formatted}} openable{{/if}}"
+               {{#if ../formatted}}data-action="notesOpen" data-id="{{this.id}}"{{/if}}>
         <header>
           <span class="agent-note-title">
             {{this.title}}

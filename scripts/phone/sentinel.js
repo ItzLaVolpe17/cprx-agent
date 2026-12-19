@@ -28,7 +28,7 @@ import {
   statusBigIaaa, statusWatchbox
 } from "../dlc.js";
 import {
-  NAMES_ELETTRONICA, QUALITY_AGENT, SENTINEL_REBOOT, statusSentinel
+  NAMES_ELECTRONICS, QUALITY_AGENT, SENTINEL_REBOOT, statusSentinel
 } from "../sentinel.js";
 import {
   appInstalled
@@ -100,7 +100,7 @@ export const methods = {
       // Il perimetro e' pulito se non c'e' niente di esposto. Non e' un
       // punteggio: e' il conto delle righe rosse qui sopra.
       sentClean: nodes.every(n => n.safe),
-      sentEsposti: nodes.filter(n => !n.safe).length,
+      sentExposed: nodes.filter(n => !n.safe).length,
       sentReboot: status.reboot ? when(status.reboot) : "",
       sentMinutes: SENTINEL_REBOOT / 60,
       sentLog: [...status.log].reverse().slice(0, 8).map(v => ({
@@ -138,7 +138,7 @@ export const actions = {
     if (!this.canWrite) return;
 
     const skill = (this.actor.items ?? []).find(i =>
-      /skill/i.test(i.type ?? "") && NAMES_ELETTRONICA.test(i.name ?? ""));
+      /skill/i.test(i.type ?? "") && NAMES_ELECTRONICS.test(i.name ?? ""));
     const level = Number(skill?.system?.level ?? 0) || 0;
     const base = stat(this.actor, skill?.system?.stat ?? "tech");
 

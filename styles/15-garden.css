@@ -261,7 +261,7 @@
   font-size: 0.625rem;
   color: var(--agent-faint);
 }
-.cprx-agent .agent-x-counter.poco { color: var(--agent-critical, #ff4d5e); }
+.cprx-agent .agent-x-counter.little { color: var(--agent-critical, #ff4d5e); }
 .cprx-agent .agent-shell button.agent-x-publish {
   width: auto;
   flex: 0 0 auto;

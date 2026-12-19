@@ -86,7 +86,7 @@ export const methods = {
       greetingHandle: greetingWith(this.actor) === "handle",
       // L'anteprima del saluto: e' la frase che vedra' all'accensione, e
       // vederla mentre scegli e' l'unico modo per capire cosa stai scegliendo.
-      greetingPreview: game.i18n.format("CPRX.WelcomeBack", { name: this.appellativo }),
+      greetingPreview: game.i18n.format("CPRX.WelcomeBack", { name: this.epithet }),
 
       /* --- aspetto --- */
       themes: Object.entries(THEMES).map(([key, label]) => ({
@@ -190,7 +190,7 @@ export const actions = {
     // sul telefono gia' usato. Va scritto **prima** di salvare il passo,
     // altrimenti il primo handle scritto chiude il giro a meta'.
     if (!this.actor.getFlag(MODULE, "setup")) {
-      await this.actor.setFlag(MODULE, "setup", { done: false, iniziato: now() });
+      await this.actor.setFlag(MODULE, "setup", { done: false, started: now() });
     }
 
     await this._saveStepSetup(step);

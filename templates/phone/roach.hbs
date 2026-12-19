@@ -15,7 +15,7 @@
       <span class="agent-label">{{localize "CPRX.RoachOpenFrom" name=roachOpenFrom}}</span>
     </div>
     <p class="agent-roach-note">
-      {{#if roachHavePuntato}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachChoose"}}{{/if}}
+      {{#if roachHaveBetOn}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachChoose"}}{{/if}}
     </p>
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.RoachInRace"}}</span>
@@ -29,7 +29,7 @@
         <button type="button" class="agent-roach-choice {{#if this.mine}}mine{{/if}}"
                 style="--roach-color: {{this.color}}"
                 data-action="roachBet" data-index="{{this.index}}"
-                {{#unless ../roachCanPuntare}}disabled{{/unless}}>
+                {{#unless ../roachCanBet}}disabled{{/unless}}>
           <span class="agent-roach-swatch"><i class="fa-solid fa-bug"></i></span>
           <span class="agent-roach-text">
             <span class="agent-roach-name">{{this.name}}</span>
@@ -45,7 +45,7 @@
     {{!-- La gara: le corsie si muovono dal timer, senza ridisegnare. --}}
     {{#if roachRace}}
     <div class="agent-roach-note">
-      {{#if roachHavePuntato}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachWatch"}}{{/if}}
+      {{#if roachHaveBetOn}}{{localize "CPRX.RoachChosenYou" name=roachMy}}{{else}}{{localize "CPRX.RoachWatch"}}{{/if}}
     </div>
     <div class="agent-roach-track">
       {{#each roachRows}}
@@ -67,7 +67,7 @@
       <span class="agent-label on">{{localize "CPRX.RoachLastRace"}}</span>
       <span class="agent-roach-first">{{roachFirst}}</span>
       <span class="agent-label">
-        {{#if roachHaveWon}}{{localize "CPRX.RoachWon"}}{{else}}{{#if roachHavePuntato}}{{localize "CPRX.RoachLost" name=roachMy spot=roachMySpot}}{{else}}{{localize "CPRX.RoachSpectator"}}{{/if}}{{/if}}
+        {{#if roachHaveWon}}{{localize "CPRX.RoachWon"}}{{else}}{{#if roachHaveBetOn}}{{localize "CPRX.RoachLost" name=roachMy spot=roachMySpot}}{{else}}{{localize "CPRX.RoachSpectator"}}{{/if}}{{/if}}
       </span>
     </div>
     <div class="agent-section-row">

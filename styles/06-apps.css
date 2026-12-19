@@ -727,8 +727,8 @@
 /* Una nota si apre toccandola: l'anteprima tiene gli a capo (una lista
    della spesa su una riga sola non si legge) e i segni li toglie
    `testoNota()`. */
-.cprx-agent .agent-note-sheet.apribile { cursor: pointer; }
-.cprx-agent .agent-note-sheet.apribile .agent-note-text { white-space: pre-line; }
+.cprx-agent .agent-note-sheet.openable { cursor: pointer; }
+.cprx-agent .agent-note-sheet.openable .agent-note-text { white-space: pre-line; }
 
 .cprx-agent .agent-note-account {
   display: inline-flex;

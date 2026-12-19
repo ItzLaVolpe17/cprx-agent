@@ -10,7 +10,7 @@
     {{!-- Lo sportello unico: si sfoglia per categoria e si cerca. Lo
           compila il master dalla sua console. --}}
     <div class="agent-row">
-      <input type="text" name="ricerca" value="{{ricerca}}"
+      <input type="text" name="search" value="{{search}}"
              placeholder="{{localize 'CPRX.ZigguratSearch'}}" />
       <button type="button" class="agent-only-icon" data-action="zigguratSearch"
               title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -24,7 +24,7 @@
       {{#each categories}}
       <button type="button" class="agent-tab {{#if this.active}}active{{/if}}"
               data-action="zigguratCategory" data-category="{{this.key}}">
-        {{this.label}} {{#if this.conteggio}}<b>{{this.conteggio}}</b>{{/if}}
+        {{this.label}} {{#if this.count}}<b>{{this.count}}</b>{{/if}}
       </button>
       {{/each}}
     </div>

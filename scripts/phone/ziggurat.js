@@ -29,7 +29,7 @@ export const methods = {
     const status = statusZiggurat(this.actor);
     const city = status?.city ?? "";
     const filter = (this.status.category ?? "").trim();
-    const search = (this.status.ricerca ?? "").trim().toLowerCase();
+    const search = (this.status.search ?? "").trim().toLowerCase();
 
     // Lo sportello mostra la citta' impostata; se non ne hai impostata
     // nessuna, mostra tutto — meglio troppo che niente.
@@ -52,12 +52,12 @@ export const methods = {
       city,
       bonus: ZIGGURAT_BONUS,
       active: !!status,
-      ricerca: this.status.ricerca ?? "",
+      search: this.status.search ?? "",
       categories: Object.entries(ZIGGURAT_CATEGORIES).map(([key, label]) => ({
         key,
         label: game.i18n.localize(label),
         active: key === filter,
-        conteggio: all.filter(v => v.category === key).length
+        count: all.filter(v => v.category === key).length
       })),
       filterEnabled: !!filter,
       entries,
@@ -80,7 +80,7 @@ export const actions = {
   },
 
   _onZigguratSearch() {
-    this.status.ricerca = this.element.querySelector('[name="ricerca"]')?.value ?? "";
+    this.status.search = this.element.querySelector('[name="search"]')?.value ?? "";
     this._scroll = 0;
     this.render();
   },
@@ -96,7 +96,7 @@ export const actions = {
       await turnOnEffect(this.actor, "ziggurat", { description: city });
     } else {
       await this.actor.unsetFlag(MODULE, "ziggurat");
-      await turnOffEffect(this.actor, "ziggurat", { forza: true });
+      await turnOffEffect(this.actor, "ziggurat", { strength: true });
     }
     this.render();
   },

@@ -24,7 +24,7 @@ import {
  * voce della rubrica, e vale solo verso quella persona. Chi non e' in
  * rubrica riceve il numero in chiaro.
  */
-export function nascondoWith(actor, number) {
+export function hideWith(actor, number) {
   const searched = normalizeNumber(number);
   if (!searched) return false;
 
@@ -57,7 +57,7 @@ export function seeInLight() {
  * chiamata — arrivano anche da me, e comunque non sono qualcuno che si
  * presenta col suo numero.
  */
-export function entryPresenta(entry) {
+export function entryPresents(entry) {
   return entry.type === TYPE.SMS || (entry.type === TYPE.CALL && entry.status === "ring");
 }
 
@@ -68,15 +68,15 @@ export function entryPresenta(entry) {
  * `R(`, che non e' un'iniziale di niente.
  */
 export function initials(name) {
-  const parole = String(name ?? "")
+  const words = String(name ?? "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
 
-  if (!parole.length) return "?";
-  if (parole.length === 1) return parole[0].slice(0, 2).toUpperCase();
-  return (parole[0][0] + parole[1][0]).toUpperCase();
+  if (!words.length) return "?";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
 }
 
 /** Al posto del nome, e al posto di qualunque altra informazione. */
