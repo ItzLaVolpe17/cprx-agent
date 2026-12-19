@@ -30,9 +30,9 @@ const source = require("./check-source.cjs");
  */
 function extract(name) {
   const start = source.indexOf(`function ${name}(`);
-  if (start < 0) throw new Error(`verifica-tempo: ${name}() non c'e' piu' nel modulo`);
+  if (start < 0) throw new Error(`check-time: ${name}() is no longer in the module`);
   const end = source.indexOf("\n}\n", start);
-  if (end < 0) throw new Error(`verifica-tempo: ${name}() non si chiude`);
+  if (end < 0) throw new Error(`check-time: ${name}() does not close`);
   return source.slice(start, end + 3);
 }
 
@@ -48,7 +48,7 @@ const NAMES = [
 const constants = ["HOUR", "DAY", "WEEK"]
   .map(n => {
     const row = new RegExp(`^const ${n} = .*;$`, "m").exec(source);
-    if (!row) throw new Error(`verifica-tempo: la costante ${n} non c'e' piu'`);
+    if (!row) throw new Error(`check-time: the constant ${n} is no longer there`);
     return row[0];
   })
   .join("\n");
@@ -90,68 +90,68 @@ let failed = 0;
 const eq = (name, had, expected) => {
   const ok = JSON.stringify(had) === JSON.stringify(expected);
   if (!ok) failed += 1;
-  console.log(`${ok ? "ok  " : "ROTTO"} ${name}${ok ? ""
-    : ` — avuto ${JSON.stringify(had)}, atteso ${JSON.stringify(expected)}`}`);
+  console.log(`${ok ? "ok  " : "BROKEN"} ${name}${ok ? ""
+    : ` — got ${JSON.stringify(had)}, expected ${JSON.stringify(expected)}`}`);
 };
 
 /* --- the constants --- */
-eq("un'ora e' 3600", HOUR, 3600);
-eq("un giorno e' 86400", DAY, 86400);
-eq("una settimana e' sette giorni", WEEK, 7 * DAY);
+eq("an hour is 3600", HOUR, 3600);
+eq("a day is 86400", DAY, 86400);
+eq("a week is seven days", WEEK, 7 * DAY);
 
 /* --- the start date --- */
-eq("worldTime 0 e' il giorno zero", keyDay(instant(0)), "2045-01-01");
-eq("un giorno dopo", keyDay(instant(DAY)), "2045-01-02");
-eq("31 giorni dopo e' febbraio", keyDay(instant(31 * DAY)), "2045-02-01");
-eq("mezzogiorno e' ancora lo stesso giorno", keyDay(instant(12 * HOUR)), "2045-01-01");
+eq("worldTime 0 is day zero", keyDay(instant(0)), "2045-01-01");
+eq("one day later", keyDay(instant(DAY)), "2045-01-02");
+eq("31 days later is February", keyDay(instant(31 * DAY)), "2045-02-01");
+eq("noon is still the same day", keyDay(instant(12 * HOUR)), "2045-01-01");
 
-/* --- i bisestili --- */
+/* --- leap years --- */
 box.ZERO = "2048-02-28";
-eq("2048 ha il 29 febbraio", keyDay(instant(DAY)), "2048-02-29");
+eq("2048 has 29 February", keyDay(instant(DAY)), "2048-02-29");
 box.ZERO = "2045-02-28";
-eq("2045 salta al primo marzo", keyDay(instant(DAY)), "2045-03-01");
+eq("2045 jumps to the first of March", keyDay(instant(DAY)), "2045-03-01");
 box.ZERO = "2045-01-01";
 
 /* --- a badly written start date must not bring anything down --- */
 box.ZERO = "non una data";
-eq("una data storta ripiega sul 2045", keyDay(instant(0)), "2045-01-01");
+eq("a malformed date falls back on 2045", keyDay(instant(0)), "2045-01-01");
 box.ZERO = "";
-eq("vuota ripiega uguale", keyDay(instant(0)), "2045-01-01");
+eq("an empty one falls back the same", keyDay(instant(0)), "2045-01-01");
 box.ZERO = "2045-1-5";
-eq("mese e giorno a una cifra vanno bene", keyDay(instant(0)), "2045-01-05");
+eq("one-digit month and day are fine", keyDay(instant(0)), "2045-01-05");
 box.ZERO = "2045-01-01";
 
 /* --- keys there and back --- */
-eq("la chiave torna indietro", keyDay(fromKeyDay("2045-07-04")), "2045-07-04");
-eq("una chiave storta da' null", fromKeyDay("quattro luglio"), null);
-eq("una chiave vuota da' null", fromKeyDay(""), null);
+eq("the key goes back", keyDay(fromKeyDay("2045-07-04")), "2045-07-04");
+eq("a malformed key gives null", fromKeyDay("quattro luglio"), null);
+eq("an empty key gives null", fromKeyDay(""), null);
 
 /* --- game weeks --- */
-eq("settimana 1 al giorno zero", weekOfGame(0), 1);
-eq("settimana 1 al sesto giorno", weekOfGame(6 * DAY), 1);
-eq("settimana 2 al settimo", weekOfGame(7 * DAY), 2);
-eq("settimana 3 al quattordicesimo", weekOfGame(14 * DAY), 3);
+eq("week 1 on day zero", weekOfGame(0), 1);
+eq("week 1 on the sixth day", weekOfGame(6 * DAY), 1);
+eq("week 2 on the seventh", weekOfGame(7 * DAY), 2);
+eq("week 3 on the fourteenth", weekOfGame(14 * DAY), 3);
 
 /* --- the week of the year: it is the number the user reads --- */
 const week = (a, m, g) => weekOfYear(new Date(Date.UTC(a, m - 1, g)));
 // 2045 starts on a Sunday: 1 January belongs to week 52
 // of 2044, and week 1 of 2045 starts on the 2nd.
-eq("1/1/2045 e' l'ultima settimana del 2044", week(2045, 1, 1), 52);
-eq("2/1/2045 e' la settimana 1", week(2045, 1, 2), 1);
-eq("8/1/2045 e' la settimana 2", week(2045, 1, 9), 2);
+eq("1/1/2045 is the last week of 2044", week(2045, 1, 1), 52);
+eq("2/1/2045 is week 1", week(2045, 1, 2), 1);
+eq("8/1/2045 is week 2", week(2045, 1, 9), 2);
 // 2048 starts on a Wednesday: 1 January is already week 1.
-eq("1/1/2048 e' la settimana 1", week(2048, 1, 1), 1);
+eq("1/1/2048 is week 1", week(2048, 1, 1), 1);
 // 31 December 2045 is a Sunday: the Thursday of its week is the 28th,
 // which is 51 weeks from the year's first Thursday. That makes 52, not 53.
-eq("31/12/2045 e' la settimana 52", week(2045, 12, 31), 52);
+eq("31/12/2045 is week 52", week(2045, 12, 31), 52);
 // Long ISO years exist and must come out: there are some between 2040 and
 // 2080, and in those 31 December or 28 December falls in week 53.
-eq("qualche anno arriva alla 53", (() => {
+eq("some years reach 53", (() => {
   let long = 0;
   for (let a = 2040; a <= 2080; a += 1) if (week(a, 12, 28) === 53) long += 1;
   return long > 0;
 })(), true);
-eq("resta sempre fra 1 e 53", (() => {
+eq("it always stays between 1 and 53", (() => {
   let outside = 0;
   for (let a = 2040; a <= 2080; a += 1) {
     for (let m = 1; m <= 12; m += 1) {
@@ -167,43 +167,43 @@ eq("resta sempre fra 1 e 53", (() => {
 // The number shown must never be the key: in a world whose clock is
 // already ahead the key is in the thousands, the number is not.
 const keyFar = weekOfGame(3321216427);
-eq("la chiave di una settimana lontana e' grande", keyFar > 5000, true);
-eq("ma l'etichetta resta leggibile",
+eq("the key of a far week is large", keyFar > 5000, true);
+eq("but the label stays readable",
    labelWeek(keyFar) >= 1 && labelWeek(keyFar) <= 53, true);
 
 /* --- months crossed: it decides who pays the rent --- */
-eq("nessun mese in un giorno", monthsCrossed(0, DAY), 0);
-eq("nessun mese dal 1 al 31", monthsCrossed(0, 30 * DAY), 0);
-eq("un mese dal 31/1 al 1/2", monthsCrossed(30 * DAY, 31 * DAY), 1);
-eq("tre mesi in un colpo", monthsCrossed(0, 90 * DAY), 3);
-eq("dodici mesi sono un anno", monthsCrossed(0, 365 * DAY), 12);
-eq("indietro da' negativo", monthsCrossed(31 * DAY, 0), -1);
+eq("no month in a day", monthsCrossed(0, DAY), 0);
+eq("no month from the 1st to the 31st", monthsCrossed(0, 30 * DAY), 0);
+eq("one month from 31/1 to 1/2", monthsCrossed(30 * DAY, 31 * DAY), 1);
+eq("three months in one go", monthsCrossed(0, 90 * DAY), 3);
+eq("twelve months are a year", monthsCrossed(0, 365 * DAY), 12);
+eq("going back gives a negative", monthsCrossed(31 * DAY, 0), -1);
 
 /* --- the month grid --- */
 const january = gridMonth(0, instant(0));
-eq("gennaio 2045 ha 31 giorni", january.daysInMonth, 31);
-eq("la griglia e' rettangolare", january.cells.length % 7, 0);
-eq("i giorni del mese ci sono tutti", january.cells.filter(c => !c.outside).length, 31);
+eq("January 2045 has 31 days", january.daysInMonth, 31);
+eq("the grid is rectangular", january.cells.length % 7, 0);
+eq("all the month's days are there", january.cells.filter(c => !c.outside).length, 31);
 // 1 January 2045 is a Sunday: with the week starting on Monday
 // it must have six blank cells in front.
-eq("1/1/2045 e' domenica", new Date(Date.UTC(2045, 0, 1)).getUTCDay(), 0);
-eq("sei caselle prima", january.firstBox, 6);
-eq("la prima casella e' il 26 dicembre", january.cells[0].key, "2044-12-26");
-eq("l'ultima chiude la riga", january.cells[january.cells.length - 1].key, "2045-02-05");
-eq("le caselle di coda sono spente", january.cells[january.cells.length - 1].outside, true);
+eq("1/1/2045 is a Sunday", new Date(Date.UTC(2045, 0, 1)).getUTCDay(), 0);
+eq("six cells before", january.firstBox, 6);
+eq("the first cell is 26 December", january.cells[0].key, "2044-12-26");
+eq("the last one closes the row", january.cells[january.cells.length - 1].key, "2045-02-05");
+eq("the trailing cells are off", january.cells[january.cells.length - 1].outside, true);
 
 const february = gridMonth(1, instant(0));
-eq("febbraio 2045 ha 28 giorni", february.daysInMonth, 28);
-eq("febbraio comincia il primo", keyDay(february.first), "2045-02-01");
-eq("anche febbraio e' rettangolare", february.cells.length % 7, 0);
+eq("February 2045 has 28 days", february.daysInMonth, 28);
+eq("February starts on the first", keyDay(february.first), "2045-02-01");
+eq("February is rectangular too", february.cells.length % 7, 0);
 
-eq("indietro va a dicembre 2044", keyDay(gridMonth(-1, instant(0)).first), "2044-12-01");
-eq("scarto -13 e' dicembre 2043", keyDay(gridMonth(-13, instant(0)).first), "2043-12-01");
-eq("scarto 12 e' gennaio 2046", keyDay(gridMonth(12, instant(0)).first), "2046-01-01");
+eq("going back reaches December 2044", keyDay(gridMonth(-1, instant(0)).first), "2044-12-01");
+eq("offset -13 is December 2043", keyDay(gridMonth(-13, instant(0)).first), "2043-12-01");
+eq("offset 12 is January 2046", keyDay(gridMonth(12, instant(0)).first), "2046-01-01");
 
 box.ZERO = "2048-01-01";
-eq("febbraio 2048 ha 29 giorni", gridMonth(1, instant(0)).daysInMonth, 29);
-eq("e resta rettangolare", gridMonth(1, instant(0)).cells.length % 7, 0);
+eq("February 2048 has 29 days", gridMonth(1, instant(0)).daysInMonth, 29);
+eq("and stays rectangular", gridMonth(1, instant(0)).cells.length % 7, 0);
 box.ZERO = "2045-01-01";
 
 // Every month of two years: none may lose or invent days.
@@ -216,41 +216,41 @@ for (let m = -12; m <= 12; m += 1) {
   if (inside[0].number !== 1) crooked += 1;
   if (inside[inside.length - 1].number !== g.daysInMonth) crooked += 1;
 }
-eq("venticinque mesi di fila, nessuno storto", crooked, 0);
+eq("twenty-five months in a row, none malformed", crooked, 0);
 
 /* --- a date set by hand: it is the inverse of `instant()` --- */
-eq("il giorno zero e' worldTime zero", timeFromDate("2045-01-01"), 0);
-eq("un giorno dopo", timeFromDate("2045-01-02"), DAY);
-eq("con l'ora", timeFromDate("2045-01-01", "14:30"), 14 * HOUR + 30 * 60);
-eq("mezzanotte e' zero", timeFromDate("2045-01-01", "00:00"), 0);
-eq("senza ora vale mezzanotte", timeFromDate("2045-01-02"), timeFromDate("2045-01-02", "00:00"));
+eq("day zero is worldTime zero", timeFromDate("2045-01-01"), 0);
+eq("one day later", timeFromDate("2045-01-02"), DAY);
+eq("with the time", timeFromDate("2045-01-01", "14:30"), 14 * HOUR + 30 * 60);
+eq("midnight is zero", timeFromDate("2045-01-01", "00:00"), 0);
+eq("without a time it means midnight", timeFromDate("2045-01-02"), timeFromDate("2045-01-02", "00:00"));
 // Before zero: a negative number is legitimate, it is a world
 // set before the counted start.
-eq("prima dello zero da' negativo", timeFromDate("2044-12-31"), -DAY);
+eq("before zero gives a negative", timeFromDate("2044-12-31"), -DAY);
 // The year you want: 2045 and 2074 are the two real cases.
-eq("andata e ritorno sul 2074",
+eq("there and back on 2074",
    keyDay(instant(timeFromDate("2074-11-16", "20:00"))), "2074-11-16");
-eq("e l'ora torna", instant(timeFromDate("2074-11-16", "20:00")).getUTCHours(), 20);
+eq("and the time comes back", instant(timeFromDate("2074-11-16", "20:00")).getUTCHours(), 20);
 // Thirty years apart: the number is large but the round trip closes all the same.
-eq("trent'anni avanti e indietro",
+eq("thirty years forward and back",
    keyDay(instant(timeFromDate("2075-06-30"))), "2075-06-30");
 
 // Malformed input gives null, not a fallback: a fallback here would mean
 // moving the campaign to a year nobody asked for.
-eq("data storta da' null", timeFromDate("il 3 di maggio"), null);
-eq("data vuota da' null", timeFromDate(""), null);
-eq("ora storta da' null", timeFromDate("2045-01-01", "25:00"), null);
-eq("minuti storti danno null", timeFromDate("2045-01-01", "10:99"), null);
-eq("ora senza senso ripiega su mezzanotte", timeFromDate("2045-01-01", "boh"), 0);
+eq("malformed date gives null", timeFromDate("il 3 di maggio"), null);
+eq("empty date gives null", timeFromDate(""), null);
+eq("malformed hour gives null", timeFromDate("2045-01-01", "25:00"), null);
+eq("malformed minutes give null", timeFromDate("2045-01-01", "10:99"), null);
+eq("a meaningless time falls back on midnight", timeFromDate("2045-01-01", "boh"), 0);
 
 /* --- the jump to next month --- */
-eq("dal 1/1 al 1/2 sono 31 giorni", secondsToMonthNext(instant(0)), 31 * DAY);
-eq("dal 31/1 al 1/2 e' un giorno", secondsToMonthNext(instant(30 * DAY)), DAY);
-eq("il salto scavalca sempre un mese, e uno solo",
+eq("from 1/1 to 1/2 is 31 days", secondsToMonthNext(instant(0)), 31 * DAY);
+eq("from 31/1 to 1/2 is one day", secondsToMonthNext(instant(30 * DAY)), DAY);
+eq("the jump always crosses one month, and one only",
    monthsCrossed(0, secondsToMonthNext(instant(0))), 1);
-eq("anche partendo da meta' giornata",
+eq("starting from midday too",
    monthsCrossed(12 * HOUR, 12 * HOUR + secondsToMonthNext(instant(12 * HOUR))), 1);
-eq("dicembre passa all'anno dopo",
+eq("December moves to the next year",
    keyDay(instant(334 * DAY + secondsToMonthNext(instant(334 * DAY)))),
    "2046-01-01");
 
@@ -264,24 +264,112 @@ for (let i = 0; i < 12; i += 1) {
   t += step;
   if (instant(t).getUTCDate() === 1) first += 1;
 }
-eq("dodici salti cadono tutti sul primo", first, 12);
-eq("e valgono dodici mesi tondi", months, 12);
-eq("dodici salti da gennaio 2045 arrivano a gennaio 2046",
+eq("twelve jumps all land on the first", first, 12);
+eq("and make twelve whole months", months, 12);
+eq("twelve jumps from January 2045 reach January 2046",
    keyDay(instant(t)), "2046-01-01");
 
 /* --- the time you read is the game's --- */
 box.ZERO = "2045-01-01";
 box.game.time.worldTime = 10 * DAY + 14 * HOUR + 30 * 60;
-eq("una voce senza mondo non sa quando e' successa", moment({ when: 123 }), null);
-eq("mondo 0 e' un momento vero, non un vuoto", moment({ world: 0 }), Date.UTC(2045, 0, 1));
-eq("l'ora del gioco, non del monitor", timeOf(moment({ world: 10 * DAY + 14 * HOUR + 30 * 60 })), "14:30");
-eq("oggi e' mezzanotte dell'11 gennaio 2045", todayGame(), Date.UTC(2045, 0, 11));
-eq("una voce di oggi mostra l'ora", labelWhen({ when: 1, world: 10 * DAY + 9 * HOUR }), "09:00");
-eq("una voce di ieri mostra la data", labelWhen({ when: 1, world: 9 * DAY + 9 * HOUR }), "10/01");
-eq("una voce vecchia senza mondo mostra un trattino", labelWhen({ when: 1 }), "—");
-eq("e un vuoto resta vuoto", labelWhen(null), "");
-eq("il giorno non scivola col fuso del monitor", dayOf(Date.UTC(2045, 0, 1, 23, 30)), "01/01");
+eq("an entry without world does not know when it happened", moment({ when: 123 }), null);
+eq("world 0 is a real moment, not an empty one", moment({ world: 0 }), Date.UTC(2045, 0, 1));
+eq("game time, not the monitor's", timeOf(moment({ world: 10 * DAY + 14 * HOUR + 30 * 60 })), "14:30");
+eq("today is midnight of 11 January 2045", todayGame(), Date.UTC(2045, 0, 11));
+eq("an entry from today shows the time", labelWhen({ when: 1, world: 10 * DAY + 9 * HOUR }), "09:00");
+eq("an entry from yesterday shows the date", labelWhen({ when: 1, world: 9 * DAY + 9 * HOUR }), "10/01");
+eq("an old entry without world shows a dash", labelWhen({ when: 1 }), "—");
+eq("and an empty one stays empty", labelWhen(null), "");
+eq("the day does not slide with the monitor's time zone", dayOf(Date.UTC(2045, 0, 1, 23, 30)), "01/01");
 box.game.time.worldTime = 0;
 
-console.log(failed === 0 ? "\ntutto a posto" : `\n${failed} rotti`);
-process.exit(failed === 0 ? 0 : 1);
+/* --- a time jump: how many months it crosses, and what it costs -------- */
+
+/*
+ * `timeAdvanced()` runs in the `updateWorldTime` hook and debits one month
+ * per first of the month crossed. It is where a wrong count empties
+ * wallets: a manual date change, a jump backwards or a second GM must cost
+ * nothing, and one jump never costs more than a year.
+ */
+function asyncPiece(name) {
+  const start = source.search(new RegExp(`^async function ${name}\\(`, "m"));
+  if (start < 0) throw new Error(`check-time: ${name}() is no longer in the module`);
+  return source.slice(start, source.indexOf("\n}\n", start) + 3);
+}
+function constantRow(name) {
+  const row = new RegExp(`^const ${name} = .*;$`, "m").exec(source);
+  if (!row) throw new Error(`check-time: the constant ${name} is no longer there`);
+  return row[0];
+}
+
+async function jump({ from, by, options = {}, postman = true, monthsAuto = true, players = ["V", "Judy"] }) {
+  const collected = [];
+  const notices = [];
+  const world = {
+    console,
+    game: {
+      time: { worldTime: from + by },
+      i18n: { lang: "it", localize: (k) => k, format: (k) => k },
+      settings: {
+        get: (_form, key) => (key === "dateZero" ? "2045-01-01" : key === "monthsAuto" ? monthsAuto : undefined)
+      }
+    },
+    ui: { notifications: { info: () => {} } },
+    amThePostman: () => postman,
+    collectMonth: async () => { collected.push(true); return {}; },
+    markNotice: async (actor, notice) => { notices.push([actor, notice.genre]); },
+    listPlayers: () => players,
+    formatDate: () => "date"
+  };
+  vm.createContext(world);
+  const run = vm.runInContext(`
+    const MODULE = "cprx-agent";
+    ${constants}
+    ${["JUMP_MANUAL", "MONTHS_MAX_IN_A_HIT"].map(constantRow).join("\n")}
+    ${["dateZero", "instant", "weekOfGame", "weekOfYear", "monthsCrossed"].map(extract).join("\n")}
+    ${asyncPiece("timeAdvanced")}
+    ({ timeAdvanced, JUMP_MANUAL });
+  `, world);
+  const opts = options === "manual" ? { [run.JUMP_MANUAL]: true } : options;
+  await run.timeAdvanced(from + by, by, opts);
+  return { months: collected.length, notices };
+}
+
+(async () => {
+  const JAN31 = 30 * DAY;
+
+  let r = await jump({ from: 0, by: DAY });
+  eq("a day in January costs nothing", r.months, 0);
+
+  r = await jump({ from: JAN31, by: DAY });
+  eq("31 January to 1 February: one month", r.months, 1);
+  eq("every player gets the month notice", r.notices, [["V", "month"], ["Judy", "month"]]);
+
+  r = await jump({ from: 0, by: 90 * DAY });
+  eq("a quarter in one go: three months", r.months, 3);
+
+  r = await jump({ from: 0, by: 3 * 365 * DAY });
+  eq("three years in one go cost one year at most", r.months, 12);
+
+  r = await jump({ from: 334 * DAY, by: 31 * DAY });
+  eq("1 December to 1 January crosses the year: one month", r.months, 1);
+
+  r = await jump({ from: 0, by: 90 * DAY, options: "manual" });
+  eq("setting the date by hand costs nothing", [r.months, r.notices.length], [0, 0]);
+
+  r = await jump({ from: 90 * DAY, by: -60 * DAY });
+  eq("winding the clock back costs nothing", [r.months, r.notices.length], [0, 0]);
+
+  r = await jump({ from: 0, by: 90 * DAY, postman: false });
+  eq("a GM who is not the postman debits nothing", [r.months, r.notices.length], [0, 0]);
+
+  r = await jump({ from: 0, by: 90 * DAY, monthsAuto: false });
+  eq("with automatic months off nothing is debited", r.months, 0);
+  eq("and the players get the week notice instead", r.notices.map(n => n[1]), ["week", "week"]);
+
+  r = await jump({ from: 0, by: HOUR });
+  eq("an hour gives no notice at all", r.notices.length, 0);
+
+  console.log(failed === 0 ? "\nall good" : `\n${failed} broken`);
+  process.exit(failed === 0 ? 0 : 1);
+})();

@@ -162,7 +162,7 @@ export const actions = {
       await actor.unsetFlag(MODULE, flag);
       await turnOffEffect(actor, flag);
     } catch (error) {
-      console.error("cprx-agent | stato non revocabile:", error);
+      console.error("cprx-agent | state not revocable:", error);
       return;
     }
 

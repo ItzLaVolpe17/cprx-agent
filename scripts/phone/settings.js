@@ -277,16 +277,16 @@ export const actions = {
     });
     if (!file) return;
 
-    let bed;
+    let parsed;
     try {
-      bed = JSON.parse(await file.text());
+      parsed = JSON.parse(await file.text());
     } catch {
       ui.notifications.error(game.i18n.localize("CPRX.BackupNotValid"));
       return;
     }
 
     const master = game.user.isGM;
-    const plan = prepareBackup(bed, {
+    const plan = prepareBackup(parsed, {
       master, limitThread: limitThread(),
       gladiatorValid: (id) => !!game.actors.get(id)
     });

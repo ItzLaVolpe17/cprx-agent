@@ -1354,7 +1354,7 @@
   color: var(--agent-alarm);
 }
 
-.cprx-agent .agent-challenge.mortale {
+.cprx-agent .agent-challenge.lethal {
   border-color: var(--agent-alarm);
   box-shadow: 0 0 40px -14px var(--agent-alarm);
 }

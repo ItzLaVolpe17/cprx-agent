@@ -14,7 +14,7 @@
           before adding a digit (trap 11). --}}
     {{#if sheetKeypad}}
     <div class="agent-display">
-      <input type="text" name="composto" value="{{dialled}}" placeholder="— — —" />
+      <input type="text" name="dialled" value="{{dialled}}" placeholder="— — —" />
       <span class="agent-display-note">{{numberInfo}}</span>
     </div>
 
@@ -150,7 +150,7 @@
         {{#if contact.inContacts}}
         <button type="button" class="agent-control-round" data-action="contactFavorite"
                 data-number="{{contact.number}}">
-          <span class="agent-control-circle stella {{#if contact.favorite}}on{{/if}}">
+          <span class="agent-control-circle star {{#if contact.favorite}}on{{/if}}">
             <i class="fa-solid fa-star"></i>
           </span>
           <span class="agent-label">{{localize "CPRX.Favorite"}}</span>

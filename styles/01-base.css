@@ -1403,13 +1403,13 @@
   filter: none;
 }
 
-.cprx-agent .agent-shell button.agent-cta.rossa {
+.cprx-agent .agent-shell button.agent-cta.danger {
   background: color-mix(in srgb, var(--agent-alarm) 12%, transparent);
   color: var(--agent-alarm);
   box-shadow: none;
 }
 
-.cprx-agent .agent-shell button.agent-cta.rossa:hover {
+.cprx-agent .agent-shell button.agent-cta.danger:hover {
   background: color-mix(in srgb, var(--agent-alarm) 22%, transparent);
   filter: none;
 }

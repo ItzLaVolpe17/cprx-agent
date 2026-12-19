@@ -56,7 +56,7 @@ export const methods = {
 
     const heartsTotals = mine.reduce((sum, v) => sum + heartsOf(v), 0);
     const repliesTotals = mine.reduce((sum, v) => sum + repliesOf(v).length, 0);
-    const media = mine.length ? (heartsTotals + repliesTotals) / mine.length : 0;
+    const average = mine.length ? (heartsTotals + repliesTotals) / mine.length : 0;
 
     // Seven days, two real series: the posts you published and the replies
     // that reached you. The tallest column sets the scale: with two posts
@@ -143,7 +143,7 @@ export const methods = {
         { value: mine.length, label: game.i18n.localize("CPRX.PatchKpiPost"), icon: "fa-solid fa-feather-pointed" },
         { value: heartsTotals, label: game.i18n.localize("CPRX.PatchKpiHearts"), icon: "fa-solid fa-heart" },
         { value: repliesTotals, label: game.i18n.localize("CPRX.PatchKpiReplies"), icon: "fa-solid fa-comment" },
-        { value: media.toFixed(1), label: game.i18n.localize("CPRX.PatchKpiAverage"), icon: "fa-solid fa-chart-line" }
+        { value: average.toFixed(1), label: game.i18n.localize("CPRX.PatchKpiAverage"), icon: "fa-solid fa-chart-line" }
       ],
       patchWeek: week.map(g => ({
         ...g,

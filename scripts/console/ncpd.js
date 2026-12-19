@@ -76,8 +76,8 @@ export const actions = {
     const data = {
       name,
       alias: read("sheetAlias"),
-      cut: read("sheetCut"),
-      sent: read("sheetSent"),
+      cut: read("sheetBounty"),
+      sent: read("sheetWarrants"),
       previous: read("sheetPrevious")
     };
 

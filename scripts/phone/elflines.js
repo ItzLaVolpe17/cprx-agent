@@ -464,13 +464,13 @@ export const actions = {
       game.i18n.localize("CPRX.EloDeath"),
       game.i18n.format("CPRX.EloDeathConfirm", { tax: ELO_TAX_DEATH, field: status.field }));
     if (!ok) return;
-    const pay = status.gold >= ELO_TAX_DEATH;
+    const canPay = status.gold >= ELO_TAX_DEATH;
     await this.actor.setFlag(MODULE, "elflines", {
       hp: null,
-      gold: pay ? status.gold - ELO_TAX_DEATH : status.gold,
-      sickness: pay ? status.sickness : true
+      gold: canPay ? status.gold - ELO_TAX_DEATH : status.gold,
+      sickness: canPay ? status.sickness : true
     });
-    ui.notifications.info(game.i18n.format(pay ? "CPRX.EloDeathPaid" : "CPRX.EloDeathSickness",
+    ui.notifications.info(game.i18n.format(canPay ? "CPRX.EloDeathPaid" : "CPRX.EloDeathSickness",
       { tax: ELO_TAX_DEATH }));
     this.render();
   },

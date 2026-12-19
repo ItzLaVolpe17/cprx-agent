@@ -16,7 +16,7 @@ import {
   timeWorld
 } from "../clock.js";
 import {
-  identity, greetingWith, serialOf
+  greetingWith, serialOf
 } from "../character.js";
 import {
   SETUP_STEPS, handleSuggested
@@ -50,7 +50,6 @@ export const methods = {
   _contextSetup() {
     const step = SETUP_STEPS[this._setupStep] ?? SETUP_STEPS[0];
     const index = SETUP_STEPS.indexOf(step);
-    const who = identity(this.actor);
     const status = statusHousing(this.actor);
     const themeCurrent = game.settings.get(MODULE, "theme");
 

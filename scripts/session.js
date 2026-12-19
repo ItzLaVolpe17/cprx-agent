@@ -58,10 +58,10 @@ export async function newSession() {
 }
 
 /** On the postman's first start-up: if the last session is old, it opens one. */
-export async function sessionAutomatic(now = now()) {
+export async function sessionAutomatic(time = now()) {
   if (!game.user.isGM || !amThePostman()) return;
   const session = sessionCurrent();
-  if (session && now - session.start < SESSION_EXPIRES) return;
+  if (session && time - session.start < SESSION_EXPIRES) return;
   await newSession();
 }
 
@@ -104,8 +104,8 @@ export function summarySession({ id, bank = [], thread = [], eddies = {}, rep = 
     else if (v.type === TYPE.CALL && v.idCall) calls.add(v.idCall);
   }
 
-  const difference = (first, now) =>
-    Number.isFinite(first) && Number.isFinite(now) ? now - first : null;
+  const difference = (first, last) =>
+    Number.isFinite(first) && Number.isFinite(last) ? last - first : null;
   const deltaEddies = difference(eddies.start, eddies.time);
   const deltaRep = difference(rep.start, rep.time);
 

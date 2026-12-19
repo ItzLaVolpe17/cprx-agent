@@ -116,16 +116,16 @@ export function trackRoach(seed) {
 
   // The stable: six out of twelve, every race a different line-up.
   const remaining = ROACH_STABLE.map((s, i) => ({ ...s, origin: i }));
-  const scarafaggi = [];
-  while (scarafaggi.length < ROACH_IN_TRACK && remaining.length) {
-    scarafaggi.push(remaining.splice(Math.floor(r() * remaining.length), 1)[0]);
+  const roaches = [];
+  while (roaches.length < ROACH_IN_TRACK && remaining.length) {
+    roaches.push(remaining.splice(Math.floor(r() * remaining.length), 1)[0]);
   }
 
   // The network: the first four on each are already there at the opening, the others
   // come in during the wait (`enters` is the fraction of the wait), so the
   // numbers rise while the table chooses.
   const bot = [];
-  for (let k = 0; k < scarafaggi.length; k++) {
+  for (let k = 0; k < roaches.length; k++) {
     const howMany = ROACH_NETWORK_MIN + Math.floor(r() * (ROACH_NETWORK_MAX - ROACH_NETWORK_MIN + 1));
     for (let j = 0; j < howMany; j++) {
       bot.push({ roach: k, enters: j < ROACH_NETWORK_MIN ? 0 : 0.05 + r() * 0.9 });
@@ -134,13 +134,13 @@ export function trackRoach(seed) {
 
   // The race: each has its own pace, and at every step a bit of luck —
   // now and then it stalls, now and then the glitched sprint.
-  const step = scarafaggi.map(() => 2.2 + r() * 0.8);
-  const positions = scarafaggi.map(() => 0);
-  const incoming = scarafaggi.map(() => null);
+  const step = roaches.map(() => 2.2 + r() * 0.8);
+  const positions = roaches.map(() => 0);
+  const incoming = roaches.map(() => null);
   const frames = [positions.slice()];
 
   for (let p = 1; p <= ROACH_STEPS_MAX && incoming.some(a => a === null); p++) {
-    for (let i = 0; i < scarafaggi.length; i++) {
+    for (let i = 0; i < roaches.length; i++) {
       if (incoming[i] !== null) continue;
       const fate = r();
       let advance = step[i] * (0.4 + r() * 1.2);
@@ -158,8 +158,8 @@ export function trackRoach(seed) {
   }
   for (let i = 0; i < incoming.length; i++) if (incoming[i] === null) incoming[i] = ROACH_STEPS_MAX;
 
-  const arrivals = scarafaggi.map((_, i) => i).sort((a, b) => (incoming[a] - incoming[b]) || (a - b));
-  const track = { scarafaggi, bot, frames, incoming, arrivals, steps: frames.length - 1 };
+  const arrivals = roaches.map((_, i) => i).sort((a, b) => (incoming[a] - incoming[b]) || (a - b));
+  const track = { roaches, bot, frames, incoming, arrivals, steps: frames.length - 1 };
 
   if (TRACKS_ROACH.size > 20) TRACKS_ROACH.clear();
   TRACKS_ROACH.set(key, track);
@@ -216,7 +216,7 @@ export function countBetsRoach(race, bets, time) {
   const track = trackRoach(race.seed);
   const duration = Math.max(1, race.start - race.created);
   const elapsed = Math.min(1, Math.max(0, (time - race.created) / duration));
-  const accounts = track.scarafaggi.map(() => 0);
+  const accounts = track.roaches.map(() => 0);
   for (const b of track.bot) if (b.enters <= elapsed) accounts[b.roach] += 1;
   for (const p of bets ?? []) if (accounts[p.roach] !== undefined) accounts[p.roach] += 1;
   return accounts;

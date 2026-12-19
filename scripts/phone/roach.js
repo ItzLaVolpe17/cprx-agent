@@ -60,7 +60,7 @@ export const methods = {
 
       const accounts = countBetsRoach(race, bets, time);
 
-      const rows = track.scarafaggi.map((s, i) => ({
+      const rows = track.roaches.map((s, i) => ({
         index: i,
         name: s.name,
         color: s.color,
@@ -226,7 +226,7 @@ export const actions = {
     }
 
     const index = Number(target.dataset.index);
-    if (!Number.isInteger(index) || !trackRoach(race.seed).scarafaggi[index]) return;
+    if (!Number.isInteger(index) || !trackRoach(race.seed).roaches[index]) return;
 
     await sendRoach({
       fromActor: this.actor.id,

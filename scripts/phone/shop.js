@@ -248,7 +248,7 @@ export const actions = {
       // `credit` with a plus sign: `pay()` sets the sign itself, and with
       // `pay(-price)` the "refund" debited the price a second time.
       await credit(this.actor, price, game.i18n.format("CPRX.Refund", { subject: doc.name }));
-      console.error("cprx-agent | acquisto fallito, soldi restituiti:", error);
+      console.error("cprx-agent | purchase failed, money returned:", error);
       ui.notifications.error(game.i18n.localize("CPRX.PurchaseFailed"));
       return;
     }

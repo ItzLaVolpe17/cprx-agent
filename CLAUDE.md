@@ -60,8 +60,8 @@ test/partials.cjs      registers the partials for check.cjs, bench and tour
 test/snapshots/        snapshots of check.cjs's HTML
 test/bench/            the visual bench: fake Foundry, scenes, tour
 test/visual/           the bench's references: HTML and screenshots
-tools/                 the Phase 1b rename tools and tools/dictionary.json,
-                       the Italian → English map of every name
+tools/dictionary.json  the Italian → English map of every name, from 1b
+                       (the tools that applied it are in git history)
 docs/plan.md           the plan
 docs/architecture/     the why of each domain
 assets/wallpapers/     the wallpapers: a closed list, no FilePicker
@@ -514,6 +514,7 @@ npm test
 for f in scripts/*.js scripts/*/*.js; do node --input-type=module --check < "$f"; done
 node check-modules.mjs
 node check-imports.cjs
+node check-lint.cjs
 node check.cjs
 node check-time.cjs
 node check-money.cjs
@@ -527,6 +528,7 @@ node check-backup.cjs
 node check-session.cjs
 node check-dlc.cjs
 node check-queues.cjs
+node check-calls.cjs
 node check-compat.mjs
 node test/bench/bench.mjs --only-html
 node test/bench/tour.mjs

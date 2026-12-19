@@ -156,7 +156,7 @@ export async function deliver(message) {
     await message.delete();
   } catch (error) {
     DELIVERED.delete(message.id);
-    console.warn("cprx-agent | busta non cancellabile:", error);
+    console.warn("cprx-agent | envelope not deletable:", error);
   }
 }
 
@@ -186,7 +186,7 @@ async function applyCreditTime(f) {
 
   try {
     if (!(await credit(beneficiary, f.credit.amount, f.credit.reason ?? ""))) {
-      console.warn("cprx-agent | accredito non scrivibile su", beneficiary.name);
+      console.warn("cprx-agent | credit not writable on", beneficiary.name);
       return false;
     }
     await markMovement(beneficiary, {
@@ -199,7 +199,7 @@ async function applyCreditTime(f) {
     });
     return true;
   } catch (error) {
-    console.error("cprx-agent | accredito fallito:", error);
+    console.error("cprx-agent | credit failed:", error);
     return false;
   }
 }
@@ -224,7 +224,7 @@ export async function applyRemote(f) {
     await turnOnEffect(target, f.apply.flag, allowed.effect);
     return true;
   } catch (error) {
-    console.error("cprx-agent | conseguenza non applicabile:", error);
+    console.error("cprx-agent | consequence not applicable:", error);
     return false;
   }
 }
@@ -312,6 +312,6 @@ export async function deliverArrears() {
     });
   }
 
-  if (pending.length) console.log(`cprx-agent | consegnate ${pending.length} buste`);
+  if (pending.length) console.log(`cprx-agent | delivered ${pending.length} envelopes`);
   return pending.length;
 }

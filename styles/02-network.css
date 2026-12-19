@@ -1,5 +1,5 @@
 /* =====================================================================
-   Rete: messaggi, chiamate, guasto
+   Network: messages, calls, broken Agent
    ===================================================================== */
 
 /* --- Agent burnt ----------------------------------------------------- */
@@ -689,12 +689,12 @@
 
 /* The star is off until you turn it on: it is the only command in this
    row that has a state, and you see from here whether the contact is a favorite. */
-.cprx-agent .agent-control-circle.stella {
+.cprx-agent .agent-control-circle.star {
   background: var(--agent-panel);
   color: var(--agent-faint);
 }
 
-.cprx-agent .agent-control-circle.stella.on {
+.cprx-agent .agent-control-circle.star.on {
   background: color-mix(in srgb, #ffc93a 14%, transparent);
   color: #ffc93a;
 }

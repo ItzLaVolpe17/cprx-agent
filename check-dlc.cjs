@@ -17,15 +17,15 @@ const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
-  if (!m) throw new Error(`verifica-dlc: ${name}() non c'e' piu' nel modulo`);
+  if (!m) throw new Error(`check-dlc: ${name}() is no longer in the module`);
   const end = source.indexOf("\n}\n", m.index);
-  if (end < 0) throw new Error(`verifica-dlc: ${name}() non si chiude`);
+  if (end < 0) throw new Error(`check-dlc: ${name}() does not close`);
   return source.slice(m.index, end + 3);
 }
 
 function constant(name) {
   const m = new RegExp(`^const ${name} = [^;]+;`, "m").exec(source);
-  if (!m) throw new Error(`verifica-dlc: la costante ${name} non c'e' piu'`);
+  if (!m) throw new Error(`check-dlc: the constant ${name} is no longer there`);
   return m[0];
 }
 
@@ -48,16 +48,16 @@ function test(name, condition) {
   doneCount += 1;
   if (condition) return;
   failed += 1;
-  console.error(`FALLITO  ${name}`);
+  console.error(`FAILED  ${name}`);
 }
 
 /* --- HusTool: three offers, always the same until you take one ---------- */
 
 const firstBatch = offersHustool("actorTo", 0);
-test("tre offerte", firstBatch.length === HUSTOOL_OFFERS && HUSTOOL_OFFERS === 3);
-test("offerte tutte diverse", new Set(firstBatch).size === firstBatch.length);
-test("offerte tutte dall'elenco chiuso", firstBatch.every(k => HUSTOOL_JOBS.includes(k)));
-test("stesso seme, stesse offerte",
+test("three offers", firstBatch.length === HUSTOOL_OFFERS && HUSTOOL_OFFERS === 3);
+test("offers all different", new Set(firstBatch).size === firstBatch.length);
+test("offers all from the closed list", firstBatch.every(k => HUSTOOL_JOBS.includes(k)));
+test("same seed, same offers",
   JSON.stringify(offersHustool("actorTo", 0)) === JSON.stringify(firstBatch));
 
 // Over a hundred gigs in a row the offers must rotate: a list that never
@@ -69,13 +69,13 @@ for (let n = 1; n <= 100; n++) {
   const time = offersHustool("actorTo", n);
   if (JSON.stringify(time) !== JSON.stringify(first)) changed += 1;
   time.forEach(k => views.add(k));
-  test(`offerte valide al lavoretto ${n}`,
+  test(`valid offers at side job ${n}`,
     time.length === 3 && new Set(time).size === 3 && time.every(k => HUSTOOL_JOBS.includes(k)));
   first = time;
 }
-test("le offerte cambiano prendendone una", changed >= 90);
-test("in cento lavoretti esce tutto l'elenco", views.size === HUSTOOL_JOBS.length);
-test("due personaggi non hanno le stesse offerte in tutto",
+test("the offers change when one is taken", changed >= 90);
+test("in a hundred side jobs the whole list comes out", views.size === HUSTOOL_JOBS.length);
+test("two characters do not share all their offers",
   [0, 1, 2, 3, 4].some(n => JSON.stringify(offersHustool("actorTo", n)) !== JSON.stringify(offersHustool("actorB", n))));
 
 // The history stops at HUSTOOL_HISTORY: the offers used to be born from
@@ -89,18 +89,18 @@ for (let n = 1; n <= HUSTOOL_HISTORY + 40; n++) {
   if (n > HUSTOOL_HISTORY && JSON.stringify(time) === JSON.stringify(previous)) roundsStill += 1;
   previous = time;
 }
-test("lo storico resta a HUSTOOL_STORICO", history.length === HUSTOOL_HISTORY);
-test("a storico pieno le offerte girano ancora", roundsStill <= 8);
-test("il giro e' lo stesso a ogni ridisegno",
+test("the history stops at HUSTOOL_HISTORY", history.length === HUSTOOL_HISTORY);
+test("with a full history the offers still rotate", roundsStill <= 8);
+test("the round is the same at every redraw",
   roundHustool(history) === roundHustool([...history]));
 
 // Trouble the master has not settled yet does not leave the history.
 history = addHustool([], { id: "g1", outcome: "trouble" });
 history = addHustool(history, { id: "g2", outcome: "trouble", handled: true });
 for (let n = 1; n <= HUSTOOL_HISTORY + 5; n++) history = addHustool(history, { id: `b${n}`, outcome: "good" });
-test("il guaio aperto resta nello storico", history.some(v => v.id === "g1"));
-test("il guaio gia' sistemato cade come gli altri", !history.some(v => v.id === "g2"));
-test("il guaio aperto non allunga lo storico di piu' di se stesso", history.length === HUSTOOL_HISTORY + 1);
+test("open trouble stays in the history", history.some(v => v.id === "g1"));
+test("trouble already handled drops like the rest", !history.some(v => v.id === "g2"));
+test("open trouble does not lengthen the history by more than itself", history.length === HUSTOOL_HISTORY + 1);
 
 /* --- Alex: the local CitiNet --------------------------------------------- */
 
@@ -113,19 +113,19 @@ const garden = [{ author: "Zero", text: "Stanotte Watson e' blindata", number: "
 const calendar = [{ title: "Concerto a Watson", day: "2045-01-10", text: "" }];
 
 let r = searchCitinet({ text: "watson", db, garden, calendar });
-test("Alex cerca nelle tre fonti",
+test("Alex searches the three sources",
   r.filter(x => x.source === "db").length === 2
   && r.filter(x => x.source === "garden").length === 1
   && r.filter(x => x.source === "calendar").length === 1);
-test("Alex non distingue le maiuscole", searchCitinet({ text: "AFTERLIFE", db }).length === 1);
-test("senza ricerca e senza categoria non trova niente",
+test("Alex ignores case", searchCitinet({ text: "AFTERLIFE", db }).length === 1);
+test("with no search and no category it finds nothing",
   searchCitinet({ text: "  ", db, garden, calendar }).length === 0);
 r = searchCitinet({ category: "venues", db, garden, calendar });
-test("la categoria filtra solo il Database Urbano",
+test("the category filters only the City Database",
   r.length === 1 && r[0].source === "db" && r[0].entry.name === "Afterlife");
-test("categoria e testo insieme",
+test("category and text together",
   searchCitinet({ text: "kabuki", category: "venues", db }).length === 0);
-test("Alex non cerca nel numero di chi ha scritto su Garden",
+test("Alex does not search the number of whoever wrote on Garden",
   searchCitinet({ text: "555-0001", garden }).length === 0);
 
 /* --- Alex: recent searches ----------------------------------------------- */
@@ -133,21 +133,21 @@ test("Alex non cerca nel numero di chi ha scritto su Garden",
 let rec = addRecent([], "afterlife", 10);
 rec = addRecent(rec, "kabuki", 20);
 rec = addRecent(rec, "AFTERLIFE", 30);
-test("la ricerca ripetuta torna in cima e non si raddoppia",
+test("a repeated search goes back to the top and is not doubled",
   rec.length === 2 && rec[0].text === "AFTERLIFE" && rec[0].world === 30);
-test("una ricerca vuota non si segna", addRecent(rec, "   ", 40).length === 2);
+test("an empty search is not recorded", addRecent(rec, "   ", 40).length === 2);
 for (let n = 0; n < 20; n++) rec = addRecent(rec, `r${n}`, n);
-test("le recenti si fermano al tetto", rec.length === ALEX_RECENT && rec[0].text === "r19");
-test("un flag rovinato non rompe niente", addRecent("x", "a", 1).length === 1);
+test("recent searches stop at the cap", rec.length === ALEX_RECENT && rec[0].text === "r19");
+test("a damaged flag breaks nothing", addRecent("x", "a", 1).length === 1);
 
 /* --- Big IAAA: the log ---------------------------------------------------- */
 
 const rows = telemetryIaaa({ searches: [{ text: "afterlife", world: 5 }], contacts: 4, mail: 2, post: 1, gps: false });
-test("una riga per ricerca, poi rubrica, posta, Garden e GPS",
+test("one line per search, then contacts, mail, Garden and GPS",
   rows.map(x => x.type).join(",") === "search,contacts,mail,garden,gpsOff");
-test("i conti passano come sono",
+test("the counts pass as they are",
   rows.find(x => x.type === "contacts").n === 4 && rows.find(x => x.type === "mail").n === 2);
-test("GPS acceso", telemetryIaaa({ gps: true }).some(x => x.type === "gps"));
+test("GPS on", telemetryIaaa({ gps: true }).some(x => x.type === "gps"));
 
 /* --- 4Tify: the Core Rulebook covers -------------------------------------- */
 
@@ -160,14 +160,14 @@ const EXPECTED = {
   woodDoor: "5", metalDoor: "20", carDoor: "25", statue: "20", table: "5",
   glassPane: "30", parlor: "15"
 };
-test("ventidue coperture", COVERS.length === Object.keys(EXPECTED).length);
-test("chiavi senza doppioni", new Set(COVERS.map(c => c.key)).size === COVERS.length);
-for (const c of COVERS) test(`PF della copertura ${c.key}`, EXPECTED[c.key] === c.hp);
-test("nessuna copertura a zero PF", COVERS.every(c => !/^0/.test(c.hp)));
+test("twenty-two covers", COVERS.length === Object.keys(EXPECTED).length);
+test("keys without duplicates", new Set(COVERS.map(c => c.key)).size === COVERS.length);
+for (const c of COVERS) test(`HP of cover ${c.key}`, EXPECTED[c.key] === c.hp);
+test("no cover at zero HP", COVERS.every(c => !/^0/.test(c.hp)));
 
 /* --- the DV scale --------------------------------------------------------- */
 
-test("i sette VD del manuale",
+test("the book's seven DVs",
   DV_LEVELS.map(l => l.dv).join(",") === "9,13,15,17,21,24,29");
 
 /* --- the texts are there, in both languages ------------------------------- */
@@ -184,7 +184,7 @@ for (const file of ["lang/it.json", "lang/en.json"]) {
 }
 
 if (failed) {
-  console.error(`verifica-dlc: ${failed} su ${doneCount} prove fallite`);
+  console.error(`check-dlc: ${failed} of ${doneCount} checks failed`);
   process.exit(1);
 }
-console.log(`verifica-dlc: ${doneCount} prove passate`);
+console.log(`check-dlc: ${doneCount} checks passed`);

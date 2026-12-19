@@ -195,7 +195,7 @@ export const actions = {
       else await navigator.clipboard.writeText(text);
       ui.notifications.info(game.i18n.localize("CPRX.SessionCopied"));
     } catch (error) {
-      console.warn("cprx-agent | appunti non raggiungibili:", error);
+      console.warn("cprx-agent | clipboard not reachable:", error);
       ui.notifications.warn(game.i18n.localize("CPRX.SessionNotCopied"));
     }
   },

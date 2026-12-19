@@ -180,10 +180,6 @@ export function integerIn(value, min, max, fallback) {
   return Math.min(max, Math.max(min, n));
 }
 
-function capitalInitial(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /** The Rank is how many times the elf has gone up: not written, counted. */
 export function eloRank(data) {
   return Math.min(ELO_RANK_MAX, Array.isArray(data?.progress) ? data.progress.length : 0);

@@ -130,7 +130,7 @@ export const methods = {
     try {
       await this.actor.setFlag(MODULE, "arena", history);
     } catch (error) {
-      console.warn("cprx-agent | classifica non scrivibile:", error);
+      console.warn("cprx-agent | ranking not writable:", error);
     }
   },
 };
@@ -187,7 +187,7 @@ export const actions = {
   /* ---------------------------------------------------------------- */
 
   async _onChallenge(event, target) {
-    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const typed = this.element.querySelector('[name="dialled"]')?.value;
     const number = target.dataset.number || this.status.target || typed || this.status.dialled || "";
     if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.ArenaChooseWho"));
@@ -254,15 +254,15 @@ export const actions = {
 
     // Gladiators go into the arena, not their owners. If the
     // challenger no longer has one linked, they fight themselves.
-    const suo = gladiatorOf(challenger) ?? challenger;
+    const theirs = gladiatorOf(challenger) ?? challenger;
     const friendly = challenge.mode === "friendly";
 
-    const outcome = await resolveDuel(suo, myNumber, {
+    const outcome = await resolveDuel(theirs, myNumber, {
       damage: game.settings.get(MODULE, "damageArena") || "2d6"
     });
 
     // The winner among the gladiators says who won among the owners.
-    const winsChallenger = outcome.winner === suo;
+    const winsChallenger = outcome.winner === theirs;
     const loser = winsChallenger ? this.actor : challenger;
 
     // A duel with mechanical consequences is a table matter, not
@@ -279,8 +279,8 @@ export const actions = {
       // two: the GM applies it, the App moves neither money nor items.
       if (challenge.stake) {
         await announce(this.actor, APP_PURCHASABLE.gladiator.icon,
-          game.i18n.localize("CPRX.ArenaMail"),
-          game.i18n.format("CPRX.ArenaMailText", {
+          game.i18n.localize("CPRX.ArenaStake"),
+          game.i18n.format("CPRX.ArenaStakeText", {
             winner: (winsChallenger ? challenger : this.actor).name,
             stake: challenge.stake
           }));

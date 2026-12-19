@@ -236,7 +236,7 @@ export const actions = {
     if (!this.canWrite) return;
 
     const number = this.status.zpostTo?.number
-      || this.element.querySelector('[name="composto"]')?.value
+      || this.element.querySelector('[name="dialled"]')?.value
       || "";
     const subject = (this.element.querySelector('[name="subject"]')?.value ?? "").trim();
     const text = (this.element.querySelector('[name="text"]')?.value ?? "").trim();

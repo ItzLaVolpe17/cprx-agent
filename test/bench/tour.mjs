@@ -45,7 +45,7 @@ const { Agent, AgentMaster, APP, APP_PURCHASABLE } = game.modules.get("cprx-agen
 for (const Kind of [Agent, AgentMaster]) {
   for (const [name, action] of Object.entries(Kind.DEFAULT_OPTIONS.actions)) {
     if (typeof (action?.handler ?? action) !== "function") {
-      throw new Error(`giro: l'azione ${name} di ${Kind.name} non e' una funzione`);
+      throw new Error(`tour: action ${name} of ${Kind.name} is not a function`);
     }
   }
 }
@@ -144,7 +144,7 @@ async function render(work) {
   try {
     return await work();
   } catch (error) {
-    return `ERRORE ${error.name}: ${error.message}\n`;
+    return `ERROR ${error.name}: ${error.message}\n`;
   }
 }
 
@@ -164,30 +164,30 @@ const jobs = [
 
 const keys = new Set();
 for (const [key, work] of jobs) {
-  if (keys.has(key)) throw new Error(`giro: vista doppia ${key}`);
+  if (keys.has(key)) throw new Error(`tour: duplicate view ${key}`);
   keys.add(key);
   const html = await render(work);
-  if (html.startsWith("ERRORE ")) routes.push(`${key}: ${html.trim()}`);
+  if (html.startsWith("ERROR ")) routes.push(`${key}: ${html.trim()}`);
   const file = path.join(REFERENCES, `${key}.html`);
   if (SNAPSHOT) { fs.writeFileSync(file, html); continue; }
-  if (!fs.existsSync(file)) { errors.push(`${key}: manca il riferimento (--snapshot)`); continue; }
+  if (!fs.existsSync(file)) { errors.push(`${key}: missing the reference (--snapshot)`); continue; }
   const expected = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (expected === html) continue;
   const a = expected.split("\n"), b = html.split("\n");
   let row = 0;
   while (row < a.length && a[row] === b[row]) row += 1;
-  errors.push(`${key}: diverso alla riga ${row + 1}\n    prima: ${(a[row] ?? "").trim()}\n    ora:   ${(b[row] ?? "").trim()}`);
+  errors.push(`${key}: differs at line ${row + 1}\n    before: ${(a[row] ?? "").trim()}\n    now:    ${(b[row] ?? "").trim()}`);
 }
 
 // A reference no view produces any more is a view lost along the way.
 if (!SNAPSHOT) {
   for (const file of fs.readdirSync(REFERENCES)) {
-    if (!keys.has(file.replace(/\.html$/, ""))) errors.push(`${file}: riferimento senza vista`);
+    if (!keys.has(file.replace(/\.html$/, ""))) errors.push(`${file}: reference without a view`);
   }
 }
 
-for (const r of routes) console.log(`vista rotta (registrata) ${r}`);
-for (const e of errors) console.log(`ROTTA ${e}`);
+for (const r of routes) console.log(`broken view (recorded) ${r}`);
+for (const e of errors) console.log(`BROKEN ${e}`);
 if (errors.length) process.exit(1);
-console.log(`giro: ${keys.size} viste ${SNAPSHOT ? "snapshotted" : "a posto"}` +
-  (routes.length ? `, ${routes.length} rotte anche nel riferimento` : ""));
+console.log(`tour: ${keys.size} views ${SNAPSHOT ? "snapshotted" : "all good"}` +
+  (routes.length ? `, ${routes.length} routes in the reference too` : ""));

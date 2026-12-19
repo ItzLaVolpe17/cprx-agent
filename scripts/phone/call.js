@@ -19,14 +19,11 @@ import {
   conversations
 } from "../traffic.js";
 import {
-  callCurrent, sendCall
+  callCurrent, clockOf, sendCall
 } from "../calls.js";
 import {
   readEntries
 } from "../data.js";
-import {
-  Agent
-} from "../phone.js";
 
 export const methods = {
 
@@ -64,7 +61,7 @@ export const methods = {
         initials: initials(call.name || call.number),
         labelStatus: game.i18n.localize(labelStatus),
         labelClose: game.i18n.localize(labelClose),
-        durationText: `${String(Math.floor(duration / 60)).padStart(2, "0")}:${String(duration % 60).padStart(2, "0")}`
+        durationText: clockOf(duration)
       },
       // People are added only to an open call: inviting someone to a
       // ring you have not answered yet means nothing.
@@ -101,7 +98,7 @@ export const methods = {
         name: call.name || call.number,
         group: call.group,
         howMany: call.participants.filter(p => p.inLine).length + 1,
-        durationText: Agent._durationText(call.answerWhen)
+        durationText: clockOf(call.answerWhen ? Math.floor((now() - call.answerWhen) / 1000) : 0)
       }
     };
   },
@@ -123,9 +120,7 @@ export const methods = {
       const write = () => {
         const fields = this.element?.querySelectorAll("[data-duration]");
         if (!fields?.length) return;
-        const seconds = Math.floor((now() - call.answerWhen) / 1000);
-        const text =
-          `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        const text = clockOf(Math.floor((now() - call.answerWhen) / 1000));
         for (const field of fields) field.textContent = text;
       };
       write();
@@ -149,14 +144,8 @@ export const methods = {
 
 export const actions = {
 
-  /** mm:ss from a starting instant. */
-  _durationText(start) {
-    const seconds = start ? Math.max(0, Math.floor((now() - start) / 1000)) : 0;
-    return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-  },
-
   async _onCall(event, target) {
-    const typed = this.element.querySelector('[name="composto"]')?.value;
+    const typed = this.element.querySelector('[name="dialled"]')?.value;
     const route = await this._route(target.dataset.number ?? typed ?? this.status.dialled ?? "");
     if (!route) return;
 
@@ -248,7 +237,7 @@ export const actions = {
       fromActor: this.actor,
       idGroup: call.idGroup,
       nameGroup: call.nameGroup,
-      duration: `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
+      duration: clockOf(seconds)
     });
 
     this._callBackground = null;

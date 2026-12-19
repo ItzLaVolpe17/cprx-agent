@@ -137,7 +137,7 @@ async function buildCatalog() {
         fields: ["system.price", "system.cost", "type", ...FIELDS_SUBCATEGORY]
       });
     } catch (error) {
-      console.warn(`cprx-agent | compendio non leggibile: ${pack.metadata.id}`, error);
+      console.warn(`cprx-agent | compendium not readable: ${pack.metadata.id}`, error);
       continue;
     }
 
@@ -185,7 +185,7 @@ export async function catalog() {
         return a;
       })
       .catch(error => {
-        console.error("cprx-agent | catalogo della Vetrina non costruito:", error);
+        console.error("cprx-agent | Shop catalogue not built:", error);
         return [];
       })
       .finally(() => {

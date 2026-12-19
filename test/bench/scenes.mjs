@@ -31,9 +31,9 @@ let progressive = 0;
 const id = (prefix) => `${prefix}${String(++progressive).padStart(4, "0")}`;
 
 /** An SMS line between me and another end. */
-function sms(other, text, minutesFa, { mine: myNumber = false } = {}) {
+function sms(other, text, minutesAgo, { mine: myNumber = false } = {}) {
   return {
-    type: "sms", idEntry: id("v"), when: NOW - minutesFa * MINUTE,
+    type: "sms", idEntry: id("v"), when: NOW - minutesAgo * MINUTE,
     from: myNumber ? MY_NUMBER : other.number, to: myNumber ? other.number : MY_NUMBER,
     fromActor: myNumber ? "actorZero" : other.id, toActor: myNumber ? other.id : "actorZero",
     fromName: myNumber ? "Zero" : other.name, toName: myNumber ? other.name : "Zero",
@@ -42,7 +42,7 @@ function sms(other, text, minutesFa, { mine: myNumber = false } = {}) {
 }
 
 /** A call chain: ring, then the outcome. */
-function call(other, minutesFa, outcome, { outgoing = false } = {}) {
+function call(other, minutesAgo, outcome, { outgoing = false } = {}) {
   const idCall = id("c");
   const fromNumber = outgoing ? MY_NUMBER : other.number;
   const a = outgoing ? other.number : MY_NUMBER;
@@ -52,20 +52,20 @@ function call(other, minutesFa, outcome, { outgoing = false } = {}) {
   };
   const entries = [{
     ...base, idEntry: id("v"), status: "ring", from: fromNumber, to: a,
-    fromName: outgoing ? "Zero" : other.name, when: NOW - minutesFa * MINUTE
+    fromName: outgoing ? "Zero" : other.name, when: NOW - minutesAgo * MINUTE
   }];
   if (outcome === "missed") {
-    entries.push({ ...base, idEntry: id("v"), status: "missed", from: fromNumber, to: a, when: NOW - minutesFa * MINUTE + 40_000 });
+    entries.push({ ...base, idEntry: id("v"), status: "missed", from: fromNumber, to: a, when: NOW - minutesAgo * MINUTE + 40_000 });
   } else if (outcome === "declined") {
-    entries.push({ ...base, idEntry: id("v"), status: "declined", from: a, to: fromNumber, when: NOW - minutesFa * MINUTE + 8_000 });
+    entries.push({ ...base, idEntry: id("v"), status: "declined", from: a, to: fromNumber, when: NOW - minutesAgo * MINUTE + 8_000 });
   } else if (outcome === "concluded") {
-    entries.push({ ...base, idEntry: id("v"), status: "answer", from: a, to: fromNumber, when: NOW - minutesFa * MINUTE + 6_000 });
-    entries.push({ ...base, idEntry: id("v"), status: "closed", from: a, to: fromNumber, when: NOW - minutesFa * MINUTE + 4 * MINUTE });
+    entries.push({ ...base, idEntry: id("v"), status: "answer", from: a, to: fromNumber, when: NOW - minutesAgo * MINUTE + 6_000 });
+    entries.push({ ...base, idEntry: id("v"), status: "closed", from: a, to: fromNumber, when: NOW - minutesAgo * MINUTE + 4 * MINUTE });
   }
   return entries;
 }
 
-const [rogue, kiwi, hunter, blue, judy, river, wakako, dex] = OTHERS;
+const [rogue, kiwi, hunter, blue, judy] = OTHERS;
 
 /**
  * The thread. The times are chosen so that the dashboard's eight
@@ -120,8 +120,8 @@ function logBank() {
     [350, "Rimborso", "Kiwi", 5 * DAY],
     [-80, "Kibble", "Kiroshi Mart", 6 * DAY]
   ];
-  return rows.map(([amount, reason, counterpart, fa]) => ({
-    id: id("b"), when: NOW - fa, amount, reason, counterpart
+  return rows.map(([amount, reason, counterpart, ago]) => ({
+    id: id("b"), when: NOW - ago, amount, reason, counterpart
   }));
 }
 

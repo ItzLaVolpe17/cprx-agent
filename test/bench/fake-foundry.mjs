@@ -133,12 +133,12 @@ export function installFoundry({ root, language = "en" }) {
       },
       get(form, key) {
         const entry = settings.get(`${form}.${key}`);
-        if (!entry) throw new Error(`banco: impostazione non registrata ${form}.${key}`);
+        if (!entry) throw new Error(`bench: setting not registered ${form}.${key}`);
         return entry.value;
       },
       async set(form, key, value) {
         const entry = settings.get(`${form}.${key}`);
-        if (!entry) throw new Error(`banco: impostazione non registrata ${form}.${key}`);
+        if (!entry) throw new Error(`bench: setting not registered ${form}.${key}`);
         entry.value = value;
         return value;
       }

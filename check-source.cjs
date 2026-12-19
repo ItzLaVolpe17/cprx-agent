@@ -31,8 +31,8 @@ const FOLDER = path.join(__dirname, "scripts");
 const present = fs.readdirSync(FOLDER).filter(f => f.endsWith(".js")).sort();
 const listed = [...PIECES].sort();
 if (JSON.stringify(present) !== JSON.stringify(listed)) {
-  throw new Error(`verifica-sorgente: in scripts/ ci sono ${present.join(", ")}, `
-    + `ma l'elenco dei pezzi e' ${listed.join(", ")}`);
+  throw new Error(`check-source: scripts/ holds ${present.join(", ")}, `
+    + `but the list of pieces is ${listed.join(", ")}`);
 }
 
 /** A piece without its header and imports, and without `export`. */

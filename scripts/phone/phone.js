@@ -102,8 +102,8 @@ export const methods = {
 
   /** The history: one row per call, with the outcome and the time. */
   _contextRecent() {
-    const time = (entry) => timeOf(moment(entry));
-    const day = (entry) => dayOf(moment(entry));
+    const time = (v) => timeOf(moment(v));
+    const day = (v) => dayOf(moment(v));
 
     const rows = callsRecent(this.actor).map(r => {
       const hidden = this._hidden(r.number, r.anonymous);
@@ -192,8 +192,8 @@ export const methods = {
       ? labelHidden()
       : (entry?.name || nameForNumber(this.actor, number) || number);
 
-    const time = (entry) => timeOf(moment(entry));
-    const day = (entry) => dayOf(moment(entry));
+    const time = (v) => timeOf(moment(v));
+    const day = (v) => dayOf(moment(v));
 
     const history = callsRecent(this.actor)
       .filter(r => !r.group && r.number === number)
@@ -282,18 +282,18 @@ export const actions = {
   },
 
   /**
-   * Keypad: the digits pile up in `composto`, without touching the flags.
+   * Keypad: the digits pile up in `dialled`, without touching the flags.
    * The field is always reread first, otherwise a number typed by hand
    * would be wiped out by the first key pressed.
    */
   _onDigit(event, target) {
-    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.dialled ?? "";
+    const current = this.element.querySelector('[name="dialled"]')?.value ?? this.status.dialled ?? "";
     this.status.dialled = `${current}${target.dataset.figure}`.slice(0, 12);
     this.render();
   },
 
   _onDeleteDigit() {
-    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.dialled ?? "";
+    const current = this.element.querySelector('[name="dialled"]')?.value ?? this.status.dialled ?? "";
     this.status.dialled = current.slice(0, -1);
     this.render();
   },

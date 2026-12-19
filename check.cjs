@@ -32,7 +32,7 @@ function loadHandlebars() {
       if (error.code !== "MODULE_NOT_FOUND") throw error;
     }
   }
-  throw new Error("Handlebars non trovato: lancia `npm install`, oppure HANDLEBARS=<path>.");
+  throw new Error("Handlebars not found: run `npm install`, or set HANDLEBARS=<path>.");
 }
 
 const Handlebars = loadHandlebars();
@@ -61,7 +61,7 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
   const missing = partialsOnDisk.filter(p => !paths.includes(p));
   const inMore = paths.filter(p => !partialsOnDisk.includes(p));
   if (missing.length || inMore.length) {
-    console.log(`ROTTA PARZIALI in comune.js non corrisponde a templates/: mancano ${missing.join(", ") || "-"}; in piu' ${inMore.join(", ") || "-"}`);
+    console.log(`BROKEN PARTIALS in common.js does not match templates/: missing ${missing.join(", ") || "-"}; extra ${inMore.join(", ") || "-"}`);
     partialsWrong = true;
   }
 }
@@ -74,18 +74,18 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
   const list = /export const WALLPAPERS = \[([\s\S]*?)\];/.exec(text);
   const files = list ? [...list[1].matchAll(/file: "([^"]+)"/g)].map(m => m[1]) : [];
   if (!files.length) {
-    console.log("ROTTA WALLPAPERS non si legge in common.js");
+    console.log("BROKEN WALLPAPERS cannot be read in common.js");
     partialsWrong = true;
   }
   for (const f of files) {
     if (!fs.existsSync(path.join(ROOT, "assets/wallpapers", f))) {
-      console.log(`ROTTA lo sfondo ${f} non c'e' in assets/wallpapers/`);
+      console.log(`BROKEN the wallpaper ${f} is not in assets/wallpapers/`);
       partialsWrong = true;
     }
   }
   const catalog = fs.readFileSync(path.join(ROOT, "scripts/catalog.js"), "utf8");
   if (!/const COMPENDIUMS_EXTRA = "cprx-compendi";/.test(catalog)) {
-    console.log("ROTTA l'id del modulo Compendi Extra non e' piu' \"cprx-compendi\"");
+    console.log("BROKEN the Compendi Extra module id is no longer \"cprx-compendi\"");
     partialsWrong = true;
   }
 }
@@ -707,7 +707,7 @@ const views = {
     ]
   },
   viewMessagesComposer: {
-    _with: ['data-action="groupNew"', 'name="composto"'],
+    _with: ['data-action="groupNew"', 'name="dialled"'],
     viewMessages: true,
     empty: true,
     search: "",
@@ -983,7 +983,7 @@ const views = {
   // Writing: the contacts to choose from, the number, subject and text.
   viewZpostWrite: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
-    _with: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="composto"', "Wakako",
+    _with: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="dialled"', "Wakako",
       'value="Fwd: Contratto"', "testo inoltrato"],
     _without: ['data-action="zpostOpen"', "agent-zpost-to"],
     zpostAnswer: null, hasContacts: true,
@@ -995,7 +995,7 @@ const views = {
   viewZpostAnswerHidden: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
     _with: ['data-action="zpostSend"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
-    _without: ['name="composto"', 'name="zpostContacts"'],
+    _without: ['name="dialled"', 'name="zpostContacts"'],
     _forbidden: ["555-0666"],
     zpostAnswer: { name: "???" }, hasContacts: true,
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
@@ -1367,9 +1367,9 @@ const views = {
     eloFields: [{ value: "Elfhold", label: "Elfhold" }, { value: "Autumn Palace", label: "Autumn Palace", chosen: true }]
   },
   viewBigIaaa: {
-    appCurrent: "bigiaaa", _with: ["app-bigiaaa", 'data-action="iaaaToggle"'],
+    appCurrent: "bigiaaa",
+    _with: ["app-bigiaaa", 'data-action="iaaaToggle"', "agent-iaaa-log", "Ricerca «afterlife»", "agent-entry off"],
     viewBigIaaa: true, iaaaOn: true, iaaaBonus: 3, iaaaBase: 2, iaaaBig: 3,
-    _with: ["agent-iaaa-log", "Ricerca «afterlife»", "agent-entry off"],
     iaaaTelemetry: [
       { icon: "i", text: "Ricerca «afterlife»", when: "08/08 21:04", off: false },
       { icon: "i", text: "Rubrica sincronizzata · 4 contatti", when: "", off: false },
@@ -1474,7 +1474,7 @@ const views = {
     _without: ['data-action="fileNew"', 'data-action="bdSave"', 'name="bdTitle"'],
     viewBraindance: true, bdEmpty: false, bdHasShard: true, bdCanWrite: true,
     bdTitle: "Notte all'Atlantis", bdAuthor: "EZ-8 · CONCERTO",
-    bdHalf: "REGISTRAZIONE AUTORIZZATA", bdGenre: "Legale", bdGenreKey: "legal",
+    bdCaption: "REGISTRAZIONE AUTORIZZATA", bdGenre: "Legale", bdGenreKey: "legal",
     bdIllegal: false, bdDuration: "4:00", bdWave: [40, 72, 55], bdDv: 0,
     bdNotice: "Registrazione autorizzata.", bdSeen: true,
     bdFilters: [{ key: "sight", label: "Vista", on: true },
@@ -1490,7 +1490,7 @@ const views = {
     appCurrent: "braindance", viewBraindance: true,
     _with: ["VD 15", "agent-bd-notice illegal", "agent-dot"],
     bdEmpty: false, bdHasShard: true, bdCanWrite: true,
-    bdTitle: "Ultimo respiro", bdAuthor: "SCROLLER · BD NERO", bdHalf: "SNUFF",
+    bdTitle: "Ultimo respiro", bdAuthor: "SCROLLER · BD NERO", bdCaption: "SNUFF",
     bdGenre: "Illegale", bdGenreKey: "illegal", bdIllegal: true,
     bdDuration: "2:00", bdWave: [30, 90], bdDv: 15,
     bdNotice: "BD nero: rischio di danno neurale permanente.", bdSeen: false,
@@ -2288,7 +2288,7 @@ const viewsMaster = {
     viewMasterBd: true, groups: sheets("braindance"), empty: false, entries: [],
     _with: ['name="bdTitle"', 'name="bdAuthor"', 'name="bdGenre"',
            'name="bdRecipient"', 'name="bdDuration"', 'name="bdDv"',
-           'name="bdHalf"', 'name="bdText"', 'data-action="bdSave"'],
+           'name="bdCaption"', 'name="bdText"', 'data-action="bdSave"'],
     sheet: {
       new: false, id: "1", title: "Ultimo respiro", author: "SCROLLER · BD NERO",
       meta: "SNUFF", text: "L'ultimo minuto di un corriere.", duration: 2, dv: 15,
@@ -2465,37 +2465,37 @@ function compareSnapshot(name, html) {
     return;
   }
   if (!fs.existsSync(file)) {
-    throw new Error("manca la fotografia: lancia `node check.cjs --snapshot`");
+    throw new Error("missing snapshot: run `node check.cjs --snapshot`");
   }
   const waiting = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (waiting === html.replace(/\r\n/g, "\n")) return;
   const a = waiting.split("\n"), b = html.split("\n");
   let row = 0;
   while (row < a.length && a[row] === b[row]) row += 1;
-  throw new Error(`diversa dalla fotografia alla riga ${row + 1}:\n` +
-    `      prima: ${(a[row] ?? "<end>").trim().slice(0, 120)}\n` +
-    `      ora:   ${(b[row] ?? "<end>").trim().slice(0, 120)}`);
+  throw new Error(`differs from the snapshot at line ${row + 1}:\n` +
+    `      before: ${(a[row] ?? "<end>").trim().slice(0, 120)}\n` +
+    `      now:    ${(b[row] ?? "<end>").trim().slice(0, 120)}`);
 }
 
 for (const [name, data] of Object.entries(viewsMaster)) {
   try {
     const { _without = [], _with = [], ...context } = data;
     const html = templateMaster({ ...baseMaster, [name]: true, ...context });
-    if (!html.includes("agent-console")) throw new Error("resa vuota");
+    if (!html.includes("agent-console")) throw new Error("empty render");
     // The brand sits on the shell: if someone removes `app-{{appCurrent}}`
     // from the console, every case breaks at once.
-    if (!/agent-console app-\w+/.test(html)) throw new Error("scocca senza marca");
+    if (!/agent-console app-\w+/.test(html)) throw new Error("shell without brand");
     for (const piece of _without) {
-      if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
+      if (html.includes(piece)) throw new Error(`present but should not be: ${piece}`);
     }
     for (const piece of _with) {
-      if (!html.includes(piece)) throw new Error(`manca dalla resa: ${piece}`);
+      if (!html.includes(piece)) throw new Error(`missing from the render: ${piece}`);
     }
     compareSnapshot(name, html);
     console.log(`ok   ${name}`);
   } catch (error) {
     errors += 1;
-    console.log(`ROTTA ${name}: ${error.message}`);
+    console.log(`BROKEN ${name}: ${error.message}`);
   }
 }
 
@@ -2503,24 +2503,24 @@ for (const [name, data] of Object.entries(views)) {
   try {
     const { _forbidden = [], _without = [], _with = [], ...context } = data;
     const html = template({ ...base, [name]: true, ...context });
-    if (!html.includes("agent-shell")) throw new Error("resa vuota");
+    if (!html.includes("agent-shell")) throw new Error("empty render");
 
     const readable = withoutRouting(html);
     for (const number of _forbidden) {
-      if (readable.includes(number)) throw new Error(`numero coperto reso: ${number}`);
+      if (readable.includes(number)) throw new Error(`hidden number rendered: ${number}`);
     }
     for (const piece of _without) {
-      if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
+      if (html.includes(piece)) throw new Error(`present but should not be: ${piece}`);
     }
     for (const piece of _with) {
-      if (!html.includes(piece)) throw new Error(`manca dalla resa: ${piece}`);
+      if (!html.includes(piece)) throw new Error(`missing from the render: ${piece}`);
     }
 
     compareSnapshot(name, html);
     console.log(`ok   ${name}`);
   } catch (error) {
     errors += 1;
-    console.log(`ROTTA ${name}: ${error.message}`);
+    console.log(`BROKEN ${name}: ${error.message}`);
   }
 }
 
@@ -2538,7 +2538,7 @@ const SHEETS = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8"
     .filter(f => f.endsWith(".css")).sort().map(f => `styles/${f}`);
   if (JSON.stringify(SHEETS) !== JSON.stringify(onDisk)) {
     errors += 1;
-    console.log(`ROTTI i fogli di stile del manifest: ${JSON.stringify(SHEETS)} contro ${JSON.stringify(onDisk)}`);
+    console.log(`BROKEN the manifest's stylesheets: ${JSON.stringify(SHEETS)} against ${JSON.stringify(onDisk)}`);
   }
 }
 const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("");
@@ -2551,7 +2551,7 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
     if (!dim || Number(dim[1]) >= 0.625) continue;
     if (EXCEPTIONS.some(e => m[1].includes(e))) continue;
     errors += 1;
-    console.log(`ROTTA testo minuscolo: ${dim[1]}rem in ${m[1].trim().split("\n").pop()}`);
+    console.log(`BROKEN tiny text: ${dim[1]}rem in ${m[1].trim().split("\n").pop()}`);
   }
 }
 
@@ -2573,7 +2573,7 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
   for (const kind of [...classes].sort()) {
     if (sources.includes(kind)) continue;
     errors += 1;
-    console.log(`ROTTA classe mai usata: .${kind}`);
+    console.log(`BROKEN class never used: .${kind}`);
   }
 }
 
@@ -2606,12 +2606,12 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
     const made = new RegExp(`(^|[^\\w$])${name}\\s*[:,}]|\\b${name}\\s*\\(|["'\`]${name}["'\`]|\\.${name}\\s*=[^=]`);
     if (made.test(code)) continue;
     errors += 1;
-    console.log(`ROTTA il template legge ${name}, che nessuno script produce`);
+    console.log(`BROKEN the template reads ${name}, which no script produces`);
   }
 }
 
 if (absent.size) {
-  console.log("\nchiavi di lingua mancanti:");
+  console.log("\nmissing lang keys:");
   for (const key of [...absent].sort()) console.log("  " + key);
   errors += absent.size;
 }

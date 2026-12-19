@@ -8,10 +8,10 @@
  * neither declared nor imported, and is not one of the Foundry or browser
  * globals listed below, is a missing import.
  *
- * ESLint is not in the repository, like Handlebars: it is installed outside
- * and passed with NODE_PATH.
+ * ESLint comes from package.json's devDependencies (`npm install`), like
+ * Handlebars. The other rules (dead code, shadowing) are in `check-lint.cjs`.
  *
- *     NODE_PATH=<folder>/node_modules node check-imports.cjs
+ *     node check-imports.cjs
  */
 
 const fs = require("fs");
@@ -21,8 +21,8 @@ let Linter;
 try {
   ({ Linter } = require("eslint"));
 } catch {
-  console.error("verifica-import: ESLint non trovato. Installalo fuori dal repository "
-    + "(npm install --prefix <folder> eslint@9.17.0) e passalo con NODE_PATH.");
+  console.error("check-imports: ESLint not found. Run npm install "
+    + "(it installs eslint@9.17.0 from package.json).");
   process.exit(1);
 }
 
@@ -59,9 +59,9 @@ for (const file of pieces) {
   const messages = linter.verify(fs.readFileSync(path.join(folder, file), "utf8"), configuration);
   for (const m of messages) {
     errors += 1;
-    console.error(`${file}:${m.line} ${m.fatal ? "error" : "manca l'import di"} ${m.fatal ? m.message : m.message.split("'")[1]}`);
+    console.error(`${file}:${m.line} ${m.fatal ? "error" : "missing import of"} ${m.fatal ? m.message : m.message.split("'")[1]}`);
   }
 }
 
 if (errors) process.exit(1);
-console.log("verifica-import: tutto a posto");
+console.log("check-imports: all good");

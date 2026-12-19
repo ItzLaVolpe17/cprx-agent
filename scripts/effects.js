@@ -147,7 +147,7 @@ export async function turnOnEffect(actor, key, {
     await actor.createEmbeddedDocuments("ActiveEffect", [data]);
     return true;
   } catch (error) {
-    console.warn("cprx-agent | effetto non applicabile:", error);
+    console.warn("cprx-agent | effect not applicable:", error);
     return false;
   }
 }
@@ -161,7 +161,7 @@ export async function turnOffEffect(actor, key, { strength = false } = {}) {
     await effect.delete();
     return true;
   } catch (error) {
-    console.warn("cprx-agent | effetto non cancellabile:", error);
+    console.warn("cprx-agent | effect not deletable:", error);
     return false;
   }
 }
@@ -174,7 +174,7 @@ export async function burnAgent(actor) {
     await actor.setFlag(MODULE, "appInstalled", []);
     consequences.push(game.i18n.format("CPRX.OutcomeAgentDestroyed", { name: actor.name }));
   } catch (error) {
-    console.error("cprx-agent | Agent non marcabile come distrutto:", error);
+    console.error("cprx-agent | Agent cannot be marked destroyed:", error);
     return consequences;
   }
 

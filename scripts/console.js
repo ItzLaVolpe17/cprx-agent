@@ -18,7 +18,7 @@ import {
   requestsToMaster
 } from "./bank.js";
 import {
-  callMaster, durationFrom, newMaster
+  callMaster, durationFrom, unreadMaster
 } from "./calls.js";
 import {
   lodgings, foods
@@ -460,7 +460,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
       { title: game.i18n.localize("CPRX.ConsoleGroupSession"), sheets: [
         entry("table", game.i18n.localize("CPRX.Table"), "fa-solid fa-users"),
         entry("mail", game.i18n.localize("CPRX.AppMessages"), APP.messages.icon,
-          identityMasterAll().reduce((sum, i) => sum + newMaster(i.id).total, 0)),
+          identityMasterAll().reduce((sum, i) => sum + unreadMaster(i.id).total, 0)),
         entry("gigs", game.i18n.localize("CPRX.AppJobs"), APP.jobs.icon),
         entry("bank", game.i18n.localize("CPRX.AppBank"), APP.bank.icon, requestsToMaster().length),
         entry("hq", game.i18n.localize("CPRX.AppHq"), APP.hq.icon, proposalsHq().length),
@@ -526,7 +526,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         rejectClose: false,
         modal: true
       });
-    } catch (error) {
+    } catch {
       return window.confirm(`${title}\n\n${content}`);
     }
   }

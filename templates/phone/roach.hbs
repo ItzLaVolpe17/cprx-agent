@@ -10,7 +10,7 @@
     {{!-- The open race: one minute to choose. --}}
     {{#if roachWaiting}}
     <div class="agent-hero agent-hero-center">
-      <span class="agent-label on">{{localize "CPRX.RoachAway"}}</span>
+      <span class="agent-label on">{{localize "CPRX.RoachStartsIn"}}</span>
       <span class="agent-account-figure" data-roach-account>{{roachSeconds}}</span>
       <span class="agent-label">{{localize "CPRX.RoachOpenFrom" name=roachOpenFrom}}</span>
     </div>
@@ -71,7 +71,7 @@
       </span>
     </div>
     <div class="agent-section-row">
-      <span class="agent-label">{{localize "CPRX.RoachIncoming"}}</span>
+      <span class="agent-label">{{localize "CPRX.RoachArrivals"}}</span>
       <span class="agent-rule"></span>
     </div>
     <p class="agent-roach-accounts"><span data-roach-tot>{{roachTot}}</span> {{localize "CPRX.RoachBetsTotals" players=roachPlayers}}</p>

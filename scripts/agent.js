@@ -380,7 +380,7 @@ async function assignNumbers({ onlyCharacters = false } = {}) {
     const number = await assignNumber(actor);
     if (number) assigned.push(`${actor.name}: ${number}`);
   }
-  console.log("cprx-agent | numeri assegnati:", assigned);
+  console.log("cprx-agent | numbers assigned:", assigned);
   ui.notifications.info(game.i18n.format("CPRX.NumbersAssigned", { howMany: assigned.length }));
   return assigned;
 }
@@ -389,24 +389,24 @@ async function assignNumbers({ onlyCharacters = false } = {}) {
 /** To run in the console when something does not add up. */
 function diagnostics(actor) {
   actor = actor ?? actorCurrent();
-  if (!actor) return console.warn("Nessun attore selezionato.");
+  if (!actor) return console.warn("No actor selected.");
   const outcome = findEddies(actor);
-  console.log("--- Agent, diagnostica ---");
-  console.log("Attore:", actor.name);
-  console.log("Eddies:", outcome.value, "| origine:", outcome.origin ?? "no");
-  console.log("Numero:", numberOf(actor) || "nobody");
-  console.log("App possedute:", appOwned(actor));
-  console.log("App installate:", appInstalled(actor));
-  console.log("Agent distrutto:", agentDestroyed(actor), "| interno:", hasAgentInternal(actor));
-  console.log("Agent in inventario:", hasItemAgent(actor),
-    "| puo' aprirlo:", canHaveAgent(actor));
-  console.log("Numeri coperti:", [...numbersHidden(actor)].length);
-  console.log("Voci archiviate:", thread(actor).length,
-    "| in giacenza:", pending(actor).length,
-    "| non letti:", messagesNotRead(actor));
-  console.log("Applicante eletto:", game.users.get(applicantOf(actor))?.name ?? "nobody");
-  console.log("Sono il postino:", amThePostman());
-  console.log("Schedario NCPD:", records().length, "entries");
+  console.log("--- Agent, diagnostics ---");
+  console.log("Actor:", actor.name);
+  console.log("Eddies:", outcome.value, "| source:", outcome.origin ?? "no");
+  console.log("Number:", numberOf(actor) || "none");
+  console.log("Apps owned:", appOwned(actor));
+  console.log("Apps installed:", appInstalled(actor));
+  console.log("Agent destroyed:", agentDestroyed(actor), "| internal:", hasAgentInternal(actor));
+  console.log("Agent in inventory:", hasItemAgent(actor),
+    "| may open it:", canHaveAgent(actor));
+  console.log("Hidden numbers:", [...numbersHidden(actor)].length);
+  console.log("Archived entries:", thread(actor).length,
+    "| pending:", pending(actor).length,
+    "| unread:", messagesNotRead(actor));
+  console.log("Elected applicant:", game.users.get(applicantOf(actor))?.name ?? "none");
+  console.log("I am the postman:", amThePostman());
+  console.log("NCPD records:", records().length, "entries");
   return outcome;
 }
 
@@ -560,7 +560,7 @@ Hooks.once("ready", async () => {
   // every sheet, once (see `migrateThread()`).
   if (game.user.isGM && amThePostman()) {
     for (const actor of game.actors) {
-      try { await migrateThread(actor); } catch (error) { console.warn("cprx-agent | archivio non convertito:", actor.name, error); }
+      try { await migrateThread(actor); } catch (error) { console.warn("cprx-agent | archive not converted:", actor.name, error); }
     }
   }
 
@@ -734,7 +734,7 @@ Hooks.on("updateWorldTime", async (fresh, delta, options) => {
   try {
     await timeAdvanced(fresh, delta, options);
   } catch (error) {
-    console.error("cprx-agent | conseguenze del tempo non applicate:", error);
+    console.error("cprx-agent | time consequences not applied:", error);
   }
   AgentMaster.instance?.refresh();
   for (const win of Agent.instances.values()) win.refresh();

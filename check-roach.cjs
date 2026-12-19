@@ -15,17 +15,17 @@ const source = require("./check-source.cjs");
 
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
-  if (!m) throw new Error(`verifica-roach: ${name}() non c'e' piu' nel modulo`);
+  if (!m) throw new Error(`check-roach: ${name}() is no longer in the module`);
   const row = source.slice(m.index, source.indexOf("\n", m.index));
   if (row.trimEnd().endsWith("}")) return row + "\n";
   const end = source.indexOf("\n}\n", m.index);
-  if (end < 0) throw new Error(`verifica-roach: ${name}() non si chiude`);
+  if (end < 0) throw new Error(`check-roach: ${name}() does not close`);
   return source.slice(m.index, end + 3);
 }
 
 function constant(name) {
   const m = new RegExp(`^const ${name} = `, "m").exec(source);
-  if (!m) throw new Error(`verifica-roach: la costante ${name} non c'e' piu'`);
+  if (!m) throw new Error(`check-roach: the constant ${name} is no longer there`);
   let depth = 0;
   let string = null;
   for (let i = m.index; i < source.length; i += 1) {
@@ -42,7 +42,7 @@ function constant(name) {
     else if (c === "/" && source[i + 1] === "*") i = source.indexOf("*/", i) + 1;
     else if (c === ";" && depth === 0) return source.slice(m.index, i + 1);
   }
-  throw new Error(`verifica-roach: la costante ${name} non si chiude`);
+  throw new Error(`check-roach: the constant ${name} does not close`);
 }
 
 const CONSTANTS = [
@@ -67,7 +67,7 @@ function test(name, condition, detail = "") {
   doneCount += 1;
   if (condition) return;
   failed += 1;
-  console.error(`FALLITO  ${name}${detail ? ` — ${detail}` : ""}`);
+  console.error(`FAILED  ${name}${detail ? ` — ${detail}` : ""}`);
 }
 
 /* --- the same race everywhere ------------------------------------------ */
@@ -75,14 +75,14 @@ function test(name, condition, detail = "") {
 const a = R.trackRoach("seed-one");
 R.TRACKS_ROACH.clear();
 const b = R.trackRoach("seed-one");
-test("stesso seme, stessa corsa (ricalcolata da capo)",
+test("same seed, same race (recomputed from scratch)",
   JSON.stringify(a) === JSON.stringify(b));
-test("semi diversi, corse diverse",
+test("different seeds, different races",
   JSON.stringify(R.trackRoach("seed-two").incoming) !== JSON.stringify(a.incoming));
 
-test("sei in pista", a.scarafaggi.length === R.ROACH_IN_TRACK);
-test("nessuno scarafaggio due volte",
-  new Set(a.scarafaggi.map(s => s.name)).size === a.scarafaggi.length);
+test("six on the track", a.roaches.length === R.ROACH_IN_TRACK);
+test("no roach twice",
+  new Set(a.roaches.map(s => s.name)).size === a.roaches.length);
 
 /* --- the race ----------------------------------------------------------- */
 
@@ -97,29 +97,29 @@ for (let i = 0; i < 400; i++) {
   const c = { created: 0, start: 60000, seed: `round-${i}` };
   const allOpening = R.countBetsRoach(c, [], 0);
   const toAway = R.countBetsRoach(c, [], 60000);
-  if (allOpening.some(n => n < R.ROACH_NETWORK_MIN)) test(`round-${i}: almeno quattro su ognuno gia' all'apertura`, false);
-  if (toAway.some((n, k) => n < allOpening[k] || n > R.ROACH_NETWORK_MAX)) test(`round-${i}: la rete sale e resta nel tetto`, false);
+  if (allOpening.some(n => n < R.ROACH_NETWORK_MIN)) test(`round-${i}: at least four on each already at opening`, false);
+  if (toAway.some((n, k) => n < allOpening[k] || n > R.ROACH_NETWORK_MAX)) test(`round-${i}: the network grows and stays under the cap`, false);
   totalsToAway.add(toAway.reduce((x, y) => x + y, 0));
-  winners.set(p.scarafaggi[p.arrivals[0]].name, (winners.get(p.scarafaggi[p.arrivals[0]].name) ?? 0) + 1);
+  winners.set(p.roaches[p.arrivals[0]].name, (winners.get(p.roaches[p.arrivals[0]].name) ?? 0) + 1);
 
-  if (p.steps >= R.ROACH_STEPS_MAX) test(`round-${i}: la gara finisce prima del tetto`, false);
+  if (p.steps >= R.ROACH_STEPS_MAX) test(`round-${i}: the race ends before the cap`, false);
   if (p.arrivals.length !== R.ROACH_IN_TRACK || new Set(p.arrivals).size !== R.ROACH_IN_TRACK) {
-    test(`round-${i}: ordine d'arrivo completo`, false);
+    test(`round-${i}: arrival order complete`, false);
   }
   const last = p.frames[p.steps];
-  if (!last.every(x => x >= R.ROACH_FINISH)) test(`round-${i}: all'ultimo passo sono tutti arrivati`, false);
+  if (!last.every(x => x >= R.ROACH_FINISH)) test(`round-${i}: at the last step everyone has arrived`, false);
   for (let k = 1; k < p.arrivals.length; k++) {
-    if (p.incoming[p.arrivals[k]] < p.incoming[p.arrivals[k - 1]]) test(`round-${i}: ordine coerente coi tempi`, false);
+    if (p.incoming[p.arrivals[k]] < p.incoming[p.arrivals[k - 1]]) test(`round-${i}: order consistent with the times`, false);
   }
-  if (p.bot.some(x => x.roach < 0 || x.roach >= p.scarafaggi.length)) test(`round-${i}: la rete punta in pista`, false);
+  if (p.bot.some(x => x.roach < 0 || x.roach >= p.roaches.length)) test(`round-${i}: the network bets on the track`, false);
 }
 
 // A race must last long enough to watch and not so long it bores.
 const secondsMax = max * R.ROACH_STEP / 1000;
 const secondsMin = min * R.ROACH_STEP / 1000;
-test("la gara piu' lunga sta sotto il minuto", secondsMax < 60, `${secondsMax}s`);
-test("la gara piu' corta dura almeno dieci secondi", secondsMin >= 10, `${secondsMin}s`);
-test("il totale al via cambia da una corsa all'altra", totalsToAway.size >= 20, `${totalsToAway.size} totali diversi`);
+test("the longest race stays under a minute", secondsMax < 60, `${secondsMax}s`);
+test("the shortest race lasts at least ten seconds", secondsMin >= 10, `${secondsMin}s`);
+test("the total at the start changes from one race to another", totalsToAway.size >= 20, `${totalsToAway.size} totali diversi`);
 
 /* --- the network betting during the wait -------------------------------- */
 
@@ -127,29 +127,29 @@ const waiting = { created: 0, start: 60000, seed: "seed-one" };
 const meta = R.countBetsRoach(waiting, [], 30000);
 const fine0 = R.countBetsRoach(waiting, [], 60000);
 const after = R.countBetsRoach(waiting, [], 999999);
-test("la rete cresce durante l'attesa",
+test("the network grows during the wait",
   meta.reduce((x, y) => x + y, 0) <= fine0.reduce((x, y) => x + y, 0));
-test("dopo il via la rete non cresce piu'", JSON.stringify(after) === JSON.stringify(fine0));
+test("after the start the network stops growing", JSON.stringify(after) === JSON.stringify(fine0));
 const withMe = R.countBetsRoach(waiting, [{ actorId: "A", roach: 2, when: 1 }], 60000);
-test("un giocatore si somma alla rete", withMe[2] === fine0[2] + 1);
-test("vincono scarafaggi diversi", winners.size >= 8, `${winners.size} nomi`);
+test("a player adds to the network", withMe[2] === fine0[2] + 1);
+test("different roaches win", winners.size >= 8, `${winners.size} nomi`);
 
 /* --- phases and positions ----------------------------------------------- */
 
 const race = { id: "c1", seed: "seed-one", created: 1000, start: 61000, bets: [] };
 const end = R.endRaceRoach(race);
-test("prima del via: attesa", R.phaseRaceRoach(race, 60999) === "waiting");
-test("al via: gara", R.phaseRaceRoach(race, 61000) === "race");
-test("all'arrivo: finita", R.phaseRaceRoach(race, end) === "finished");
-test("fine = partenza + passi", end === 61000 + a.steps * R.ROACH_STEP);
+test("before the start: waiting", R.phaseRaceRoach(race, 60999) === "waiting");
+test("at the start: racing", R.phaseRaceRoach(race, 61000) === "race");
+test("at the finish: finished", R.phaseRaceRoach(race, end) === "finished");
+test("end = start + steps", end === 61000 + a.steps * R.ROACH_STEP);
 
-test("al via sono tutti al palo", R.positionsRoach(race, 61000).every(x => x === 0));
-test("prima del via restano al palo", R.positionsRoach(race, 30000).every(x => x === 0));
-test("all'arrivo sono tutti al traguardo", R.positionsRoach(race, end).every(x => x >= R.ROACH_FINISH));
+test("at the start everyone is at the post", R.positionsRoach(race, 61000).every(x => x === 0));
+test("before the start they stay at the post", R.positionsRoach(race, 30000).every(x => x === 0));
+test("at the finish everyone is at the line", R.positionsRoach(race, end).every(x => x >= R.ROACH_FINISH));
 const half = R.positionsRoach(race, 61000 + R.ROACH_STEP * 2.5);
 const due = a.frames[2];
 const three = a.frames[3];
-test("fra due passi si interpola",
+test("between two steps it interpolates",
   half.every((x, k) => Math.abs(x - (due[k] + three[k]) / 2) < 1e-9));
 
 /* --- the bets -------------------------------------------------------------- */
@@ -161,10 +161,10 @@ const bets = R.betsRoach(race, [
   { actorId: "C", roach: 0, when: 61000 + 3000 },    // too late
   { roach: 4, when: 3000 }                             // no actor: thrown away
 ]);
-test("una puntata per attore", bets.length === 2, JSON.stringify(bets));
-test("vale l'ultima scelta", bets.find(p => p.actorId === "A")?.roach === 3);
-test("tolleranza sugli orologi", bets.some(p => p.actorId === "B"));
-test("dopo il via non conta", !bets.some(p => p.actorId === "C"));
+test("one bet per actor", bets.length === 2, JSON.stringify(bets));
+test("the last choice holds", bets.find(p => p.actorId === "A")?.roach === 3);
+test("tolerance on the clocks", bets.some(p => p.actorId === "B"));
+test("after the start it does not count", !bets.some(p => p.actorId === "C"));
 
 /* --- which race is shown ---------------------------------------------------- */
 
@@ -172,13 +172,13 @@ const old = { id: "v", seed: "seed-two", created: 0, start: 100 };
 const fresh = { id: "n", seed: "seed-three", created: 500, start: 60500 };
 const duplicate = { id: "d", seed: "seed-four", created: 700, start: 60700 };
 const time = 30000;
-test("la prima aperta vince sulle doppie",
+test("the first opened wins over duplicates",
   R.raceRoachActive([duplicate, fresh, old], 30000)?.id === "n");
-test("l'ultima finita", R.lastRaceRoach([duplicate, fresh, old], 30000)?.id === "v");
-test("nessuna corsa: niente da mostrare", R.raceRoachActive([], time) === null);
+test("the last finished", R.lastRaceRoach([duplicate, fresh, old], 30000)?.id === "v");
+test("no race: nothing to show", R.raceRoachActive([], time) === null);
 
 if (failed) {
-  console.error(`\n${failed} su ${doneCount} falliti`);
+  console.error(`\n${failed} of ${doneCount} failed`);
   process.exit(1);
 }
-console.log(`verifica-roach: tutto a posto (${doneCount})`);
+console.log(`check-roach: all good (${doneCount})`);

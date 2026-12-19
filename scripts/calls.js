@@ -110,7 +110,7 @@ export function trafficMaster(id = null) {
  * a player writing to the fixer while the master speaks as the policewoman
  * must show all the same.
  */
-export function newMaster(id = null) {
+export function unreadMaster(id = null) {
   const master = identityMaster(id);
   const myNumber = master.number;
   if (!myNumber) return { sms: 0, mail: 0, total: 0 };
@@ -174,8 +174,17 @@ function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = tru
   // Nobody on the line and nobody ringing any more: the call is over.
   if (!inLine.length && !ring.length) return null;
 
+  // The call only rings until somebody other than the caller is on the line
+  // — now, me included, not "somebody answered once": the caller counts as
+  // on the line from the first ring, and in a group whoever answered may
+  // have left. While nobody else is there, DURATION_RING ends the call on
+  // every phone with no message needed: the caller may have closed the
+  // browser (trap 10).
   const answer = events.find(v => v.status === "answer");
-  const expired = !inLine.length && now() - opening.when > DURATION_RING;
+  const caller = normalizeNumber(opening.from);
+  const ringing = ![...others, { number: myNumber, status: myStatus }]
+    .some(a => a.status === "answer" && a.number !== caller);
+  const expired = ringing && now() - opening.when > DURATION_RING;
   if (expired) return null;
   if (answer && now() - answer.when > DURATION_MAX_CALL) return null;
 
@@ -227,7 +236,7 @@ function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = tru
     nameGroup: opening.nameGroup ?? "",
     fromWhen: opening.when,
     answerWhen: answer?.when ?? null,
-    expiresIn: inLine.length ? 0 : Math.max(0, DURATION_RING - (now() - opening.when))
+    expiresIn: ringing ? Math.max(0, DURATION_RING - (now() - opening.when)) : 0
   };
 }
 
@@ -240,7 +249,7 @@ export async function sendCall({
   idCall, status, members = [], from: fromNumber, fromActor = null, fromName = "", fromMaster = false,
   idGroup = null, nameGroup = "", duration = null, anonymous = undefined
 } = {}) {
-  const numbers = [...new Set(members.map(n => normalizeNumber(n)).filter(Boolean))];
+  const numbers = membersOf({ members });
   const myNumber = normalizeNumber(fromNumber);
   const recipients = numbers.filter(n => n !== myNumber);
   if (!recipients.length) return false;
@@ -282,11 +291,16 @@ export async function sendCall({
   return true;
 }
 
+/** "mm:ss" from a number of whole seconds; below zero reads 00:00. */
+export function clockOf(seconds) {
+  const s = Math.max(0, seconds);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
 /** "mm:ss" from an instant in real milliseconds: a phone call's stopwatch. */
 export function durationFrom(start) {
   if (!start) return "00:00";
-  const seconds = Math.max(0, Math.round((now() - start) / 1000));
-  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  return clockOf(Math.round((now() - start) / 1000));
 }
 
 /** What a phone call's outcome is called on screen. */

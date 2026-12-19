@@ -17,12 +17,12 @@ const source = require("./check-source.cjs");
 /** From `function` (or `async function`) to the brace in column zero. */
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
-  if (!m) throw new Error(`verifica-soldi: ${name}() non c'e' piu' nel modulo`);
+  if (!m) throw new Error(`check-money: ${name}() is no longer in the module`);
   // A one-line function ends there.
   const row = source.slice(m.index, source.indexOf("\n", m.index));
   if (row.trimEnd().endsWith("}")) return row + "\n";
   const end = source.indexOf("\n}\n", m.index);
-  if (end < 0) throw new Error(`verifica-soldi: ${name}() non si chiude`);
+  if (end < 0) throw new Error(`check-money: ${name}() does not close`);
   return source.slice(m.index, end + 3);
 }
 
@@ -33,7 +33,7 @@ function extract(name) {
  */
 function constant(name) {
   const m = new RegExp(`^const ${name} = `, "m").exec(source);
-  if (!m) throw new Error(`verifica-soldi: la costante ${name} non c'e' piu'`);
+  if (!m) throw new Error(`check-money: the constant ${name} is no longer there`);
   let depth = 0;
   let string = null;
   for (let i = m.index; i < source.length; i += 1) {
@@ -50,7 +50,7 @@ function constant(name) {
     else if (c === "/" && source[i + 1] === "*") i = source.indexOf("*/", i) + 1;
     else if (c === ";" && depth === 0) return source.slice(m.index, i + 1);
   }
-  throw new Error(`verifica-soldi: la costante ${name} non si chiude`);
+  throw new Error(`check-money: the constant ${name} does not close`);
 }
 
 const FUNCTIONS = [
@@ -166,45 +166,45 @@ async function test(name, body) {
 }
 function equal(current, expected, what) {
   if (JSON.stringify(current) !== JSON.stringify(expected)) {
-    throw new Error(`${what}: atteso ${JSON.stringify(expected)}, trovato ${JSON.stringify(current)}`);
+    throw new Error(`${what}: expected ${JSON.stringify(expected)}, found ${JSON.stringify(current)}`);
   }
 }
 
 (async () => {
-  await test("paga scala e scrive lo storico della scheda", async () => {
+  await test("pay takes money and writes the sheet's history", async () => {
     const a = actorFake({ money: 100 });
     equal(await f.pay(a, 30, "pistol"), true, "outcome");
     equal(a.system.wealth.value, 70, "balance");
     equal(a.system.wealth.transactions, [["-30", "pistol"]], "history");
   });
 
-  await test("paga non va sotto zero e non tocca niente", async () => {
+  await test("pay does not go below zero and touches nothing", async () => {
     const a = actorFake({ money: 20 });
     equal(await f.pay(a, 30), false, "outcome");
     equal(a.system.wealth.value, 20, "balance");
     equal(a.system.wealth.transactions.length, 0, "history");
   });
 
-  await test("paga col segno meno addebita lo stesso (per questo il rimborso usa accredita)", async () => {
+  await test("pay with a minus sign still charges (that is why the refund uses credit)", async () => {
     const a = actorFake({ money: 100 });
     await f.pay(a, -30);
     equal(a.system.wealth.value, 70, "balance");
   });
 
-  await test("il rimborso dopo un acquisto riporta il saldo dov'era", async () => {
+  await test("the refund after a purchase puts the balance back where it was", async () => {
     const a = actorFake({ money: 100 });
     await f.pay(a, 40, "x");
     await f.credit(a, 40, "refund");
     equal(a.system.wealth.value, 100, "balance");
   });
 
-  await test("senza deltaLedgerProperty scrive il valore e basta", async () => {
+  await test("without deltaLedgerProperty it writes the value and that is all", async () => {
     const a = actorFake({ money: 100, ledger: false });
     equal(await f.credit(a, 25), true, "outcome");
     equal(a.system.wealth.value, 125, "balance");
   });
 
-  await test("l'accredito della busta si applica una volta sola", async () => {
+  await test("the envelope's credit applies once only", async () => {
     const b = actorFake({ money: 0 });
     actors.set("B", b);
     const envelope = { idEntry: "busta1", when: 1, credit: { target: "B", amount: 50, reason: "debit" } };
@@ -212,10 +212,10 @@ function equal(current, expected, what) {
     await f.applyCredit(envelope);
     equal(b.system.wealth.value, 50, "balance");
     equal(f.movements(b).length, 1, "righe di registro");
-    equal(f.movements(b)[0].world, 1000, "ora del gioco sulla riga");
+    equal(f.movements(b)[0].world, 1000, "game time on the line");
   });
 
-  await test("l'effetto remoto non riparte se il valore c'e' gia'", async () => {
+  await test("the remote effect does not restart if the value is already there", async () => {
     const c = actorFake();
     actors.set("C", c);
     const envelope = { apply: { target: "C", flag: "medscan", value: { level: "ready", until: 4600, for: "A" } } };
@@ -228,16 +228,16 @@ function equal(current, expected, what) {
   /* Anyone can write envelopes with a macro: what they touch on someone
      else's sheet must follow the App's rules, not the envelope. */
 
-  await test("un accredito negativo non toglie soldi a nessuno", async () => {
+  await test("a negative credit takes money from nobody", async () => {
     const v = actorFake({ money: 500 });
     actors.set("V", v);
     equal(await f.applyCredit({ idEntry: "theft", credit: { target: "V", amount: -500 } }), false, "outcome");
-    equal(await f.applyCredit({ idEntry: "furto2", credit: { target: "V", amount: "x" } }), false, "non numero");
+    equal(await f.applyCredit({ idEntry: "furto2", credit: { target: "V", amount: "x" } }), false, "not a number");
     equal(v.system.wealth.value, 500, "balance");
     equal(f.movements(v).length, 0, "log");
   });
 
-  await test("applica scrive solo MedScan, e mai un altro flag", async () => {
+  await test("apply writes only MedScan, never another flag", async () => {
     const v = actorFake({ flag: { thread: [{ idEntry: "1" }] } });
     actors.set("V2", v);
     equal(await f.applyRemote({ apply: { target: "V2", flag: "thread", value: [] } }), false, "thread");
@@ -247,7 +247,7 @@ function equal(current, expected, what) {
     equal(v.effectsLit ?? 0, 0, "effects");
   });
 
-  await test("l'effetto MedScan si ricostruisce: i changes della busta non passano", async () => {
+  await test("the MedScan effect is rebuilt: the envelope's changes do not pass", async () => {
     const v = actorFake();
     actors.set("V3", v);
     await f.applyRemote({ apply: {
@@ -265,11 +265,11 @@ function equal(current, expected, what) {
   actors.set("SF", actorFake({ owners: ["uSF"] }));
   actors.set("SD", actorFake({ owners: ["uSD"] }));
 
-  await test("un esito di duello senza duello non brucia niente", async () => {
+  await test("a duel outcome without a duel burns nothing", async () => {
     // A third party writes "SF lost" in SD's name: they are not an owner of SD.
     equal(f.outcomeAuthentic({ author: player("uX") }, { ...outcome, loser: "SF" }), false, "third");
     // SD writes "SF lost", but SF never challenged them.
-    equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "senza sfida");
+    equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "without a challenge");
     // The challenge exists, but SD wrote it pretending to be SF.
     box.game.messages = [{ author: player("uSD"), flags: { [MODULE]: challenge } }];
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "sfida falsa");
@@ -281,9 +281,9 @@ function equal(current, expected, what) {
     box.game.messages = [];
   });
 
-  await test("un esito vero brucia chi ha perso", async () => {
+  await test("a real outcome burns whoever lost", async () => {
     // The challenged one lost, and is also the one rolling: they say so themselves.
-    equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SD" }), true, "perde lo sfidato");
+    equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SD" }), true, "the challenged one loses");
     // The challenger lost: their challenge is still around, written by them.
     box.game.messages = [{ author: player("uSF"), flags: { [MODULE]: challenge } }];
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), true, "envelope");
@@ -295,15 +295,15 @@ function equal(current, expected, what) {
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "archiviata falsa");
   });
 
-  await test("Brainwasher installato si rinnova e lascia la riga", async () => {
+  await test("Brainwasher installed renews and leaves the line", async () => {
     const a = actorFake({ money: 80, flag: { appOwned: ["brainwasher"], appInstalled: ["brainwasher"] } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 30, "balance");
     equal(f.movements(a).map(v => v.amount), [-50], "log");
-    equal(f.appInstalled(a).includes("brainwasher"), true, "ancora installato");
+    equal(f.appInstalled(a).includes("brainwasher"), true, "still installed");
   });
 
-  await test("Brainwasher senza soldi si disinstalla, resta comprato, avvisa", async () => {
+  await test("Brainwasher without money is uninstalled, stays bought, notifies", async () => {
     const a = actorFake({ money: 10, flag: { appOwned: ["brainwasher"], appInstalled: ["brainwasher"] } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 10, "balance");
@@ -312,13 +312,13 @@ function equal(current, expected, what) {
     equal(a.getFlag(MODULE, "calendar").notices.length, 1, "notices");
   });
 
-  await test("un'App comprata ma non installata non si paga", async () => {
+  await test("an App bought but not installed is not charged", async () => {
     const a = actorFake({ money: 80, flag: { appOwned: ["brainwasher"], appInstalled: [] } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 80, "balance");
   });
 
-  await test("le App senza canone non si pagano ogni mese", async () => {
+  await test("Apps without a fee are not charged every month", async () => {
     const a = actorFake({ money: 1000, flag: { appOwned: ["gladiator", "ncpd"], appInstalled: ["gladiator", "ncpd"] } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 1000, "balance");
@@ -326,29 +326,29 @@ function equal(current, expected, what) {
 
   const elf = { version: 2, name: "Daeric", stat: {}, skill: {}, progress: [] };
 
-  await test("Elflines: l'abbonamento si paga col vitto Kibble", async () => {
+  await test("Elflines: the subscription is paid with Kibble food", async () => {
     const a = actorFake({ money: 100, flag: { elflines: elf, housing: { food: "kibble" } } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 80, "balance");
     equal(f.movements(a).map(v => v.amount), [-20], "log");
   });
 
-  await test("Elflines: dal vitto Generico in su e' compreso", async () => {
+  await test("Elflines: from Generic food up it is included", async () => {
     const a = actorFake({ money: 100, flag: { elflines: elf, housing: { food: "generic" } } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 100, "balance");
   });
 
-  await test("Elflines: senza soldi si sospende, l'elfo resta, avvisa", async () => {
+  await test("Elflines: without money it is suspended, the elf stays, notifies", async () => {
     const a = actorFake({ money: 5, flag: { elflines: elf, housing: { food: "kibble" } } });
     await f.renewSubscriptions(a);
     equal(a.system.wealth.value, 5, "balance");
     equal(a.getFlag(MODULE, "elflines").subscription, false, "suspended");
-    equal(a.getFlag(MODULE, "elflines").name, "Daeric", "l'elfo c'e' ancora");
+    equal(a.getFlag(MODULE, "elflines").name, "Daeric", "the elf is still there");
     equal(a.getFlag(MODULE, "calendar").notices.length, 1, "notices");
   });
 
-  await test("Elflines: un account sospeso o della prima versione non si paga", async () => {
+  await test("Elflines: a suspended or first-version account is not charged", async () => {
     const a = actorFake({ money: 100, flag: { elflines: { ...elf, subscription: false } } });
     await f.renewSubscriptions(a);
     const b = actorFake({ money: 100, flag: { elflines: { name: "Vecchio", kind: "ranger" } } });
@@ -356,7 +356,7 @@ function equal(current, expected, what) {
     equal([a.system.wealth.value, b.system.wealth.value], [100, 100], "balances");
   });
 
-  await test("Scadenze: quello che la Banca annuncia e' quello che il mese addebita", async () => {
+  await test("Due dates: what the Bank announces is what the month charges", async () => {
     const a = actorFake({ money: 1000, flag: {
       appOwned: ["brainwasher"], appInstalled: ["brainwasher"],
       elflines: elf, housing: { food: "kibble", total: 400, arrears: 2 } } });
@@ -370,7 +370,7 @@ function equal(current, expected, what) {
     equal(1000 - a.system.wealth.value, sc.total - 400, "abbonamenti addebitati");
   });
 
-  await test("Scadenze: il Corporativo non paga casa, Elflines compreso non conta", async () => {
+  await test("Due dates: the Corporate pays no housing, included Elflines does not count", async () => {
     const a = actorFake({ flag: { elflines: elf, housing: { food: "generic", corp: true } } });
     const sc = f.dueDatesOfMonth(a);
     equal(sc.entries.map(v => [v.key, v.amount, !!(v.free || v.included)]),
@@ -379,7 +379,7 @@ function equal(current, expected, what) {
   });
 
 
-  await test("chi e' GM lo dice Foundry, con isGM: il postino, l'eletto, i segni", async () => {
+  await test("who is GM is Foundry's to say, with isGM: the postman, the elected client, the marks", async () => {
     // A rename once turned `isGM` into `isGm`: Foundry has no such field, so
     // every GM check read false — no postman, no delivery. The fake users
     // here carry only Foundry's real field.
@@ -387,19 +387,19 @@ function equal(current, expected, what) {
     const pl = { id: "uP1", isGM: false, active: true };
     box.game.users = [pl, gm];
     box.game.user = gm;
-    equal(f.amThePostman(), true, "il GM fa il postino");
+    equal(f.amThePostman(), true, "the GM is the postman");
     box.game.user = pl;
-    equal(f.amThePostman(), false, "il giocatore no");
+    equal(f.amThePostman(), false, "the player is not");
     const mine = actorFake({ owners: ["uP1"] });
     const npc = actorFake({ owners: [] });
-    equal(f.applicantOf(mine), "uP1", "eletto il giocatore proprietario");
-    equal(f.applicantOf(npc), "uGM", "senza giocatori, il GM");
+    equal(f.applicantOf(mine), "uP1", "the owning player is elected");
+    equal(f.applicantOf(npc), "uGM", "without players, the GM");
     const sheet = { isOwner: true, hasPlayerOwner: true };
-    equal(f.markForAccount(sheet), true, "il proprietario segna");
+    equal(f.markForAccount(sheet), true, "the owner marks");
     box.game.user = gm;
-    equal(f.markForAccount(sheet), false, "il GM che curiosa non segna");
+    equal(f.markForAccount(sheet), false, "the GM peeking does not mark");
   });
 
-  console.log(failed ? `\n${failed} su ${doneCount} non passano` : `\ntutto a posto (${doneCount})`);
+  console.log(failed ? `\n${failed} of ${doneCount} do not pass` : `\nall good (${doneCount})`);
   process.exitCode = failed ? 1 : 0;
 })();
