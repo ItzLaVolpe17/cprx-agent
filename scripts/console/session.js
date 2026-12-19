@@ -1,10 +1,10 @@
 /**
- * Il riepilogo della sessione.
+ * The session summary.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   APP, APP_PURCHASABLE, TYPE, now, findEddies
@@ -55,27 +55,26 @@ import {
 export const methods = {
 
   /**
-   * Gli effetti accesi sui personaggi del tavolo, e il tasto per spegnerli.
+   * The effects lit on the table's characters, and the button to turn them off.
    *
-   * Serve perche' nessuno di questi scade da solo in modo affidabile: il
-   * consulto MedScan muore quando l'orologio del mondo passa la sua ora, e
-   * se il tavolo non fa avanzare il tempo non ci arriva mai; la marcatura
-   * 4Tify resta finche' non si spende il dado; la citta' di Ziggurat non
-   * scade affatto. Senza questa scheda l'unico modo era la console.
+   * It is needed because none of them expires reliably by itself: the
+   * MedScan consultation dies when the world clock passes its time, and if
+   * the table does not move time it never gets there; the 4Tify mark stays
+   * until the die is spent; Ziggurat's city does not expire at all. Without
+   * this tab the only way was the browser console.
    *
-   * Gira su **tutti** gli attori, non sulla rubrica del tavolo: un effetto
-   * si accende dall'App e non chiede il permesso a nessun elenco, quindi
-   * puo' benissimo stare su un attore che in rubrica non c'e' — un NPC, un
-   * personaggio appena creato, uno tolto dall'elenco dopo. Legarlo alla
-   * rubrica voleva dire non poterlo piu' spegnere, che e' esattamente cio'
-   * che questa scheda esiste per evitare. La rubrica decide solo l'ordine,
-   * cosi' i personaggi del tavolo restano in cima.
+   * It runs over **all** actors, not the table list: an effect is lit from
+   * the App and asks no list for permission, so it may well sit on an actor
+   * that is not at the table — an NPC, a character just created, one removed
+   * from the list later. Tying it to the list meant no longer being able to
+   * turn it off, which is exactly what this tab exists to prevent. The list
+   * decides only the order, so the table's characters stay at the top.
    */
   /**
-   * Il riepilogo della sessione: cosa e' successo al tavolo da quando e'
-   * cominciata. Le cifre vengono da `riassuntoSessione()`, che legge i
-   * registri che ci sono gia'; qui si mettono insieme le righe, i PNG e le
-   * cose rimaste da sistemare — ognuna col tasto che porta alla sua scheda.
+   * The session summary: what happened at the table since it began. The
+   * figures come from `summarySession()`, which reads the logs that already
+   * exist; here the rows, the NPCs and the things left to settle are put
+   * together — each with the button that leads to its tab.
    */
   _contextSession() {
     const session = sessionCurrent();
@@ -97,8 +96,8 @@ export const methods = {
         initial: initials(identity(actor).handle),
         open: this.status.accountsOpen?.has(`s-${actor.id}`) ?? false,
         enabled: r.enabled,
-        // Zero non si scrive: «0 eb» accanto a chi ha solo mandato messaggi
-        // sembra un conto, ed e' rumore.
+        // Zero is not written: "0 eb" next to someone who only sent messages
+        // looks like a bill, and it is noise.
         deltaEddies: r.deltaEddies ? mark(r.deltaEddies) : null,
         eddiesOn: r.deltaEddies > 0,
         eddiesDown: r.deltaEddies < 0,
@@ -115,8 +114,8 @@ export const methods = {
       };
     });
 
-    // La posta arrivata ai PNG: e' la corrispondenza a cui il master deve
-    // ancora pensare, e senza questa riga starebbe solo nella scheda Posta.
+    // The mail that reached the NPCs: it is the correspondence the master
+    // still has to think about, and without this row it would sit only in the Mail tab.
     const png = identityMasterAll().map(i => {
       const arrived = (Array.isArray(i.thread) ? i.thread : []).filter(v =>
         Number.isFinite(v.when) && v.when >= start
@@ -130,14 +129,14 @@ export const methods = {
       };
     }).filter(p => p.messages + p.mail + p.calls > 0);
 
-    // Quello che resta aperto, di qualunque sessione: e' la lista di cosa
-    // fare prima di chiudere la serata.
+    // What stays open, from any session: it is the list of things to do
+    // before closing the evening.
     let declarations = 0;
     for (const actor of game.actors) {
       declarations += downtimeOf(actor).filter(v => v.status !== "closed").length;
     }
-    // I guai di HusTool si contano a parte: non sono effetti scaduti, sono
-    // una tabella degli incontri da tirare.
+    // HusTool trouble is counted apart: it is not expired effects, it is
+    // an encounter table to roll.
     const statesOpen = this._contextStates().rows.flatMap(r => r.states);
     const expired = statesOpen.filter(s => s.expired && s.flag !== "hustool").length;
     const trouble = statesOpen.filter(s => s.flag === "hustool").length;
@@ -178,7 +177,7 @@ export const methods = {
 
 export const actions = {
 
-  /** Comincia una sessione nuova adesso, dopo una conferma. */
+  /** Starts a new session now, after a confirmation. */
   async _onSessionNew() {
     const ok = await AgentMaster._askConfirm(
       game.i18n.localize("CPRX.SessionNew"), game.i18n.localize("CPRX.SessionNewConfirm"));
@@ -187,7 +186,7 @@ export const actions = {
     this.render();
   },
 
-  /** Il riepilogo in testo semplice, per gli appunti del master. */
+  /** The summary as plain text, for the master's notes. */
   async _onSessionCopy() {
     const text = this._textSession ?? "";
     if (!text) return;

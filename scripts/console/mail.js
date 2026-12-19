@@ -1,10 +1,10 @@
 /**
- * La posta del master: numero libero, PNG, fili, mail, invii a piu' persone.
+ * The master's mail: NPCs, threads, mails, sending to several people.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   TYPE, now
@@ -48,23 +48,23 @@ import {
 export const methods = {
 
   /**
-   * La posta del numero libero, rifatta perche' non si capiva. Prima era
-   * una colonna sola con dentro tutto insieme — identita', elenco, filo,
-   * spunte, campo, tre modi di mandare — e quale di quelle cose fosse
-   * attiva dipendeva da uno stato che sullo schermo non si vedeva.
+   * The NPCs' mail, redone because nobody could follow it. It used to be a
+   * single column with everything in it at once — identity, list, thread,
+   * ticks, field, three ways of sending — and which of those things was
+   * active depended on a state you could not see on screen.
    *
-   * Adesso le schermate sono tre, una alla volta, come su un telefono:
+   * Now there are three screens, one at a time, as on a phone:
    *
-   * | `postaVista` | cosa c'e' |
+   * | `mailView` | what is there |
    * |---|---|
-   * | `elenco` (di serie) | le conversazioni, e il tasto «Nuovo messaggio» |
-   * | un filo aperto (`conversazione`) | le bolle e la risposta, nient'altro |
-   * | `nuovo` | a chi, come lo ricevono, cosa |
+   * | `list` (default) | the conversations, and the "New message" button |
+   * | an open thread (`conversation`) | the bubbles and the reply, nothing else |
+   * | `new` | to whom, how they receive it, what |
    *
-   * «Come lo ricevono» e' una tendina che dice per esteso le due cose —
-   * ognuno in privato, oppure tutti in una chat di gruppo — e compare solo
-   * quando i destinatari sono piu' di uno: prima erano due tasti uno
-   * accanto all'altro, e nessuno sapeva quale premere.
+   * "How they receive it" is a dropdown that spells out the two options —
+   * each in private, or all in a group chat — and appears only when there
+   * is more than one recipient: they used to be two buttons side by side,
+   * and nobody knew which to press.
    */
   _contextInbox() {
     const master = identityMaster();
@@ -88,8 +88,8 @@ export const methods = {
         if (entry.nameGroup) thread.nameGroup = entry.nameGroup;
       }
 
-      // Di una telefonata resta una riga sola: lo squillo. Le altre voci
-      // della catena — risposta, chiusura — sono contabilita'.
+      // Of a phone call only one row stays: the ring. The other entries of the
+      // chain — answer, hang-up — are bookkeeping.
       if (entry.type === TYPE.CALL && entry.status !== "ring") continue;
 
       thread.entries.push({ ...entry, outgoing });
@@ -157,16 +157,16 @@ export const methods = {
       threads: list,
       haThreads: list.length > 0,
 
-      // Il filo aperto, anche quando non ha ancora righe archiviate: subito
-      // dopo il primo messaggio la copia arriva quando la deposita il
-      // postino, e nel frattempo la schermata deve gia' essere quella della
-      // conversazione, non tornare al modulo vuoto.
+      // The open thread, even when it has no archived rows yet: right after
+      // the first message the copy arrives when the postman files it, and
+      // meanwhile the screen must already be the conversation's, not go
+      // back to the empty form.
       conversation: view === "thread" ? {
         key,
         group: eKeyGroup(key),
         name: threadName || key,
         number: eKeyGroup(key) ? "" : key,
-        // Si chiama una persona, non sei: in un gruppo il tasto non c'e'.
+        // You call one person, not six: in a group there is no button.
         callable: !eKeyGroup(key) && !!actorForNumber(key),
         membersText: open?.group
           ? open.members
@@ -184,8 +184,8 @@ export const methods = {
           text: textEntry(v),
           image: v.type === TYPE.SMS ? (v.image ?? "") : "",
           ora: labelWhen(v),
-          // Una richiesta di soldi al numero libero: Paga e Rifiuta finche'
-          // e' aperta, poi una riga che lo dice.
+          // A money request to an NPC: Pay and Refuse while it is open, then
+          // a row that says so.
           request: !v.outgoing && eRequest(v)
             ? { id: v.idEntry, amount: Math.floor(Number(v.request.amount)),
                 open: !master.requestsClosed.includes(v.idEntry) }
@@ -197,10 +197,10 @@ export const methods = {
   },
 
   /**
-   * I PNG del master: chi parla dalla console. Una fila di pillole — una
-   * per PNG, col pallino se gli e' arrivato qualcosa — e il modulo per
-   * crearne uno o cambiarne nome e numero. Senza PNG il modulo e' l'unica
-   * cosa sulla scheda: non c'e' niente da cui scrivere.
+   * The master's NPCs: who speaks from the console. A row of cards — one
+   * per NPC, with the dot if something reached it — and the form to create
+   * one or change its name and number. Without NPCs the form is the only
+   * thing on the tab: there is nothing to write from.
    */
   _contextNpc(master) {
     const all = identityMasterAll();
@@ -228,12 +228,11 @@ export const methods = {
   },
 
   /**
-   * La posta di ZPost dal numero libero. Le mail stanno nello stesso
-   * archivio dei messaggi (`identitaMaster().filo`) ma non si mescolano:
-   * sul telefono di chi riceve finiscono in ZPost e non in Messaggi, e qui
-   * hanno la loro linguetta. Prima la console le scartava del tutto — una
-   * mail di un giocatore al numero libero veniva archiviata e non la
-   * vedeva nessuno.
+   * ZPost mail from the NPCs. Mails live in the same archive as messages
+   * (`identityMaster().thread`) but do not mix: on the recipient's phone
+   * they end up in ZPost and not in Messages, and here they have their own
+   * tab. The console used to throw them away entirely — a player's mail to
+   * an NPC was archived and nobody saw it.
    */
   _contextMail(master, myNumber) {
     const read = new Set(master.mailRead);
@@ -281,9 +280,9 @@ export const methods = {
     };
   },
 
-  /** I numeri spuntati nell'elenco del tavolo, piu' quelli scritti a mano. */
+  /** The numbers ticked in the table list, plus those written by hand. */
   _recipientsChecked() {
-    // Nessun PNG scrive a un altro PNG: sarebbe il master che parla da solo.
+    // No NPC writes to another NPC: it would be the master talking to themselves.
     const ofMaster = numbersMaster();
 
     const checked = [...this.element.querySelectorAll('[name^="mdest-"]')]
@@ -298,13 +297,13 @@ export const methods = {
     return [...new Set([...checked, ...loose])].filter(n => n && !ofMaster.has(n));
   },
 
-  /** Scrive dentro un gruppo gia' aperto nella colonna dei fili. */
+  /** Writes inside a group already open in the thread column. */
   async _writeToGroupOpen(key, text, image) {
     const master = identityMaster();
     const idGroup = idGroupFrom(key);
 
-    // I membri sono quelli dell'ultima voce del gruppo nell'archivio del
-    // numero libero: e' li' che il postino tiene la copia del master.
+    // The members are those of the group's last entry in the NPC's
+    // archive: that is where the postman keeps the master's copy.
     const entries = master.thread.filter(v => v.idGroup === idGroup);
     const last = entries[entries.length - 1];
     if (!last) return false;
@@ -325,9 +324,9 @@ export const methods = {
 export const actions = {
 
   /**
-   * Salva il modulo del PNG: uno nuovo, o nome e numero di quello attivo.
-   * Il numero non puo' essere di un personaggio ne' di un altro PNG: due
-   * capi con lo stesso numero vorrebbero dire posta consegnata a caso.
+   * Saves the NPC form: a new one, or the active one's name and number.
+   * The number cannot belong to a character or to another NPC: two parties
+   * with the same number would mean mail delivered at random.
    */
   async _onSaveIdentity() {
     const name = (this.element.querySelector('[name="nameFree"]')?.value ?? "").trim();
@@ -353,10 +352,10 @@ export const actions = {
   },
 
   /**
-   * Un numero pescato a caso, che non sia gia' di qualcuno. Riempie il
-   * campo e basta: salvare e' il tasto accanto, e un numero cambiato per
-   * sbaglio su un PNG in uso vorrebbe dire che i giocatori non lo trovano
-   * piu'.
+   * A number picked at random, that is not already someone's. It just fills
+   * the field: saving is the button next to it, and a number changed by
+   * mistake on an NPC in use would mean the players cannot find it any
+   * more.
    */
   _onRegenerateIdentity() {
     const candidate = numberMasterProposed();
@@ -368,7 +367,7 @@ export const actions = {
     if (field) field.value = candidate;
   },
 
-  /** «Nuovo PNG»: il modulo vuoto, con un numero gia' pescato. */
+  /** "New NPC": the empty form, with a number already picked. */
   _onIdentityNew() {
     const open = this.status.identityForm !== "new";
     this.status.identityForm = open ? "new" : null;
@@ -376,7 +375,7 @@ export const actions = {
     this.render();
   },
 
-  /** Cambiare PNG chiude tutto quello che era aperto: era la posta di un altro. */
+  /** Changing NPC closes everything that was open: it was someone else's mail. */
   async _onIdentityChoose(event, target) {
     const id = target.dataset.id;
     if (!id) return;
@@ -387,9 +386,9 @@ export const actions = {
   },
 
   /**
-   * Toglie il PNG attivo, con il suo archivio. Le conversazioni sulle
-   * schede dei giocatori restano, ma da quel momento il numero non
-   * risponde piu'.
+   * Removes the active NPC, with its archive. The conversations on the
+   * players' sheets stay, but from that moment the number no longer
+   * answers.
    */
   async _onIdentityRemove() {
     const master = identityMaster();
@@ -404,7 +403,7 @@ export const actions = {
     this.render();
   },
 
-  /** La posta aperta appartiene a un PNG: cambiandolo, si torna all'elenco. */
+  /** The open mail belongs to an NPC: changing it goes back to the list. */
   _clearMail(win) {
     Object.assign(win.status, {
       conversation: null, mailView: null, image: "",
@@ -414,13 +413,14 @@ export const actions = {
   },
 
   /**
-   * Il tasto «Invia» della posta, che fa la cosa ovvia. Con un filo aperto
-   * risponde li' dentro. Senza, manda a chi e' spuntato (piu' i numeri
-   * scritti a mano): a uno solo apre il filo con lui, a piu' persone manda
-   * la stessa riga a ognuno in fili separati. Il gruppo, dove si vedono
-   * tutti, e' l'altro tasto — e' una scelta, non il comportamento di serie.
+   * The mail's "Send" button, which does the obvious thing. With a thread
+   * open it replies inside it. Without, it sends to whoever is ticked (plus
+   * the numbers written by hand): to one person it opens the thread with
+   * them, to several it sends the same row to each in separate threads. The
+   * group, where everyone sees everyone, is the other button — it is a
+   * choice, not the default behaviour.
    */
-  /** Rispondere dentro il filo aperto: e' l'unica cosa che fa questo tasto. */
+  /** Replying inside the open thread: it is the only thing this button does. */
   async _onConsoleMailSend() {
     if (!this.status.conversation) return;
     await AgentMaster._onWriteFree.call(this);
@@ -428,9 +428,9 @@ export const actions = {
   },
 
   /**
-   * Il messaggio nuovo. Uno spuntato: diventa il filo aperto. Piu' d'uno:
-   * decide la tendina «come lo ricevono» — ognuno in privato (fili
-   * separati, nessuno sa degli altri) o tutti in una chat di gruppo.
+   * The new message. One ticked: it becomes the open thread. More than one:
+   * the "how they receive it" dropdown decides — each in private (separate
+   * threads, nobody knows about the others) or all in a group chat.
    */
   async _onMailNewSend() {
     const numbers = this._recipientsChecked();
@@ -470,25 +470,25 @@ export const actions = {
     this.render();
   },
 
-  /** «Modifica»: nome e numero del PNG attivo. */
+  /** "Edit": the active NPC's name and number. */
   _onIdentityOpen() {
     this.status.identityForm = this.status.identityForm === "edit" ? null : "edit";
     this.render();
   },
 
-  /** I messaggi di un filo letti dalla console: spegne il pallino nell'elenco. */
+  /** A thread's messages read from the console: it turns off the dot in the list. */
   async _markThreadBed(key) {
     if (!key) return;
     const master = identityMaster();
     await writeIdentityMaster({ readMarks: { ...master.readMarks, [key]: now() } });
   },
 
-  /* --- le chiamate del numero libero --- */
+  /* --- the NPCs' calls --- */
 
   async _onMasterAnswer() {
     const c = callMaster();
     if (!c?.inIncoming) return;
-    // Risponde il PNG che stanno chiamando, anche se non e' quello attivo.
+    // The NPC being called answers, even if it is not the active one.
     const master = identityMaster(c.identity);
     await sendCall({
       idCall: c.idCall, status: "answer", members: c.members,
@@ -498,7 +498,7 @@ export const actions = {
     this.refresh();
   },
 
-  /** Rifiuta, annulla o riaggancia: dipende da dove sta la chiamata. */
+  /** Declines, cancels or hangs up: it depends on where the call is. */
   async _onMasterHangUp() {
     const c = callMaster();
     if (!c) return;
@@ -516,7 +516,7 @@ export const actions = {
     this.refresh();
   },
 
-  /** Il master chiama un giocatore dal numero libero. */
+  /** The master calls a player from an NPC's number. */
   async _onMasterCall(event, target) {
     const master = identityMaster();
     const number = normalizeNumber(target.dataset.number ?? "");
@@ -537,7 +537,7 @@ export const actions = {
     this.refresh();
   },
 
-  /* --- la posta di ZPost dal numero libero --- */
+  /* --- ZPost mail from the NPCs --- */
 
   _onMailMode(event, target) {
     this.status.mailMode = target.dataset.mode === "mail" ? "mail" : "sms";
@@ -581,11 +581,11 @@ export const actions = {
   },
 
   /**
-   * Una mail a ognuno degli spuntati, come «Invia» dei messaggi: copie
-   * separate, nessuno sa degli altri. La firma e' quella scritta nel campo
-   * — «Arasaka · Risorse Umane», «Night City Trust» — ed e' quella che il
-   * giocatore legge come mittente; rispondendo, la risposta torna comunque
-   * al numero libero.
+   * One mail to each of the ticked, like the messages' "Send": separate
+   * copies, nobody knows about the others. The signature is the one written
+   * in the field — "Arasaka · Human Resources", "Night City Trust" — and it
+   * is what the player reads as the sender; replying, the answer still goes
+   * back to the NPC's number.
    */
   async _onMailSend() {
     const master = identityMaster();
@@ -641,7 +641,7 @@ export const actions = {
     this.render();
   },
 
-  /** Come sul telefono: sparisce dalla console, la copia di chi la riceve resta. */
+  /** As on the phone: it disappears from the console, the recipient's copy stays. */
   async _onMailDelete(event, target) {
     const id = target.dataset.id;
     if (!id) return;
@@ -658,11 +658,11 @@ export const actions = {
     this.render();
   },
 
-  /** Chiude il filo aperto e torna al modulo per un messaggio nuovo. */
+  /** Closes the open thread and goes back to the form for a new message. */
   /**
-   * Cancella una conversazione del numero libero. Come sul telefono, sparisce
-   * solo da qui: la copia sulla scheda dell'altro resta dov'e'. La chiave e'
-   * un numero o `g:<id>` per un gruppo, la stessa forma di `stato.conversazione`.
+   * Deletes an NPC's conversation. As on the phone, it disappears only from
+   * here: the copy on the other party's sheet stays where it is. The key is
+   * a number or `g:<id>` for a group, the same shape as `status.conversation`.
    */
   async _onConsoleMailDelete(event, target) {
     const key = target.dataset.key;
@@ -680,8 +680,8 @@ export const actions = {
     const number = group ? null : normalizeNumber(key);
 
     const stays = master.thread.filter(entry => {
-      // Cancellare una chat non si porta via la posta con quel numero: le
-      // mail stanno nella scheda Mail, e si cancellano da li'.
+      // Deleting a chat does not take away the mail with that number: mails
+      // live in the Mail tab, and are deleted from there.
       if (entry.type !== TYPE.SMS && entry.type !== TYPE.CALL) return true;
       if (group) return entry.idGroup !== group;
       if (entry.idGroup) return true;
@@ -703,7 +703,7 @@ export const actions = {
   },
 
   async _onOpenThread(event, target) {
-    // La chiave e' un numero, oppure `g:<id>` se il filo e' un gruppo.
+    // The key is a number, or `g:<id>` if the thread is a group.
     this.status.conversation = target.dataset.key ?? target.dataset.number;
     this.status.mailView = null;
     this.status.image = "";
@@ -712,14 +712,14 @@ export const actions = {
   },
 
   /**
-   * Manda un'immagine nel filo. Il selettore di file c'e' **solo qui**: il
-   * master puo' gia' caricare file ovunque in Foundry, quindi non gli si
-   * sta dando niente di nuovo. Dall'Agent di un giocatore non si carica
-   * niente, e la regola del progetto resta in piedi dove conta.
+   * Sends an image into the thread. The file picker exists **only here**:
+   * the master can already upload files anywhere in Foundry, so nothing new
+   * is being given. Nothing is uploaded from a player's Agent, and the
+   * project's rule stands where it matters.
    *
-   * `FilePicker` e' dichiarata con `class` e vive nell'ambiente lessicale
-   * globale: va referenziata nuda e protetta da `typeof`, perche'
-   * `globalThis.FilePicker` restituisce `undefined`.
+   * `FilePicker` is declared with `class` and lives in the global lexical
+   * environment: it must be referenced bare and guarded by `typeof`, because
+   * `globalThis.FilePicker` returns `undefined`.
    */
   async _onSendImage() {
     if (typeof FilePicker === "undefined") {
@@ -747,9 +747,9 @@ export const actions = {
   },
 
   /**
-   * Scrive dal numero libero. Non c'e' nessuna scheda dalla parte del
-   * mittente: la busta parte con `daMaster`, e il postino ne archivia una
-   * copia nell'impostazione di mondo oltre che sulla scheda di chi riceve.
+   * Writes from an NPC's number. There is no sheet on the sender's side:
+   * the envelope leaves with `fromMaster`, and the postman archives a copy
+   * in the world setting as well as on the recipient's sheet.
    */
   async _onWriteFree() {
     const master = identityMaster();
@@ -762,8 +762,8 @@ export const actions = {
     const image = this.status.image ?? "";
     if (!text && !image) return;
 
-    // Se il filo aperto e' un gruppo, il tasto d'invio scrive li' dentro:
-    // e' quello che ci si aspetta da una finestra di conversazione aperta.
+    // If the open thread is a group, the send button writes inside it:
+    // it is what you expect from an open conversation window.
     const open = this.status.conversation;
     if (eKeyGroup(open)) {
       if (!(await this._writeToGroupOpen(open, text, image))) return;
@@ -772,8 +772,8 @@ export const actions = {
       return;
     }
 
-    // L'elenco del tavolo ha la precedenza; il campo libero serve a chi nel
-    // tavolo non c'e'; il filo aperto e' l'ultimo ripiego.
+    // The table list comes first; the free field is for whoever is not at
+    // the table; the open thread is the last fallback.
     const number = normalizeNumber(
       this.element.querySelector('[name="recipient"]')?.value
       || this.element.querySelector('[name="target"]')?.value
@@ -795,7 +795,7 @@ export const actions = {
       fromActor: null,
       toActor: recipient,
       fromMaster: true,
-      // Un numero senza scheda non ha una rubrica dove nascondersi.
+      // A number without a sheet has no contacts to hide in.
       anonymous: false
     });
 
@@ -805,9 +805,9 @@ export const actions = {
   },
 
   /**
-   * La stessa riga a ognuno, in fili separati: nessuno dei destinatari sa
-   * degli altri. E' l'opposto del gruppo, ed e' il motivo per cui sono due
-   * tasti e non un'opzione dentro allo stesso.
+   * The same row to each, in separate threads: none of the recipients knows
+   * about the others. It is the opposite of the group, and the reason they
+   * are two buttons and not an option inside the same one.
    */
   async _onWriteAll() {
     const master = identityMaster();
@@ -861,9 +861,9 @@ export const actions = {
   },
 
   /**
-   * Un filo solo con dentro tutti, il master compreso: si vedono fra loro e
-   * rispondono a tutti. Il gruppo nasce con la prima riga — non c'e' nessun
-   * registro dei gruppi da creare prima.
+   * One thread with everyone in it, the master included: they see each
+   * other and reply to all. The group is born with the first row — there is
+   * no group registry to create first.
    */
   async _onWriteGroup() {
     const master = identityMaster();

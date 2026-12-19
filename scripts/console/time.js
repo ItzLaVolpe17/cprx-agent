@@ -1,10 +1,10 @@
 /**
- * Il tempo: l'orologio del mondo, il calendario del tavolo, il tempo morto.
+ * Time: the world clock, the table's calendar, downtime.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   APP, MODULE, now
@@ -32,13 +32,13 @@ import {
 export const methods = {
 
   /**
-   * Il banco del tempo: che giorno e' nel mondo, i tasti per farlo passare,
-   * il calendario da riempire e la coda del downtime da smaltire.
+   * The time desk: what day it is in the world, the buttons to move it on,
+   * the calendar to fill in and the downtime queue to work through.
    *
-   * L'orologio si muove **solo in avanti**, e i tasti lo dicono. Riportare
-   * indietro `worldTime` e' un'operazione legittima di Foundry ma qui non
-   * c'e': le conseguenze del tempo che passa — il canone — sono gia' state
-   * pagate, e riavanzando si ripagherebbero.
+   * The clock moves **only forward**, and the buttons say so. Taking
+   * `worldTime` back is a legitimate Foundry operation but it is not here:
+   * the consequences of time passing — the rent — have already been paid,
+   * and moving forward again would pay them again.
    */
   _contextTime() {
     const ora = instant();
@@ -46,8 +46,8 @@ export const methods = {
       .slice()
       .sort((a, b) => String(a.day).localeCompare(String(b.day)));
 
-    // La griglia del mese, la stessa dell'App Calendario: `grigliaMese()` e'
-    // una funzione pura e non sa niente di chi la mostra.
+    // The month grid, the same as the Calendar App's: `gridMonth()` is a
+    // pure function and knows nothing of who shows it.
     const keyToday = keyDay(ora);
     const margin = Number(this.status.month) || 0;
     const chosen = this.status.day ?? keyToday;
@@ -67,9 +67,9 @@ export const methods = {
       ? (this.status.file === "new" ? {} : entries.find(v => v.id === this.status.file) ?? {})
       : null;
 
-    // La coda: ogni dichiarazione ancora aperta, di chiunque. Non solo la
-    // rubrica — chi ha dichiarato ha diritto a una risposta anche se dal
-    // tavolo l'hanno tolto.
+    // The queue: every declaration still open, from anyone. Not only the
+    // table — whoever declared has the right to an answer even if they
+    // were removed from the table.
     const queue = [];
     for (const actor of game.actors) {
       for (const v of downtimeOf(actor)) {
@@ -78,8 +78,8 @@ export const methods = {
           actor: actor.id,
           id: v.id,
           name: identity(actor).handle,
-          // La chiave ordina, il numero dell'anno si mostra: due settimane
-          // di anni diversi hanno lo stesso numero mostrato.
+          // The key sorts, the year's number is shown: two weeks of different
+          // years have the same number shown.
           key: v.week,
           week: labelWeek(v.week),
           label: game.i18n.localize(ACTIVITY[v.activity]?.label ?? "CPRX.DtBusiness"),
@@ -97,12 +97,12 @@ export const methods = {
         { hour: "2-digit", minute: "2-digit", timeZones: "UTC" }),
       weekNumber: weekOfYear(),
       monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
-      // Senza nessuno in rubrica il canone non tocca nessuno e gli avvisi
-      // non arrivano da nessuna parte: meglio dirlo che lasciarlo scoprire.
+      // With nobody at the table the rent touches nobody and the notices go
+      // nowhere: better to say so than let it be discovered.
       contactsEmpty: listPlayers().length === 0,
 
-      // I campi partono da dove si e' adesso: chi vuole spostare solo
-      // l'anno cambia quattro cifre invece di riscrivere tutto.
+      // The fields start from where we are now: whoever wants to move only
+      // the year changes four digits instead of rewriting everything.
       dayTime: keyDay(ora),
       hourTime: `${String(ora.getUTCHours()).padStart(2, "0")}:${
         String(ora.getUTCMinutes()).padStart(2, "0")}`,
@@ -124,15 +124,15 @@ export const methods = {
       eventsDay,
       haEventsDay: eventsDay.length > 0,
 
-      // Un evento nuovo nasce sul giorno toccato nella griglia.
+      // A new event is born on the day tapped in the grid.
       sheet: open ? {
         new: this.status.file === "new",
         id: open.id ?? "",
         title: open.title ?? "",
         day: open.day ?? chosen,
         text: open.text ?? "",
-        // Nuovo: privato. Uno scritto prima che la scelta esistesse: pubblico,
-        // perche' i giocatori lo vedevano gia'.
+        // New: private. One written before the choice existed: public,
+        // because the players already saw it.
         private: this.status.file === "new" ? true : !!open.private
       } : null,
 
@@ -147,10 +147,10 @@ export const actions = {
   /* --- tempo, calendario, downtime --- */
 
   /**
-   * Fa passare il tempo del mondo. Chiama `game.time.advance` e basta: le
-   * conseguenze — canone, avvisi — non stanno qui ma nell'hook
-   * `updateWorldTime`, cosi' scattano anche quando l'orologio lo muove
-   * qualcun altro (un modulo di calendario, una macro, la barra di Foundry).
+   * Moves world time on. It calls `game.time.advance` and nothing else: the
+   * consequences — rent, notices — live not here but in the
+   * `updateWorldTime` hook, so they trigger even when someone else moves
+   * the clock (a calendar module, a macro, Foundry's bar).
    */
   async _onTimeAdvance(event, target) {
     const seconds = Number(target.dataset.seconds);
@@ -165,7 +165,7 @@ export const actions = {
     this.render();
   },
 
-  /** Salta al primo del mese prossimo. Il conto sta in `secondiAlMeseProssimo()`. */
+  /** Jumps to the first of next month. The sum lives in `secondsToMonthNext()`. */
   async _onTimeMonth() {
     const seconds = secondsToMonthNext();
     if (seconds <= 0) return;
@@ -180,13 +180,13 @@ export const actions = {
   },
 
   /**
-   * Mette la data a mano. Chi ambienta nel 2045 e chi nel 2074 non deve
-   * arrivarci a colpi di «+1 mese»: si scrive dove si vuole stare e ci si
-   * va, avanti o indietro che sia.
+   * Sets the date by hand. Whoever plays in 2045 and whoever in 2074 must
+   * not get there with "+1 month" clicks: you write where you want to be
+   * and go there, forward or back.
    *
-   * Il salto e' marcato con `SALTO_MANUALE`, quindi **non fa scattare
-   * niente**: nessun canone, nessun avviso. Spostare l'ambientazione di
-   * trent'anni non e' trent'anni di affitto non pagato.
+   * The jump is marked with `JUMP_MANUAL`, so it **triggers nothing**: no
+   * rent, no notice. Moving the setting thirty years is not thirty years of
+   * unpaid rent.
    */
   async _onTimeSet() {
     const read = (name) => (this.element.querySelector(`[name="${name}"]`)?.value ?? "").trim();
@@ -200,8 +200,8 @@ export const actions = {
     const delta = when - (game.time?.worldTime ?? 0);
     if (delta === 0) return;
 
-    // Indietro si torna, ma vale la pena dirlo: quello che e' gia' successo
-    // resta successo, e riavanzando il mese riscatta.
+    // Going back is allowed, but it is worth saying: what has happened stays
+    // happened, and moving forward again the month triggers again.
     if (delta < 0) {
       const confirm = await AgentMaster._askConfirm(
         game.i18n.localize("CPRX.TimeSet"),
@@ -223,14 +223,14 @@ export const actions = {
     this.render();
   },
 
-  /** L'interruttore del canone automatico, dalla console invece che dalle impostazioni. */
+  /** The automatic rent switch, from the console instead of the settings. */
   async _onTimeAuto() {
     await game.settings.set(MODULE, "monthsAuto",
       !(game.settings.get(MODULE, "monthsAuto") !== false));
     this.render();
   },
 
-  /** Sfoglia i mesi: `data-mese` e' lo scarto da adesso, come nell'App. */
+  /** Pages through the months: `data-month` is the offset from now, as in the App. */
   _onCalMonth(event, target) {
     this.status.month = Number(target.dataset.month) || 0;
     if (this.status.month === 0) this.status.day = null;
@@ -238,7 +238,7 @@ export const actions = {
     this.render();
   },
 
-  /** Tocca un giorno: sotto la griglia compaiono i suoi eventi. */
+  /** Taps a day: its events appear under the grid. */
   _onCalDay(event, target) {
     this.status.day = target.dataset.day;
     this.status.file = null;
@@ -253,17 +253,17 @@ export const actions = {
       return;
     }
 
-    // Il campo e' un `input type="date"`, che parla gia' in `YYYY-MM-DD`:
-    // e' la stessa chiave con cui gli eventi si agganciano ai giorni.
+    // The field is an `input type="date"`, which already speaks `YYYY-MM-DD`:
+    // it is the same key events use to hook onto days.
     const day = read("calDay");
     if (!fromKeyDay(day)) {
       ui.notifications.warn(game.i18n.localize("CPRX.TimeDateWrong"));
       return;
     }
 
-    // Chi lo vede: la tendina dice le due cose per esteso. Un evento nuovo
-    // nasce privato — un appunto che finisce per sbaglio sul telefono di
-    // tutti e' peggio di un evento che il master deve ancora pubblicare.
+    // Who sees it: the dropdown spells out the two options. A new event is
+    // born private — a note that ends up by mistake on everyone's phone is
+    // worse than an event the master still has to publish.
     const isPrivate = read("calVisibility") !== "table";
     const data = { title, day, text: read("calText"), private: isPrivate };
     const entries = calendarEntries();
@@ -281,9 +281,9 @@ export const actions = {
 
     await writeCalendar(entries);
 
-    // Il tavolo lo sa quando un evento diventa suo: appena creato pubblico,
-    // o quando un appunto viene reso pubblico. Una correzione a un evento
-    // gia' pubblico non squilla di nuovo.
+    // The table learns of an event when it becomes theirs: created public,
+    // or when a note is made public. A correction to an event already
+    // public does not ring again.
     if (!isPrivate && wasPrivate) {
       const when = formatDate(fromKeyDay(day) ?? instant(),
         { weekday: "short", day: "numeric", month: "short" });
@@ -296,8 +296,8 @@ export const actions = {
       }
     }
     this.status.file = null;
-    // La griglia va dove sta l'evento appena salvato: chi lo ha spostato a
-    // un altro mese lo deve vedere li', non cercarlo.
+    // The grid goes where the event just saved is: whoever moved it to
+    // another month must see it there, not hunt for it.
     const date = fromKeyDay(day);
     const ora = instant();
     this.status.day = day;
@@ -319,9 +319,9 @@ export const actions = {
   },
 
   /**
-   * Chiude una settimana di downtime: il master scrive l'esito e la voce
-   * smette di essere modificabile dal giocatore. Scrive diretto sulla sua
-   * scheda — il master la possiede — senza buste ne' client eletti.
+   * Closes a downtime week: the master writes the outcome and the entry
+   * stops being editable by the player. It writes directly on their sheet —
+   * the master owns it — with no envelopes or elected clients.
    */
   async _onDtClose(event, target) {
     const actor = game.actors.get(target.dataset.actor);

@@ -1,10 +1,10 @@
 /**
- * Il tavolo: chi gioca, la reputazione, impersonare un attore.
+ * The table: who plays, reputation, impersonating an actor.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   listPlayers, numberOf, writeListPlayers
@@ -19,12 +19,12 @@ import {
 export const methods = {
 
   /**
-   * Chi sono i giocatori, con quale scheda il master vuole parlare, e la
-   * loro reputazione.
+   * Who the players are, which sheet the master wants to speak with, and
+   * their reputation.
    *
-   * La REP sta qui e non in una scheda sua perche' e' una riga per persona,
-   * come il numero: una linguetta intera per un `+1` con un motivo sarebbe
-   * stata una linguetta per niente.
+   * REP lives here and not in a tab of its own because it is one row per
+   * person, like the number: a whole tab for a `+1` with a reason would
+   * have been a tab for nothing.
    */
   _contextTable() {
     const inside = new Set(listPlayers().map(a => a.id));
@@ -40,7 +40,7 @@ export const methods = {
         };
       }),
       empty: inside.size === 0,
-      // Candidati: ogni attore con un numero che non e' gia' in rubrica.
+      // Candidates: every actor with a number who is not already at the table.
       candidates: game.actors
         .filter(a => !inside.has(a.id))
         .map(a => ({ id: a.id, name: a.name, number: numberOf(a) || "—" }))
@@ -52,12 +52,12 @@ export const methods = {
 export const actions = {
 
   /**
-   * Muove la reputazione di uno. Il motivo si scrive, e non e' un
-   * optional: nel registro del sistema la colonna c'e', e una riga senza
-   * motivo fra sei mesi non dice niente a nessuno.
+   * Moves someone's reputation. The reason is written, and it is not
+   * optional: the system's log has the column, and a row without a reason
+   * means nothing to anyone six months later.
    *
-   * Il master possiede ogni scheda, quindi scrive diretto — e passa da
-   * `deltaLedgerProperty()`, che aggiorna valore e registro insieme.
+   * The master owns every sheet, so it writes directly — and goes through
+   * `deltaLedgerProperty()`, which updates value and log together.
    */
   async _onRepMove(event, target) {
     const actor = game.actors.get(target.dataset.id);
@@ -92,7 +92,7 @@ export const actions = {
     this.render();
   },
 
-  /** Apre l'Agent vero di un attore: da li' il master scrive come lui. */
+  /** Opens an actor's real Agent: from there the master writes as them. */
   _onImpersonate(event, target) {
     const actor = game.actors.get(target.dataset.id);
     if (actor) Agent.open(actor);

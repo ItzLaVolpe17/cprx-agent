@@ -1,10 +1,10 @@
 /**
- * Il Database Urbano di Ziggurat.
+ * Ziggurat's City Database.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   ZIGGURAT_CATEGORIES, writeZigguratDb, zigguratDb
@@ -15,7 +15,7 @@ import {
 
 export const methods = {
 
-  /** Il Database Urbano: lo sportello unico che consultano i giocatori. */
+  /** The City Database: the one-stop shop the players consult. */
   _contextZiggurat() {
     const entries = zigguratDb();
     const open = this.status.file

@@ -1,10 +1,10 @@
 /**
- * Il casellario NCPD: l'unico posto da cui si scheda qualcuno.
+ * The NCPD records: the only place from which someone is filed.
  *
- * Metodi della classe `AgentMaster`: si montano sulla classe in
- * `master.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `AgentMaster` class: they are mounted on the class in
+ * `console.js` with `mix()`, so `this` is the window as if they were
+ * written inside it. `actions` are the static methods (the `data-action`
+ * handlers), `methods` the instance ones.
  */
 import {
   records, writeRecords
@@ -16,8 +16,8 @@ import {
 export const methods = {
 
   /**
-   * Il casellario si compila qui e solo qui. Dall'Agent di un personaggio si
-   * legge e basta: un telefono non mette gente nel casellario della polizia.
+   * The records are filled in here and only here. From a character's Agent
+   * they are only read: a phone does not put people in the police records.
    */
   _contextNcpd() {
     const entries = records();
