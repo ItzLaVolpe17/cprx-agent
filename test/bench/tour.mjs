@@ -81,7 +81,7 @@ const VIEWS = [
   viewAgent("destroyed", () => {}, { actor: { destroyed: true } }),
   viewAgent("call-in-incoming", () => {}, { actor: { callInIncoming: true } }),
   viewAgent("call-in-progress", () => {}, { actor: { callInProgress: true } }),
-  viewAgent("call-wallpaper", (w) => { w._callWallpaper = "cBench"; }, { actor: { callInProgress: true } }),
+  viewAgent("call-wallpaper", (w) => { w._callBackground = "cBench"; }, { actor: { callInProgress: true } }),
   // The apps that have a branch of their own in `_prepareContext`.
   ...["settings", "shop", "appstore", "messages", "bank", "housing", "hq", "calendar"]
     .map(name => viewAgent(name, app(name))),

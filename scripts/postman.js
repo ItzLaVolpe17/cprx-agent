@@ -5,7 +5,7 @@
  */
 
 import {
-  MODULE, TYPES_FROM_ARCHIVE, TYPE, credit, now, inQueue
+  MODULE, TYPES_TO_ARCHIVE, TYPE, credit, now, inQueue
 } from "./common.js";
 import {
   NOT_WRITE, editDataMaster, cleanIdentity, entryOfIdentity
@@ -107,7 +107,7 @@ export async function deliver(message) {
 
   if (f.type === TYPE.ROACH && game.user.isGM) await depositRoach(f);
 
-  if (TYPES_FROM_ARCHIVE.has(f.type)) {
+  if (TYPES_TO_ARCHIVE.has(f.type)) {
     const entry = { ...f };
     delete entry.apply;
     delete entry.credit;

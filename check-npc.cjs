@@ -40,7 +40,7 @@ const FUNCTIONS = [
   "entryOfIdentity", "trafficMaster", "newMaster", "isRequest", "requestsToMaster",
   "closeRequestMaster", "keyGroup"
 ];
-const CONSTANTS = ["TYPE", "TYPES_FROM_ARCHIVE", "PREFIX_GROUP", "CODE_JOBS", "NOT_WRITE"];
+const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "CODE_JOBS", "NOT_WRITE"];
 
 /* --- the fake world ---------------------------------------------------- */
 

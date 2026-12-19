@@ -169,7 +169,7 @@ export const actions = {
     });
 
     this.status.dialled = "";
-    this._callWallpaper = null;
+    this._callBackground = null;
     this.render();
   },
 
@@ -198,7 +198,7 @@ export const actions = {
       return;
     }
 
-    this._callWallpaper = null;
+    this._callBackground = null;
     this.render();
   },
 
@@ -218,7 +218,7 @@ export const actions = {
       idGroup: call.idGroup,
       nameGroup: call.nameGroup
     });
-    this._callWallpaper = null;
+    this._callBackground = null;
     this.render();
   },
 
@@ -251,7 +251,7 @@ export const actions = {
       duration: `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
     });
 
-    this._callWallpaper = null;
+    this._callBackground = null;
     this.status.callAdd = false;
     this.render();
   },
@@ -325,13 +325,13 @@ export const actions = {
     const call = callCurrent(this.actor);
     if (!call?.connected) return;
 
-    this._callWallpaper = call.idCall;
+    this._callBackground = call.idCall;
     this.status.callAdd = false;
     this.render();
   },
 
   _onCallOpen() {
-    this._callWallpaper = null;
+    this._callBackground = null;
     this.render();
   },
 };

@@ -430,14 +430,14 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     // at the top. The permission holds **only** for a call already answered —
     // an incoming ring always takes the screen.
     const call = callCurrent(this.actor);
-    const inWallpaper = !!call
-      && this._callWallpaper === call.idCall
+    const inBackground = !!call
+      && this._callBackground === call.idCall
       && call.connected;
 
-    if (call && !inWallpaper) return { ...base, ...this._contextCall(call) };
-    if (inWallpaper) Object.assign(base, this._contextBarCall(call));
+    if (call && !inBackground) return { ...base, ...this._contextCall(call) };
+    if (inBackground) Object.assign(base, this._contextBarCall(call));
     // The call is over: the banner must not outlive it.
-    if (!call && this._callWallpaper) this._callWallpaper = null;
+    if (!call && this._callBackground) this._callBackground = null;
 
     // An Agent never set up has nothing to show: first it powers on.
     // It comes **after** the call and before the lock glass — a ringing

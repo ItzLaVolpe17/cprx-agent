@@ -518,7 +518,7 @@
   "CPRX.GroupCall": "Call the group",
   "CPRX.CallAdd": "Add someone",
   "CPRX.CallInvite": "Invite",
-  "CPRX.CallWallpaper": "Send to the background",
+  "CPRX.CallBackground": "Send to the background",
   "CPRX.CallNoInvited": "You have not picked anyone to add.",
   "CPRX.Close": "Close",
   "CPRX.AvailFree": "Free",

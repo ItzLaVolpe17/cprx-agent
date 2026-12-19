@@ -630,7 +630,7 @@ export const TYPE = {
  * A MedScan consultation leaves its mark in the `medscan` flag, it does not
  * need the receipt in the archive too.
  */
-export const TYPES_FROM_ARCHIVE = new Set([TYPE.SMS, TYPE.CALL, TYPE.CHALLENGE, TYPE.EMAIL]);
+export const TYPES_TO_ARCHIVE = new Set([TYPE.SMS, TYPE.CALL, TYPE.CHALLENGE, TYPE.EMAIL]);
 
 /** An unanswered ring goes out by itself after this time. */
 export const DURATION_RING = 45000;

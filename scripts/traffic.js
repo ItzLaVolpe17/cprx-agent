@@ -5,7 +5,7 @@
  */
 
 import {
-  MODULE, TYPES_FROM_ARCHIVE, TYPE, now, esc
+  MODULE, TYPES_TO_ARCHIVE, TYPE, now, esc
 } from "./common.js";
 import {
   listeners, actorForNumber, nameForNumber, normalizeNumber
@@ -156,7 +156,7 @@ export function pending(actor) {
   const entries = [];
   for (const message of game.messages) {
     const f = message.flags?.[MODULE];
-    if (!f?.type || !TYPES_FROM_ARCHIVE.has(f.type)) continue;
+    if (!f?.type || !TYPES_TO_ARCHIVE.has(f.type)) continue;
     const others = Array.isArray(f.toActors) ? f.toActors : [];
     if (f.fromActor !== id && f.toActor !== id && !others.includes(id)) continue;
     entries.push({ ...f, when: f.when ?? message.timestamp });

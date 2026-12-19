@@ -6,7 +6,7 @@
 
 import {
   DURATION_INVITE, DURATION_MAX_CALL, DURATION_RING, MODULE,
-  TYPES_FROM_ARCHIVE, TYPE, now
+  TYPES_TO_ARCHIVE, TYPE, now
 } from "./common.js";
 import {
   actorForNumber, nameForNumber, normalizeNumber, numberOf
@@ -88,7 +88,7 @@ export function trafficMaster(id = null) {
   const inTransit = [];
   for (const message of game.messages) {
     const f = message.flags?.[MODULE];
-    if (!f?.type || !TYPES_FROM_ARCHIVE.has(f.type)) continue;
+    if (!f?.type || !TYPES_TO_ARCHIVE.has(f.type)) continue;
     if (!f.toMaster && !f.fromMaster) continue;
     if (!entryOfIdentity(f, master)) continue;
     inTransit.push({ ...f, when: f.when ?? message.timestamp });
