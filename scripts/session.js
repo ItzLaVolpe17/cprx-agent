@@ -1,6 +1,6 @@
 /**
- * La sessione: quando e' cominciata e cosa e' successo da allora.
- * Fino alla 0.20 stava in personaggio.js.
+ * The session: when it started and what has happened since.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -20,21 +20,21 @@ import {
 } from "./reputation.js";
 
 /* ------------------------------------------------------------------ */
-/* La sessione                                                          */
+/* The session                                                          */
 /*                                                                      */
-/* Il riepilogo della console: cosa e' successo al tavolo da quando la  */
-/* sessione e' cominciata. Non tiene un registro suo — legge quelli che */
-/* ci sono gia' (banca, filo, ledger del sistema) e li taglia sull'ora  */
-/* d'inizio. L'unica cosa scritta e' quell'ora, piu' una fotografia di  */
-/* soldi e REP: il ledger della reputazione non ha date, e senza la     */
-/* fotografia «quanta REP stasera» non si saprebbe.                     */
+/* The console summary: what has happened at the table since the        */
+/* session started. It keeps no log of its own — it reads the ones that */
+/* already exist (bank, thread, the system's ledgers) and cuts them at  */
+/* the start time. The only thing written is that time, plus a snapshot */
+/* of money and REP: the reputation ledger has no dates, and without    */
+/* the snapshot «how much REP tonight» could not be known.              */
 /* ------------------------------------------------------------------ */
 
 /**
- * Dopo quanto una sessione si considera finita. Al primo avvio di un GM,
- * se l'ultima e' cominciata prima di cosi', ne comincia una nuova da sola:
- * una sessione non dura dodici ore, e un master che si scorda di premere
- * «nuova sessione» non deve trovarsi il riepilogo di tre serate insieme.
+ * After how long a session counts as over. On a GM's first start-up,
+ * if the last one began before that, a new one starts by itself:
+ * a session does not last twelve hours, and a GM who forgets to press
+ * «new session» must not get the summary of three evenings together.
  */
 export const SESSION_EXPIRES = 12 * 60 * 60 * 1000;
 
@@ -43,7 +43,7 @@ export function sessionCurrent() {
   return data && Number.isFinite(data.start) ? data : null;
 }
 
-/** Comincia una sessione adesso: l'ora, e la fotografia del tavolo. */
+/** Starts a session now: the time, and the table snapshot. */
 export async function newSession() {
   if (!game.user.isGm) return null;
   const eddies = {};
@@ -57,7 +57,7 @@ export async function newSession() {
   return data;
 }
 
-/** Al primo avvio del postino: se l'ultima sessione e' vecchia, ne apre una. */
+/** On the postman's first start-up: if the last session is old, it opens one. */
 export async function sessionAutomatic(now = now()) {
   if (!game.user.isGm || !amThePostman()) return;
   const session = sessionCurrent();
@@ -66,15 +66,15 @@ export async function sessionAutomatic(now = now()) {
 }
 
 /**
- * Il riassunto di un personaggio da un istante in poi. Pura: riceve i
- * registri gia' letti, e `check-session.cjs` la prova cosi'.
+ * A character's summary from a given instant on. Pure: it receives the
+ * logs already read, and `check-session.cjs` tests it that way.
  *
- * Tutto si taglia su `quando` — l'ora vera — e non su `mondo`: la sessione
- * e' una serata al tavolo, e in una serata il master puo' far passare un
- * mese di gioco o nemmeno un minuto.
+ * Everything is cut on `when` — real time — and not on `world`: the session
+ * is an evening at the table, and in one evening the GM can let a
+ * month of game time pass, or not even a minute.
  *
- * Una chiamata conta una volta sola, anche se nel filo e' una catena di
- * squillo, risposta e chiusura. Le voci senza `quando` sono di prima.
+ * A call counts only once, even if in the thread it is a chain of
+ * ring, answer and hang-up. Entries without `when` are from before.
  */
 export function summarySession({ id, bank = [], thread = [], eddies = {}, rep = {} } = {}, start = 0) {
   const after = (v) => Number.isFinite(v?.when) && v.when >= start;
@@ -92,8 +92,8 @@ export function summarySession({ id, bank = [], thread = [], eddies = {}, rep = 
   const seen = new Set();
   for (const v of thread) {
     if (!after(v)) continue;
-    // La stessa voce puo' stare due volte se la giacenza e' passata due
-    // volte prima di essere archiviata: si conta per `idVoce`.
+    // The same entry can appear twice if storage went through twice
+    // before being archived: it is counted by `idEntry`.
     if (v.idEntry) {
       if (seen.has(v.idEntry)) continue;
       seen.add(v.idEntry);

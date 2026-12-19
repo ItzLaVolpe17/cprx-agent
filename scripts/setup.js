@@ -1,36 +1,36 @@
 /**
- * La prima accensione e il ripristino.
- * Fino alla 0.20 stava in personaggio.js.
+ * The first power-on and the reset.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
   MODULE
 } from "./common.js";
 
-/* --- la prima accensione ---------------------------------------------- */
+/* --- the first power-on ----------------------------------------------- */
 
 /**
- * Un Agent appena tirato fuori dalla scatola non e' il telefono di nessuno:
- * non sa come ti chiami, che sfondo vuoi, dove abiti. Prima di lasciarti
- * entrare fa la stessa cosa che fa un telefono vero — chiede.
+ * An Agent just taken out of the box is nobody's phone:
+ * it does not know your name, which wallpaper you want, where you live. Before letting you
+ * in it does the same thing a real phone does — it asks.
  *
- * Il segno che l'ha gia' fatto e' il flag `setup`. E' una sola chiave e non
- * un conto dei passi: mezzo setup non esiste, o l'hai finito o lo rifai.
+ * The sign that it has already done so is the `setup` flag. It is a single key and not
+ * a count of steps: half a setup does not exist, either you finished it or you redo it.
  *
- * Le domande sono quelle a cui il modulo sa gia' rispondere da solo se non
- * gliele fai — handle, saluto, tema, sfondo, alloggio, vitto, Agent interno.
- * Nessuna e' una meccanica nuova: e' la stessa roba delle Impostazioni e di
- * Casa, chiesta una volta invece che cercata in due schermate.
+ * The questions are the ones the module can already answer by itself if you do not
+ * ask them — handle, greeting, theme, wallpaper, lodging, food, internal Agent.
+ * None is a new mechanic: it is the same stuff as Settings and
+ * Housing, asked once instead of looked for on two screens.
  */
 export const SETUP_STEPS = ["boot", "identity", "look", "housing", "device"];
 
 /**
- * Nomi di strada da cui pescare, per chi al passo dell'identita' resta a
- * guardare il campo vuoto. Sono un suggerimento, non una scelta: il campo
- * resta scrivibile e la pillola lo riempie e basta.
+ * Street names to pick from, for whoever at the identity step keeps
+ * staring at the empty field. They are a suggestion, not a choice: the field
+ * stays writable and the pill just fills it.
  *
- * Sono un **elenco chiuso** spedito col modulo, come gli sfondi, e non si
- * traducono: un nome di strada e' un nome proprio.
+ * They are a **closed list** shipped with the module, like the wallpapers, and are not
+ * translated: a street name is a proper name.
  */
 const HANDLE_SUGGESTED = [
   "Nomad", "Static", "Vixen", "Crash", "Halo", "Fuse", "Nyx", "Rook",
@@ -38,13 +38,13 @@ const HANDLE_SUGGESTED = [
   "Molotov", "Zenit", "Bishop", "Onyx", "Rasp", "Vetro", "Quarzo", "Lupo"
 ];
 
-/** Quanti suggerimenti si mostrano. */
+/** How many suggestions are shown. */
 const HANDLE_HOW_MANY = 6;
 
 /**
- * Sei nomi, sempre gli stessi per quel personaggio: nascono dal suo
- * identificativo, come il seriale e come l'onda del braindance. Sei nomi che
- * cambiano a ogni ridisegno sarebbero una slot machine, non un suggerimento.
+ * Six names, always the same for that character: they come from its
+ * identifier, like the serial and like the braindance wave. Six names that
+ * change at every redraw would be a slot machine, not a suggestion.
  */
 export function handleSuggested(actor) {
   const text = String(actor?.id ?? "");
@@ -61,17 +61,17 @@ export function handleSuggested(actor) {
 }
 
 export function setupDone(actor) {
-  // Una volta che il setup e' cominciato decide solo il flag. Senza questo
-  // ramo il primo passo si sabotava da solo: scrivi l'handle, l'euristica
-  // qui sotto vede un Agent «gia' usato» e ti butta fuori a meta' giro.
+  // Once setup has started only the flag decides. Without this
+  // branch the first step sabotaged itself: you type the handle, the heuristic
+  // below sees an «already used» Agent and throws you out halfway.
   const mark = actor?.getFlag(MODULE, "setup");
   if (mark) return mark.done === true;
 
-  // Un Agent gia' usato non si fa riconfigurare: il setup e' arrivato dopo,
-  // e senza questo controllo il primo aggiornamento avrebbe messo la
-  // schermata di benvenuto davanti a chi gioca con quel telefono da mesi.
-  // Basta un segno di vita — un handle scritto, una voce in rubrica, un
-  // messaggio in archivio.
+  // An already-used Agent is not made to reconfigure: setup came later,
+  // and without this check the first update would have put the
+  // welcome screen in front of someone who has played with that phone for months.
+  // One sign of life is enough — a handle written, a contacts entry, a
+  // message in the archive.
   const data = actor?.flags?.[MODULE] ?? {};
   return !!(data.handle || data.nameReal
     || (Array.isArray(data.contacts) && data.contacts.length)
@@ -79,13 +79,13 @@ export function setupDone(actor) {
 }
 
 /**
- * Il ripristino: il telefono torna come appena comprato e riparte dal setup.
+ * The reset: the phone goes back to as-bought and restarts from setup.
  *
- * Cancella quello che sta **sul dispositivo** — identita', preferenze,
- * rubrica, note, lavori, archivio, registro della banca. Non tocca la scheda
- * del personaggio (eddies e reputazione sono suoi, non del telefono) e non
- * tocca le App comprate: quelle sono pagate, e un ripristino non ti
- * ripresenta il conto. Si riscaricano da sole, come dopo un Agent bruciato.
+ * It wipes what is **on the device** — identity, preferences,
+ * contacts, notes, jobs, archive, bank log. It does not touch the character's
+ * sheet (eddies and reputation are the character's, not the phone's) and does not
+ * touch the bought Apps: they are paid for, and a reset does not hand you
+ * the bill again. They download again by themselves, as after a burnt Agent.
  */
 const KEYS_RESET = [
   "setup", "handle", "nameReal", "greeting", "gps", "agentInternal", "wallpaper",

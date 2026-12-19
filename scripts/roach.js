@@ -1,6 +1,6 @@
 /**
- * Roach Race: la corsa, decisa tutta dal seme, e dove stanno le corse.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Roach Race: the race, decided entirely by the seed, and where the races live.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -22,19 +22,19 @@ import {
 /* --- Roach Race: la corsa -------------------------------------------- */
 
 /**
- * Roach Race era un platform, e un platform non ci sta dentro un Agent di
- * Foundry: si tirava un punteggio e lo si annunciava in chat, una carta per
- * partita. Il tavolo ne veniva sommerso. Adesso e' una **corsa di
- * scarafaggi** su cui si punta: chi apre la corsa da' un minuto a tutti per
- * scegliere, poi i sei corrono e chi arriva primo fa vincere chi l'ha
- * scelto. In chat non va niente.
+ * Roach Race was a platformer, and a platformer does not fit inside a Foundry
+ * Agent: a score was rolled and announced in chat, one card per
+ * game. The table was swamped by them. Now it is a **roach
+ * race** people bet on: whoever opens the race gives everyone a minute to
+ * choose, then the six run and whoever arrives first makes their backers
+ * win. Nothing goes to chat.
  *
- * La corsa si decide **tutta dal seme**: stalla, bot, gara intera. Ogni
- * client la ricalcola da se' e vede la stessa cosa senza che nessuno debba
- * trasmettere la gara passo per passo — e senza un client «arbitro» che,
- * chiudendo il browser a meta', lascerebbe la corsa appesa.
+ * The race is decided **entirely by the seed**: stable, bots, the whole race. Every
+ * client recomputes it by itself and sees the same thing without anyone having to
+ * transmit the race step by step — and without a «referee» client that,
+ * closing the browser halfway, would leave the race hanging.
  *
- * I nomi non si traducono: sono nomi propri, come quelli di strada.
+ * The names are not translated: they are proper names, like street names.
  */
 const ROACH_STABLE = [
   { name: "Blattarella", color: "#ff5f9e" },
@@ -53,31 +53,31 @@ const ROACH_STABLE = [
 
 /** Quanti scarafaggi corrono. */
 const ROACH_IN_TRACK = 6;
-/** Quanto resta aperta la corsa per scegliere, in millisecondi. */
+/** How long the race stays open for choosing, in milliseconds. */
 export const ROACH_WAITING = 60000;
-/** Quanto dura un passo della gara, in millisecondi. */
+/** How long one race step lasts, in milliseconds. */
 const ROACH_STEP = 500;
 export const ROACH_FINISH = 100;
-/** Un tetto ai passi: una gara che non finisce non deve esistere. */
+/** A cap on the steps: a race that never ends must not exist. */
 const ROACH_STEPS_MAX = 240;
 /**
- * La rete: chi punta senza essere al tavolo. Su ogni scarafaggio ce ne sono
- * almeno quattro fin dall'apertura — una corsa con la stalla vuota sembra
- * morta — e fino a dodici al via, perche' gli altri arrivano durante
- * l'attesa. Il numero cambia di proposito: con i giocatori sopra, due corse
- * con gli stessi partecipanti devono essere un caso, non la regola.
+ * The network: those who bet without being at the table. On every roach there are
+ * at least four from the opening — a race with an empty stable looks
+ * dead — and up to twelve at the start, because the others arrive during
+ * the wait. The number changes on purpose: with the players on top, two races
+ * with the same participants must be a coincidence, not the rule.
  */
 const ROACH_NETWORK_MIN = 4;
 const ROACH_NETWORK_MAX = 12;
-/** Quante corse tiene l'archivio del tavolo. */
+/** How many races the table's archive keeps. */
 const ROACH_RACES_KEPT = 6;
 /**
- * Gli orologi dei client non sono allineati al millisecondo: una scelta
- * fatta all'ultimo secondo su un client un po' avanti non va buttata.
+ * Client clocks are not aligned to the millisecond: a choice
+ * made at the last second on a client running slightly ahead must not be thrown away.
  */
 const ROACH_TOLERANCE = 3000;
 
-/** Un numero da una stringa (FNV-1a): lo stesso seme da' sempre la stessa corsa. */
+/** A number from a string (FNV-1a): the same seed always gives the same race. */
 function seedRoach(text) {
   let h = 2166136261;
   const s = String(text ?? "");
@@ -88,7 +88,7 @@ function seedRoach(text) {
   return h >>> 0;
 }
 
-/** Un generatore deterministico (mulberry32): da 0 a 1, sempre la stessa fila. */
+/** A deterministic generator (mulberry32): from 0 to 1, always the same sequence. */
 function randomRoach(seed) {
   let a = seed >>> 0;
   return () => {
@@ -103,10 +103,10 @@ function randomRoach(seed) {
 const TRACKS_ROACH = new Map();
 
 /**
- * La corsa intera, dal seme: chi corre, chi sono i bot e su chi puntano, e
- * la gara passo per passo con l'ordine d'arrivo. Si ricalcola spesso (il
- * timer della finestra la interroga cinque volte al secondo), quindi resta
- * in memoria per seme.
+ * The whole race, from the seed: who runs, who the bots are and whom they bet on, and
+ * the race step by step with the finishing order. It is recomputed often (the
+ * window's timer queries it five times a second), so it stays
+ * in memory per seed.
  */
 export function trackRoach(seed) {
   const key = String(seed ?? "");
@@ -114,16 +114,16 @@ export function trackRoach(seed) {
 
   const r = randomRoach(seedRoach(key));
 
-  // La stalla: sei su dodici, ogni corsa una formazione diversa.
+  // The stable: six out of twelve, every race a different line-up.
   const remaining = ROACH_STABLE.map((s, i) => ({ ...s, origin: i }));
   const scarafaggi = [];
   while (scarafaggi.length < ROACH_IN_TRACK && remaining.length) {
     scarafaggi.push(remaining.splice(Math.floor(r() * remaining.length), 1)[0]);
   }
 
-  // La rete: i primi quattro su ognuno ci sono gia' all'apertura, gli altri
-  // entrano durante l'attesa (`entra` e' la frazione dell'attesa), cosi' i
-  // numeri salgono mentre il tavolo sceglie.
+  // The network: the first four on each are already there at the opening, the others
+  // come in during the wait (`enters` is the fraction of the wait), so the
+  // numbers rise while the table chooses.
   const bot = [];
   for (let k = 0; k < scarafaggi.length; k++) {
     const howMany = ROACH_NETWORK_MIN + Math.floor(r() * (ROACH_NETWORK_MAX - ROACH_NETWORK_MIN + 1));
@@ -132,8 +132,8 @@ export function trackRoach(seed) {
     }
   }
 
-  // La gara: ognuno ha un passo suo, e a ogni passo un po' di fortuna —
-  // ogni tanto si pianta, ogni tanto lo scatto glitchato.
+  // The race: each has its own pace, and at every step a bit of luck —
+  // now and then it stalls, now and then the glitched sprint.
   const step = scarafaggi.map(() => 2.2 + r() * 0.8);
   const positions = scarafaggi.map(() => 0);
   const incoming = scarafaggi.map(() => null);
@@ -149,8 +149,8 @@ export function trackRoach(seed) {
       const first = positions[i];
       positions[i] = Math.min(ROACH_FINISH, first + advance);
       if (positions[i] >= ROACH_FINISH) {
-        // Il momento esatto dentro il passo: due arrivi nello stesso passo
-        // si separano qui, non con l'ordine dell'elenco.
+        // The exact moment within the step: two arrivals in the same step
+        // are separated here, not by the order of the list.
         incoming[i] = p - 1 + (ROACH_FINISH - first) / Math.max(advance, 1e-6);
       }
     }
@@ -166,12 +166,12 @@ export function trackRoach(seed) {
   return track;
 }
 
-/** Quando finisce la gara: all'ultimo arrivato. */
+/** When the race ends: at the last arrival. */
 function endRaceRoach(race) {
   return race.start + trackRoach(race.seed).steps * ROACH_STEP;
 }
 
-/** «attesa», «gara» o «finita», all'ora data. */
+/** «waiting», «race» or «finished», at the given time. */
 export function phaseRaceRoach(race, ora) {
   if (ora < race.start) return "waiting";
   if (ora < endRaceRoach(race)) return "race";
@@ -179,9 +179,9 @@ export function phaseRaceRoach(race, ora) {
 }
 
 /**
- * Dove sta ogni scarafaggio, in percentuale della pista, a un certo momento
- * della gara. Fra un passo e l'altro si interpola: a cinque disegni al
- * secondo e due passi al secondo, senza, si vedrebbero i salti.
+ * Where each roach is, as a percentage of the track, at a given moment
+ * of the race. Between one step and the next it interpolates: at five frames a
+ * second and two steps a second, without it, the jumps would show.
  */
 export function positionsRoach(race, ora) {
   const track = trackRoach(race.seed);
@@ -193,9 +193,9 @@ export function positionsRoach(race, ora) {
 }
 
 /**
- * Le scelte dei giocatori: una per attore, l'ultima fatta prima del via.
- * Si puo' cambiare idea finche' la corsa e' aperta, e una scelta arrivata
- * dopo il via (con la tolleranza degli orologi) non conta.
+ * The players' choices: one per actor, the last one made before the start.
+ * You can change your mind while the race is open, and a choice arriving
+ * after the start (with the clock tolerance) does not count.
  */
 export function betsRoach(race, bets) {
   const last = new Map();
@@ -209,8 +209,8 @@ export function betsRoach(race, bets) {
 }
 
 /**
- * Quante puntate ha ogni scarafaggio a un certo momento: la rete entrata
- * fin li' piu' i giocatori. I nomi non si mostrano — conta quanti sono.
+ * How many bets each roach has at a given moment: the network that has come in
+ * by then plus the players. Names are not shown — what counts is how many there are.
  */
 export function countBetsRoach(race, bets, ora) {
   const track = trackRoach(race.seed);
@@ -222,7 +222,7 @@ export function countBetsRoach(race, bets, ora) {
   return accounts;
 }
 
-/** La corsa da mostrare: la prima aperta ancora in corso, se ce n'e' una. */
+/** The race to show: the first open one still running, if there is one. */
 export function raceRoachActive(races, ora) {
   return [...races].sort((a, b) => a.created - b.created)
     .find(c => phaseRaceRoach(c, ora) !== "finished") ?? null;
@@ -235,9 +235,9 @@ export function lastRaceRoach(races, ora) {
 }
 
 /**
- * Le statistiche sono di chi ha puntato, e le scrive il suo client la prima
- * volta che vede la corsa finita: `contate` dice quali ha gia' contato, cosi'
- * aprire e chiudere l'App non conta la stessa corsa due volte.
+ * The stats belong to whoever bet, and their client writes them the first
+ * time it sees the race finished: `counted` says which it has already counted, so
+ * opening and closing the App does not count the same race twice.
  */
 export function statusRoach(actor) {
   const status = actor.getFlag(MODULE, "roachrace") ?? {};
@@ -248,18 +248,18 @@ export function statusRoach(actor) {
   };
 }
 
-/* --- Roach Race: dove stanno le corse --------------------------------- */
+/* --- Roach Race: where the races live --------------------------------- */
 
-/** L'archivio delle corse del tavolo: un'impostazione di mondo, come Garden. */
+/** The table's race archive: a world setting, like Garden. */
 function archiveRoach() {
   const data = game.settings.get(MODULE, "roachRaces");
   return Array.isArray(data?.races) ? data.races : [];
 }
 
 /**
- * Le corse come le vede questo client: l'archivio piu' le buste ancora in
- * giro. Senza un GM collegato nessuno archivia, ma la corsa si apre, si
- * punta e si corre lo stesso — e' la stessa strada di `traffico()`.
+ * The races as this client sees them: the archive plus the envelopes still
+ * around. Without a GM connected nobody archives, but the race opens, people
+ * bet and it runs all the same — it is the same road as `traffic()`.
  */
 export function racesRoach() {
   const races = new Map(archiveRoach().map(c =>
@@ -275,10 +275,10 @@ export function racesRoach() {
   return [...races.values()];
 }
 
-/** Il postino deposita la busta nell'archivio. Rifarlo e' innocuo. */
+/** The postman drops the envelope into the archive. Redoing it is harmless. */
 export function depositRoach(f) {
-  // In coda anche se oggi la chiama solo il postino, che e' gia' in fila:
-  // due puntate arrivate insieme ne lasciavano una.
+  // Queued even though today only the postman calls it, which is already in line:
+  // two bets arriving together left only one.
   return inQueue("roach", () => depositRoachTime(f));
 }
 
@@ -296,10 +296,10 @@ async function depositRoachTime(f) {
 }
 
 /**
- * La busta di una corsa va a **tutti**: chiunque abbia l'App deve poterla
- * vedere e puntarci, e non c'e' un destinatario da cui partire. Resta
- * nascosta come ogni busta, e in chat non compare niente — era il motivo
- * per cui Roach Race e' stata rifatta.
+ * A race's envelope goes to **everyone**: whoever has the App must be able to
+ * see it and bet on it, and there is no recipient to start from. It stays
+ * hidden like every envelope, and nothing shows in chat — that was the reason
+ * Roach Race was redone.
  */
 export async function sendRoach(data) {
   const payload = {
@@ -318,9 +318,9 @@ export async function sendRoach(data) {
 }
 
 /**
- * Chi ha l'App lo deve sapere quando qualcuno apre una corsa: ha un minuto,
- * e dentro un'altra App non lo vedrebbe. Il GM no — non punta, e con sei
- * giocatori si troverebbe sei avvisi per sera.
+ * Whoever has the App must know when someone opens a race: they have a minute,
+ * and inside another App they would not see it. Not the GM — the GM does not bet, and with six
+ * players would get six notices a night.
  */
 export function notifyRaceRoach(f) {
   if (game.user.isGm) return;

@@ -1,6 +1,6 @@
 /**
  * Netwatch Sentinel.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -10,9 +10,9 @@ import {
 /* --- Netwatch Sentinel ----------------------------------------------- */
 
 /**
- * I VD per hackerare un Agent, dal DLC. Cambiano con la qualita' del
- * dispositivo, e cambiano ancora se l'hacker ce l'ha in mano invece che a
- * venti metri: l'accesso diretto non ha bisogno del Breacher.
+ * The DVs to hack an Agent, from the DLC. They change with the device's
+ * quality, and change again if the hacker holds it in hand instead of being
+ * twenty meters away: direct access does not need the Breacher.
  */
 export const QUALITY_AGENT = {
   low: { label: "CPRX.QualityLow", dvRemote: 17, dvDirect: 15 },
@@ -20,10 +20,10 @@ export const QUALITY_AGENT = {
   high: { label: "CPRX.QualityHigh", dvRemote: 24, dvDirect: 21 }
 };
 
-/** Il riavvio del manuale: cinque minuti, e ogni comando installato salta. */
+/** The rulebook's reboot: five minutes, and every installed command is dropped. */
 export const SENTINEL_REBOOT = 300;
 
-/** Come si chiama Elettronica e Sicurezza sulla scheda, in ogni lingua. */
+/** What Electronics/Security Tech is called on the sheet, in every language. */
 export const NAMES_ELECTRONICS = /electronics|security tech|elettronica|sicurezza|elektronik/i;
 
 export function statusSentinel(actor) {
