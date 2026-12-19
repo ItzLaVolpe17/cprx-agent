@@ -46,7 +46,7 @@ export function seeInClear() {
   if (!game.user?.isGM) return false;
   try {
     return game.settings.get(MODULE, "gmSeesHidden") === true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }

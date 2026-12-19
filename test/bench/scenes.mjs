@@ -65,7 +65,7 @@ function call(other, minutesFa, outcome, { outgoing = false } = {}) {
   return entries;
 }
 
-const [rogue, kiwi, hunter, blue, judy, river, wakako, dex] = OTHERS;
+const [rogue, kiwi, hunter, blue, judy] = OTHERS;
 
 /**
  * The thread. The times are chosen so that the dashboard's eight

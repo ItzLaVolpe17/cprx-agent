@@ -32,7 +32,7 @@ const languages = {
 };
 
 const file = [
-  "check-modules.mjs", "check-imports.cjs", "check.cjs", "check-time.cjs",
+  "check-modules.mjs", "check-imports.cjs", "check-lint.cjs", "check.cjs", "check-time.cjs",
   "check-money.cjs", "check-roach.cjs", "check-garden.cjs", "check-elflines.cjs",
   "check-npc.cjs", "check-hq.cjs", "check-notes.cjs", "check-backup.cjs",
   "check-session.cjs", "check-dlc.cjs", "check-queues.cjs",

@@ -67,7 +67,7 @@ export async function applyConcussion(actor) {
     let index;
     try {
       index = await pack.getIndex();
-    } catch (error) {
+    } catch {
       continue;
     }
     const entry = index.contents.find(v =>

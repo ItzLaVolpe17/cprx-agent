@@ -393,9 +393,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Context                                                          */
   /* ---------------------------------------------------------------- */
 
-  async _prepareContext(options) {
+  async _prepareContext() {
     const base = {
-      nameActor: this.actor?.name ?? "",
       image: this.actor?.img ?? "",
       canWrite: this.canWrite,
       numberMy: numberOf(this.actor),
@@ -879,7 +878,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       // an icon must stay a click.
       if (e.button !== 0 || e.target.closest("button, input, textarea, select, a")) return;
       x0 = e.clientX; y0 = e.clientY; axis = null; dx = 0; taken = true;
-      try { track.setPointerCapture(e.pointerId); } catch (error) { /* works without capture too */ }
+      try { track.setPointerCapture(e.pointerId); } catch { /* works without capture too */ }
     });
 
     track.addEventListener("pointermove", (e) => {
@@ -995,7 +994,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         rejectClose: false,
         modal: true
       });
-    } catch (error) {
+    } catch {
       return window.confirm(`${title}\n\n${content}`);
     }
   }

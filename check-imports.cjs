@@ -8,10 +8,10 @@
  * neither declared nor imported, and is not one of the Foundry or browser
  * globals listed below, is a missing import.
  *
- * ESLint is not in the repository, like Handlebars: it is installed outside
- * and passed with NODE_PATH.
+ * ESLint comes from package.json's devDependencies (`npm install`), like
+ * Handlebars. The other rules (dead code, shadowing) are in `check-lint.cjs`.
  *
- *     NODE_PATH=<folder>/node_modules node check-imports.cjs
+ *     node check-imports.cjs
  */
 
 const fs = require("fs");

@@ -1367,9 +1367,9 @@ const views = {
     eloFields: [{ value: "Elfhold", label: "Elfhold" }, { value: "Autumn Palace", label: "Autumn Palace", chosen: true }]
   },
   viewBigIaaa: {
-    appCurrent: "bigiaaa", _with: ["app-bigiaaa", 'data-action="iaaaToggle"'],
+    appCurrent: "bigiaaa",
+    _with: ["app-bigiaaa", 'data-action="iaaaToggle"', "agent-iaaa-log", "Ricerca «afterlife»", "agent-entry off"],
     viewBigIaaa: true, iaaaOn: true, iaaaBonus: 3, iaaaBase: 2, iaaaBig: 3,
-    _with: ["agent-iaaa-log", "Ricerca «afterlife»", "agent-entry off"],
     iaaaTelemetry: [
       { icon: "i", text: "Ricerca «afterlife»", when: "08/08 21:04", off: false },
       { icon: "i", text: "Rubrica sincronizzata · 4 contatti", when: "", off: false },

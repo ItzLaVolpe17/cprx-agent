@@ -102,8 +102,8 @@ export const methods = {
 
   /** The history: one row per call, with the outcome and the time. */
   _contextRecent() {
-    const time = (entry) => timeOf(moment(entry));
-    const day = (entry) => dayOf(moment(entry));
+    const time = (v) => timeOf(moment(v));
+    const day = (v) => dayOf(moment(v));
 
     const rows = callsRecent(this.actor).map(r => {
       const hidden = this._hidden(r.number, r.anonymous);
@@ -192,8 +192,8 @@ export const methods = {
       ? labelHidden()
       : (entry?.name || nameForNumber(this.actor, number) || number);
 
-    const time = (entry) => timeOf(moment(entry));
-    const day = (entry) => dayOf(moment(entry));
+    const time = (v) => timeOf(moment(v));
+    const day = (v) => dayOf(moment(v));
 
     const history = callsRecent(this.actor)
       .filter(r => !r.group && r.number === number)

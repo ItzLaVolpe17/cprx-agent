@@ -526,7 +526,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
         rejectClose: false,
         modal: true
       });
-    } catch (error) {
+    } catch {
       return window.confirm(`${title}\n\n${content}`);
     }
   }

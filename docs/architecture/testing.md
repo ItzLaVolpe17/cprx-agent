@@ -203,7 +203,7 @@ right behaviour.
 | `check-hq.cjs` | the Headquarters against the DLC: twelve upgrades at 40, once only, one enhancement (Reduction per bed, Morale up to ten), points not coming back on removal, the lost Workstation, rent one category down skipping Corp lodgings, Morale levels replacing each other |
 | `check-notes.cjs` | note formatting: every mark, hand-written tags coming out escaped, the markless preview, the checkbox count, and that ticking touches only the right line and only if it is still a checkbox |
 | `check-backup.cjs` | export: what goes in the file and what does not, who imports what (a player does not touch the master's keys even to remove them, a GM does), keys with the wrong shape skipped, a file from another module or a newer version refused, the gladiator who is not in the world, and the mail archive: both shapes read together without duplicates, conversion keeping the newest, adding that sends only the new entry and removes the oldest, the file staying a list |
-| `check-session.cjs` | `summarySession()`: the cut on the start time, incoming and outgoing, the eddies and REP difference only with the snapshot, a call counted once, a double entry counted once |
+| `check-session.cjs` | `summarySession()`: the cut on the start time, incoming and outgoing, the eddies and REP difference only with the snapshot, a call counted once, a double entry counted once; `sessionAutomatic()`, which runs in every client's `ready` hook, for a player, the postman with an old session, the same evening's and none |
 | `check-dlc.cjs` | HusTool's offers (three, different, stable, rotating and covering the whole list, past the sixtieth side job too), the history stopping at sixty keeping open trouble, Alex's CitiNet over the three sources and the category filter, recent searches, Big IAAA's log, the HP of the twenty-two covers against the book's table, the DV scale, and the texts in both languages |
 | `check-queues.cjs` | queues (`inQueue()`: without, two overlapping writes eat one; with, they run in order, one that fails does not stop the others, different keys run in parallel), the double-click guard (`protectActions()`: one action per window, synchronous ones and `free` ones do not block, an error frees the window), `now()` with and without the server time, batched redraws (`redrawBatched()`: four requests make one redraw, a window closed meanwhile is not redrawn), and who writes the mail archive, on a fake sheet that updates like Foundry (`-=`, one round late): an update with only the new entry, the cut past the limit, two entries together, converting the old shape in one go, `removeFromThread()` |
 
@@ -220,6 +220,15 @@ loads anyway, and the name is missing only when the function using it runs.
 Foundry and browser globals the module really uses, is a missing import.
 ESLint, like Handlebars, comes from `npm install`. Whoever uses a new global
 adds it to `GLOBALS` in there.
+
+`check-lint.cjs` runs a dozen more ESLint rules on every JavaScript file of the
+repository (`scripts/`, the checks, `test/`): dead code (`no-unused-vars`,
+unreachable code), duplicates where the second silently wins (`no-dupe-keys`,
+`no-redeclare`) and what a rename does when two names become one
+(`no-shadow`, `no-use-before-define` for variables). `no-shadow` is there for a
+real bug: the 1b rename turned a default argument into `now = now()`, which
+reads the parameter itself, and every client's `ready` hook threw. A caught
+error that is not read is written `catch {`.
 
 `check-compat.mjs` tests the four functions of `compat.js` with Foundry's v12
 and v13 shapes.
