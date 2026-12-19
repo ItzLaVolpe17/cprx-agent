@@ -119,6 +119,15 @@ function translate(token) {
   return result === token ? null : result;
 }
 
+/* a path to a tracked file or folder, other than the assets (they move here) */
+const TRACKED = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).trim().split("\n");
+const PATHS = new Set(TRACKED.flatMap(f => f.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))));
+function isPath(value) {
+  if (/assets\//.test(value) || !/[/.]/.test(value)) return false;
+  const v = value.replace(/^(\.\/|\/)/, "").replace(/^modules\/cprx-agent\//, "");
+  return PATHS.has(v) || [...PATHS].some(p => p.endsWith("/" + v) && /\.[a-z]+$/.test(v));
+}
+
 /* ---------- scanners: each returns [{start, end, text}] of name pieces ---------- */
 
 const NAME = /[A-Za-z_$#][A-Za-z0-9_$-]*/g;
@@ -145,6 +154,7 @@ function langKey(text, offset, out) {
 
 function stringPieces(value, offset, out, role) {
   if (value.startsWith("CPRX.")) return langKey(value, offset, out);
+  if (isPath(value)) return; /* a file or folder of the repository: step 7 renames the test ones */
   const markup = /[<[]|="|^\s*[.#]/.test(value);
   if (/\s/.test(value) && !markup) return; /* prose */
   if (markup) return markupPieces(value, offset, out, role);
@@ -416,7 +426,7 @@ for (const [f, p] of found) {
 /* reference files named after cases, scenes and themes */
 let moved = 0;
 for (const f of [...tracked.filter(f => /^test\/(istantanee|visivo)\//.test(f)), ...tracked.filter(f => /^assets\//.test(f))]) {
-  const dir = path.dirname(f).split("/").map(d => translate(d) ?? d).join("/");
+  const dir = f.startsWith("assets/") ? path.dirname(f).split("/").map(d => translate(d) ?? d).join("/") : path.dirname(f);
   const ext = path.extname(f);
   const base = path.basename(f, ext);
   const nb = base.split("-").map(w => translate(w) ?? w).join("-");
