@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phase 0 done; Phase 1a done except the manual round in Foundry (see the note under Phase 1a); Phase 1b done in code, review, world reset and manual round pending. Written 2026-12-18 at the end of a design interview
+Status: Phases 0, 1a and 1b done and released (`0.21.0`, manual round passed); Phase 1c done in code, manual round pending before `0.21.1`. Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -145,7 +145,7 @@ and so does one line of CSS.
      themes**.
    - Screenshots with Playwright into `test/visual/`.
    - Limit to know: the bench has no Foundry core CSS, so it cannot see the
-     specificity wars of trappole 4, 32 and 36. Foundry itself remains the
+     specificity wars of traps 4, 32 and 36. Foundry itself remains the
      final check (section 10).
 
 **Done when:** `node verifica.cjs` runs on any machine, snapshots and
@@ -192,7 +192,7 @@ per tab. Partials load through
 **CSS.** `agent.css` becomes several files listed in `module.json`, **in the
 same cascade order as today**: base and variables, themes, recurring pieces,
 home, one file per App, GM console. The order is part of the behaviour: half
-the trappole are specificity fights.
+the traps are specificity fights.
 
 **Preparing for v13** (no migration, just isolation):
 - The four v13-sensitive hooks move into `scripts/compat.js`, each behind a
@@ -266,9 +266,9 @@ Everything, now that the files are small:
 - From this phase on, commit messages are in English. Past history stays as it
   is.
 - `CLAUDE.md` is restructured at the same time: it stays the index (principles,
-  invariants, trappole, checks, who touches what — about 400 lines), and the
+  invariants, traps, checks, who touches what — about 400 lines), and the
   *why* of each domain moves to `docs/architecture/<domain>.md`, next to the
-  code it describes. **All the trappole stay in `CLAUDE.md`.**
+  code it describes. **All the traps stay in `CLAUDE.md`.**
 
 **Execution order** (one commit per step; each step renames code and the
 reference files through the same dictionary, so "zero differences" stays a
@@ -309,7 +309,8 @@ moved into the lang files (`CPRX.Brand_<key>`, `CPRX.AppName_<key>`);
 `repPublic`, `buttonSpot`; flags such as `callsSeen`; fields such as the HQ's `hqPoints`), so **the
 test world must be reset** before the manual round. Still to do: the
 fresh-eyes review of the whole phase, the reset, and the manual round in
-Foundry with a dedicated test user.
+Foundry with a dedicated test user. *Update:* all done; released as
+`0.21.0`, manual round passed.
 
 ### Phase 1c — Clean up
 
@@ -321,7 +322,7 @@ snapshot always has one cause.
   `no-unused-vars` and few others.
 - **Tests for the riskiest pure logic**, in the style of `check-time.cjs` —
   the real functions imported, never a copy, with a minimal fake `game`:
-  - conversations and number hiding (trappola 15 is where it broke before);
+  - conversations and number hiding (trap 15 is where it broke before);
   - current call state and the 30-minute ceiling;
   - recent calls and missed calls;
   - group members and leaving a group;
@@ -329,6 +330,20 @@ snapshot always has one cause.
 
 **Done when:** ESLint is clean, the new tests pass, snapshots are unchanged,
 and the manual round passes. Release `0.21.1` — no visible change.
+
+**Where 1c stands** (branch `claude/nice-babbage-t1j88q`): done in code.
+The Italian left over from 1b is gone (CSS classes, lang keys, identifiers,
+console and test messages, form field names). `check-lint.cjs` runs a dozen
+ESLint rules on every JavaScript file and is clean; the dead code it found
+is removed, and so are the one-shot 1b rename tools (`tools/dictionary.json`
+stays). New tests: `check-calls.cjs` (threads, hiding, groups, the current
+call, recents and missed calls) and `timeAdvanced()` in `check-time.cjs`.
+Snapshots changed only by renamed names. **Two deviations from "no visible
+change"**, both bugs found by the new checks and listed in section 9: the
+`ready` hook stopping at `sessionAutomatic()` (a 1b regression, in `0.21.0`)
+and an unanswered ring that never expired on the receiver's phone (older).
+The manual round must include a call left unanswered until it expires, and a
+GM login with mail held while no GM was connected.
 
 ### Phase 2 — Rendering and motion
 
@@ -342,7 +357,7 @@ and the manual round passes. Release `0.21.1` — no visible change.
 | `banner` | the notification strip |
 
 - Navigating redraws only `screen`. The clock, call timer and strip are no
-  longer recreated on every click (trappola 16 becomes less fragile).
+  longer recreated on every click (trap 16 becomes less fragile).
 - The 252 `render()` calls are sorted into two kinds: **changes view**
   (animates) and **updates in place** (does not animate). The window knows the
   previous view and the next one, and picks the transition from the pair.
@@ -543,7 +558,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per
   cleanup (1c), per screen (3). Every commit passes the checks.
 - One pull request per phase.
-- Checks before every commit: `npm test`, plus `npm run banco` for the
+- Checks before every commit: `npm test`, plus `npm run bench` for the
   screenshots. Releases ship from `main` after the phase's pull request is
   merged, not from a working branch.
 
@@ -559,14 +574,15 @@ purpose.
 
 | bug | where | confidence |
 |---|---|---|
-| Time shows as "–" | some notifications, call recents, device log. Cause found on `0.19.3`: the phone shows game time (`mondo`), and entries written before `mondo` existed show a dash on purpose. Old data, not a bug in the code; it goes away with the Phase 1b reset | certain |
-| Italian brand marks in the English UI | "CANALE CIFRATO", "LINEA VOCALE": they live in `--app-marchio` in CSS, out of reach of the language files | certain |
+| Time shows as "–" | some notifications, call recents, device log. Cause found on `0.19.3`: the phone shows game time (`world`), and entries written before `world` existed show a dash on purpose. Old data, not a bug in the code; it goes away with the Phase 1b reset | certain |
+| Italian brand marks in the English UI | "CANALE CIFRATO", "LINEA VOCALE": they live in `--app-brand` in CSS, out of reach of the language files | certain |
 | Italian App names in the English UI | "NCPD Database Criminale", "Ziggurat Database Urbano" | certain |
 | Currency written three ways | "€$" on the bank card, "eb" in notifications, "EB" in the Store | certain |
 | No thousands separator, "-0" | bank balance "997040", "OUT, 30D -0" | certain |
 | Red Foundry scrollbar inside the phone | Phone, Bank, App Store. Foundry's `scrollbar-color` beats the module's `::-webkit-scrollbar` rules | likely |
 | "00:00" while ringing | incoming call screen | certain |
 | Name repeated in the identity block | home overview | certain |
+| Downtime entries have no outer border | `07-calendar.css` reads `var(--agent-border)`, which no theme defines, so the `border` declaration is dropped; `--agent-line` was probably meant. Visible, so left for Phase 3 | certain |
 | `ready` hook stopped at `sessionAutomatic()` (0.21.0) | its default argument `now = now()` shadowed the imported `now()` after the 1b rename and threw at every start-up: held mail was not delivered on the GM's login and the Shop was not preloaded. **Fixed in 1c**, with a test in `check-session.cjs`; the 1c lint adds `no-shadow` so a rename cannot do it again | certain |
 | An unanswered ring never expired on the receiver's phone | the caller counts as on the line from the first ring, so `statusCall()`'s 45-second expiry never applied to the receiver: if the caller let it time out instead of cancelling, the receiver's Agent rang for ever, and answering later connected a caller who had given up. Older than 1b. **Fixed in 1c** (found by `check-calls.cjs`) | certain |
 | Compose bar floats over a long thread, bubbles continue underneath | thread longer than one screen (bench, `conversazione`). May be only the bench not running `_onRender` (no scroll to bottom): verify in Foundry | to verify |
@@ -640,7 +656,7 @@ per user.
 | Q12 | Closed motion catalogue, ≤300 ms, transform/opacity only |
 | Q13 | OS reduced motion respected, plus client setting full/reduced/off |
 | Q14 | The prototype is no longer the reference |
-| Q15 | `CLAUDE.md` becomes the index (~400 lines); domain *whys* go to `docs/architecture/`; all trappole stay |
+| Q15 | `CLAUDE.md` becomes the index (~400 lines); domain *whys* go to `docs/architecture/`; all traps stay |
 | Q16 | GM console split like the Agent, no beauty work |
 | Q17, Q19, Q27 | Manual tests by hand or with Claude in Chrome on the host machine; a public tunnel only with a test user |
 | Q18 | Small commits, one PR per phase, `0.10.0` / `0.11.0` / `1.0.0` — renumbered `0.21.0` / `0.22.0` / `1.0.0`, because `0.10.0`–`0.19.3` were already released from the other branch |
