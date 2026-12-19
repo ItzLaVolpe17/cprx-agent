@@ -1,10 +1,10 @@
 /* ------------------------------------------------------------------ */
-/* Patch Pro: lo studio dei creatori                                   */
+/* Patch Pro: the creators' studio                                     */
 /* ------------------------------------------------------------------ */
-/* Un cruscotto: chi sei, quattro numeri veri, il grafico della settimana
-   (post e risposte ricevute, impilati), poi le linguette alla maniera di
-   Garden. Usa gli stessi pezzi del feed — avatar, @handle, azioni — perche'
-   e' lo studio dietro quella bacheca, non un'altra App. */
+/* A dashboard: who you are, four real numbers, the week's chart (posts
+   and replies received, stacked), then tabs in Garden's manner. It uses
+   the same pieces as the feed (avatar, @handle, actions) because it is
+   the studio behind that board, not another app. */
 .cprx-agent .agent-studio { --x-thread: color-mix(in srgb, var(--agent-text) 12%, transparent); --x-heart: #f91880; }
 .cprx-agent .agent-studio-who {
   display: flex;
@@ -80,8 +80,8 @@
 .cprx-agent .agent-studio-stack > i { display: block; width: 100%; flex: 0 0 auto; }
 .cprx-agent .agent-studio-stack > i.post { background: var(--agent-accent); }
 .cprx-agent .agent-studio-stack > i.replies { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
-/* Il totale sta in fila dopo le due barre: con la colonna rovesciata
-   finisce appena sopra la barra, non in cima al grafico. */
+/* The total comes after the two bars: with the column reversed it lands
+   just above the bar, not at the top of the chart. */
 .cprx-agent .agent-studio-tot {
   flex: 0 0 auto;
   font-family: var(--agent-mono);

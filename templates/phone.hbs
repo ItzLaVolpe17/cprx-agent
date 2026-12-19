@@ -1,10 +1,10 @@
-{{!-- Il corpo del telefono. La finestra di Foundry qui non ha cornice
-      (`frame: false`), quindi il manico e il tasto di chiusura sono la
-      targhetta qui sopra: senza, la finestra non si sposta e non si chiude.
+{{!-- The phone's body. Foundry's window has no frame here
+      (`frame: false`), so the grip and the close button are the tag
+      above: without them the window neither moves nor closes.
 
-      Tacca, tasti laterali e barretta sono decorazione dichiarata
-      (`aria-hidden`): servono a far sembrare un telefono quello che dentro
-      e' gia' un telefono. --}}
+      Notch, side buttons and home bar are declared decoration
+      (`aria-hidden`): they make look like a phone what inside is already
+      a phone. --}}
 <div class="agent-phone">
 
   <div class="agent-plate" data-grip>
@@ -21,9 +21,9 @@
     <i class="agent-button-side sinistra basso" aria-hidden="true"></i>
     <i class="agent-button-side destra" aria-hidden="true"></i>
 
-{{!-- La chiave dell'App sta sulla scocca: da li' il foglio di stile da' a
-      ogni App la propria tinta e la propria testata, senza che ogni blocco
-      debba marcarsi da solo. --}}
+{{!-- The app's key sits on the shell: from there the stylesheet gives
+      every app its own tint and header, without every block having to
+      mark itself. --}}
 <div class="agent-shell app-{{appCurrent}}">
 
   <div class="agent-notch" aria-hidden="true">
@@ -31,26 +31,27 @@
     <i class="agent-notch-eye"></i>
   </div>
 
-  {{!-- Lo sfondo sta dietro tutto e non intercetta il mouse. Il velo sopra
-        non e' decorazione: senza, sulle foto chiare non si legge niente.
+  {{!-- The wallpaper sits behind everything and does not catch the mouse.
+        The veil on top is not decoration: without it nothing reads on
+        light photos.
 
-        Si vede **solo** sulla home e sul vetro di blocco: dentro un'App
-        c'e' un'applicazione a schermo pieno, e una foto sotto un estratto
-        conto e' rumore. Il controllo e' qui e non nel CSS perche' diverse
-        App si ridisegnano il fondo dello schermo per conto loro, e ognuna
-        vincerebbe su una regola generica. --}}
+        It shows **only** on home and on the lock glass: inside an app
+        there is a full-screen application, and a photo under a bank
+        statement is noise. The check is here and not in the CSS because
+        several apps repaint the screen background themselves, and each
+        would win over a generic rule. --}}
   {{#if wallpaperVisible}}
   <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('{{wallpaper}}')"></div>
   <div class="agent-wallpaper-veil" aria-hidden="true"></div>
   {{/if}}
 
-  {{!-- Righe di scansione: stanno sopra a tutto e non intercettano il mouse. --}}
+  {{!-- Scan lines: they sit above everything and do not catch the mouse. --}}
   <div class="agent-glass" aria-hidden="true"></div>
   {{#if scanlines}}<div class="agent-sweep" aria-hidden="true"></div>{{/if}}
 
-  {{!-- Le sbarrette, le tacche, il «5G» e la batteria sono decorazione
-        dichiarata: l'Agent non misura ne' segnale ne' carica, e un numero
-        finto accanto a uno vero fa dubitare di tutti e due. --}}
+  {{!-- The bars, the notches, the «5G» and the battery are declared
+        decoration: the Agent measures neither signal nor charge, and a
+        fake number next to a real one makes you doubt both. --}}
   <div class="agent-status">
     <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
@@ -64,9 +65,9 @@
     <span class="agent-battery" aria-hidden="true"><b></b></span>
   </div>
 
-  {{!-- La chiamata mandata in secondo piano: resta questa striscia, e da qui
-        si torna dentro. Sta fuori da ogni vista, quindi legge dal contesto
-        comune. --}}
+  {{!-- A call sent to the background: this banner remains, and from here
+        you go back in. It sits outside every view, so it reads from the
+        common context. --}}
   {{#if callBar}}
   <button type="button" class="agent-call-banner" data-action="callOpen">
     <i class="fa-solid {{#if callBar.group}}fa-users{{else}}fa-phone{{/if}}"></i>
@@ -75,10 +76,10 @@
   </button>
   {{/if}}
 
-  {{!-- La striscia di notifica: scende dall'alto e sta sopra allo schermo,
-        quindi si vede anche dentro un'App. Il contesto la mette solo quando
-        c'e' qualcosa di non letto e il telefono e' sbloccato — le viste che
-        coprono tutto lo schermo escono prima. --}}
+  {{!-- The notification banner: it drops from the top and sits above the
+        screen, so it shows inside an app too. The context sets it only
+        when something is unread and the phone is unlocked: the views that
+        cover the whole screen leave earlier. --}}
   {{#if banner}}
   <button type="button" class="agent-banner {{banner.genre}}" data-action="bannerOpen"
           data-number="{{banner.number}}" data-when="{{banner.when}}"
@@ -96,28 +97,28 @@
   </button>
   {{/if}}
 
-  {{!-- Il saluto sta qui, nell'accensione: nella barra di stato veniva
-        troncato dopo tre parole e non lo leggeva nessuno. --}}
+  {{!-- The greeting lives here, in the boot: in the status bar it was cut
+        after three words and nobody read it. --}}
   <div class="agent-boot" aria-hidden="true">
     <span class="agent-boot-text">{{welcomeBack}}</span>
     <span class="agent-boot-bar"></span>
   </div>
 
-  {{!-- ====================== PRIMA ACCENSIONE ====================== --}}
-  {{!-- Un telefono nuovo chiede. Cinque passi, e ogni passo e' un pezzo di
-        una schermata che esiste gia' — Impostazioni e Casa — chiesto una
-        volta invece che lasciato da cercare.
+  {{!-- ========================= FIRST BOOT ========================= --}}
+  {{!-- A new phone asks. Five steps, and each step is a piece of a screen
+        that already exists (Settings and House) asked once instead of
+        left to be found.
 
-        I tasti dei temi e degli sfondi sono quelli veri: scrivono subito,
-        e qui si mostrano e basta. --}}
+        The theme and wallpaper buttons are the real ones: they write at
+        once, and here they are only shown. --}}
 {{> "modules/cprx-agent/templates/phone/setup.hbs"}}
 
-  {{!-- ======================= SCHERMATA DI BLOCCO =================== --}}
+  {{!-- ========================= LOCK SCREEN ======================== --}}
 {{> "modules/cprx-agent/templates/phone/lock.hbs"}}
 
   {{!-- ============================ HOME ============================ --}}
-  {{!-- Tre pagine affiancate dentro una pista che scorre in orizzontale.
-        Il contenitore non scorre mai in verticale: scorre la pagina. --}}
+  {{!-- Three pages side by side inside a track that slides horizontally.
+        The container never scrolls vertically: the page does. --}}
 {{> "modules/cprx-agent/templates/phone/home.hbs"}}
 
   {{!-- ============================= BANCA =========================== --}}
@@ -127,17 +128,17 @@
 {{> "modules/cprx-agent/templates/phone/housing.hbs"}}
 
   {{!-- =============================== QG ============================== --}}
-  {{!-- Il Quartier Generale della squadra, dal DLC «Non c'e' Posto Come
-        Casa». Il conto dei PMQG e' della squadra e lo tiene il master: da
-        qui si propone una spesa, e si dice se ci vivi. --}}
+  {{!-- The crew's Headquarters, from the DLC «Non c'è Posto Come Casa».
+        The HQIP balance belongs to the crew and the master keeps it: from
+        here you propose a purchase, and say whether you live there. --}}
 {{> "modules/cprx-agent/templates/phone/hq.hbs"}}
 
   {{!-- ========================== CORP LINK ========================== --}}
-  {{!-- Il portale dipendenti. **Qui dentro non si scrive niente**: la
-        Corporazione e il livello del badge li assegna il master dalla
-        console, avvisi, accessi e incarichi stanno nell'archivio aziendale.
-        L'unica linguetta che non legge l'archivio e' quella dei benefit,
-        che si ricavano da dove stanno gia'. --}}
+  {{!-- The employee portal. **Nothing is written in here**: the
+        Corporation and badge level are assigned by the master from the
+        console, notices, access areas and gigs live in the company
+        archive. The only tab that does not read the archive is benefits,
+        derived from where they already live. --}}
 {{> "modules/cprx-agent/templates/phone/corp.hbs"}}
 
   {{!-- ========================= REPUTAZIONE ========================= --}}
@@ -164,7 +165,7 @@
   {{!-- ========================== CONVERSAZIONE ====================== --}}
 {{> "modules/cprx-agent/templates/phone/conversation.hbs"}}
 
-  {{!-- ========================== NUOVO GRUPPO ======================= --}}
+  {{!-- ========================== NEW GROUP ========================= --}}
 {{> "modules/cprx-agent/templates/phone/newGroup.hbs"}}
 
   {{!-- ============================ TELEFONO ========================= --}}
@@ -217,10 +218,9 @@
 {{> "modules/cprx-agent/templates/phone/brainwasher.hbs"}}
 
   {{!-- ========================== ELFTRACKER ======================== --}}
-  {{!-- Elflines Online con le regole del manuale: un elfo e' un
-        personaggio di Cyberpunk RED senza Ruolo, Rango da 0 a 10. La
-        creazione tiene il conto dal vivo (`data-elo-crea`), il resto e' una
-        scheda a quattro linguette. --}}
+  {{!-- Elflines Online with the rulebook's rules: an elf is a Cyberpunk
+        RED character without a Role, Rank 0 to 10. Creation keeps a live
+        count (`data-elo-create`), the rest is a sheet with four tabs. --}}
 {{> "modules/cprx-agent/templates/phone/elflines.hbs"}}
 
   {{!-- =========================== BIG IAAA ========================= --}}
@@ -233,10 +233,10 @@
 {{> "modules/cprx-agent/templates/phone/patchpro.hbs"}}
 
   {{!-- ====================== BRAINDANCE PLAYER ==================== --}}
-  {{!-- Il riproduttore. La libreria e' l'archivio condiviso filtrato sul
-        proprio numero: qui non si scrive niente, come nell'NCPD. I filtri
-        sensoriali sono etichette — finiscono nella carta in chat, e cosa
-        vogliano dire lo decide il tavolo. --}}
+  {{!-- The player. The library is the shared archive filtered on your own
+        number: nothing is written here, as in the NCPD. The sensory
+        filters are labels: they end up in the chat card, and what they
+        mean is for the table to decide. --}}
 {{> "modules/cprx-agent/templates/phone/braindance.hbs"}}
 
   {{!-- =========================== INCARICHI ======================== --}}
@@ -248,9 +248,9 @@
 
 {{> "modules/cprx-agent/templates/phone/form.hbs"}}
 
-  {{!-- Il dock: quattro tessere fisse sotto lo schermo, come su un telefono.
-        Sta fuori dai blocchi delle viste, quindi legge dal contesto comune —
-        la stessa regola della barra di stato. --}}
+  {{!-- The dock: four fixed tiles under the screen, as on a phone. It
+        sits outside the view blocks, so it reads from the common context:
+        the same rule as the status bar. --}}
   {{#if dock}}
   <nav class="agent-dock">
     {{#each dock}}

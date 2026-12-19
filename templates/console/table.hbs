@@ -41,8 +41,8 @@
       {{/each}}
     </ul>
 
-    {{!-- La reputazione: una riga per persona. Il motivo si scrive, e
-          finisce nel registro del sistema insieme al numero. --}}
+    {{!-- Reputation: one row per person. The reason is written, and ends
+          up in the system's ledger with the number. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.RepTitle"}}</span>
       <span class="agent-rule"></span>
@@ -66,8 +66,9 @@
       </label>
       <div class="agent-form-actions">
         <button type="button" data-action="repMove" data-id="{{this.id}}" data-how-much="-1">−1</button>
-        {{!-- Tre tasti uguali: togliere e dare REP sono la stessa decisione,
-              e un +1 pieno accanto a un −1 vuoto suggeriva quale premere. --}}
+        {{!-- Three identical buttons: taking and giving REP are the same
+              decision, and a full +1 next to an empty −1 suggested which
+              to press. --}}
         <button type="button" data-action="repMove"
                 data-id="{{this.id}}" data-how-much="1">+1</button>
         <button type="button" data-action="repMove"

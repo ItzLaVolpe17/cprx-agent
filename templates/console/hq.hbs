@@ -8,8 +8,8 @@
     </div>
 
     {{#if hqEnabled}}
-    {{!-- I punti della squadra. Si danno insieme ai PM della colonna Gruppo,
-          in pari quantita': il tasto da 40 e' l'esempio del manuale. --}}
+    {{!-- The crew's points. They are given with the IP of the Crew column,
+          in equal amount: the 40 button is the rulebook's example. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqPoints"}} · {{pmqg}}</span>
       <span class="agent-rule"></span>
@@ -37,8 +37,8 @@
     </div>
     {{/if}}
 
-    {{!-- Le proposte dei giocatori. Approvare e' comprare a nome di chi ha
-          proposto; una proposta che adesso non passa dice perche'. --}}
+    {{!-- The players' proposals. Approving is buying on behalf of whoever
+          proposed; a proposal that cannot pass right now says why. --}}
     {{#if haProposals}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqProposals"}}</span>
@@ -120,7 +120,7 @@
     </ul>
     </details>
 
-    {{!-- Chi ci vive: la Riduzione dell'Affitto vale solo per loro. --}}
+    {{!-- Who lives there: the Rent Reduction applies only to them. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqWhoUsLives"}}</span>
       <span class="agent-rule"></span>
@@ -155,7 +155,7 @@
     <p class="agent-note agent-arena-notice">{{localize "CPRX.HqWithoutAccess"}}</p>
     {{/unless}}
 
-    {{!-- Com'e' fatto: la scheda del QG del manuale. Si scrive una volta. --}}
+    {{!-- What it is like: the rulebook's HQ sheet. Written once. --}}
     <details class="agent-console-fold">
     <summary>{{localize "CPRX.HqSheet"}}</summary>
     <label class="agent-field">

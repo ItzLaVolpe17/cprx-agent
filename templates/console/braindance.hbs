@@ -35,8 +35,8 @@
         <span class="agent-field-name">{{localize "CPRX.BdDuration"}}</span>
         <input type="number" name="bdDuration" min="1" step="1" value="{{sheet.duration}}" />
       </label>
-      {{!-- Zero vuol dire «quello del genere»: un BD nero aggiunto senza
-            toccare il campo chiede comunque la prova. --}}
+      {{!-- Zero means «the kind's own»: a black BD added without touching the
+            field still asks for the check. --}}
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.BdDv"}}</span>
         <input type="number" name="bdDv" min="0" step="1" value="{{sheet.dv}}"

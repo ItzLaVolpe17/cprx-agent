@@ -1,8 +1,8 @@
 /* ------------------------------------------------------------------ */
-/* Console del master: guida, avviso del tavolo, azioni con la scritta  */
+/* Master console: guide line, table notice, labelled actions           */
 /* ------------------------------------------------------------------ */
 
-/* Una riga sotto le linguette che dice a cosa serve quella aperta. */
+/* A line under the tabs saying what the open one is for. */
 .cprx-agent .agent-console-guide {
   margin: 0;
   padding: 0.55rem 0.85rem;
@@ -20,7 +20,7 @@
   margin-right: 0.3rem;
 }
 
-/* Il tavolo vuoto: un avviso con il tasto per riempirlo. */
+/* The empty table: a notice with the button to fill it. */
 .cprx-agent .agent-console-notice {
   display: flex;
   align-items: center;
@@ -39,9 +39,8 @@
 }
 .cprx-agent .agent-console-notice > span { flex: 1 1 12rem; }
 
-/* Una fila di tasti con la scritta: vanno a capo invece di stringersi in
-   icone mute. Pesa quanto basta a battere la larghezza piena di Foundry
-   (trappola 32). */
+/* A row of labelled buttons: they wrap instead of shrinking into mute
+   icons. It weighs enough to beat Foundry's full width (trap 32). */
 .cprx-agent .agent-actions-row {
   display: flex;
   flex-wrap: wrap;
@@ -58,7 +57,7 @@
   font-size: 0.78rem;
 }
 
-/* Le parti che si configurano una volta stanno piegate. */
+/* The parts configured once stay folded. */
 .cprx-agent .agent-console-fold {
   border: 1px dashed var(--agent-separator);
   padding: 0.35rem 0.7rem 0.6rem;
@@ -79,7 +78,7 @@
 .cprx-agent .agent-console-fold[open] > summary { color: var(--app-tint, var(--agent-accent)); }
 .cprx-agent .agent-console-fold > * + * { margin-top: 0.15rem; }
 
-/* Un tasto che e' solo testo, dentro un titolo di sezione. */
+/* A button that is only text, inside a section title. */
 .cprx-agent .agent-shell button.agent-button-text {
   flex: 0 0 auto;
   width: auto;
@@ -88,8 +87,8 @@
   white-space: nowrap;
 }
 
-/* Un campo di testo a tutta riga non deve sbordare: il padding si conta
-   dentro la larghezza, non in più. */
+/* A full-row text field must not overflow: the padding counts inside the
+   width, not on top of it. */
 .cprx-agent .agent-shell input[type="text"],
 .cprx-agent .agent-shell input[type="number"],
 .cprx-agent .agent-shell textarea {
@@ -101,11 +100,11 @@
 /* La console, sobria                                                  */
 /* ------------------------------------------------------------------ */
 
-/* Un colore solo: un bianco appena caldo. I tasti pieni, la voce accesa
-   e i titoli di sezione lo prendono da qui, senza competere con il verde
-   della banca o il blu dell'NCPD. Pesa una classe in piu' di
-   `.agent-shell.app-console`, che e' la tinta della console vista dal
-   telefono (l'icona nella griglia di un GM). */
+/* One colour: a barely warm white. Full buttons, the lit entry and the
+   section titles take it from here, without competing with the bank's
+   green or the NCPD's blue. It weighs one class more than
+   `.agent-shell.app-console`, which is the console's tint as seen from
+   the phone (the icon in a GM's grid). */
 .cprx-agent .agent-shell.agent-console.app-console {
   --app-tint: #e8e6df;
   --app-on-tint: #121214;
@@ -116,9 +115,9 @@
   background-image: none;
 }
 
-/* Banca della console: un personaggio per riga, chiusa. Il triangolo di
-   serie del <summary> sparisce e al suo posto c'e' una freccia a destra
-   che gira quando la riga si apre. */
+/* Console bank: one character per row, closed. The <summary>'s default
+   triangle disappears, and in its place an arrow on the right turns when
+   the row opens. */
 .cprx-agent .agent-console .agent-account-row {
   padding: 0;
   border: 0;
@@ -156,13 +155,13 @@
 .cprx-agent .agent-account-inside > .agent-field-name { margin-top: 0.35rem; }
 .cprx-agent .agent-account-inside select { flex: 1 1 0; min-width: 0; }
 
-/* Nella console anche le cifre secondarie restano nel bianco del banco:
-   il ciano del quadro dell'Agent qui sarebbe un secondo colore. */
+/* In the console the secondary figures stay in the desk's white too: the
+   cyan of the Agent's dashboard would be a second colour here. */
 .cprx-agent .agent-console .agent-account-number-row { color: var(--agent-faint); }
 
-/* La console non e' un telefono: niente scocca tonda, niente filo rosso
-   in cima, niente parentesi quadre sui titoli. Sta dentro la cornice di
-   Foundry come qualunque altra finestra di lavoro. */
+/* The console is not a phone: no round shell, no red line on top, no
+   square brackets on titles. It sits inside Foundry's frame like any
+   other work window. */
 .cprx-agent .agent-shell.agent-console {
   border-radius: 0;
   box-shadow: none;
@@ -172,14 +171,14 @@
   content: none;
 }
 
-/* L'icona della bolla al centro: Foundry da' un margine a destra alle
-   icone dentro i bottoni, pensato per un'icona seguita da una scritta. */
-/* E non basta: la bolla eredita dalla targhetta una spaziatura fra le
-   lettere, e la spaziatura si aggiunge *dopo* ogni carattere — anche dopo
-   il glifo dell'icona, che finiva un pixel e mezzo a sinistra. Il riquadro
-   dell'icona era al centro, il disegno no: per questo una misura sui
-   riquadri diceva «centrato». L'icona adesso copre tutta la bolla e il
-   glifo si centra dentro con una griglia, senza spaziatura. */
+/* The bubble's icon in the centre: Foundry gives icons inside buttons a
+   right margin, meant for an icon followed by a label. */
+/* And that is not enough: the bubble inherits letter spacing from the
+   tag, and spacing is added *after* every character, the icon's glyph
+   included, which ended up a pixel and a half to the left. The icon's box
+   was centred, the drawing was not: that is why measuring the boxes said
+   «centred». The icon now covers the whole bubble and the glyph is centred
+   inside it with a grid, with no spacing. */
 /* v12-peso */
 #cprx-agent-button.cprx-button--floating {
   letter-spacing: 0;
@@ -205,10 +204,10 @@
 /* La console a due colonne                                            */
 /* ------------------------------------------------------------------ */
 
-/* A sinistra le voci scritte, a destra il lavoro. E il carattere e'
-   quello di Foundry, non quello dell'Agent: niente monospaziato, niente
-   maiuscole spaziate. Le regole sui bottoni e sulle etichette leggono
-   `--agent-mono` e `--agent-titles`, quindi basta ridefinire quelle due. */
+/* On the left the written entries, on the right the work. And the font is
+   Foundry's, not the Agent's: no monospace, no spaced capitals. The button
+   and label rules read `--agent-mono` and `--agent-titles`, so redefining
+   those two is enough. */
 .cprx-agent .agent-shell.agent-console {
   --console-font: var(--font-primary, "Signika", sans-serif);
   --agent-mono: var(--console-font);
@@ -238,12 +237,12 @@
 }
 .cprx-agent .agent-console-group:first-child { margin-top: 0.15rem; }
 
-/* Una voce e' una griglia a due colonne fisse — icona, scritta — e non un
-   flex: Foundry centra il contenuto di ogni bottone, e con il flex ogni
-   voce si centrava per conto suo, l'icona di «NCPD» piu' a destra di
-   quella di «Database Urbano». Con la griglia icone e scritte partono
-   tutte dallo stesso filo a sinistra, qualunque sia la lunghezza della
-   parola, e una scritta lunga va a capo invece di spingere l'icona. */
+/* An entry is a grid with two fixed columns (icon, label) and not a flex:
+   Foundry centres the content of every button, and with flex each entry
+   centred itself, the «NCPD» icon further right than the «City Database»
+   one. With the grid, icons and labels all start from the same left line
+   whatever the word's length, and a long label wraps instead of pushing
+   the icon. */
 .cprx-agent .agent-shell.agent-console button.agent-console-entry {
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr);
@@ -278,7 +277,7 @@
   overflow-wrap: anywhere;
   text-align: left;
 }
-/* Le richieste aperte accanto alla voce Banca. */
+/* The open requests next to the Bank entry. */
 .cprx-agent .agent-console-count {
   display: inline-block;
   min-width: 1.1rem;
@@ -292,7 +291,7 @@
   text-align: center;
 }
 
-/* Una richiesta di soldi nella console: chi e quanto, poi i due tasti. */
+/* A money request in the console: who and how much, then the two buttons. */
 .cprx-agent .agent-request-master {
   display: flex;
   align-items: center;
@@ -347,7 +346,7 @@
   color: rgba(232, 230, 223, 0.55);
 }
 
-/* Le etichette dell'Agent sono sigle da telefono: qui tornano parole. */
+/* The Agent's labels are phone abbreviations: here they become words again. */
 .cprx-agent .agent-console .agent-label,
 .cprx-agent .agent-console .agent-field-name,
 .cprx-agent .agent-console .agent-console-fold > summary,
@@ -363,7 +362,7 @@
   color: rgba(232, 230, 223, 0.7);
 }
 
-/* La bacheca di Garden vista dal banco. */
+/* The Garden board seen from the desk. */
 .cprx-agent .agent-console-post {
   display: flex;
   flex-direction: column;
@@ -412,15 +411,15 @@
   overflow-wrap: anywhere;
 }
 
-/* Sotto la testata della console il primo titolo di sezione non ha
-   bisogno del suo margine alto: quello serve a staccare due sezioni. */
+/* Under the console's header the first section title does not need its
+   top margin: that is there to separate two sections. */
 .cprx-agent .agent-console .agent-screen > .agent-section-row:first-child { margin-top: 0.1rem; }
 
 /* ------------------------------------------------------------------ */
-/* La posta del master: tre schermate, una alla volta                   */
+/* The master's mail: three screens, one at a time                      */
 /* ------------------------------------------------------------------ */
 
-/* Chi sei quando scrivi: una riga sola, il modulo solo per cambiarla. */
+/* Who you are when you write: a single line, the form only to change it. */
 .cprx-agent .agent-console .agent-mail-identity {
   display: flex;
   align-items: center;
@@ -438,11 +437,11 @@
 }
 .cprx-agent .agent-console .agent-mail-identity.open > * + * { margin-top: 0.45rem; }
 
-/* I PNG del master: chi parla dalla console. Non sono pillole come
-   Messaggi e Mail sotto — quelle scelgono cosa guardi, queste chi sei — e
-   per questo hanno un'altra faccia: il tondo con le iniziali, il nome, il
-   numero, come una scheda di rubrica. La scelta porta il filo d'accento a
-   sinistra; il pallino dice che a quel PNG e' arrivato qualcosa. */
+/* The master's NPCs: who speaks from the console. They are not pills like
+   Messages and Mail below (those choose what you look at, these who you
+   are), and so they have another face: the round initials, the name, the
+   number, like a contact card. The chosen one carries the accent line on
+   the left; the dot says something arrived for that NPC. */
 .cprx-agent .agent-console .agent-npc {
   display: flex;
   flex-direction: column;
@@ -515,8 +514,8 @@
   opacity: 0.7;
 }
 
-/* La barra in cima a una schermata: indietro a sinistra, il titolo, i
-   comandi della schermata a destra. */
+/* The bar at the top of a screen: back on the left, the title, the
+   screen's commands on the right. */
 .cprx-agent .agent-console .agent-mail-bar {
   display: flex;
   align-items: center;
@@ -534,7 +533,7 @@
   color: var(--agent-text);
 }
 
-/* «Nuovo messaggio»: il comando della schermata, in cima e intero. */
+/* «New message»: the screen's command, at the top and full width. */
 .cprx-agent .agent-shell.agent-console button.agent-mail-compose {
   flex: 0 0 auto;
   width: auto;
@@ -542,7 +541,7 @@
   padding: 0.45rem 0.9rem;
 }
 
-/* I passi del messaggio nuovo: un numero tondo e la domanda. */
+/* The steps of a new message: a round number and the question. */
 .cprx-agent .agent-console .agent-mail-step {
   display: flex;
   align-items: center;
@@ -563,7 +562,7 @@
   font-size: 0.75rem;
 }
 
-/* Una riga dell'elenco: tondo, nome e anteprima, ora a destra. */
+/* A list row: round initials, name and preview, time on the right. */
 .cprx-agent .agent-shell.agent-console button.agent-mail-row {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) auto;
@@ -590,7 +589,7 @@
 }
 .cprx-agent .agent-console .agent-mail-new .agent-entry-title { font-weight: 700; }
 
-/* La risposta sta sotto le bolle, staccata. */
+/* The reply sits under the bubbles, set apart. */
 .cprx-agent .agent-console .agent-mail-answer {
   display: flex;
   flex-direction: column;
@@ -602,7 +601,7 @@
 .cprx-agent .agent-console .agent-bubble-call { opacity: 0.75; font-style: italic; }
 .cprx-agent .agent-console .agent-bubble-image { max-width: 12rem; border-radius: 6px; }
 
-/* La chiamata del numero libero: sopra a qualunque scheda. */
+/* A call to one of the master's NPCs: above any tab. */
 .cprx-agent .agent-console-call {
   display: flex;
   align-items: center;

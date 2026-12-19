@@ -21,9 +21,9 @@
       {{/each}}
     </div>
 
-    {{!-- Una riga per App, dentro una scheda sola: la mattonella colorata a
-          sinistra porta la tinta dell'App, e il tasto a destra dice in una
-          parola cosa succede se lo premi. --}}
+    {{!-- One row per app, inside a single panel: the coloured tile on the
+          left carries the app's tint, and the button on the right says in
+          one word what happens if you press it. --}}
     {{#if empty}}
     <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
     {{else}}
@@ -39,8 +39,8 @@
         {{#if this.ofDefault}}
         <span class="agent-store-default">{{localize "CPRX.StoreOfDefault"}}</span>
         {{else if this.onlyMaster}}
-        {{!-- La mette il datore di lavoro, e al tavolo e' il master: in
-              catalogo si legge cosa fa, ma il tasto ce l'ha lui. --}}
+        {{!-- The employer installs it, and at the table that is the master: the
+              catalogue says what it does, but the button is theirs. --}}
         <span class="agent-store-default">{{localize "CPRX.StoreOnlyMaster"}}</span>
         {{else if ../canWrite}}
         {{#unless this.owned}}

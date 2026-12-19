@@ -1,10 +1,9 @@
 /* ------------------------------------------------------------------ */
 /* Elflines Online                                                     */
 /* ------------------------------------------------------------------ */
-/* Una scheda di personaggio in miniatura: lo stemma col Rango, la barra
-   verso il 10, le nove STAT in una griglia tre per tre, le abilita' con la
-   base gia' sommata. Tutto quello che e' un numero si legge come un
-   numero. */
+/* A character sheet in miniature: the crest with the Rank, the bar towards
+   10, the nine STATs in a three-by-three grid, the skills with the base
+   already added. Everything that is a number reads as a number. */
 .cprx-agent .agent-shell .agent-hero.agent-elf-hero {
   flex-direction: row;
   align-items: center;
@@ -216,8 +215,8 @@
 .cprx-agent .agent-elo-actions,
 .cprx-agent .agent-elo-foot { display: flex; flex-direction: column; gap: 0.4rem; flex: 0 0 auto; }
 
-/* Le righe degli elenchi di Elflines sono `<li>` nudi, non `.agent-entry`:
-   senza questo stanno incollate al bordo del pannello e una sopra l'altra. */
+/* Elflines list rows are bare `<li>`, not `.agent-entry`: without this
+   they stick to the panel's edge and to each other. */
 .cprx-agent .agent-elo-rows > li,
 .cprx-agent .agent-elo-two li,
 .cprx-agent .agent-elo-skill > li,

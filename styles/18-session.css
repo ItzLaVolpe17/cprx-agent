@@ -1,4 +1,4 @@
-/* --- Il riepilogo della sessione (console) ----------------------------- */
+/* --- The session summary (console) ------------------------------------- */
 
 .cprx-agent .agent-session-on { color: var(--agent-secondary, #35d0e0); }
 .cprx-agent .agent-session-down { color: var(--agent-critical, #ff4d5e); }

@@ -32,9 +32,9 @@
         <input type="text" name="corpTag" value="{{sheet.tag}}"
                placeholder="{{localize 'CPRX.CorpTagNote'}}" />
       </label>
-      {{!-- Le due chiavi che legge un genere solo: la soglia di un accesso e
-            la paga di un incarico. Stanno sempre nel modulo — nasconderle
-            avrebbe voluto dire un secondo modulo per ogni genere. --}}
+      {{!-- The two keys only one kind reads: an access area's threshold and a
+            gig's pay. They are always in the form: hiding them would have
+            meant a second form for every kind. --}}
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CorpLevelArea"}}</span>
         <input type="number" name="corpLevelArea" min="1" max="5" step="1" value="{{sheet.level}}" />
@@ -87,9 +87,9 @@
     </ul>
     {{/if}}
 
-    {{!-- I badge del tavolo, e qui si assegnano: Corporazione, livello,
-          sospensione, e l'App stessa. Un giocatore non si assume in Arasaka
-          da solo. --}}
+    {{!-- The table's badges, assigned here: Corporation, level, suspension,
+          and the app itself. A player does not hire themselves at
+          Arasaka. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.CorpBadgeTable"}}</span>
       <span class="agent-rule"></span>

@@ -15,9 +15,9 @@
     <p class="agent-note agent-arena-notice">{{localize "CPRX.TimeContactsEmpty"}}</p>
     {{/if}}
 
-    {{!-- ------------------------ il calendario ------------------------ --}}
-    {{!-- Lo stesso calendario dell'App dei giocatori: si tocca un giorno e
-          gli eventi si scrivono li', invece di battere una data a mano. --}}
+    {{!-- ------------------------- the calendar ------------------------- --}}
+    {{!-- The same calendar as the players' app: you touch a day and the
+          events are written there, instead of typing a date by hand. --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.TimeEvents"}}</span>
       <span class="agent-rule"></span>
@@ -73,14 +73,14 @@
         <span class="agent-field-name">{{localize "CPRX.FieldText"}}</span>
         <textarea name="calText" rows="3">{{sheet.text}}</textarea>
       </label>
-      {{!-- Il giorno e' quello toccato nella griglia. Si puo' spostare da
-            qui, per chi rinvia un evento senza riscriverlo. --}}
+      {{!-- The day is the one touched in the grid. It can be moved from
+            here, for whoever postpones an event without rewriting it. --}}
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.TimeFieldDay"}}</span>
         <input type="date" name="calDay" value="{{sheet.day}}" />
       </label>
-      {{!-- Chi lo vede. Le due voci dicono per esteso cosa succede: un
-            appunto del master non deve finire sul telefono di nessuno. --}}
+      {{!-- Who sees it. The two options say in full what happens: a master's
+            note must not end up on anyone's phone. --}}
       <label class="agent-field">
         <span class="agent-field-name">{{localize "CPRX.CalWhoItSees"}}</span>
         <select name="calVisibility">
@@ -130,7 +130,7 @@
     </button>
     {{/if}}
 
-    {{!-- ---------------------- far passare il tempo ---------------------- --}}
+    {{!-- ------------------------ passing time ------------------------- --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.TimeAdvance"}}</span>
       <span class="agent-rule"></span>
@@ -150,15 +150,16 @@
       <button type="button" class="agent-toggle{{#if monthsAuto}} on{{/if}}"
               data-action="timeAuto" aria-pressed="{{monthsAuto}}"></button>
     </div>
-    {{!-- La levetta da sola non dice in che stato sei: la riga sotto sì. --}}
+    {{!-- The switch alone does not say which state you are in: the line
+          below does. --}}
     <p class="agent-note">
       {{#if monthsAuto}}{{localize "CPRX.TimeFeeAutoOn"}}
       {{else}}{{localize "CPRX.TimeFeeAutoOff"}}{{/if}}
     </p>
 
-    {{!-- La data a mano. Non fa scattare niente: spostare l'ambientazione
-          di trent'anni non e' trent'anni di affitto non pagato. Si fa una
-          volta a inizio campagna, quindi sta piegata. --}}
+    {{!-- The date by hand. It triggers nothing: moving the setting thirty
+          years is not thirty years of unpaid rent. It is done once at the
+          start of a campaign, so it stays folded. --}}
     <details class="agent-console-fold">
     <summary>{{localize "CPRX.TimeSet"}}</summary>
     <p class="agent-note">{{localize "CPRX.TimeSetNote"}}</p>
@@ -179,7 +180,7 @@
     </div>
     </details>
 
-    {{!-- -------------------- la coda del downtime -------------------- --}}
+    {{!-- ---------------------- the downtime queue --------------------- --}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.DtQueue"}}</span>
       <span class="agent-rule"></span>

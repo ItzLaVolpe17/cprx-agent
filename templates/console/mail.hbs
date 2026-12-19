@@ -1,8 +1,8 @@
   {{#if viewMasterMail}}
   <div class="agent-screen agent-mail">
-    {{!-- Chi parla da qui: i PNG del master, uno per pillola, col pallino
-          se gli e' arrivato qualcosa. Ognuno ha la sua posta; cambiare PNG
-          cambia tutto quello che sta sotto. --}}
+    {{!-- Who speaks from here: the master's NPCs, one card each, with the
+          dot if something arrived for them. Each has their own mail;
+          changing NPC changes everything below. --}}
     {{#if haNpc}}
     <div class="agent-npc">
       <span class="agent-npc-title">{{localize "CPRX.NpcSpeakHow"}}</span>
@@ -62,8 +62,8 @@
     {{/if}}
 
     {{#if configured}}
-    {{!-- Messaggi e mail: due archivi diversi anche sul telefono di chi
-          riceve, e qui due linguette. --}}
+    {{!-- Messages and mail: two separate archives on the recipient's phone
+          too, and two tabs here. --}}
     <div class="agent-pills agent-console-modes">
       <button type="button" class="agent-pill {{#unless modeMail}}active{{/unless}}"
               data-action="mailMode" data-mode="sms">
@@ -183,7 +183,7 @@
     {{else}}
     {{!-- ========================== MESSAGGI =========================== --}}
     {{#if mailThread}}
-    {{!-- Una conversazione aperta: si legge e si risponde, e basta. --}}
+    {{!-- An open conversation: you read and reply, nothing else. --}}
     <div class="agent-mail-bar" data-thread-open="{{conversation.key}}">
       <button type="button" class="agent-button-text" data-action="mailList">
         <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.MailBackConsole"}}
@@ -261,7 +261,7 @@
     {{/if}}
 
     {{#if mailComposeView}}
-    {{!-- Un messaggio nuovo, in tre passi scritti: a chi, come, cosa. --}}
+    {{!-- A new message, in three written steps: to whom, how, what. --}}
     <div class="agent-mail-bar">
       <button type="button" class="agent-button-text" data-action="mailList">
         <i class="fa-solid fa-arrow-left"></i> {{localize "CPRX.Cancel"}}
@@ -318,8 +318,8 @@
     {{/if}}
 
     {{#if mailListView}}
-    {{!-- L'elenco: chi ti ha scritto e a chi hai scritto, dal piu' recente.
-          Il tasto per un messaggio nuovo sta sopra, dove si vede. --}}
+    {{!-- The list: who wrote to you and whom you wrote to, newest first.
+          The button for a new message sits above, where it is seen. --}}
     <button type="button" class="agent-primary agent-mail-compose" data-action="consoleMailNew">
       <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.MailNew"}}
     </button>

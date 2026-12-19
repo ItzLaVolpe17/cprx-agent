@@ -1,10 +1,10 @@
 /* ------------------------------------------------------------------ */
 /* Garden: un social vero                                              */
 /* ------------------------------------------------------------------ */
-/* La forma e' quella dei social a colonna: avatar a sinistra, nome in
-   grassetto e @handle tenue sulla stessa riga, il testo, la barra delle
-   azioni con le cifre accanto alle icone. Niente pannelli: le righe sono
-   separate da un filo, e il feed scorre da bordo a bordo. */
+/* The shape of a column social feed: avatar on the left, bold name and
+   faint @handle on the same line, the text, the action bar with the
+   figures next to the icons. No panels: rows are separated by a line, and
+   the feed runs edge to edge. */
 .cprx-agent .agent-x { --x-thread: color-mix(in srgb, var(--agent-text) 12%, transparent); --x-heart: #f91880; }
 
 .cprx-agent .agent-x-sheets {
@@ -185,8 +185,8 @@
 .cprx-agent .agent-x-in-reply-to { font-size: 0.82rem; color: var(--agent-faint); }
 .cprx-agent .agent-x-in-reply-to b { font-weight: 400; color: var(--agent-accent); }
 
-/* Il tasto per scrivere: galleggia in basso a destra. Sticky dentro lo
-   schermo che scorre, cosi' resta li' mentre il feed passa sotto. */
+/* The compose button: it floats bottom right. Sticky inside the scrolling
+   screen, so it stays there while the feed passes underneath. */
 .cprx-agent .agent-shell button.agent-x-fab {
   position: sticky;
   bottom: 0.2rem;
@@ -247,7 +247,7 @@
   z-index: 2;
 }
 .cprx-agent .agent-x-answer input { flex: 1 1 auto; min-width: 0; border-radius: 999px; padding-left: 0.9rem; }
-/* Il contatore: un anello che si riempie, e la cifra di quanti ne restano. */
+/* The counter: a ring that fills, and the figure of how many are left. */
 .cprx-agent .agent-x-counter {
   display: grid;
   place-items: center;

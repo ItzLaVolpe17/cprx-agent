@@ -1,12 +1,11 @@
-{{!-- La console del master. Non e' un Agent e non deve sembrarlo: e' un
-      pannello di lavoro. Linguette, una riga che dice a cosa serve quella
-      aperta, e il contenuto — niente barra di stato, niente scocca tonda,
-      niente vetro. --}}
+{{!-- The master console. It is not an Agent and must not look like one:
+      it is a work panel. Tabs, a line saying what the open one is for,
+      and the content: no status bar, no round shell, no glass. --}}
 <div class="agent-shell agent-console app-{{appCurrent}}">
 
-  {{!-- A sinistra le voci, scritte: si leggono senza dover riconoscere
-        un'icona. Due gruppi — quello che si usa a ogni sessione e gli
-        archivi che si compilano a tavolo fermo. --}}
+  {{!-- On the left the entries, written out: they read without having to
+        recognise an icon. Two groups: what is used every session, and the
+        archives filled in while the table is idle. --}}
   <nav class="agent-console-side">
     {{#each groups}}
     <span class="agent-console-group">{{this.title}}</span>
@@ -20,15 +19,16 @@
   </nav>
 
   <section class="agent-console-body">
-  {{!-- Dove sei e a cosa serve, in due righe. E, dove serve, il promemoria
-        che il tavolo e' vuoto: quasi tutto qui lavora sui personaggi che ci
-        sono dentro. Stanno fuori dalle viste, quindi leggono da `base`. --}}
+  {{!-- Where you are and what it is for, in two lines. And, where needed,
+        the reminder that the table is empty: almost everything here works
+        on the characters in it. They sit outside the views, so they read
+        from `base`. --}}
   <header class="agent-console-head">
     <h2>{{titleSheet}}</h2>
     <p class="agent-console-guide">{{guideSheet}}</p>
   </header>
-  {{!-- La chiamata del numero libero: sopra a qualunque scheda, perche'
-        squilla adesso e fra 45 secondi non squilla piu'. --}}
+  {{!-- A call to one of the master's NPCs: above any tab, because it
+        rings now and in 45 seconds it rings no more. --}}
   {{#if call}}
   <div class="agent-console-call {{#if call.inIncoming}}ring{{/if}}">
     <i class="fa-solid {{#if call.inIncoming}}fa-phone-volume{{else}}fa-phone{{/if}}"></i>
@@ -74,16 +74,16 @@
 {{> "modules/cprx-agent/templates/console/ziggurat.hbs"}}
 
   {{!-- ============================ CORP LINK ======================== --}}
-  {{!-- L'archivio aziendale e i badge del tavolo. **Corp Link si governa
-        tutta da qui**: nell'App non c'e' un solo tasto di scrittura, come
-        per il casellario NCPD. Tre generi in un archivio solo — avvisi,
-        accessi con la loro soglia, incarichi con la loro paga. --}}
+  {{!-- The company archive and the table's badges. **Corp Link is run
+        entirely from here**: the app has not a single write button, as
+        with the NCPD records. Three kinds in one archive: notices, access
+        areas with their threshold, gigs with their pay. --}}
 {{> "modules/cprx-agent/templates/console/corp.hbs"}}
 
-  {{!-- La libreria degli shard braindance. Quarto archivio condiviso, stessa
-        regola degli altri tre: cosa c'e' dentro una registrazione lo scrive
-        il master, e nel riproduttore non c'e' un tasto per aggiungerne.
-        Uno shard va «a chiunque» oppure a un numero solo. --}}
+  {{!-- The braindance shard library. Fourth shared archive, same rule as
+        the other three: what is inside a recording is written by the
+        master, and the player has no button to add one. A shard goes
+        «to anyone» or to a single number. --}}
 {{> "modules/cprx-agent/templates/console/braindance.hbs"}}
 
   {{!-- ============================== ARENA ========================== --}}
@@ -91,15 +91,15 @@
 
   {{!-- ============================== TEMPO ========================== --}}
   {{!-- ------------------------- quartier generale ----------------- --}}
-  {{!-- Il QG della squadra. Il conto dei PMQG, le proposte dei giocatori
-        da approvare, le dodici migliorie, chi ci vive, com'e' fatto.
-        Spento, c'e' solo l'interruttore. --}}
+  {{!-- The crew's HQ. The HQIP balance, the players' proposals to
+        approve, the twelve upgrades, who lives there, what it is like.
+        Switched off, there is only the switch. --}}
 {{> "modules/cprx-agent/templates/console/hq.hbs"}}
 
   {{!-- ------------------------- incarichi ------------------------- --}}
-  {{!-- Gli incarichi del tavolo: quelli che il master da' a tutta la
-        squadra o a un personaggio solo. Sul telefono stanno nell'App
-        Incarichi, accanto a quelli che ognuno si scrive da se'. --}}
+  {{!-- The table's gigs: the ones the master gives to the whole crew or
+        to a single character. On the phone they sit in the Gigs app, next
+        to the ones each player writes for themselves. --}}
 {{> "modules/cprx-agent/templates/console/gigs.hbs"}}
 
 {{> "modules/cprx-agent/templates/console/time.hbs"}}
@@ -108,9 +108,9 @@
 {{> "modules/cprx-agent/templates/console/effects.hbs"}}
 
   {{!-- ============================== SESSIONE ======================= --}}
-  {{!-- Cosa e' successo da quando la sessione e' cominciata. Si legge e
-        basta: ogni cosa da sistemare ha il tasto che porta alla sua scheda,
-        e il riepilogo si copia negli appunti della campagna. --}}
+  {{!-- What happened since the session began. It is only read: every
+        thing to sort out has the button that leads to its tab, and the
+        summary copies to the campaign's notes. --}}
 {{> "modules/cprx-agent/templates/console/session.hbs"}}
 
   {{!-- ============================== TAVOLO ========================= --}}

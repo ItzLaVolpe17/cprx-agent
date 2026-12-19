@@ -1,10 +1,10 @@
 /* ------------------------------------------------------------------ */
-/* I passi numerati dentro l'Agent                                     */
+/* Numbered steps inside the Agent                                     */
 /* ------------------------------------------------------------------ */
-/* Lo stesso schema della posta del master: un modulo si legge come una
-   frase in tre pezzi — a chi, quanto, conferma — e il pezzo dopo compare
-   solo quando hai fatto quello prima. Il tondo col numero prende la tinta
-   dell'App; pieno quando il passo e' fatto, spento quando non tocca ancora. */
+/* The same scheme as the master's mail: a form reads like a sentence in
+   three pieces (to whom, how much, confirm) and the next piece appears
+   only once you have done the one before. The round number takes the
+   app's tint; full when the step is done, dimmed when it is not its turn. */
 .cprx-agent .agent-step {
   display: flex;
   align-items: center;
@@ -43,7 +43,7 @@
   flex: 0 0 auto;
 }
 
-/* Il passo fatto si richiude in una riga: chi hai scelto, e «Cambia». */
+/* A done step folds into one line: who you chose, and «Change». */
 .cprx-agent .agent-step-choice {
   display: flex;
   align-items: center;
@@ -69,7 +69,7 @@
   margin: 0;
 }
 
-/* Una riga della rubrica da toccare: tondo, nome, freccia. */
+/* A contact row to touch: round initials, name, arrow. */
 .cprx-agent .agent-shell button.agent-entry-open.agent-step-row,
 .cprx-agent .agent-shell button.agent-entry-open.agent-step-row:hover {
   flex-direction: row;
@@ -89,8 +89,8 @@
 .cprx-agent .agent-step-number { flex: 0 0 auto; }
 .cprx-agent .agent-step-number input { flex: 1 1 auto; min-width: 0; }
 
-/* La testa di una schermata a passi dentro un'App: torna indietro, e dice
-   cosa stai facendo. */
+/* The head of a step screen inside an app: goes back, and says what you
+   are doing. */
 .cprx-agent .agent-step-head {
   display: flex;
   align-items: center;
@@ -100,8 +100,8 @@
 
 .cprx-agent .agent-note.critical { color: var(--agent-critical, #ff4d5e); }
 
-/* MedScan: una voce del listino adesso e' un bottone da scegliere. Il
-   bottone della scocca la porterebbe al monospaziato e al centro. */
+/* MedScan: a price-list entry is now a button to choose. The shell's
+   button rule would turn it monospace and centred. */
 .cprx-agent .agent-shell button.agent-pricelist-entry {
   display: flex;
   flex-direction: column;
@@ -120,10 +120,10 @@
   color: var(--agent-text);
 }
 
-/* --- Incarichi: quelli che da' il master ------------------------------ */
-/* Una targhetta sotto il titolo dice a chi e' dato. Quello della squadra
-   prende la tinta dell'App, quello personale resta tenue: il primo e' una
-   cosa di tutti, il secondo un segreto fra te e il master. */
+/* --- Gigs: the ones the master gives ---------------------------------- */
+/* A tag under the title says whom it is given to. The crew's takes the
+   app's tint, the personal one stays faint: the first belongs to everyone,
+   the second is a secret between you and the master. */
 .cprx-agent .agent-gig-for {
   display: inline-flex;
   align-items: center;
@@ -143,8 +143,9 @@
   color: var(--agent-accent);
 }
 
-/* La console: una riga per incarico, e a destra la tendina dello stato che
-   scrive appena cambia. Il filo a sinistra dice lo stato a colpo d'occhio. */
+/* The console: one row per gig, and on the right the status dropdown that
+   writes as soon as it changes. The line on the left shows the status at
+   a glance. */
 .cprx-agent .agent-gig-console > .agent-entry {
   display: flex;
   align-items: center;

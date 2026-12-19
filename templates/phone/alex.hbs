@@ -44,8 +44,8 @@
     {{#if alexTooMany}}<p class="agent-note">{{localize "CPRX.TooManyResults"}}</p>{{/if}}
 
     {{else}}
-    {{!-- Prima di cercare: cosa c'e' dentro, e cosa hai cercato l'ultima
-          volta. Un campo vuoto e basta non lo dice. --}}
+    {{!-- Before searching: what is inside, and what you searched last time.
+          An empty field alone does not say it. --}}
     {{#if alexCategories.length}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.AlexCategories"}}</span>
