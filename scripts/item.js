@@ -1,7 +1,7 @@
 /**
- * L'oggetto Agent in inventario: chi ce l'ha, chi puo' averlo, quando
- * e' interno o bruciato.
- * Fino alla 0.20 stava in personaggio.js.
+ * The Agent item in the inventory: who has it, who can have it, when it is
+ * implanted or burnt.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -9,23 +9,23 @@ import {
 } from "./common.js";
 
 /**
- * L'Agent e' un oggetto: senza quello in inventario il telefono non ce
- * l'hai, e il tasto per aprirlo non deve nemmeno comparire.
+ * The Agent is an item: without it in the inventory you do not have the
+ * phone, and the button to open it must not even appear.
  *
- * Il nome e' l'unico appiglio: nel sistema l'Agent e' gear come tutto il
- * resto, e non porta niente che lo distingua a livello di dati.
+ * The name is the only handle: in the system the Agent is gear like
+ * everything else, and carries nothing that sets it apart in the data.
  *
- * Il confronto e' volutamente largo. Il sistema traduce i compendi con
- * babele, e nelle sue tabelle l'oggetto si chiama "Agent", "Agente",
+ * The match is deliberately broad. The system translates the compendiums
+ * with babele, and in its tables the item is called "Agent", "Agente",
  * "Agent Interno", "Agente interno", "Internal Agent", "Interner Agent",
- * "Agent wewnetrzny": un `\bagent\b` avrebbe fatto sparire il tasto a
- * tutti i tavoli che giocano in italiano. Vale anche per l'Agent interno,
- * che e' un Agent a tutti gli effetti.
+ * "Agent wewnetrzny": a `\bagent\b` would have made the button vanish at
+ * every table that plays in Italian. It also holds for the internal Agent,
+ * which is an Agent in every respect.
  */
 export const NAMES_AGENT = /agent/i;
-// Oggetti che hanno "Agent" nel nome ma non sono un Agent: il «Gioco
-// Segotari Agent» dei Compendi Extra e' una cartuccia da 20 E$, e con la sola
-// regola larga bastava averla in tasca per avere il telefono.
+// Items that have "Agent" in the name but are not an Agent: the «Gioco
+// Segotari Agent» of the Compendi Extra is a 20 E$ cartridge, and with the
+// broad rule alone having it in your pocket was enough to get the phone.
 const NAMES_NOT_AGENT = /\b(gioc[oh]i?|games?)\b/i;
 
 function eSubjectAgent(name) {
@@ -37,11 +37,10 @@ export function haSubjectAgent(actor) {
 }
 
 /**
- * Chi puo' aprire l'Agent di questo attore. Il master passa sempre: gli
- * serve poter guardare dentro il telefono di chiunque, anche di un NPC a
- * cui non ha mai messo l'oggetto in tasca. L'impostazione di mondo
- * `richiediOggetto` toglie del tutto il vincolo per i tavoli che l'Agent
- * lo danno per scontato.
+ * Who can open this actor's Agent. The GM always passes: they need to be
+ * able to look inside anyone's phone, even an NPC's they never put the item
+ * in the pocket of. The world setting `requestSubject` removes the
+ * constraint entirely for tables that take the Agent for granted.
  */
 export function canHaveAgent(actor) {
   if (!actor) return false;
@@ -62,7 +61,7 @@ export function agentDestroyed(actor) {
 
 const NAMES_CONCUSSION = /commozione|concussion/i;
 
-/** Pesca la ferita critica dai compendi. Se non c'e', restituisce null. */
+/** Fetches the critical injury from the compendiums. If it is not there, returns null. */
 export async function applyConcussion(actor) {
   for (const pack of game.packs.filter(p => p.documentName === "Item")) {
     let index;

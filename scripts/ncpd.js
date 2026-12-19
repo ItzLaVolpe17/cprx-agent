@@ -1,18 +1,18 @@
 /**
- * Il casellario dell'NCPD: lo scrive solo il GM.
- * Fino alla 0.20 stava in rete.js.
+ * The NCPD records: only the GM writes them.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
   MODULE
 } from "./common.js";
 
-/* --- NCPD: lo schedario del GM ---------------------------------------- */
+/* --- NCPD: the GM's records ------------------------------------------- */
 
 /**
- * Il casellario e' un'impostazione di mondo, non un compendio: ci scrive solo
- * il GM, lo legge chiunque abbia l'App. Chi non e' schedato non risulta —
- * l'App non inventa niente, e' il GM a decidere chi ci finisce dentro.
+ * The records are a world setting, not a compendium: only the GM writes
+ * them, anyone with the App reads them. Whoever is not on file does not
+ * show up — the App invents nothing, the GM decides who ends up in there.
  */
 export function records() {
   const data = game.settings.get(MODULE, "ncpdRecords");

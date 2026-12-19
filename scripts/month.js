@@ -1,6 +1,6 @@
 /**
- * Il primo del mese: il canone e gli abbonamenti.
- * Fino alla 0.20 stava in personaggio.js.
+ * The first of the month: the fee and the subscriptions.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -32,21 +32,22 @@ import {
 } from "./phone.js";
 
 /**
- * Riscuote il mese su tutti quelli in rubrica: canone e vitto. Chi non ha i
- * soldi **non va sotto zero** — gli si segna un mese di arretrato, e cosa
- * succede a chi non paga l'affitto a Night City lo decide il master.
+ * Collects the month from everyone in the contacts: fee and food. Whoever
+ * lacks the money **does not go below zero** — a month of arrears is noted,
+ * and what happens to someone who does not pay rent in Night City is up to
+ * the GM.
  *
- * Sta fuori dalla console perche' adesso ha due chiamanti: il tasto del
- * master e il calendario, quando il tempo del mondo scavalca il primo del
- * mese. Il conto e' lo stesso in tutti e due i casi.
+ * It lives outside the console because it now has two callers: the GM's
+ * button and the calendar, when world time passes the first of the month.
+ * The maths is the same in both cases.
  */
 export async function collectMonth({ reason = null } = {}) {
   let paid = 0;
   let defaulters = 0;
 
   for (const actor of listPlayers()) {
-    // Prima degli abbonamenti, e prima del `continue`: un Corporativo la casa
-    // non la paga, ma Brainwasher si'.
+    // Before the subscriptions, and before the `continue`: a Corporate does
+    // not pay for housing, but does pay for Brainwasher.
     await renewSubscriptions(actor);
 
     const status = statusHousing(actor);
@@ -81,11 +82,12 @@ export async function collectMonth({ reason = null } = {}) {
 }
 
 /**
- * Le App a canone (`mensile: true` in `APP_ACQUISTABILI`) si pagano ogni primo
- * del mese finche' sono installate. Il Calendario la scadenza la mostrava gia',
- * ma nessuno la riscuoteva. Chi non ha i soldi non va sotto zero, come per
- * l'affitto: l'abbonamento decade e l'App si disinstalla. Resta comprata —
- * reinstallarla paga il mese, ed e' cosi' che si riattiva.
+ * Subscription Apps (`monthly: true` in `APP_PURCHASABLE`) are paid every
+ * first of the month while installed. The Calendar already showed the due
+ * date, but nobody collected it. Whoever lacks the money does not go below
+ * zero, as with rent: the subscription lapses and the App is uninstalled.
+ * It stays bought — reinstalling it pays the month, and that is how it is
+ * reactivated.
  */
 async function renewSubscriptions(actor) {
   const installed = appInstalled(actor);
@@ -114,9 +116,9 @@ async function renewSubscriptions(actor) {
     });
   }
 
-  // L'abbonamento a Elflines Online non e' l'App: l'Elftracker si compra una
-  // volta, il gioco si paga ogni mese. Solo se l'account e' attivo, e solo
-  // se il vitto non lo comprende gia'.
+  // The Elflines Online subscription is not the App: the Elftracker is bought
+  // once, the game is paid every month. Only if the account is active, and
+  // only if the food does not already include it.
   const elo = statusElflines(actor);
   if (!elo || elo.old || !elo.subscription || eloSubscriptionIncluded(actor)) return;
   const reason = game.i18n.localize("CPRX.EloSubscriptionReason");
@@ -130,7 +132,7 @@ async function renewSubscriptions(actor) {
     });
     return;
   }
-  // L'oggetto intero, non solo la chiave: non conta che `setFlag` fonda.
+  // The whole object, not just the key: no relying on `setFlag` merging.
   await actor.setFlag(MODULE, "elflines", { ...actor.getFlag(MODULE, "elflines"), subscription: false });
   await markNotice(actor, {
     genre: "month",

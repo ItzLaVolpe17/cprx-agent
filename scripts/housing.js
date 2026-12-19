@@ -1,7 +1,7 @@
 /**
- * Casa e vitto: le tabelle, quelle del master, il Corporativo, e lo
- * stato della casa di un personaggio.
- * Fino alla 0.20 stava in personaggio.js.
+ * Housing and food: the tables, the GM's ones, the Corporate, and the
+ * state of a character's housing.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -14,9 +14,9 @@ import {
 /* --- casa e vitto ----------------------------------------------------- */
 
 /**
- * Gli alloggi del manuale, col canone mensile. Il Corporativo non paga: la
- * casa gliela da' l'azienda, ed e' anche il guinzaglio — se perde il posto
- * perde pure il tetto, ma quello e' un fatto da giocare, non da automatizzare.
+ * The rulebook's lodgings, with the monthly fee. The Corporate does not pay:
+ * the company provides the home, and it is also the leash — lose the job and
+ * you lose the roof too, but that is something to play, not to automate.
  */
 const LODGINGS = {
   cubicle: { label: "CPRX.HomeCubicle", fee: 200 },
@@ -26,7 +26,7 @@ const LODGINGS = {
   street: { label: "CPRX.HomeStreet", fee: 0 }
 };
 
-/** I livelli di vitto: quanto spendi al mese per mangiare. */
+/** The food levels: how much you spend a month on eating. */
 export const FOOD = {
   kibble: { label: "CPRX.FoodKibble", cost: 100 },
   generic: { label: "CPRX.FoodGeneric", cost: 500 },
@@ -34,20 +34,20 @@ export const FOOD = {
 };
 
 /**
- * Le tabelle qui sopra sono quelle del manuale, e restano dove sono: sono la
- * regola scritta. Ma non sono l'unica verita' — il master puo' aggiungere
- * alloggi e vitti suoi e cambiare i canoni di serie, e quello sta
- * nell'impostazione di mondo `casaExtra`:
+ * The tables above are the rulebook's, and they stay where they are: they
+ * are the written rule. But they are not the only truth — the GM can add
+ * lodgings and foods of their own and change the default fees, and that
+ * lives in the world setting `housingExtra`:
  *
- *   { alloggi: [{ chiave, nome, canone }], vitti: [...], canoni: { chiave: n } }
+ *   { lodgings: [{ key, name, fee }], foods: [...], fees: { key: n } }
  *
- * Una voce del manuale porta `etichetta` (chiave di lingua), una homebrew
- * porta `nome` (testo scritto dal master): `etichettaCasa()` risolve tutti e
- * due i casi, e nessun chiamante deve sapere quale dei due ha in mano.
+ * A rulebook entry carries `label` (a language key), a homebrew one
+ * carries `name` (text written by the GM): `labelHousing()` resolves both
+ * cases, and no caller needs to know which one it holds.
  *
- * **Nessuno legge piu' `ALLOGGI` e `VITTO` direttamente.** Si passa da
- * `alloggi()` e `vitti()`, altrimenti un canone cambiato dal master vale in
- * una schermata e non nell'altra.
+ * **Nobody reads `LODGINGS` and `FOOD` directly any more.** Go through
+ * `lodgings()` and `foods()`, otherwise a fee changed by the GM holds on
+ * one screen and not on the other.
  */
 export function housingExtra() {
   const data = game.settings.get(MODULE, "housingExtra") ?? {};
@@ -62,7 +62,7 @@ export async function writeHousingExtra(data) {
   return game.settings.set(MODULE, "housingExtra", { ...housingExtra(), ...data });
 }
 
-/** Il nome da mostrare: chiave di lingua per il manuale, testo per l'homebrew. */
+/** The name to show: a language key for the rulebook, text for homebrew. */
 export function labelHousing(def) {
   if (!def) return "";
   return def.label ? game.i18n.localize(def.label) : (def.name || "—");
@@ -77,7 +77,7 @@ function tableHousing(base, keyCost, list) {
     fuse[key] = {
       ...def,
       [keyCost]: Number.isFinite(offset) ? Math.max(0, offset) : def[keyCost],
-      // Il canone di serie serve alla console, per dire cosa e' stato cambiato.
+      // The default fee is for the console, to say what has been changed.
       base: def[keyCost]
     };
   }
@@ -99,7 +99,7 @@ export function foods() {
   return tableHousing(FOOD, "cost", "foods");
 }
 
-/** Il Corporativo ha casa e vitto pagati dall'azienda. */
+/** The Corporate has housing and food paid by the company. */
 const NAMES_CORPORATE = /corporate|corporativo|corpo\b/i;
 
 export function eCorporate(actor) {
@@ -122,8 +122,8 @@ export function statusHousing(actor) {
   const feeFull = corp ? 0 : tableLodgings[lodging].fee;
   const foodFull = corp ? 0 : tableFoods[food].cost;
 
-  // Il QG della squadra: la Riduzione vale per chi ci vive, il Sostegno
-  // Morale per tutti. Senza accesso al QG, nessuno dei due.
+  // The team's HQ: the Reduction applies to whoever lives there, Morale
+  // Support to everyone. Without access to the HQ, neither.
   const qg = statusHq();
   const force = hqInForce(qg);
   const inHq = !!status.inHq;
@@ -143,7 +143,7 @@ export function statusHousing(actor) {
     inHq,
     discount: (feeFull - fee) + (foodFull - foodCost),
     total: fee + foodCost,
-    // Quanti mesi il master ha segnato come non pagati.
+    // How many months the GM has marked as unpaid.
     arrears: Number(status.arrears) || 0,
     lastPayment: status.lastPayment ?? null
   };

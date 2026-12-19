@@ -1,6 +1,6 @@
 /**
- * Il Quartier Generale della squadra, dal DLC «Non c'e' Posto Come Casa».
- * Fino alla 0.20 stava in personaggio.js.
+ * The team's Headquarters, from the «Non c'è Posto Come Casa» DLC.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -11,30 +11,30 @@ import {
 } from "./character.js";
 
 /**
- * Il Quartier Generale, dal DLC «Non c'e' Posto Come Casa».
+ * The Headquarters, from the «Non c'è Posto Come Casa» DLC.
  *
- * La prima versione era inventata: punti per personaggio, quattro migliorie
- * di cui una (l'orto) che il manuale non ha, e uno sconto d'affitto di un
- * terzo che il manuale non dice. Adesso segue il DLC:
+ * The first version was made up: points per character, four upgrades one
+ * of which (the garden) the rulebook does not have, and a rent discount of
+ * a third the rulebook does not mention. Now it follows the DLC:
  *
- * - i **PMQG sono della squadra**, non di un personaggio: il GM li assegna
- *   insieme ai PM della colonna Gruppo, e si spendono con una decisione
- *   collettiva — nel modulo un giocatore **propone**, il master **approva**;
- * - le **migliorie sono dodici**, 40 PMQG l'una, ognuna si compra una volta
- *   e prende **un potenziamento** da 40. Due fanno eccezione: la Riduzione
- *   dell'Affitto prende un potenziamento per letto fino a raddoppiare i letti
- *   del QG, il Sostegno Morale fino a dieci;
- * - **i punti non tornano**: il manuale non prevede di smontare, e
- *   un'Autorimessa distrutta li perde per scritto. Togliere una miglioria
- *   dalla console e' una distruzione, non un rimborso;
- * - senza **accesso** al QG i benefici non valgono.
+ * - **HQ IP belong to the team**, not to a character: the GM awards them
+ *   together with the IP of the Group column, and they are spent by a
+ *   collective decision — in the module a player **proposes**, the GM **approves**;
+ * - **there are twelve upgrades**, 40 HQ IP each, each bought once and
+ *   taking **one enhancement** of 40. Two are exceptions: Rent Reduction
+ *   takes one enhancement per bed up to doubling the HQ's beds, Morale
+ *   Support up to ten;
+ * - **points do not come back**: the rulebook has no dismantling, and a
+ *   destroyed Garage loses them in writing. Removing an upgrade from the
+ *   console is a destruction, not a refund;
+ * - without **access** to the HQ the benefits do not apply.
  *
- * Del modulo fanno conti solo due migliorie, perche' sono le due che
- * toccano i soldi che il modulo tiene gia': la Riduzione dell'Affitto (per
- * chi vive nel QG, una categoria piu' in basso nella tabella degli alloggi)
- * e il Sostegno Morale (50 eb in meno di vitto a testa). Il resto sono
- * bonus a prove, guarigione, progetti: stanno scritti nell'App, e li
- * applica il tavolo — la stessa scelta del tempo morto.
+ * The module does the maths for only two upgrades, because they are the
+ * two that touch money the module already holds: Rent Reduction (for
+ * whoever lives in the HQ, one category lower in the lodgings table) and
+ * Morale Support (50 eb less food each). The rest are bonuses to checks,
+ * healing, projects: they are written in the App, and the table applies
+ * them — the same choice as downtime.
  */
 export const HQ_COST = 40;
 
@@ -53,7 +53,7 @@ export const HQ_UPGRADES = {
   studio: { boosts: 1 }
 };
 
-/** Quali livelli del Sostegno Morale rimpiazzano un livello piu' basso. */
+/** Which Morale Support levels replace a lower level. */
 const HQ_MORALE_REPLACES = { 4: 1, 8: 6, 9: 4 };
 export const HQ_DISCOUNT_MORALE = 50;
 const HQ_CAPSULE = 100;
@@ -61,8 +61,8 @@ const HQ_LOG_MAX = 40;
 export const HQ_PROPOSALS_MAX = 5;
 
 /**
- * Il QG come sta nell'impostazione di mondo `qg`, ripulito: chiavi che non
- * esistono fuori, potenziamenti tagliati al massimo, numeri interi.
+ * The HQ as it stands in the `hq` world setting, cleaned up: keys that do
+ * not exist dropped, enhancements cut to the maximum, whole numbers.
  */
 function cleanHq(data) {
   const d = (data && typeof data === "object") ? data : {};
@@ -89,7 +89,7 @@ function cleanHq(data) {
   };
 }
 
-/** Quanti potenziamenti prende una miglioria in questo QG. */
+/** How many enhancements an upgrade takes in this HQ. */
 export function boostsMax(qg, key) {
   const def = HQ_UPGRADES[key];
   if (!def) return 0;
@@ -97,9 +97,9 @@ export function boostsMax(qg, key) {
 }
 
 /**
- * I bonus del Sostegno Morale accesi con `n` potenziamenti. Alcuni livelli
- * rimpiazzano uno piu' basso (il 4 il primo, il 9 il quarto, l'8 il sesto):
- * restano solo quelli che nessuno ha rimpiazzato.
+ * The Morale Support bonuses switched on with `n` enhancements. Some levels
+ * replace a lower one (the 4 the first, the 9 the fourth, the 8 the sixth):
+ * only the ones nobody replaced remain.
  */
 export function bonusMorale(n) {
   const until = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
@@ -109,10 +109,10 @@ export function bonusMorale(n) {
 }
 
 /**
- * L'affitto «una categoria piu' in basso»: il canone piu' alto fra quelli
- * piu' bassi del tuo, saltando gli alloggi forniti dalla Corp e quelli a
- * zero. Chi sta gia' nel piu' economico paga quanto un Hotel a Capsule
- * ridotto, cioe' 100 eb, se pagava di piu'.
+ * The rent «one category lower»: the highest fee among those lower than
+ * yours, skipping lodgings provided by the Corp and those at zero. Whoever
+ * is already in the cheapest pays as much as a reduced Capsule Hotel, that
+ * is 100 eb, if they paid more.
  */
 export function feeReduced(fee, table) {
   if (!(fee > 0)) return fee;
@@ -123,14 +123,14 @@ export function feeReduced(fee, table) {
 }
 
 /**
- * Ogni cambiamento del QG e' un ordine, e passa da qui. Torna `{ qg }` con
- * il QG nuovo, o `{ errore }` con il motivo per cui non si puo'. Pura:
- * l'ora del registro arriva nell'ordine (`ora: { quando, mondo }`).
+ * Every change to the HQ is an order, and goes through here. Returns
+ * `{ hq }` with the new HQ, or `{ error }` with the reason it cannot be
+ * done. Pure: the log time comes in the order (`ora: { when, world }`).
  *
- * La Postazione di Lavoro ha una regola sua: se va persa, spendere PMQG in
- * altro prima di ricostruirla fa andare via il membro della squadra. Non
- * blocca — il manuale da' la scelta — ma l'ordine torna `avviso` e il
- * registro lo scrive.
+ * The Workstation has a rule of its own: if it is lost, spending HQ IP on
+ * anything else before rebuilding it makes the team member leave. It does
+ * not block — the rulebook gives the choice — but the order returns
+ * `notice` and the log records it.
  */
 export function opHq(hqData, order) {
   const qg = cleanHq(hqData);
@@ -189,8 +189,8 @@ export function opHq(hqData, order) {
       return { hq: qg };
     }
     case "leave": {
-      // La squadra rinuncia alla Postazione per sempre: il membro se ne va
-      // e la regola smette di pesare.
+      // The team gives up the Workstation for good: the member leaves
+      // and the rule stops weighing.
       if (!qg.workstationMissed) return { error: "nothing" };
       qg.workstationMissed = false;
       write({ type: "workstationAway" });
@@ -216,7 +216,7 @@ export function opHq(hqData, order) {
   return { error: "action" };
 }
 
-/** Un'App di serie sta sulla griglia se non vive dentro un'altra — e il QG solo se il tavolo lo usa. */
+/** A built-in App sits on the grid if it does not live inside another — and the HQ only if the table uses it. */
 export function appOfDefaultVisible(key, def) {
   if (def?.inside) return false;
   if (key === "hq") return statusHq().enabled;
@@ -227,7 +227,7 @@ export function statusHq() {
   return cleanHq(game.settings.get(MODULE, "hq"));
 }
 
-/** I benefici valgono solo se il tavolo usa il QG e la squadra ci puo' entrare. */
+/** The benefits apply only if the table uses the HQ and the team can get in. */
 export function hqInForce(qg = statusHq()) {
   return qg.enabled && qg.access;
 }
@@ -236,7 +236,7 @@ export async function writeHq(qg) {
   return game.settings.set(MODULE, "hq", cleanHq(qg));
 }
 
-/** Le proposte aperte di tutti i personaggi, le piu' vecchie prima. */
+/** Every character's open proposals, oldest first. */
 export function proposalsHq() {
   return game.actors.contents.flatMap(a => {
     const list = a.getFlag(MODULE, "hqProposals");
@@ -246,7 +246,7 @@ export function proposalsHq() {
   }).sort((a, b) => (a.when ?? 0) - (b.when ?? 0));
 }
 
-/** Una riga del registro del QG, scritta per chi la legge. */
+/** One row of the HQ log, written for whoever reads it. */
 export function textLogHq(r) {
   const name = r.key ? game.i18n.localize(`CPRX.Hq_${r.key}`) : "";
   const chi = r.who ? ` · ${r.who}` : "";
@@ -266,11 +266,11 @@ export function textLogHq(r) {
 }
 
 /**
- * Il QG della prima versione stava sulle schede: punti e migliorie di ogni
- * personaggio. Alla prima apertura dopo l'aggiornamento il postino li
- * raccoglie nel conto della squadra — le migliorie che esistono anche nel
- * manuale restano costruite, quelle doppie e l'orto (che il manuale non ha)
- * tornano in punti, e chi aveva la riduzione risulta vivere nel QG.
+ * The first version's HQ lived on the sheets: every character's points and
+ * upgrades. On the first opening after the update the postman gathers them
+ * into the team's account — upgrades that also exist in the rulebook stay
+ * built, duplicates and the garden (which the rulebook does not have) turn
+ * back into points, and whoever had the reduction is set as living in the HQ.
  */
 export async function migrateHqOld() {
   if (game.settings.get(MODULE, "hq")?.version) return;

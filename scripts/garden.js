@@ -1,6 +1,6 @@
 /**
- * Garden, il Data Pool locale, e Patch Pro, lo studio dietro.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Garden, the local Data Pool, and Patch Pro, the studio behind it.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -17,10 +17,10 @@ import {
 } from "./time.js";
 
 /**
- * Garden: il Data Pool locale. E' l'unico archivio condiviso su cui scrivono
- * **anche i giocatori**, e per questo i post non ci finiscono dritti — un
- * giocatore non puo' scrivere in un'impostazione di mondo. Passano dalla
- * stessa strada della posta: una busta, e il postino la deposita qui.
+ * Garden: the local Data Pool. It is the only shared archive that **players
+ * write to as well**, and that is why posts do not land in it directly — a
+ * player cannot write a world setting. They take the same road as the
+ * mail: an envelope, and the postman drops it here.
  */
 const GARDEN_MAX = 120;
 
@@ -44,25 +44,25 @@ async function writeGardenPatch(entries) {
     { entries: entries.slice(-GARDEN_MAX) });
 }
 
-/** Quanti commenti tiene un post: oltre, cadono i piu' vecchi. */
+/** How many comments a post keeps: beyond that, the oldest drop. */
 const GARDEN_COMMENTS_MAX = 40;
 
 /**
- * Tutto quello che cambia la bacheca passa da qui: pubblicare, commentare,
- * cancellare, il cuore. E' una funzione pura — prende le voci e un ordine,
- * torna le voci nuove, o `null` se non cambia niente — e la chiama solo chi
- * puo' scrivere l'impostazione di mondo: il postino per le buste dei
- * giocatori, il master direttamente dalla console.
+ * Everything that changes the board goes through here: posting, commenting,
+ * deleting, the heart. It is a pure function — it takes the entries and an
+ * order, returns the new entries, or `null` if nothing changes — and only
+ * those who can write the world setting call it: the postman for the
+ * players' envelopes, the GM directly from the console.
  *
- * Il permesso sta qui e non nei tasti, perche' alla busta si arriva anche
- * da macro: un giocatore cancella **solo quello che porta il suo numero**,
- * il master (`master: true`, che `consegna()` concede solo a una busta
- * scritta da un GM) cancella tutto.
+ * The permission lives here and not in the buttons, because the envelope
+ * can be reached from a macro too: a player deletes **only what carries
+ * their number**, the GM (`master: true`, which `deliver()` grants only to
+ * an envelope written by a GM) deletes everything.
  *
- * Ogni ordine e' idempotente — rifarlo non cambia niente — perche' una
- * busta in giacenza puo' passare due volte: dal postino che la trova
- * arrivando e dall'hook. Per questo il cuore porta lo stato voluto
- * (`acceso`) e non «inverti».
+ * Every order is idempotent — redoing it changes nothing — because an
+ * envelope in storage can go through twice: from the postman who finds it
+ * on arrival and from the hook. That is why the heart carries the wanted
+ * state (`on`) and not «toggle».
  */
 function opGarden(entries, op) {
   if (!Array.isArray(entries) || !op?.action) return null;
@@ -139,8 +139,9 @@ function opGarden(entries, op) {
 export const GARDEN_CHARS = 280;
 
 /**
- * Il nome di strada scritto come un @handle: minuscole, niente spazi. E'
- * solo il modo di scriverlo — il numero non c'entra e non si mostra.
+ * The street name written as an @handle: lower case, no spaces. It is
+ * only the way of writing it — the number has nothing to do with it and is
+ * not shown.
  */
 export function handleSocial(name) {
   const clean = String(name ?? "")
@@ -150,8 +151,8 @@ export function handleSocial(name) {
 }
 
 /**
- * Il colore dell'avatar, dal nome: lo stesso autore ha sempre lo stesso
- * colore, e un feed di tondi tutti uguali non fa riconoscere nessuno.
+ * The avatar color, from the name: the same author always has the same
+ * color, and a feed of identical circles lets nobody recognise anyone.
  */
 export function tintAvatar(name) {
   let h = 0;
@@ -159,12 +160,12 @@ export function tintAvatar(name) {
   return `hsl(${h % 360} 65% 62%)`;
 }
 
-/** Esegue un ordine sulla bacheca. Solo un GM: l'impostazione e' di mondo. */
+/** Runs an order on the board. GM only: the setting is a world one. */
 export function runGarden(op) {
   if (!game.user.isGm) return Promise.resolve(false);
-  // In coda: il postino e il master dalla console scrivono sulla stessa
-  // bacheca, e un ordine che legge prima che l'altro abbia scritto lo
-  // cancellerebbe.
+  // Queued: the postman and the GM from the console write to the same
+  // board, and an order that reads before the other has written would
+  // erase it.
   return inQueue("garden", async () => {
     const added = opGarden(gardenPatch(), op);
     if (!added) return false;
@@ -175,13 +176,13 @@ export function runGarden(op) {
 }
 
 /**
- * Chi ha scritto un post sa quando qualcuno gli risponde: un avviso sulla
- * sua scheda, che squilla. Lo scrive chi ha appena eseguito l'ordine — un
- * GM, il postino o il master dalla console — e un GM possiede ogni scheda.
- * Passa solo quando `opGarden()` ha cambiato qualcosa: un commento rifatto
- * due volte dalla giacenza non avvisa due volte. Non si avvisa chi commenta
- * il proprio post, ne' il master per i post firmati da lui: quelli li vede
- * nella console.
+ * Whoever wrote a post learns when someone replies: a notice on their
+ * sheet, which rings. It is written by whoever just ran the order — a GM,
+ * the postman or the GM from the console — and a GM owns every sheet.
+ * It goes through only when `opGarden()` changed something: a comment run
+ * twice from storage does not notify twice. Nobody is notified for
+ * commenting on their own post, nor the GM for posts signed by the GM:
+ * those show in the console.
  */
 async function notifyAuthorGarden(entries, op) {
   const post = entries.find(v => v.id === op.id);
@@ -197,9 +198,9 @@ async function notifyAuthorGarden(entries, op) {
 }
 
 /**
- * Un ordine sulla bacheca da un Agent. Un GM scrive e basta; un giocatore
- * manda una busta di servizio e la esegue il postino — la stessa strada
- * del post, per la stessa ragione.
+ * An order on the board from an Agent. A GM simply writes; a player sends
+ * a service envelope and the postman runs it — the same road as the post,
+ * for the same reason.
  */
 export async function sendGarden(actor, op) {
   const mio = numberOf(actor);

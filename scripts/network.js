@@ -1,8 +1,8 @@
 /**
- * La rete: numeri, PNG del master, banca e richieste, numero coperto,
- * l'ora di gioco, i gruppi, l'ufficio postale, ZPost, NCPD e le carte in chat.
+ * The network: numbers and who owns them, themes on the window root, who
+ * receives and who applies a message, and the GM's table list.
  *
- * Uno dei pezzi di `agent.js`: vedi «Struttura» in CLAUDE.md.
+ * One of the pieces of `agent.js`: see «Structure» in CLAUDE.md.
  */
 
 import {
@@ -21,7 +21,7 @@ export function prefixNumbers() {
   return raw || "555";
 }
 
-/** "5550142", "555 0142", "0142" diventano tutti "555-0142". */
+/** "5550142", "555 0142", "0142" all become "555-0142". */
 export function normalizeNumber(raw) {
   const figures = String(raw ?? "").replace(/\D/g, "");
   if (!figures) return "";
@@ -47,7 +47,7 @@ export function actorForNumber(raw) {
   return number ? (contactsNumbers().get(number) ?? null) : null;
 }
 
-/** Il nome da mostrare accanto a un numero: prima la rubrica, poi il mondo. */
+/** The name to show next to a number: first the contacts, then the world. */
 export function nameForNumber(actor, number) {
   const contact = readEntries(actor, "contacts")
     .find(v => v.number && normalizeNumber(v.number) === number);
@@ -56,9 +56,10 @@ export function nameForNumber(actor, number) {
 }
 
 /**
- * Il numero nasce dall'id dell'attore: cancellarlo e riassegnarlo restituisce
- * lo stesso, a meno che nel frattempo qualcuno non se lo sia preso. Con
- * `forza` si pesca a caso, per cambiare numero dopo che ti hanno scoperto.
+ * The number is born from the actor's id: deleting and reassigning it gives
+ * back the same one, unless someone took it in the meantime. With
+ * `strength` it is drawn at random, to change number after you were found
+ * out.
  */
 export async function assignNumber(actor, { strength = false } = {}) {
   if (!actor?.isOwner) return numberOf(actor);
@@ -66,8 +67,8 @@ export async function assignNumber(actor, { strength = false } = {}) {
 
   const used = contactsNumbers();
   used.delete(numberOf(actor));
-  // I numeri dei PNG del master non hanno una scheda, ma sono presi lo
-  // stesso: due capi con un numero solo vorrebbero dire posta a caso.
+  // The GM's NPC numbers have no sheet, but they are taken all the
+  // same: two ends sharing one number would mean mail delivered at random.
   for (const n of numbersMaster()) used.set(n, null);
 
   let seed = 0;
@@ -86,15 +87,14 @@ export async function assignNumber(actor, { strength = false } = {}) {
   return "";
 }
 
-/* --- chi riceve, chi applica ---------------------------------------- */
+/* --- who receives, who applies -------------------------------------- */
 
 /**
- * Tema e accento sulla radice della finestra. Le classi dei temi valgono
- * **solo** sull'elemento radice, quindi qui e non su un figlio.
+ * Theme and accent on the window's root. Theme classes apply **only** to
+ * the root element, so here and not on a child.
  *
- * La usano tutte e due le finestre: la console e' un Agent anche in questo,
- * e un banco del master col tema di serie mentre il tavolo gioca in verde
- * acido si vedeva subito che era un'altra cosa.
+ * Both windows use it: a GM desk in the default theme while the table
+ * plays in acid green was instantly recognisable as something else.
  */
 export function applyThemeTo(element) {
   if (!element) return;
@@ -110,7 +110,7 @@ export function applyThemeTo(element) {
   else element.style.removeProperty("--agent-accent");
 }
 
-/** Utenti che devono vedere il messaggio: i GM piu' i proprietari coinvolti. */
+/** Users who must see the message: the GMs plus the owners involved. */
 export function listeners(...actors) {
   const ids = new Set();
   for (const user of game.users) {
@@ -121,9 +121,9 @@ export function listeners(...actors) {
 }
 
 /**
- * Le conseguenze di un'App si scrivono sulla scheda di chi le subisce, e solo
- * un suo proprietario puo' farlo. Il messaggio arriva a tutti i client, quindi
- * serve eleggerne uno: il primo giocatore collegato, altrimenti il primo GM.
+ * An App's consequences are written on the sheet of whoever suffers them,
+ * and only one of its owners can do it. The message reaches every client,
+ * so one must be elected: the first connected player, otherwise the first GM.
  */
 export function applicantOf(actor) {
   if (!actor) return null;
@@ -138,12 +138,12 @@ export function touchToMe(actor) {
   return applicantOf(actor) === game.user.id;
 }
 
-/* --- la rubrica di lavoro del master ---------------------------------- */
+/* --- the GM's working table list -------------------------------------- */
 
 /**
- * Gli attori che il master gestisce sempre: bersagli dei pagamenti,
- * destinatari degli avvisi. E' un'impostazione di mondo perche' non
- * appartiene a nessun personaggio — la compila il master una volta.
+ * The actors the GM always manages: payment targets, notice recipients.
+ * It is a world setting because it belongs to no character — the GM fills
+ * it in once.
  */
 export function listPlayers() {
   const data = game.settings.get(MODULE, "listPlayers");

@@ -1,6 +1,6 @@
 /**
- * Gli incarichi del master.
- * Fino alla 0.20 stava in personaggio.js.
+ * The GM's gigs.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -11,14 +11,14 @@ import {
 } from "./network.js";
 
 /**
- * Gli incarichi del master. Stanno in un archivio di mondo e non sulle
- * schede, come il calendario: un incarico «per tutti» e' uno, e quando il
- * master lo chiude si chiude sul telefono di tutti — copiato su sei schede
- * sarebbero sei incarichi da tenere allineati. `per` vale `"*"` (tutto il
- * tavolo) o l'id di un attore (un incarico personale).
+ * The GM's gigs. They live in a world archive and not on the sheets, like
+ * the calendar: a gig «for everyone» is one gig, and when the GM closes it
+ * it closes on everyone's phone — copied onto six sheets it would be six
+ * gigs to keep in step. `for` is `"*"` (the whole table) or an actor's id
+ * (a personal gig).
  *
- * Gli incarichi che un giocatore si scrive da solo restano nel flag
- * `lavori` della sua scheda: sono appunti suoi, e il master non li tocca.
+ * The gigs a player writes for themselves stay in the `jobs` flag of their
+ * sheet: they are their own notes, and the GM does not touch them.
  */
 export const GIG_STATES = ["proposed", "progress", "done", "failed"];
 
@@ -36,7 +36,7 @@ export async function writeGigs(entries) {
   return game.settings.set(MODULE, "gigs", entries);
 }
 
-/** A chi arriva un incarico: tutto il tavolo, o la scheda a cui e' dato. */
+/** Who a gig reaches: the whole table, or the sheet it is given to. */
 export function recipientsGig(entry) {
   if (entry.for === "*") return listPlayers();
   const actor = game.actors.get(entry.for);

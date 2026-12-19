@@ -1,6 +1,6 @@
 /**
- * I gruppi: non hanno un registro, esistono nelle voci.
- * Fino alla 0.20 stava in rete.js.
+ * Groups: they have no register, they exist in the entries.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -10,18 +10,18 @@ import {
 /* --- i gruppi -------------------------------------------------------- */
 
 /**
- * Un gruppo **non ha un registro**. Esiste nelle voci: ogni SMS di gruppo
- * porta `idGruppo`, `nomeGruppo` e `membri`, e il filo si ricava leggendoli —
- * la stessa strada degli stati di una chiamata. Nessuna impostazione da
- * tenere allineata, nessuna scheda da possedere per creare un gruppo, e chi
- * riceve il messaggio riceve anche l'elenco di chi altro lo ha ricevuto.
+ * A group **has no register**. It exists in the entries: every group SMS
+ * carries `idGroup`, `nameGroup` and `members`, and the thread is derived by
+ * reading them — the same road as a call's states. No setting to keep in
+ * step, no sheet to own to create a group, and whoever receives the
+ * message also receives the list of who else received it.
  *
- * Il prezzo e' che l'elenco dei membri e' quello dell'**ultima voce**: chi
- * esce dal gruppo lo fa mandando una riga con l'elenco accorciato.
+ * The price is that the member list is the one of the **last entry**:
+ * leaving the group means sending a line with the shortened list.
  *
- * Nel filo un gruppo si indirizza con una chiave `g:<id>` invece che con un
- * numero. `stato.conversazione` e la mappa `letti` accettano tutte e due le
- * forme, perche' per loro sono solo stringhe.
+ * In the thread a group is addressed by a key `g:<id>` instead of a
+ * number. `status.conversation` and the `readMarks` map accept both forms,
+ * because to them they are just strings.
  */
 const PREFIX_GROUP = "g:";
 
@@ -37,15 +37,15 @@ export function idGroupFrom(key) {
   return eKeyGroup(key) ? key.slice(PREFIX_GROUP.length) : null;
 }
 
-/** I numeri di un gruppo, normalizzati e senza doppioni. */
+/** A group's numbers, normalized and without duplicates. */
 export function membersOf(entry) {
   const numbers = Array.isArray(entry?.members) ? entry.members : [];
   return [...new Set(numbers.map(n => normalizeNumber(n)).filter(Boolean))];
 }
 
 /**
- * Il nome che si mostra a un gruppo senza nome. Un gruppo puo' non averlo:
- * meglio "Gruppo · 4" che una riga vuota nell'elenco.
+ * The name shown for a group without a name. A group may not have one:
+ * better "Group · 4" than an empty row in the list.
  */
 export function nameGroupDefault(members) {
   return game.i18n.format("CPRX.GroupWithoutName", { howMany: members.length });
