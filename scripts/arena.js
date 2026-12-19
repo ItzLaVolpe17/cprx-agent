@@ -1,6 +1,6 @@
 /**
- * Digital Gladiator: la scheda del gladiatore e il duello.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Digital Gladiator: the gladiator's sheet and the duel.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -13,18 +13,18 @@ import {
 /* --- Digital Gladiator: la scheda e l'arena --------------------------- */
 
 /**
- * Il gladiatore e' un attore vero del mondo — un Solitario di Grado 4 fatto
- * col Pacchetto Completo: 62 punti STAT, 86 di Abilita', 2.550 E$ di
- * equipaggiamento, esplosivi esclusi. L'App non lo costruisce e non lo
- * valida: quelli sono conti da scheda, e la scheda del sistema li fa gia'.
- * Qui si tiene solo il collegamento.
+ * The gladiator is a real actor of the world — a Grade 4 Solo built with
+ * the Complete Package: 62 STAT points, 86 Skill points, 2,550 E$ of
+ * equipment, explosives excluded. The App neither builds nor validates it:
+ * those are sheet sums, and the system's sheet already does them. Only the
+ * link is kept here.
  */
 export function gladiatorOf(actor) {
   const id = actor?.getFlag(MODULE, "gladiator");
   return id ? (game.actors.get(id) ?? null) : null;
 }
 
-/** Il curriculum del gladiatore: una riga per duello, vinto o perso. */
+/** The gladiator's record: one row per duel, won or lost. */
 export function arenaHistory(actor) {
   const data = actor?.getFlag(MODULE, "arena");
   return Array.isArray(data) ? data : [];
@@ -40,9 +40,9 @@ export function arenaBalance(actor) {
 }
 
 /**
- * Numeri che stanno sulla scheda ma il cui percorso il sistema decide in
- * codice: si prova un elenco di candidati e si ripiega. Stessa idea di
- * `trovaEddies()`, e stesso motivo — `template.json` non li dichiara.
+ * Numbers that are on the sheet but whose path the system decides in
+ * code: a list of candidates is tried, then a fallback. Same idea as
+ * `findEddies()`, and same reason — `template.json` does not declare them.
  */
 function findNumber(actor, paths, fallback) {
   for (const keyPath of paths) {
@@ -71,17 +71,17 @@ export function sheetArena(actor) {
 }
 
 /**
- * Un duello e' uno scontro all'ultimo sangue fra due Solitari, e non si puo'
- * interrompere. Qui gira per round: iniziativa, poi ognuno tira addosso
- * all'altro finche' uno resta a zero.
+ * A duel is a fight to the death between two Solos, and cannot be
+ * interrupted. Here it runs in rounds: initiative, then each shoots at the
+ * other until one is at zero.
  *
- * ATTENZIONE: questo NON e' il combattimento di Cyberpunk RED. Le armi e le
- * abilita' vere stanno sulla scheda in posti che il sistema decide in
- * codice, e leggerle a tentativi sarebbe un modo elaborato di sbagliare.
- * Qui si tira sulle STAT — REF per colpire e schivare, un danno fisso
- * configurabile, l'armatura che assorbe — e il risultato e' una scazzottata
- * verosimile, non una simulazione. Chi vuole il combattimento vero fa
- * combattere i due gladiatori al tavolo e usa la modalita' arbitrata.
+ * WARNING: this is NOT Cyberpunk RED combat. The real weapons and skills
+ * sit on the sheet in places the system decides in code, and reading them
+ * by trial would be an elaborate way of getting it wrong. Here the rolls
+ * are on STATs — REF to hit and dodge, a fixed configurable damage, armor
+ * that absorbs — and the result is a believable brawl, not a simulation.
+ * Whoever wants real combat has the two gladiators fight at the table and
+ * uses the refereed mode.
  */
 const ARENA_ROUND_MAX = 20;
 
@@ -134,8 +134,8 @@ export async function resolveDuel(challenger, challenged, { damage = "2d6" } = {
     }
   }
 
-  // Nessuno a terra entro il tetto: vince chi sta meglio. Il tetto c'e'
-  // perche' due gladiatori corazzati e sfortunati girerebbero all'infinito.
+  // Nobody down within the cap: whoever is better off wins. The cap exists
+  // because two armored and unlucky gladiators would go round forever.
   if (!fallen) {
     const a = lives.get(uno.actor.id);
     const b = lives.get(due.actor.id);

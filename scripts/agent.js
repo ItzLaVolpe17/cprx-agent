@@ -1,10 +1,10 @@
 /**
  * Agent — Cyberpunk RED
- * Foundry VTT v12, sistema cyberpunk-red-core.
+ * Foundry VTT v12, cyberpunk-red-core system.
  *
- * Il punto d'ingresso del modulo, l'unico file nel manifest: impostazioni,
- * hook, il tasto, l'API. Il resto sta nei pezzi che importa, vedi
- * «Struttura» in CLAUDE.md.
+ * The module's entry point, the only file in the manifest: settings,
+ * hooks, the button, the API. The rest lives in the pieces it imports, see
+ * "Structure" in CLAUDE.md.
  */
 
 import {
@@ -91,7 +91,7 @@ export function redrawAll() {
 }
 
 Hooks.once("init", () => {
-  // I parziali delle viste: si caricano subito, le finestre li aspettano.
+  // The view partials: they load right away, the windows wait for them.
   loadPartials();
   game.settings.register(MODULE, "theme", {
     name: "CPRX.SettingTheme", hint: "CPRX.SettingThemeNote",
@@ -120,9 +120,9 @@ Hooks.once("init", () => {
   game.settings.register(MODULE, "positionButton", {
     name: "CPRX.SettingPosition", hint: "CPRX.SettingPositionNote",
     scope: "client", config: true, type: String,
-    // Di serie il tasto e' una bolla che si trascina dove da' meno
-    // fastidio: una barra di scene piena o uno schermo piccolo non sono
-    // posti dove decidere noi dove metterlo.
+    // By default the button is a bubble you drag where it bothers least:
+    // a full scene bar or a small screen are not places where we should
+    // decide where it goes.
     choices: {
       floating: "CPRX.PositionFloating",
       navigation: "CPRX.PositionNavigation",
@@ -131,9 +131,9 @@ Hooks.once("init", () => {
     default: "floating", onChange: () => insertButton()
   });
 
-  // Dove l'utente ha lasciato la bolla, in frazioni dello schermo e non in
-  // pixel: chi passa dal portatile al monitor grande la ritrova nello
-  // stesso angolo, non fuori dai bordi.
+  // Where the user left the bubble, in fractions of the screen and not in
+  // pixels: whoever moves from the laptop to the big monitor finds it in
+  // the same corner, not off the edges.
   game.settings.register(MODULE, "dotButton", {
     scope: "client", config: false, type: Object, default: {}
   });
@@ -143,25 +143,25 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: Boolean, default: false
   });
 
-  // La Vetrina legge sessanta compendi la prima volta che si apre: con la
-  // precarica lo fa in sottofondo poco dopo l'avvio. Chi ha una macchina
-  // lenta, o la Vetrina non la usa mai, la spegne.
+  // The Shop reads sixty compendia the first time it opens: with preloading
+  // it does so in the background shortly after startup. Whoever has a slow
+  // machine, or never uses the Shop, turns it off.
   game.settings.register(MODULE, "preloadShop", {
     name: "CPRX.SettingPreload", hint: "CPRX.SettingPreloadNote",
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  // Le righe di scansione e la spazzata luminosa sul vetro. Chi le trova
-  // fastidiose le spegne; con `prefers-reduced-motion` la spazzata si ferma
-  // da sola, senza toccare niente.
+  // The scan lines and the bright sweep on the glass. Whoever finds them
+  // annoying turns them off; with `prefers-reduced-motion` the sweep stops
+  // by itself, without touching anything.
   game.settings.register(MODULE, "scanlines", {
     name: "CPRX.SettingScanlines", hint: "CPRX.SettingScanlinesNote",
     scope: "client", config: true, type: Boolean, default: true,
     onChange: () => redrawAll()
   });
 
-  // L'Agent e' un oggetto: di serie serve averlo in inventario per aprirlo.
-  // Chi lo da' per scontato a tutti spegne questa e il vincolo sparisce.
+  // The Agent is an item: by default you need it in your inventory to open it.
+  // Tables that take it for granted for everyone turn this off and the constraint goes.
   game.settings.register(MODULE, "requestSubject", {
     name: "CPRX.SettingRequestSubject", hint: "CPRX.SettingRequestSubjectNote",
     scope: "world", config: true, type: Boolean, default: true,
@@ -200,8 +200,8 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: Boolean, default: true
   });
 
-  // Di serie spenta: coperto vuol dire coperto per tutti, GM compreso. Chi
-  // vuole tenere il tavolo sotto controllo la accende e vede i numeri veri.
+  // Off by default: hidden means hidden for everyone, GM included. Whoever
+  // wants to keep the table under control turns it on and sees the real numbers.
   game.settings.register(MODULE, "gmSeesHidden", {
     name: "CPRX.SettingGmHidden", hint: "CPRX.SettingGmHiddenNote",
     scope: "world", config: true, type: Boolean, default: false,
@@ -213,51 +213,51 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Number, default: 300
   });
 
-  // Il casellario dell'NCPD. Scrive solo il GM, dall'App stessa.
+  // The NCPD records. Only the GM writes them, from the console.
   game.settings.register(MODULE, "ncpdRecords", {
     scope: "world", config: false, type: Object, default: { entries: [] },
     onChange: () => redrawAll()
   });
 
-  // Oltre questa reputazione il nome gira da solo: non serve conoscerti
-  // per sapere chi sei. La tabella dei livelli sta in codice — e' il
-  // manuale — ma dove cade il confine della fama lo decide il tavolo.
+  // Beyond this reputation the name travels by itself: nobody needs to know
+  // you to know who you are. The level table lives in code — it is the
+  // rulebook — but where the edge of fame falls is the table's call.
   game.settings.register(MODULE, "repPublish", {
     name: "CPRX.SettingRepPublish", hint: "CPRX.SettingRepPublishNote",
     scope: "world", config: true, type: Number, default: 5,
     onChange: () => redrawAll()
   });
 
-  // Il giorno su cui cade `worldTime` zero: da qui il modulo ricava la data
-  // vera. Di serie il 2045, l'anno in cui comincia Cyberpunk RED.
+  // The day `worldTime` zero falls on: from here the module works out the
+  // real date. By default 2045, the year Cyberpunk RED begins.
   game.settings.register(MODULE, "dateZero", {
     name: "CPRX.SettingDateZero", hint: "CPRX.SettingDateZeroNote",
     scope: "world", config: true, type: String, default: "2045-01-01",
     onChange: () => redrawAll()
   });
 
-  // L'archivio aziendale di Corp Link: avvisi, accessi e incarichi. Terzo
-  // archivio condiviso dopo il casellario NCPD e il Database Urbano, e per
-  // la stessa ragione: quello che dice una Corporazione non e' di nessun
-  // personaggio.
+  // The Corp Link company archive: notices, accesses and assignments. The
+  // third shared archive after the NCPD records and the City Database, and
+  // for the same reason: what a Corporation says belongs to no
+  // character.
   game.settings.register(MODULE, "corpArchive", {
     scope: "world", config: false, type: Array, default: [],
     onChange: () => redrawAll()
   });
 
-  // La libreria degli shard braindance. Quarto archivio condiviso: quello
-  // che c'e' dentro una registrazione lo decide il master, non il telefono
-  // di chi se la mette in testa.
+  // The braindance shard library. The fourth shared archive: what is inside
+  // a recording is the master's call, not the phone of whoever puts it on
+  // their head.
   game.settings.register(MODULE, "bdArchive", {
     scope: "world", config: false, type: Array, default: [],
     onChange: () => redrawAll()
   });
 
-  // Gli incarichi del master: per tutto il tavolo o per un personaggio.
-  // Li scrive solo la console; l'App Incarichi li legge accanto a quelli
-  // che ogni giocatore si scrive da solo.
-  // Il Quartier Generale della squadra: PMQG, migliorie, chi lo ha. Lo
-  // scrive solo il master; i giocatori propongono dalle loro schede.
+  // The master's gigs: for the whole table or for one character.
+  // Only the console writes them; the Gigs App reads them next to the ones
+  // each player writes for themselves.
+  // The team's Headquarters: HQ points, upgrades, who has it. Only the
+  // master writes it; the players propose from their sheets.
   game.settings.register(MODULE, "hq", {
     scope: "world", config: false, type: Object, default: {},
     onChange: () => redrawAll()
@@ -268,84 +268,84 @@ Hooks.once("init", () => {
     onChange: () => redrawAll()
   });
 
-  // Il calendario condiviso: lo compila il master dalla console.
+  // The shared calendar: the master fills it in from the console.
   game.settings.register(MODULE, "calendar", {
     scope: "world", config: false, type: Object, default: { entries: [] },
     onChange: () => redrawAll()
   });
 
-  // Il canone che scatta col calendario. Prima il mese lo faceva partire
-  // solo il tasto del master, di proposito: un automatismo appeso
-  // all'orologio del mondo non succede mai, se il tempo non avanza. Adesso
-  // il tempo lo fa avanzare la console, quindi l'automatismo ha senso — ma
-  // il tasto resta, e questo interruttore lo spegne.
+  // The rent that triggers with the calendar. The month used to start only
+  // from the master's button, on purpose: an automation hung on the world
+  // clock never happens if time does not move. Now the console moves time,
+  // so the automation makes sense — but the button stays, and this switch
+  // turns the automation off.
   game.settings.register(MODULE, "monthsAuto", {
     name: "CPRX.SettingMonthsAuto", hint: "CPRX.SettingMonthsAutoNote",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => redrawAll()
   });
 
-  // Alloggi e vitto homebrew, piu' i canoni del manuale cambiati dal master.
+  // Homebrew housing and food, plus the rulebook rents changed by the master.
   game.settings.register(MODULE, "housingExtra", {
     scope: "world", config: false, type: Object,
     default: { lodgings: [], foods: [], fees: {} },
     onChange: () => redrawAll()
   });
 
-  // Il Corporativo ha casa e vitto pagati dall'azienda: si riconosce dal
-  // ruolo sulla scheda. Chi non vuole l'automatismo la spegne e assegna la
-  // casa a mano dalla spunta sull'Agent.
+  // The Corporate has housing and food paid by the company: recognized by the
+  // role on the sheet. Whoever does not want the automation turns it off and
+  // assigns housing by hand from the tick on the Agent.
   game.settings.register(MODULE, "corpFree", {
     name: "CPRX.SettingCorpFree", hint: "CPRX.SettingCorpFreeNote",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => redrawAll()
   });
 
-  // Il danno di un colpo in arena. Non e' l'arma vera del gladiatore: e'
-  // la taratura dello scontro, e si cambia se i duelli durano troppo.
+  // The damage of one hit in the arena. It is not the gladiator's real weapon:
+  // it is the tuning of the fight, and it is changed if duels last too long.
   game.settings.register(MODULE, "damageArena", {
     name: "CPRX.SettingDamageArena", hint: "CPRX.SettingDamageArenaNote",
     scope: "world", config: true, type: String, default: "2d6"
   });
 
-  // Il Database Urbano di Ziggurat. Ci scrive il master, dalla console.
+  // Ziggurat's City Database. The master writes it, from the console.
   game.settings.register(MODULE, "zigguratDb", {
     scope: "world", config: false, type: Object, default: { entries: [] },
     onChange: () => redrawAll()
   });
 
-  // La bacheca di Garden: il Data Pool locale del tavolo. E' l'unico
-  // archivio condiviso su cui scrivono anche i giocatori — ma non
-  // direttamente: i post passano dalla busta e li deposita il postino.
+  // The Garden board: the table's local Data Pool. It is the only shared
+  // archive the players write too — but not directly: the posts travel in
+  // an envelope and the postman files them.
   game.settings.register(MODULE, "gardenPatch", {
     scope: "world", config: false, type: Object, default: { entries: [] },
     onChange: () => redrawAll()
   });
 
-  // Le corse di Roach Race: aperte, puntate e corse. Le scrive il postino,
-  // come la bacheca di Garden, e ne tiene poche — servono l'ultima e quella
-  // in corso, il resto e' storia che sta gia' nelle statistiche di ognuno.
+  // The Roach Race races: open, bets and runs. The postman writes them, like
+  // the Garden board, and keeps few — the last one and the one running are
+  // needed, the rest is history already in everyone's statistics.
   game.settings.register(MODULE, "roachRaces", {
     scope: "world", config: false, type: Object, default: { races: [] },
     onChange: () => redrawAll()
   });
 
-  // La rubrica di lavoro del master: gli attori che gestisce sempre.
+  // The master's working list: the actors at the table.
   game.settings.register(MODULE, "listPlayers", {
     scope: "world", config: false, type: Object, default: { ids: [] },
     onChange: () => redrawAll()
   });
 
-  // La sessione: quando e' cominciata, e soldi e REP del tavolo in quel
-  // momento. La legge solo il riepilogo della console.
+  // The session: when it started, and the table's money and REP at that
+  // moment. Only the console summary reads it.
   game.settings.register(MODULE, "session", {
     scope: "world", config: false, type: Object, default: {},
     onChange: () => AgentMaster.instance?.refresh()
   });
 
-  // L'identita' libera del master, per scrivere da un numero senza scheda.
-  // I PNG del master: nomi e numeri senza scheda dietro, ognuno col suo
-  // archivio. `{ identita: [...], attiva }` — vedi `datiMaster()`.
+  // The master's free identity, to write from a number with no sheet.
+  // The master's NPCs: names and numbers with no sheet behind them, each with
+  // its own archive. `{ identity: [...], active }` — see `dataMaster()`.
   game.settings.register(MODULE, "identityMaster", {
     scope: "world", config: false, type: Object,
     default: { identity: [], active: null },
@@ -362,7 +362,7 @@ Hooks.once("init", () => {
     numberOf, assignNumber, assignNumbers, actorForNumber, normalizeNumber,
     send, traffic, conversations, thread,
     records, writeRecords, deliverArrears,
-    // La bolla persa da qualche parte torna nel suo angolo di serie.
+    // A bubble lost somewhere goes back to its default corner.
     restoreButton: async () => {
       await game.settings.set(MODULE, "dotButton", {});
       insertButton();
@@ -370,7 +370,7 @@ Hooks.once("init", () => {
   };
 });
 
-/** Da macro, per dare un numero a tutti gli attori che non ce l'hanno. */
+/** From a macro, to give a number to every actor that has none. */
 async function assignNumbers({ onlyCharacters = false } = {}) {
   const assigned = [];
   for (const actor of game.actors) {
@@ -386,7 +386,7 @@ async function assignNumbers({ onlyCharacters = false } = {}) {
 }
 
 
-/** Da lanciare in console quando qualcosa non torna. */
+/** To run in the console when something does not add up. */
 function diagnostics(actor) {
   actor = actor ?? actorCurrent();
   if (!actor) return console.warn("Nessun attore selezionato.");
@@ -411,7 +411,7 @@ function diagnostics(actor) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Punti di accesso                                                     */
+/* Entry points                                                         */
 /* ------------------------------------------------------------------ */
 
 function actorCurrent() {
@@ -419,9 +419,9 @@ function actorCurrent() {
 }
 
 /**
- * Il master senza token selezionato non ha un Agent personale da aprire:
- * gli si apre la console. Un giocatore in quella condizione riceve l'avviso
- * di sempre, perche' per lui non c'e' niente da aprire.
+ * The master with no token selected has no personal Agent to open: the
+ * console opens instead. A player in the same situation gets the usual
+ * notice, because for them there is nothing to open.
  */
 function openAgentRight() {
   const actor = actorCurrent();
@@ -436,8 +436,8 @@ function insertButton() {
   const mode = game.settings.get(MODULE, "positionButton");
   if (mode === "nobody") return;
 
-  // Niente Agent in tasca, niente tasto. Il master lo vede sempre: senza
-  // token selezionato gli apre la console, che non e' di nessun attore.
+  // No Agent in the pocket, no button. The master always sees it: with no
+  // token selected it opens the console, which belongs to no actor.
   if (!game.user.isGm && !canHaveAgent(actorCurrent())) return;
 
   const button = document.createElement("button");
@@ -454,8 +454,8 @@ function insertButton() {
     return;
   }
 
-  // La bolla. Il titolo dice anche che si sposta: un tasto che si trascina
-  // e non lo dice, non lo trascina nessuno.
+  // The bubble. The title also says it moves: a button that can be dragged
+  // and does not say so, nobody drags.
   button.title = `${game.i18n.localize("CPRX.OpenAgent")} — ${game.i18n.localize("CPRX.ButtonMove")}`;
   button.setAttribute("aria-label", game.i18n.localize("CPRX.OpenAgent"));
   button.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i>`;
@@ -464,25 +464,25 @@ function insertButton() {
   hookBubble(button);
 }
 
-/** Dove va la bolla: quella salvata, o in basso a destra accanto alla chat. */
+/** Where the bubble goes: the saved spot, or bottom right next to the chat. */
 function placeButton(button, dot = game.settings.get(MODULE, "dotButton")) {
   const side = button.offsetWidth || 48;
   const wide = window.innerWidth;
   const top = window.innerHeight;
   const x = Number.isFinite(dot?.x) ? dot.x * wide : wide - 330 - side;
   const y = Number.isFinite(dot?.y) ? dot.y * top : top - 110 - side;
-  // Mai fuori dallo schermo: una finestra rimpicciolita non deve perdere
-  // la bolla oltre il bordo, dove non la ritrova piu' nessuno.
+  // Never off screen: a shrunken window must not lose the bubble past the
+  // edge, where nobody finds it again.
   button.style.left = `${Math.round(Math.min(Math.max(4, x), wide - side - 4))}px`;
   button.style.top = `${Math.round(Math.min(Math.max(4, y), top - side - 4))}px`;
 }
 
 /**
- * Trascinare e premere sono lo stesso gesto fino a quando il dito non si
- * sposta: sotto i cinque pixel e' un clic e apre l'Agent, oltre e' uno
- * spostamento e non apre niente. Il punto si salva al rilascio, non a ogni
- * movimento — un'impostazione scritta sessanta volte al secondo e' un
- * rumore che nessuno vuole.
+ * Dragging and pressing are the same gesture until the pointer moves:
+ * under five pixels it is a click and opens the Agent, beyond that it is a
+ * move and opens nothing. The point is saved on release, not on every
+ * movement — a setting written sixty times a second is noise nobody
+ * wants.
  */
 function hookBubble(button) {
   let start = null;
@@ -529,7 +529,7 @@ function hookBubble(button) {
     button.classList.remove("in-drag");
   });
 
-  // Da tastiera si apre e basta: il trascinamento e' un gesto del mouse.
+  // From the keyboard it just opens: dragging is a mouse gesture.
   button.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -538,7 +538,7 @@ function hookBubble(button) {
   });
 }
 
-// Lo schermo cambia misura: la bolla resta nel suo angolo e dentro i bordi.
+// The screen changes size: the bubble stays in its corner and inside the edges.
 window.addEventListener("resize", () => {
   const button = document.getElementById("cprx-agent-button");
   if (button?.classList.contains("cprx-button--floating")) placeButton(button);
@@ -547,40 +547,40 @@ window.addEventListener("resize", () => {
 Hooks.once("ready", async () => {
   insertButton();
 
-  // Il personaggio assegnato all'utente deve essere raggiungibile anche se
-  // non ha ancora aperto l'Agent. Gli altri prendono il numero all'apertura.
+  // The character assigned to the user must be reachable even if they have
+  // not opened the Agent yet. The others get their number on opening.
   const mio = game.user?.character;
   if (mio?.isOwner && !numberOf(mio)) await assignNumber(mio);
 
-  // Il QG della prima versione stava sulle schede: un GM solo lo raccoglie
-  // nel conto della squadra, una volta.
+  // The first version's HQ lived on the sheets: one GM gathers it into the
+  // team's account, once.
   if (game.user.isGm && amThePostman()) await migrateHqOld();
 
-  // L'archivio della posta prima della 0.19.3 era un elenco: il postino lo
-  // converte su tutte le schede, una volta (vedi `migraFilo()`).
+  // Before 0.19.3 the mail archive was a list: the postman converts it on
+  // every sheet, once (see `migrateThread()`).
   if (game.user.isGm && amThePostman()) {
     for (const actor of game.actors) {
       try { await migrateThread(actor); } catch (error) { console.warn("cprx-agent | archivio non convertito:", actor.name, error); }
     }
   }
 
-  // Una sessione nuova, se l'ultima e' di un'altra sera.
+  // A new session, if the last one belongs to another evening.
   await sessionAutomatic();
 
-  // Chi apre per primo fra i GM svuota la giacenza: la posta arrivata mentre
-  // non c'era nessun postino viene archiviata adesso.
+  // The first GM to open empties the held mail: what arrived while there
+  // was no postman gets archived now.
   await deliverArrears();
 
-  // La Vetrina si prepara in sottofondo, dopo che il mondo ha finito di
-  // caricare: nei primi secondi Foundry ha di meglio da fare. Solo per chi
-  // la Vetrina la puo' aprire.
+  // The Shop gets ready in the background, after the world has finished
+  // loading: in the first seconds Foundry has better things to do. Only for
+  // whoever can open the Shop.
   if (game.settings.get(MODULE, "preloadShop")) {
     const needs = game.user.isGm || game.actors.some(a => a.isOwner && canHaveAgent(a));
     if (needs) window.setTimeout(() => preloadCatalog(), 5000);
   }
 });
 
-/** Se il postino si scollega, il prossimo GM eredita la giacenza. */
+/** If the postman disconnects, the next GM inherits the held mail. */
 Hooks.on("userConnected", () => {
   if (game.user.isGm) deliverArrears();
 });
@@ -596,10 +596,10 @@ buttonBar(() => {
 });
 
 /**
- * Il tasto dipende da chi hai selezionato e da cosa ha in tasca: va
- * rifatto quando cambia l'uno o l'altro. Senza questo resta appeso allo
- * stato di quando e' comparso — visibile su un personaggio che l'Agent non
- * ce l'ha, o assente su uno che l'ha appena comprato.
+ * The button depends on who you selected and what they carry: it must be
+ * redone when either changes. Without this it stays stuck on the state of
+ * when it appeared — visible on a character who has no Agent, or missing
+ * on one who has just bought it.
  */
 Hooks.on("controlToken", () => insertButton());
 
@@ -622,9 +622,9 @@ buttonSheet((actor) => {
 });
 
 /**
- * Quali avvisi ha gia' suonato questo client. Parte dall'ora di avvio: chi
- * apre Foundry non deve sentire venti avvisi vecchi tutti insieme, quelli
- * li trova scritti nel quadro.
+ * Which notices this client has already rung. It starts from the start
+ * time: whoever opens Foundry must not hear twenty old notices at once,
+ * they find those written on the dashboard.
  */
 const BOOT_CLIENT = now();
 const noticesPlayed = new Map();
@@ -640,28 +640,28 @@ function playNotices(actor) {
   }
 }
 
-/** Quante proposte per il QG aveva ogni scheda l'ultima volta che l'abbiamo vista. */
+/** How many HQ proposals each sheet had the last time we saw it. */
 const PROPOSALS_VIEWS = new Map();
 
 /**
- * I guai di HusTool gia' annunciati al master, per id. Si parte da quelli
- * che ci sono all'avvio: un guaio di ieri non e' una notizia, sta nella
- * scheda «effetti attivi» finche' il master non lo segna fatto.
+ * The HusTool trouble already announced to the master, by id. It starts
+ * from what exists at startup: yesterday's trouble is not news, it stays in
+ * the "active effects" tab until the master marks it done.
  */
 const TROUBLE_SEEN = new Set();
 Hooks.once("ready", () => {
   for (const actor of game.actors) for (const v of troubleHustool(actor)) TROUBLE_SEEN.add(v.id);
 });
 
-/** Le chiavi che la console non mostra: cambiarle non la ridisegna. */
+/** The keys the console does not show: changing them does not redraw it. */
 const ONLY_PHONE = new Set(["bannerSeen", "callsViews", "zpostRead", "readMarks", "wallpaper"]);
 
 Hooks.on("updateActor", (actor, changes, options, idUser) => {
   const our = foundry.utils.getProperty(changes, `flags.${MODULE}`);
   if (!our) {
-    // Soldi e reputazione stanno sulla scheda, non nei flag: il master che
-    // li cambia a mano dalla scheda deve vederli anche nella Banca, in
-    // StreetWire e nella console, senza riaprire niente.
+    // Money and reputation live on the sheet, not in the flags: a master who
+    // changes them by hand on the sheet must see them in the Bank, in
+    // StreetWire and in the console too, without reopening anything.
     if (foundry.utils.hasProperty(changes, "system.wealth") || foundry.utils.hasProperty(changes, "system.reputation")) {
       Agent.instances.get(actor.id)?.refresh();
       AgentMaster.instance?.refresh();
@@ -670,16 +670,16 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
   }
 
   Agent.instances.get(actor.id)?.refresh();
-  // Il saldo di un giocatore cambia sotto gli occhi del master. I segni di
-  // «gia' visto» e lo sfondo invece stanno solo dentro il telefono, e la
-  // console non ne mostra nessuno: ridisegnarla per quelli era lavoro a vuoto.
+  // A player's balance changes in front of the master. The "already seen"
+  // marks and the wallpaper live only inside the phone, and the console
+  // shows none of them: redrawing it for those was wasted work.
   if (Object.keys(our).some(key => !ONLY_PHONE.has(key))) AgentMaster.instance?.refresh();
 
-  // Una proposta per il QG la vede tutto il tavolo, non solo chi l'ha fatta;
-  // e al master arriva un avviso, perche' tocca a lui approvarla.
+  // An HQ proposal is seen by the whole table, not only by whoever made it;
+  // and the master gets a notice, because it is theirs to approve.
   if ("hqProposals" in our) {
     for (const win of Agent.instances.values()) win.refresh();
-    // Solo quando crescono: ritirare una proposta non e' una notizia.
+    // Only when they grow: withdrawing a proposal is not news.
     const added = (our.hqProposals ?? []).length;
     const first = PROPOSALS_VIEWS.get(actor.id) ?? 0;
     PROPOSALS_VIEWS.set(actor.id, added);
@@ -688,8 +688,8 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
     }
   }
 
-  // Un lavoretto di HusTool finito nei guai: con un 10 il manuale manda il
-  // master alla tabella degli incontri, e la carta in chat da sola si perde.
+  // A HusTool gig that ended in trouble: on a 10 the rulebook sends the
+  // master to the encounter table, and the chat card alone gets lost.
   if ("hustool" in our && game.user.isGm && amThePostman()) {
     for (const v of troubleHustool(actor)) {
       if (TROUBLE_SEEN.has(v.id)) continue;
@@ -701,21 +701,21 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
   if (idUser === game.user.id) return;
   if (!actor.isOwner) return;
 
-  // Gli avvisi che squillano: suono e finestrella per chi gioca quella
-  // scheda — non per il GM, che li ha scritti o li vede dalla console.
+  // The notices that ring: sound and popup for whoever plays that sheet —
+  // not for the GM, who wrote them or sees them from the console.
   if (our.calendar?.notices && !game.user.isGm) playNotices(actor);
 
   if (!game.settings.get(MODULE, "notifyChanges")) return;
 
-  // Il postino riscrive il filo a ogni messaggio: per quello l'avviso c'e'
-  // gia', ed e' quello del messaggio. La banca ha il suo avviso quando
-  // arrivano i soldi. Qui interessano solo le modifiche a mano, tipo un
-  // lavoro aggiunto dal master.
+  // The postman rewrites the thread on every message: for that there is a
+  // notice already, the message's own. The bank has its notice when the
+  // money arrives. Here only the changes by hand matter, like a gig added
+  // by the master.
   //
-  // `calendario` e `casa` sono zitte per lo stesso motivo: quando il tempo
-  // avanza il modulo scrive su tutte le schede del tavolo in un colpo, e
-  // l'avviso lo dava gia' la notifica dentro l'Agent. Senza, un mese che
-  // scatta seppellisce il tavolo di finestrelle.
+  // `calendar` and `housing` are quiet for the same reason: when time
+  // moves the module writes on every sheet of the table at once, and the
+  // notice inside the Agent already said it. Without this, a month that
+  // ticks over buries the table in popups.
   const quiet = new Set(["thread", "mail", "readMarks", "zpostRead", "requestsClosed", "bank", "calendar", "housing", "bannerSeen", "roachrace", "hqProposals",
     "hustool", "watchbox", "alex", "fortifyHistory"]);
   const keys = Object.keys(our);
@@ -725,10 +725,10 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
 });
 
 /**
- * L'orologio del mondo si e' mosso. Le conseguenze stanno qui e non nei
- * tasti della console di proposito: cosi' scattano anche se a muovere il
- * tempo e' qualcos'altro — la barra di Foundry, una macro, un altro modulo
- * di calendario. `tempoAvanzato()` fa passare un GM solo.
+ * The world clock moved. The consequences live here and not in the
+ * console's buttons on purpose: so they trigger even if something else
+ * moves time — Foundry's bar, a macro, another calendar module.
+ * `timeAdvanced()` lets one GM only through.
  */
 Hooks.on("updateWorldTime", async (fresh, delta, options) => {
   try {
@@ -741,15 +741,15 @@ Hooks.on("updateWorldTime", async (fresh, delta, options) => {
 });
 
 /**
- * La busta arriva a tutti i client. Ognuno fa la sua parte e una sola:
- * il postino la archivia e la cancella, l'applicante scrive le conseguenze
- * sulla scheda che le subisce, il destinatario suona e avvisa.
+ * The envelope reaches every client. Each does its part, and one only:
+ * the postman archives and deletes it, the applier writes the consequences
+ * on the sheet that suffers them, the recipient rings and notifies.
  */
 Hooks.on("createChatMessage", async (message) => {
   const f = message.flags?.[MODULE];
   if (!f?.type) return;
 
-  // Duello perso: il perdente si brucia l'Agent da solo.
+  // Duel lost: the loser burns their own Agent.
   if (f.loser) {
     const loser = game.actors.get(f.loser);
     if (loser && touchToMe(loser) && outcomeAuthentic(message, f)) {
@@ -761,22 +761,22 @@ Hooks.on("createChatMessage", async (message) => {
     }
   }
 
-  // Accredito in banca: soldi sulla scheda piu' una riga di registro, e
-  // tutti e due li scrive il client eletto per quella scheda.
+  // Bank credit: money on the sheet plus a log row, and the client elected
+  // for that sheet writes both.
   if (f.credit?.target) {
     const beneficiary = game.actors.get(f.credit.target);
     if (beneficiary && touchToMe(beneficiary)) await applyCredit(f);
   }
 
-  // Effetti che vanno scritti su una scheda che il mittente non possiede.
+  // Effects that must be written on a sheet the sender does not own.
   if (f.apply?.target) {
     const target = game.actors.get(f.apply.target);
     if (target && touchToMe(target)) await applyRemote(f);
   }
 
-  // Gli ordini su Garden (cuori, commenti, cancellazioni) li esegue
-  // `consegna()`, che chiama solo il postino: un GM solo, e anche per le
-  // buste rimaste in giacenza.
+  // Garden orders (hearts, comments, deletions) are run by `deliver()`,
+  // which only the postman calls: one GM only, also for envelopes left
+  // in storage.
 
   const author = message.author?.id ?? message.user?.id;
 
@@ -789,16 +789,16 @@ Hooks.on("createChatMessage", async (message) => {
 
   if (author !== game.user.id) notifyRecipient(f);
 
-  // Il numero libero del master: la console si aggiorna subito, senza
-  // aspettare che il postino archivi, e il GM sente arrivare la posta.
+  // The master's NPC number: the console updates at once, without waiting
+  // for the postman to archive, and the GM hears the mail arrive.
   if (f.toMaster || f.fromMaster) {
     if (author !== game.user.id) notifyMaster(f);
     AgentMaster.instance?.refresh();
   }
 
-  // Per ultimo, cosi' chi doveva leggerla l'ha gia' letta. Una busta per
-  // volta: due consegne sovrapposte leggevano tutte e due l'archivio di
-  // prima, e l'ultima a scrivere cancellava l'altra.
+  // Last, so whoever had to read it has already read it. One envelope at a
+  // time: two overlapping deliveries both read the archive from before,
+  // and the last to write wiped out the other.
   if (amThePostman()) await inQueue("postman", () => deliver(message));
   else for (const id of [f.fromActor, f.toActor]) {
     if (id) Agent.instances.get(id)?.refresh();
@@ -806,28 +806,28 @@ Hooks.on("createChatMessage", async (message) => {
 });
 
 /**
- * Una busta cancellata prima della consegna — «Svuota chat», un modulo che
- * pota la chat — la consegna lo stesso il postino. Vedi
- * `salvaBustaCancellata()`.
+ * An envelope deleted before delivery — "Clear chat", a module that prunes
+ * the chat — is delivered by the postman all the same. See
+ * `saveEnvelopeDeleted()`.
  */
 Hooks.on("deleteChatMessage", (message) => {
   if (message.flags?.[MODULE]?.type) saveEnvelopeDeleted(message);
 });
 
 /**
- * Quello che arriva al numero libero. Prima non suonava niente: un
- * giocatore scriveva al «fixer» e il master se ne accorgeva solo aprendo la
- * console. Una chiamata apre la console da sola — squilla adesso, e fra 45
- * secondi non squilla piu'.
+ * What reaches an NPC's number. It used to ring nothing: a player wrote to
+ * the "fixer" and the master noticed only by opening the console. A call
+ * opens the console by itself — it rings now, and in 45 seconds it no
+ * longer rings.
  */
 function notifyMaster(f) {
   if (!game.user.isGm || !f.toMaster) return;
-  // Un PNG che scrive a un altro PNG non e' posta in arrivo: e' il master
-  // che parla da solo.
+  // An NPC writing to another NPC is not incoming mail: it is the master
+  // talking to themselves.
   if (identityForNumber(f.from)) return;
   const name = actorForNumber(f.from)?.name || f.fromName || f.from || "—";
-  // A quale PNG: con piu' identita' «messaggio da Kiwi» non dice chi deve
-  // rispondere.
+  // To which NPC: with several identities "message from Kiwi" does not say
+  // who must answer.
   const recipient = identityMasterAll().find(i => entryOfIdentity(f, i));
   const png = recipient?.name || recipient?.number || "—";
   switch (f.type) {
@@ -849,7 +849,7 @@ function notifyMaster(f) {
   }
 }
 
-/** Suono e notifica per chi riceve, con il numero coperto se e' coperto. */
+/** Sound and notification for the recipient, with the number hidden if it is hidden. */
 function notifyRecipient(f) {
   const recipient = f.toActor ? game.actors.get(f.toActor) : null;
   if (!recipient || !touchToMe(recipient)) return;
@@ -865,8 +865,8 @@ function notifyRecipient(f) {
       ui.notifications.info(game.i18n.format("CPRX.NoticeMessage", { name }));
       break;
 
-    // Una mail arriva come un messaggio: stesso suono, e l'avviso dice
-    // l'oggetto, che e' la cosa che fa decidere se aprirla adesso.
+    // A mail arrives like a message: same sound, and the notice gives the
+    // subject, which is what decides whether to open it now.
     case TYPE.EMAIL:
       play(SOUND_MESSAGE);
       ui.notifications.info(game.i18n.format("CPRX.NoticeMail",
@@ -894,9 +894,9 @@ function notifyRecipient(f) {
 }
 
 /**
- * Le buste non si vedono mai in chat, nemmeno per un istante e nemmeno dal
- * GM: la corrispondenza sta nell'Agent. Quelle che restano in giacenza sono
- * comunque nascoste, quindi il log resta pulito anche senza un postino.
+ * Envelopes never show in chat, not even for an instant and not even to
+ * the GM: correspondence lives in the Agent. Those left in storage are
+ * hidden anyway, so the log stays clean even without a postman.
  */
 messageRendered((message, element) => {
   if (!message.flags?.[MODULE]?.type) return;
@@ -913,12 +913,12 @@ entryContactsActors({
 });
 
 /* ------------------------------------------------------------------ */
-/* Uso da macro                                                        */
+/* Use from a macro                                                    */
 /*                                                                     */
 /*   const api = game.modules.get("cprx-agent").api;                   */
 /*   api.Agent.apri(game.actors.getName("Zero"));                      */
 /*                                                                     */
-/* Regalare un'App senza farla pagare:                                 */
+/* Giving an App without charging for it:                              */
 /*   const a = game.actors.getName("Zero");                            */
 /*   await a.setFlag("cprx-agent", "appPossedute", ["ncpd"]);          */
 /*   await a.setFlag("cprx-agent", "appInstallate", ["ncpd"]);         */

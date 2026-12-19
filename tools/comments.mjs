@@ -55,7 +55,7 @@ function groupsOf(text, ranges) {
 
 /* Italian, roughly: an accented vowel, an apostrophe accent, or one word
    that only Italian has. English comments are left out of the batch. */
-const ITALIAN = /[àèéìòù]|\b[a-z]+[aeiou]'(\s|$)|\b(che|non|della|delle|degli|dei|del|dal|dalla|dalle|alla|alle|allo|agli|nel|nella|nelle|negli|sul|sulla|sulle|col|coi|sono|questo|questa|questi|queste|quello|quella|quando|perche|anche|senza|ogni|gli|una|uno|qui|poi|sempre|tutto|tutta|tutti|tutte|prima|dopo|fino|mai|niente|nessuno|cosa|chi|resta|restano|serve|servono|vuol|dire|altrimenti|piu|stesso|stessa|ancora|basta|deve|devono|puo|essere|viene|vengono|fra|tra|il|lo|di|da|si|ma|ed|ne|ci|cosi|dentro|fuori|sotto|sopra|ora|adesso|solo|soltanto|oppure|invece|quindi|pero|mentre|dove|questo|volta|nuovo|nuova|vecchio|vecchia)\b/i;
+const ITALIAN = /[àèéìòù]|\b[a-z]+[aeiou]'(\s|$)|\b(che|non|della|delle|degli|dei|del|dal|dalla|dalle|alla|alle|allo|agli|nel|nella|nelle|negli|sul|sulla|sulle|col|coi|sono|questo|questa|questi|queste|quello|quella|quando|perche|anche|senza|ogni|gli|una|uno|qui|poi|sempre|tutto|tutta|tutti|tutte|prima|dopo|fino|mai|niente|nessuno|cosa|chi|resta|restano|serve|servono|vuol|dire|altrimenti|piu|stesso|stessa|ancora|basta|deve|devono|puo|essere|viene|vengono|fra|tra|il|lo|di|da|si|ma|ed|ne|ci|cosi|dentro|fuori|sotto|sopra|ora|adesso|soltanto|oppure|invece|quindi|pero|mentre|dove|questo|volta|nuovo|nuova|vecchio|vecchia)\b/i;
 
 const main = import.meta.url === pathToFileURL(process.argv[1] ?? "").href;
 const [cmd, ...args] = main ? process.argv.slice(2) : ["library"];

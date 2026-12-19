@@ -1,26 +1,26 @@
 /**
- * Compila agent.hbs e lo rende una volta per ogni vista, con un helper
- * `localize` che segna le chiavi non trovate nel file di lingua.
+ * Compiles the templates and renders them once per view, with a `localize`
+ * helper that flags the keys missing from the language file.
  *
- * Gli errori di blocchi non chiusi ({{#unless}} chiuso con {{/if}}) e le
- * chiavi di lingua dimenticate non si vedono altrimenti fino a runtime.
+ * Unclosed blocks ({{#unless}} closed with {{/if}}) and forgotten language
+ * keys are not seen otherwise until runtime.
  *
  *   node check.cjs
  *
- * Handlebars arriva da `npm install` (la 4.7.8, quella di Foundry v12), cosi'
- * la prova gira su qualunque macchina. HANDLEBARS=<percorso> punta a un'altra
- * copia — quella dentro Foundry, per dire — e il percorso di Windows resta
- * come ultimo ripiego per chi non ha mai lanciato npm.
+ * Handlebars comes from `npm install` (4.7.8, the one in Foundry v12), so
+ * the test runs on any machine. HANDLEBARS=<path> points at another copy —
+ * the one inside Foundry, say — and the Windows path stays as the last
+ * fallback for whoever has never run npm.
  */
 const fs = require("fs");
 const path = require("path");
 
 function loadHandlebars() {
-  // Un percorso chiesto a mano non ripiega: se e' sbagliato, lo si deve sapere.
-  // FOUNDRY_HANDLEBARS e' il nome che usava la prova prima di npm.
+  // A path asked for by hand does not fall back: if it is wrong, we must know.
+  // FOUNDRY_HANDLEBARS is the name the test used before npm.
   const asked = process.env.HANDLEBARS || process.env.FOUNDRY_HANDLEBARS;
   if (asked) return require(asked);
-  // "handlebars" lo trova anche da NODE_PATH, come fa il workflow di release.
+  // "handlebars" is found through NODE_PATH too, as the release workflow does.
   const candidates = [
     "handlebars",
     "D:/Foundry/FoundryV12/Code/resources/app/node_modules/handlebars"
@@ -48,9 +48,9 @@ Handlebars.registerHelper("localize", (key) => {
   return it[key] ?? key;
 });
 
-// Le viste stanno in parziali (templates/agent/, templates/master/): si
-// registrano col nome che hanno in Foundry, e devono essere quelli che il
-// modulo carica (PARZIALI in comune.js).
+// The views are partials (templates/phone/, templates/console/): they are
+// registered under the name they have in Foundry, and must be the ones the
+// module loads (PARTIALS in common.js).
 let partialsWrong = false;
 const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebars, ROOT);
 {
@@ -70,7 +70,7 @@ const template = Handlebars.compile(source);
 
 const base = {
   nameActor: "Zero", image: "a.png", canWrite: true, eGm: true,
-  // Il dock sta fuori dalle viste: come la barra di stato, legge da qui.
+  // The dock lives outside the views: like the status bar, it reads from here.
   dock: [
     { app: "phone", icon: "i", label: "Phone", active: true, count: 1 },
     { app: "messages", icon: "i", label: "Messaggi", active: false },
@@ -78,13 +78,13 @@ const base = {
     { app: "jobs", icon: "i", label: "Incarichi", active: false }
   ],
   numberMy: "555-0142", welcomeBack: "Bentornato, Zero",
-  // Lo sfondo si rende fuori dalle viste, come la barra di stato.
+  // The wallpaper renders outside the views, like the status bar.
   wallpaper: "modules/cprx-agent/assets/wallpapers/nightcity.jpg", wallpaperVisible: true,
   labelApp: "App", iconApp: "fa-solid fa-x", description: "description",
   maker: "Segotari", keyApp: "gladiator", appCurrent: "home"
 };
 
-/* Quello che ogni sezione delle Impostazioni si porta dietro. */
+/* What every Settings section carries along. */
 const setBase = () => ({
   viewSettings: true,
   themes: [{ key: "night", label: "Notte", enabled: true }],
@@ -111,8 +111,8 @@ const setBase = () => ({
 });
 
 const views = {
-  // La prima accensione: cinque passi, e ognuno accende un blocco diverso.
-  // Il dock non c'e' — come sul vetro di blocco, non c'e' niente da aprire.
+  // First start: five steps, and each one turns on a different block.
+  // No dock — as on the lock glass, there is nothing to open.
   viewSetupBoot: {
     viewSetup: true, appCurrent: "setup", dock: null,
     _con: ['data-action="setupNext"', "agent-setup-dot"],
@@ -142,7 +142,7 @@ const views = {
       { key: "nightcity", label: "Night City", url: "a.jpg", chosen: true }
     ]
   },
-  // Un Corporativo non sceglie dove vive: glielo da' l'azienda.
+  // A Corporate does not choose where they live: the company provides it.
   viewSetupHousing: {
     viewSetup: true, appCurrent: "setup", dock: null,
     _con: ['name="lodging"', 'name="food"'],
@@ -169,7 +169,7 @@ const views = {
   viewLock: {
     dateLong: "venerdi' 08 agosto", nameLock: "Zero", notRead: 3, numberMy: "555-0142"
   },
-  // Sul vetro di blocco il dock non c'e': non c'e' niente da aprire.
+  // On the lock glass there is no dock: there is nothing to open.
   viewLockWithoutDock: {
     viewLock: true, dock: null,
     _without: ["agent-dock"],
@@ -184,8 +184,8 @@ const views = {
     _con: ["app-bank", "agent-card-chip", "agent-flow", 'data-action="filterBank"',
            'data-action="bankPanel"', 'data-panel="requests"', 'data-panel="dueDates"',
            "agent-card-name", "agent-account-button-count"],
-    // «Carta» e «Componi» non ci sono piu': il primo mostrava dati gia'
-    // scritti altrove, il secondo apriva il tastierino del telefono.
+    // "Card" and "Dial" are gone: the first showed data already written
+    // elsewhere, the second opened the phone's keypad.
     _without: ['data-panel="card"', "fa-qrcode"],
     requests: { count: 2, empty: false, rows: [] },
     eddies: 999280, eddiesKnown: true, eddiesOrigin: "system.wealth.value",
@@ -207,10 +207,10 @@ const views = {
       ]
     }]
   },
-  /* Il pannello del bonifico si apre da un tasto: chiuso non c'e'. */
+  /* The transfer panel opens from a button: closed, it is not there. */
   viewBankSend: {
     viewBank: true, appCurrent: "bank",
-    // Mandare ha una schermata sua: la carta e i movimenti non ci sono.
+    // Sending has a screen of its own: the card and the movements are not there.
     _con: ['data-action="bankSend"', 'name="reason"', "agent-step-head"],
     _without: ["agent-account-buttons", "agent-flow"],
     eddies: 4000, holder: "Zero", numberMy: "555-0142",
@@ -236,8 +236,8 @@ const views = {
     week: [], filtersBank: [], empty: true, days: []
   },
 
-  /* Le richieste ricevute: chi, quanto, perche', e i due tasti. Una
-     richiesta coperta resta ??? e il numero non compare. */
+  /* The requests received: who, how much, why, and the two buttons. A
+     hidden request stays ??? and the number does not appear. */
   viewBankRequests: {
     viewBank: true, appCurrent: "bank",
     _con: ['data-action="bankPayRequest"', 'data-action="bankIgnoreRequest"',
@@ -258,8 +258,8 @@ const views = {
     requests: { count: 0, empty: true, rows: [] },
     week: [], filtersBank: [], empty: true, days: []
   },
-  /* Le scadenze: casa, un abbonamento, Elflines compreso nel vitto, i soldi
-     che non bastano e un arretrato, col tasto che porta a House. */
+  /* The due dates: housing, one subscription, Elflines included in the food,
+     money that is not enough and an arrear, with the button to House. */
   viewBankDueDates: {
     viewBank: true, appCurrent: "bank",
     _con: ["Casa e vitto", "Brainwasher", "Compreso nel vitto", "Mancano {howMuch} eb",
@@ -302,11 +302,11 @@ const views = {
     week: [], netWeek: 0, incomeMonth: 0, outgoingMonth: 0,
     filtersBank: [], empty: true, days: []
   },
-  /* Corp Link. La schermata di scelta e le quattro linguette: tre non
-     leggono niente di archiviato, e infatti nei casi qui sotto arrivano
-     senza nessuna sorgente dietro. */
-  /* Senza badge non c'e' niente da mostrare e niente da premere: la
-     Corporazione la assegna il master dalla console. */
+  /* Corp Link. The choice screen and the four tabs: three read nothing
+     archived, and indeed in the cases below they arrive with no source
+     behind them. */
+  /* Without a badge there is nothing to show and nothing to press: the
+     master assigns the Corporation from the console. */
   viewCorpWithoutBadge: {
     viewCorp: true, appCurrent: "corp", corpWithoutBadge: true, eGm: true,
     _con: ["app-corp", "agent-corp-badge"],
@@ -332,8 +332,8 @@ const views = {
                tag: "OBBLIGO", when: "12/08" }],
     haNotices: true, accesses: [], gigs: [], haGigs: false, benefit: []
   },
-  /* Badge sospeso: nessuna area aperta, e la scheda della Corporazione non
-     c'e' perche' e' una inventata al tavolo. */
+  /* Suspended badge: no area open, and the Corporation sheet is missing
+     because it is one made up at the table. */
   viewCorpAccesses: {
     viewCorp: true, appCurrent: "corp", corpSetup: false,
     _con: ["agent-corp-access"],
@@ -354,7 +354,7 @@ const views = {
   },
   viewCorpGigs: {
     viewCorp: true, appCurrent: "corp", corpSetup: false,
-    // Gli incarichi li mette l'azienda: si leggono, non si aprono.
+    // The company sets the assignments: they are read, not opened.
     _con: ["agent-entry-figure", "agent-corp-gig"],
     _without: [`data-action="edit"`],
     corp: {
@@ -392,7 +392,7 @@ const views = {
   },
   viewHousing: {
     appCurrent: "housing",
-    // Il QG non sta piu' qui: ha un'App sua.
+    // The HQ is no longer here: it has an App of its own.
     _con: ["app-housing", 'data-action="homeChoose"', 'data-action="homePay"'],
     _without: ["housingUpgrade", "PMQG", "agent-hq"],
     lodging: "conapt", food: "generic", corporate: false,
@@ -405,8 +405,8 @@ const views = {
     history: [], haHistory: false,
     lastText: "08/08/2077"
   },
-  /* Con una miglioria che sconta, il totale non torna con le tabelle: la
-     riga che lo dice deve esserci, altrimenti sembra un errore. */
+  /* With an upgrade that discounts, the total does not match the tables: the
+     row that says so must be there, or it looks like a mistake. */
   viewHousingDiscounted: {
     viewHousing: true, lodging: "conapt", food: "generic", corporate: false,
     _con: ["agent-row-status"],
@@ -424,8 +424,8 @@ const views = {
     lodgings: [{ key: "conaptCorp", label: "Conapt corporativo", fee: 2000, chosen: true }],
     foods: [{ key: "good", label: "Cibo buono", cost: 1000, chosen: true }],
     eddies: 500, eddiesKnown: true, uncovered: false, haArrears: false,
-    // Un Corporativo non sceglie dove vive e non paga: casa e vitto glieli
-    // da' l'azienda.
+    // A Corporate does not choose where they live and does not pay: the
+    // company provides housing and food.
     _without: ['data-action="homeChoose"', 'data-action="homePay"'],
     canPay: false,
     history: [], haHistory: false,
@@ -438,8 +438,8 @@ const views = {
     lodgings: [], foods: [], eddies: 12, eddiesKnown: true,
     uncovered: true, haArrears: true, lastText: "mai"
   },
-  /* Affitto non automatico: la riga che lo dice, e un alloggio homebrew
-     nell'elenco (arriva col suo nome, non con una chiave di lingua). */
+  /* Rent not automatic: the row that says so, and a homebrew dwelling in
+     the list (it arrives with its name, not a language key). */
   viewHousingToHand: {
     viewHousing: true, lodging: "x-capsule", food: "generic", corporate: false,
     monthsAuto: false,
@@ -450,13 +450,13 @@ const views = {
     eddies: 900, eddiesKnown: true, uncovered: false, haArrears: false,
     lastText: "mai"
   },
-  /* Il calendario. La griglia si prova piena: un mese che comincia di
-     giovedi' ha caselle fuori mese in testa e in coda, ed e' li' che una
-     griglia storta si vede. */
-  /* Il Quartier Generale: il conto della squadra, una proposta di un altro
-     e una mia, una miglioria costruita col Sostegno Morale a tre (il
-     terzo livello acceso), e le altre da proporre. Nessun tasto che compra:
-     da un telefono si propone, compra il master. */
+  /* The calendar. The grid is tested full: a month that starts on a
+     Thursday has out-of-month cells at the head and the tail, and that is
+     where a crooked grid shows. */
+  /* The Headquarters: the team's account, a proposal by someone else and
+     one of mine, an upgrade built with Morale Support at three (the third
+     level lit), and the others to propose. No button that buys: from a
+     phone you propose, the master buys. */
   viewHq: {
     appCurrent: "hq", canWrite: true,
     _con: ["app-hq", 'data-action="hqPropose"', 'data-type="buy"', 'data-type="upgrade"',
@@ -485,8 +485,8 @@ const views = {
     haProposals: true,
     log: [{ text: "+40 PMQG", when: "01/08" }], haLog: true
   },
-  /* Senza accesso e con la Postazione persa: i due avvisi. Senza punti i
-     tasti per proporre sono spenti. */
+  /* Without access and with the Workstation lost: the two notices. Without
+     points the buttons to propose are off. */
   viewHqWithoutAccess: {
     viewHq: true, appCurrent: "hq", canWrite: true,
     _con: ["agent-arena-notice", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
@@ -497,7 +497,7 @@ const views = {
       type: "buy", proposalOf: "", proposalMy: "", affordable: false, morale: [] }],
     proposals: [], haProposals: false, log: [], haLog: false
   },
-  /* Il tavolo non usa il QG: se ci si arriva lo stesso, lo dice e basta. */
+  /* The table does not use the HQ: if you get there anyway, it says so. */
   viewHqOff: {
     viewHq: true, appCurrent: "hq", hqEnabled: false, labelApp: "QG", iconApp: "i",
     _con: ["non usa il Quartier Generale"],
@@ -520,8 +520,8 @@ const views = {
     haEvents: true,
     next: [{ id: "1", title: "Consegna a Watson", when: "3 gen", today: true }],
     haNext: true,
-    // Le scadenze non sono archiviate: il canone lo sa Casa, l'abbonamento
-    // l'App che ce l'ha.
+    // The due dates are not archived: House knows the rent, the App that has
+    // the subscription knows that.
     dueDates: [
       { key: "housing", title: "Affitto e stile di vita", note: "Conapt",
         when: "1 feb", amount: -1500 },
@@ -548,7 +548,7 @@ const views = {
     dtEntry: null, dtEditable: true, dtHistory: [], dtHaHistory: false,
     _con: ['name="dtActivity"', 'name="dtNote"', 'data-action="dtSave"']
   },
-  /* Chiusa dal master: niente tasti per cambiarla, e l'esito si legge. */
+  /* Closed by the master: no buttons to change it, and the outcome is read. */
   viewCalendarClosed: {
     viewCalendar: true, labelApp: "Calendario", iconApp: "i", canWrite: true,
     todayLong: "d", todayTime: "08:00", weekNumber: 3, headerMonth: "M",
@@ -630,11 +630,11 @@ const views = {
       initials: "??", hidden: true, inProgress: true, fromReply: false,
       labelStatus: "In linea", labelClose: "Riaggancia", durationText: "01:12"
     },
-    // A chiamata aperta si puo' aggiungere gente e mandarla in secondo piano.
+    // During a call you can add people and send it to the background.
     canAdd: true,
     _con: ['data-action="callToBackground"', 'data-action="callAdd"']
   },
-  /* Una chiamata a piu' capi: chi c'e' dentro e chi sta ancora squillando. */
+  /* A call with several parties: who is in and who is still ringing. */
   viewCallGroup: {
     viewCall: true,
     _con: ['agent-call-people', 'data-action="callInvite"', 'name="invite-555-0003"'],
@@ -651,7 +651,7 @@ const views = {
     invite: true, haInvitable: true,
     invitable: [{ number: "555-0003", name: "Falco" }]
   },
-  /* La chiamata in secondo piano: la striscia in cima e il telefono usabile. */
+  /* The call in the background: the strip at the top and the phone usable. */
   viewHomeWithCall: {
     viewHome: true,
     _con: ['data-action="callOpen"', "agent-call-banner"],
@@ -665,7 +665,7 @@ const views = {
     archiveLimit: 300, archivePercent: 0, log: [], haLog: false
   },
   viewMessages: {
-    // Il campo del numero nuovo e' chiuso: si apre col tasto in fondo.
+    // The new-number field is closed: it opens with the button at the bottom.
     _con: ['data-action="composer"', "agent-search", 'data-action="filterMsg"', "agent-dot"],
     _without: ['data-action="groupNew"'],
     empty: false,
@@ -696,7 +696,7 @@ const views = {
     reachable: true, inContacts: false, empty: false, hidden: false,
     entries: [{ outgoing: true, call: false, text: "hello", ora: "21:04" }]
   },
-  /* Una richiesta di soldi nel filo: aperta porta «Paga», chiusa lo dice. */
+  /* A money request in the thread: open it carries "Pay", closed it says so. */
   viewConversationRequest: {
     _con: ['data-action="bankPayRequest"', "Paga {howMuch} eb", "Richiesta chiusa"],
     viewConversation: true,
@@ -717,8 +717,8 @@ const views = {
     reachable: true, inContacts: false, empty: false, hidden: true,
     entries: [{ outgoing: false, call: true, text: "??? sta chiamando Zero.", ora: "03:12" }]
   },
-  // In un gruppo non c'e' niente da chiamare e niente da salvare in rubrica:
-  // c'e' l'uscita. Le bolle degli altri portano il nome di chi ha parlato.
+  // In a group there is nothing to call and nothing to save to contacts:
+  // there is the exit. The others' bubbles carry the name of who spoke.
   viewConversationGroup: {
     _con: ['data-action="groupLeave"', 'agent-bubble-sender', 'agent-group-members'],
     _without: ['data-action="call"', 'data-action="saveContact"'],
@@ -748,8 +748,8 @@ const views = {
     viewNewGroup: true,
     candidates: [], haCandidates: false, excluded: [], haExcluded: false
   },
-  /* Phone: una sola App, tre linguette. Il tastierino e' quello che si apre
-     per primo, e le lettere sotto le cifre ci devono essere. */
+  /* Phone: one App, three tabs. The keypad is the one that opens first,
+     and the letters under the digits must be there. */
   viewPhone: {
     _con: ['data-action="digit"', "agent-button-letters", 'data-action="phoneSheet"'],
     sheetKeypad: true, sheetRecent: false, sheetContacts: false,
@@ -762,7 +762,7 @@ const views = {
     composto: "5550001",
     buttons: [{ figure: "1", letters: "" }, { figure: "2", letters: "ABC" }]
   },
-  /* Nei recenti un numero coperto non si scrive, come in ogni altra vista. */
+  /* In the recents a hidden number is not written, as in every other view. */
   viewPhoneRecent: {
     viewPhone: true,
     _forbidden: ["555-0002"],
@@ -782,8 +782,8 @@ const views = {
     sheetKeypad: false, sheetRecent: true, sheetContacts: false,
     phoneSheet: "recent", phoneSheets: [], recent: [], haRecent: false
   },
-  /* La rubrica dentro Phone: la ricerca, il tasto per aggiungere, e un
-     numero coperto che non compare da nessuna parte. */
+  /* The contacts inside Phone: the search, the add button, and a hidden
+     number that appears nowhere. */
   viewPhoneContacts: {
     viewPhone: true,
     _forbidden: ["555-0002"],
@@ -797,8 +797,8 @@ const views = {
     ],
     haContacts: true
   },
-  /* I preferiti sono la stessa lista filtrata: niente ricerca, niente
-     tasto per aggiungere — un preferito si marca da una scheda. */
+  /* The favorites are the same list filtered: no search, no add button —
+     a favorite is marked from a contact sheet. */
   viewPhoneFavorites: {
     viewPhone: true,
     _without: ["agent-search", 'data-action="new"'],
@@ -818,8 +818,8 @@ const views = {
     showContacts: true, onlyFavorites: true, search: "",
     emptyContacts: "Nessun preferito.", contacts: [], haContacts: false
   },
-  /* La scheda di un contatto: i tre comandi tondi, i dati, la cronologia.
-     Su un contatto gia' in rubrica il tasto e' «modifica», non «salva». */
+  /* A contact sheet: the three round commands, the data, the history. On a
+     contact already saved the button is "edit", not "save". */
   viewPhoneSheet: {
     viewPhone: true,
     _con: ['data-action="closeContact"', 'data-action="contactFavorite"',
@@ -834,8 +834,8 @@ const views = {
       haHistory: true
     }
   },
-  /* Su un numero coperto la scheda non scrive la cifra, non offre di
-     salvarlo in rubrica e non ha la stella. */
+  /* On a hidden number the sheet does not write the digits, does not offer
+     to save it to contacts and has no star. */
   viewPhoneSheetHidden: {
     viewPhone: true,
     _forbidden: ["555-0002"],
@@ -867,7 +867,7 @@ const views = {
     history: [{ id: "1", opponent: "Kiwi", won: true, round: 5,
                 labelMode: "Classificata", when: "08/08" }]
   },
-  // Gladiatore collegato, nessuno scelto da sfidare: niente tasti di sfida.
+  // Gladiator linked, nobody chosen to challenge: no challenge buttons.
   viewGladiatorWho: {
     viewGladiator: true, composto: "", stake: "", agentInternal: false, challenge: null,
     _con: ['data-action="transferTo"', "agent-step off"],
@@ -895,7 +895,7 @@ const views = {
       { target: "lowWall", hp: null, when: "07/08 20:00", outcome: "dado speso: 4" }
     ]
   },
-  /* Senza marcatura: le coperture del manuale coi loro PF, da toccare. */
+  /* No mark: the rulebook covers with their HP, to tap. */
   viewFortifyCovers: {
     appCurrent: "fortify", viewFortify: true,
     _con: ['data-action="fortifyCover"', 'data-cover="engine"', "agent-fortify-cover choice",
@@ -907,7 +907,7 @@ const views = {
     ]
   },
 
-  /* --- le App del DLC «Tutto sugli Agent» -------------------------- */
+  /* --- the Apps of the DLC "All about Agents" ---------------------- */
 
   viewAlex: {
     appCurrent: "alex", _con: ["app-alex", "agent-search", 'data-action="alexRoll"', "agent-alex-source",
@@ -921,8 +921,8 @@ const views = {
     ],
     alexTooMany: false, alexCategories: [], alexRecent: [], alexLast: null
   },
-  /* Prima di cercare: le categorie che hanno voci, le ricerche recenti e
-     l'ultimo tiro con la scala dei VD. */
+  /* Before searching: the categories that have entries, the recent searches
+     and the last roll with the DV scale. */
   viewAlexOpening: {
     appCurrent: "alex", viewAlex: true, search: "",
     _con: ['data-action="alexShortcut"', 'data-category="venues"', 'data-text="afterlife"',
@@ -941,7 +941,7 @@ const views = {
     alexHowMany: 0, alexSources: "", alexResults: [], alexTooMany: false
   },
   viewZpost: {
-    // L'elenco non porta piu' il modulo: scrivere ha una schermata sua.
+    // The list no longer carries the form: writing has a screen of its own.
     appCurrent: "zpost", _con: ["app-zpost", 'data-action="zpostOpen"', 'data-action="zpostNew"',
       "agent-dot"],
     _without: ['data-action="zpostSend"', 'name="subject"'],
@@ -956,7 +956,7 @@ const views = {
         preview: "Allegato il percorso.", when: "08/08 01:12", new: true }
     ]
   },
-  // Scrivere: la rubrica fra cui scegliere, il numero, oggetto e testo.
+  // Writing: the contacts to choose from, the number, subject and text.
   viewZpostWrite: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
     _con: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="composto"', "Wakako",
@@ -966,8 +966,8 @@ const views = {
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
     zpostSubject: "Fwd: Contratto", zpostText: "testo inoltrato"
   },
-  // Rispondere a un mittente coperto: il destinatario e' `???`, e il
-  // numero non compare da nessuna parte — prima finiva nel campo.
+  // Replying to a hidden sender: the recipient is `???`, and the number
+  // appears nowhere — it used to end up in the field.
   viewZpostAnswerHidden: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
     _con: ['data-action="zpostSend"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
@@ -977,7 +977,7 @@ const views = {
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
     zpostSubject: "Re: Lavoro", zpostText: ""
   },
-  /* Una email aperta: si legge, si risponde, e il numero non ci va scritto. */
+  /* An open email: you read it, reply, and the number is not written in it. */
   viewZpostOpen: {
     appCurrent: "zpost",
     _con: ['data-action="zpostAnswer"', 'data-action="zpostForward"', 'data-action="zpostDelete"'],
@@ -994,11 +994,11 @@ const views = {
     appCurrent: "zpost", viewZpost: true, zpostWritten: true, composto: "",
     zpostTabs: [], zpostEmpty: true, zpostList: []
   },
-  // Il proprio post ha il cestino, quello di un altro no; il proprio
-  // commento ha la x. Il campo del commento compare solo sul post aperto.
-  /* Garden ha la forma di un social: feed con le linguette «Per te» e «I
-     tuoi post», il testo che apre il post, il tasto per scrivere che
-     galleggia. Il numero non compare mai: l'autore e' un @handle. */
+  // Your own post has the bin, someone else's does not; your own comment
+  // has the x. The comment field appears only on the open post.
+  /* Garden has the shape of a social network: a feed with the "For you"
+     and "Your posts" tabs, the text that opens the post, the floating
+     button to write. The number never appears: the author is an @handle. */
   viewGarden: {
     appCurrent: "garden",
     _con: ["app-garden", 'data-action="gardenHeart"', 'data-action="gardenFeed"',
@@ -1014,7 +1014,7 @@ const views = {
         text: "Stasera all'Atlantis.", when: "01:12", hearts: 3, on: true, mine: true, replies: 1 }
     ]
   },
-  // Il post di un altro: niente cestino, cuore spento.
+  // Someone else's post: no bin, heart off.
   viewGardenOthers: {
     appCurrent: "garden", viewGarden: true, gardenFeed: true, gardenCanWrite: true, gardenEmpty: false,
     _con: ['data-action="gardenOpen"', "fa-regular fa-heart"],
@@ -1025,8 +1025,8 @@ const views = {
         hearts: 0, on: false, mine: false, replies: 0 }
     ]
   },
-  // Il post aperto: le risposte sotto, la x solo sulla propria, e il campo
-  // per rispondere in fondo.
+  // The open post: the replies below, the x only on your own, and the field
+  // to reply at the bottom.
   viewGardenOpen: {
     appCurrent: "garden", viewGarden: true, gardenOpen: true, gardenCanWrite: true,
     _con: ['data-action="gardenComment"', 'name="gardenComment"', 'data-comment="c1"',
@@ -1041,7 +1041,7 @@ const views = {
       { id: "c2", author: "Nix", handle: "@nix", initial: "N", text: "Quanto paga?", when: "01:22", mine: false }
     ]
   },
-  // Scrivere: una schermata sua col contatore, e il tasto parte spento.
+  // Writing: a screen of its own with the counter, and the button starts off.
   viewGardenWrite: {
     appCurrent: "garden", viewGarden: true, gardenWrite: true, gardenCanWrite: true,
     _con: ['name="text"', 'maxlength="280"', 'data-counter="garden"', 'data-needs-text="garden" disabled',
@@ -1067,8 +1067,8 @@ const views = {
       ready: true, who: "Rogue", format: "CPRX.TransferSend", label: "Invia 200 eb a Rogue",
       left: 3800, balance: 4000, under: false }
   },
-  // Primo passo: la rubrica da toccare, «quanto» spento, nessun tasto
-  // d'invio. Il numero coperto resta solo in data-numero.
+  // First step: the contacts to tap, "how much" off, no send button. The
+  // hidden number stays only in data-number.
   viewBangmeToWho: {
     viewBangme: true, appCurrent: "bangme", eddies: 4000, eddiesKnown: true,
     _con: ['data-action="transferTo"', 'data-action="transferNumber"', "agent-step off"],
@@ -1097,7 +1097,7 @@ const views = {
       { title: "Lavoretto andato male", under: "", when: "07/08 09:00", payText: "0", bad: true, trouble: false }
     ]
   },
-  /* I guai: l'esito tinge il riquadro, e il master lo vede in console. */
+  /* Trouble: the outcome tints the box, and the master sees it in the console. */
   viewHustoolTrouble: {
     appCurrent: "hustool", viewHustool: true, husPay: 10, husMinutes: 30,
     _con: ["agent-hus-outcome  trouble"],
@@ -1179,7 +1179,7 @@ const views = {
     watchAlarms: [{ when: "08/08 03:40", note: "Passi nel corridoio" }],
     watchCells: Array.from({ length: 36 }, (_, i) => ({ on: i === 14 }))
   },
-  /* Accesa e senza allarmi: la stanza e' tranquilla, e lo dice. */
+  /* On and with no alarms: the room is quiet, and it says so. */
   viewWatchboxQuiet: {
     appCurrent: "watchbox", _without: ["agent-watch-alarm", "agent-watch-cell on"],
     viewWatchbox: true, watchInternal: false, watchSide: 20, watchDv: 13,
@@ -1187,7 +1187,7 @@ const views = {
     watch: { room: "Retro del bar", when: "08/08 01:12" },
     watchAlarms: [], watchCells: [{ on: false }, { on: false }]
   },
-  /* Con un Agent interno WatchBox non parte: il tasto non c'e' proprio. */
+  /* With an internal Agent WatchBox does not start: the button is not there at all. */
   viewWatchboxInternal: {
     appCurrent: "watchbox", _without: ['data-action="watchStart"'],
     viewWatchbox: true, watchInternal: true, watchSide: 20, watchDv: 13,
@@ -1210,10 +1210,10 @@ const views = {
     bwComplete: true, bwTodayDone: true, bwOutcome: "first", bwFirst: true,
     bwSessions: [{ number: 1, done: true, today: false }]
   },
-  /* Elflines con le regole del manuale. La creazione: nove STAT a tendina
-     da 3 a 8 (niente FORTUNA), le abilita' da 0 a 6 con la Magia spenta
-     finche' non si compra la pietra, i due contatori dal vivo. La scheda:
-     quattro linguette, e nessuna traccia della versione inventata. */
+  /* Elflines with the rulebook's rules. Creation: nine STATs as dropdowns
+     from 3 to 8 (no LUCK), skills from 0 to 6 with Magic off until the
+     stone is bought, the two live counters. The sheet: four tabs, and no
+     trace of the made-up version. */
   viewElflinesCreate: {
     appCurrent: "elflines",
     _con: ["data-elo-create", 'data-action="eloCreate"', 'name="eloName"', 'name="eloStat-int"',
@@ -1234,8 +1234,8 @@ const views = {
       { key: "magic", name: "Magia", stat: "INT", magic: true, options: [{ value: 0, chosen: true }] }
     ]
   },
-  /* Un account della versione inventata: niente scheda, l'avviso e il tasto
-     per ricrearlo. */
+  /* An account of the made-up version: no sheet, the notice and the button
+     to recreate it. */
   viewElflinesOld: {
     appCurrent: "elflines", _con: ['data-action="eloNew"', "Account da rifare"],
     _without: ["agent-elo-stat", 'data-action="eloSheet"'],
@@ -1261,7 +1261,7 @@ const views = {
     eloSubscription: { included: false, enabled: true, text: "Attivo · 20 eb al mese" },
     eloCanRankUp: true, eloCanDescend: true
   },
-  /* Salire dal Rango 3 in giu': una STAT, le altre spente se gia' a 10. */
+  /* Going up at Rank 3 and below: one STAT, the others off if already at 10. */
   viewElflinesRankUpStat: {
     appCurrent: "elflines",
     _con: ['data-action="eloRankUp" data-stat="ref"', "disabled", "Al Rango 3"],
@@ -1273,7 +1273,7 @@ const views = {
                entries: [{ key: "ref", code: "RIF", value: 8, possible: true },
                       { key: "dex", code: "DES", value: 10, possible: false }] }
   },
-  /* Dal Rango 4: un'abilita' x2, o due normali spuntate. */
+  /* From Rank 4: one x2 skill, or two normal ones ticked. */
   viewElflinesRankUpSkill: {
     appCurrent: "elflines",
     _con: ['data-action="eloRankUp" data-skill="bow"', "data-elo-two", 'name="eloTwo" value="perception"', "6→8"],
@@ -1352,7 +1352,7 @@ const views = {
       { icon: "i", text: "Posizione GPS · spenta", when: "", off: true }
     ]
   },
-  /* Sentinel: i due VD del manuale, i nodi, il riavvio. */
+  /* Sentinel: the rulebook's two DVs, the nodes, the restart. */
   viewSentinel: {
     appCurrent: "sentinel",
     _con: ["app-sentinel", 'data-action="sentScan"', 'data-action="sentReboot"',
@@ -1371,8 +1371,8 @@ const views = {
     sentLog: [{ when: "08/08 01:12", text: "controscansione: 19", good: false }],
     sentHaLog: true
   },
-  /* Un Agent interno non si hackera col Breacher: il perimetro e' pulito e
-     il registro non c'e' ancora. */
+  /* An internal Agent cannot be hacked with a Breacher: the perimeter is
+     clean and there is no log yet. */
   viewSentinelClean: {
     appCurrent: "sentinel", viewSentinel: true,
     sentQuality: "high", sentQualityName: "Alta qualita'",
@@ -1381,10 +1381,10 @@ const views = {
     sentClean: true, sentExposed: 0, sentReboot: "", sentMinutes: 5,
     sentLog: [], sentHaLog: false
   },
-  /* Patch Pro: le bozze hanno i tasti pubblica ed elimina, le altre no. */
-  /* Patch Pro: lo studio. Cruscotto con i quattro numeri, il grafico a
-     due serie, l'editor col contatore e le bozze con modifica, cestino e
-     pubblica. */
+  /* Patch Pro: the drafts have the publish and delete buttons, the others do not. */
+  /* Patch Pro: the studio. Dashboard with the four numbers, the two-series
+     chart, the editor with the counter and the drafts with edit, bin and
+     publish. */
   viewPatchpro: {
     appCurrent: "patchpro",
     _con: ["app-patchpro", 'data-action="patchSheet"', 'data-action="patchDraft"',
@@ -1404,7 +1404,7 @@ const views = {
     patchList: [{ id: "1", text: "Convoglio a Watson. Sei ore.", when: "01:12", chars: 28 }],
     patchEmpty: false
   },
-  // Riprendere una bozza: l'editor la porta dentro e il tasto dice «Aggiorna».
+  // Resuming a draft: the editor brings it in and the button says "Update".
   viewPatchproEdit: {
     appCurrent: "patchpro", viewPatchpro: true, patchInDrafts: true, patchCanWrite: true,
     _con: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-draft open"],
@@ -1412,7 +1412,7 @@ const views = {
     patchTextEditor: "Convoglio a Watson.", patchInEdit: true,
     patchList: [{ id: "1", text: "Convoglio a Watson.", when: "01:12", chars: 19, open: true }]
   },
-  // Pubblicati, migliori e risposte aprono il post in Garden.
+  // Published, best and replies open the post in Garden.
   viewPatchproPublished: {
     appCurrent: "patchpro", viewPatchpro: true, patchInPublished: true, patchCanWrite: true,
     _con: ['data-action="patchOpenGarden" data-id="p1"', "agent-studio-stat"],
@@ -1440,9 +1440,9 @@ const views = {
     patchSheets: [], patchNumbers: [], patchWeek: [], patchList: [], patchEmpty: true,
     patchEmptyText: "Nessuno ti ha ancora risposto."
   },
-  /* Braindance: la libreria e' l'archivio condiviso, e nell'App non c'e' un
-     solo tasto di scrittura — come nell'NCPD. Il VD compare solo quando lo
-     shard ne ha uno. */
+  /* Braindance: the library is the shared archive, and the App has not a
+     single write button — as in the NCPD. The DV appears only when the
+     shard has one. */
   viewBraindance: {
     appCurrent: "braindance",
     _con: ["app-braindance", 'data-action="bdPlay"', 'data-action="bdFilter"',
@@ -1460,8 +1460,8 @@ const views = {
         genre: "legal", current: true, seen: true }
     ]
   },
-  /* Uno shard con una soglia: la riga della prova c'e', e il filo rosso
-     della riga marca il BD nero. */
+  /* A shard with a threshold: the test row is there, and the row's red
+     thread marks the black BD. */
   viewBraindanceBlack: {
     appCurrent: "braindance", viewBraindance: true,
     _con: ["VD 15", "agent-bd-notice illegal", "agent-dot"],
@@ -1476,17 +1476,17 @@ const views = {
         genre: "illegal", current: true, seen: false }
     ]
   },
-  /* Libreria vuota: niente lettore, e la nota che dice chi mette in circolo
-     gli shard. Il tasto per riprodurre non deve comparire. */
+  /* Empty library: no player, and the note that says who puts shards into
+     circulation. The play button must not appear. */
   viewBraindanceEmpty: {
     appCurrent: "braindance", viewBraindance: true,
     _without: ['data-action="bdPlay"', 'data-action="bdFilter"'],
     bdEmpty: true, bdHaShard: false, bdCanWrite: true,
     bdWave: [], bdFilters: [], bdLibrary: []
   },
-  /* La striscia di notifica. Si rende fuori dalle viste, come il dock e la
-     barra di stato: qualunque contesto la accende, e il numero coperto qui
-     resta coperto come ovunque. */
+  /* The notification strip. It renders outside the views, like the dock and
+     the status bar: any context turns it on, and a hidden number stays
+     hidden here as everywhere. */
   viewBanner: {
     viewFortify: true, target: "", marking: null,
     _con: ['data-action="bannerOpen"', 'data-action="bannerClose"',
@@ -1507,8 +1507,8 @@ const views = {
     }
   },
   viewFortifyWithout: { viewFortify: true, target: "x", marking: null },
-  // L'App NCPD non scrive piu': nessun tasto di scrittura, in nessun caso,
-  // nemmeno per un GM. Si scheda dalla console del master.
+  // The NCPD App no longer writes: no write button, in no case, not even
+  // for a GM. People are filed from the master's console.
   viewNcpd: {
     appCurrent: "ncpd", _con: ['app-ncpd'],
     _without: ['data-action="fileNew"', 'data-action="fileSave"',
@@ -1536,8 +1536,8 @@ const views = {
     consult: { label: "Pronto soccorso", uses: "+1 a Pronto Soccorso.",
                 bonus: 1, for: "Zero", left: 45 }
   },
-  // Livello scelto, per un altro Agent non ancora scelto: la rubrica compare
-  // sotto le due pillole, il tasto c'e' ma e' scarico.
+  // Level chosen, for another Agent not chosen yet: the contacts appear
+  // under the two pills, the button is there but inactive.
   viewMedscanForOther: {
     viewMedscan: true, appCurrent: "medscan", eddies: 900, eddiesKnown: true, subscriber: false,
     _con: ['data-action="medscanFor"', 'data-action="transferTo"', 'data-action="medscanRequest"',
@@ -1583,7 +1583,7 @@ const views = {
     repHaLog: true,
     _con: ['app-reputation', 'agent-rep-step qui']
   },
-  /* Una scheda che la reputazione non ce l'ha: un avviso, e nient'altro. */
+  /* A sheet without reputation: a notice, and nothing else. */
   viewReputationMute: {
     viewReputation: true, appCurrent: "reputation",
     labelApp: "StreetWire", iconApp: "i",
@@ -1591,7 +1591,7 @@ const views = {
     repRange: "", repScale: [], repLog: [], repHaLog: false,
     _without: ['agent-rep-scale', 'agent-account-figure']
   },
-  // Il catalogo non e' ancora pronto: niente banco, niente merce, la barra.
+  // The catalog is not ready yet: no counter, no goods, the bar.
   viewShopWaiting: {
     viewShop: true, appCurrent: "shop", eddiesKnown: true, eddies: 900,
     loading: { done: 12, totals: 60 },
@@ -1626,8 +1626,8 @@ const views = {
     search: "", empty: false,
     bands: [{ key: "all", label: "Tutte", active: true }],
     appCurrent: "appstore", _con: ['app-appstore', "agent-store-default"],
-    // Due righe senza tasto per due ragioni diverse: di serie e fornita
-    // dall'azienda. Il tasto d'acquisto resta solo sulla terza.
+    // Two rows without a button for two different reasons: built in and
+    // provided by the company. The buy button stays only on the third.
     _without: ['data-key="corp"'],
     eddies: 100, eddiesKnown: true,
     catalog: [{ key: "ncpd", name: "NCPD", maker: "P", icon: "i", price: 500,
@@ -1635,16 +1635,16 @@ const views = {
                { key: "garden", name: "Garden", maker: "Ziggurat", icon: "i", price: 0,
                  availability: "D", description: "d", owned: true, installed: true,
                  ofDefault: true, free: true, tooMuchExpensive: false },
-               // Corp Link resta in catalogo — e' li' che si legge cosa fa —
-               // ma il tasto per scaricarla ce l'ha solo il master.
+               // Corp Link stays in the catalog — that is where you read what it does —
+               // but only the master has the button to download it.
                { key: "corp", name: "Corp Link", maker: "Corporate", icon: "i", price: 0,
                  availability: "D", description: "d", owned: false, installed: false,
                  onlyMaster: true, free: true, tooMuchExpensive: false }]
   },
   viewInstalled: {},
-  /* Le impostazioni sono un elenco di sezioni: la scheda del profilo in
-     cima, tre gruppi, il blocco in fondo. Nessun campo e nessun selettore
-     di file: quelli stanno dentro le sezioni. */
+  /* The settings are a list of sections: the profile card at the top,
+     three groups, the lock at the bottom. No field and no file picker:
+     those live inside the sections. */
   viewSettings: {
     _con: ['data-action="settingsSection"', 'data-section="profile"', 'data-section="look"',
            'data-section="backup"', 'data-action="lock"', "agent-set-tile", "agent-identity-sheet"],
@@ -1665,8 +1665,8 @@ const views = {
     _without: ['data-action="home"'],
     ...setBase(), setSection: "profile", set_profile: true, setTitle: "Profilo"
   },
-  /* Lo sfondo si sceglie da una lista chiusa: nessun campo dove scrivere
-     un percorso, nessun selettore di file. */
+  /* The wallpaper is chosen from a closed list: no field to write a path
+     in, no file picker. */
   viewSetLook: {
     _con: ['data-action="wallpaper"', 'data-wallpaper="arasaka"', 'data-action="chooseTheme"',
            'data-key="scanlines"', 'name="accent"'],
@@ -1677,7 +1677,7 @@ const views = {
     _con: ['data-action="settingsToggle"', 'data-key="sounds"', 'data-key="openOnCall"', "agent-set-toggle-note"],
     ...setBase(), setSection: "sounds", set_sounds: true, setTitle: "Suoni e notifiche"
   },
-  /* Privacy: verso chi il numero esce coperto, tutto insieme. */
+  /* Privacy: towards whom the number goes out hidden, all together. */
   viewSetPrivacy: {
     _con: ['data-action="settingsHide"', 'data-id="c1"', 'data-flag="gps"', 'data-action="regenerateNumber"'],
     ...setBase(), setSection: "privacy", set_privacy: true, setTitle: "Numero e privacy"
@@ -1689,7 +1689,7 @@ const views = {
   },
   viewSetApp: {
     _con: ['data-action="uninstallApp"', 'data-key="medscan"', 'data-app="appstore"'],
-    // Corp Link la mette il datore di lavoro: il dipendente non la toglie.
+    // The employer installs Corp Link: the employee does not remove it.
     _without: ['data-key="corp"'],
     ...setBase(), setSection: "app", set_app: true, setTitle: "App installate"
   },
@@ -1702,8 +1702,8 @@ const views = {
     _without: ['type="file"'],
     ...setBase(), setSection: "backup", set_backup: true, setTitle: "Backup e ripristino"
   },
-  /* Senza sfondo scelto il velo non si rende: e' quello che tiene in piedi
-     la home dei tavoli che lo sfondo non lo vogliono. */
+  /* Without a chosen wallpaper the veil does not render: it is what keeps
+     the home standing for tables that do not want a wallpaper. */
   viewHomeWithoutWallpaper: {
     viewHome: true, wallpaper: "", wallpaperVisible: false,
     _without: ["agent-wallpaper-veil"],
@@ -1714,7 +1714,7 @@ const views = {
     numberSystem: "555-0142", archive: 0, archiveLimit: 300, archivePercent: 0,
     log: [], haLog: false, device: []
   },
-  /* Incarichi: una scheda per lavoro, coi filtri e lo stato che tinge. */
+  /* Gigs: one card per job, with the filters and the status that tints. */
   viewJobs: {
     _con: ['data-action="filterGig"', "agent-gig-sheet", "status-progress"],
     labelApp: "Lavori", iconApp: "i", empty: false,
@@ -1729,8 +1729,8 @@ const views = {
       progress: 55, fromMaster: true
     }]
   },
-  /* Un incarico dato dal master: dice a chi e' dato e non ha i tasti per
-     modificarlo — lo stato lo cambia lui dalla console. */
+  /* A gig given by the master: it says who it is for and has no buttons to
+     edit it — the master changes the status from the console. */
   viewJobsOfMaster: {
     _con: ["agent-gig-for team", "Per tutta la squadra", "agent-gig-for ", "Solo per te",
            'data-id="mine"'],
@@ -1760,8 +1760,8 @@ const views = {
       { id: "2", title: "???", subtitle: "", number: "555-0002", hidden: true }
     ]
   },
-  // Le note: l'elenco si apre toccando la scheda e porta il conto delle
-  // caselle; aperta, la nota e' formattata e le caselle si spuntano.
+  // The notes: the list opens by tapping the card and carries the checkbox
+  // count; open, the note is formatted and the boxes can be ticked.
   viewListNotes: {
     viewList: true, formatted: true, labelNew: "+ Nuova nota", empty: false,
     _con: ['data-action="notesOpen" data-id="n1"', "agent-note-account", "1/3", "openable"],
@@ -1803,15 +1803,15 @@ const views = {
 };
 
 /**
- * Un numero coperto puo' stare in un `data-numero` — serve a instradare — ma
- * mai in qualcosa che l'utente legge. Si toglie l'attributo dalla resa e si
- * cerca il numero in quello che resta: se salta fuori, e' un testo.
+ * A hidden number may sit in a `data-number` — it is needed for routing —
+ * but never in something the user reads. The attribute is removed from the
+ * render and the number searched in what is left: if it turns up, it is text.
  */
 function withoutRouting(html) {
   return html.replace(/data-number="[^"]*"/g, "");
 }
 
-/* La console del master ha un template suo: stesse regole, stesso giro. */
+/* The master's console has its own template: same rules, same round. */
 const templateMaster = Handlebars.compile(
   fs.readFileSync(path.join(ROOT, "templates/console.hbs"), "utf8"));
 
@@ -1823,24 +1823,24 @@ const sheets = (a) => [
   { title: "Archivi", sheets: entries(ARCHIVES, a) }
 ];
 
-/* Quello che sta fuori dalle viste — scocca, barra di stato, testata — legge
-   solo da qui, come sull'Agent. Se manca, la console si rende senza marca. */
+/* What lives outside the views — shell, status bar, header — reads only
+   from here, as on the Agent. If it is missing, the console renders unbranded. */
 const baseMaster = {
   appCurrent: "console",
   titleSheet: "Titolo della scheda",
   guideSheet: "A cosa serve questa linguetta."
 };
 
-// I PNG del master: uno attivo, e un altro a cui e' arrivato qualcosa
-// mentre si parlava come il primo.
+// The master's NPCs: one active, and another that received something
+// while the master was speaking as the first.
 const PNG = [
   { id: "p1", name: "Fixer", initial: "FI", number: "555-9000", active: true, new: 0, ring: false },
   { id: "p2", name: "Sgt. Ortega", initial: "SO", number: "555-9001", active: false, new: 2, ring: false }
 ];
 
 const viewsMaster = {
-  // Il riepilogo della sessione: uno che ha fatto qualcosa e uno no, la
-  // posta arrivata ai PNG, e le cose da sistemare col tasto per andarci.
+  // The session summary: one who did something and one who did not, the
+  // mail that reached the NPCs, and the things to settle with the button there.
   viewMasterSession: {
     groups: sheets("session"),
     _con: ['data-action="sessionCopy"', 'data-action="sessionNew"', 'data-row-id="s-1"',
@@ -1863,9 +1863,9 @@ const viewsMaster = {
     _con: ['data-action="sessionNew"'], _without: ['data-action="sessionCopy"']
   },
   viewMasterBank: {
-    // Un colore solo: la scocca della console resta `app-console` anche
-    // sulla banca, e la testata di marca non c'e' piu'.
-    // Non e' un telefono: niente barra di stato, niente orologio, niente GM.
+    // One colour only: the console shell stays `app-console` on the bank
+    // too, and the branded header is gone.
+    // It is not a phone: no status bar, no clock, no GM.
     _con: ['agent-console-guide', 'app-console', 'agent-console-side',
            'agent-console-entry active', 'data-sheet="garden"', 'Archivi',
            '<h2>Titolo della scheda</h2>',
@@ -1890,8 +1890,8 @@ const viewsMaster = {
       lodgings: [], foods: []
     }]
   },
-  /* Il QG dal banco: punti, una proposta che passa e una che non passa
-     (col perche'), una miglioria potenziabile e una al massimo, chi ci vive. */
+  /* The HQ from the console: points, one proposal that passes and one that
+     does not (with why), one upgrade that can be boosted and one at max, who lives there. */
   viewMasterHq: {
     groups: sheets("hq"),
     _con: ['data-action="hqActivate"', 'data-action="hqPoints"', 'name="hqAmount"', 'data-amount="40"',
@@ -1921,14 +1921,14 @@ const viewsMaster = {
     tableEmpty: false,
     log: [{ text: "+40 PMQG · prima missione", when: "01/08" }]
   },
-  /* Spento: c'e' solo l'interruttore e la riga che dice cosa succede. */
+  /* Off: only the switch and the row that says what happens. */
   viewMasterHqOff: {
     viewMasterHq: true, groups: sheets("hq"), hqEnabled: false,
     _con: ['data-action="hqActivate"', "il QG compare come App"],
     _without: ['data-action="hqPoints"', 'data-action="hqBuy"']
   },
-  // Garden dal banco: ogni post e ogni commento si cancella, e la firma
-  // e' quella scelta dal master.
+  // Garden from the console: every post and every comment can be deleted,
+  // and the signature is the one the master chose.
   viewMasterGarden: {
     groups: sheets("garden"), gardenEmpty: false, gardenSignature: "Redazione Garden",
     _con: ['data-action="gardenMPublish"', 'name="gardenSignature"', 'value="Redazione Garden"',
@@ -1949,7 +1949,7 @@ const viewsMaster = {
     _con: ['data-action="gardenMPublish"'],
     _without: ['data-action="gardenMDelete"']
   },
-  // Un Corporativo: la casa la sceglie il master, ma la paga l'azienda.
+  // A Corporate: the master chooses the housing, but the company pays.
   viewMasterBankCorp: {
     viewMasterBank: true, groups: sheets("bank"), empty: false,
     _con: ['qualunque cosa scegli qui', 'agent-account-fold', 'value="conaptCorp" selected'],
@@ -1960,8 +1960,8 @@ const viewsMaster = {
       foods: []
     }]
   },
-  // Le richieste di soldi al numero libero: in cima alla Banca, col numero
-  // accanto alla voce. Chi non ha piu' una scheda si puo' solo rifiutare.
+  // Money requests to the master's NPCs: at the top of the Bank, with the
+  // count next to the entry. Whoever no longer has a sheet can only be refused.
   viewMasterBankRequests: {
     viewMasterBank: true, empty: true, players: [],
     groups: sheets("bank").map(g => ({ ...g, sheets: g.sheets.map(v =>
@@ -1975,14 +1975,14 @@ const viewsMaster = {
            'data-action="requestDecline" data-request="r2"', "Munizioni", "agent-console-npc"],
     _without: ['data-action="requestPay" data-request="r2"']
   },
-  // Il tavolo vuoto: l'avviso in cima, con il tasto che porta a riempirlo.
+  // The empty table: the notice at the top, with the button to fill it.
   viewMasterBankTableEmpty: {
     viewMasterBank: true, groups: sheets("bank"), empty: true, players: [],
     noticeTable: true,
     _con: ['agent-console-notice', 'data-sheet="table"']
   },
-  /* Alloggi e vitto: una riga del manuale riprezzata (col prezzo di serie
-     accanto) e una homebrew, che si modifica nel nome e si toglie. */
+  /* Housing and food: a rulebook row repriced (with the default price next
+     to it) and a homebrew one, whose name can be edited and which can be removed. */
   viewMasterBankHousing: {
     viewMasterBank: true, groups: sheets("bank"), empty: true, players: [],
     _con: ['data-action="homeSaveEntry"', 'data-action="homeAdd"', 'name="nameNew"'],
@@ -2022,8 +2022,8 @@ const viewsMaster = {
     _without: ['data-action="fileRemove"'],
     sheet: { new: true, id: "", name: "", alias: "", cut: "", sent: "", previous: "" }
   },
-  // La posta del master, schermata 1: l'elenco delle conversazioni col
-  // tasto per un messaggio nuovo in cima. Niente modulo, niente spunte.
+  // The master's mail, screen 1: the list of conversations with the
+  // new-message button at the top. No form, no ticks.
   viewMasterMail: {
     _con: ['data-action="consoleMailNew"', 'data-action="openThread"', 'data-action="consoleMailDelete"',
            'data-action="identityOpen"', "Parli come", "Messaggi · 1", "agent-dot", "Tu: ok"],
@@ -2038,7 +2038,7 @@ const viewsMaster = {
              preview: "Tu: ok", when: "21:04", new: true }],
     conversation: null
   },
-  // Schermata 2: il messaggio nuovo, in tre passi scritti.
+  // Screen 2: the new message, in three written steps.
   viewMasterMailNew: {
     viewMasterMail: true,
     _con: ['name="mdest-555-0142"', 'name="target"', 'name="mailHowSend"',
@@ -2050,7 +2050,7 @@ const viewsMaster = {
     haRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
     image: "photo.png", threads: [], haThreads: false, conversation: null
   },
-  // Schermata 3: una conversazione aperta — bolle, risposta, chiama.
+  // Screen 3: an open conversation — bubbles, reply, call.
   viewMasterMailThread: {
     viewMasterMail: true,
     _con: ['data-action="consoleMailSend"', 'data-action="mailList"', 'data-action="masterCall"',
@@ -2068,8 +2068,8 @@ const viewsMaster = {
              { outgoing: true, call: false, sender: "", text: "ci sei?", ora: "21:04" }]
     }
   },
-  // Una richiesta di soldi nel filo del master: aperta Paga e Rifiuta,
-  // chiusa una riga che lo dice.
+  // A money request in the master's thread: open, Pay and Refuse; closed,
+  // a row that says so.
   viewMasterMailRequest: {
     viewMasterMail: true,
     _con: ['data-action="requestPay" data-request="r1"', 'data-action="requestDecline"',
@@ -2086,8 +2086,8 @@ const viewsMaster = {
                request: { id: "r1", amount: 300, open: true } }]
     }
   },
-  // Il filo di gruppo del master: la riga dei membri, chi parla, e niente
-  // tasto per chiamare — si chiama una persona, non sei.
+  // The master's group thread: the members row, who speaks, and no button
+  // to call — you call one person, not six.
   viewMasterMailGroup: {
     _con: ['agent-group-members', 'agent-bubble-sender', 'data-thread-open="g:abc123"'],
     _without: ['data-action="masterCall"'],
@@ -2101,7 +2101,7 @@ const viewsMaster = {
       entries: [{ outgoing: false, sender: "Rogue", text: "si parte", ora: "21:04" }]
     }
   },
-  // Senza numero libero: solo il modulo per sceglierlo, e nient'altro.
+  // Without an NPC: only the form to create one, and nothing else.
   viewMasterMailOff: {
     viewMasterMail: true, groups: sheets("mail"), name: "", number: "",
     configured: false, haNpc: false, pngs: [], threads: [], haThreads: false, conversation: null,
@@ -2112,8 +2112,8 @@ const viewsMaster = {
     _without: ['data-action="mailMode"', 'data-action="consoleMailNew"', 'data-action="identityOpen"',
              'data-action="identityRemove"', 'data-action="identityChoose"', "Annulla"]
   },
-  // Piu' PNG: una pillola per uno, l'attivo acceso, il pallino su quello a
-  // cui e' arrivato qualcosa, e la cornetta su quello che squilla.
+  // Several NPCs: one card each, the active one lit, the dot on the one
+  // that received something, and the handset on the one ringing.
   viewMasterMailNpc: {
     viewMasterMail: true, groups: sheets("mail"), name: "Fixer", number: "555-9000",
     configured: true, haNpc: true, modeMail: false, smsNew: 0, mailUnread: 0,
@@ -2125,7 +2125,7 @@ const viewsMaster = {
            'data-action="identityNew"', 'data-action="identityOpen"', "Parli come"],
     _without: ['name="nameFree"']
   },
-  // Il modulo di un PNG che c'e' gia': nome e numero suoi, e si elimina.
+  // The form of an NPC that already exists: its own name and number, and it can be deleted.
   viewMasterMailNpcEdit: {
     viewMasterMail: true, groups: sheets("mail"), name: "Fixer", number: "555-9000",
     configured: true, haNpc: true, pngs: PNG, modeMail: false,
@@ -2136,7 +2136,7 @@ const viewsMaster = {
            "Nome e numero del PNG", 'data-action="identityOpen">Annulla'],
     _without: ["agent-npc-edit"]
   },
-  // La linguetta Mail: la mail nuova ha una schermata sua.
+  // The Mail tab: the new mail has a screen of its own.
   viewMasterMailWrite: {
     viewMasterMail: true, modeMail: true, mailUnread: 1,
     _con: ['data-action="mailSend"', 'name="mailSignature"', 'name="mailSubject"', 'name="mailText"',
@@ -2161,7 +2161,7 @@ const viewsMaster = {
                    when: "08/08 01:12", new: true }],
     haMail: true
   },
-  // Una mail aperta nella console: chi, a chi, testo e i tasti.
+  // An open mail in the console: who, to whom, text and the buttons.
   viewMasterMailOpen: {
     viewMasterMail: true, modeMail: true, mailUnread: 0,
     _con: ['data-action="mailAnswer"', 'data-action="mailDelete"', 'data-action="mailClose"',
@@ -2178,7 +2178,7 @@ const viewsMaster = {
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
     mailOpen: null, mailWrite: false, mailList: [], haMail: false
   },
-  // La chiamata al numero libero: la striscia sta sopra qualunque scheda.
+  // The call to an NPC: the strip sits above any tab.
   viewMasterCallInIncoming: {
     viewMasterGarden: true, groups: sheets("garden"), entries: [], empty: true, gardenSignature: "F",
     call: { inIncoming: true, inLine: false, calling: false, name: "Zero", duration: "00:00",
@@ -2206,9 +2206,9 @@ const viewsMaster = {
                   { key: "events", label: "Eventi", choice: false }]
     }
   },
-  /* La bacheca aziendale: elenco degli avvisi e badge del tavolo. */
-  /* Il badge si assegna da qui, e da qui si installa l'App: nel telefono
-     del giocatore non c'e' un tasto che faccia nessuna delle due cose. */
+  /* The company board: list of notices and the table's badges. */
+  /* The badge is assigned from here, and the App installed from here: the
+     player's phone has no button that does either. */
   viewMasterCorp: {
     groups: sheets("corp"), empty: false, sheet: null,
     _con: ['data-action="corpSuspend"', 'data-action="corpNoticeRemove"',
@@ -2223,8 +2223,8 @@ const viewsMaster = {
     }],
     haBadge: true
   },
-  /* Chi non ha un badge sta in elenco lo stesso: e' li' che glielo si da'.
-     Senza Corporazione non c'e' niente da sospendere. */
+  /* Whoever has no badge is listed all the same: that is where they get it.
+     Without a Corporation there is nothing to suspend. */
   viewMasterCorpWithoutBadge: {
     viewMasterCorp: true, groups: sheets("corp"), empty: true, entries: [], sheet: null,
     _con: ['data-action="corpAssign"', 'data-action="corpApp"'],
@@ -2251,8 +2251,8 @@ const viewsMaster = {
                      { key: "arasaka", name: "Arasaka", choice: true }]
     }
   },
-  /* La libreria degli shard: si scrive solo da qui, come il casellario e il
-     Database Urbano. */
+  /* The shard library: written only from here, like the records and the
+     City Database. */
   viewMasterBd: {
     groups: sheets("braindance"), empty: false, sheet: null,
     _con: ['data-action="fileNew"', 'data-action="bdRemove"',
@@ -2288,7 +2288,7 @@ const viewsMaster = {
         destroyed: false, duels: 0, won: 0, lost: 0 }
     ]
   },
-  // Il calendario: la griglia del mese, il giorno toccato e i suoi eventi.
+  // The calendar: the month grid, the day tapped and its events.
   viewMasterTime: {
     groups: sheets("time"), dateLong: "lunedi' 1 gennaio 2045", timeOfWorld: "00:00",
     weekNumber: 1, monthsAuto: true, contactsEmpty: false, sheet: null,
@@ -2313,7 +2313,7 @@ const viewsMaster = {
            'fa-lock', 'Solo tu', 'Visibile al tavolo'],
     _without: ['name="calTitle"']
   },
-  // Un giorno senza eventi: lo dice, e il tasto per aggiungerne resta.
+  // A day without events: it says so, and the button to add one stays.
   viewMasterTimeDayEmpty: {
     viewMasterTime: true, groups: sheets("time"), dateLong: "d", timeOfWorld: "00:00",
     weekNumber: 1, monthsAuto: true, dayTime: "2045-01-01", hourTime: "00:00",
@@ -2327,13 +2327,13 @@ const viewsMaster = {
     dayTime: "2045-01-01", hourTime: "00:00",
     jumps: [], queue: [], queueEmpty: true, cells: [], initials: [],
     sheet: { new: true, id: "", title: "", day: "2045-01-03", text: "", private: true },
-    // Un evento nuovo nasce privato: la tendina parte su «Solo io».
+    // A new event is born private: the dropdown starts on "Only me".
     _con: ['name="calTitle"', 'value="2045-01-03"', 'data-action="calSave"',
            'name="calVisibility"', 'value="private" selected'],
     _without: ['data-action="calRemove"', 'data-action="fileNew"']
   },
-  /* Gli incarichi del master: elenco con la tendina dello stato su ogni
-     riga, e il modulo in tre passi con «per chi» in testa. */
+  /* The master's gigs: a list with the status dropdown on every row, and
+     the form in three steps with "for whom" first. */
   viewMasterGigs: {
     viewMasterGigs: true, groups: sheets("gigs"),
     _con: ['data-action="fileNew"', 'data-gig-status="g1"', 'data-action="gigFilter"',
@@ -2382,7 +2382,7 @@ const viewsMaster = {
       ]
     }]
   },
-  /* WatchBox si fa scattare da qui, e i guai di HusTool si chiudono. */
+  /* WatchBox is triggered from here, and HusTool trouble is closed. */
   viewMasterStatesDlc: {
     viewMasterStates: true, groups: sheets("states"), empty: false,
     _con: ['data-action="watchTrigger"', 'name="watchNote-3"', 'data-action="husHandled"', 'data-entry="v1"'],
@@ -2411,7 +2411,7 @@ const viewsMaster = {
     players: [
       { id: "1", name: "Zero", number: "555-0142",
         repNote: true, rep: 6, repLevel: "Ti conoscono in citta'" },
-      // Una scheda senza reputazione leggibile: niente tasti, solo l'avviso.
+      // A sheet without readable reputation: no buttons, only the notice.
       { id: "2", name: "Rogue", number: "555-0001", repNote: false, rep: null, repLevel: "" }
     ],
     candidates: [{ id: "3", name: "Kiwi", number: "555-0002" }],
@@ -2423,12 +2423,12 @@ const viewsMaster = {
 let errors = 0;
 
 /*
- * Le fotografie: l'HTML di ogni caso, salvato in test/snapshots/. Sono il
- * riferimento del refactor — uno spostamento giusto non cambia una virgola
- * della resa. `node check.cjs --fotografa` le riscrive; senza, ogni caso
- * si confronta con la sua e una differenza fa fallire la prova.
- * I fine riga non contano: Foundry non li vede, e su Windows un editor li
- * cambia senza chiedere.
+ * The snapshots: the HTML of every case, saved in test/snapshots/. They are
+ * the refactor's reference — a correct move does not change a comma of the
+ * render. `node check.cjs --snapshot` rewrites them; without it, every case
+ * is compared with its own and a difference fails the test.
+ * Line endings do not count: Foundry does not see them, and on Windows an
+ * editor changes them without asking.
  */
 const SNAPSHOTS = path.join(ROOT, "test/snapshots");
 const SNAPSHOT = process.argv.includes("--snapshot");
@@ -2458,8 +2458,8 @@ for (const [name, data] of Object.entries(viewsMaster)) {
     const { _without = [], _con = [], ...context } = data;
     const html = templateMaster({ ...baseMaster, [name]: true, ...context });
     if (!html.includes("agent-console")) throw new Error("resa vuota");
-    // La marca sta sulla scocca: se qualcuno toglie `app-{{appCorrente}}`
-    // dalla console, saltano tutti i casi insieme.
+    // The brand sits on the shell: if someone removes `app-{{appCurrent}}`
+    // from the console, every case breaks at once.
     if (!/agent-console app-\w+/.test(html)) throw new Error("scocca senza marca");
     for (const piece of _without) {
       if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
@@ -2500,14 +2500,14 @@ for (const [name, data] of Object.entries(views)) {
   }
 }
 
-// Il testo piu' piccolo del foglio di stile. Sotto i 10 pixel (0.625rem)
-// non si legge su un monitor normale, e sullo schermo Retina di un Mac
-// sembra nitido lo stesso: per questo si controlla qui e non a occhio.
-// Le lettere sotto le cifre del tastierino sono decorazione e restano
-// piu' piccole di proposito.
-// Il foglio di stile e' diviso in piu' file, e Foundry li carica nell'ordine
-// del manifest: l'ordine e' la cascata. I nomi portano un numero davanti
-// proprio per questo, e il manifest deve elencarli tutti e in quell'ordine.
+// The smallest text in the style sheet. Below 10 pixels (0.625rem) it
+// cannot be read on a normal monitor, and on a Mac's Retina screen it
+// looks sharp all the same: that is why it is checked here and not by eye.
+// The letters under the keypad digits are decoration and stay smaller on
+// purpose.
+// The style sheet is split into several files, and Foundry loads them in
+// manifest order: the order is the cascade. The names carry a number in
+// front for this reason, and the manifest must list them all, in that order.
 const SHEETS = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8")).styles;
 {
   const onDisk = fs.readdirSync(path.join(ROOT, "styles"))
@@ -2531,16 +2531,16 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
   }
 }
 
-// Le classi del foglio di stile che nessuno usa piu'. Nella 0.19.1 erano
-// trentotto, rimaste da schermate rifatte: si portavano dietro regole che
-// nessuno leggeva e che confondevano chi cercava quella giusta. Conta solo
-// le classi `agent-`, che non si costruiscono mai a pezzi: `app-`, `tema-`,
-// `genere-` e le altre nascono da un nome (`app-{{chiave}}`) e non si
-// possono cercare cosi'.
+// The style sheet classes nobody uses any more. In 0.19.1 there were
+// thirty-eight, left over from redone screens: they carried rules nobody
+// read and that confused whoever looked for the right one. It counts only
+// the `agent-` classes, which are never built from pieces: `app-`, `theme-`,
+// `genre-` and the others are born from a name (`app-{{key}}`) and cannot
+// be searched this way.
 {
   const sheet = sheetInteger()
     .replace(/\/\*[\s\S]*?\*\//g, "");
-  // Anche le sottocartelle: le viste delle finestre stanno in scripts/finestra/.
+  // Subfolders too: the window views live in scripts/phone/ and scripts/console/.
   const all = (folder, extension) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
     .filter(f => f.endsWith(extension)).map(f => path.join(ROOT, folder, f));
   const sources = [...all("templates", ".hbs"), ...all("scripts", ".js")]

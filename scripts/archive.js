@@ -1,13 +1,13 @@
 /**
- * L'archivio della posta sulla scheda (`posta`, una chiave per voce).
- * Fino alla 0.20 stava in rete.js.
+ * The mail archive on the sheet (`mail`, one key per entry).
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
   MODULE, inQueue
 } from "./common.js";
 
-/* --- archivio sulla scheda ------------------------------------------- */
+/* --- archive on the sheet -------------------------------------------- */
 
 export function limitThread() {
   const value = Number(game.settings.get(MODULE, "limitThread"));
@@ -15,22 +15,22 @@ export function limitThread() {
 }
 
 /*
- * L'archivio sta nel flag `posta`, **una voce per chiave**: `{ idVoce: voce }`.
- * Fino alla 0.19.2 era il flag `filo`, un elenco, e Foundry un elenco
- * cambiato lo rimanda tutto: ogni messaggio spediva a ogni client l'archivio
- * intero di due schede, novanta kilobyte l'una ad archivio pieno. Con una
- * chiave per voce un messaggio nuovo viaggia da solo, e togliere le voci piu'
- * vecchie e' una riga `-=` per voce. La lettura capisce tutte e due le
- * forme; la vecchia la converte `migraFilo()`, una volta per scheda.
+ * The archive lives in the `mail` flag, **one entry per key**: `{ idEntry: entry }`.
+ * Until 0.19.2 it was the `thread` flag, a list, and Foundry sends a changed
+ * list again in full: every message shipped to every client the whole
+ * archive of two sheets, ninety kilobytes each with the archive full. With
+ * one key per entry a new message travels alone, and removing the oldest
+ * entries is one `-=` row per entry. Reading understands both shapes; the
+ * old one is converted by `migrateThread()`, once per sheet.
  */
 
-/** La chiave di una voce dentro `posta`: il suo `idVoce`, senza caratteri che Foundry legge come percorso. */
+/** The key of an entry inside `mail`: its `idEntry`, without characters Foundry reads as a path. */
 export function keyEntry(entry, fallback = 0) {
   const id = String(entry?.idEntry ?? "").replace(/[^A-Za-z0-9_-]/g, "");
   return id || `v${Number(entry?.when) || 0}_${fallback}`;
 }
 
-/** L'archivio dai flag, dalla voce piu' vecchia. Legge la forma vecchia e la nuova, senza doppioni. */
+/** The archive from the flags, oldest entry first. Reads the old shape and the new, without duplicates. */
 export function entriesThread(flag) {
   const entries = new Map();
   const old = Array.isArray(flag?.thread) ? flag.thread : [];
@@ -46,7 +46,7 @@ export function entriesThread(flag) {
   return [...entries.values()].sort((a, b) => (Number(a.when) || 0) - (Number(b.when) || 0));
 }
 
-/** Da un elenco di voci al flag `posta`, tenendo le piu' recenti se c'e' un limite. */
+/** From a list of entries to the `mail` flag, keeping the most recent if there is a limit. */
 export function mailFromEntries(entries, limit = 0) {
   const list = Array.isArray(entries) ? entries.filter(v => v && typeof v === "object") : [];
   const kept = limit > 0 && list.length > limit ? list.slice(-limit) : list;
@@ -56,9 +56,9 @@ export function mailFromEntries(entries, limit = 0) {
 }
 
 /**
- * I cambiamenti da mandare a Foundry per aggiungere una voce a `posta`
- * togliendo le piu' vecchie oltre il limite. Torna `null` se non c'e' niente
- * da fare: la voce c'e' gia', o e' lei la piu' vecchia di troppo.
+ * The changes to send to Foundry to add an entry to `mail` while removing
+ * the oldest beyond the limit. Returns `null` if there is nothing to do:
+ * the entry is already there, or it is itself the oldest one too many.
  */
 export function changesForArchive(mail, entry, limit = 0) {
   const key = keyEntry(entry);
@@ -81,10 +81,10 @@ export function thread(actor) {
 }
 
 /**
- * Porta l'archivio della forma vecchia (il flag `filo`, un elenco) in quella
- * nuova. Un aggiornamento solo: la voce non resta mai in due posti, ne' in
- * nessuno. Lo fa il postino per tutte le schede all'avvio, e chiunque scriva
- * l'archivio di una scheda non ancora convertita.
+ * Brings the archive from the old shape (the `thread` flag, a list) to the
+ * new one. A single update: the entry is never in two places, nor in none.
+ * The postman does it for every sheet at startup, and so does whoever writes
+ * the archive of a sheet not yet converted.
  */
 export function migrateThread(actor) {
   if (!actor?.isOwner || !Array.isArray(actor.getFlag(MODULE, "thread"))) return Promise.resolve(false);
@@ -103,7 +103,7 @@ async function migrateThreadTime(actor) {
   return true;
 }
 
-/** Scrive una voce nell'archivio di un Agent. Serve possedere la scheda. */
+/** Writes an entry into an Agent's archive. Requires owning the sheet. */
 export async function archive(actor, entry) {
   if (!actor?.isOwner) return false;
   return inQueue(`thread:${actor.id}`, async () => {
@@ -118,8 +118,8 @@ export async function archive(actor, entry) {
 }
 
 /**
- * Toglie dall'archivio le voci per cui `togli(voce)` dice si'. Sparisce solo
- * dalla propria scheda: la copia dell'altro resta.
+ * Removes from the archive the entries for which `remove(entry)` says yes.
+ * It disappears only from your own sheet: the other party's copy stays.
  */
 export function removeFromThread(actor, remove) {
   if (!actor?.isOwner) return Promise.resolve(false);
