@@ -2,7 +2,7 @@
   "id": "cprx-agent",
   "title": "Agent — Cyberpunk RED",
   "description": "A playable Agent inside Foundry: contacts, jobs and notes saved on the character, a network number for every Agent, messages and calls between characters, and Black Chrome Apps that really do something. The owning player and the GM can write.",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "authors": [
     {
       "name": "Volpe"
@@ -61,5 +61,5 @@
   "url": "https://github.com/ItzLaVolpe17/cprx-agent",
   "bugs": "https://github.com/ItzLaVolpe17/cprx-agent/issues",
   "manifest": "https://github.com/ItzLaVolpe17/cprx-agent/releases/latest/download/module.json",
-  "download": "https://github.com/ItzLaVolpe17/cprx-agent/releases/download/v0.20.0/module.zip"
+  "download": "https://github.com/ItzLaVolpe17/cprx-agent/releases/download/v0.21.0/module.zip"
 }

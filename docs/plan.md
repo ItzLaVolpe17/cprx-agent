@@ -328,7 +328,7 @@ snapshot always has one cause.
   - months crossed by a time jump.
 
 **Done when:** ESLint is clean, the new tests pass, snapshots are unchanged,
-and the manual round passes. Release `0.21.0` — no visible change.
+and the manual round passes. Release `0.21.1` — no visible change.
 
 ### Phase 2 — Rendering and motion
 
@@ -535,7 +535,8 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | release | after | visible change |
 |---|---|---|
 | `0.20.0` | Phase 0 | none: `main` catches up with `0.19.3`, plus the test tooling |
-| `0.21.0` | Phase 1 (a, b, c) | none, apart from the English rename and the reset |
+| `0.21.0` | Phase 1a + 1b | none, apart from the English rename and the reset; released before 1c so the manual round can run on an installed module |
+| `0.21.1` | Phase 1c | none |
 | `0.22.0` | Phase 2 | motion, animation setting |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
