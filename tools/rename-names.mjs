@@ -135,7 +135,7 @@ const TRACKED = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" 
 const PATHS = new Set(TRACKED.flatMap(f => f.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))));
 function isPath(value) {
   if (/assets\//.test(value) || !/[/.]/.test(value)) return false;
-  const v = value.replace(/^(\.\/|\/)/, "").replace(/^modules\/cprx-agent\//, "");
+  const v = value.replace(/^((\.\.?)?\/)+/, "").replace(/^modules\/cprx-agent\//, "");
   return PATHS.has(v) || [...PATHS].some(p => p.endsWith("/" + v) && /\.[a-z]+$/.test(v));
 }
 
