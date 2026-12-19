@@ -94,6 +94,9 @@ const english = (v) => split(v).map(w => w.toLowerCase());
 /** The English name, or null when the name has no Italian word in it. */
 function translate(token, inCompound = false) {
   if (!token || PROTECTED.has(token) || token.startsWith("fa-")) return null; /* Font Awesome */
+  /* the module's classes and custom properties are English since step 3
+     ("note" there is the English singular); only the "--" modifiers waited */
+  if (/^(--)?(agent|cprx)-/.test(token) && !/[a-z]--[a-z]/.test(token)) return null;
   if (token in EXACT) return EXACT[token] === token ? null : EXACT[token];
   if (token in ACTIONS) return ACTIONS[token] === token ? null : ACTIONS[token];
   if (/^data-./.test(token)) { const rest = translate(token.slice(5)); return rest ? "data-" + rest : null; }
