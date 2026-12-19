@@ -263,7 +263,7 @@
     "cancella": "delete",
     "canone": "fee",
     "carta": "card",
-    "casa": "home",
+    "casa": "housing",
     "cat": "cat",
     "cataloghi": "catalogs",
     "categoria": "category",
@@ -860,7 +860,7 @@
     "vinte": "won",
     "vinti": "won",
     "vinto": "won",
-    "vista": "sight",
+    "vista": "view",
     "vitto": "food",
     "vive": "lives",
     "vivi": "live",
@@ -897,7 +897,7 @@
     "capo": "head",
     "capsula": "capsule",
     "carattere": "char",
-    "carica": "charge",
+    "carica": "load",
     "cella": "cell",
     "celle": "cells",
     "centro": "center",
@@ -989,7 +989,7 @@
     "pillola": "pill",
     "pillole": "pills",
     "pista": "track",
-    "posto": "seat",
+    "posto": "spot",
     "primario": "primary",
     "profilo": "profile",
     "progresso": "progress",
@@ -1128,7 +1128,7 @@
     "ridisegno": "redraw",
     "aperti": "open",
     "esegui": "run",
-    "potenziamenti": "upgrades",
+    "potenziamenti": "boosts",
     "attivita": "activity",
     "prossimo": "next",
     "intestazione": "header",
@@ -1220,7 +1220,7 @@
     "pulisci": "clean",
     "visibile": "visible",
     "sbloccato": "unlocked",
-    "manico": "handle",
+    "manico": "grip",
     "piano": "plan",
     "fonti": "sources",
     "rotta": "route",
@@ -3781,5 +3781,73 @@
     "mailCancella": "mailDelete",
     "sessioneNuova": "sessionNew",
     "sessioneCopia": "sessionCopy"
-  }
+  },
+  "nameOverrides": {},
+  "nameProtected": [],
+  "nameBindOverrides": {
+    "finestra": "win",
+    "nuovi": "added",
+    "nuove": "added",
+    "nuovo": "fresh",
+    "nuova": "fresh",
+    "cancella": "remove",
+    "privato": "isPrivate",
+    "importa": "importFile"
+  },
+  "nameExact": {
+    "MODULO": "MODULE",
+    "versioneModulo": "moduleVersion",
+    "letti": "readMarks",
+    "qgLetti": "hqBeds",
+    "inGiro": "inTransit",
+    "alBanco": "atCounter",
+    "inPrimoPiano": "inForeground",
+    "postaElenco": "mailListView",
+    "postaNuovo": "mailComposeView",
+    "mailNuove": "mailUnread",
+    "gardenCommenta": "gardenCommenting"
+  },
+  "nameFileOverrides": {
+    "scripts/backup.js": {
+      "modulo": "module"
+    },
+    "verifica-backup.cjs": {
+      "modulo": "module"
+    },
+    "scripts/hq.js": {
+      "letti": "beds"
+    },
+    "scripts/phone/gladiator.js": {
+      "posta": "stake"
+    },
+    "templates/phone/gladiator.hbs": {
+      "posta": "stake"
+    }
+  },
+  "nameAccepted": [
+    "hbs: statistica and existing stat -> stat",
+    "hbs: gestisci and existing handle -> handle",
+    "hbs: massimo and existing max -> max",
+    "hbs: posta and existing mail -> mail",
+    "hbs: quanti, quante -> howMany",
+    "hbs: aperta, aperto -> open",
+    "hbs: nuovi, nuovo, nuova -> new",
+    "hbs: vinti, vinto, vinte -> won",
+    "hbs: gratis, gratuita -> free",
+    "hbs: coperto, nascosto -> hidden",
+    "hbs: uscente, uscite -> outgoing",
+    "hbs: fatta, fatti, fatte, fatto -> done",
+    "hbs: ricevuti, ricevute -> received",
+    "hbs: motivo, causale -> reason",
+    "hbs: attivo, attivi -> active",
+    "hbs: inviati, inviate, mandati -> sent",
+    "hbs: acceso, accesa -> on",
+    "hbs: attuali, corrente -> current",
+    "hbs: bilancio, saldo -> balance",
+    "hbs: vuoto, vuota -> empty",
+    "hbs: installate, installata -> installed",
+    "hbs: precedenti, precedente -> previous",
+    "hbs: entrate, entrata -> income",
+    "hbs: prossimo, prossimi -> next"
+  ]
 }
