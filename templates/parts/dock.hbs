@@ -1,0 +1,21 @@
+{{!-- Part `dock` (Phase 2): the four tiles under the screen. Redrawn only
+      when a tile or its counter changes. --}}
+<div class="agent-part agent-part-dock">
+  {{!-- The dock: four fixed tiles under the screen, as on a phone. It
+        sits outside the view blocks, so it reads from the common context:
+        the same rule as the status bar. --}}
+  {{#if dock}}
+  <nav class="agent-dock">
+    {{#each dock}}
+    <button type="button" class="agent-dock-tile {{#if this.active}}active{{/if}}"
+            data-action="openApp" data-app="{{this.app}}"
+            {{#if this.sheet}}data-sheet="{{this.sheet}}"{{/if}}
+            title="{{this.label}}">
+      <i class="{{this.icon}}"></i>
+      <span>{{this.label}}</span>
+      {{#if this.count}}<b class="agent-count">{{this.count}}</b>{{/if}}
+    </button>
+    {{/each}}
+  </nav>
+  {{/if}}
+</div>

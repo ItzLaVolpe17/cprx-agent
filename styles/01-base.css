@@ -329,6 +329,12 @@
   color: var(--agent-text);
 }
 
+/* The Agent's parts (Phase 2) are wrappers, not boxes: the shell is a flex
+   column and lays out what is inside them — status bar, view, dock — as if
+   the wrappers were not there. A part with a box of its own would become
+   one flex item holding three, and every height in the phone would move. */
+.cprx-agent .agent-part { display: contents; }
+
 /* There used to be an accent line on the shell's top edge here. It made sense
    when the shell was the content of a window; now that the phone
    is drawn, no phone has a colored line above the screen,

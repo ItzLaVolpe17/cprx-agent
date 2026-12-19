@@ -67,9 +67,9 @@ Handlebars.registerHelper("localize", (key, options) => {
   const data = options?.hash ?? {};
   return Object.keys(data).length ? game.i18n.format(key, data) : game.i18n.localize(key);
 });
-require("../partials.cjs").registerPartials(Handlebars, ROOT);
-const template = Handlebars.compile(
-  fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8"));
+const { registerPartials, assembleAgent } = require("../partials.cjs");
+registerPartials(Handlebars, ROOT);
+const template = assembleAgent(Handlebars, ROOT);
 
 /* --- the scenes ---------------------------------------------------------- */
 

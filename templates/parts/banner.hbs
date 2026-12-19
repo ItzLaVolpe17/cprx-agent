@@ -1,0 +1,25 @@
+{{!-- Part `banner` (Phase 2): the notification strip. Redrawn only when
+      the notice changes, so it drops once and does not fall again at
+      every render. --}}
+<div class="agent-part agent-part-banner">
+  {{!-- The notification banner: it drops from the top and sits above the
+        screen, so it shows inside an app too. The context sets it only
+        when something is unread and the phone is unlocked: the views that
+        cover the whole screen leave earlier. --}}
+  {{#if banner}}
+  <button type="button" class="agent-banner {{banner.genre}}" data-action="bannerOpen"
+          data-number="{{banner.number}}" data-when="{{banner.when}}"
+          {{#if banner.email}}data-email="{{banner.email}}"{{/if}}>
+    <i class="{{banner.icon}} agent-banner-icon"></i>
+    <span class="agent-banner-text">
+      <span class="agent-banner-row">
+        <b class="agent-banner-name">{{banner.title}}</b>
+        <span class="agent-banner-app">{{banner.app}}</span>
+      </span>
+      <span class="agent-banner-body">{{banner.text}}</span>
+    </span>
+    <span class="agent-banner-close" data-action="bannerClose" data-when="{{banner.when}}"
+          title="{{localize 'CPRX.Close'}}"><i class="fa-solid fa-xmark"></i></span>
+  </button>
+  {{/if}}
+</div>

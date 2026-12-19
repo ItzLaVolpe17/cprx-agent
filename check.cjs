@@ -38,7 +38,6 @@ function loadHandlebars() {
 const Handlebars = loadHandlebars();
 
 const ROOT = __dirname;
-const source = fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8");
 const it = JSON.parse(fs.readFileSync(path.join(ROOT, "lang/it.json"), "utf8"));
 
 const absent = new Set();
@@ -90,7 +89,7 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
   }
 }
 
-const template = Handlebars.compile(source);
+const template = require("./test/partials.cjs").assembleAgent(Handlebars, ROOT);
 
 const base = {
   nameActor: "Zero", image: "a.png", canWrite: true, userIsGm: true,
@@ -2706,6 +2705,58 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
   if (!/\.agent-call\.incoming \.agent-call-round\s*\{[^}]*animation:\s*agent-call-pulse/.test(styleSheets.map(s => s.text).join(""))) {
     errors += 1;
     console.log("BROKEN the incoming call's circle does not pulse (.agent-call.incoming .agent-call-round)");
+  }
+}
+
+// Phase 2: the Agent window is a frame with four parts. The frame holds
+// one empty place per part and no view; each part renders a single root
+// (Foundry refuses a part with more); the screen part calls every view.
+{
+  const frameText = fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8");
+  for (const id of ["status", "banner", "screen", "dock"]) {
+    const count = frameText.split(`<div data-application-part="${id}"></div>`).length - 1;
+    if (count !== 1) {
+      errors += 1;
+      console.log(`BROKEN templates/phone.hbs has ${count} places for the part ${id}, not one`);
+    }
+  }
+  if (/\{\{>\s*"modules\/cprx-agent\/templates\/phone\//.test(frameText)) {
+    errors += 1;
+    console.log("BROKEN templates/phone.hbs still calls views: they live in templates/parts/screen.hbs");
+  }
+  const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  const roots = (html) => {
+    let depth = 0;
+    let count = 0;
+    for (const m of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(\/?)([a-zA-Z][\w-]*)[^>]*?(\/?)>/g)) {
+      if (m[1]) { depth -= 1; continue; }
+      if (depth === 0) count += 1;
+      if (!VOID.has(m[2].toLowerCase()) && !m[3]) depth += 1;
+    }
+    return count;
+  };
+  for (const id of ["status", "banner", "screen", "dock"]) {
+    const part = Handlebars.compile(fs.readFileSync(path.join(ROOT, `templates/parts/${id}.hbs`), "utf8"));
+    for (const [label, context] of [["empty", {}], ["base", base], ["home", { ...base, viewHome: true }]]) {
+      const n = roots(part(context));
+      if (n !== 1) {
+        errors += 1;
+        console.log(`BROKEN templates/parts/${id}.hbs renders ${n} roots with the ${label} context, not one`);
+      }
+    }
+  }
+  const screenText = fs.readFileSync(path.join(ROOT, "templates/parts/screen.hbs"), "utf8");
+  const called = [...screenText.matchAll(/^\{\{> "modules\/cprx-agent\/templates\/(phone\/[\w-]+\.hbs)"\}\}$/gm)].map(m => m[1]);
+  const nested = new Set(partialsOnDisk.filter(p => p.includes("/templates/phone/"))
+    .flatMap(p => [...fs.readFileSync(path.join(ROOT, p.replace("modules/cprx-agent/", "")), "utf8")
+      .matchAll(/\{\{> "modules\/cprx-agent\/templates\/(phone\/[\w-]+\.hbs)"/g)].map(m => m[1])));
+  for (const p of partialsOnDisk.filter(q => q.includes("/templates/phone/"))) {
+    const short = p.replace("modules/cprx-agent/templates/", "");
+    const times = called.filter(c => c === short).length;
+    if (times !== 1 && !nested.has(short)) {
+      errors += 1;
+      console.log(`BROKEN templates/parts/screen.hbs calls ${short} ${times} times, not once`);
+    }
   }
 }
 
