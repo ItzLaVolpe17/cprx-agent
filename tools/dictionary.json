@@ -3814,7 +3814,8 @@
     "gardenCommenta": "gardenCommenting",
     "nascosto": "concealed",
     "cibo": "foodCost",
-    "_contestoPosta": "_contextInbox"
+    "_contestoPosta": "_contextInbox",
+    "coperti": "hiddenNumbers"
   },
   "nameFileOverrides": {
     "scripts/backup.js": {
