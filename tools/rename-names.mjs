@@ -152,7 +152,7 @@ function isPath(value) {
 /* ---------- scanners: each returns [{start, end, text}] of name pieces ---------- */
 
 const NAME = /[A-Za-z_$#][A-Za-z0-9_$-]*/g;
-const WORDLIKE = /^[A-Z][a-z]+$/; /* "Notte", "Paga": a word shown to the player, not a name */
+const WORDLIKE = /^([A-Z][a-z]+|[A-Z]{3,})$/; /* "Notte", "Paga": a word shown to the player, not a name */
 const EXTENSION = /^(png|jpe?g|webp|svg|hbs|m?js|cjs|css|json|html|ogg|mp3|wav)$/;
 function pieces(text, offset, out, role) {
   for (const m of text.matchAll(NAME)) if (!WORDLIKE.test(m[0]) && !(text[m.index - 1] === "." && EXTENSION.test(m[0]))) out.push({ start: offset + m.index, end: offset + m.index + m[0].length, text: m[0], role });
@@ -196,7 +196,7 @@ function markupPieces(text, offset, out, role) {
   }
   if (!/</.test(text)) keep.push([0, text.length]);
   else if (inTag) keep.push([start, text.length]);
-  const TEXTY = /\b(title|placeholder|aria-label|alt|style)\s*=\s*"[^"]*"/g;
+  const TEXTY = /\b(title|placeholder|aria-label|alt|style)\s*=\s*"[^"]*"|\b(?!class\b)[a-z-]+\s*=\s*"[^"]*\s[^"]*"/g;
   for (const [a, b] of keep) {
     const chunk = text.slice(a, b);
     const blank = chunk.replace(TEXTY, (m) => " ".repeat(m.length));

@@ -4185,7 +4185,9 @@
     "percorso": "keyPath",
     "fatti": "doneCount",
     "documento": "doc",
-    "questa": "thisOne"
+    "questa": "thisOne",
+    "prime": "firstBatch",
+    "mancanti": "absent"
   },
   "nameExact": {
     "MODULO": "MODULE",
