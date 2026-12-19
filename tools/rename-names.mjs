@@ -420,6 +420,7 @@ for (const [f, p] of found) {
   const target = (e) => local[e.text] ?? (e.role === "bind" ? BIND[e.text] : undefined) ?? short(e) ?? map[e.text] ?? e.text;
   const short = (e) => e.role !== "bind" && e.text in SHORT && !(SHORT_NOT_STRING.has(e.text) && !["prop", "hbs"].includes(e.role)) ? SHORT[e.text] : undefined;
   const edits = p.filter(x => x.text in map || x.text in local || (x.role === "bind" && x.text in BIND) || short(x)).sort((a, b) => b.start - a.start || (a.role === "prop" ? -1 : 1));
+  const binds = new Map(p.filter(x => x.role === "bind").map(x => [x.start, x]));
   let last = Infinity;
   for (let i = 0; i < edits.length; i++) {
     const e = edits[i];
@@ -427,8 +428,8 @@ for (const [f, p] of found) {
     if (text.slice(e.start, e.end) !== e.text) { console.error(`drift in ${f} at ${e.start}: ${e.text}`); process.exit(1); }
     let out = target(e);
     /* a shorthand whose key and binding now differ: { nuovo } -> { new: fresh } */
-    const twin = edits[i + 1];
-    if (e.role === "prop" && twin && twin.start === e.start && twin.role === "bind" && target(twin) !== out) out = `${out}: ${target(twin)}`;
+    const twin = e.role === "prop" ? binds.get(e.start) : null;
+    if (twin && twin.end === e.end && target(twin) !== out) out = `${out}: ${target(twin)}`;
     text = text.slice(0, e.start) + out + text.slice(e.end);
     last = e.start;
   }
