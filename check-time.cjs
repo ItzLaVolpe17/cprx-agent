@@ -283,5 +283,93 @@ eq("and an empty one stays empty", labelWhen(null), "");
 eq("the day does not slide with the monitor's time zone", dayOf(Date.UTC(2045, 0, 1, 23, 30)), "01/01");
 box.game.time.worldTime = 0;
 
-console.log(failed === 0 ? "\nall good" : `\n${failed} broken`);
-process.exit(failed === 0 ? 0 : 1);
+/* --- a time jump: how many months it crosses, and what it costs -------- */
+
+/*
+ * `timeAdvanced()` runs in the `updateWorldTime` hook and debits one month
+ * per first of the month crossed. It is where a wrong count empties
+ * wallets: a manual date change, a jump backwards or a second GM must cost
+ * nothing, and one jump never costs more than a year.
+ */
+function asyncPiece(name) {
+  const start = source.search(new RegExp(`^async function ${name}\\(`, "m"));
+  if (start < 0) throw new Error(`check-time: ${name}() is no longer in the module`);
+  return source.slice(start, source.indexOf("\n}\n", start) + 3);
+}
+function constantRow(name) {
+  const row = new RegExp(`^const ${name} = .*;$`, "m").exec(source);
+  if (!row) throw new Error(`check-time: the constant ${name} is no longer there`);
+  return row[0];
+}
+
+async function jump({ from, by, options = {}, postman = true, monthsAuto = true, players = ["V", "Judy"] }) {
+  const collected = [];
+  const notices = [];
+  const world = {
+    console,
+    game: {
+      time: { worldTime: from + by },
+      i18n: { lang: "it", localize: (k) => k, format: (k) => k },
+      settings: {
+        get: (_form, key) => (key === "dateZero" ? "2045-01-01" : key === "monthsAuto" ? monthsAuto : undefined)
+      }
+    },
+    ui: { notifications: { info: () => {} } },
+    amThePostman: () => postman,
+    collectMonth: async () => { collected.push(true); return {}; },
+    markNotice: async (actor, notice) => { notices.push([actor, notice.genre]); },
+    listPlayers: () => players,
+    formatDate: () => "date"
+  };
+  vm.createContext(world);
+  const run = vm.runInContext(`
+    const MODULE = "cprx-agent";
+    ${constants}
+    ${["JUMP_MANUAL", "MONTHS_MAX_IN_A_HIT"].map(constantRow).join("\n")}
+    ${["dateZero", "instant", "weekOfGame", "weekOfYear", "monthsCrossed"].map(extract).join("\n")}
+    ${asyncPiece("timeAdvanced")}
+    ({ timeAdvanced, JUMP_MANUAL });
+  `, world);
+  const opts = options === "manual" ? { [run.JUMP_MANUAL]: true } : options;
+  await run.timeAdvanced(from + by, by, opts);
+  return { months: collected.length, notices };
+}
+
+(async () => {
+  const JAN31 = 30 * DAY;
+
+  let r = await jump({ from: 0, by: DAY });
+  eq("a day in January costs nothing", r.months, 0);
+
+  r = await jump({ from: JAN31, by: DAY });
+  eq("31 January to 1 February: one month", r.months, 1);
+  eq("every player gets the month notice", r.notices, [["V", "month"], ["Judy", "month"]]);
+
+  r = await jump({ from: 0, by: 90 * DAY });
+  eq("a quarter in one go: three months", r.months, 3);
+
+  r = await jump({ from: 0, by: 3 * 365 * DAY });
+  eq("three years in one go cost one year at most", r.months, 12);
+
+  r = await jump({ from: 334 * DAY, by: 31 * DAY });
+  eq("1 December to 1 January crosses the year: one month", r.months, 1);
+
+  r = await jump({ from: 0, by: 90 * DAY, options: "manual" });
+  eq("setting the date by hand costs nothing", [r.months, r.notices.length], [0, 0]);
+
+  r = await jump({ from: 90 * DAY, by: -60 * DAY });
+  eq("winding the clock back costs nothing", [r.months, r.notices.length], [0, 0]);
+
+  r = await jump({ from: 0, by: 90 * DAY, postman: false });
+  eq("a GM who is not the postman debits nothing", [r.months, r.notices.length], [0, 0]);
+
+  r = await jump({ from: 0, by: 90 * DAY, monthsAuto: false });
+  eq("with automatic months off nothing is debited", r.months, 0);
+  eq("and the players get the week notice instead", r.notices.map(n => n[1]), ["week", "week"]);
+
+  r = await jump({ from: 0, by: HOUR });
+  eq("an hour gives no notice at all", r.notices.length, 0);
+
+  console.log(failed === 0 ? "\nall good" : `\n${failed} broken`);
+  process.exit(failed === 0 ? 0 : 1);
+})();
