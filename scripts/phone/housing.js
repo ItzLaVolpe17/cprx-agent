@@ -1,10 +1,10 @@
 /**
- * House e il Quartier Generale.
+ * House and the Headquarters.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, MODULE, credit, now, findEddies
@@ -26,22 +26,22 @@ import {
 export const methods = {
 
   /**
-   * House: dove vivi, quanto ti costa starci, e com'e' messo il Quartier
-   * Generale.
+   * House: where you live, what it costs you to stay there, and how the
+   * Headquarters is doing.
    *
-   * Il canone scatta col calendario (`mesiAuto`), lo riscuote il master dalla
-   * console, e da qui lo si puo' pagare a mano: con l'automatismo spento e'
-   * l'unico modo, e con l'automatismo acceso serve a saldare un arretrato.
+   * The fee is triggered by the calendar (`monthsAuto`), the GM collects it
+   * from the console, and from here it can be paid by hand: with the automation off
+   * it is the only way, and with it on it serves to settle arrears.
    *
-   * Lo storico dei pagamenti **non e' archiviato qui**: sono le righe della
-   * banca con la causale del canone. Un secondo registro sarebbe una seconda
-   * verita', ed e' la stessa ragione per cui la Banca non tiene un saldo suo.
+   * The payment history **is not archived here**: it is the bank rows with
+   * the fee's reason. A second log would be a second truth, and it is the
+   * same reason the Bank does not keep a balance of its own.
    */
   /**
-   * Il Quartier Generale della squadra. Il conto dei PMQG e le migliorie
-   * stanno in un'impostazione di mondo e li scrive solo il master: da qui un
-   * giocatore **propone** — la spesa e' una decisione della squadra — e
-   * dice se ci vive, che e' l'unica cosa sua.
+   * The team's Headquarters. The HQ IP account and the upgrades live in a
+   * world setting and only the GM writes them: from here a player
+   * **proposes** — spending is a team decision — and says whether they
+   * live there, which is the only thing that is theirs.
    */
   _contextHq() {
     const qg = statusHq();
@@ -66,8 +66,8 @@ export const methods = {
         multiple: max > 1,
         complete: built && level >= max,
         type,
-        // Il tasto dice cosa fai: proporre di costruire, di potenziare, o
-        // che la proposta c'e' gia' (di chi).
+        // The button says what you do: propose building, enhancing, or
+        // that the proposal is already there (whose).
         proposalOf: open?.who ?? "",
         proposalMy: open?.actorId === this.actor.id ? open.id : "",
         affordable: qg.pmqg >= HQ_COST,
@@ -116,10 +116,10 @@ export const methods = {
     const status = statusHousing(this.actor);
     const eddies = findEddies(this.actor);
 
-    // Lo storico non e' un secondo registro: sono le righe della banca che
-    // portano la causale del canone. Tenerne una copia qui darebbe due
-    // verita' destinate a divergere — la stessa ragione per cui la Banca non
-    // tiene un saldo suo.
+    // The history is not a second log: it is the bank rows that
+    // carry the fee's reason. Keeping a copy here would give two
+    // truths bound to diverge — the same reason the Bank does not
+    // keep a balance of its own.
     const reason = game.i18n.localize("CPRX.HomeReason");
     const history = movements(this.actor)
       .filter(m => m.reason === reason)
@@ -140,17 +140,17 @@ export const methods = {
 
       haDiscount: status.discount > 0,
 
-      /* --- lo storico, che viene dalla banca --- */
+      /* --- the history, which comes from the bank --- */
       history,
       haHistory: history.length > 0,
 
-      // Il mese si paga anche a mano: con l'automatismo spento e' l'unico
-      // modo, e con l'automatismo acceso serve a saldare un arretrato.
+      // The month can also be paid by hand: with the automation off it is the only
+      // way, and with the automation on it serves to settle arrears.
       canPay: this.canWrite && !status.corporate && status.total > 0
         && (eddies.value ?? 0) >= status.total,
-      // Il canone puo' non scattare da solo: se il tavolo ha spento
-      // l'automatismo va detto qui, altrimenti uno guarda il totale e si
-      // aspetta di vederselo sparire dal conto il primo del mese.
+      // The fee may not be triggered by itself: if the table has turned off
+      // the automation it must be said here, otherwise someone looks at the total and
+      // expects to see it vanish from the account on the first of the month.
       monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
       labelLodging: labelHousing(lodgings()[status.lodging]),
       labelFood: labelHousing(foods()[status.food]),
@@ -182,8 +182,8 @@ export const actions = {
 
 
   /**
-   * Alloggio e vitto si premono, non si salvano: sono pillole, e una pillola
-   * che chiede conferma non e' una pillola. La stessa strada dei temi.
+   * Lodging and food are pressed, not saved: they are pills, and a pill
+   * that asks for confirmation is not a pill. The same road as themes.
    */
   async _onHomeChoose(event, target) {
     if (!this.canWrite || eCorporate(this.actor)) return;
@@ -199,17 +199,17 @@ export const actions = {
   },
 
   /**
-   * Paga il mese di tasca propria. La strada e' quella della Banca —
-   * `accredita()` col segno meno piu' la riga nel registro — perche' i soldi
-   * sono quelli della scheda e il registro e' uno solo.
+   * Pays the month out of one's own pocket. The road is the Bank's —
+   * `credit()` with a minus sign plus the row in the log — because the money
+   * is the sheet's and there is only one log.
    *
-   * Se c'e' un arretrato, si salda quello: chi deve un mese non sta pagando
-   * in anticipo il prossimo.
+   * If there are arrears, those are settled: whoever owes a month is not
+   * paying the next one in advance.
    */
   /**
-   * Propone di costruire o potenziare una miglioria. La proposta sta sulla
-   * scheda di chi la fa — e' l'unica cosa che un giocatore puo' scrivere —
-   * e la vede tutto il tavolo; il master la approva dalla console.
+   * Proposes building or enhancing an upgrade. The proposal lives on the
+   * sheet of whoever makes it — the only thing a player can write — and
+   * the whole table sees it; the GM approves it from the console.
    */
   async _onHqPropose(event, target) {
     if (!this.canWrite) return;
@@ -218,8 +218,8 @@ export const actions = {
     const qg = statusHq();
     if (!qg.enabled) return;
 
-    // La prova a secco: una proposta che il master non potrebbe approvare
-    // non parte, e il giocatore sa subito perche'.
+    // The dry run: a proposal the GM could not approve
+    // is not sent, and the player knows why straight away.
     const test = opHq(qg, { action: type, key });
     if (test.error) {
       ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${test.error}`));
@@ -246,7 +246,7 @@ export const actions = {
     this.render();
   },
 
-  /** Vivere nel QG: e' cio' che fa valere la Riduzione dell'Affitto. */
+  /** Living in the HQ: it is what makes Rent Reduction apply. */
   async _onHqLiveIn() {
     if (!this.canWrite) return;
     const current = this.actor.getFlag(MODULE, "housing") ?? {};

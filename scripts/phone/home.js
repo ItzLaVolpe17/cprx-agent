@@ -1,10 +1,10 @@
 /**
- * La home: il quadro, la griglia delle App, la pagina di sistema, le notifiche.
+ * The home: the dashboard, the App grid, the system page, the notifications.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, APP_PURCHASABLE, MODULE, PAGES_HOME, TYPE, pathWallpaper, wallpaperOf
@@ -64,19 +64,19 @@ import {
 export const methods = {
 
   /**
-   * Il dock: quattro tessere fisse sotto lo schermo. E' l'ultimo pezzo del
-   * mockup che mancava, e su un telefono e' la cosa che si usa di piu'.
+   * The dock: four fixed tiles under the screen. It is the last piece of the
+   * mockup that was missing, and on a phone it is the thing used the most.
    *
-   * Sta nel contesto comune perche' si rende fuori da ogni vista: la stessa
-   * regola della barra di stato.
+   * It lives in the common context because it is rendered outside every
+   * view: the same rule as the status bar.
    */
   _contextDock() {
     const app = this.status.app;
     const sheet = this.status.phoneSheet;
 
     return {
-      // Il dock e' la scrivania del telefono: sul vetro di blocco e dentro
-      // una chiamata non c'e', perche' li' non c'e' niente da aprire.
+      // The dock is the phone's desk: it is not there on the lock glass or inside
+      // a call, because there is nothing to open there.
       dock: [
         {
           app: "phone", icon: APP.phone.icon,
@@ -91,8 +91,8 @@ export const methods = {
           count: messagesNotRead(this.actor)
         },
         {
-          // La rubrica nel dock non ci sta: sta dentro Phone, a un tocco di
-          // distanza. Qui ci va la Banca, che invece si apre di continuo.
+          // The contacts do not fit in the dock: they live inside Phone, one tap
+          // away. The Bank goes here instead, since it is opened all the time.
           app: "bank", icon: APP.bank.icon,
           label: game.i18n.localize("CPRX.AppBank"),
           active: app === "bank",
@@ -108,8 +108,8 @@ export const methods = {
   },
 
   _contextHome() {
-    // I lavori aperti sono i propri piu' quelli che il master ha dato a te
-    // o a tutto il tavolo: per chi gioca sono tutti e due «cose da fare».
+    // Open jobs are one's own plus those the GM gave to you
+    // or to the whole table: for whoever plays they are both «things to do».
     const jobs = [...readEntries(this.actor, "jobs"), ...gigsFor(this.actor)];
     const active = jobs.filter(l => (l.status ?? "proposed") === "proposed" || l.status === "progress");
 
@@ -118,12 +118,12 @@ export const methods = {
       .map(key => ({
         key,
         icon: APP_PURCHASABLE[key].icon,
-        // Corp Link porta il nome della Corporazione: sulla griglia di un
-        // dipendente Arasaka l'icona dice «Arasaka». Il nome del prodotto
-        // resta in vetrina, che e' l'unico posto dove lo compri.
+        // Corp Link carries the Corporation's name: on an Arasaka employee's
+        // grid the icon says «Arasaka». The product name
+        // stays in the shop window, the only place where you buy it.
         label: nameAppFor(this.actor, key),
-        // Le App comprate non contavano niente: una mail nuova non lasciava
-        // traccia sull'icona di ZPost.
+        // Bought Apps used to count nothing: a new mail left no
+        // trace on the ZPost icon.
         count: key === "zpost" ? mailNotRead(this.actor).length : 0
       }));
 
@@ -132,10 +132,10 @@ export const methods = {
 
     return {
       viewHome: true,
-      // Lo sfondo si vede qui e sul vetro di blocco, e in nessun altro posto.
+      // The wallpaper shows here and on the lock glass, and nowhere else.
       wallpaperVisible: !!pathWallpaper(wallpaperOf(this.actor)),
 
-      /* --- scorrimento delle tre pagine --- */
+      /* --- scrolling the three pages --- */
       page,
       pageDashboard: page === 0,
       pageApp: page === 1,
@@ -143,7 +143,7 @@ export const methods = {
       track: `translateX(-${page * (100 / PAGES_HOME)}%)`,
       pages: Array.from({ length: PAGES_HOME }, (_, i) => ({ index: i, active: i === page })),
 
-      /* --- pagina 0: quadro e scheda del dispositivo --- */
+      /* --- page 0: dashboard and device card --- */
       dateLong: formatDate(instant(),
         { weekday: "short", day: "2-digit", month: "short" }).toUpperCase(),
       handle: this.epithet,
@@ -155,7 +155,7 @@ export const methods = {
       notRead: messagesNotRead(this.actor),
 
       /* --- pagina 1: applicazioni --- */
-      // Un'App con `dentro` non ha una casella sua: ci si arriva da un'altra.
+      // An App with `inside` has no tile of its own: it is reached from another.
       app: Object.entries(APP).filter(([key, def]) => appOfDefaultVisible(key, def)).map(([key, def]) => ({
         key,
         icon: def.icon,
@@ -179,14 +179,14 @@ export const methods = {
   },
 
   /**
-   * Le tre cifre sotto l'identita', nel quadro della home: quante persone
-   * hai in rubrica, quanti lavori hai aperti, quanto vale il tuo nome.
+   * The three figures under the identity, on the home dashboard: how many
+   * people you have in your contacts, how many jobs are open, what your name is worth.
    *
-   * Prima qui c'era la scheda del dispositivo — modello, numero, seriale.
-   * Sono dati che non cambiano mai e che si leggono comunque nella pagina
-   * di sistema: nel quadro rubavano righe alle notifiche, che sono la cosa
-   * che si guarda davvero. La reputazione non e' una copia: la legge dal
-   * ledger del sistema, come StreetWire.
+   * The device card used to be here — model, number, serial. They are data
+   * that never change and that can be read on the system page anyway: on
+   * the dashboard they stole rows from the notifications, which are what
+   * people actually look at. The reputation is not a copy: it is read from
+   * the system's ledger, like StreetWire.
    */
   _templateAgent() {
     return haAgentInternal(this.actor) ? "KIROSHI · IN-LINE" : "AGENT · POCKET";
@@ -215,12 +215,12 @@ export const methods = {
   },
 
   /**
-   * Le notifiche: cosa e' successo sull'Agent, non cosa c'e' scritto dentro.
-   * Tre sorgenti — il filo (messaggi, chiamate, sfide), il registro della
-   * banca, e le voci messe dal master su contatti, lavori e note.
+   * The notifications: what happened on the Agent, not what is written in it.
+   * Four sources — the thread (messages, calls, challenges, mail), the bank
+   * log, the calendar notices and the entries the GM put on contacts, jobs and notes.
    *
-   * Un numero coperto resta coperto anche qui: la notifica passa da
-   * `_coperto()` come tutto il resto.
+   * A hidden number stays hidden here too: the notification goes through
+   * `_hidden()` like everything else.
    */
   _contextNotifications(ora) {
     const mio = this.actor.id;
@@ -233,8 +233,8 @@ export const methods = {
       if (outgoing) continue;
 
       const number = v.from;
-      // Un messaggio di gruppo non si apre col numero di chi l'ha scritto:
-      // la chiave del filo e' quella del gruppo, e il titolo e' il suo nome.
+      // A group message does not open with the number of whoever wrote it:
+      // the thread key is the group's, and the title is its name.
       const key = v.idGroup ? keyGroup(v.idGroup) : number;
       const hidden = !v.idGroup && this._hidden(number, !!v.anonymous);
       const chi = hidden
@@ -255,7 +255,7 @@ export const methods = {
           new: v.when > (readMarks[key] ?? 0)
         });
       } else if (v.type === TYPE.CALL && v.status === "ring") {
-        // Persa se nella catena non c'e' mai stata una risposta.
+        // Missed if the chain never had an answer.
         const chain = traffic(this.actor).filter(x => x.idCall === v.idCall);
         const answer = chain.some(x => x.status === "answer");
         notices.push({
@@ -264,14 +264,14 @@ export const methods = {
           title: chi,
           text: game.i18n.localize(answer ? "CPRX.NoticeCallDone" : "CPRX.NoticeCallMissed"),
           when: v.when, world: v.world,
-          // Una chiamata si apre nel telefono, sotto «recenti»: nei messaggi
-          // non c'e' piu' niente da vedere.
+          // A call opens in the phone, under «recents»: in messages
+          // there is nothing left to see.
           app: "phone", sheet: "recent",
           new: !answer && v.when > (Number(this.actor.getFlag(MODULE, "callsViews")) || 0)
         });
       } else if (v.type === TYPE.EMAIL) {
-        // Una mail si apre lei, non la casella: la notifica porta l'oggetto,
-        // perche' e' l'oggetto che dice di cosa si tratta.
+        // A mail opens itself, not the inbox: the notification carries the subject,
+        // because the subject is what says what it is about.
         notices.push({
           genre: "mail", icon: APP_PURCHASABLE.zpost.icon,
           title: this._senderMail(v),
@@ -299,11 +299,11 @@ export const methods = {
       });
     }
 
-    // Il calendario: settimane e mesi che passano. Non sono corrispondenza
-    // e non hanno un mittente, per questo hanno un flag loro.
-    // Il genere e' sempre `master`: l'addebito del canone la sua riga rossa
-    // ce l'ha gia' dal registro della banca, e ripeterla qui la
-    // raddoppierebbe.
+    // The calendar: weeks and months going by. They are not correspondence
+    // and have no sender, which is why they have a flag of their own.
+    // The kind is always `master`: the fee debit already has its red row
+    // from the bank log, and repeating it here would
+    // double it.
     for (const a of noticesOf(this.actor)) {
       notices.push({
         genre: "master",
@@ -313,7 +313,7 @@ export const methods = {
       });
     }
 
-    // Quello che il master ha messo sulla scheda: un incarico, un contatto.
+    // What the GM put on the sheet: a gig, a contact.
     for (const [key, def] of Object.entries(APP)) {
       if (def.special) continue;
       for (const v of readEntries(this.actor, key)) {
@@ -327,8 +327,8 @@ export const methods = {
       }
     }
 
-    // Una notifica con un numero apre quel filo, non l'elenco: toccarla
-    // deve portarti dove e' successa la cosa.
+    // A notification with a number opens that thread, not the list: tapping it
+    // must take you where the thing happened.
     const list = notices
       .sort((a, b) => b.when - a.when)
       .slice(0, 8)
@@ -342,10 +342,10 @@ export const methods = {
   },
 
   /**
-   * La pagina di sistema. Il mockup qui mostrava segnale, batteria e tre
-   * interruttori inventati: al loro posto stanno le uniche cose che l'Agent
-   * sa davvero di se stesso — il numero, quanto e' pieno l'archivio, se il
-   * dispositivo e' impiantato — e il registro e' il filo vero.
+   * The system page. The mockup showed signal, battery and three made-up
+   * toggles here: in their place are the only things the Agent really knows
+   * about itself — the number, how full the archive is, whether the device
+   * is implanted — and the log is the real thread.
    */
   _contextSystem(ora) {
     const entries = thread(this.actor);
@@ -369,9 +369,9 @@ export const methods = {
       log,
       haLog: log.length > 0,
 
-      /* La scheda del dispositivo sta qui, non piu' nel quadro: sono dati
-         che non cambiano mai, e questa e' la pagina dove si vanno a
-         cercare. */
+      /* The device card lives here, no longer on the dashboard: they are data
+         that never change, and this is the page where people go
+         looking for them. */
       device: [
         { label: game.i18n.localize("CPRX.Device"), value: this._templateAgent() },
         { label: game.i18n.localize("CPRX.NumberDefault"), value: serialOf(this.actor) }
@@ -379,7 +379,7 @@ export const methods = {
     };
   },
 
-  /** Una riga di registro: cosa e' successo, non con chi. */
+  /** A log row: what happened, not with whom. */
   _rowLog(entry) {
     const key = {
       [TYPE.SMS]: "CPRX.LogSms",
@@ -405,6 +405,6 @@ export const methods = {
 
 export const actions = {
 
-  /** I pallini e le frecce: la home scorre, non cambia vista. */
+  /** The dashes under the track: the home scrolls, it does not change view. */
   _onPage(event, target) { this._goPage(Number(target.dataset.page)); },
 };

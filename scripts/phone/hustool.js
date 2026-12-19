@@ -1,10 +1,10 @@
 /**
  * HusTool.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, credit, now
@@ -31,12 +31,12 @@ import {
 export const methods = {
 
   /**
-   * HusTool: «schiaccia VOGLIO IL CASH e trova qualcosa». Mezz'ora, dieci
-   * eurodollari, e un 1d10 che decide se e' andata storta (1), bene (2-9) o
-   * bene ma con dei guai (10).
+   * HusTool: «hit I WANT THE CASH and find something». Half an hour, ten
+   * eurodollars, and a 1d10 that decides whether it went wrong (1), well
+   * (2-9) or well but with trouble (10).
    *
-   * Lo storico sta nel flag: senza, il tasto sarebbe un accredito e basta e
-   * non resterebbe traccia di quante ore hai passato a portare divani.
+   * The history lives in the flag: without it, the button would be just a credit
+   * and there would be no trace of how many hours you spent moving sofas.
    */
   _contextHustool() {
     const entries = readEntries(this.actor, "hustool");
@@ -54,12 +54,12 @@ export const methods = {
       viewHustool: true,
       husPay: HUSTOOL_PAY,
       husMinutes: HUSTOOL_DURATION / 60,
-      // Le offerte cambiano quando ne prendi una, non a ogni ridisegno.
+      // The offers change when you take one, not at every redraw.
       husOffers: offersHustool(this.actor.id, roundHustool(entries)).map(key => ({
         key, name: nameWork(key)
       })),
-      // L'esito dell'ultimo lavoretto si legge qui, non solo nella carta in
-      // chat: e' la cosa che chi ha premuto vuole sapere.
+      // The outcome of the last odd job is read here, not only on the chat
+      // card: it is what whoever pressed wants to know.
       husLast: last ? {
         name: nameWork(last.work),
         outcome: outcomeText(last),
@@ -75,7 +75,7 @@ export const methods = {
         title: v.work ? nameWork(v.work) : outcomeText(v),
         under: v.work ? outcomeText(v) : "",
         when: when(v),
-        // Un lavoretto andato male non paga «+0»: paga zero.
+        // An odd job gone wrong does not pay «+0»: it pays zero.
         payText: v.pay > 0 ? `+${v.pay}` : "0",
         bad: v.outcome === "bad",
         trouble: v.outcome === "trouble"
@@ -91,15 +91,15 @@ export const actions = {
   /* --- HusTool ------------------------------------------------------ */
 
   /**
-   * «VOGLIO IL CASH»: mezz'ora, dieci eurodollari, e un 1d10. Con 1 il
-   * lavoretto va male e non prendi niente; con 10 lo concludi ma ci sono
-   * guai, e il master tira sulla tabella degli incontri. I soldi si
-   * accreditano davvero, e il tempo avanza se a premere e' un GM.
+   * «I WANT THE CASH»: half an hour, ten eurodollars, and a 1d10. On a 1 the
+   * odd job goes wrong and you get nothing; on a 10 you finish it but there
+   * is trouble, and the GM rolls on the encounter table. The money is really
+   * credited, and time advances if a GM is the one pressing.
    */
   async _onHustoolJob(event, target) {
     if (!this.canWrite) return;
-    // Il lavoretto scelto e' solo un titolo: si accetta se e' fra le
-    // offerte del momento, altrimenti il lavoretto resta senza nome.
+    // The chosen odd job is only a title: it is accepted if it is among the
+    // current offers, otherwise the odd job stays nameless.
     const offers = offersHustool(this.actor.id, roundHustool(readEntries(this.actor, "hustool")));
     const work = offers.includes(target?.dataset?.work) ? target.dataset.work : null;
 

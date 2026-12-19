@@ -1,10 +1,10 @@
 /**
- * Il vetro di blocco.
+ * The lock glass.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   pathWallpaper, wallpaperOf
@@ -25,19 +25,19 @@ import {
 export const methods = {
 
   /**
-   * La schermata di blocco: ora, data, chi sei, e l'impronta in basso.
-   * Non e' una password — l'Agent e' gia' protetto dai permessi di Foundry.
-   * E' il gesto: apri la finestra e il telefono e' spento come lo avevi
-   * lasciato.
+   * The lock screen: time, date, who you are, and the fingerprint at the bottom.
+   * It is not a password — the Agent is already protected by Foundry's
+   * permissions. It is the gesture: you open the window and the phone is off as
+   * you left it.
    */
   _contextLock() {
     const chi = identity(this.actor);
     return {
       viewLock: true,
       appCurrent: "lock",
-      // Il vetro di blocco copre tutto: dock compreso.
+      // The lock glass covers everything: dock included.
       dock: null,
-      // Lo sfondo e' la prima cosa che si vede aprendo il telefono.
+      // The wallpaper is the first thing you see when opening the phone.
       wallpaperVisible: !!pathWallpaper(wallpaperOf(this.actor)),
       dateLong: formatDate(instant(),
         { weekday: "long", day: "2-digit", month: "long" }),
@@ -50,7 +50,7 @@ export const methods = {
 
 export const actions = {
 
-  /** L'impronta. Il blocco torna da solo alla chiusura della finestra. */
+  /** The fingerprint. The lock comes back by itself when the window closes. */
   _onUnlock() {
     this._unlocked = true;
     this.element?.classList.add("in-unlock");
@@ -59,9 +59,9 @@ export const actions = {
   },
 
   /**
-   * Rimettere il telefono in tasca senza chiudere la finestra. Riporta
-   * anche alla prima pagina: riaprendolo si riparte dal quadro, come su un
-   * telefono vero.
+   * Putting the phone back in the pocket without closing the window. It also
+   * goes back to the first page: reopening it starts from the dashboard, as on a
+   * real phone.
    */
   _onLock() {
     this._unlocked = false;

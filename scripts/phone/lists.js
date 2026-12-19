@@ -1,10 +1,10 @@
 /**
- * Le App con elenco: contatti, incarichi, note. Elenco, modulo, nota aperta.
+ * The list Apps: contacts, jobs, notes. List, form, open note.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, now, formatNote, checkNote, checksNote, textNote
@@ -31,13 +31,13 @@ import {
 export const methods = {
 
   _contextList(def, entries) {
-    // Un contatto che tiene il numero coperto non mostra niente: ne' nome,
-    // ne' recapito, ne' numero. Resta la riga, e resta il collegamento.
+    // A contact that keeps the number hidden shows nothing: no name,
+    // no address, no number. The row stays, and the link stays.
     const hiddenNumbers = def.contactable ? numbersHidden(this.actor) : new Set();
     const search = (this.status.search ?? "").trim().toLowerCase();
 
     const rows = entries.map(v => {
-      // I contatti con un numero si chiamano e si messaggiano dall'elenco.
+      // Contacts with a number can be called and messaged from the list.
       const number = def.contactable?.(v) ? normalizeNumber(v.number) : null;
       const hidden = !!number && hiddenNumbers.has(number);
 
@@ -45,10 +45,10 @@ export const methods = {
         id: v.id,
         title: hidden ? labelHidden() : def.title(v),
         subtitle: hidden ? "" : def.subtitle(v),
-        // Il corpo per intero, non la scia: una nota si legge dall'elenco,
-        // e tre righe dicono molto piu' di sessanta caratteri. Senza i
-        // segni: l'elenco taglia a tre righe, e un `**` mozzato si legge
-        // peggio del testo. Formattata la si legge aprendola.
+        // The whole body, not the gist: a note is read from the list,
+        // and three lines say much more than sixty characters. Without the
+        // marks: the list cuts at three lines, and a truncated `**` reads
+        // worse than the text. Formatted, it is read by opening it.
         body: hidden ? "" : (def.format ? textNote(v.text) : (v.text ?? "")),
         checks: def.format ? checksNote(v.text) : null,
         when: v.created
@@ -60,8 +60,8 @@ export const methods = {
         hidden
       };
     })
-      // La ricerca gira su quello che si vede gia': una riga coperta porta
-      // `???` e una stringa vuota, quindi non c'e' niente da far emergere.
+      // The search runs on what is already shown: a hidden row carries
+      // `???` and an empty string, so there is nothing to bring up.
       .filter(r => !search || `${r.title} ${r.subtitle}`.toLowerCase().includes(search));
 
     return {
@@ -69,8 +69,8 @@ export const methods = {
       formatted: !!def.format,
       labelApp: game.i18n.localize(def.label),
       iconApp: def.icon,
-      // Il tasto in fondo dice cosa aggiunge, non «nuova voce»: in Note e'
-      // una nota, in rubrica un contatto.
+      // The button at the bottom says what it adds, not «new entry»: in Notes it is
+      // a note, in the contacts a contact.
       labelNew: game.i18n.localize(def.new ?? "CPRX.NewEntry"),
       search: this.status.search ?? "",
       empty: rows.length === 0,
@@ -79,20 +79,20 @@ export const methods = {
   },
 
   /**
-   * Gli Incarichi. Una scheda per lavoro invece di una riga: committente,
-   * descrizione, avanzamento e paga stanno tutti sul lavoro, e in un elenco
-   * a righe l'unica cosa che si leggeva era il titolo.
+   * Jobs. One card per job instead of a row: client, description,
+   * progress and pay all sit on the job, and in a list of rows the only
+   * thing you could read was the title.
    *
-   * L'avanzamento non e' un campo — nessuno lo terrebbe aggiornato: viene
-   * dallo stato, che e' l'unica cosa che al tavolo si cambia davvero.
+   * Progress is not a field — nobody would keep it updated: it comes
+   * from the status, which is the only thing that really changes at the table.
    */
   _contextJobs(def, entries) {
     const PROGRESS = { proposed: 5, progress: 55, done: 100, failed: 100 };
     const closed = this.status.filterGig === "closed";
 
-    // Prima quelli del master, poi i propri. Un incarico del master non si
-    // modifica da qui: lo stato lo cambia lui dalla console, e la riga lo
-    // dice — «per tutta la squadra» o «solo per te».
+    // The GM's first, then one's own. A GM gig cannot be
+    // edited from here: the GM changes its status from the console, and the row
+    // says so — «for the whole team» or «only for you».
     const ofMaster = gigsFor(this.actor)
       .slice()
       .sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
@@ -166,9 +166,9 @@ export const methods = {
   },
 
   /**
-   * Una nota aperta: il testo formattato per intero, e le caselle che si
-   * spuntano toccandole. La matita porta al modulo, e salvando si torna
-   * qui — `notaAperta` resta in `stato` mentre si modifica.
+   * An open note: the formatted text in full, and checkboxes that are
+   * ticked by tapping them. The pencil leads to the form, and saving comes back
+   * here — `noteOpen` stays in `status` while editing.
    */
   _contextNote(def, note) {
     const checks = checksNote(note.text);
@@ -189,8 +189,8 @@ export const methods = {
   },
 
   /**
-   * Chiudere il modulo di un'App che vive dentro un'altra riporta li', non a
-   * un elenco che non esiste: la rubrica sta dentro Phone.
+   * Closing the form of an App that lives inside another leads back there, not to
+   * a list that does not exist: the contacts live inside Phone.
    */
   _backInside() {
     const inside = APP[this.status.app]?.inside;
@@ -202,15 +202,15 @@ export const methods = {
 
 export const actions = {
 
-  /** Le due pillole sopra gli incarichi: aperti, o gia' chiusi. */
+  /** The two pills above the jobs: open, or already closed. */
   _onFilterGig(event, target) {
     this.status = { ...this.status, filterGig: target.dataset.filter };
     this._scroll = 0;
     this.render();
   },
 
-  // `data-app` apre il modulo di un'altra App: serve alla rubrica, che vive
-  // dentro Phone e non ha un elenco suo da cui partire.
+  // `data-app` opens another App's form: the contacts need it, since they live
+  // inside Phone and have no list of their own to start from.
   _onNew(event, target) {
     if (!this.canWrite) return;
     const app = target?.dataset?.app;
@@ -220,8 +220,8 @@ export const actions = {
   },
 
   /**
-   * Il modulo mostra i campi per esteso, numero compreso: un contatto coperto
-   * — quelli salvati prima che la copertura tenesse — non si apre.
+   * The form shows the fields in full, number included: a hidden contact
+   * — those saved before hiding held — does not open.
    */
   _onEdit(event, target) {
     const app = target.dataset.app || this.status.app;
@@ -243,9 +243,9 @@ export const actions = {
   },
 
   _onNoteOpen(event, target) {
-    // I tasti dentro la scheda (matita, cestino) hanno la loro azione:
-    // ApplicationV2 prende il `data-action` piu' vicino, quindi qui ci si
-    // arriva solo toccando la scheda fuori da quei tasti.
+    // The buttons inside the card (pencil, bin) have their own action:
+    // ApplicationV2 takes the nearest `data-action`, so this is
+    // reached only by tapping the card outside those buttons.
     this.status.noteOpen = target.dataset.id;
     this.render();
   },
@@ -256,9 +256,9 @@ export const actions = {
   },
 
   /**
-   * Spunta una casella. Rilegge la nota dalla scheda invece di fidarsi di
-   * quella resa: se nel frattempo e' cambiata, `spuntaNota()` non tocca una
-   * riga che non e' piu' una casella.
+   * Ticks a checkbox. It rereads the note from the sheet instead of trusting
+   * the rendered one: if it changed in the meantime, `checkNote()` does not
+   * touch a line that is no longer a checkbox.
    */
   async _onNoteCheck(event, target) {
     if (!this.canWrite) return;
@@ -274,7 +274,7 @@ export const actions = {
   },
 
   /* ---------------------------------------------------------------- */
-  /* Voci di contatti, lavori, note                                    */
+  /* Entries of contacts, jobs, notes                                  */
   /* ---------------------------------------------------------------- */
 
   async _onRemove(event, target) {

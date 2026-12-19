@@ -1,10 +1,10 @@
 /**
  * Trauma Team MedScan.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, TYPE, now, pay, findEddies
@@ -36,10 +36,10 @@ export const methods = {
     const subscriber = subscriberTrauma(this.actor);
     const def = status ? MEDSCAN_LEVELS[status.level] : null;
 
-    // Due passi: cosa ti serve, per chi. Il secondo compare solo dopo il
-    // primo, e il tasto in fondo dice tutta la frase. Prima c'era un campo
-    // «per quale Agent» sopra il listino, e un tasto «Collega» su ogni
-    // voce: non si capiva che il campo andava riempito prima.
+    // Two steps: what you need, for whom. The second appears only after the
+    // first, and the button at the bottom says the whole sentence. There used to be a field
+    // «for which Agent» above the price list, and a «Connect» button on every
+    // entry: it was not clear that the field had to be filled in first.
     const choice = MEDSCAN_LEVELS[this.status.medLevel] ? this.status.medLevel : "";
     const forOther = this.status.medFor === "other";
     const transfer = forOther ? this._contextTransfer("send") : null;
@@ -61,13 +61,13 @@ export const methods = {
         bonus: l.bonus,
         hours: l.hours,
         chosen: key === choice,
-        // L'abbonato non paga: il prezzo non puo' fermarlo.
+        // The subscriber does not pay: the price cannot stop them.
         tooMuchExpensive: !subscriber && eddies.value !== null && l.price > eddies.value
       })),
       medChoice: choice,
       medForOther: forOther,
       transfer,
-      // Pronto: un livello, e — se e' per un altro — a chi.
+      // Ready: a level, and — if it is for someone else — whom.
       medReady: !!choice && (!forOther || !!transfer?.chosen),
       medLabel: !choice ? "" : game.i18n.format(
         forOther ? "CPRX.MedscanLinkFor" : "CPRX.MedscanLinkMe", {
@@ -100,7 +100,7 @@ export const actions = {
     const def = MEDSCAN_LEVELS[level];
     if (!def) return;
 
-    // Il consulto si puo' pagare per se' o per un altro Agent.
+    // The consult can be paid for oneself or for another Agent.
     const raw = this.status.medFor === "other" ? (this.status.target ?? "").trim() : "";
     if (this.status.medFor === "other" && !raw) {
       ui.notifications.warn(game.i18n.localize("CPRX.MedscanChooseWho"));
@@ -116,8 +116,8 @@ export const actions = {
       }
     }
 
-    // Un abbonato Trauma Team Executive non paga: niente conto, niente
-    // conferma di spesa, si collega e basta.
+    // A Trauma Team Executive subscriber does not pay: no bill, no
+    // spending confirmation, they just connect.
     const subscriber = subscriberTrauma(this.actor);
     const eddies = findEddies(this.actor);
 
@@ -171,8 +171,8 @@ export const actions = {
         hours: def.hours,
         name: beneficiary.name
       }),
-      // Se il beneficiario non e' mio, glielo scrive un suo proprietario —
-      // flag e ActiveEffect insieme, dallo stesso client.
+      // If the beneficiary is not mine, one of their owners writes it —
+      // flag and ActiveEffect together, from the same client.
       apply: {
         target: beneficiary.id,
         flag: "medscan",
@@ -180,7 +180,7 @@ export const actions = {
         effect: {
           description: game.i18n.localize(def.label),
           seconds: def.hours * 3600,
-          // Il +1 va alle abilita' di questo livello, non a quelle dell'altro.
+          // The +1 goes to this level's skills, not to the other one's.
           changes: def.changes
         }
       }
@@ -190,14 +190,14 @@ export const actions = {
     this.render();
   },
 
-  /** MedScan, passo «cosa ti serve». Toccato due volte si toglie. */
+  /** MedScan, «what you need» step. Tapped twice it is removed. */
   _onMedscanLevel(event, target) {
     const level = target.dataset.level;
     this.status = { ...this.status, medLevel: this.status.medLevel === level ? "" : level };
     this.render();
   },
 
-  /** MedScan, passo «per chi»: io, o un altro Agent. */
+  /** MedScan, «for whom» step: me, or another Agent. */
   _onMedscanFor(event, target) {
     this.status = { ...this.status, medFor: target.dataset.for === "other" ? "other" : "", target: "" };
     this.render();
