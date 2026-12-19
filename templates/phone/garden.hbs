@@ -56,13 +56,13 @@
       <p class="agent-x-date">{{gardenPost.data}}</p>
       <p class="agent-x-numbers">
         <span><b>{{gardenPost.replies}}</b> {{localize "CPRX.GardenReplies"}}</span>
-        <span><b>{{gardenPost.hearts}}</b> {{localize "CPRX.GardenMeLike"}}</span>
+        <span><b>{{gardenPost.hearts}}</b> {{localize "CPRX.GardenLikes"}}</span>
       </p>
-      <div class="agent-x-actions larga">
+      <div class="agent-x-actions wide">
         <span class="agent-x-action"><i class="fa-regular fa-comment"></i></span>
         <button type="button" class="agent-x-action heart {{#if gardenPost.on}}on{{/if}}"
                 data-action="gardenHeart" data-id="{{gardenPost.id}}" {{#unless gardenCanWrite}}disabled{{/unless}}
-                title="{{localize 'CPRX.GardenMeLike'}}">
+                title="{{localize 'CPRX.GardenLikes'}}">
           <i class="{{#if gardenPost.on}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i>
         </button>
       </div>
@@ -131,7 +131,7 @@
             </button>
             <button type="button" class="agent-x-action heart {{#if this.on}}on{{/if}}"
                     data-action="gardenHeart" data-id="{{this.id}}" {{#unless ../gardenCanWrite}}disabled{{/unless}}
-                    title="{{localize 'CPRX.GardenMeLike'}}">
+                    title="{{localize 'CPRX.GardenLikes'}}">
               <i class="{{#if this.on}}fa-solid{{else}}fa-regular{{/if}} fa-heart"></i> <span>{{#if this.hearts}}{{this.hearts}}{{/if}}</span>
             </button>
             {{#if this.mine}}{{#if ../gardenCanWrite}}

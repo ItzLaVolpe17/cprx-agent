@@ -63,14 +63,14 @@ const SHAPE_BACKUP = {
   list: new Set(["contacts", "notes", "jobs", "bank", "thread", "zpostRead",
     "requestsClosed", "appOwned", "appInstalled", "hustool", "fortifyHistory"]),
   text: new Set(["handle", "nameReal", "greeting", "wallpaper", "gladiator"]),
-  real: new Set(["gps", "agentInternal", "agentDestroyed", "corporate", "traumaExec"]),
+  boolean: new Set(["gps", "agentInternal", "agentDestroyed", "corporate", "traumaExec"]),
   number: new Set(["callsSeen", "bannerSeen"])
 };
 
 function shapeBackupValid(key, value) {
   if (SHAPE_BACKUP.list.has(key)) return Array.isArray(value);
   if (SHAPE_BACKUP.text.has(key)) return typeof value === "string";
-  if (SHAPE_BACKUP.real.has(key)) return typeof value === "boolean";
+  if (SHAPE_BACKUP.boolean.has(key)) return typeof value === "boolean";
   if (SHAPE_BACKUP.number.has(key)) return typeof value === "number" && Number.isFinite(value);
   return !!value && typeof value === "object" && !Array.isArray(value);
 }

@@ -67,11 +67,11 @@ test("il resto si esporta", file.data.handle === "Zero" && file.data.housing.arr
   && file.data.appOwned[0] === "ncpd");
 
 // The file goes through JSON, as in real life: no shared references.
-const bed = JSON.parse(JSON.stringify(file));
+const parsed = JSON.parse(JSON.stringify(file));
 
 /* --- the player ---------------------------------------------------------- */
 
-const player = prepareBackup(bed, { master: false });
+const player = prepareBackup(parsed, { master: false });
 test("il giocatore rimette i dati personali",
   player.write.handle === "Zero" && player.write.contacts.length === 1 && player.write.gps === true);
 test("ma non le App comprate", !("appOwned" in player.write) && player.skipped.includes("appOwned"));
@@ -82,15 +82,15 @@ test("importare sostituisce: quello che il file non ha si toglie",
 
 /* --- the master ---------------------------------------------------------- */
 
-const master = prepareBackup(bed, { master: true, limitThread: 3 });
+const master = prepareBackup(parsed, { master: true, limitThread: 3 });
 test("il master rimette anche le App e la casa",
   master.write.appOwned?.[0] === "ncpd" && master.write.housing?.arrears === 2);
 test("l'archivio si taglia al limite, tenendo le piu' recenti",
   master.write.thread.map(v => v.idEntry).join() === "v3,v4,v5");
 test("nessuno importa il numero",
-  !("number" in prepareBackup({ ...bed, data: { ...bed.data, number: "555-9999" } }, { master: true }).write));
+  !("number" in prepareBackup({ ...parsed, data: { ...parsed.data, number: "555-9999" } }, { master: true }).write));
 
-const gladiator = { ...bed, data: { ...bed.data, gladiator: "actorCheNotCe" } };
+const gladiator = { ...parsed, data: { ...parsed.data, gladiator: "actorCheNotCe" } };
 test("un gladiatore che in questo mondo non c'e' si salta",
   prepareBackup(gladiator, { master: true, gladiatorValid: () => false }).skipped.includes("gladiator"));
 
@@ -98,7 +98,7 @@ test("un gladiatore che in questo mondo non c'e' si salta",
 
 // HusTool and the 4Tify history are lists: the shape used to expect
 // an object, and the gig history was always thrown away.
-const lists = { ...bed, data: { ...bed.data,
+const lists = { ...parsed, data: { ...parsed.data,
   hustool: [{ id: "h1", outcome: "good", pay: 10 }],
   fortifyHistory: [{ id: "f1", target: "lowWall" }],
   alex: { recent: [{ text: "afterlife" }] } } };
@@ -107,21 +107,21 @@ test("lo storico di HusTool si importa", Array.isArray(withLists.write.hustool) 
 test("lo storico di 4Tify si importa", Array.isArray(withLists.write.fortifyHistory));
 test("le ricerche di Alex si importano", !!withLists.write.alex);
 test("un HusTool scritto storto si salta",
-  prepareBackup({ ...bed, data: { ...bed.data, hustool: { to: 1 } } }, { master: false }).skipped.includes("hustool"));
+  prepareBackup({ ...parsed, data: { ...parsed.data, hustool: { to: 1 } } }, { master: false }).skipped.includes("hustool"));
 
 test("un file che non e' un Agent", prepareBackup({ to: 1 }).error === "CPRX.BackupNotValid");
 test("niente file", prepareBackup(null).error === "CPRX.BackupNotValid");
 test("un file di una versione futura",
-  prepareBackup({ ...bed, version: VERSION_BACKUP + 1 }).error === "CPRX.BackupTooMuchNew");
+  prepareBackup({ ...parsed, version: VERSION_BACKUP + 1 }).error === "CPRX.BackupTooMuchNew");
 // A file exported before the keys were translated (version 1) holds only
 // Italian keys: importing it would remove every current key and write none.
 test("un file di prima della traduzione si rifiuta",
   prepareBackup({ format: "cprx-agent", version: 1, data: { handle: "Zero", rubrica: [], filo: [] } }).error
     === "CPRX.BackupTooOld");
 test("la versione del file e' almeno 2", VERSION_BACKUP >= 2);
-test("dati che non sono un oggetto", prepareBackup({ ...bed, data: [1] }).error === "CPRX.BackupNotValid");
+test("dati che non sono un oggetto", prepareBackup({ ...parsed, data: [1] }).error === "CPRX.BackupNotValid");
 
-const crooked = prepareBackup({ ...bed, data: {
+const crooked = prepareBackup({ ...parsed, data: {
   contacts: "non una lista", handle: 42, gps: "yes", housing: [1], callsSeen: "yesterday", notes: []
 } }, { master: true });
 test("una chiave con la forma sbagliata si salta",

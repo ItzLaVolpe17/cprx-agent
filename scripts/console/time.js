@@ -159,7 +159,7 @@ export const actions = {
     try {
       await game.time.advance(seconds);
     } catch (error) {
-      console.warn("cprx-agent | tempo non avanzabile:", error);
+      console.warn("cprx-agent | time cannot advance:", error);
       return;
     }
     this.render();
@@ -173,7 +173,7 @@ export const actions = {
     try {
       await game.time.advance(seconds);
     } catch (error) {
-      console.warn("cprx-agent | tempo non avanzabile:", error);
+      console.warn("cprx-agent | time cannot advance:", error);
       return;
     }
     this.render();
@@ -213,7 +213,7 @@ export const actions = {
     try {
       await game.time.advance(delta, { [JUMP_MANUAL]: true });
     } catch (error) {
-      console.warn("cprx-agent | data non impostabile:", error);
+      console.warn("cprx-agent | date not settable:", error);
       return;
     }
 

@@ -303,7 +303,7 @@ In the console NPCs are **identity cards**, not pills: round initials, name,
 number. Messages and Mail, just below, are pills and choose *what you look
 at*; NPCs choose *who you are*, and with the same face they looked like two
 rows of the same filter. The dot says something arrived for that NPC
-(`newMaster(id)`), and the total sits next to the console's Messages entry.
+(`unreadMaster(id)`), and the total sits next to the console's Messages entry.
 Changing NPC closes the open thread and mail (`_clearMail()`): they were
 someone else's mail.
 

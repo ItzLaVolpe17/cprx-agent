@@ -54,14 +54,14 @@
     {{/if}}
 
     {{#if canWrite}}
-    <button type="button" class="agent-cta rossa" data-action="watchTurnOff">
+    <button type="button" class="agent-cta danger" data-action="watchTurnOff">
       {{localize "CPRX.WatchTurnOff"}}
     </button>
     {{/if}}
     {{else}}
     <div class="agent-hero">
       <span class="agent-label on">{{localize "CPRX.WatchWaiting"}}</span>
-      <span class="agent-hero-title">{{localize "CPRX.WatchFromPlace"}}</span>
+      <span class="agent-hero-title">{{localize "CPRX.WatchPlaceCentre"}}</span>
       <span class="agent-label">{{watchSide}}×{{watchSide}} m · {{watchMinutes}}′</span>
     </div>
 

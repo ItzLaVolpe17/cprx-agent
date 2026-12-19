@@ -80,9 +80,9 @@ test("stesso seme, stessa corsa (ricalcolata da capo)",
 test("semi diversi, corse diverse",
   JSON.stringify(R.trackRoach("seed-two").incoming) !== JSON.stringify(a.incoming));
 
-test("sei in pista", a.scarafaggi.length === R.ROACH_IN_TRACK);
+test("sei in pista", a.roaches.length === R.ROACH_IN_TRACK);
 test("nessuno scarafaggio due volte",
-  new Set(a.scarafaggi.map(s => s.name)).size === a.scarafaggi.length);
+  new Set(a.roaches.map(s => s.name)).size === a.roaches.length);
 
 /* --- the race ----------------------------------------------------------- */
 
@@ -100,7 +100,7 @@ for (let i = 0; i < 400; i++) {
   if (allOpening.some(n => n < R.ROACH_NETWORK_MIN)) test(`round-${i}: almeno quattro su ognuno gia' all'apertura`, false);
   if (toAway.some((n, k) => n < allOpening[k] || n > R.ROACH_NETWORK_MAX)) test(`round-${i}: la rete sale e resta nel tetto`, false);
   totalsToAway.add(toAway.reduce((x, y) => x + y, 0));
-  winners.set(p.scarafaggi[p.arrivals[0]].name, (winners.get(p.scarafaggi[p.arrivals[0]].name) ?? 0) + 1);
+  winners.set(p.roaches[p.arrivals[0]].name, (winners.get(p.roaches[p.arrivals[0]].name) ?? 0) + 1);
 
   if (p.steps >= R.ROACH_STEPS_MAX) test(`round-${i}: la gara finisce prima del tetto`, false);
   if (p.arrivals.length !== R.ROACH_IN_TRACK || new Set(p.arrivals).size !== R.ROACH_IN_TRACK) {
@@ -111,7 +111,7 @@ for (let i = 0; i < 400; i++) {
   for (let k = 1; k < p.arrivals.length; k++) {
     if (p.incoming[p.arrivals[k]] < p.incoming[p.arrivals[k - 1]]) test(`round-${i}: ordine coerente coi tempi`, false);
   }
-  if (p.bot.some(x => x.roach < 0 || x.roach >= p.scarafaggi.length)) test(`round-${i}: la rete punta in pista`, false);
+  if (p.bot.some(x => x.roach < 0 || x.roach >= p.roaches.length)) test(`round-${i}: la rete punta in pista`, false);
 }
 
 // A race must last long enough to watch and not so long it bores.

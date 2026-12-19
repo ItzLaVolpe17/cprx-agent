@@ -18,7 +18,7 @@
 
     {{#if challenge}}
       {{#if challenge.inIncoming}}
-      <div class="agent-challenge {{#unless challenge.friendly}}mortale{{/unless}}">
+      <div class="agent-challenge {{#unless challenge.friendly}}lethal{{/unless}}">
         <span class="agent-call-status">{{localize "CPRX.ChallengeReceived"}} · {{challenge.labelMode}}</span>
         <span class="agent-call-name">{{challenge.name}}</span>
         {{#if challenge.stake}}<span class="agent-arena-stake">{{challenge.stake}}</span>{{/if}}
@@ -133,7 +133,7 @@
             only to friendly, and sits right next to it. --}}
       <p class="agent-step"><span>3</span> {{localize "CPRX.StepHowChallenge"}}</p>
       <input type="text" name="stake" value="{{stake}}"
-             placeholder="{{localize 'CPRX.ArenaMailNote'}}" />
+             placeholder="{{localize 'CPRX.ArenaStakeNote'}}" />
       <div class="agent-form-actions">
         <button type="button" data-action="challenge" data-mode="friendly">
           <i class="fa-solid fa-hand-fist"></i> {{localize "CPRX.ArenaFriendly"}}

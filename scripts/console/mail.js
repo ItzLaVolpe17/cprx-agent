@@ -36,7 +36,7 @@ import {
   subjectAnswer
 } from "../zpost.js";
 import {
-  callMaster, durationFrom, newMaster, sendCall, trafficMaster
+  callMaster, durationFrom, unreadMaster, sendCall, trafficMaster
 } from "../calls.js";
 import {
   identity
@@ -213,7 +213,7 @@ export const methods = {
         initial: initials(i.name || i.number || "?"),
         number: i.number,
         active: i.id === master.id,
-        new: newMaster(i.id).total,
+        new: unreadMaster(i.id).total,
         ring: ring?.identity === i.id && ring.inIncoming
       })),
       hasNpc: all.length > 0,

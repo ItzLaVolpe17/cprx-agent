@@ -79,7 +79,7 @@ export async function moveReputation(actor, howMuch, reason) {
   if (!actor?.isOwner || !Number.isFinite(delta) || delta === 0) return false;
 
   if (typeof actor.deltaLedgerProperty !== "function") {
-    console.warn("cprx-agent | il sistema non espone deltaLedgerProperty");
+    console.warn("cprx-agent | the system does not expose deltaLedgerProperty");
     return false;
   }
 
@@ -88,7 +88,7 @@ export async function moveReputation(actor, howMuch, reason) {
       reason || game.i18n.localize("CPRX.RepWithoutReason"));
     return true;
   } catch (error) {
-    console.warn("cprx-agent | reputazione non scrivibile:", error);
+    console.warn("cprx-agent | reputation not writable:", error);
     return false;
   }
 }

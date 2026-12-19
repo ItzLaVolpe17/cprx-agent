@@ -382,7 +382,7 @@ export async function advanceTime(seconds) {
     await game.time.advance(seconds);
     return true;
   } catch (error) {
-    console.warn("cprx-agent | tempo non avanzabile:", error);
+    console.warn("cprx-agent | time cannot advance:", error);
     return false;
   }
 }

@@ -37,7 +37,7 @@ const FUNCTIONS = [
   "identityMasterAll", "identityMaster",
   "identityForNumber", "numbersMaster", "writeIdentityMaster", "addIdentityMaster",
   "activeIdentityMaster", "removeIdentityMaster", "numberMasterAvailable", "numberMasterProposed",
-  "entryOfIdentity", "trafficMaster", "newMaster", "isRequest", "requestsToMaster",
+  "entryOfIdentity", "trafficMaster", "unreadMaster", "isRequest", "requestsToMaster",
   "closeRequestMaster", "keyGroup"
 ];
 const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "CODE_JOBS", "NOT_WRITE"];
@@ -167,12 +167,12 @@ const sms = (idEntry, fromNumber, a, extra = {}) =>
 
   await test("i non letti si contano per PNG", async () => {
     const ortega = f.identityForNumber("555-9001");
-    equal(f.newMaster(ortega.id).sms, 1, "Ortega");
+    equal(f.unreadMaster(ortega.id).sms, 1, "Ortega");
     // The Fixer has read Zero's thread up to 5: v1 (1) is read, v6 is not.
-    equal(f.newMaster("free").sms, 1, "Fixer");
+    equal(f.unreadMaster("free").sms, 1, "Fixer");
     await f.writeIdentityMaster({ readMarks: { "555-9000": 0, "555-0142": 99 } }, ortega.id);
-    equal(f.newMaster(ortega.id).sms, 0, "Ortega dopo averlo letto");
-    equal(f.newMaster("free").sms, 1, "il Fixer non cambia");
+    equal(f.unreadMaster(ortega.id).sms, 0, "Ortega dopo averlo letto");
+    equal(f.unreadMaster("free").sms, 1, "il Fixer non cambia");
   });
 
   await test("una richiesta di soldi sta sul PNG a cui l'hanno chiesta, e si chiude li'", async () => {

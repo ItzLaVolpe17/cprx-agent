@@ -217,13 +217,13 @@ export function addRecent(recent, text, world) {
  * shows how far the number reaches.
  */
 export const DV_LEVELS = [
-  { dv: 9, key: "CPRX.Dv_semplice" },
+  { dv: 9, key: "CPRX.Dv_simple" },
   { dv: 13, key: "CPRX.Dv_daily" },
-  { dv: 15, key: "CPRX.Dv_difficile" },
+  { dv: 15, key: "CPRX.Dv_difficult" },
   { dv: 17, key: "CPRX.Dv_professional" },
-  { dv: 21, key: "CPRX.Dv_eroico" },
-  { dv: 24, key: "CPRX.Dv_incredibile" },
-  { dv: 29, key: "CPRX.Dv_leggendario" }
+  { dv: 21, key: "CPRX.Dv_heroic" },
+  { dv: 24, key: "CPRX.Dv_incredible" },
+  { dv: 29, key: "CPRX.Dv_legendary" }
 ];
 
 /**

@@ -175,7 +175,7 @@ export const APP_PURCHASABLE = {
     price: 50,
     availability: "CPRX.AvailCommon",
     icon: "fa-solid fa-tower-broadcast",
-    description: "CPRX.DescReputazione",
+    description: "CPRX.DescReputation",
     view: "reputation"
   },
 
@@ -573,7 +573,7 @@ export async function credit(actor, amount, reason = "") {
         reason || game.i18n.localize("CPRX.BankWithoutReason"));
       return true;
     } catch (error) {
-      console.warn("cprx-agent | storico eurodollari non scrivibile, scrivo solo il valore:", error);
+      console.warn("cprx-agent | eurodollar history not writable, writing the value only:", error);
     }
   }
 
@@ -827,7 +827,7 @@ export function play(keyPath) {
   try {
     help?.play({ src: keyPath, volume: 0.5, autoplay: true, loop: false }, false);
   } catch (error) {
-    console.warn("cprx-agent | suono non riproducibile:", error);
+    console.warn("cprx-agent | sound not playable:", error);
   }
 }
 
@@ -847,7 +847,7 @@ export function mix(target, source = {}) {
   for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(source))) {
     // `in` and not `Object.hasOwn`: a name inherited from Foundry (`_onRender`,
     // `_prepareContext`) would replace Foundry's silently.
-    if (name in target) throw new Error(`mescola: ${name} c'e' gia'`);
+    if (name in target) throw new Error(`mix: ${name} already exists`);
     Object.defineProperty(target, name, { ...descriptor, enumerable: false });
   }
 }

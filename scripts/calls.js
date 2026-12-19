@@ -110,7 +110,7 @@ export function trafficMaster(id = null) {
  * a player writing to the fixer while the master speaks as the policewoman
  * must show all the same.
  */
-export function newMaster(id = null) {
+export function unreadMaster(id = null) {
   const master = identityMaster(id);
   const myNumber = master.number;
   if (!myNumber) return { sms: 0, mail: 0, total: 0 };
