@@ -23,9 +23,13 @@
 
 .cprx-agent .agent-shop-bar > span {
   display: block;
-  width: var(--full, 0%);
+  /* The bar grows with `scaleX`, not `width` (Phase 2: only transform and
+     opacity animate). `--fill` is a fraction, 0 to 1. */
+  width: 100%;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left;
   height: 100%;
   background: var(--agent-accent);
-  transition: width 200ms linear;
+  transition: transform 200ms linear;
 }
 

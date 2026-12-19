@@ -1,5 +1,5 @@
   {{#if viewCall}}
-  <div class="agent-screen agent-call">
+  <div class="agent-screen agent-call{{#if call.fromReply}}{{#unless call.inProgress}} incoming{{/unless}}{{/if}}">
     <span class="agent-call-status">{{call.labelStatus}}</span>
 
     <div class="agent-call-round" aria-hidden="true">

@@ -2653,6 +2653,62 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
   }
 }
 
+// Phase 2: what may move. Only `transform` and `opacity` animate; a
+// transition may also ease a colour (the plan allows colour changes on
+// hover). Nothing lasts more than 300 ms, except the ambient loops and the
+// boot splash, which obey the motion setting. No hover lifts: a hover is a
+// colour change.
+{
+  const AMBIENT = ["agent-pulse", "agent-sweep", "agent-leave", "agent-charge",
+    "cprx-watch-flash", "cprx-ring-console", "agent-call-pulse"];
+  const TRANSITIONABLE = new Set(["transform", "opacity", "color", "background", "background-color",
+    "border-color", "box-shadow", "filter", "none"]);
+  const ms = (text) => [...text.matchAll(/(\d*\.?\d+)(ms|s)\b/g)]
+    .map(m => Number(m[1]) * (m[2] === "s" ? 1000 : 1));
+  const styleSheets = SHEETS.map(file => ({
+    file, text: fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, " "))
+  }));
+  const lineOf = (text, index) => text.slice(0, index).split("\n").length;
+  const broken = (file, line, what) => { errors += 1; console.log(`BROKEN ${file}:${line} ${what}`); };
+  const frames = new Set();
+  for (const { file, text } of styleSheets) {
+    for (const m of text.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?\})\s*\}/g)) {
+      frames.add(m[1]);
+      if (AMBIENT.includes(m[1])) continue;
+      for (const d of m[2].matchAll(/([\w-]+)\s*:/g)) {
+        if (!["transform", "opacity"].includes(d[1])) broken(file, lineOf(text, m.index), `@keyframes ${m[1]} animates ${d[1]}`);
+      }
+    }
+  }
+  for (const { file, text } of styleSheets) {
+    const flat = text.replace(/@keyframes\s+[\w-]+\s*\{[\s\S]*?\}\s*\}/g, k => k.replace(/[^\n]/g, " "));
+    for (const m of flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector = m[1].trim();
+      const line = lineOf(flat, m.index + m[1].length);
+      for (const d of m[2].matchAll(/(transition-property|transition|animation)\s*:\s*([^;]+)/g)) {
+        const value = d[2].replace(/!important/, "").trim();
+        if (d[1] === "animation") {
+          if (value === "none") continue;
+          const name = value.split(/\s+/).find(t => frames.has(t));
+          if (AMBIENT.includes(name)) continue;
+          if (ms(value).some(n => n > 300)) broken(file, line, `animation: ${value} lasts more than 300 ms`);
+          continue;
+        }
+        for (const part of value.split(/,(?![^(]*\))/)) {
+          const property = part.trim().split(/\s+/)[0];
+          if (!TRANSITIONABLE.has(property)) broken(file, line, `${d[1]}: ${value} moves ${property}`);
+        }
+        if (d[1] === "transition" && ms(value).some(n => n > 300)) broken(file, line, `transition: ${value} lasts more than 300 ms`);
+      }
+      if (/:hover/.test(selector) && /(^|[;\s])transform\s*:/.test(m[2])) broken(file, line, `${selector.replace(/\s+/g, " ")} moves on hover`);
+    }
+  }
+  if (!/\.agent-call\.incoming \.agent-call-round\s*\{[^}]*animation:\s*agent-call-pulse/.test(styleSheets.map(s => s.text).join(""))) {
+    errors += 1;
+    console.log("BROKEN the incoming call's circle does not pulse (.agent-call.incoming .agent-call-round)");
+  }
+}
+
 if (absent.size) {
   console.log("\nmissing lang keys:");
   for (const key of [...absent].sort()) console.log("  " + key);
