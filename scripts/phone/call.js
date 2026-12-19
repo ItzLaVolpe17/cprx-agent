@@ -1,10 +1,10 @@
 /**
- * La chiamata: in arrivo, in linea, a piu' capi, in secondo piano.
+ * The call: incoming, on the line, multi-party, in the background.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, now
@@ -38,8 +38,8 @@ export const methods = {
     const inProgress = call.connected;
     const fromReply = call.inIncoming;
 
-    // Le tre etichette si decidono qui: nel template diventerebbero tre
-    // {{#if}} annidati per una parola.
+    // The three labels are decided here: in the template they would become three
+    // nested {{#if}} for one word.
     const labelStatus = inProgress ? "CPRX.CallConnected"
       : (fromReply ? "CPRX.CallInIncoming" : "CPRX.CallInOutgoing");
     const labelClose = inProgress ? "CPRX.HangUp"
@@ -47,10 +47,10 @@ export const methods = {
 
     return {
       viewCall: true,
-      // Dentro una chiamata il dock non serve: si riaggancia, o si manda in
-      // secondo piano e il dock torna con tutto il resto.
+      // Inside a call the dock is not needed: you hang up, or send it to the
+      // background and the dock comes back with everything else.
       dock: null,
-      // Una chiamata e' il telefono, da qualunque App ti abbia sorpreso.
+      // A call is the phone, whatever App it caught you in.
       appCurrent: "phone",
       labelApp: game.i18n.localize("CPRX.AppPhone"),
       iconApp: APP.phone.icon,
@@ -59,21 +59,21 @@ export const methods = {
         name: call.name || call.number,
         inProgress,
         fromReply,
-        // Le iniziali al posto della faccia: qui non ci sono immagini, e un
-        // cerchio vuoto sarebbe peggio di due lettere.
+        // Initials instead of a face: there are no pictures here, and an
+        // empty circle would be worse than two letters.
         initials: initials(call.name || call.number),
         labelStatus: game.i18n.localize(labelStatus),
         labelClose: game.i18n.localize(labelClose),
         durationText: `${String(Math.floor(duration / 60)).padStart(2, "0")}:${String(duration % 60).padStart(2, "0")}`
       },
-      // Si aggiunge gente solo a chiamata aperta: invitare qualcuno a uno
-      // squillo che non hai ancora risposto non vuol dire niente.
+      // People are added only to an open call: inviting someone to a
+      // ring you have not answered yet means nothing.
       canAdd: inProgress && this.canWrite,
       ...(this.status.callAdd && inProgress ? this._contextInvite(call) : {})
     };
   },
 
-  /** Chi si puo' tirare dentro a una chiamata in corso. */
+  /** Who can be pulled into a call in progress. */
   _contextInvite(call) {
     const mio = numberOf(this.actor);
     const inside = new Set([...call.members, mio]);
@@ -92,8 +92,8 @@ export const methods = {
   },
 
   /**
-   * La striscia della chiamata in secondo piano. Sta in `base` perche' si
-   * rende fuori da ogni vista, come la barra di stato.
+   * The banner of the background call. It lives in `base` because it is
+   * rendered outside every view, like the status bar.
    */
   _contextBarCall(call) {
     return {
@@ -107,19 +107,19 @@ export const methods = {
   },
 
   /**
-   * Durante una chiamata il secondo scorre nel DOM, senza ridisegnare: un
-   * render al secondo rileggerebbe tutto il registro dei messaggi. Uno
-   * squillo, invece, si spegne da solo, quindi basta un ridisegno a scadenza.
+   * During a call the seconds tick in the DOM, without redrawing: a render
+   * a second would reread the whole message log. A ring, instead, dies by
+   * itself, so one redraw on expiry is enough.
    */
   _startStopwatch(call) {
     this._stopStopwatch();
     if (!call) return;
 
     if (call.inProgress && call.answerWhen) {
-      // I punti da scrivere sono due — la schermata di chiamata e la
-      // striscia del secondo piano — e non ci sono mai tutti e due insieme.
-      // `querySelectorAll` come per gli orologi: con `querySelector` la
-      // striscia resterebbe ferma sul primo valore.
+      // There are two places to write — the call screen and the
+      // background banner — and they are never both there at once.
+      // `querySelectorAll` as for the clocks: with `querySelector` the
+      // banner would stay stuck on the first value.
       const write = () => {
         const fields = this.element?.querySelectorAll("[data-duration]");
         if (!fields?.length) return;
@@ -149,7 +149,7 @@ export const methods = {
 
 export const actions = {
 
-  /** mm:ss da un istante di partenza. */
+  /** mm:ss from a starting instant. */
   _durationText(da) {
     const seconds = da ? Math.max(0, Math.floor((now() - da) / 1000)) : 0;
     return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -173,7 +173,7 @@ export const actions = {
     this.render();
   },
 
-  /** Chiama tutti quelli di una chat di gruppo, in un colpo solo. */
+  /** Calls everyone in a group chat, in one go. */
   async _onGroupCall() {
     if (!this.canWrite) return;
 
@@ -223,9 +223,9 @@ export const actions = {
   },
 
   /**
-   * Riaggancia, rifiuta o annulla: dipende da dove sta la chiamata. In un
-   * gruppo chiude **solo per me** — gli altri restano in linea, e la
-   * chiamata finisce quando non ne resta nessuno.
+   * Hangs up, refuses or cancels: it depends on where the call stands. In a
+   * group it closes **only for me** — the others stay on the line, and the
+   * call ends when nobody is left.
    */
   async _onCloseCall() {
     const call = callCurrent(this.actor);
@@ -264,8 +264,8 @@ export const actions = {
   },
 
   /**
-   * Aggiunge qualcuno a una chiamata gia' aperta: parte una voce con
-   * l'elenco dei membri allargato, e da li' in poi e' quello che vale.
+   * Adds someone to a call already open: an entry goes out with the
+   * widened member list, and from then on that is the one that counts.
    */
   async _onCallInvite() {
     const call = callCurrent(this.actor);
@@ -291,8 +291,8 @@ export const actions = {
       return;
     }
 
-    // Chi nasconde il numero verso qualcuno non se lo puo' portare in
-    // chiamata di gruppo: li' dentro il numero si vede, come nei gruppi.
+    // Whoever hides their number from someone cannot bring them into a
+    // group call: in there the number shows, as in groups.
     if (added.some(n => hideWith(this.actor, n))) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
       return;
@@ -313,13 +313,13 @@ export const actions = {
   },
 
   /**
-   * La chiamata va in secondo piano: resta aperta, ma il telefono torna
-   * usabile. Sta sull'istanza e non in `stato` perche' `_vai()` azzera
-   * `stato`, e girare fra le App non deve far ripartire la schermata a
-   * schermo intero.
+   * The call goes to the background: it stays open, but the phone is usable
+   * again. It lives on the instance and not in `status` because `_vai()`
+   * resets `status`, and moving between Apps must not bring back the
+   * full-screen view.
    *
-   * Ci va **solo una chiamata a cui hai gia' risposto**: uno squillo in
-   * arrivo prende sempre lo schermo, come su un telefono.
+   * **Only a call you have already answered** goes there: an incoming ring
+   * always takes the screen, as on a phone.
    */
   _onCallToBackground() {
     const call = callCurrent(this.actor);

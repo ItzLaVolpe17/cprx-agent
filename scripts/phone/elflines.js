@@ -1,10 +1,10 @@
 /**
  * Elflines Elftracker.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   MODULE, now, pay
@@ -37,10 +37,10 @@ import {
 export const methods = {
 
   /**
-   * Elflines Online Elftracker. Tre facce: la creazione dell'elfo secondo il
-   * manuale (quando non c'e' un account, o quello che c'e' e' della versione
-   * inventata), il modulo per cambiare nome, Elfline e campo, e la scheda —
-   * quattro linguette: elfo, abilita', zaino e magia.
+   * Elflines Online Elftracker. Three faces: creating the elf by the
+   * rulebook (when there is no account, or the existing one is from the
+   * made-up version), the form to change name, Elfline and camp, and the
+   * sheet — four tabs: elf, skills, backpack and magic.
    */
   _contextElflines() {
     const status = statusElflines(this.actor);
@@ -60,8 +60,8 @@ export const methods = {
     // ---- creazione -------------------------------------------------------
     if (!valid) {
       if (!this.status.eloCreate) return base;
-      // Di serie le STAT sono gia' spese tutte (6 6 6 6 6 5 5 5 5 = 50): chi
-      // crea sposta punti, non riempie nove caselle vuote.
+      // By default the STATs are already all spent (6 6 6 6 6 5 5 5 5 = 50): whoever
+      // creates moves points, they do not fill nine empty boxes.
       const statDefault = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
       const options = (da, a, current) => Array.from({ length: a - da + 1 }, (_, i) => ({
         value: da + i, chosen: da + i === current
@@ -96,7 +96,7 @@ export const methods = {
       };
     }
 
-    // ---- modulo dell'identita' ------------------------------------------
+    // ---- identity form ---------------------------------------------------
     if (this.status.edit === "elflines") {
       return {
         ...base,
@@ -257,15 +257,15 @@ export const methods = {
 
   /* --- Elftracker --------------------------------------------------- */
 
-  /** Scrive l'account per intero, nella forma nuova. */
+  /** Writes the whole account, in the new shape. */
   async _writeElflines(data) {
     await this.actor.unsetFlag(MODULE, "elflines");
     await this.actor.setFlag(MODULE, "elflines", { ...data, version: 2 });
   },
 
   /**
-   * Gli eurodollari veri che entrano nel gioco: gp, pietre, l'abbonamento.
-   * Passano dalla Banca come tutto il resto, con la riga nel registro.
+   * The real eurodollars that go into the game: gp, stones, the subscription.
+   * They go through the Bank like everything else, with the row in the log.
    */
   async _spendEb(amount, reason) {
     if (!(await pay(this.actor, amount, reason))) {
@@ -306,9 +306,9 @@ export const actions = {
   },
 
   /**
-   * La creazione. Il modulo tiene il conto mentre scegli, ma la regola la
-   * controlla qui `eloValidaCreazione()`: a un tasto acceso si arriva anche
-   * togliendo `disabled` dal DOM.
+   * Creation. The form keeps count while you choose, but the rule is
+   * checked here by `eloValidCreation()`: a lit button can also be reached
+   * by removing `disabled` from the DOM.
    */
   async _onEloCreate() {
     if (!this.canWrite) return;
@@ -354,7 +354,7 @@ export const actions = {
     this.render();
   },
 
-  /** Nome, Elfline, campo e titolo a cui aspira: il resto non si scrive a mano. */
+  /** Name, Elfline, camp and the title aimed for: the rest is not written by hand. */
   async _onEloSave() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -377,7 +377,7 @@ export const actions = {
     this.render();
   },
 
-  /** Cancella l'account. Le pietre e i gp comprati con eurodollari veri non tornano. */
+  /** Deletes the account. Stones and gp bought with real eurodollars do not come back. */
   async _onEloRemove() {
     if (!this.canWrite) return;
     const ok = await Agent._askConfirm(
@@ -395,9 +395,9 @@ export const actions = {
   },
 
   /**
-   * Sale di un Rango. La scelta arriva da tre posti: una STAT
-   * (`data-stat`), un'abilita' (x2) (`data-abilita`), o le due abilita'
-   * spuntate. Se `eloSali()` dice no, non si scrive niente.
+   * Goes up one Rank. The choice comes from three places: a STAT
+   * (`data-stat`), a (x2) skill (`data-skill`), or the two ticked
+   * skills. If `eloRankUp()` says no, nothing is written.
    */
   async _onEloRankUp(event, target) {
     if (!this.canWrite) return;
@@ -421,7 +421,7 @@ export const actions = {
     this.render();
   },
 
-  /** Toglie l'ultimo Rango: serve a correggere un tasto premuto per sbaglio. */
+  /** Removes the last Rank: it is for correcting a button pressed by mistake. */
   async _onEloRankDown() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -435,8 +435,8 @@ export const actions = {
   },
 
   /**
-   * I punti ferita. Fuori dal Miasma e fuori combattimento un elfo
-   * stabilizzato torna al massimo in un minuto: «pieno» e' quel minuto.
+   * Hit points. Outside the Miasma and out of combat a stabilized elf
+   * returns to full in one minute: «full» is that minute.
    */
   async _onEloHp(event, target) {
     if (!this.canWrite) return;
@@ -452,9 +452,9 @@ export const actions = {
   },
 
   /**
-   * La morte di ELO: si torna all'ultimo campo e si paga la tassa di 2000 gp.
-   * Chi non li ha si prende la Revive Sickness — MOVE a 1 — finche' non li
-   * paga. I punti ferita tornano pieni: si rinasce.
+   * Death in ELO: you go back to the last camp and pay the 2000 gp tax.
+   * Whoever does not have it gets Revive Sickness — MOVE at 1 — until they
+   * pay. Hit points come back full: you are reborn.
    */
   async _onEloDeath() {
     if (!this.canWrite) return;
@@ -487,7 +487,7 @@ export const actions = {
     this.render();
   },
 
-  /** I gp che entrano ed escono a mano: il bottino, la ricompensa, la parte di un PK. */
+  /** The gp that come in and go out by hand: loot, reward, a PK's share. */
   async _onEloGold(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -504,7 +504,7 @@ export const actions = {
     this.render();
   },
 
-  /** «Paying to Win»: un eurodollaro, cento gp, quando vuoi. */
+  /** «Paying to Win»: one eurodollar, a hundred gp, whenever you like. */
   async _onEloBuyGp(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -517,7 +517,7 @@ export const actions = {
     this.render();
   },
 
-  /** L'armeria: si compra coi gp del gioco, non con gli eurodollari. */
+  /** The armory: bought with the game's gp, not with eurodollars. */
   async _onEloBuy(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -536,7 +536,7 @@ export const actions = {
     this.render();
   },
 
-  /** Togliere dallo zaino: una freccia tirata, un'erba mangiata, un'arma persa. Non rende gp. */
+  /** Removing from the backpack: an arrow shot, a herb eaten, a weapon lost. Gives no gp back. */
   async _onEloTakeOff(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -549,8 +549,8 @@ export const actions = {
   },
 
   /**
-   * Attivare o sospendere l'abbonamento. Riattivarlo, se il vitto non lo
-   * comprende, paga il mese subito: e' cosi' che si torna a giocare.
+   * Activating or suspending the subscription. Reactivating it, if the food
+   * does not include it, pays the month straight away: that is how you get back to playing.
    */
   async _onEloSubscription() {
     if (!this.canWrite) return;
@@ -563,7 +563,7 @@ export const actions = {
     this.render();
   },
 
-  /** Le Pietre incantate dal negozio del gioco: 10 eb l'una, 80 le dieci. */
+  /** Enchanted Stones from the game's shop: 10 eb each, 80 for ten. */
   async _onEloStones(event, target) {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -578,9 +578,8 @@ export const actions = {
   },
 
   /**
-   * La pietra della Breccia: chi danneggia il Nucleo di una Breccia ne
-   * riceve una, **una a settimana**. La settimana e' quella del calendario
-   * di gioco.
+   * The Breach stone: whoever damages a Breach's Core gets one, **one a
+   * week**. The week is the game calendar's.
    */
   async _onEloBreach() {
     if (!this.canWrite) return;
@@ -594,7 +593,7 @@ export const actions = {
     this.render();
   },
 
-  /** La prima pietra: tre incantesimi a caso, e l'abilita' Magia. */
+  /** The first stone: three random spells, and the Magic skill. */
   async _onEloAttune() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);
@@ -613,9 +612,9 @@ export const actions = {
   },
 
   /**
-   * Potenziare costa una pietra e vale per un incantesimo solo: potenziarne
-   * un altro toglie il potenziamento al primo. Toccare quello gia'
-   * potenziato lo riporta normale — anche quello costa una pietra.
+   * Empowering costs a stone and applies to one spell only: empowering
+   * another removes the empowerment from the first. Touching the already
+   * empowered one returns it to normal — that too costs a stone.
    */
   async _onEloUpgrade(event, target) {
     if (!this.canWrite) return;
@@ -648,7 +647,7 @@ export const actions = {
     this.render();
   },
 
-  /** La corruzione si prende in combattimento e si purifica in una zona sicura: lo dice il tavolo. */
+  /** Corruption is taken in combat and purified in a safe zone: the table says so. */
   async _onEloCorrupted() {
     if (!this.canWrite) return;
     const status = statusElflines(this.actor);

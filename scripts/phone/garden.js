@@ -1,10 +1,10 @@
 /**
- * Garden, la bacheca del tavolo.
+ * Garden, the table's board.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   TYPE, now
@@ -34,10 +34,10 @@ import {
 export const methods = {
 
   /**
-   * Garden: il Data Pool locale. E' l'unico archivio condiviso su cui
-   * scrivono anche i giocatori, quindi i post viaggiano come buste e li
-   * deposita il postino — la stessa strada dei messaggi, per lo stesso
-   * motivo (sulle impostazioni di mondo scrive solo un GM).
+   * Garden: the local Data Pool. It is the only shared archive that players
+   * write to as well, so posts travel as envelopes and the postman drops
+   * them — the same road as messages, for the same reason (only a GM
+   * writes world settings).
    */
   _contextGarden() {
     const mio = numberOf(this.actor);
@@ -61,17 +61,17 @@ export const methods = {
         ...author(v),
         text: v.text ?? "",
         hearts: hearts.length,
-        // Un cuore per numero: il conto sta nell'elenco di chi l'ha messo,
-        // non in un contatore che chiunque puo' far salire premendo due volte.
+        // One heart per number: the count is the list of who put one,
+        // not a counter anyone can push up by pressing twice.
         on: !!mio && hearts.includes(mio),
         mine: !!mio && v.number === mio,
         replies: comments.length
       };
     };
 
-    // Il post aperto: una schermata sua, con le risposte sotto e il campo
-    // per rispondere in fondo, come su un social vero. Se nel frattempo e'
-    // stato cancellato si torna al feed.
+    // The open post: a screen of its own, with the replies below and the field
+    // to reply at the bottom, as on a real social network. If it has been
+    // deleted in the meantime you go back to the feed.
     const open = openId ? all.find(v => v.id === openId) : null;
     if (open) {
       const main = post(open);
@@ -79,7 +79,7 @@ export const methods = {
         id: c.id,
         ...author(c),
         text: c.text ?? "",
-        // Si cancella solo quello che porta il proprio numero.
+        // Only what carries one's own number can be deleted.
         mine: !!mio && c.number === mio
       }));
       return {
@@ -129,9 +129,9 @@ export const actions = {
   /* --- Garden ------------------------------------------------------- */
 
   /**
-   * Un post viaggia come una busta: sulla bacheca — che e' un'impostazione
-   * di mondo — scrive solo il postino. Senza un GM collegato il post resta
-   * in giacenza e compare quando ne arriva uno.
+   * A post travels as an envelope: only the postman writes on the board —
+   * which is a world setting. Without a GM connected the post stays in
+   * storage and shows up when one arrives.
    */
   async _onGardenPublish() {
     if (!this.canWrite) return;
@@ -147,47 +147,47 @@ export const actions = {
       type: TYPE.GARDEN,
       from: mio,
       fromActor: this.actor,
-      // Sulla Patch si firma con l'handle, non col nome della scheda: su
-      // una bacheca pubblica ci va il nome di strada, che e' anche quello
-      // che l'Agent usa dappertutto.
+      // On the Patch you sign with the handle, not with the sheet's name: on
+      // a public board goes the street name, which is also the one
+      // the Agent uses everywhere.
       fromName: identity(this.actor).handle,
-      // Su Garden si firma: e' una bacheca pubblica, non corrispondenza.
-      // Chi vuole restare coperto non pubblica.
+      // On Garden you sign: it is a public board, not correspondence.
+      // Whoever wants to stay hidden does not post.
       anonymous: false,
       text
     });
 
-    // Pubblicato, si torna al feed: il post compare appena il postino lo
-    // deposita.
+    // Posted, back to the feed: the post appears as soon as the postman
+    // drops it.
     this.status = { ...this.status, gardenWrite: false, gardenPost: null, gardenFeed: "all" };
     ui.notifications.info(game.i18n.localize("CPRX.GardenPublished"));
     this.render();
   },
 
-  /** Il feed: tutti i post, o solo i tuoi. */
+  /** The feed: all posts, or only yours. */
   _onGardenFeed(event, target) {
     this.status = { ...this.status, gardenFeed: target.dataset.feed, gardenPost: null };
     this._scroll = 0;
     this.render();
   },
 
-  /** Apre un post nella sua schermata, con le risposte. Senza id, torna. */
+  /** Opens a post on its own screen, with the replies. Without an id, goes back. */
   _onGardenOpen(event, target) {
     this.status = { ...this.status, gardenPost: target.dataset.id || null, gardenWrite: false };
     this._scroll = 0;
     this.render();
   },
 
-  /** Il compositore: una schermata sua, come sul telefono. */
+  /** The composer: a screen of its own, as on the phone. */
   _onGardenWrite(event, target) {
     this.status = { ...this.status, gardenWrite: !target.dataset.close, gardenPost: null };
     this.render();
   },
 
   /**
-   * Il cuore. La bacheca e' un'impostazione di mondo, quindi lo scrive un
-   * GM: da un client giocatore passa dalla busta, come il post. L'ordine
-   * porta lo stato voluto, non «inverti»: rifatto due volte non cambia.
+   * The heart. The board is a world setting, so a GM writes it: from a
+   * player client it goes through the envelope, like the post. The order
+   * carries the wanted state, not «toggle»: done twice it does not change.
    */
   async _onGardenHeart(event, target) {
     if (!this.canWrite) return;
@@ -213,7 +213,7 @@ export const actions = {
       action: "comment",
       id: target.dataset.id,
       idComment: foundry.utils.randomID(),
-      // Si firma con l'handle, come il post.
+      // Signed with the handle, like the post.
       author: identity(this.actor).handle,
       text,
       when: now(),
@@ -224,7 +224,7 @@ export const actions = {
     this.render();
   },
 
-  /** Il proprio post, e con lui i commenti che aveva sotto. */
+  /** One's own post, and with it the comments it had under it. */
   async _onGardenDelete(event, target) {
     if (!this.canWrite) return;
     const confirm = await Agent._askConfirm(

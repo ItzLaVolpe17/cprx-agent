@@ -1,10 +1,10 @@
 /**
- * Corp Link, il portale dipendenti.
+ * Corp Link, the employee portal.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   labelWhen
@@ -22,28 +22,28 @@ import {
 export const methods = {
 
   /**
-   * Corp Link: il portale dipendenti. Il badge, cosa ti fa aprire, cosa
-   * l'azienda ti manda a dire e cosa ti passa.
+   * Corp Link: the employee portal. The badge, what it opens for you, what
+   * the company has to tell you and what it hands you.
    *
-   * **Qui dentro non si scrive niente.** Non c'e' un tasto: la Corporazione
-   * e il livello del badge li assegna il master dalla console, e avvisi,
-   * accessi e incarichi stanno nell'archivio aziendale, che e'
-   * un'impostazione di mondo. E' la stessa regola dell'NCPD — da un telefono
-   * non ti dai un badge di Arasaka, come non ti metti nel casellario della
-   * polizia.
+   * **Nothing is written in here.** There is no button: the Corporation
+   * and the badge level are assigned by the GM from the console, and
+   * notices, accesses and gigs live in the company archive, which is a
+   * world setting. It is the same rule as the NCPD — from a phone you do not
+   * give yourself an Arasaka badge, just as you do not put yourself in the
+   * police records.
    *
-   * L'unica linguetta che non legge l'archivio e' quella dei benefit: quelli
-   * si ricavano da dove stanno gia' — casa corporativa, abbonamento Trauma
-   * Team, livello del badge — e una lista scritta a mano sarebbe stata una
-   * seconda verita'.
+   * The only tab that does not read the archive is the benefits one: those
+   * are derived from where they already are — corporate housing, Trauma
+   * Team subscription, badge level — and a hand-written list would have
+   * been a second truth.
    */
   _contextCorp() {
     const corp = statusCorp(this.actor);
     const sheet = this.status.corpSheet ?? "board";
 
-    // Senza badge non c'e' niente da mostrare, e non c'e' niente da fare:
-    // il tasto per scegliere non esiste piu' nemmeno per il master, che la
-    // Corporazione la assegna dalla console.
+    // Without a badge there is nothing to show and nothing to do:
+    // the button to choose no longer exists even for the GM, who
+    // assigns the Corporation from the console.
     if (!corp.choice) {
       return { viewCorp: true, corpWithoutBadge: true, eGm: game.user.isGm };
     }
@@ -66,9 +66,9 @@ export const methods = {
       when: labelWhen(v)
     }));
 
-    /* --- accessi: le aree le scrive il master, il confronto lo fa il badge.
-       Finche' non ne ha scritta nessuna valgono le cinque di serie: un'App
-       che si apre vuota non dice cos'e'. --}} */
+    /* --- accesses: the GM writes the areas, the badge does the comparison.
+       Until the GM has written any, the five defaults apply: an App
+       that opens empty does not say what it is. */
     const written = corpArchive(mio, "access");
     const areas = written.length ? written.map(v => ({
       key: v.id,
@@ -87,11 +87,11 @@ export const methods = {
       .sort((a, b) => a.level - b.level)
       .map(a => ({
         ...a,
-        // Un badge sospeso non apre piu' niente: e' il senso di sospenderlo.
+        // A suspended badge opens nothing any more: that is the point of suspending it.
         open: corp.enabled && corp.level >= a.level
       }));
 
-    /* --- incarichi: li mette il master, come gli avvisi --- */
+    /* --- gigs: the GM puts them in, like the notices --- */
     const gigs = corpArchive(mio, "gig").map(v => ({
       id: v.id,
       title: v.title || "—",
@@ -100,7 +100,7 @@ export const methods = {
       amount: Number(v.amount) || 0
     }));
 
-    /* --- benefit: si leggono da dove stanno gia' --- */
+    /* --- benefits: read from where they already are --- */
     const housing = statusHousing(this.actor);
     const benefit = [
       {
@@ -133,9 +133,9 @@ export const methods = {
       viewCorp: true,
       corpSetup: false,
       corp,
-      // L'App si chiama come la Corporazione: sul telefono di un dipendente
-      // Arasaka l'icona dice «Arasaka», non «Corp Link». Il nome del
-      // prodotto resta in vetrina, dove sei tu a comprarlo.
+      // The App is named after the Corporation: on an Arasaka employee's
+      // phone the icon says «Arasaka», not «Corp Link». The product
+      // name stays in the shop window, where you are the one buying it.
       labelApp: corp.name,
       corpSheets: sheets,
       corpSheet: sheet,
@@ -160,11 +160,11 @@ export const actions = {
   /* --- Corp Link ----------------------------------------------------- */
 
   /**
-   * L'unica cosa che si preme in Corp Link: cambiare linguetta. Non c'e'
-   * nient'altro, ed e' voluto — la Corporazione e il livello del badge li
-   * assegna il master dalla console, avvisi, accessi e incarichi li scrive
-   * lui nell'archivio aziendale. Da un telefono non ti dai un badge di
-   * Arasaka, come non ti metti nel casellario della polizia.
+   * The only thing you press in Corp Link: changing tab. There is
+   * nothing else, on purpose — the Corporation and the badge level are
+   * assigned by the GM from the console, notices, accesses and gigs are
+   * written by the GM in the company archive. From a phone you do not give
+   * yourself an Arasaka badge, just as you do not put yourself in the police records.
    */
   _onCorpSheet(event, target) {
     this.status.corpSheet = target.dataset.sheet;

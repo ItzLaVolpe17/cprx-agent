@@ -1,10 +1,10 @@
 /**
- * Digital Gladiator, e l'Agent bruciato da un duello perso.
+ * Digital Gladiator, and the Agent burnt by a lost duel.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, TYPE, now, pay, findEddies
@@ -59,8 +59,8 @@ export const methods = {
     const glad = gladiatorOf(this.actor);
     const balance = arenaBalance(this.actor);
 
-    // Candidati a gladiatore: gli attori che possiedo, meno me stesso — il
-    // gladiatore e' una scheda a parte, non il personaggio che lo pilota.
+    // Gladiator candidates: the actors I own, minus myself — the
+    // gladiator is a separate sheet, not the character who pilots it.
     const candidates = game.actors
       .filter(a => a.isOwner && a.id !== this.actor.id)
       .map(a => ({ id: a.id, name: a.name, chosen: a.id === glad?.id }))
@@ -68,15 +68,15 @@ export const methods = {
 
     return {
       viewGladiator: true,
-      // Tre passi: il tuo gladiatore, chi sfidi, come. Il secondo usa la
-      // stessa scelta dalla rubrica dei soldi.
+      // Three steps: your gladiator, whom you challenge, how. The second uses the
+      // same contacts picker as money.
       glChoose: !glad || !!this.status.glChange,
       transfer: glad ? this._contextTransfer("send") : null,
       composto: this.status.composto ?? "",
       stake: this.status.stake ?? "",
       agentInternal: haAgentInternal(this.actor),
 
-      /* --- la scheda del gladiatore --- */
+      /* --- the gladiator's sheet --- */
       gladiator: glad ? {
         id: glad.id,
         name: glad.name,
@@ -107,14 +107,14 @@ export const methods = {
     };
   },
 
-  /** Il nome dell'altro capo di una voce, coperto se ha nascosto il numero. */
+  /** The name of an entry's other end, hidden if they hid their number. */
   _nameOther(entry, inIncoming) {
     const number = inIncoming ? entry.from : entry.to;
     if (this._hidden(number, inIncoming && !!entry.anonymous)) return labelHidden();
     return nameForNumber(this.actor, number) || (inIncoming ? entry.fromName : entry.toName) || number;
   },
 
-  /** Una riga di classifica per parte, sulla scheda di ciascuno. */
+  /** One ranking row per side, on each one's sheet. */
   async _markArena(outcome, friendly) {
     const winsMy = outcome.winner === gladiatorOf(this.actor);
     const entry = {
@@ -144,7 +144,7 @@ export const actions = {
   async _onRepairAgent() {
     const price = game.settings.get(MODULE, "priceAgent");
 
-    // Il GM rimette in piedi l'Agent gratis; il giocatore ne compra uno nuovo.
+    // The GM fixes the Agent for free; the player buys a new one.
     if (!game.user.isGm) {
       if (!this.canWrite) return;
 
@@ -177,7 +177,7 @@ export const actions = {
     }
 
     await this.actor.unsetFlag(MODULE, "agentDestroyed");
-    // Le App restano di proprieta': un Agent nuovo se le riscarica tutte.
+    // The Apps stay owned: a new Agent downloads them all again.
     await this.actor.setFlag(MODULE, "appInstalled", appOwned(this.actor));
     this._vai(null);
   },
@@ -203,8 +203,8 @@ export const actions = {
       return;
     }
 
-    // Senza gladiatore non si scende in arena: il duello e' fra due Solitari
-    // di Grado 4, non fra due Agent.
+    // Without a gladiator you do not enter the arena: the duel is between two Grade 4
+    // Solos, not between two Agents.
     if (!gladiatorOf(this.actor)) {
       ui.notifications.warn(game.i18n.localize("CPRX.GladiatorMissing"));
       return;
@@ -232,9 +232,9 @@ export const actions = {
   },
 
   /**
-   * Il duello lo tira il client di chi accetta. Il perdente non viene toccato
-   * da qui: il messaggio di esito porta il suo id, e sara' un suo proprietario
-   * ad applicarsi le conseguenze.
+   * The duel is rolled by the client of whoever accepts. The loser is not
+   * touched from here: the outcome message carries their id, and one of
+   * their owners will apply the consequences.
    */
   async _onAcceptChallenge() {
     const challenge = challengeOpen(this.actor);
@@ -252,8 +252,8 @@ export const actions = {
       return;
     }
 
-    // In arena scendono i gladiatori, non i loro proprietari. Se lo
-    // sfidante non ne ha piu' uno collegato, combatte lui.
+    // Gladiators go into the arena, not their owners. If the
+    // challenger no longer has one linked, they fight themselves.
     const suo = gladiatorOf(challenger) ?? challenger;
     const friendly = challenge.mode === "friendly";
 
@@ -261,12 +261,12 @@ export const actions = {
       damage: game.settings.get(MODULE, "damageArena") || "2d6"
     });
 
-    // Il vincitore fra i gladiatori dice chi ha vinto fra i proprietari.
+    // The winner among the gladiators says who won among the owners.
     const winsChallenger = outcome.winner === suo;
     const loser = winsChallenger ? this.actor : challenger;
 
-    // Un duello con conseguenze meccaniche e' un fatto del tavolo, non
-    // corrispondenza privata: il risultato va in chiaro, in chat.
+    // A duel with mechanical consequences is a table matter, not
+    // private correspondence: the result goes in the clear, in chat.
     await announce(this.actor, APP_PURCHASABLE.gladiator.icon,
       `${APP_PURCHASABLE.gladiator.name} — ${game.i18n.localize(
         friendly ? "CPRX.ArenaFriendly" : "CPRX.ArenaRanked")}`,
@@ -275,8 +275,8 @@ export const actions = {
     await this._markArena(outcome, friendly);
 
     if (friendly) {
-      // Un'amichevole non brucia niente. La posta resta un accordo fra i
-      // due: la applica il master, l'App non muove soldi ne' oggetti.
+      // A friendly burns nothing. The stake stays an agreement between the
+      // two: the GM applies it, the App moves neither money nor items.
       if (challenge.stake) {
         await announce(this.actor, APP_PURCHASABLE.gladiator.icon,
           game.i18n.localize("CPRX.ArenaMail"),
@@ -289,8 +289,8 @@ export const actions = {
       return;
     }
 
-    // Questa invece e' una busta di servizio: dice a chi ha perso di
-    // bruciarsi l'Agent, e sparisce appena consegnata.
+    // This one instead is a service envelope: it tells whoever lost to
+    // burn their Agent, and vanishes once delivered.
     await send({
       type: TYPE.OUTCOME,
       idChallenge: challenge.idChallenge,
@@ -303,7 +303,7 @@ export const actions = {
     this.render();
   },
 
-  /** Collega la scheda del gladiatore, o la stacca scegliendo il vuoto. */
+  /** Links the gladiator's sheet, or unlinks it by picking the empty option. */
   async _onGladiatorChoose() {
     if (!this.canWrite) return;
     const id = this.element.querySelector('[name="gladiator"]')?.value ?? "";
@@ -313,13 +313,13 @@ export const actions = {
     this.render();
   },
 
-  /** Arena, passo «il tuo gladiatore»: riapre la tendina per cambiarlo. */
+  /** Arena, «your gladiator» step: reopens the dropdown to change it. */
   _onGladiatorChange() {
     this.status = { ...this.status, glChange: !this.status.glChange };
     this.render();
   },
 
-  /** La scheda vera si apre nel foglio del sistema, non qui dentro. */
+  /** The real sheet opens in the system's sheet, not in here. */
   _onGladiatorOpen() {
     gladiatorOf(this.actor)?.sheet?.render(true);
   },

@@ -1,10 +1,10 @@
 /**
  * 4Tify.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, now
@@ -31,10 +31,10 @@ import {
 export const methods = {
 
   /**
-   * 4Tify: cinque minuti su una copertura entro un metro, un dado in piu'
-   * al primo attacco contro di lei. Le coperture da toccare sono gli esempi
-   * del Manuale Base coi loro PF — un'informazione che il tavolo usa
-   * comunque, ed e' quella che una scansione di sicurezza ti direbbe.
+   * 4Tify: five minutes on a cover within one meter, one extra die on the
+   * first attack against it. The covers to tap are the Core Rulebook's
+   * examples with their HP — information the table uses anyway, and the
+   * one a security scan would tell you.
    */
   _contextFortify() {
     const status = statusFortify(this.actor);
@@ -67,7 +67,7 @@ export const methods = {
     };
   },
 
-  /** Chiude la marcatura nello storico, col dado se e' stato speso. */
+  /** Closes the marking in the history, with the die if it was spent. */
   async _closeMarking(id, outcome, die = null) {
     if (!id) return;
     const entries = readEntries(this.actor, "fortifyHistory")
@@ -91,8 +91,8 @@ export const actions = {
       return;
     }
 
-    // I PF si scrivono solo se la copertura e' quella toccata nell'elenco:
-    // un nome scritto a mano non ha un numero da manuale dietro.
+    // The HP are written only if the cover is the one tapped in the list:
+    // a hand-typed name has no rulebook number behind it.
     const cop = COVERS.find(c => c.key === this.status.fortifyCover);
     const pf = cop && game.i18n.localize(`CPRX.Cover_${cop.key}`) === target ? cop.hp : null;
     const id = foundry.utils.randomID();
@@ -112,7 +112,7 @@ export const actions = {
     this.render();
   },
 
-  /** Tocca una copertura dell'elenco: il nome va nel campo. */
+  /** Taps a cover in the list: the name goes in the field. */
   _onFortifyCover(event, target) {
     const cop = COVERS.find(c => c.key === target.dataset.cover);
     if (!cop) return;
