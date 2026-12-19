@@ -114,8 +114,8 @@ export function installFoundry({ root, language = "en" }) {
     audio: { AudioHelper: { play() {} } }
   };
 
-  const user = { id: "userPlayer", name: "Giocatore", isGm: false, active: true };
-  const master = { id: "userMaster", name: "Master", isGm: true, active: true };
+  const user = { id: "userPlayer", name: "Giocatore", isGM: false, active: true };
+  const master = { id: "userMaster", name: "Master", isGM: true, active: true };
 
   globalThis.game = {
     i18n: {

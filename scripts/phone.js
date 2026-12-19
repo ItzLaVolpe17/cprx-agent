@@ -399,7 +399,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       image: this.actor?.img ?? "",
       canWrite: this.canWrite,
       numberMy: numberOf(this.actor),
-      eGm: game.user.isGm,
+      eGm: game.user.isGM,
       scanlines: game.settings.get(MODULE, "scanlines") !== false,
       // The status-bar indicator needs it, and that bar is outside every view:
       // it goes in `base`, otherwise the toggle always reads off.

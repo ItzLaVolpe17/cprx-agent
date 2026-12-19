@@ -49,7 +49,7 @@ export const methods = {
       dock: null,
       priceAgent: game.settings.get(MODULE, "priceAgent"),
       eddies: findEddies(this.actor).value,
-      canRepair: game.user.isGm
+      canRepair: game.user.isGM
         || (this.canWrite && (findEddies(this.actor).value ?? 0) >= game.settings.get(MODULE, "priceAgent"))
     };
   },
@@ -145,7 +145,7 @@ export const actions = {
     const price = game.settings.get(MODULE, "priceAgent");
 
     // The GM fixes the Agent for free; the player buys a new one.
-    if (!game.user.isGm) {
+    if (!game.user.isGM) {
       if (!this.canWrite) return;
 
       const eddies = findEddies(this.actor);

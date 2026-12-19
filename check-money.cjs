@@ -64,7 +64,9 @@ const FUNCTIONS = [
   "remoteAllowed", "labelFrom", "outcomeAuthentic", "thread", "entriesThread", "keyEntry",
   "integerIn", "statusElflines", "eloSubscriptionIncluded", "housingExtra", "tableHousing", "foods",
   // The Bank's due dates read the same bill before it arrives.
-  "dueDatesOfMonth"
+  "dueDatesOfMonth",
+  // Who is a GM: the postman, the elected client, the "already seen" marks.
+  "amThePostman", "applicantOf", "touchToMe", "markForAccount"
 ];
 const CONSTANTS = ["CODE_JOBS", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE", "APP_OF_DEFAULT",
   "TYPE", "MEDSCAN_LEVELS",
@@ -80,7 +82,7 @@ function actorFake({ money = 0, ledger = true, flag = {}, owners = [] } = {}) {
   const a = {
     name: "Prova",
     isOwner: true,
-    testUserPermission(user) { return !!user?.isGm || owners.includes(user?.id); },
+    testUserPermission(user) { return !!user?.isGM || owners.includes(user?.id); },
     items: [],
     system: { wealth: { value: money, transactions: [] } },
     flags: { [MODULE]: structuredClone(flag) },
@@ -257,7 +259,7 @@ function equal(current, expected, what) {
     equal(v.getFlag(MODULE, "medscan").until, 1000 + 4 * 3600, "fine tagliata");
   });
 
-  const player = (id) => ({ id, isGm: false });
+  const player = (id) => ({ id, isGM: false });
   const challenge = { type: "challenge", idChallenge: "s1", mode: "ranked", fromActor: "SF", toActor: "SD" };
   const outcome = { type: "outcome", idChallenge: "s1", fromActor: "SD", toActor: "SF" };
   actors.set("SF", actorFake({ owners: ["uSF"] }));
@@ -374,6 +376,28 @@ function equal(current, expected, what) {
     equal(sc.entries.map(v => [v.key, v.amount, !!(v.free || v.included)]),
       [["housing", 0, true], ["elflines", 0, true]], "entries");
     equal(sc.total, 0, "total");
+  });
+
+
+  await test("chi e' GM lo dice Foundry, con isGM: il postino, l'eletto, i segni", async () => {
+    // A rename once turned `isGM` into `isGm`: Foundry has no such field, so
+    // every GM check read false — no postman, no delivery. The fake users
+    // here carry only Foundry's real field.
+    const gm = { id: "uGM", isGM: true, active: true };
+    const pl = { id: "uP1", isGM: false, active: true };
+    box.game.users = [pl, gm];
+    box.game.user = gm;
+    equal(f.amThePostman(), true, "il GM fa il postino");
+    box.game.user = pl;
+    equal(f.amThePostman(), false, "il giocatore no");
+    const mine = actorFake({ owners: ["uP1"] });
+    const npc = actorFake({ owners: [] });
+    equal(f.applicantOf(mine), "uP1", "eletto il giocatore proprietario");
+    equal(f.applicantOf(npc), "uGM", "senza giocatori, il GM");
+    const sheet = { isOwner: true, hasPlayerOwner: true };
+    equal(f.markForAccount(sheet), true, "il proprietario segna");
+    box.game.user = gm;
+    equal(f.markForAccount(sheet), false, "il GM che curiosa non segna");
   });
 
   console.log(failed ? `\n${failed} su ${doneCount} non passano` : `\ntutto a posto (${doneCount})`);

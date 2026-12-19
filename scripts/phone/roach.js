@@ -114,7 +114,7 @@ export const methods = {
    */
   async _countRacesRoach(races, ora) {
     if (this._roachCounting || !this.actor.isOwner) return;
-    if (game.user.isGm && this.actor.hasPlayerOwner) return;
+    if (game.user.isGM && this.actor.hasPlayerOwner) return;
 
     const status = statusRoach(this.actor);
     let { races: total, won, counted } = status;

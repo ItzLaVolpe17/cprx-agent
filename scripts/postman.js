@@ -40,7 +40,7 @@ import {
  * when one arrives.
  */
 export function amThePostman() {
-  const master = game.users.filter(u => u.active && u.isGm).sort((a, b) => a.id.localeCompare(b.id));
+  const master = game.users.filter(u => u.active && u.isGM).sort((a, b) => a.id.localeCompare(b.id));
   return master[0]?.id === game.user.id;
 }
 
@@ -76,7 +76,7 @@ export async function deliver(message) {
 
   // A Garden post has no recipient: it goes on the table's board,
   // which is a world setting and so only the postman writes it.
-  if (f.type === TYPE.GARDEN && game.user.isGm) {
+  if (f.type === TYPE.GARDEN && game.user.isGM) {
     await runGarden({
       action: "publish",
       id: f.idEntry,
@@ -92,7 +92,7 @@ export async function deliver(message) {
   // travel on a service envelope. The number is that of whoever
   // sent it, and `master` holds only if a GM wrote it: from a
   // player's envelope someone else's post cannot be deleted.
-  if (game.user.isGm && (f.garden?.action || f.gardenHeart?.id)) {
+  if (game.user.isGM && (f.garden?.action || f.gardenHeart?.id)) {
     const author = message.author ?? message.user;
     const op = f.garden?.action
       ? { ...f.garden }
@@ -102,10 +102,10 @@ export async function deliver(message) {
         on: !(gardenPatch().find(v => v.id === f.gardenHeart.id)?.hearts ?? [])
           .includes(f.gardenHeart.number)
       };
-    await runGarden({ ...op, number: f.from ?? op.number, master: !!op.master && !!author?.isGm });
+    await runGarden({ ...op, number: f.from ?? op.number, master: !!op.master && !!author?.isGM });
   }
 
-  if (f.type === TYPE.ROACH && game.user.isGm) await depositRoach(f);
+  if (f.type === TYPE.ROACH && game.user.isGM) await depositRoach(f);
 
   if (TYPES_FROM_ARCHIVE.has(f.type)) {
     const entry = { ...f };
@@ -130,7 +130,7 @@ export async function deliver(message) {
     // a GM, the only one who can write there. The copy goes into the archive of every
     // NPC the entry touches, and only there: two NPCs do not read each
     // other's mail.
-    if ((f.toMaster || f.fromMaster) && game.user.isGm) {
+    if ((f.toMaster || f.fromMaster) && game.user.isGM) {
       const limit = limitThread();
       await editDataMaster((data) => {
         let changed = false;

@@ -45,7 +45,7 @@ export const methods = {
     // the button to choose no longer exists even for the GM, who
     // assigns the Corporation from the console.
     if (!corp.choice) {
-      return { viewCorp: true, corpWithoutBadge: true, eGm: game.user.isGm };
+      return { viewCorp: true, corpWithoutBadge: true, eGm: game.user.isGM };
     }
 
     const sheets = [

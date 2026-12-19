@@ -136,7 +136,7 @@ export const methods = {
         maker: APP_PURCHASABLE[k].maker ?? "",
         icon: APP_PURCHASABLE[k].icon,
         monthly: !!APP_PURCHASABLE[k].monthly,
-        fixed: !!APP_PURCHASABLE[k].onlyMaster && !game.user.isGm
+        fixed: !!APP_PURCHASABLE[k].onlyMaster && !game.user.isGM
       })),
 
       // Device info: only things the Agent knows about itself.
@@ -285,7 +285,7 @@ export const actions = {
       return;
     }
 
-    const master = game.user.isGm;
+    const master = game.user.isGM;
     const plan = prepareBackup(bed, {
       master, limitThread: limitThread(),
       gladiatorValid: (id) => !!game.actors.get(id)

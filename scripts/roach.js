@@ -323,7 +323,7 @@ export async function sendRoach(data) {
  * players would get six notices a night.
  */
 export function notifyRaceRoach(f) {
-  if (game.user.isGm) return;
+  if (game.user.isGM) return;
   const mine = game.actors.filter(a => a.isOwner && !agentDestroyed(a)
     && appInstalled(a).includes("roachrace"));
   if (!mine.length) return;

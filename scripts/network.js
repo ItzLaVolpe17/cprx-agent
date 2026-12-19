@@ -114,7 +114,7 @@ export function applyThemeTo(element) {
 export function listeners(...actors) {
   const ids = new Set();
   for (const user of game.users) {
-    if (user.isGm) { ids.add(user.id); continue; }
+    if (user.isGM) { ids.add(user.id); continue; }
     if (actors.some(a => a?.testUserPermission(user, "OWNER"))) ids.add(user.id);
   }
   return [...ids];
@@ -128,9 +128,9 @@ export function listeners(...actors) {
 export function applicantOf(actor) {
   if (!actor) return null;
   const active = game.users.filter(u => u.active && actor.testUserPermission(u, "OWNER"));
-  const players = active.filter(u => !u.isGm).sort((a, b) => a.id.localeCompare(b.id));
+  const players = active.filter(u => !u.isGM).sort((a, b) => a.id.localeCompare(b.id));
   if (players.length) return players[0].id;
-  const master = active.filter(u => u.isGm).sort((a, b) => a.id.localeCompare(b.id));
+  const master = active.filter(u => u.isGM).sort((a, b) => a.id.localeCompare(b.id));
   return master[0]?.id ?? null;
 }
 

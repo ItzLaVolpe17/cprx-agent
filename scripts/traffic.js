@@ -300,7 +300,7 @@ export function messagesNotRead(actor) {
  * nessun giocatore possiede: i suoi PNG con una scheda.
  */
 export function markForAccount(actor) {
-  return !!actor?.isOwner && !(game.user?.isGm && actor.hasPlayerOwner);
+  return !!actor?.isOwner && !(game.user?.isGM && actor.hasPlayerOwner);
 }
 
 export async function markRead(actor, key) {

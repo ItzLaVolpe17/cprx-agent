@@ -56,7 +56,7 @@ export const methods = {
         ofDefault: !!def.ofDefault,
         // An App the GM installs stays in the catalogue for the same
         // reason, but only the GM sees the buttons.
-        onlyMaster: !!def.onlyMaster && !game.user.isGm,
+        onlyMaster: !!def.onlyMaster && !game.user.isGM,
         tooMuchExpensive: eddies.value !== null && def.price > eddies.value
       }));
 
@@ -114,7 +114,7 @@ export const actions = {
     // An App supplied by the company is downloaded by the employer, and at
     // the table the employer is the GM. The button is not even there,
     // but a macro can get here.
-    if (def.onlyMaster && !game.user.isGm) {
+    if (def.onlyMaster && !game.user.isGM) {
       ui.notifications.warn(game.i18n.localize("CPRX.StoreOnlyMaster"));
       return;
     }
@@ -175,7 +175,7 @@ export const actions = {
     // A subscription App is reactivated by paying the month: otherwise you
     // remove it the day before renewal and put it back the day after, free.
     const def = APP_PURCHASABLE[key];
-    if (def?.monthly && def.price > 0 && !game.user.isGm) {
+    if (def?.monthly && def.price > 0 && !game.user.isGM) {
       const eddies = findEddies(this.actor);
       if (eddies.value === null || eddies.value < def.price) {
         ui.notifications.warn(game.i18n.localize("CPRX.MoneyInsufficient"));
@@ -215,7 +215,7 @@ export const actions = {
     // gets here anyway, and the cleaned-up flag would change nothing.
     if (APP_OF_DEFAULT.includes(key)) return;
     // And the one the employer installs cannot be removed by the employee.
-    if (APP_PURCHASABLE[key]?.onlyMaster && !game.user.isGm) return;
+    if (APP_PURCHASABLE[key]?.onlyMaster && !game.user.isGM) return;
 
     await this.actor.setFlag(MODULE, "appInstalled",
       appInstalled(this.actor).filter(c => c !== key));

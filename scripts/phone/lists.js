@@ -321,7 +321,7 @@ export const actions = {
       entries.push({
         id: foundry.utils.randomID(),
         created: now(), world: timeWorld(),
-        fromMaster: game.user.isGm && !this.actor.testUserPermission(game.user, "OWNER", { exact: true }),
+        fromMaster: game.user.isGM && !this.actor.testUserPermission(game.user, "OWNER", { exact: true }),
         ...data
       });
     } else {

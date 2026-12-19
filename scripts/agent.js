@@ -426,7 +426,7 @@ function actorCurrent() {
 function openAgentRight() {
   const actor = actorCurrent();
   if (actor) return Agent.open(actor);
-  if (game.user.isGm) return AgentMaster.open();
+  if (game.user.isGM) return AgentMaster.open();
   return Agent.open(null);
 }
 
@@ -438,7 +438,7 @@ function insertButton() {
 
   // No Agent in the pocket, no button. The master always sees it: with no
   // token selected it opens the console, which belongs to no actor.
-  if (!game.user.isGm && !canHaveAgent(actorCurrent())) return;
+  if (!game.user.isGM && !canHaveAgent(actorCurrent())) return;
 
   const button = document.createElement("button");
   button.id = "cprx-agent-button";
@@ -554,11 +554,11 @@ Hooks.once("ready", async () => {
 
   // The first version's HQ lived on the sheets: one GM gathers it into the
   // team's account, once.
-  if (game.user.isGm && amThePostman()) await migrateHqOld();
+  if (game.user.isGM && amThePostman()) await migrateHqOld();
 
   // Before 0.19.3 the mail archive was a list: the postman converts it on
   // every sheet, once (see `migrateThread()`).
-  if (game.user.isGm && amThePostman()) {
+  if (game.user.isGM && amThePostman()) {
     for (const actor of game.actors) {
       try { await migrateThread(actor); } catch (error) { console.warn("cprx-agent | archivio non convertito:", actor.name, error); }
     }
@@ -575,14 +575,14 @@ Hooks.once("ready", async () => {
   // loading: in the first seconds Foundry has better things to do. Only for
   // whoever can open the Shop.
   if (game.settings.get(MODULE, "preloadShop")) {
-    const needs = game.user.isGm || game.actors.some(a => a.isOwner && canHaveAgent(a));
+    const needs = game.user.isGM || game.actors.some(a => a.isOwner && canHaveAgent(a));
     if (needs) window.setTimeout(() => preloadCatalog(), 5000);
   }
 });
 
 /** If the postman disconnects, the next GM inherits the held mail. */
 Hooks.on("userConnected", () => {
-  if (game.user.isGm) deliverArrears();
+  if (game.user.isGM) deliverArrears();
 });
 Hooks.on("renderSceneNavigation", () => insertButton());
 
@@ -683,14 +683,14 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
     const added = (our.hqProposals ?? []).length;
     const first = PROPOSALS_VIEWS.get(actor.id) ?? 0;
     PROPOSALS_VIEWS.set(actor.id, added);
-    if (game.user.isGm && idUser !== game.user.id && added > first && amThePostman()) {
+    if (game.user.isGM && idUser !== game.user.id && added > first && amThePostman()) {
       ui.notifications.info(game.i18n.format("CPRX.HqNoticeMaster", { who: identity(actor).handle }));
     }
   }
 
   // A HusTool gig that ended in trouble: on a 10 the rulebook sends the
   // master to the encounter table, and the chat card alone gets lost.
-  if ("hustool" in our && game.user.isGm && amThePostman()) {
+  if ("hustool" in our && game.user.isGM && amThePostman()) {
     for (const v of troubleHustool(actor)) {
       if (TROUBLE_SEEN.has(v.id)) continue;
       TROUBLE_SEEN.add(v.id);
@@ -703,7 +703,7 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
 
   // The notices that ring: sound and popup for whoever plays that sheet —
   // not for the GM, who wrote them or sees them from the console.
-  if (our.calendar?.notices && !game.user.isGm) playNotices(actor);
+  if (our.calendar?.notices && !game.user.isGM) playNotices(actor);
 
   if (!game.settings.get(MODULE, "notifyChanges")) return;
 
@@ -821,7 +821,7 @@ Hooks.on("deleteChatMessage", (message) => {
  * longer rings.
  */
 function notifyMaster(f) {
-  if (!game.user.isGm || !f.toMaster) return;
+  if (!game.user.isGM || !f.toMaster) return;
   // An NPC writing to another NPC is not incoming mail: it is the master
   // talking to themselves.
   if (identityForNumber(f.from)) return;

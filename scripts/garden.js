@@ -162,7 +162,7 @@ export function tintAvatar(name) {
 
 /** Runs an order on the board. GM only: the setting is a world one. */
 export function runGarden(op) {
-  if (!game.user.isGm) return Promise.resolve(false);
+  if (!game.user.isGM) return Promise.resolve(false);
   // Queued: the postman and the GM from the console write to the same
   // board, and an order that reads before the other has written would
   // erase it.
@@ -206,7 +206,7 @@ export async function sendGarden(actor, op) {
   const mio = numberOf(actor);
   if (!mio) return false;
   const order = { ...op, number: mio, master: false };
-  if (game.user.isGm) return runGarden(order);
+  if (game.user.isGM) return runGarden(order);
 
   await send({
     type: TYPE.SERVICE,

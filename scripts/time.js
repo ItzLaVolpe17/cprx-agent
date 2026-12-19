@@ -117,7 +117,7 @@ export function labelWeek(key) {
 }
 
 export function formatDate(date, options = { weekday: "long", day: "numeric", month: "long", year: "numeric" }) {
-  return date.toLocaleDateString(game.i18n.lang, { ...options, timeZones: "UTC" });
+  return date.toLocaleDateString(game.i18n.lang, { ...options, timeZone: "UTC" });
 }
 
 /**
@@ -376,7 +376,7 @@ export async function timeAdvanced(fresh, delta, options = {}) {
 
 /** Fa avanzare il tempo del mondo, ma solo se chi agisce e' un GM. */
 export async function advanceTime(seconds) {
-  if (!game.user.isGm) return false;
+  if (!game.user.isGM) return false;
   if (!game.settings.get(MODULE, "advanceTime")) return false;
   try {
     await game.time.advance(seconds);

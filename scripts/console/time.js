@@ -94,7 +94,7 @@ export const methods = {
       viewMasterTime: true,
       dateLong: formatDate(ora),
       timeOfWorld: ora.toLocaleTimeString(game.i18n.lang,
-        { hour: "2-digit", minute: "2-digit", timeZones: "UTC" }),
+        { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
       weekNumber: weekOfYear(),
       monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
       // With nobody at the table the rent touches nobody and the notices go

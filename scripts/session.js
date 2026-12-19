@@ -45,7 +45,7 @@ export function sessionCurrent() {
 
 /** Starts a session now: the time, and the table snapshot. */
 export async function newSession() {
-  if (!game.user.isGm) return null;
+  if (!game.user.isGM) return null;
   const eddies = {};
   const rep = {};
   for (const actor of listPlayers()) {
@@ -59,7 +59,7 @@ export async function newSession() {
 
 /** On the postman's first start-up: if the last session is old, it opens one. */
 export async function sessionAutomatic(now = now()) {
-  if (!game.user.isGm || !amThePostman()) return;
+  if (!game.user.isGM || !amThePostman()) return;
   const session = sessionCurrent();
   if (session && now - session.start < SESSION_EXPIRES) return;
   await newSession();

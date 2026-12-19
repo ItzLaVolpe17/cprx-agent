@@ -13,6 +13,12 @@
  *     node check-time.cjs
  */
 
+// The game calendar is UTC whatever the player's clock says: a format that
+// forgets `timeZone: "UTC"` shows game times shifted by the player's offset.
+// The machines that run these tests are usually on UTC, where the mistake
+// cannot be seen, so the tests run in a zone fourteen hours away.
+process.env.TZ = "Pacific/Kiritimati";
+
 const vm = require("vm");
 
 const source = require("./check-source.cjs");

@@ -44,7 +44,7 @@ export function haSubjectAgent(actor) {
  */
 export function canHaveAgent(actor) {
   if (!actor) return false;
-  if (game.user.isGm) return true;
+  if (game.user.isGM) return true;
   if (!game.settings.get(MODULE, "requestSubject")) return true;
   return haSubjectAgent(actor);
 }

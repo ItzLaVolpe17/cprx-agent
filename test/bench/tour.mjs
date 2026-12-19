@@ -62,8 +62,8 @@ const templateMaster = Handlebars.compile(read("console.hbs"));
 
 /* --- le viste ------------------------------------------------------------ */
 
-const player = game.users.find(u => !u.isGm);
-const master = game.users.find(u => u.isGm);
+const player = game.users.find(u => !u.isGM);
+const master = game.users.find(u => u.isGM);
 
 /** Una vista dell'Agent: lo stato da mettere sulla finestra e il personaggio. */
 function viewAgent(key, prepare, { actor = {}, unlocked = true, user = player } = {}) {

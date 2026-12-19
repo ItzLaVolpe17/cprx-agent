@@ -43,7 +43,7 @@ export function hideWith(actor, number) {
  * hold up against a player who wants to cheat.
  */
 export function seeInLight() {
-  if (!game.user?.isGm) return false;
+  if (!game.user?.isGM) return false;
   try {
     return game.settings.get(MODULE, "gmSeesHidden") === true;
   } catch (error) {

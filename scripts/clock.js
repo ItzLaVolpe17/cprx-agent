@@ -41,18 +41,18 @@ export function moment(entry) {
 export function timeOf(ms) {
   if (ms === null || ms === undefined) return "—";
   return new Date(ms).toLocaleTimeString(game.i18n.lang,
-    { hour: "2-digit", minute: "2-digit", timeZones: "UTC" });
+    { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 }
 
 export function dayOf(ms, options = { day: "2-digit", month: "2-digit" }) {
   if (ms === null || ms === undefined) return "—";
-  return new Date(ms).toLocaleDateString(game.i18n.lang, { ...options, timeZones: "UTC" });
+  return new Date(ms).toLocaleDateString(game.i18n.lang, { ...options, timeZone: "UTC" });
 }
 
 export function momentText(ms) {
   if (ms === null || ms === undefined) return "—";
   return new Date(ms).toLocaleString(game.i18n.lang,
-    { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZones: "UTC" });
+    { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 }
 
 /** Today's midnight on the game calendar, in milliseconds. */

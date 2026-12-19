@@ -250,7 +250,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   static instance = null;
 
   static open() {
-    if (!game.user.isGm) {
+    if (!game.user.isGM) {
       ui.notifications.warn(game.i18n.localize("CPRX.OnlyMaster"));
       return null;
     }

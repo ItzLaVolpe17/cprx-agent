@@ -117,7 +117,7 @@ export const methods = {
       /* --- oggi --- */
       todayLong: formatDate(today),
       todayTime: instant().toLocaleTimeString(game.i18n.lang,
-        { hour: "2-digit", minute: "2-digit", timeZones: "UTC" }),
+        { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
       weekNumber: weekOfYear(),
 
       /* --- la griglia --- */
