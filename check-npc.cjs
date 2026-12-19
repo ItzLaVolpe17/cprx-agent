@@ -37,7 +37,7 @@ const FUNCTIONS = [
   "identityMasterAll", "identityMaster",
   "identityForNumber", "numbersMaster", "writeIdentityMaster", "addIdentityMaster",
   "activeIdentityMaster", "removeIdentityMaster", "numberMasterFree", "numberMasterProposed",
-  "entryOfIdentity", "trafficMaster", "newMaster", "eRequest", "requestsToMaster",
+  "entryOfIdentity", "trafficMaster", "newMaster", "isRequest", "requestsToMaster",
   "closeRequestMaster", "keyGroup"
 ];
 const CONSTANTS = ["TYPE", "TYPES_FROM_ARCHIVE", "PREFIX_GROUP", "CODE_JOBS", "NOT_WRITE"];
@@ -91,8 +91,8 @@ function equal(current, expected, what) {
     throw new Error(`${what}: atteso ${JSON.stringify(expected)}, trovato ${JSON.stringify(current)}`);
   }
 }
-const sms = (idEntry, da, a, extra = {}) =>
-  ({ type: "sms", idEntry, from: da, to: a, when: Number(idEntry.replace(/\D/g, "")) || 1, ...extra });
+const sms = (idEntry, fromNumber, a, extra = {}) =>
+  ({ type: "sms", idEntry, from: fromNumber, to: a, when: Number(idEntry.replace(/\D/g, "")) || 1, ...extra });
 
 (async () => {
   await test("senza niente salvato non c'e' nessun PNG, e il guscio ha il numero vuoto", async () => {

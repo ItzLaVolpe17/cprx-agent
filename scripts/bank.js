@@ -78,7 +78,7 @@ export function requestsClosed(actor) {
   return new Set(actor?.getFlag?.(MODULE, "requestsClosed") ?? []);
 }
 
-export function eRequest(entry) {
+export function isRequest(entry) {
   return entry?.type === TYPE.SMS && !entry.idGroup
     && Number(entry.request?.amount) > 0;
 }
@@ -88,7 +88,7 @@ export function requestsOpen(actor) {
   if (!actor) return [];
   const closed = requestsClosed(actor);
   return traffic(actor)
-    .filter(v => eRequest(v) && v.fromActor !== actor.id && !closed.has(v.idEntry))
+    .filter(v => isRequest(v) && v.fromActor !== actor.id && !closed.has(v.idEntry))
     .sort((a, b) => (b.when ?? 0) - (a.when ?? 0));
 }
 
@@ -96,7 +96,7 @@ export async function closeRequest(actor, idEntry) {
   if (!actor?.isOwner || !idEntry) return;
   const closed = requestsClosed(actor);
   if (closed.has(idEntry)) return;
-  const lives = new Set(traffic(actor).filter(eRequest).map(v => v.idEntry));
+  const lives = new Set(traffic(actor).filter(isRequest).map(v => v.idEntry));
   const stays = [...closed].filter(id => lives.has(id));
   stays.push(idEntry);
   await actor.setFlag(MODULE, "requestsClosed", stays);
@@ -113,12 +113,12 @@ export function requestsToMaster(id = null) {
   const list = id ? [identityMaster(id)] : identityMasterAll();
   const entries = [];
   for (const identity of list) {
-    const mio = identity.number;
-    if (!mio) continue;
+    const myNumber = identity.number;
+    if (!myNumber) continue;
     const closed = new Set(identity.requestsClosed);
     for (const v of trafficMaster(identity.id)) {
-      if (!eRequest(v) || normalizeNumber(v.from) === mio || closed.has(v.idEntry)) continue;
-      if (normalizeNumber(v.to) !== mio) continue;
+      if (!isRequest(v) || normalizeNumber(v.from) === myNumber || closed.has(v.idEntry)) continue;
+      if (normalizeNumber(v.to) !== myNumber) continue;
       entries.push({ ...v, _identity: identity.id });
     }
   }
@@ -128,7 +128,7 @@ export function requestsToMaster(id = null) {
 export async function closeRequestMaster(idEntry, id = null) {
   const master = identityMaster(id);
   if (!idEntry || !master.id || master.requestsClosed.includes(idEntry)) return;
-  const lives = new Set(trafficMaster(master.id).filter(eRequest).map(v => v.idEntry));
+  const lives = new Set(trafficMaster(master.id).filter(isRequest).map(v => v.idEntry));
   await writeIdentityMaster({
     requestsClosed: [...master.requestsClosed.filter(i => lives.has(i)), idEntry]
   }, master.id);

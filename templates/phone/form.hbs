@@ -9,7 +9,7 @@
 
     <div class="agent-form">
       {{#each fields}}
-      {{#if this.eCheck}}
+      {{#if this.isCheck}}
       <label class="agent-row agent-switch">
         <input type="checkbox" name="{{this.key}}" {{#if this.on}}checked{{/if}}
                {{#unless ../canWrite}}disabled{{/unless}} />
@@ -19,17 +19,17 @@
       <label class="agent-field">
         <span class="agent-field-name">{{this.label}}{{#if this.requested}} *{{/if}}</span>
 
-        {{#if this.eText}}
+        {{#if this.isText}}
         <input type="text" name="{{this.key}}" value="{{this.value}}" {{#unless ../canWrite}}disabled{{/unless}} />
         {{/if}}
-        {{#if this.eNumber}}
+        {{#if this.isNumber}}
         <input type="number" name="{{this.key}}" value="{{this.value}}" {{#unless ../canWrite}}disabled{{/unless}} />
         {{/if}}
-        {{#if this.eArea}}
+        {{#if this.isArea}}
         <textarea name="{{this.key}}" rows="{{this.rows}}" {{#unless ../canWrite}}disabled{{/unless}}>{{this.value}}</textarea>
         {{#if this.help}}<small class="agent-field-help">{{this.help}}</small>{{/if}}
         {{/if}}
-        {{#if this.eSelect}}
+        {{#if this.isSelect}}
         <select name="{{this.key}}" {{#unless ../canWrite}}disabled{{/unless}}>
           {{#each this.options}}
           <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>

@@ -11,7 +11,7 @@
     {{!-- The crew's points. They are given with the IP of the Crew column,
           in equal amount: the 40 button is the rulebook's example. --}}
     <div class="agent-section-row">
-      <span class="agent-label">{{localize "CPRX.HqPoints"}} · {{pmqg}}</span>
+      <span class="agent-label">{{localize "CPRX.HqPoints"}} · {{hqPoints}}</span>
       <span class="agent-rule"></span>
     </div>
     <div class="agent-row">
@@ -39,7 +39,7 @@
 
     {{!-- The players' proposals. Approving is buying on behalf of whoever
           proposed; a proposal that cannot pass right now says why. --}}
-    {{#if haProposals}}
+    {{#if hasProposals}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqProposals"}}</span>
       <span class="agent-rule"></span>
@@ -84,7 +84,7 @@
             <i class="fa-solid fa-arrow-up"></i> {{localize "CPRX.HqUpgradeAction" cost=../cost}}
           </button>
           {{/if}}
-          {{#if this.haBoosts}}
+          {{#if this.hasBoosts}}
           <button type="button" data-action="hqDowngrade" data-key="{{this.key}}">
             <i class="fa-solid fa-arrow-down"></i> {{localize "CPRX.HqDowngrade"}}
           </button>

@@ -28,7 +28,7 @@ import {
   challengeOpen
 } from "../calls.js";
 import {
-  haAgentInternal
+  hasAgentInternal
 } from "../item.js";
 import {
   arenaBalance, arenaHistory, gladiatorOf, resolveDuel, sheetArena
@@ -72,9 +72,9 @@ export const methods = {
       // same contacts picker as money.
       glChoose: !glad || !!this.status.glChange,
       transfer: glad ? this._contextTransfer("send") : null,
-      composto: this.status.composto ?? "",
+      dialled: this.status.dialled ?? "",
       stake: this.status.stake ?? "",
-      agentInternal: haAgentInternal(this.actor),
+      agentInternal: hasAgentInternal(this.actor),
 
       /* --- the gladiator's sheet --- */
       gladiator: glad ? {
@@ -85,11 +85,11 @@ export const methods = {
         actor: undefined
       } : null,
       candidates,
-      haCandidates: candidates.length > 0,
+      hasCandidates: candidates.length > 0,
 
       /* --- classifica --- */
       balance,
-      haHistory: balance.duels > 0,
+      hasHistory: balance.duels > 0,
       history: [...arenaHistory(this.actor)].reverse().slice(0, 6).map(v => ({
         ...v,
         labelMode: game.i18n.localize(
@@ -179,7 +179,7 @@ export const actions = {
     await this.actor.unsetFlag(MODULE, "agentDestroyed");
     // The Apps stay owned: a new Agent downloads them all again.
     await this.actor.setFlag(MODULE, "appInstalled", appOwned(this.actor));
-    this._vai(null);
+    this._go(null);
   },
 
   /* ---------------------------------------------------------------- */
@@ -188,7 +188,7 @@ export const actions = {
 
   async _onChallenge(event, target) {
     const typed = this.element.querySelector('[name="composto"]')?.value;
-    const number = target.dataset.number || this.status.target || typed || this.status.composto || "";
+    const number = target.dataset.number || this.status.target || typed || this.status.dialled || "";
     if (!number) {
       ui.notifications.warn(game.i18n.localize("CPRX.ArenaChooseWho"));
       return;
@@ -227,7 +227,7 @@ export const actions = {
       toActor: route.actorOther
     });
 
-    this.status.composto = "";
+    this.status.dialled = "";
     this.render();
   },
 
@@ -246,8 +246,8 @@ export const actions = {
       return;
     }
 
-    const mio = gladiatorOf(this.actor);
-    if (!mio) {
+    const myNumber = gladiatorOf(this.actor);
+    if (!myNumber) {
       ui.notifications.warn(game.i18n.localize("CPRX.GladiatorMissing"));
       return;
     }
@@ -257,7 +257,7 @@ export const actions = {
     const suo = gladiatorOf(challenger) ?? challenger;
     const friendly = challenge.mode === "friendly";
 
-    const outcome = await resolveDuel(suo, mio, {
+    const outcome = await resolveDuel(suo, myNumber, {
       damage: game.settings.get(MODULE, "damageArena") || "2d6"
     });
 

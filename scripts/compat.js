@@ -46,9 +46,9 @@ export function buttonBar(create) {
  * Every chat message just rendered. `fai(message, element)` receives the
  * bare element, or `null` if Foundry gave none.
  */
-export function messageRendered(fai) {
+export function messageRendered(handler) {
   Hooks.on("renderChatMessage", (message, html) => {
-    fai(message, html?.[0] ?? html ?? null);
+    handler(message, html?.[0] ?? html ?? null);
   });
 }
 

@@ -29,12 +29,12 @@ export function keyGroup(id) {
   return `${PREFIX_GROUP}${id}`;
 }
 
-export function eKeyGroup(key) {
+export function isKeyGroup(key) {
   return typeof key === "string" && key.startsWith(PREFIX_GROUP);
 }
 
 export function idGroupFrom(key) {
-  return eKeyGroup(key) ? key.slice(PREFIX_GROUP.length) : null;
+  return isKeyGroup(key) ? key.slice(PREFIX_GROUP.length) : null;
 }
 
 /** A group's numbers, normalized and without duplicates. */

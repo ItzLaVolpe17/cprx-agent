@@ -38,7 +38,7 @@
             {{#if notRead}}<span class="agent-label on">{{notRead}}</span>{{/if}}
           </div>
 
-          {{#if haNotifications}}
+          {{#if hasNotifications}}
           <ul class="agent-notices">
             {{#each notifications}}
             <li>
@@ -51,7 +51,7 @@
                 <span class="agent-notice-text">
                   <span class="agent-notice-top">
                     <span class="agent-notice-title">{{this.title}}</span>
-                    <span class="agent-notice-time">{{this.ora}}</span>
+                    <span class="agent-notice-time">{{this.time}}</span>
                   </span>
                   <span class="agent-notice-row">{{this.text}}</span>
                 </span>
@@ -167,10 +167,10 @@
             <span class="agent-rule"></span>
           </div>
 
-          {{#if haLog}}
+          {{#if hasLog}}
           <div class="agent-log">
             {{#each log}}
-            <div><span class="{{#if this.alarm}}alarm{{/if}}">{{this.ora}}</span> {{this.text}}</div>
+            <div><span class="{{#if this.alarm}}alarm{{/if}}">{{this.time}}</span> {{this.text}}</div>
             {{/each}}
           </div>
           {{else}}

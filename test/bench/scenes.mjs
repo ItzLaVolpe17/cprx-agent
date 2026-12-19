@@ -10,8 +10,8 @@
 import { NOW, ActorFake } from "./fake-foundry.mjs";
 
 const MINUTE = 60_000;
-const ORA = 60 * MINUTE;
-const DAY = 24 * ORA;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /** The network's other ends: they have a number, so a name on screen. */
 const OTHERS = [
@@ -25,18 +25,18 @@ const OTHERS = [
   { id: "actorDex", name: "Dexter DeShawn", number: "555-6120" }
 ];
 
-const MIO = "555-2467";
+const MY_NUMBER = "555-2467";
 
 let progressive = 0;
 const id = (prefix) => `${prefix}${String(++progressive).padStart(4, "0")}`;
 
 /** An SMS line between me and another end. */
-function sms(other, text, minutesFa, { mine: mio = false } = {}) {
+function sms(other, text, minutesFa, { mine: myNumber = false } = {}) {
   return {
     type: "sms", idEntry: id("v"), when: NOW - minutesFa * MINUTE,
-    from: mio ? MIO : other.number, to: mio ? other.number : MIO,
-    fromActor: mio ? "actorZero" : other.id, toActor: mio ? other.id : "actorZero",
-    fromName: mio ? "Zero" : other.name, toName: mio ? other.name : "Zero",
+    from: myNumber ? MY_NUMBER : other.number, to: myNumber ? other.number : MY_NUMBER,
+    fromActor: myNumber ? "actorZero" : other.id, toActor: myNumber ? other.id : "actorZero",
+    fromName: myNumber ? "Zero" : other.name, toName: myNumber ? other.name : "Zero",
     text, anonymous: false, toActors: []
   };
 }
@@ -44,23 +44,23 @@ function sms(other, text, minutesFa, { mine: mio = false } = {}) {
 /** A call chain: ring, then the outcome. */
 function call(other, minutesFa, outcome, { outgoing = false } = {}) {
   const idCall = id("c");
-  const da = outgoing ? MIO : other.number;
-  const a = outgoing ? other.number : MIO;
+  const fromNumber = outgoing ? MY_NUMBER : other.number;
+  const a = outgoing ? other.number : MY_NUMBER;
   const base = {
-    type: "call", idCall, members: [da, a], toActors: [], anonymous: false,
+    type: "call", idCall, members: [fromNumber, a], toActors: [], anonymous: false,
     fromActor: outgoing ? "actorZero" : other.id, toActor: outgoing ? other.id : "actorZero"
   };
   const entries = [{
-    ...base, idEntry: id("v"), status: "ring", from: da, to: a,
+    ...base, idEntry: id("v"), status: "ring", from: fromNumber, to: a,
     fromName: outgoing ? "Zero" : other.name, when: NOW - minutesFa * MINUTE
   }];
   if (outcome === "missed") {
-    entries.push({ ...base, idEntry: id("v"), status: "missed", from: da, to: a, when: NOW - minutesFa * MINUTE + 40_000 });
+    entries.push({ ...base, idEntry: id("v"), status: "missed", from: fromNumber, to: a, when: NOW - minutesFa * MINUTE + 40_000 });
   } else if (outcome === "declined") {
-    entries.push({ ...base, idEntry: id("v"), status: "declined", from: a, to: da, when: NOW - minutesFa * MINUTE + 8_000 });
+    entries.push({ ...base, idEntry: id("v"), status: "declined", from: a, to: fromNumber, when: NOW - minutesFa * MINUTE + 8_000 });
   } else if (outcome === "concluded") {
-    entries.push({ ...base, idEntry: id("v"), status: "answer", from: a, to: da, when: NOW - minutesFa * MINUTE + 6_000 });
-    entries.push({ ...base, idEntry: id("v"), status: "closed", from: a, to: da, when: NOW - minutesFa * MINUTE + 4 * MINUTE });
+    entries.push({ ...base, idEntry: id("v"), status: "answer", from: a, to: fromNumber, when: NOW - minutesFa * MINUTE + 6_000 });
+    entries.push({ ...base, idEntry: id("v"), status: "closed", from: a, to: fromNumber, when: NOW - minutesFa * MINUTE + 4 * MINUTE });
   }
   return entries;
 }
@@ -111,10 +111,10 @@ function contacts() {
 function logBank() {
   const rows = [
     [1500, "BangMe!", "Kiwi", 20 * MINUTE],
-    [-100, "First aid", "Trauma Team", 2 * ORA],
-    [-100, "First aid", "Trauma Team", 2 * ORA + 4 * MINUTE],
-    [-100, "First aid", "Trauma Team", 2 * ORA + 9 * MINUTE],
-    [2400, "Lavoro Watson", "Mr. Blue", 26 * ORA],
+    [-100, "First aid", "Trauma Team", 2 * HOUR],
+    [-100, "First aid", "Trauma Team", 2 * HOUR + 4 * MINUTE],
+    [-100, "First aid", "Trauma Team", 2 * HOUR + 9 * MINUTE],
+    [2400, "Lavoro Watson", "Mr. Blue", 26 * HOUR],
     [-500, "Surgery and medical tech", "Trauma Team", 2 * DAY],
     [-1200, "Affitto", "Padrone di casa", 4 * DAY],
     [350, "Rimborso", "Kiwi", 5 * DAY],
@@ -144,13 +144,13 @@ export function createZero({ empty = false, callInIncoming = false, callInProgre
   if (callInIncoming || callInProgress) {
     const idCall = "cBench";
     const base = {
-      type: "call", idCall, members: [hunter.number, MIO], toActors: [],
+      type: "call", idCall, members: [hunter.number, MY_NUMBER], toActors: [],
       anonymous: false, fromActor: hunter.id, toActor: "actorZero"
     };
-    thread = [...thread, { ...base, idEntry: "vRing", status: "ring", from: hunter.number, to: MIO,
+    thread = [...thread, { ...base, idEntry: "vRing", status: "ring", from: hunter.number, to: MY_NUMBER,
       fromName: hunter.name, when: NOW - 5_000 }];
     if (callInProgress) {
-      thread.push({ ...base, idEntry: "vAnswer", status: "answer", from: MIO, to: hunter.number,
+      thread.push({ ...base, idEntry: "vAnswer", status: "answer", from: MY_NUMBER, to: hunter.number,
         fromActor: "actorZero", toActor: hunter.id, when: NOW - 2_000 });
     }
   }
@@ -165,7 +165,7 @@ export function createZero({ empty = false, callInIncoming = false, callInProgre
     },
     items: [{ id: "subjectAgent", name: "Agent", type: "gear" }],
     flags: withTimeOfWorld({
-      number: MIO,
+      number: MY_NUMBER,
       handle: "Zero",
       nameReal: "Anastasia Laskowska",
       setup: { done: true, when: NOW - 40 * DAY },

@@ -116,7 +116,7 @@ test("un file di una versione futura",
 test("dati che non sono un oggetto", prepareBackup({ ...bed, data: [1] }).error === "CPRX.BackupNotValid");
 
 const crooked = prepareBackup({ ...bed, data: {
-  contacts: "non una lista", handle: 42, gps: "si", housing: [1], callsViews: "yesterday", notes: []
+  contacts: "non una lista", handle: 42, gps: "yes", housing: [1], callsViews: "yesterday", notes: []
 } }, { master: true });
 test("una chiave con la forma sbagliata si salta",
   ["contacts", "handle", "gps", "housing", "callsViews"].every(k => crooked.skipped.includes(k) && !(k in crooked.write)));

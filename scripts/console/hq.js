@@ -45,9 +45,9 @@ export const methods = {
    * the HQ must not see twelve upgrades in front of it.
    */
   _contextHq() {
-    const qg = statusHq();
+    const hq = statusHq();
     const proposals = proposalsHq().map(p => {
-      const test = opHq(qg, { action: p.type, key: p.key });
+      const test = opHq(hq, { action: p.type, key: p.key });
       return {
         id: p.id, actor: p.actorId, who: p.who,
         what: game.i18n.format(p.type === "upgrade" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
@@ -59,17 +59,17 @@ export const methods = {
     });
 
     const upgrades = Object.keys(HQ_UPGRADES).map(key => {
-      const built = key in qg.upgrades;
-      const level = qg.upgrades[key] ?? 0;
-      const max = boostsMax(qg, key);
+      const built = key in hq.upgrades;
+      const level = hq.upgrades[key] ?? 0;
+      const max = boostsMax(hq, key);
       return {
         key,
         name: game.i18n.localize(`CPRX.Hq_${key}`),
         note: game.i18n.localize(`CPRX.Hq_${key}_Note`),
         built, level, max,
         upgradable: built && level < max,
-        haBoosts: level > 0,
-        affordable: qg.pmqg >= HQ_COST
+        hasBoosts: level > 0,
+        affordable: hq.hqPoints >= HQ_COST
       };
     });
 
@@ -80,18 +80,18 @@ export const methods = {
 
     return {
       viewMasterHq: true,
-      hqEnabled: qg.enabled,
-      hqAccess: qg.access,
-      pmqg: qg.pmqg,
+      hqEnabled: hq.enabled,
+      hqAccess: hq.access,
+      hqPoints: hq.hqPoints,
       cost: HQ_COST,
-      hqName: qg.name, hqPlace: qg.place, hqDescription: qg.description,
-      hqNotes: qg.notes, hqBeds: qg.beds,
-      workstationMissed: qg.workstationMissed,
-      proposals, haProposals: proposals.length > 0,
+      hqName: hq.name, hqPlace: hq.place, hqDescription: hq.description,
+      hqNotes: hq.notes, hqBeds: hq.beds,
+      workstationMissed: hq.workstationMissed,
+      proposals, hasProposals: proposals.length > 0,
       built: upgrades.filter(m => m.built),
       available: upgrades.filter(m => !m.built),
       players, tableEmpty: players.length === 0,
-      log: qg.log.slice(-10).reverse().map(r => ({
+      log: hq.log.slice(-10).reverse().map(r => ({
         text: textLogHq(r), when: labelWhen(r)
       }))
     };
@@ -102,8 +102,8 @@ export const methods = {
    * something to say: points arrived, a new upgrade. It returns the result
    * of `opHq()`, so the caller knows how it went.
    */
-  async _runHq(order, { who: chi = "" } = {}) {
-    const outcome = opHq(statusHq(), { ...order, who: chi, ora: { when: now(), world: timeWorld() } });
+  async _runHq(order, { who: who = "" } = {}) {
+    const outcome = opHq(statusHq(), { ...order, who: who, time: { when: now(), world: timeWorld() } });
     if (outcome.error) {
       if (outcome.error !== "nothing") ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${outcome.error}`));
       return outcome;
@@ -119,7 +119,7 @@ export const methods = {
       title = game.i18n.format(order.action === "buy" ? "CPRX.HqNoticeBuy" : "CPRX.HqNoticeUpgrade", { name });
     }
     if (title) {
-      const text = game.i18n.format("CPRX.HqNoticeText", { n: outcome.hq.pmqg });
+      const text = game.i18n.format("CPRX.HqNoticeText", { n: outcome.hq.hqPoints });
       for (const actor of listPlayers()) {
         await markNotice(actor, { app: "hq", icon: APP.hq.icon, ring: true, title, text });
       }
@@ -197,9 +197,9 @@ export const actions = {
    */
   async _onHqRemove(event, target) {
     const name = game.i18n.localize(`CPRX.Hq_${target.dataset.key}`);
-    const si = await AgentMaster._askConfirm(
+    const confirmed = await AgentMaster._askConfirm(
       game.i18n.format("CPRX.HqRemoveTitle", { name }), game.i18n.localize("CPRX.HqRemoveText"));
-    if (!si) return;
+    if (!confirmed) return;
     await this._runHq({ action: "remove", key: target.dataset.key });
     this.render();
   },

@@ -28,12 +28,12 @@ export const NAMES_AGENT = /agent/i;
 // broad rule alone having it in your pocket was enough to get the phone.
 const NAMES_NOT_AGENT = /\b(gioc[oh]i?|games?)\b/i;
 
-function eSubjectAgent(name) {
+function isItemAgent(name) {
   return NAMES_AGENT.test(name ?? "") && !NAMES_NOT_AGENT.test(name ?? "");
 }
 
-export function haSubjectAgent(actor) {
-  return (actor?.items ?? []).some(i => eSubjectAgent(i.name));
+export function hasItemAgent(actor) {
+  return (actor?.items ?? []).some(i => isItemAgent(i.name));
 }
 
 /**
@@ -45,11 +45,11 @@ export function haSubjectAgent(actor) {
 export function canHaveAgent(actor) {
   if (!actor) return false;
   if (game.user.isGM) return true;
-  if (!game.settings.get(MODULE, "requestSubject")) return true;
-  return haSubjectAgent(actor);
+  if (!game.settings.get(MODULE, "requireItem")) return true;
+  return hasItemAgent(actor);
 }
 
-export function haAgentInternal(actor) {
+export function hasAgentInternal(actor) {
   if (actor.getFlag(MODULE, "agentInternal")) return true;
   return (actor.items ?? []).some(i =>
     NAMES_AGENT.test(i.name ?? "") && /intern|impiant|wewn/i.test(i.name ?? ""));

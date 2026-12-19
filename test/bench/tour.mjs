@@ -27,8 +27,8 @@ import { installFoundry } from "./fake-foundry.mjs";
 import { createOthers, createZero } from "./scenes.mjs";
 
 const require = createRequire(import.meta.url);
-const QUI = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(QUI, "../..");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../..");
 const REFERENCES = path.join(ROOT, "test/visual/tour");
 const SNAPSHOT = process.argv.includes("--snapshot");
 
@@ -170,7 +170,7 @@ for (const [key, work] of jobs) {
   if (html.startsWith("ERRORE ")) routes.push(`${key}: ${html.trim()}`);
   const file = path.join(REFERENCES, `${key}.html`);
   if (SNAPSHOT) { fs.writeFileSync(file, html); continue; }
-  if (!fs.existsSync(file)) { errors.push(`${key}: manca il riferimento (--fotografa)`); continue; }
+  if (!fs.existsSync(file)) { errors.push(`${key}: manca il riferimento (--snapshot)`); continue; }
   const expected = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (expected === html) continue;
   const a = expected.split("\n"), b = html.split("\n");

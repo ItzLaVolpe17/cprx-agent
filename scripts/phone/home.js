@@ -40,7 +40,7 @@ import {
   identity, greetingWith, serialOf
 } from "../character.js";
 import {
-  haAgentInternal
+  hasAgentInternal
 } from "../item.js";
 import {
   appOfDefaultVisible, proposalsHq
@@ -128,7 +128,7 @@ export const methods = {
       }));
 
     const page = Math.min(PAGES_HOME - 1, Math.max(0, this._page ?? 0));
-    const ora = (entry) => timeOf(moment(entry));
+    const time = (entry) => timeOf(moment(entry));
 
     return {
       viewHome: true,
@@ -151,7 +151,7 @@ export const methods = {
         ? identity(this.actor).handle
         : identity(this.actor).name,
       ...this._contextDevice(active.length),
-      ...this._contextNotifications(ora),
+      ...this._contextNotifications(time),
       notRead: messagesNotRead(this.actor),
 
       /* --- pagina 1: applicazioni --- */
@@ -174,7 +174,7 @@ export const methods = {
       howManyApp: Object.keys(APP).filter(c => appOfDefaultVisible(c, APP[c])).length + installed.length,
 
       /* --- pagina 2: rete e sistema --- */
-      ...this._contextSystem(ora)
+      ...this._contextSystem(time)
     };
   },
 
@@ -189,7 +189,7 @@ export const methods = {
    * the system's ledger, like StreetWire.
    */
   _templateAgent() {
-    return haAgentInternal(this.actor) ? "KIROSHI · IN-LINE" : "AGENT · POCKET";
+    return hasAgentInternal(this.actor) ? "KIROSHI · IN-LINE" : "AGENT · POCKET";
   },
 
   _contextDevice(howManyJobs) {
@@ -222,14 +222,14 @@ export const methods = {
    * A hidden number stays hidden here too: the notification goes through
    * `_hidden()` like everything else.
    */
-  _contextNotifications(ora) {
-    const mio = this.actor.id;
+  _contextNotifications(time) {
+    const myNumber = this.actor.id;
     const readMarks = this.actor.getFlag(MODULE, "readMarks") ?? {};
     const read = mailRead(this.actor);
     const notices = [];
 
     for (const v of traffic(this.actor)) {
-      const outgoing = v.fromActor === mio;
+      const outgoing = v.fromActor === myNumber;
       if (outgoing) continue;
 
       const number = v.from;
@@ -237,7 +237,7 @@ export const methods = {
       // the thread key is the group's, and the title is its name.
       const key = v.idGroup ? keyGroup(v.idGroup) : number;
       const hidden = !v.idGroup && this._hidden(number, !!v.anonymous);
-      const chi = hidden
+      const who = hidden
         ? labelHidden()
         : (nameForNumber(this.actor, number) || v.fromName || number || "—");
 
@@ -247,9 +247,9 @@ export const methods = {
           icon: v.idGroup ? "fa-solid fa-users" : "fa-solid fa-comment-sms",
           title: v.idGroup
             ? (v.nameGroup || nameGroupDefault(membersOf(v)))
-            : chi,
+            : who,
           text: v.idGroup
-            ? `${chi}: ${(v.text ?? "").slice(0, 60)}`
+            ? `${who}: ${(v.text ?? "").slice(0, 60)}`
             : (v.text ?? "").slice(0, 70),
           world: v.world, when: v.when, app: "messages", number: key,
           new: v.when > (readMarks[key] ?? 0)
@@ -261,7 +261,7 @@ export const methods = {
         notices.push({
           genre: answer ? "call" : "missed",
           icon: answer ? "fa-solid fa-phone" : "fa-solid fa-phone-slash",
-          title: chi,
+          title: who,
           text: game.i18n.localize(answer ? "CPRX.NoticeCallDone" : "CPRX.NoticeCallMissed"),
           when: v.when, world: v.world,
           // A call opens in the phone, under «recents»: in messages
@@ -282,7 +282,7 @@ export const methods = {
       } else if (v.type === TYPE.CHALLENGE && v.status === "invite") {
         notices.push({
           genre: "challenge", icon: APP_PURCHASABLE.gladiator.icon,
-          title: chi, text: game.i18n.localize("CPRX.NoticeChallengeShort"),
+          title: who, text: game.i18n.localize("CPRX.NoticeChallengeShort"),
           world: v.world, when: v.when, app: "gladiator"
         });
       }
@@ -334,11 +334,11 @@ export const methods = {
       .slice(0, 8)
       .map(a => ({
         ...a,
-        ora: ora(a),
+        time: time(a),
         action: a.number ? "openConversation" : "openApp"
       }));
 
-    return { notifications: list, haNotifications: list.length > 0 };
+    return { notifications: list, hasNotifications: list.length > 0 };
   },
 
   /**
@@ -347,7 +347,7 @@ export const methods = {
    * about itself — the number, how full the archive is, whether the device
    * is implanted — and the log is the real thread.
    */
-  _contextSystem(ora) {
+  _contextSystem(time) {
     const entries = thread(this.actor);
     const limit = limitThread();
 
@@ -355,19 +355,19 @@ export const methods = {
       .slice(-4)
       .reverse()
       .map(v => ({
-        ora: ora(v),
+        time: time(v),
         alarm: v.type === TYPE.CALL && ["missed", "declined"].includes(v.status),
         text: this._rowLog(v)
       }));
 
     return {
       numberSystem: numberOf(this.actor) || "—",
-      agentInternal: haAgentInternal(this.actor),
+      agentInternal: hasAgentInternal(this.actor),
       archive: entries.length,
       archiveLimit: limit,
       archivePercent: Math.min(100, Math.round((entries.length / limit) * 100)),
       log,
-      haLog: log.length > 0,
+      hasLog: log.length > 0,
 
       /* The device card lives here, no longer on the dashboard: they are data
          that never change, and this is the page where people go

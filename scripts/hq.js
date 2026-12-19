@@ -82,7 +82,7 @@ function cleanHq(data) {
     description: String(d.description ?? ""),
     notes: String(d.notes ?? ""),
     beds,
-    pmqg: Math.max(0, Math.floor(Number(d.pmqg) || 0)),
+    hqPoints: Math.max(0, Math.floor(Number(d.hqPoints) || 0)),
     upgrades,
     workstationMissed: !!d.workstationMissed,
     log: Array.isArray(d.log) ? d.log.slice(-HQ_LOG_MAX) : []
@@ -90,10 +90,10 @@ function cleanHq(data) {
 }
 
 /** How many enhancements an upgrade takes in this HQ. */
-export function boostsMax(qg, key) {
+export function boostsMax(hq, key) {
   const def = HQ_UPGRADES[key];
   if (!def) return 0;
-  return def.boosts === "beds" ? qg.beds : def.boosts;
+  return def.boosts === "beds" ? hq.beds : def.boosts;
 }
 
 /**
@@ -133,84 +133,84 @@ export function feeReduced(fee, table) {
  * `notice` and the log records it.
  */
 export function opHq(hqData, order) {
-  const qg = cleanHq(hqData);
+  const hq = cleanHq(hqData);
   const o = order ?? {};
-  const row = (extra) => ({ id: o.id ?? `${o.ora?.when ?? 0}-${qg.log.length}`,
-    when: o.ora?.when ?? null, world: o.ora?.world ?? null, who: o.who ?? "", ...extra });
-  const write = (extra) => { qg.log = [...qg.log, row(extra)].slice(-HQ_LOG_MAX); };
+  const row = (extra) => ({ id: o.id ?? `${o.time?.when ?? 0}-${hq.log.length}`,
+    when: o.time?.when ?? null, world: o.time?.world ?? null, who: o.who ?? "", ...extra });
+  const write = (extra) => { hq.log = [...hq.log, row(extra)].slice(-HQ_LOG_MAX); };
 
   switch (o.action) {
     case "points": {
       const delta = Math.trunc(Number(o.delta) || 0);
-      const pmqg = Math.max(0, qg.pmqg + delta);
-      if (pmqg === qg.pmqg) return { error: "nothing" };
-      write({ type: "points", delta: pmqg - qg.pmqg, reason: String(o.reason ?? "") });
-      qg.pmqg = pmqg;
-      return { hq: qg };
+      const hqPoints = Math.max(0, hq.hqPoints + delta);
+      if (hqPoints === hq.hqPoints) return { error: "nothing" };
+      write({ type: "points", delta: hqPoints - hq.hqPoints, reason: String(o.reason ?? "") });
+      hq.hqPoints = hqPoints;
+      return { hq: hq };
     }
     case "buy":
     case "upgrade": {
       const key = o.key;
       if (!HQ_UPGRADES[key]) return { error: "key" };
-      const ha = key in qg.upgrades;
-      if (o.action === "buy" && ha) return { error: "gia" };
-      if (o.action === "upgrade" && !ha) return { error: "notBuilt" };
-      if (o.action === "upgrade" && qg.upgrades[key] >= boostsMax(qg, key)) {
+      const owned = key in hq.upgrades;
+      if (o.action === "buy" && owned) return { error: "already" };
+      if (o.action === "upgrade" && !owned) return { error: "notBuilt" };
+      if (o.action === "upgrade" && hq.upgrades[key] >= boostsMax(hq, key)) {
         return { error: "max" };
       }
-      if (qg.pmqg < HQ_COST) return { error: "points" };
+      if (hq.hqPoints < HQ_COST) return { error: "points" };
 
       let notice = null;
-      if (qg.workstationMissed) {
+      if (hq.workstationMissed) {
         if (key === "workstation") {
-          qg.workstationMissed = false;
+          hq.workstationMissed = false;
         } else {
-          qg.workstationMissed = false;
+          hq.workstationMissed = false;
           notice = "workstation";
           write({ type: "workstationAway" });
         }
       }
-      qg.pmqg -= HQ_COST;
-      qg.upgrades[key] = o.action === "buy" ? 0 : qg.upgrades[key] + 1;
-      write({ type: o.action, key, level: qg.upgrades[key] });
-      return { hq: qg, notice };
+      hq.hqPoints -= HQ_COST;
+      hq.upgrades[key] = o.action === "buy" ? 0 : hq.upgrades[key] + 1;
+      write({ type: o.action, key, level: hq.upgrades[key] });
+      return { hq: hq, notice };
     }
     case "remove": {
-      if (!(o.key in qg.upgrades)) return { error: "notBuilt" };
-      delete qg.upgrades[o.key];
-      if (o.key === "workstation") qg.workstationMissed = true;
+      if (!(o.key in hq.upgrades)) return { error: "notBuilt" };
+      delete hq.upgrades[o.key];
+      if (o.key === "workstation") hq.workstationMissed = true;
       write({ type: "remove", key: o.key });
-      return { hq: qg };
+      return { hq: hq };
     }
     case "downgrade": {
-      if (!(qg.upgrades[o.key] > 0)) return { error: "nothing" };
-      qg.upgrades[o.key] -= 1;
-      write({ type: "downgrade", key: o.key, level: qg.upgrades[o.key] });
-      return { hq: qg };
+      if (!(hq.upgrades[o.key] > 0)) return { error: "nothing" };
+      hq.upgrades[o.key] -= 1;
+      write({ type: "downgrade", key: o.key, level: hq.upgrades[o.key] });
+      return { hq: hq };
     }
     case "leave": {
       // The team gives up the Workstation for good: the member leaves
       // and the rule stops weighing.
-      if (!qg.workstationMissed) return { error: "nothing" };
-      qg.workstationMissed = false;
+      if (!hq.workstationMissed) return { error: "nothing" };
+      hq.workstationMissed = false;
       write({ type: "workstationAway" });
-      return { hq: qg };
+      return { hq: hq };
     }
     case "data": {
       for (const field of ["name", "place", "description", "notes"]) {
-        if (field in o) qg[field] = String(o[field] ?? "");
+        if (field in o) hq[field] = String(o[field] ?? "");
       }
       if ("beds" in o) {
-        qg.beds = Math.max(1, Math.floor(Number(o.beds) || 1));
-        if ("reduction" in qg.upgrades) qg.upgrades.reduction = Math.min(qg.upgrades.reduction, qg.beds);
+        hq.beds = Math.max(1, Math.floor(Number(o.beds) || 1));
+        if ("reduction" in hq.upgrades) hq.upgrades.reduction = Math.min(hq.upgrades.reduction, hq.beds);
       }
-      return { hq: qg };
+      return { hq: hq };
     }
     case "access":
     case "enabled": {
-      qg[o.action] = !!o.value;
+      hq[o.action] = !!o.value;
       if (o.action === "access") write({ type: o.value ? "accessBack" : "accessLost" });
-      return { hq: qg };
+      return { hq: hq };
     }
   }
   return { error: "action" };
@@ -228,12 +228,12 @@ export function statusHq() {
 }
 
 /** The benefits apply only if the table uses the HQ and the team can get in. */
-export function hqInForce(qg = statusHq()) {
-  return qg.enabled && qg.access;
+export function hqInForce(hq = statusHq()) {
+  return hq.enabled && hq.access;
 }
 
-export async function writeHq(qg) {
-  return game.settings.set(MODULE, "hq", cleanHq(qg));
+export async function writeHq(hq) {
+  return game.settings.set(MODULE, "hq", cleanHq(hq));
 }
 
 /** Every character's open proposals, oldest first. */
@@ -249,13 +249,13 @@ export function proposalsHq() {
 /** One row of the HQ log, written for whoever reads it. */
 export function textLogHq(r) {
   const name = r.key ? game.i18n.localize(`CPRX.Hq_${r.key}`) : "";
-  const chi = r.who ? ` · ${r.who}` : "";
+  const who = r.who ? ` · ${r.who}` : "";
   switch (r.type) {
     case "points":
       return game.i18n.format(r.delta > 0 ? "CPRX.HqLogMore" : "CPRX.HqLogLess",
         { n: Math.abs(r.delta), reason: r.reason ? ` · ${r.reason}` : "" });
-    case "buy": return game.i18n.format("CPRX.HqLogBuy", { name }) + chi;
-    case "upgrade": return game.i18n.format("CPRX.HqLogUpgrade", { name, n: r.level }) + chi;
+    case "buy": return game.i18n.format("CPRX.HqLogBuy", { name }) + who;
+    case "upgrade": return game.i18n.format("CPRX.HqLogUpgrade", { name, n: r.level }) + who;
     case "remove": return game.i18n.format("CPRX.HqLogRemove", { name });
     case "downgrade": return game.i18n.format("CPRX.HqLogDowngrade", { name });
     case "workstationAway": return game.i18n.localize("CPRX.HqLogWorkstationAway");
@@ -275,25 +275,25 @@ export function textLogHq(r) {
 export async function migrateHqOld() {
   if (game.settings.get(MODULE, "hq")?.version) return;
   const old = { reduction: "reduction", infirmary: "infirmary", lounge: "lounge" };
-  const qg = cleanHq({});
+  const hq = cleanHq({});
   let found = false;
   for (const actor of game.actors.contents) {
     const housing = actor.getFlag(MODULE, "housing");
     if (!housing) continue;
-    const points = Math.max(0, Math.floor(Number(housing.pmqg) || 0));
+    const points = Math.max(0, Math.floor(Number(housing.hqPoints) || 0));
     const done = Array.isArray(housing.upgrades) ? housing.upgrades : [];
     if (!points && !done.length) continue;
     found = true;
-    qg.pmqg += points;
+    hq.hqPoints += points;
     for (const m of done) {
       const fresh = old[m];
-      if (fresh && !(fresh in qg.upgrades)) qg.upgrades[fresh] = 0;
-      else qg.pmqg += HQ_COST;
+      if (fresh && !(fresh in hq.upgrades)) hq.upgrades[fresh] = 0;
+      else hq.hqPoints += HQ_COST;
     }
     if (done.includes("reduction")) {
       await actor.setFlag(MODULE, "housing", { ...housing, inHq: true });
     }
   }
-  if (found) await writeHq(qg);
+  if (found) await writeHq(hq);
   else await game.settings.set(MODULE, "hq", { ...game.settings.get(MODULE, "hq"), version: 1 });
 }

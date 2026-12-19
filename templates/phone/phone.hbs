@@ -14,7 +14,7 @@
           before adding a digit (trap 11). --}}
     {{#if sheetKeypad}}
     <div class="agent-display">
-      <input type="text" name="composto" value="{{composto}}" placeholder="— — —" />
+      <input type="text" name="composto" value="{{dialled}}" placeholder="— — —" />
       <span class="agent-display-note">{{numberInfo}}</span>
     </div>
 
@@ -46,7 +46,7 @@
 
     {{!-- -------------------------- recenti --------------------------- --}}
     {{#if sheetRecent}}
-    {{#if haRecent}}
+    {{#if hasRecent}}
     <ul class="agent-list">
       {{#each recent}}
       <li class="agent-entry {{#if this.missed}}missed{{/if}}">
@@ -91,7 +91,7 @@
     {{/unless}}
     {{/if}}
 
-    {{#if haContacts}}
+    {{#if hasContacts}}
     <ul class="agent-list">
       {{#each contacts}}
       <li class="agent-entry">
@@ -173,7 +173,7 @@
       <p class="agent-note">{{contact.notes}}</p>
       {{/if}}
 
-      {{#if contact.haHistory}}
+      {{#if contact.hasHistory}}
       <div class="agent-section-row">
         <span class="agent-label">{{localize "CPRX.ContactHistory"}}</span>
         <span class="agent-rule"></span>

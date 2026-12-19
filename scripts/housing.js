@@ -102,7 +102,7 @@ export function foods() {
 /** The Corporate has housing and food paid by the company. */
 const NAMES_CORPORATE = /corporate|corporativo|corpo\b/i;
 
-export function eCorporate(actor) {
+export function isCorporate(actor) {
   if (actor?.getFlag(MODULE, "corporate")) return true;
   if (!game.settings.get(MODULE, "corpFree")) return false;
   return (actor?.items ?? []).some(i =>
@@ -111,7 +111,7 @@ export function eCorporate(actor) {
 
 export function statusHousing(actor) {
   const status = actor?.getFlag(MODULE, "housing") ?? {};
-  const corp = eCorporate(actor);
+  const corp = isCorporate(actor);
   const tableLodgings = lodgings();
   const tableFoods = foods();
 
@@ -124,12 +124,12 @@ export function statusHousing(actor) {
 
   // The team's HQ: the Reduction applies to whoever lives there, Morale
   // Support to everyone. Without access to the HQ, neither.
-  const qg = statusHq();
-  const force = hqInForce(qg);
+  const hq = statusHq();
+  const force = hqInForce(hq);
   const inHq = !!status.inHq;
-  const fee = force && inHq && "reduction" in qg.upgrades
+  const fee = force && inHq && "reduction" in hq.upgrades
     ? feeReduced(feeFull, tableLodgings) : feeFull;
-  const foodCost = force && "morale" in qg.upgrades
+  const foodCost = force && "morale" in hq.upgrades
     ? Math.max(0, foodFull - HQ_DISCOUNT_MORALE) : foodFull;
 
   return {

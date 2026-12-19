@@ -119,7 +119,7 @@ export const methods = {
       iconApp: APP.shop.icon,
       categories,
       subcategories,
-      haUnder: subcategories.length > 0,
+      hasUnder: subcategories.length > 0,
       categoryOpen: category ? labelType(category) : null,
       // Two screens: the counter of categories, or the goods.
       atCounter: !category && !search,
@@ -213,7 +213,7 @@ export const actions = {
 
     const doc = await fromUuid(target.dataset.uuid);
     if (!doc) {
-      ui.notifications.error(game.i18n.localize("CPRX.SubjectNotFound"));
+      ui.notifications.error(game.i18n.localize("CPRX.ItemNotFound"));
       return;
     }
 

@@ -11,7 +11,7 @@
           write. The name is optional: without one, the group is called by
           the names of the people in it. --}}
     <p class="agent-step"><span>1</span> {{localize "CPRX.StepWhoInside"}}</p>
-    {{#if haCandidates}}
+    {{#if hasCandidates}}
     <ul class="agent-list agent-choices">
       {{#each candidates}}
       <li class="agent-entry">
@@ -26,8 +26,8 @@
     <p class="agent-empty">{{localize "CPRX.GroupContactsEmpty"}}</p>
     {{/if}}
     <input type="text" name="groupNumbers" value=""
-           placeholder="{{#if haCandidates}}{{localize 'CPRX.StepOthersNumbers'}}{{else}}555-0142, 555-9917{{/if}}" />
-    {{#if haExcluded}}
+           placeholder="{{#if hasCandidates}}{{localize 'CPRX.StepOthersNumbers'}}{{else}}555-0142, 555-9917{{/if}}" />
+    {{#if hasExcluded}}
     <p class="agent-note">{{localize "CPRX.GroupNothingHidden"}}</p>
     {{/if}}
 

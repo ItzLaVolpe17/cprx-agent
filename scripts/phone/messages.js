@@ -16,7 +16,7 @@ import {
   identityForNumber
 } from "../npcs.js";
 import {
-  eRequest, requestsClosed
+  isRequest, requestsClosed
 } from "../bank.js";
 import {
   labelHidden, initials, hideWith
@@ -25,7 +25,7 @@ import {
   labelWhen, moment, timeOf, timeWorld
 } from "../clock.js";
 import {
-  keyGroup, eKeyGroup, idGroupFrom
+  keyGroup, isKeyGroup, idGroupFrom
 } from "../groups.js";
 import {
   removeFromThread
@@ -104,13 +104,13 @@ export const methods = {
   },
 
   _contextConversation(key) {
-    if (eKeyGroup(key)) return this._contextGroup(key);
+    if (isKeyGroup(key)) return this._contextGroup(key);
 
     const number = key;
     const conversation = conversations(this.actor).find(c => c.key === number);
     // The GM's free number answers even though it is not an actor.
-    const png = identityForNumber(number);
-    const actor = actorForNumber(number) ?? (png ? { name: png.name || png.number } : null);
+    const npc = identityForNumber(number);
+    const actor = actorForNumber(number) ?? (npc ? { name: npc.name || npc.number } : null);
     const hidden = !!conversation?.hidden;
     const closed = requestsClosed(this.actor);
 
@@ -130,10 +130,10 @@ export const methods = {
         call: v.type === TYPE.CALL,
         image: v.type === TYPE.SMS ? (v.image ?? "") : "",
         text: v.type === TYPE.CALL ? this._textCall(v, number, hidden) : v.text,
-        ora: timeOf(moment(v)),
+        time: timeOf(moment(v)),
         // A money request received carries its «Pay» button while
         // it is open; closed, a line that says so.
-        request: !v.outgoing && eRequest(v)
+        request: !v.outgoing && isRequest(v)
           ? { id: v.idEntry, amount: Math.floor(Number(v.request.amount)), open: !closed.has(v.idEntry) }
           : null
       }))
@@ -148,7 +148,7 @@ export const methods = {
    */
   _contextGroup(key) {
     const conversation = conversations(this.actor).find(c => c.key === key);
-    const mio = numberOf(this.actor);
+    const myNumber = numberOf(this.actor);
     const members = conversation?.members ?? [];
 
     return {
@@ -158,15 +158,15 @@ export const methods = {
       iconApp: "fa-solid fa-users",
       keyThread: key,
       hidden: false,
-      reachable: members.some(n => n !== mio && !!actorForNumber(n)),
+      reachable: members.some(n => n !== myNumber && !!actorForNumber(n)),
       empty: !conversation,
       members: members.map(n => ({
         number: n,
-        io: n === mio,
-        name: n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nameFromNumber(n)
+        me: n === myNumber,
+        name: n === myNumber ? game.i18n.localize("CPRX.GroupMe") : this._nameFromNumber(n)
       })),
       membersText: members
-        .map(n => (n === mio ? game.i18n.localize("CPRX.GroupMe") : this._nameFromNumber(n)))
+        .map(n => (n === myNumber ? game.i18n.localize("CPRX.GroupMe") : this._nameFromNumber(n)))
         .join(", "),
       howManyMembers: members.length,
       entries: (conversation?.entries ?? []).map(v => ({
@@ -175,7 +175,7 @@ export const methods = {
         sender: v.outgoing ? "" : this._nameFromNumber(v.from, v.fromName),
         image: v.image ?? "",
         text: v.text,
-        ora: timeOf(moment(v))
+        time: timeOf(moment(v))
       }))
     };
   },
@@ -190,9 +190,9 @@ export const methods = {
    * out after sending.
    */
   _contextNewGroup() {
-    const mio = numberOf(this.actor);
+    const myNumber = numberOf(this.actor);
     const candidates = readEntries(this.actor, "contacts")
-      .filter(v => v.number && normalizeNumber(v.number) !== mio)
+      .filter(v => v.number && normalizeNumber(v.number) !== myNumber)
       .map(v => ({
         number: normalizeNumber(v.number),
         name: v.name || normalizeNumber(v.number),
@@ -205,10 +205,10 @@ export const methods = {
       labelApp: game.i18n.localize("CPRX.GroupNew"),
       iconApp: "fa-solid fa-users",
       candidates: candidates.filter(v => !v.concealed),
-      haCandidates: candidates.some(v => !v.concealed),
+      hasCandidates: candidates.some(v => !v.concealed),
       // I hide my number from these: they cannot be in the group.
       excluded: candidates.filter(v => v.concealed).map(v => v.name),
-      haExcluded: candidates.some(v => v.concealed)
+      hasExcluded: candidates.some(v => v.concealed)
     };
   },
 
@@ -227,14 +227,14 @@ export const methods = {
       missed: "CPRX.CardCallMissed"
     };
 
-    const io = this.actor.name || numberOf(this.actor);
+    const me = this.actor.name || numberOf(this.actor);
     const other = hidden
       ? labelHidden()
       : (nameForNumber(this.actor, number) || number);
 
     return game.i18n.format(keys[entry.status] ?? keys.ring, {
-      from: entry.outgoing ? io : other,
-      to: entry.outgoing ? other : io,
+      from: entry.outgoing ? me : other,
+      to: entry.outgoing ? other : me,
       duration: entry.duration ?? "—"
     });
   },
@@ -250,15 +250,15 @@ export const methods = {
   async _route(numberOther) {
     if (!this.canWrite) return null;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return null;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return null;
 
     const other = normalizeNumber(numberOther);
     if (!other) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberNotValid"));
       return null;
     }
-    if (other === mio) {
+    if (other === myNumber) {
       ui.notifications.warn(game.i18n.localize("CPRX.NumberYour"));
       return null;
     }
@@ -266,7 +266,7 @@ export const methods = {
     // The GM's free number has no sheet behind it: the postman archives its mail
     // in the world setting, not on an actor.
     if (identityForNumber(other)) {
-      return { mine: mio, other, actorOther: null, toMaster: true };
+      return { mine: myNumber, other, actorOther: null, toMaster: true };
     }
 
     const actorOther = actorForNumber(other);
@@ -275,7 +275,7 @@ export const methods = {
       return null;
     }
 
-    return { mine: mio, other, actorOther };
+    return { mine: myNumber, other, actorOther };
   },
 
   /* ---------------------------------------------------------------- */
@@ -293,15 +293,15 @@ export const methods = {
     const conversation = conversations(this.actor).find(c => c.key === key);
     if (!conversation?.group) return false;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return false;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return false;
 
     return sendToGroup({
       idGroup: conversation.idGroup,
       nameGroup: conversation.nameGroup,
       members: conversation.members,
       text,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor
     });
   },
@@ -327,7 +327,7 @@ export const actions = {
 
     // A group is addressed by its key, which is not a number and has
     // nothing to normalize.
-    if (eKeyGroup(raw)) {
+    if (isKeyGroup(raw)) {
       this.status = { app: "messages", edit: null, conversation: raw };
       this._scroll = 0;
       await markRead(this.actor, raw);
@@ -353,7 +353,7 @@ export const actions = {
     const text = (field?.value ?? "").trim();
     if (!text) return;
 
-    if (eKeyGroup(this.status.conversation)) {
+    if (isKeyGroup(this.status.conversation)) {
       if (!(await this._writeToGroup(this.status.conversation, text))) return;
       field.value = "";
       this.render();
@@ -404,8 +404,8 @@ export const actions = {
       return;
     }
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     const chosen = [...this.element.querySelectorAll('[name^="groupM-"]')]
       .filter(c => c.checked)
@@ -416,7 +416,7 @@ export const actions = {
       .map(n => normalizeNumber(n))
       .filter(Boolean);
 
-    const others = [...new Set([...chosen, ...loose])].filter(n => n && n !== mio);
+    const others = [...new Set([...chosen, ...loose])].filter(n => n && n !== myNumber);
     if (others.length < 2) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
       return;
@@ -433,9 +433,9 @@ export const actions = {
     const done = await sendToGroup({
       idGroup,
       nameGroup: name,
-      members: [mio, ...others],
+      members: [myNumber, ...others],
       text,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor
     });
     if (!done) return;
@@ -464,19 +464,19 @@ export const actions = {
     );
     if (!confirm) return;
 
-    const mio = numberOf(this.actor);
-    const left = conversation.members.filter(n => n !== mio);
+    const myNumber = numberOf(this.actor);
+    const left = conversation.members.filter(n => n !== myNumber);
 
     await sendToGroup({
       idGroup: conversation.idGroup,
       nameGroup: conversation.nameGroup,
       members: left,
       text: game.i18n.format("CPRX.GroupLeft", { name: identity(this.actor).handle }),
-      from: mio,
+      from: myNumber,
       fromActor: this.actor
     });
 
-    this._vai("messages");
+    this._go("messages");
   },
 
   async _onSaveContact(event, target) {
@@ -531,7 +531,7 @@ export const actions = {
       return other === key;
     });
 
-    if (this.status.conversation === key) this._vai("messages");
+    if (this.status.conversation === key) this._go("messages");
     else this.render();
   },
 };

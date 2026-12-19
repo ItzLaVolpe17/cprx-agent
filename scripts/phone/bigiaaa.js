@@ -40,7 +40,7 @@ export const methods = {
    */
   _contextBigIaaa() {
     const on = statusBigIaaa(this.actor);
-    const mio = normalizeNumber(numberOf(this.actor));
+    const myNumber = normalizeNumber(numberOf(this.actor));
     const data = this.actor.getFlag(MODULE, "alex") ?? {};
 
     // What goes out to the Ziggurat. Every row is data the Agent really
@@ -48,8 +48,8 @@ export const methods = {
     const rows = telemetryIaaa({
       searches: Array.isArray(data.recent) ? data.recent : [],
       contacts: readEntries(this.actor, "contacts").length,
-      mail: thread(this.actor).filter(v => v.type === TYPE.EMAIL && normalizeNumber(v.from) === mio).length,
-      post: mio ? gardenPatch().filter(v => normalizeNumber(v.number) === mio).length : 0,
+      mail: thread(this.actor).filter(v => v.type === TYPE.EMAIL && normalizeNumber(v.from) === myNumber).length,
+      post: myNumber ? gardenPatch().filter(v => normalizeNumber(v.number) === myNumber).length : 0,
       gps: !!this.actor.getFlag(MODULE, "gps")
     }).map(r => ({
       icon: {

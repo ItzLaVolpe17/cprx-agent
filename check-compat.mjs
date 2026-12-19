@@ -99,8 +99,8 @@ function test(name, real) {
 
 // --- the sheet header -------------------------------------------------------
 {
-  let dai = true;
-  compat.buttonSheet((actor) => (dai ? { label: "Agent", class: "c", icon: "i", action: () => actor } : null));
+  let give = true;
+  compat.buttonSheet((actor) => (give ? { label: "Agent", class: "c", icon: "i", action: () => actor } : null));
   const hook = hooked.get("getActorSheetHeaderButtons");
   test("scheda: hook agganciato col nome di v12", typeof hook === "function");
 
@@ -114,7 +114,7 @@ function test(name, real) {
   hook({ actor: actors.get("a1") }, old);
   test("scheda: l'attore si prende anche da .actor", old[0]?.onclick().id === "a1");
 
-  dai = false;
+  give = false;
   const nothing = [];
   hook({ document: actors.get("a1") }, nothing);
   test("scheda: se chi crea il tasto torna null non si aggiunge niente", nothing.length === 0);

@@ -46,7 +46,7 @@ export const methods = {
         master: !!v.master,
         hearts: Array.isArray(v.hearts) ? v.hearts.length : 0,
         comments,
-        haComments: comments.length > 0,
+        hasComments: comments.length > 0,
         commentOpen: open === v.id
       };
     });

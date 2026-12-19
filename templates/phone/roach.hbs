@@ -109,14 +109,14 @@
       </div>
     </div>
 
-    {{#if roachHaRanking}}
+    {{#if roachHasRanking}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.RoachRanking"}}</span>
       <span class="agent-rule"></span>
     </div>
     <ul class="agent-list">
       {{#each roachRanking}}
-      <li class="agent-entry {{#if this.io}}chosen{{/if}}">
+      <li class="agent-entry {{#if this.me}}chosen{{/if}}">
         <div class="agent-entry-text">
           <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">{{localize "CPRX.RoachOnRaces" races=this.races}}</span>

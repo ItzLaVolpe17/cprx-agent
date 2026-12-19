@@ -31,7 +31,7 @@ export const methods = {
    * you left it.
    */
   _contextLock() {
-    const chi = identity(this.actor);
+    const who = identity(this.actor);
     return {
       viewLock: true,
       appCurrent: "lock",
@@ -41,7 +41,7 @@ export const methods = {
       wallpaperVisible: !!pathWallpaper(wallpaperOf(this.actor)),
       dateLong: formatDate(instant(),
         { weekday: "long", day: "2-digit", month: "long" }),
-      nameLock: greetingWith(this.actor) === "name" ? chi.name : chi.handle,
+      nameLock: greetingWith(this.actor) === "name" ? who.name : who.handle,
       notRead: messagesNotRead(this.actor),
       numberMy: numberOf(this.actor)
     };

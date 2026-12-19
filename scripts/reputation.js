@@ -62,8 +62,8 @@ export function levelRep(value) {
 }
 
 /** Above this threshold the name travels by itself: nobody needs to know you. */
-export function repPublish(value) {
-  const threshold = Number(game.settings.get(MODULE, "repPublish"));
+export function repPublic(value) {
+  const threshold = Number(game.settings.get(MODULE, "repPublic"));
   const n = Number(value);
   return Number.isFinite(n) && Number.isFinite(threshold) && n >= threshold;
 }

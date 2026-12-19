@@ -22,8 +22,8 @@ import {
 
 /* --- calendario e downtime -------------------------------------------- */
 
-export const ORA = 3600;
-export const DAY = 24 * ORA;
+export const HOUR = 3600;
+export const DAY = 24 * HOUR;
 export const WEEK = 7 * DAY;
 
 /**
@@ -208,11 +208,11 @@ export function timeFromDate(day, hour = "00:00") {
   if (!date) return null;
 
   const pieces = /^(\d{1,2}):(\d{2})$/.exec(String(hour ?? "").trim());
-  const ore = pieces ? Number(pieces[1]) : 0;
+  const hours = pieces ? Number(pieces[1]) : 0;
   const minutes = pieces ? Number(pieces[2]) : 0;
-  if (ore > 23 || minutes > 59) return null;
+  if (hours > 23 || minutes > 59) return null;
 
-  return Math.round((date.getTime() - dateZero()) / 1000) + ore * ORA + minutes * 60;
+  return Math.round((date.getTime() - dateZero()) / 1000) + hours * HOUR + minutes * 60;
 }
 
 /**
@@ -222,9 +222,9 @@ export function timeFromDate(day, hour = "00:00") {
  * first of the month.
  */
 export function secondsToMonthNext(reference = null) {
-  const ora = reference ?? instant();
-  const next = Date.UTC(ora.getUTCFullYear(), ora.getUTCMonth() + 1, 1);
-  return Math.round((next - ora.getTime()) / 1000);
+  const time = reference ?? instant();
+  const next = Date.UTC(time.getUTCFullYear(), time.getUTCMonth() + 1, 1);
+  return Math.round((next - time.getTime()) / 1000);
 }
 
 /**

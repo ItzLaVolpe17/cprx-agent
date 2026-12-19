@@ -42,7 +42,7 @@ export const methods = {
         id: a.id,
         name: identity(a).handle,
         gladiator: glad?.name ?? "",
-        haGladiator: !!glad,
+        hasGladiator: !!glad,
         destroyed: agentDestroyed(a),
         ...balance
       };

@@ -40,11 +40,11 @@ export const methods = {
    * writes world settings).
    */
   _contextGarden() {
-    const mio = numberOf(this.actor);
+    const myNumber = numberOf(this.actor);
     const all = gardenPatch();
     const openId = this.status.gardenPost ?? null;
     const mine = this.status.gardenFeed === "mine";
-    const puo = this.canWrite && !!mio;
+    const mayTouch = this.canWrite && !!myNumber;
 
     const author = (entry) => ({
       author: entry.author || "—",
@@ -63,8 +63,8 @@ export const methods = {
         hearts: hearts.length,
         // One heart per number: the count is the list of who put one,
         // not a counter anyone can push up by pressing twice.
-        on: !!mio && hearts.includes(mio),
-        mine: !!mio && v.number === mio,
+        on: !!myNumber && hearts.includes(myNumber),
+        mine: !!myNumber && v.number === myNumber,
         replies: comments.length
       };
     };
@@ -80,32 +80,32 @@ export const methods = {
         ...author(c),
         text: c.text ?? "",
         // Only what carries one's own number can be deleted.
-        mine: !!mio && c.number === mio
+        mine: !!myNumber && c.number === myNumber
       }));
       return {
         viewGarden: true,
         gardenOpen: true,
         gardenPost: { ...main, data: momentText(moment(open)) },
         gardenReplies: replies,
-        gardenHaReplies: replies.length > 0,
-        gardenCanWrite: puo,
+        gardenHasReplies: replies.length > 0,
+        gardenCanWrite: mayTouch,
         gardenChars: GARDEN_CHARS
       };
     }
 
-    if (this.status.gardenWrite && puo) {
-      const io = identity(this.actor).handle;
+    if (this.status.gardenWrite && mayTouch) {
+      const me = identity(this.actor).handle;
       return {
         viewGarden: true,
         gardenWrite: true,
-        gardenMe: { initial: initials(io), tint: tintAvatar(io), handle: handleSocial(io), name: io },
+        gardenMe: { initial: initials(me), tint: tintAvatar(me), handle: handleSocial(me), name: me },
         gardenChars: GARDEN_CHARS,
-        gardenCanWrite: puo
+        gardenCanWrite: mayTouch
       };
     }
 
     const entries = [...all].reverse()
-      .filter(v => !mine || (!!mio && v.number === mio))
+      .filter(v => !mine || (!!myNumber && v.number === myNumber))
       .slice(0, 60)
       .map(post);
 
@@ -119,7 +119,7 @@ export const methods = {
       gardenEmpty: entries.length === 0,
       gardenEmptyText: game.i18n.localize(mine ? "CPRX.GardenEmptyMine" : "CPRX.GardenEmpty"),
       gardenEntries: entries,
-      gardenCanWrite: puo
+      gardenCanWrite: mayTouch
     };
   },
 };
@@ -140,12 +140,12 @@ export const actions = {
       .slice(0, GARDEN_CHARS);
     if (!text) return;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     await send({
       type: TYPE.GARDEN,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor,
       // On the Patch you sign with the handle, not with the sheet's name: on
       // a public board goes the street name, which is also the one
@@ -191,11 +191,11 @@ export const actions = {
    */
   async _onGardenHeart(event, target) {
     if (!this.canWrite) return;
-    const mio = numberOf(this.actor);
+    const myNumber = numberOf(this.actor);
     const entry = gardenPatch().find(v => v.id === target.dataset.id);
-    if (!mio || !entry) return;
+    if (!myNumber || !entry) return;
 
-    const on = !(Array.isArray(entry.hearts) && entry.hearts.includes(mio));
+    const on = !(Array.isArray(entry.hearts) && entry.hearts.includes(myNumber));
     await sendGarden(this.actor, { action: "heart", id: entry.id, on });
     this.render();
   },
@@ -206,8 +206,8 @@ export const actions = {
     const text = (field?.value ?? "").trim().slice(0, GARDEN_CHARS);
     if (!text) return;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     await sendGarden(this.actor, {
       action: "comment",

@@ -94,14 +94,14 @@
       <span class="agent-label">{{localize "CPRX.CorpBadgeTable"}}</span>
       <span class="agent-rule"></span>
     </div>
-    {{#if haBadge}}
+    {{#if hasBadge}}
     <ul class="agent-list">
       {{#each badge}}
       <li class="agent-account-row" data-row>
         <div class="agent-account-who">
           <span class="agent-entry-title">{{this.name}}</span>
           <span class="agent-entry-under">
-            {{#if this.haCorp}}{{this.corp}} · {{this.number}}{{else}}{{localize "CPRX.CorpNo"}}{{/if}}
+            {{#if this.hasCorp}}{{this.corp}} · {{this.number}}{{else}}{{localize "CPRX.CorpNo"}}{{/if}}
             {{#unless this.enabled}} · {{localize "CPRX.CorpSuspended"}}{{/unless}}
           </span>
         </div>
@@ -123,15 +123,15 @@
           <button type="button" class="agent-primary" data-action="corpAssign" data-actor="{{this.actor}}">
             <i class="fa-solid fa-id-badge"></i> {{localize "CPRX.ConsoleAssignBadge"}}
           </button>
-          {{#if this.haCorp}}
+          {{#if this.hasCorp}}
           <button type="button" data-action="corpSuspend" data-actor="{{this.actor}}">
             <i class="fa-solid {{#if this.enabled}}fa-ban{{else}}fa-rotate-left{{/if}}"></i>
             {{#if this.enabled}}{{localize "CPRX.CorpSuspend"}}{{else}}{{localize "CPRX.CorpReactivate"}}{{/if}}
           </button>
           {{/if}}
           <button type="button" data-action="corpApp" data-actor="{{this.actor}}">
-            <i class="fa-solid {{#if this.haApp}}fa-trash{{else}}fa-cloud-arrow-down{{/if}}"></i>
-            {{#if this.haApp}}{{localize "CPRX.ConsoleRemoveApp"}}{{else}}{{localize "CPRX.ConsoleGiveApp"}}{{/if}}
+            <i class="fa-solid {{#if this.hasApp}}fa-trash{{else}}fa-cloud-arrow-down{{/if}}"></i>
+            {{#if this.hasApp}}{{localize "CPRX.ConsoleRemoveApp"}}{{else}}{{localize "CPRX.ConsoleGiveApp"}}{{/if}}
           </button>
         </div>
       </li>

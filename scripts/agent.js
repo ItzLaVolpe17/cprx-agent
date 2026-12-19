@@ -43,7 +43,7 @@ import {
   identity
 } from "./character.js";
 import {
-  NAMES_AGENT, agentDestroyed, haAgentInternal, haSubjectAgent, canHaveAgent
+  NAMES_AGENT, agentDestroyed, hasAgentInternal, hasItemAgent, canHaveAgent
 } from "./item.js";
 import {
   migrateHqOld
@@ -162,8 +162,8 @@ Hooks.once("init", () => {
 
   // The Agent is an item: by default you need it in your inventory to open it.
   // Tables that take it for granted for everyone turn this off and the constraint goes.
-  game.settings.register(MODULE, "requestSubject", {
-    name: "CPRX.SettingRequestSubject", hint: "CPRX.SettingRequestSubjectNote",
+  game.settings.register(MODULE, "requireItem", {
+    name: "CPRX.SettingRequireItem", hint: "CPRX.SettingRequireItemNote",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => { insertButton(); redrawAll(); }
   });
@@ -222,8 +222,8 @@ Hooks.once("init", () => {
   // Beyond this reputation the name travels by itself: nobody needs to know
   // you to know who you are. The level table lives in code — it is the
   // rulebook — but where the edge of fame falls is the table's call.
-  game.settings.register(MODULE, "repPublish", {
-    name: "CPRX.SettingRepPublish", hint: "CPRX.SettingRepPublishNote",
+  game.settings.register(MODULE, "repPublic", {
+    name: "CPRX.SettingRepPublic", hint: "CPRX.SettingRepPublicNote",
     scope: "world", config: true, type: Number, default: 5,
     onChange: () => redrawAll()
   });
@@ -397,8 +397,8 @@ function diagnostics(actor) {
   console.log("Numero:", numberOf(actor) || "nobody");
   console.log("App possedute:", appOwned(actor));
   console.log("App installate:", appInstalled(actor));
-  console.log("Agent distrutto:", agentDestroyed(actor), "| interno:", haAgentInternal(actor));
-  console.log("Agent in inventario:", haSubjectAgent(actor),
+  console.log("Agent distrutto:", agentDestroyed(actor), "| interno:", hasAgentInternal(actor));
+  console.log("Agent in inventario:", hasItemAgent(actor),
     "| puo' aprirlo:", canHaveAgent(actor));
   console.log("Numeri coperti:", [...numbersHidden(actor)].length);
   console.log("Voci archiviate:", thread(actor).length,
@@ -549,8 +549,8 @@ Hooks.once("ready", async () => {
 
   // The character assigned to the user must be reachable even if they have
   // not opened the Agent yet. The others get their number on opening.
-  const mio = game.user?.character;
-  if (mio?.isOwner && !numberOf(mio)) await assignNumber(mio);
+  const myNumber = game.user?.character;
+  if (myNumber?.isOwner && !numberOf(myNumber)) await assignNumber(myNumber);
 
   // The first version's HQ lived on the sheets: one GM gathers it into the
   // team's account, once.
@@ -829,21 +829,21 @@ function notifyMaster(f) {
   // To which NPC: with several identities "message from Kiwi" does not say
   // who must answer.
   const recipient = identityMasterAll().find(i => entryOfIdentity(f, i));
-  const png = recipient?.name || recipient?.number || "—";
+  const npc = recipient?.name || recipient?.number || "—";
   switch (f.type) {
     case TYPE.SMS:
       play(SOUND_MESSAGE);
-      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMessage", { name, npc: png }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMessage", { name, npc: npc }));
       break;
     case TYPE.EMAIL:
       play(SOUND_MESSAGE);
       ui.notifications.info(game.i18n.format("CPRX.MasterNoticeMail",
-        { name, npc: png, subject: f.subject || game.i18n.localize("CPRX.ZpostWithoutSubject") }));
+        { name, npc: npc, subject: f.subject || game.i18n.localize("CPRX.ZpostWithoutSubject") }));
       break;
     case TYPE.CALL:
       if (f.status !== "ring") break;
       play(SOUND_CALL);
-      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeCall", { name, npc: png }));
+      ui.notifications.info(game.i18n.format("CPRX.MasterNoticeCall", { name, npc: npc }));
       AgentMaster.open();
       break;
   }

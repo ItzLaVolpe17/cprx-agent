@@ -66,12 +66,12 @@ const views = new Set();
 let changed = 0;
 let first = firstBatch;
 for (let n = 1; n <= 100; n++) {
-  const ora = offersHustool("actorTo", n);
-  if (JSON.stringify(ora) !== JSON.stringify(first)) changed += 1;
-  ora.forEach(k => views.add(k));
+  const time = offersHustool("actorTo", n);
+  if (JSON.stringify(time) !== JSON.stringify(first)) changed += 1;
+  time.forEach(k => views.add(k));
   test(`offerte valide al lavoretto ${n}`,
-    ora.length === 3 && new Set(ora).size === 3 && ora.every(k => HUSTOOL_JOBS.includes(k)));
-  first = ora;
+    time.length === 3 && new Set(time).size === 3 && time.every(k => HUSTOOL_JOBS.includes(k)));
+  first = time;
 }
 test("le offerte cambiano prendendone una", changed >= 90);
 test("in cento lavoretti esce tutto l'elenco", views.size === HUSTOOL_JOBS.length);
@@ -85,9 +85,9 @@ let roundsStill = 0;
 let previous = offersHustool("actorTo", roundHustool(history));
 for (let n = 1; n <= HUSTOOL_HISTORY + 40; n++) {
   history = addHustool(history, { id: `l${n}`, outcome: "good" });
-  const ora = offersHustool("actorTo", roundHustool(history));
-  if (n > HUSTOOL_HISTORY && JSON.stringify(ora) === JSON.stringify(previous)) roundsStill += 1;
-  previous = ora;
+  const time = offersHustool("actorTo", roundHustool(history));
+  if (n > HUSTOOL_HISTORY && JSON.stringify(time) === JSON.stringify(previous)) roundsStill += 1;
+  previous = time;
 }
 test("lo storico resta a HUSTOOL_STORICO", history.length === HUSTOOL_HISTORY);
 test("a storico pieno le offerte girano ancora", roundsStill <= 8);

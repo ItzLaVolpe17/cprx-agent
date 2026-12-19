@@ -67,7 +67,7 @@ const GARDEN_COMMENTS_MAX = 40;
 function opGarden(entries, op) {
   if (!Array.isArray(entries) || !op?.action) return null;
   const find = () => entries.find(v => v.id === op.id);
-  const puo = (number) => !!op.master || (!!op.number && number === op.number);
+  const mayTouch = (number) => !!op.master || (!!op.number && number === op.number);
 
   switch (op.action) {
     case "publish": {
@@ -106,7 +106,7 @@ function opGarden(entries, op) {
 
     case "delete": {
       const entry = find();
-      if (!entry || !puo(entry.number)) return null;
+      if (!entry || !mayTouch(entry.number)) return null;
       return entries.filter(v => v.id !== entry.id);
     }
 
@@ -114,7 +114,7 @@ function opGarden(entries, op) {
       const entry = find();
       const comments = Array.isArray(entry?.comments) ? entry.comments : [];
       const comment = comments.find(c => c.id === op.idComment);
-      if (!comment || !puo(comment.number)) return null;
+      if (!comment || !mayTouch(comment.number)) return null;
       return entries.map(v => (v.id === entry.id
         ? { ...v, comments: comments.filter(c => c.id !== comment.id) }
         : v));
@@ -203,16 +203,16 @@ async function notifyAuthorGarden(entries, op) {
  * for the same reason.
  */
 export async function sendGarden(actor, op) {
-  const mio = numberOf(actor);
-  if (!mio) return false;
-  const order = { ...op, number: mio, master: false };
+  const myNumber = numberOf(actor);
+  if (!myNumber) return false;
+  const order = { ...op, number: myNumber, master: false };
   if (game.user.isGM) return runGarden(order);
 
   await send({
     type: TYPE.SERVICE,
     app: "garden",
     title: APP_PURCHASABLE.garden.name,
-    from: mio,
+    from: myNumber,
     fromActor: actor,
     anonymous: false,
     text: game.i18n.localize("CPRX.AppGardenTitle"),

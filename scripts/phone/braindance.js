@@ -43,9 +43,9 @@ export const methods = {
    * It is the same choice as downtime — labels, not mechanics.
    */
   _contextBraindance() {
-    const mio = numberOf(this.actor);
+    const myNumber = numberOf(this.actor);
     const status = statusBraindance(this.actor);
-    const library = bdArchive(mio);
+    const library = bdArchive(myNumber);
 
     // The chosen shard, falling back to the first in the library: opening the
     // player on an empty deck when you have four recordings in your
@@ -59,7 +59,7 @@ export const methods = {
     return {
       viewBraindance: true,
       bdEmpty: library.length === 0,
-      bdHaShard: !!current,
+      bdHasShard: !!current,
       bdCanWrite: this.canWrite,
       bdTitle: current?.title ?? "",
       bdAuthor: current?.author ?? "",
@@ -170,8 +170,8 @@ export const actions = {
       })
     ];
 
-    const vd = dvBd(shard);
-    if (vd > 0) {
+    const dv = dvBd(shard);
+    if (dv > 0) {
       const skill = (this.actor.items ?? []).find(i =>
         /skill/i.test(i.type ?? "") && NAMES_RESIST.test(i.name ?? ""));
       const level = Number(skill?.system?.level ?? 0) || 0;
@@ -179,9 +179,9 @@ export const actions = {
 
       const roll = await rollCpr(base + level);
       rows.push(game.i18n.format("CPRX.BdTest", {
-        total: roll.total, die: roll.die, modifier: roll.modifier, dv: vd
+        total: roll.total, die: roll.die, modifier: roll.modifier, dv: dv
       }));
-      rows.push(game.i18n.localize(roll.total >= vd ? "CPRX.BdHeldOut" : "CPRX.BdGaveIn"));
+      rows.push(game.i18n.localize(roll.total >= dv ? "CPRX.BdHeldOut" : "CPRX.BdGaveIn"));
     }
 
     if (advanced) rows.push(game.i18n.localize("CPRX.TimeAdvanced"));

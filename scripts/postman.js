@@ -244,8 +244,8 @@ function remoteAllowed(apply) {
   const level = apply.value?.level;
   const def = MEDSCAN_LEVELS[level];
   if (!def) return null;
-  const ora = game.time?.worldTime ?? 0;
-  const until = Math.min(Number(apply.value.until) || 0, ora + def.hours * 3600);
+  const time = game.time?.worldTime ?? 0;
+  const until = Math.min(Number(apply.value.until) || 0, time + def.hours * 3600);
   return {
     value: { level, until, for: String(apply.value.for ?? ""), free: !!apply.value.free },
     effect: {

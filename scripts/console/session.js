@@ -37,7 +37,7 @@ import {
   findReputation
 } from "../reputation.js";
 import {
-  DAY, ORA, downtimeOf, formatDate, instant
+  DAY, HOUR, downtimeOf, formatDate, instant
 } from "../time.js";
 import {
   gigsEntries
@@ -87,8 +87,8 @@ export const methods = {
         id: actor.id,
         bank: movements(actor),
         thread: thread(actor),
-        eddies: { start: session.eddies?.[actor.id], ora: findEddies(actor).value },
-        rep: { start: session.rep?.[actor.id], ora: findReputation(actor).value }
+        eddies: { start: session.eddies?.[actor.id], time: findEddies(actor).value },
+        rep: { start: session.rep?.[actor.id], time: findReputation(actor).value }
       }, start);
       return {
         id: actor.id,
@@ -116,7 +116,7 @@ export const methods = {
 
     // The mail that reached the NPCs: it is the correspondence the master
     // still has to think about, and without this row it would sit only in the Mail tab.
-    const png = identityMasterAll().map(i => {
+    const npc = identityMasterAll().map(i => {
       const arrived = (Array.isArray(i.thread) ? i.thread : []).filter(v =>
         Number.isFinite(v.when) && v.when >= start
         && normalizeNumber(v.from) !== normalizeNumber(i.number)
@@ -163,11 +163,11 @@ export const methods = {
       gameTo: formatDate(instant(), { day: "numeric", month: "short", year: "numeric" }),
       timePast: days > 0
         ? game.i18n.format("CPRX.SessionDays", { n: days })
-        : game.i18n.format("CPRX.SessionHours", { n: Math.floor(seconds / ORA) }),
+        : game.i18n.format("CPRX.SessionHours", { n: Math.floor(seconds / HOUR) }),
       people: people.map(({ _summary, ...rest }) => rest),
       active: people.filter(p => p.enabled).length,
-      npc: png, haNpc: png.length > 0,
-      fromDo, haFromDo: fromDo.length > 0,
+      npc: npc, hasNpc: npc.length > 0,
+      fromDo, hasFromDo: fromDo.length > 0,
       newGigs, post
     };
     this._textSession = textSession(context, people);

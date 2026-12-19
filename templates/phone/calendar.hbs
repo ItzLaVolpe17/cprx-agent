@@ -58,7 +58,7 @@
       <span class="agent-rule"></span>
     </div>
 
-    {{#if haEvents}}
+    {{#if hasEvents}}
     <ul class="agent-list">
       {{#each events}}
       <li class="agent-entry">
@@ -73,7 +73,7 @@
     <p class="agent-empty">{{localize "CPRX.CalNothingThatDay"}}</p>
     {{/if}}
 
-    {{#if haNext}}
+    {{#if hasNext}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.CalInProgram"}}</span>
       <span class="agent-rule"></span>
@@ -95,7 +95,7 @@
     {{!-- The deadlines: what you will be charged, and when. It is not a
           stored list: House knows the rent, the app that has one knows the
           subscription, and here they are read. --}}
-    {{#if haDueDates}}
+    {{#if hasDueDates}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.CalDueDates"}}</span>
       <span class="agent-rule"></span>
@@ -181,7 +181,7 @@
     {{/if}}
     {{/if}}
 
-    {{#if dtHaHistory}}
+    {{#if dtHasHistory}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.DtPast"}}</span>
       <span class="agent-rule"></span>

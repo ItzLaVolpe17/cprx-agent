@@ -26,7 +26,7 @@ import {
   ELO_SPELLS, ELO_SPELLS_KNOWN, ELO_PLACES, ELO_PARCELS_GP,
   ELO_STONE_PRICE, ELO_STONES_PARCEL, ELO_RANKS_STAT, ELO_RANK_MAX,
   ELO_SERVER, ELO_STAT, ELO_TAX_DEATH, ELO_TITLES, ELO_VALUE_RANK_10,
-  eloSubscriptionIncluded, eloSkillCurrent, eloEvolve, eloHaMagic,
+  eloSubscriptionIncluded, eloSkillCurrent, eloEvolve, eloHasMagic,
   eloNameStone, eloHp, eloRank, eloRankUp, eloChoicesRankUp, eloStatCurrent,
   eloRollSpells, eloTitle, eloValidCreation, integerIn, statusElflines
 } from "../elflines.js";
@@ -63,8 +63,8 @@ export const methods = {
       // By default the STATs are already all spent (6 6 6 6 6 5 5 5 5 = 50): whoever
       // creates moves points, they do not fill nine empty boxes.
       const statDefault = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
-      const options = (da, a, current) => Array.from({ length: a - da + 1 }, (_, i) => ({
-        value: da + i, chosen: da + i === current
+      const options = (low, high, current) => Array.from({ length: high - low + 1 }, (_, i) => ({
+        value: low + i, chosen: low + i === current
       }));
       return {
         ...base,
@@ -106,7 +106,7 @@ export const methods = {
         eloFields: ELO_PLACES.map(v => ({ value: v, label: v, chosen: v === status.field })),
         eloTitles: [{ value: "", label: t("CPRX.EloNoTitle"), chosen: !status.aims },
           ...Object.keys(ELO_TITLES).map(k => ({ value: k, label: ELO_TITLES[k], chosen: k === status.aims }))],
-        eloHaTitle: !!eloTitle(status)
+        eloHasTitle: !!eloTitle(status)
       };
     }
 
@@ -115,8 +115,8 @@ export const methods = {
     const statTime = eloStatCurrent(status);
     const skillTime = eloSkillCurrent(status);
     const title = eloTitle(status);
-    const pf = eloHp(statTime);
-    const hpCurrent = status.hp === null ? pf.max : Math.min(status.hp, pf.max);
+    const hp = eloHp(statTime);
+    const hpCurrent = status.hp === null ? hp.max : Math.min(status.hp, hp.max);
     const sheet = ["elf", "skill", "backpack", "magic"].includes(this.status.eloSheet) ? this.status.eloSheet : "elf";
     const number = (n) => Number(n).toLocaleString(game.i18n.lang);
 
@@ -149,9 +149,9 @@ export const methods = {
     if (sheet === "elf") {
       const sick = status.sickness;
       context.eloHp = {
-        current: hpCurrent, max: pf.max, serious: pf.serious, death: pf.death,
-        pct: pf.max ? Math.round(hpCurrent / pf.max * 100) : 0,
-        wounded: hpCurrent > 0 && hpCurrent <= pf.serious,
+        current: hpCurrent, max: hp.max, serious: hp.serious, death: hp.death,
+        pct: hp.max ? Math.round(hpCurrent / hp.max * 100) : 0,
+        wounded: hpCurrent > 0 && hpCurrent <= hp.serious,
         zero: hpCurrent <= 0
       };
       context.eloStat = ELO_STAT.map(k => ({
@@ -192,7 +192,7 @@ export const methods = {
 
     if (sheet === "skill") {
       const rows = ELO_SKILL
-        .filter(a => !a.magic || eloHaMagic(status))
+        .filter(a => !a.magic || eloHasMagic(status))
         .map(a => ({
           key: a.key, name: nameSkill(a.key), stat: code(a.stat),
           level: skillTime[a.key],
@@ -443,10 +443,10 @@ export const actions = {
     const status = statusElflines(this.actor);
     if (!status || status.old) return;
     const max = eloHp(eloStatCurrent(status)).max;
-    const ora = status.hp === null ? max : Math.min(status.hp, max);
+    const time = status.hp === null ? max : Math.min(status.hp, max);
     const fresh = target.dataset.full ? max
-      : integerIn(ora + (Number.parseInt(target.dataset.delta, 10) || 0), 0, max, ora);
-    if (fresh === ora) return;
+      : integerIn(time + (Number.parseInt(target.dataset.delta, 10) || 0), 0, max, time);
+    if (fresh === time) return;
     await this.actor.setFlag(MODULE, "elflines", { hp: fresh >= max ? null : fresh });
     this.render();
   },

@@ -20,7 +20,7 @@
         </span>
       </div>
     </div>
-    {{#if eGm}}
+    {{#if userIsGm}}
     <p class="agent-note">{{localize "CPRX.CorpAssignFromConsole"}}</p>
     {{/if}}
     {{else}}
@@ -59,7 +59,7 @@
     </div>
 
     {{#if corpBoardOpen}}
-    {{#if haNotices}}
+    {{#if hasNotices}}
     <div class="agent-list">
       {{#each notices}}
       <div class="agent-entry agent-corp-notice">
@@ -98,7 +98,7 @@
           read. Whoever wants to follow one writes it in their Gigs app,
           which is another thing and lives on their phone. --}}
     {{#if corpGigsOpen}}
-    {{#if haGigs}}
+    {{#if hasGigs}}
     <div class="agent-list">
       {{#each gigs}}
       <div class="agent-entry agent-corp-gig">
@@ -132,7 +132,7 @@
     </div>
     {{/if}}
 
-    {{#if corpHaSheet}}
+    {{#if corpHasSheet}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.CorpSheet"}}</span>
       <span class="agent-rule"></span>

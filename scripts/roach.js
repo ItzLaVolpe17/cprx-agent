@@ -172,9 +172,9 @@ function endRaceRoach(race) {
 }
 
 /** «waiting», «race» or «finished», at the given time. */
-export function phaseRaceRoach(race, ora) {
-  if (ora < race.start) return "waiting";
-  if (ora < endRaceRoach(race)) return "race";
+export function phaseRaceRoach(race, time) {
+  if (time < race.start) return "waiting";
+  if (time < endRaceRoach(race)) return "race";
   return "finished";
 }
 
@@ -183,9 +183,9 @@ export function phaseRaceRoach(race, ora) {
  * of the race. Between one step and the next it interpolates: at five frames a
  * second and two steps a second, without it, the jumps would show.
  */
-export function positionsRoach(race, ora) {
+export function positionsRoach(race, time) {
   const track = trackRoach(race.seed);
-  const t = Math.max(0, (ora - race.start) / ROACH_STEP);
+  const t = Math.max(0, (time - race.start) / ROACH_STEP);
   const i = Math.min(track.steps, Math.floor(t));
   const j = Math.min(track.steps, i + 1);
   const f = t - Math.floor(t);
@@ -212,10 +212,10 @@ export function betsRoach(race, bets) {
  * How many bets each roach has at a given moment: the network that has come in
  * by then plus the players. Names are not shown — what counts is how many there are.
  */
-export function countBetsRoach(race, bets, ora) {
+export function countBetsRoach(race, bets, time) {
   const track = trackRoach(race.seed);
   const duration = Math.max(1, race.start - race.created);
-  const elapsed = Math.min(1, Math.max(0, (ora - race.created) / duration));
+  const elapsed = Math.min(1, Math.max(0, (time - race.created) / duration));
   const accounts = track.scarafaggi.map(() => 0);
   for (const b of track.bot) if (b.enters <= elapsed) accounts[b.roach] += 1;
   for (const p of bets ?? []) if (accounts[p.roach] !== undefined) accounts[p.roach] += 1;
@@ -223,15 +223,15 @@ export function countBetsRoach(race, bets, ora) {
 }
 
 /** The race to show: the first open one still running, if there is one. */
-export function raceRoachActive(races, ora) {
+export function raceRoachActive(races, time) {
   return [...races].sort((a, b) => a.created - b.created)
-    .find(c => phaseRaceRoach(c, ora) !== "finished") ?? null;
+    .find(c => phaseRaceRoach(c, time) !== "finished") ?? null;
 }
 
 /** L'ultima corsa arrivata in fondo. */
-export function lastRaceRoach(races, ora) {
+export function lastRaceRoach(races, time) {
   return [...races].sort((a, b) => b.start - a.start)
-    .find(c => phaseRaceRoach(c, ora) === "finished") ?? null;
+    .find(c => phaseRaceRoach(c, time) === "finished") ?? null;
 }
 
 /**

@@ -148,13 +148,13 @@ export const methods = {
         label: game.i18n.localize(c.label),
         requested: !!c.requested,
         value: existing[c.key] ?? c.default ?? "",
-        eText: c.type === "text",
-        eNumber: c.type === "number",
-        eArea: c.type === "textarea",
+        isText: c.type === "text",
+        isNumber: c.type === "number",
+        isArea: c.type === "textarea",
         rows: c.rows ?? 4,
         help: c.help ? game.i18n.localize(c.help) : "",
-        eSelect: c.type === "select",
-        eCheck: c.type === "check",
+        isSelect: c.type === "select",
+        isCheck: c.type === "check",
         on: c.type === "check" && !!existing[c.key],
         options: (c.options ?? []).map(o => ({
           value: o.value,
@@ -195,7 +195,7 @@ export const methods = {
   _backInside() {
     const inside = APP[this.status.app]?.inside;
     if (!inside) return false;
-    this._vai(inside, { phoneSheet: "contacts" });
+    this._go(inside, { phoneSheet: "contacts" });
     return true;
   },
 };

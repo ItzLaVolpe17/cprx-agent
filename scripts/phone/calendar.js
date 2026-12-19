@@ -112,7 +112,7 @@ export const methods = {
       labelApp: game.i18n.localize("CPRX.AppCalendar"),
       iconApp: APP.calendar.icon,
       dueDates,
-      haDueDates: dueDates.length > 0,
+      hasDueDates: dueDates.length > 0,
 
       /* --- oggi --- */
       todayLong: formatDate(today),
@@ -132,9 +132,9 @@ export const methods = {
       dayChosen: chosen,
       dayLong: formatDate(dateChoice ?? today, { weekday: "long", day: "numeric", month: "long" }),
       events,
-      haEvents: events.length > 0,
+      hasEvents: events.length > 0,
       next,
-      haNext: next.length > 0,
+      hasNext: next.length > 0,
 
       /* --- the week's downtime --- */
       ...this._contextDowntime()
@@ -185,7 +185,7 @@ export const methods = {
           outcome: v.outcome ?? "",
           closed: v.status === "closed"
         })),
-      dtHaHistory: entries.some(v => v.week !== week)
+      dtHasHistory: entries.some(v => v.week !== week)
     };
   },
 };

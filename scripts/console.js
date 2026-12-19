@@ -68,8 +68,8 @@ const VIEWS = [
 /** «2 h 15 min»: quanto dura la serata finora. */
 export function durationSession(ms) {
   const minutes = Math.max(0, Math.floor(ms / 60000));
-  const ore = Math.floor(minutes / 60);
-  return ore ? `${ore} h ${String(minutes % 60).padStart(2, "0")} min` : `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours} h ${String(minutes % 60).padStart(2, "0")} min` : `${minutes} min`;
 }
 
 /**

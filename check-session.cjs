@@ -44,7 +44,7 @@ function test(name, condition) {
 }
 
 const START = 1_000_000;
-const io = "a1";
+const me = "a1";
 
 const bank = [
   { id: "b0", when: START - 10, amount: 5000, reason: "Ieri" },
@@ -55,21 +55,21 @@ const bank = [
 ];
 
 const thread = [
-  { idEntry: "v0", type: "sms", fromActor: io, when: START - 5 },
-  { idEntry: "v1", type: "sms", fromActor: io, when: START + 1 },
-  { idEntry: "v1", type: "sms", fromActor: io, when: START + 1 },
+  { idEntry: "v0", type: "sms", fromActor: me, when: START - 5 },
+  { idEntry: "v1", type: "sms", fromActor: me, when: START + 1 },
+  { idEntry: "v1", type: "sms", fromActor: me, when: START + 1 },
   { idEntry: "v2", type: "sms", fromActor: "a2", when: START + 2 },
   { idEntry: "v3", type: "email", fromActor: "a2", when: START + 3 },
-  { idEntry: "c1", type: "call", idCall: "k1", fromActor: io, when: START + 4 },
+  { idEntry: "c1", type: "call", idCall: "k1", fromActor: me, when: START + 4 },
   { idEntry: "c2", type: "call", idCall: "k1", fromActor: "a2", when: START + 5, outcome: "answer" },
-  { idEntry: "c3", type: "call", idCall: "k1", fromActor: io, when: START + 9, outcome: "closed" },
+  { idEntry: "c3", type: "call", idCall: "k1", fromActor: me, when: START + 9, outcome: "closed" },
   { idEntry: "c4", type: "call", idCall: "k2", fromActor: "a2", when: START + 50 },
   { idEntry: "s1", type: "challenge", fromActor: "a2", when: START + 60 }
 ];
 
 const r = summarySession({
-  id: io, bank, thread,
-  eddies: { start: 1000, ora: 1400 }, rep: { start: 3, ora: 4 }
+  id: me, bank, thread,
+  eddies: { start: 1000, time: 1400 }, rep: { start: 3, time: 4 }
 }, START);
 
 test("i movimenti di prima dell'inizio restano fuori", !r.movements.some(m => m.reason === "Ieri"));
@@ -85,14 +85,14 @@ test("una sfida non e' corrispondenza da contare", r.sms.received + r.mail.recei
 test("soldi e REP dalla fotografia", r.deltaEddies === 400 && r.deltaRep === 1);
 test("e' stato attivo", r.enabled === true);
 
-const still = summarySession({ id: io, bank, thread, eddies: { start: 10, ora: 10 } }, START + 1000);
+const still = summarySession({ id: me, bank, thread, eddies: { start: 10, time: 10 } }, START + 1000);
 test("dopo l'ultima voce non resta niente",
   still.movements.length === 0 && still.calls === 0 && still.sms.sent === 0);
 test("soldi fermi non sono attivita'", still.deltaEddies === 0 && still.enabled === false);
 test("senza fotografia la REP non si sa", still.deltaRep === null);
 
 const fresh = summarySession({
-  id: "a9", eddies: { start: undefined, ora: 500 }, rep: { start: null, ora: 2 }
+  id: "a9", eddies: { start: undefined, time: 500 }, rep: { start: null, time: 2 }
 }, START);
 test("chi e' entrato nel tavolo dopo l'inizio non ha differenze inventate",
   fresh.deltaEddies === null && fresh.deltaRep === null && fresh.enabled === false);

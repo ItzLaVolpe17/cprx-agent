@@ -36,9 +36,9 @@ export const methods = {
    */
   _contextGigs() {
     const closed = this.status.gigFilter === "closed";
-    const nameFor = (per) => per === "*"
+    const nameFor = (forWhom) => forWhom === "*"
       ? game.i18n.localize("CPRX.GigForAll")
-      : (game.actors.get(per)?.name ?? game.i18n.localize("CPRX.GigForNobody"));
+      : (game.actors.get(forWhom)?.name ?? game.i18n.localize("CPRX.GigForNobody"));
     const optionsStatus = (status) => GIG_STATES.map(s => ({
       value: s, label: labelStatusGig(s), chosen: s === (status ?? "proposed")
     }));
@@ -65,13 +65,13 @@ export const methods = {
     if (this.status.file) {
       const fresh = this.status.file === "new";
       const entry = fresh ? {} : gigsEntries().find(v => v.id === this.status.file) ?? {};
-      const per = entry.for ?? "*";
+      const forWhom = entry.for ?? "*";
       // For whom: the whole table, or one of the table's characters. If the
       // gig belongs to someone removed from the table, their entry stays in
       // the dropdown: opening the form must not reassign it.
       const people = listPlayers().map(a => ({ value: a.id, name: a.name }));
-      if (per !== "*" && !people.some(p => p.value === per) && game.actors.get(per)) {
-        people.push({ value: per, name: game.actors.get(per).name });
+      if (forWhom !== "*" && !people.some(p => p.value === forWhom) && game.actors.get(forWhom)) {
+        people.push({ value: forWhom, name: game.actors.get(forWhom).name });
       }
       sheet = {
         new: fresh,
@@ -80,8 +80,8 @@ export const methods = {
         client: entry.client ?? "",
         reward: entry.reward || "",
         details: entry.details ?? "",
-        forAll: per === "*",
-        people: people.map(p => ({ ...p, chosen: p.value === per })),
+        forAll: forWhom === "*",
+        people: people.map(p => ({ ...p, chosen: p.value === forWhom })),
         states: optionsStatus(entry.status)
       };
     }
@@ -94,7 +94,7 @@ export const methods = {
         { key: "closed", label: game.i18n.localize("CPRX.GigCompleted"), active: closed }
       ],
       gigs: rows,
-      haGigs: rows.length > 0,
+      hasGigs: rows.length > 0,
       tableEmpty: listPlayers().length === 0
     };
   },
@@ -128,10 +128,10 @@ export const actions = {
       ui.notifications.warn(game.i18n.localize("CPRX.FieldRequired"));
       return;
     }
-    const per = read("gigFor") || "*";
+    const forWhom = read("gigFor") || "*";
     const status = GIG_STATES.includes(read("gigStatus")) ? read("gigStatus") : "proposed";
     const data = {
-      title, for: per, status,
+      title, for: forWhom, status,
       client: read("gigClient"),
       reward: Math.max(0, Number(read("gigReward")) || 0),
       details: read("gigDetails")

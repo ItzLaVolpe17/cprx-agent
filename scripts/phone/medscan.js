@@ -49,7 +49,7 @@ export const methods = {
 
     return {
       viewMedscan: true,
-      composto: this.status.composto ?? "",
+      dialled: this.status.dialled ?? "",
       eddies: eddies.value,
       eddiesKnown: eddies.value !== null,
       subscriber,

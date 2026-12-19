@@ -22,7 +22,7 @@ import {
   SETUP_STEPS, handleSuggested
 } from "../setup.js";
 import {
-  lodgings, eCorporate, labelHousing, statusHousing, foods
+  lodgings, isCorporate, labelHousing, statusHousing, foods
 } from "../housing.js";
 
 export const methods = {
@@ -50,7 +50,7 @@ export const methods = {
   _contextSetup() {
     const step = SETUP_STEPS[this._setupStep] ?? SETUP_STEPS[0];
     const index = SETUP_STEPS.indexOf(step);
-    const chi = identity(this.actor);
+    const who = identity(this.actor);
     const status = statusHousing(this.actor);
     const themeCurrent = game.settings.get(MODULE, "theme");
 
@@ -152,7 +152,7 @@ export const methods = {
       await this.actor.setFlag(MODULE, "greeting", read("greeting")?.checked ? "name" : "handle");
     }
 
-    if (step === "housing" && !eCorporate(this.actor)) {
+    if (step === "housing" && !isCorporate(this.actor)) {
       const current = this.actor.getFlag(MODULE, "housing") ?? {};
       await this.actor.setFlag(MODULE, "housing", {
         ...current,

@@ -9,7 +9,7 @@ import {
   MODULE
 } from "./common.js";
 import {
-  applyConcussion, haAgentInternal
+  applyConcussion, hasAgentInternal
 } from "./item.js";
 import {
   ZIGGURAT_BONUS
@@ -178,7 +178,7 @@ export async function burnAgent(actor) {
     return consequences;
   }
 
-  if (!haAgentInternal(actor)) return consequences;
+  if (!hasAgentInternal(actor)) return consequences;
 
   const wound = await applyConcussion(actor);
   consequences.push(wound

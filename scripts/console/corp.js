@@ -75,11 +75,11 @@ export const methods = {
         actor: actor.id,
         name: identity(actor).handle,
         corp: corp.choice ? corp.name : "",
-        haCorp: corp.choice,
+        hasCorp: corp.choice,
         number: corp.badge,
         enabled: corp.enabled,
         // Who has the App installed: without it, nobody sees the badge.
-        haApp: appInstalled(actor).includes("corp"),
+        hasApp: appInstalled(actor).includes("corp"),
         corporations: listCorp(corp.key, {
           key: "",
           name: game.i18n.localize("CPRX.CorpNo"),
@@ -103,7 +103,7 @@ export const methods = {
                nameCorp(v.corp), v.tag, labelWhen(v)].filter(Boolean).join(" · ")
       })),
       badge,
-      haBadge: badge.length > 0,
+      hasBadge: badge.length > 0,
       sheet: open ? {
         new: this.status.file === "new",
         id: open.id ?? "",

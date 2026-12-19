@@ -148,9 +148,9 @@ test("prima del via restano al palo", R.positionsRoach(race, 30000).every(x => x
 test("all'arrivo sono tutti al traguardo", R.positionsRoach(race, end).every(x => x >= R.ROACH_FINISH));
 const half = R.positionsRoach(race, 61000 + R.ROACH_STEP * 2.5);
 const due = a.frames[2];
-const tre = a.frames[3];
+const three = a.frames[3];
 test("fra due passi si interpola",
-  half.every((x, k) => Math.abs(x - (due[k] + tre[k]) / 2) < 1e-9));
+  half.every((x, k) => Math.abs(x - (due[k] + three[k]) / 2) < 1e-9));
 
 /* --- le puntate ------------------------------------------------------------ */
 
@@ -171,11 +171,11 @@ test("dopo il via non conta", !bets.some(p => p.actorId === "C"));
 const old = { id: "v", seed: "seed-two", created: 0, start: 100 };
 const fresh = { id: "n", seed: "seed-three", created: 500, start: 60500 };
 const duplicate = { id: "d", seed: "seed-four", created: 700, start: 60700 };
-const ora = 30000;
+const time = 30000;
 test("la prima aperta vince sulle doppie",
   R.raceRoachActive([duplicate, fresh, old], 30000)?.id === "n");
 test("l'ultima finita", R.lastRaceRoach([duplicate, fresh, old], 30000)?.id === "v");
-test("nessuna corsa: niente da mostrare", R.raceRoachActive([], ora) === null);
+test("nessuna corsa: niente da mostrare", R.raceRoachActive([], time) === null);
 
 if (failed) {
   console.error(`\n${failed} su ${doneCount} falliti`);

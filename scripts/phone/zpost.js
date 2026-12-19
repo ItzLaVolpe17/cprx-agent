@@ -79,7 +79,7 @@ export const methods = {
         // real number stays in `status.zpostA`, which is not rendered.
         zpostAnswer: answer ? { name: answer.name } : null,
         zpostContacts: contacts,
-        haContacts: contacts.length > 0,
+        hasContacts: contacts.length > 0,
         zpostSubject: this.status.zpostSubject ?? "",
         zpostText: this.status.zpostText ?? ""
       };
@@ -115,11 +115,11 @@ export const methods = {
       .slice()
       .reverse()
       .map(v => {
-        const chi = v.outgoing ? recipientOf(v) : this._senderMail(v);
+        const who = v.outgoing ? recipientOf(v) : this._senderMail(v);
         return {
           idEntry: v.idEntry,
-          who: chi,
-          initial: initials(chi),
+          who: who,
+          initial: initials(who),
           subject: v.subject || withoutSubject,
           preview: (v.text ?? "").slice(0, 80),
           when: when(v),
@@ -205,10 +205,10 @@ export const actions = {
     const mail = this._mailOpen();
     if (!mail) return;
     const outgoing = mail.fromActor === this.actor.id;
-    const da = outgoing ? game.i18n.localize("CPRX.ZpostMe") : this._senderMail(mail);
+    const sender = outgoing ? game.i18n.localize("CPRX.ZpostMe") : this._senderMail(mail);
     const subject = String(mail.subject ?? "").replace(/^\s*(fwd?|i)\s*:\s*/i, "").trim();
     const header = game.i18n.format("CPRX.ZpostForwardHead",
-      { from: da, when: momentText(moment(mail)) });
+      { from: sender, when: momentText(moment(mail)) });
     this.status = {
       ...this.status, email: null, zpostWrite: true,
       zpostTo: null,

@@ -69,7 +69,7 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
 const template = Handlebars.compile(source);
 
 const base = {
-  nameActor: "Zero", image: "a.png", canWrite: true, eGm: true,
+  nameActor: "Zero", image: "a.png", canWrite: true, userIsGm: true,
   // The dock lives outside the views: like the status bar, it reads from here.
   dock: [
     { app: "phone", icon: "i", label: "Phone", active: true, count: 1 },
@@ -115,7 +115,7 @@ const views = {
   // No dock — as on the lock glass, there is nothing to open.
   viewSetupBoot: {
     viewSetup: true, appCurrent: "setup", dock: null,
-    _con: ['data-action="setupNext"', "agent-setup-dot"],
+    _with: ['data-action="setupNext"', "agent-setup-dot"],
     _without: ["agent-dock", 'data-action="setupBack"'],
     setupBoot: true, setupFirst: true, setupLast: false,
     setupPoints: [{ key: "boot", done: true }, { key: "identity", done: false }],
@@ -123,7 +123,7 @@ const views = {
   },
   viewSetupIdentity: {
     viewSetup: true, appCurrent: "setup", dock: null,
-    _con: ['data-action="setupBack"', 'name="handle"', "agent-setup-preview",
+    _with: ['data-action="setupBack"', 'name="handle"', "agent-setup-preview",
            'data-action="setupHandle"', 'data-handle="Ronin"'],
     setupIdentity: true, setupFirst: false, setupLast: false,
     setupPoints: [{ key: "boot", done: true }, { key: "identity", done: true }],
@@ -133,7 +133,7 @@ const views = {
   },
   viewSetupLook: {
     viewSetup: true, appCurrent: "setup", dock: null,
-    _con: ['data-action="chooseTheme"', 'data-action="wallpaper"'],
+    _with: ['data-action="chooseTheme"', 'data-action="wallpaper"'],
     setupLook: true, setupFirst: false, setupLast: false,
     setupPoints: [{ key: "boot", done: true }],
     themes: [{ key: "night", label: "Notte", enabled: true }],
@@ -145,7 +145,7 @@ const views = {
   // A Corporate does not choose where they live: the company provides it.
   viewSetupHousing: {
     viewSetup: true, appCurrent: "setup", dock: null,
-    _con: ['name="lodging"', 'name="food"'],
+    _with: ['name="lodging"', 'name="food"'],
     setupHousing: true, setupFirst: false, setupLast: false,
     setupPoints: [{ key: "boot", done: true }],
     corporate: false, total: 1500,
@@ -161,7 +161,7 @@ const views = {
   },
   viewSetupDevice: {
     viewSetup: true, appCurrent: "setup", dock: null,
-    _con: ['name="agentInternal"', 'name="gps"'],
+    _with: ['name="agentInternal"', 'name="gps"'],
     setupDevice: true, setupFirst: false, setupLast: true,
     setupPoints: [{ key: "boot", done: true }],
     agentInternal: false, gps: true
@@ -181,7 +181,7 @@ const views = {
   },
   viewBank: {
     appCurrent: "bank",
-    _con: ["app-bank", "agent-card-chip", "agent-flow", 'data-action="filterBank"',
+    _with: ["app-bank", "agent-card-chip", "agent-flow", 'data-action="filterBank"',
            'data-action="bankPanel"', 'data-panel="requests"', 'data-panel="dueDates"',
            "agent-card-name", "agent-account-button-count"],
     // "Card" and "Dial" are gone: the first showed data already written
@@ -202,8 +202,8 @@ const views = {
     days: [{
       day: "VEN 08 AGO", balanceText: "+1900", positive: true,
       rows: [
-        { income: true, amount: "+2400", mark: "i", reason: "Lavoro Watson", counterpart: "Fixer", ora: "01:52" },
-        { income: false, amount: "\u2212500", mark: "i", reason: "MedScan", counterpart: "", ora: "22:10" }
+        { income: true, amount: "+2400", mark: "i", reason: "Lavoro Watson", counterpart: "Fixer", time: "01:52" },
+        { income: false, amount: "\u2212500", mark: "i", reason: "MedScan", counterpart: "", time: "22:10" }
       ]
     }]
   },
@@ -211,7 +211,7 @@ const views = {
   viewBankSend: {
     viewBank: true, appCurrent: "bank",
     // Sending has a screen of its own: the card and the movements are not there.
-    _con: ['data-action="bankSend"', 'name="reason"', "agent-step-head"],
+    _with: ['data-action="bankSend"', 'name="reason"', "agent-step-head"],
     _without: ["agent-account-buttons", "agent-flow"],
     eddies: 4000, holder: "Zero", numberMy: "555-0142",
     target: "", numberCard: "0000 \u00b7\u00b7 \u00b7\u00b7 0000", expiryCard: "01/79",
@@ -227,7 +227,7 @@ const views = {
   },
   viewBankRequest: {
     viewBank: true, appCurrent: "bank",
-    _con: ['data-action="bankRequest"', "Chiedi a Rogue"],
+    _with: ['data-action="bankRequest"', "Chiedi a Rogue"],
     _without: ["Sul conto ti restano", "agent-account-buttons"],
     eddies: 4000, eddiesKnown: true, bankForm: "request", bankRequest: true, bankSteps: true,
     transfer: { ask: true, recipients: [], empty: false, chosen: { name: "Rogue", initial: "R" },
@@ -240,7 +240,7 @@ const views = {
      hidden request stays ??? and the number does not appear. */
   viewBankRequests: {
     viewBank: true, appCurrent: "bank",
-    _con: ['data-action="bankPayRequest"', 'data-action="bankIgnoreRequest"',
+    _with: ['data-action="bankPayRequest"', 'data-action="bankIgnoreRequest"',
            "Affitto del garage", "300 eb", "???"],
     _forbidden: ["555-0099"],
     eddies: 4000, eddiesKnown: true, holder: "Zero", bankForm: "requests", bankRequests: true,
@@ -252,7 +252,7 @@ const views = {
   },
   viewBankRequestsEmpty: {
     viewBank: true, appCurrent: "bank",
-    _con: ["Nessuno ti ha chiesto soldi"],
+    _with: ["Nessuno ti ha chiesto soldi"],
     _without: ['data-action="bankPayRequest"', "agent-account-button-count"],
     eddies: 4000, eddiesKnown: true, bankForm: "requests", bankRequests: true,
     requests: { count: 0, empty: true, rows: [] },
@@ -262,7 +262,7 @@ const views = {
      money that is not enough and an arrear, with the button to House. */
   viewBankDueDates: {
     viewBank: true, appCurrent: "bank",
-    _con: ["Casa e vitto", "Brainwasher", "Compreso nel vitto", "Mancano {howMuch} eb",
+    _with: ["Casa e vitto", "Brainwasher", "Compreso nel vitto", "Mancano {howMuch} eb",
            'data-app="housing"', 'data-app="brainwasher"', "Sei indietro di"],
     _without: ["Non sei nel tavolo", "riscuote il mese a mano"],
     eddies: 1000, eddiesKnown: true, bankForm: "dueDates", bankDueDates: true,
@@ -281,7 +281,7 @@ const views = {
   },
   viewBankDueDatesOutside: {
     viewBank: true, appCurrent: "bank",
-    _con: ["Non sei nel tavolo", "Li paga l", "primo del mese è domani"],
+    _with: ["Non sei nel tavolo", "Li paga l", "primo del mese è domani"],
     _without: ["Mancano", "Salda da House", "−0"],
     eddies: 1000, eddiesKnown: true, bankForm: "dueDates", bankDueDates: true,
     requests: { count: 0, empty: true, rows: [] },
@@ -308,13 +308,13 @@ const views = {
   /* Without a badge there is nothing to show and nothing to press: the
      master assigns the Corporation from the console. */
   viewCorpWithoutBadge: {
-    viewCorp: true, appCurrent: "corp", corpWithoutBadge: true, eGm: true,
-    _con: ["app-corp", "agent-corp-badge"],
+    viewCorp: true, appCurrent: "corp", corpWithoutBadge: true, userIsGm: true,
+    _with: ["app-corp", "agent-corp-badge"],
     _without: ['data-action="corpSheet"', 'data-action="corpChoose"']
   },
   viewCorpBoard: {
     viewCorp: true, appCurrent: "corp", corpSetup: false,
-    _con: ['data-action="corpSheet"', "agent-corp-badge", "agent-tag"],
+    _with: ['data-action="corpSheet"', "agent-corp-badge", "agent-tag"],
     corp: {
       choice: true, key: "arasaka", homebrew: false, name: "Arasaka",
       glyph: "亜", color: "#e03b3b", sector: "Sicurezza corporativa",
@@ -322,7 +322,7 @@ const views = {
       executive: "Hanako Arasaka", employees: "1 000 000",
       level: 2, badge: "774-A", enabled: true
     },
-    corpStatus: "Valido", corpHaSheet: true,
+    corpStatus: "Valido", corpHasSheet: true,
     corpSheets: [
       { key: "board", label: "Bacheca", active: true },
       { key: "accesses", label: "Accessi", active: false }
@@ -330,32 +330,32 @@ const views = {
     corpBoardOpen: true,
     notices: [{ id: "a1", title: "Protocollo di sicurezza", text: "Badge a ogni varco.",
                tag: "OBBLIGO", when: "12/08" }],
-    haNotices: true, accesses: [], gigs: [], haGigs: false, benefit: []
+    hasNotices: true, accesses: [], gigs: [], hasGigs: false, benefit: []
   },
   /* Suspended badge: no area open, and the Corporation sheet is missing
      because it is one made up at the table. */
   viewCorpAccesses: {
     viewCorp: true, appCurrent: "corp", corpSetup: false,
-    _con: ["agent-corp-access"],
+    _with: ["agent-corp-access"],
     corp: {
       choice: true, key: "", homebrew: true, name: "Kang Tao",
       glyph: "K", color: "#8fa8c8", sector: "Corporazione indipendente",
       hq: "", offices: "", notes: "", executive: "", employees: "",
       level: 1, badge: "112-C", enabled: false
     },
-    corpStatus: "Sospeso", corpHaSheet: false,
+    corpStatus: "Sospeso", corpHasSheet: false,
     corpSheets: [{ key: "accesses", label: "Accessi", active: true }],
     corpAccessesOpen: true,
     accesses: [
       { key: "lobby", name: "Atrio", note: "Orari d'ufficio.", level: 1, open: false },
       { key: "helipad", name: "Eliporto", note: "Solo dirigenza.", level: 5, open: false }
     ],
-    notices: [], haNotices: false, gigs: [], haGigs: false, benefit: []
+    notices: [], hasNotices: false, gigs: [], hasGigs: false, benefit: []
   },
   viewCorpGigs: {
     viewCorp: true, appCurrent: "corp", corpSetup: false,
     // The company sets the assignments: they are read, not opened.
-    _con: ["agent-entry-figure", "agent-corp-gig"],
+    _with: ["agent-entry-figure", "agent-corp-gig"],
     _without: [`data-action="edit"`],
     corp: {
       choice: true, key: "militech", homebrew: false, name: "Militech International",
@@ -364,58 +364,58 @@ const views = {
       executive: "Donald Lundee", employees: "350 000", level: 3, badge: "301-F", enabled: true
     },
     labelApp: "Militech International",
-    corpStatus: "Valido", corpHaSheet: true,
+    corpStatus: "Valido", corpHasSheet: true,
     corpSheets: [{ key: "gigs", label: "Incarichi", active: true }],
     corpGigsOpen: true,
     gigs: [{ id: "l1", title: "Scorta a un dirigente",
                   text: "Trasferimento notturno da Japantown a Northside.",
                   tag: "SICUREZZA", amount: 6500 }],
-    haGigs: true, notices: [], haNotices: false, accesses: [], benefit: []
+    hasGigs: true, notices: [], hasNotices: false, accesses: [], benefit: []
   },
   viewCorpBenefit: {
     viewCorp: true, appCurrent: "corp", corpSetup: false,
-    _con: ["agent-corp-benefit"],
+    _with: ["agent-corp-benefit"],
     corp: {
       choice: true, key: "traumateam", homebrew: false, name: "Trauma Team",
       glyph: "✚", color: "#ff2e6e", sector: "Paramedici", hq: "Seattle",
       offices: "Nord America", notes: "Neutrale durante la Guerra.",
       executive: "Bob Jones", employees: "15 000", level: 4, badge: "550-B", enabled: true
     },
-    corpStatus: "Valido", corpHaSheet: true,
+    corpStatus: "Valido", corpHasSheet: true,
     corpSheets: [{ key: "benefit", label: "Benefit", active: true }],
     corpBenefitOpen: true,
     benefit: [
       { key: "medical", name: "Copertura medica", note: "A carico dell'azienda.", enabled: true },
       { key: "severance", name: "Buonuscita", note: "Gradi alti.", enabled: false }
     ],
-    notices: [], haNotices: false, accesses: [], gigs: [], haGigs: false
+    notices: [], hasNotices: false, accesses: [], gigs: [], hasGigs: false
   },
   viewHousing: {
     appCurrent: "housing",
     // The HQ is no longer here: it has an App of its own.
-    _con: ["app-housing", 'data-action="homeChoose"', 'data-action="homePay"'],
+    _with: ["app-housing", 'data-action="homeChoose"', 'data-action="homePay"'],
     _without: ["housingUpgrade", "PMQG", "agent-hq"],
     lodging: "conapt", food: "generic", corporate: false,
-    fee: 1000, foodCost: 500, total: 1500, arrears: 0, discount: 0, haDiscount: false,
+    fee: 1000, foodCost: 500, total: 1500, arrears: 0, discount: 0, hasDiscount: false,
     labelLodging: "Conapt", labelFood: "Cibo generico",
     lodgings: [{ key: "conapt", label: "Conapt", fee: 1000, chosen: true }],
     foods: [{ key: "generic", label: "Cibo generico", cost: 500, chosen: true }],
-    eddies: 9000, eddiesKnown: true, uncovered: false, haArrears: false,
+    eddies: 9000, eddiesKnown: true, uncovered: false, hasArrears: false,
     canPay: true,
-    history: [], haHistory: false,
+    history: [], hasHistory: false,
     lastText: "08/08/2077"
   },
   /* With an upgrade that discounts, the total does not match the tables: the
      row that says so must be there, or it looks like a mistake. */
   viewHousingDiscounted: {
     viewHousing: true, lodging: "conapt", food: "generic", corporate: false,
-    _con: ["agent-row-status"],
-    fee: 670, foodCost: 400, total: 1070, arrears: 0, discount: 430, haDiscount: true,
+    _with: ["agent-row-status"],
+    fee: 670, foodCost: 400, total: 1070, arrears: 0, discount: 430, hasDiscount: true,
     labelLodging: "Conapt", labelFood: "Cibo generico",
     lodgings: [], foods: [], eddies: 9000, eddiesKnown: true, uncovered: false,
-    haArrears: false, canPay: true,
+    hasArrears: false, canPay: true,
     history: [{ when: "01/08", amount: -1070, counterpart: "Padrone di casa" }],
-    haHistory: true, lastText: "01/08/2077"
+    hasHistory: true, lastText: "01/08/2077"
   },
   viewHousingCorporate: {
     viewHousing: true, lodging: "conaptCorp", food: "good", corporate: true,
@@ -423,12 +423,12 @@ const views = {
     labelLodging: "Conapt corporativo", labelFood: "Cibo buono",
     lodgings: [{ key: "conaptCorp", label: "Conapt corporativo", fee: 2000, chosen: true }],
     foods: [{ key: "good", label: "Cibo buono", cost: 1000, chosen: true }],
-    eddies: 500, eddiesKnown: true, uncovered: false, haArrears: false,
+    eddies: 500, eddiesKnown: true, uncovered: false, hasArrears: false,
     // A Corporate does not choose where they live and does not pay: the
     // company provides housing and food.
     _without: ['data-action="homeChoose"', 'data-action="homePay"'],
     canPay: false,
-    history: [], haHistory: false,
+    history: [], hasHistory: false,
     lastText: "mai"
   },
   viewHousingOverdue: {
@@ -436,7 +436,7 @@ const views = {
     fee: 200, foodCost: 100, total: 300, arrears: 3,
     labelLodging: "Cubicolo", labelFood: "Kibble",
     lodgings: [], foods: [], eddies: 12, eddiesKnown: true,
-    uncovered: true, haArrears: true, lastText: "mai"
+    uncovered: true, hasArrears: true, lastText: "mai"
   },
   /* Rent not automatic: the row that says so, and a homebrew dwelling in
      the list (it arrives with its name, not a language key). */
@@ -447,7 +447,7 @@ const views = {
     labelLodging: "Hotel capsula", labelFood: "Cibo generico",
     lodgings: [{ key: "x-capsule", label: "Hotel capsula", fee: 80, chosen: true }],
     foods: [{ key: "generic", label: "Cibo generico", cost: 500, chosen: true }],
-    eddies: 900, eddiesKnown: true, uncovered: false, haArrears: false,
+    eddies: 900, eddiesKnown: true, uncovered: false, hasArrears: false,
     lastText: "mai"
   },
   /* The calendar. The grid is tested full: a month that starts on a
@@ -459,15 +459,15 @@ const views = {
      phone you propose, the master buys. */
   viewHq: {
     appCurrent: "hq", canWrite: true,
-    _con: ["app-hq", 'data-action="hqPropose"', 'data-type="buy"', 'data-type="upgrade"',
+    _with: ["app-hq", 'data-action="hqPropose"', 'data-type="buy"', 'data-type="upgrade"',
            'data-action="hqWithdraw"', 'data-action="hqLiveIn"', "Vivo nel QG", "proposta da {who}",
            "agent-hq-morale", "FORTUNA +1", "Mighty Manor", "120"],
     _without: ['data-action="hqBuy"', 'data-action="hqRemove"', 'data-action="hqPoints"',
              "agent-arena-notice"],
     labelApp: "QG", iconApp: "i", hqEnabled: true, hqAccess: true,
     hqName: "Mighty Manor", hqPlace: "Santo Domingo", hqDescription: "Garage", hqNotes: "",
-    pmqg: 120, howManyBuilt: 1, cost: 40, workstationMissed: false, inHq: true,
-    haReduction: false, tooManyProposals: false,
+    hqPoints: 120, howManyBuilt: 1, cost: 40, workstationMissed: false, inHq: true,
+    hasReduction: false, tooManyProposals: false,
     built: [{ key: "morale", name: "Sostegno Morale", note: "50 eb in meno", boost: "Fino a dieci",
       built: true, level: 3, max: 10, multiple: true, complete: false, type: "upgrade",
       proposalOf: "", proposalMy: "", affordable: true,
@@ -482,25 +482,25 @@ const views = {
     ],
     proposals: [{ id: "pk", who: "Kiwi", mine: false, what: "Costruire: Studio" },
                { id: "pm1", who: "Zero", mine: true, what: "Costruire: Laboratorio" }],
-    haProposals: true,
-    log: [{ text: "+40 PMQG", when: "01/08" }], haLog: true
+    hasProposals: true,
+    log: [{ text: "+40 PMQG", when: "01/08" }], hasLog: true
   },
   /* Without access and with the Workstation lost: the two notices. Without
      points the buttons to propose are off. */
   viewHqWithoutAccess: {
     viewHq: true, appCurrent: "hq", canWrite: true,
-    _con: ["agent-arena-notice", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
+    _with: ["agent-arena-notice", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
            "Non vivo nel QG"],
     labelApp: "QG", iconApp: "i", hqEnabled: true, hqAccess: false, hqName: "QG",
-    pmqg: 0, howManyBuilt: 0, cost: 40, workstationMissed: true, inHq: false,
+    hqPoints: 0, howManyBuilt: 0, cost: 40, workstationMissed: true, inHq: false,
     built: [], available: [{ key: "studio", name: "Studio", note: "n", boost: "p",
       type: "buy", proposalOf: "", proposalMy: "", affordable: false, morale: [] }],
-    proposals: [], haProposals: false, log: [], haLog: false
+    proposals: [], hasProposals: false, log: [], hasLog: false
   },
   /* The table does not use the HQ: if you get there anyway, it says so. */
   viewHqOff: {
     viewHq: true, appCurrent: "hq", hqEnabled: false, labelApp: "QG", iconApp: "i",
-    _con: ["non usa il Quartier Generale"],
+    _with: ["non usa il Quartier Generale"],
     _without: ['data-action="hqPropose"', "agent-account-figure"]
   },
   viewCalendar: {
@@ -517,9 +517,9 @@ const views = {
     following: 1, previous: -1, backToday: false,
     dayChosen: "2045-01-03", dayLong: "martedi' 3 gennaio",
     events: [{ id: "1", title: "Consegna a Watson", text: "Al molo, mezzanotte." }],
-    haEvents: true,
+    hasEvents: true,
     next: [{ id: "1", title: "Consegna a Watson", when: "3 gen", today: true }],
-    haNext: true,
+    hasNext: true,
     // The due dates are not archived: House knows the rent, the App that has
     // the subscription knows that.
     dueDates: [
@@ -528,12 +528,12 @@ const views = {
       { key: "brainwasher", title: "Brainwasher", note: "Abbonamento mensile",
         when: "1 feb", amount: -50 }
     ],
-    haDueDates: true,
+    hasDueDates: true,
     dtWeek: 1, dtForm: false, dtActivity: [],
     dtEntry: { label: "Officina", icon: "i", note: "ripara la moto",
               closed: false, outcome: "" },
-    dtEditable: true, dtHistory: [], dtHaHistory: false,
-    _con: ['data-action="calDay"', 'data-action="dtOpen"', 'data-action="dtWithdraw"',
+    dtEditable: true, dtHistory: [], dtHasHistory: false,
+    _with: ['data-action="calDay"', 'data-action="dtOpen"', 'data-action="dtWithdraw"',
            "agent-cal-expiry", "app-calendar"],
     appCurrent: "calendar"
   },
@@ -541,26 +541,26 @@ const views = {
     viewCalendar: true, labelApp: "Calendario", iconApp: "i", canWrite: true,
     todayLong: "d", todayTime: "08:00", weekNumber: 2, headerMonth: "M",
     initials: ["L"], cells: [], following: 1, previous: -1, backToday: true,
-    dayChosen: "2045-01-08", dayLong: "g", events: [], haEvents: false,
-    next: [], haNext: false,
+    dayChosen: "2045-01-08", dayLong: "g", events: [], hasEvents: false,
+    next: [], hasNext: false,
     dtWeek: 2, dtForm: true,
     dtActivity: [{ key: "rest", label: "Riposo", icon: "i", choice: true }],
-    dtEntry: null, dtEditable: true, dtHistory: [], dtHaHistory: false,
-    _con: ['name="dtActivity"', 'name="dtNote"', 'data-action="dtSave"']
+    dtEntry: null, dtEditable: true, dtHistory: [], dtHasHistory: false,
+    _with: ['name="dtActivity"', 'name="dtNote"', 'data-action="dtSave"']
   },
   /* Closed by the master: no buttons to change it, and the outcome is read. */
   viewCalendarClosed: {
     viewCalendar: true, labelApp: "Calendario", iconApp: "i", canWrite: true,
     todayLong: "d", todayTime: "08:00", weekNumber: 3, headerMonth: "M",
     initials: [], cells: [], following: 1, previous: -1, backToday: false,
-    dayChosen: "2045-01-15", dayLong: "g", events: [], haEvents: false,
-    next: [], haNext: false,
+    dayChosen: "2045-01-15", dayLong: "g", events: [], hasEvents: false,
+    next: [], hasNext: false,
     dtWeek: 3, dtForm: false, dtActivity: [],
     dtEntry: { label: "Allenamento", icon: "i", note: "",
               closed: true, outcome: "Due giorni persi, un contatto in piu'." },
     dtEditable: false,
     dtHistory: [{ week: 2, label: "Riposo", icon: "i", outcome: "", closed: true }],
-    dtHaHistory: true,
+    dtHasHistory: true,
     _without: ['data-action="dtOpen"', 'data-action="dtWithdraw"']
   },
   viewHome: {
@@ -574,22 +574,22 @@ const views = {
       { label: "Numero di serie", value: "CR-A1B-2C3" },
       { label: "Lavori aperti", value: 3 }
     ],
-    haNotifications: true,
+    hasNotifications: true,
     notifications: [
       { genre: "missed", icon: "i", title: "Rogue", text: "Chiamata persa",
-        ora: "01:52", app: "messages", number: "555-0001",
+        time: "01:52", app: "messages", number: "555-0001",
         action: "openConversation", new: true },
       { genre: "income", icon: "i", title: "Accreditati 2400 eb",
-        text: "Lavoro Watson", ora: "00:41", app: "bank", action: "openApp" },
+        text: "Lavoro Watson", time: "00:41", app: "bank", action: "openApp" },
       { genre: "master", icon: "i", title: "Recupero dati", text: "Lavori",
-        ora: "IERI", app: "jobs", action: "openApp" }
+        time: "IERI", app: "jobs", action: "openApp" }
     ],
     notRead: 3, howManyApp: 8,
     app: [{ key: "contacts", icon: "i", label: "Contatti", count: 2 }],
     installed: [{ key: "ncpd", icon: "i", label: "NCPD" }],
     numberSystem: "555-0142", agentInternal: true,
     archive: 42, archiveLimit: 300, archivePercent: 14,
-    log: [{ ora: "02:04", alarm: false, text: "messaggio in entrata" }], haLog: true
+    log: [{ time: "02:04", alarm: false, text: "messaggio in entrata" }], hasLog: true
   },
   viewHomeApp: {
     viewHome: true, scanlines: false,
@@ -598,7 +598,7 @@ const views = {
     specifiche: [], notRead: 0, howManyApp: 2,
     app: [{ key: "messages", icon: "i", label: "Messaggi", count: 0 }],
     installed: [{ key: "ziggurat", icon: "i", label: "Ziggurat" }],
-    log: [], haLog: false, notifications: [], haNotifications: false
+    log: [], hasLog: false, notifications: [], hasNotifications: false
   },
   viewHomeSystem: {
     viewHome: true, scanlines: true,
@@ -608,14 +608,14 @@ const views = {
     numberSystem: "555-0142", agentInternal: false, gps: true,
     archive: 300, archiveLimit: 300, archivePercent: 100,
     log: [
-      { ora: "02:04", alarm: false, text: "messaggio in entrata" },
-      { ora: "01:31", alarm: true, text: "chiamata in uscita" }
+      { time: "02:04", alarm: false, text: "messaggio in entrata" },
+      { time: "01:31", alarm: true, text: "chiamata in uscita" }
     ],
-    haLog: true, notifications: [], haNotifications: false
+    hasLog: true, notifications: [], hasNotifications: false
   },
   viewDestroyed: { priceAgent: 100, eddies: 500, canRepair: true },
   viewCall: {
-    _con: ['data-action="answerCall"', 'agent-call-round'],
+    _with: ['data-action="answerCall"', 'agent-call-round'],
     call: {
       name: "Rogue", number: "555-0001", labelNumber: "555-0001",
       initials: "RO", inProgress: false, fromReply: true,
@@ -632,12 +632,12 @@ const views = {
     },
     // During a call you can add people and send it to the background.
     canAdd: true,
-    _con: ['data-action="callToBackground"', 'data-action="callAdd"']
+    _with: ['data-action="callToBackground"', 'data-action="callAdd"']
   },
   /* A call with several parties: who is in and who is still ringing. */
   viewCallGroup: {
     viewCall: true,
-    _con: ['agent-call-people', 'data-action="callInvite"', 'name="invite-555-0003"'],
+    _with: ['agent-call-people', 'data-action="callInvite"', 'name="invite-555-0003"'],
     call: {
       name: "La banda", group: true, labelNumber: "", initials: "LA",
       inProgress: true, fromReply: false,
@@ -648,25 +648,25 @@ const views = {
       ]
     },
     canAdd: true,
-    invite: true, haInvitable: true,
+    invite: true, hasInvitable: true,
     invitable: [{ number: "555-0003", name: "Falco" }]
   },
   /* The call in the background: the strip at the top and the phone usable. */
   viewHomeWithCall: {
     viewHome: true,
-    _con: ['data-action="callOpen"', "agent-call-banner"],
+    _with: ['data-action="callOpen"', "agent-call-banner"],
     callBar: { name: "Rogue", group: false, howMany: 2, durationText: "01:04" },
     page: 0, pageDashboard: true, pageApp: false, pageSystem: false,
     track: "translateX(-0%)", pages: [{ index: 0, active: true }],
     dateLong: "VEN 08 AGO", handle: "Zero", nameUnder: "Anastasia",
-    device: [], notifications: [], haNotifications: false, notRead: 0,
+    device: [], notifications: [], hasNotifications: false, notRead: 0,
     app: [], installed: [], howManyApp: 0,
     numberSystem: "555-0142", agentInternal: false, archive: 0,
-    archiveLimit: 300, archivePercent: 0, log: [], haLog: false
+    archiveLimit: 300, archivePercent: 0, log: [], hasLog: false
   },
   viewMessages: {
     // The new-number field is closed: it opens with the button at the bottom.
-    _con: ['data-action="composer"', "agent-search", 'data-action="filterMsg"', "agent-dot"],
+    _with: ['data-action="composer"', "agent-search", 'data-action="filterMsg"', "agent-dot"],
     _without: ['data-action="groupNew"'],
     empty: false,
     search: "",
@@ -683,7 +683,7 @@ const views = {
     ]
   },
   viewMessagesComposer: {
-    _con: ['data-action="groupNew"', 'name="composto"'],
+    _with: ['data-action="groupNew"', 'name="composto"'],
     viewMessages: true,
     empty: true,
     search: "",
@@ -694,18 +694,18 @@ const views = {
   viewConversation: {
     numberOther: "555-0001", keyThread: "555-0001",
     reachable: true, inContacts: false, empty: false, hidden: false,
-    entries: [{ outgoing: true, call: false, text: "hello", ora: "21:04" }]
+    entries: [{ outgoing: true, call: false, text: "hello", time: "21:04" }]
   },
   /* A money request in the thread: open it carries "Pay", closed it says so. */
   viewConversationRequest: {
-    _con: ['data-action="bankPayRequest"', "Paga {howMuch} eb", "Richiesta chiusa"],
+    _with: ['data-action="bankPayRequest"', "Paga {howMuch} eb", "Richiesta chiusa"],
     viewConversation: true,
     numberOther: "555-0001", keyThread: "555-0001",
     reachable: true, inContacts: true, empty: false, hidden: false,
     entries: [
-      { outgoing: false, call: false, text: "Ti chiedo 50 eb — birra", ora: "20:00",
+      { outgoing: false, call: false, text: "Ti chiedo 50 eb — birra", time: "20:00",
         request: { id: "r0", amount: 50, open: false } },
-      { outgoing: false, call: false, text: "Ti chiedo 300 eb — garage", ora: "21:04",
+      { outgoing: false, call: false, text: "Ti chiedo 300 eb — garage", time: "21:04",
         request: { id: "r1", amount: 300, open: true } }
     ]
   },
@@ -715,43 +715,43 @@ const views = {
     viewConversation: true,
     numberOther: "555-0001", keyThread: "555-0001",
     reachable: true, inContacts: false, empty: false, hidden: true,
-    entries: [{ outgoing: false, call: true, text: "??? sta chiamando Zero.", ora: "03:12" }]
+    entries: [{ outgoing: false, call: true, text: "??? sta chiamando Zero.", time: "03:12" }]
   },
   // In a group there is nothing to call and nothing to save to contacts:
   // there is the exit. The others' bubbles carry the name of who spoke.
   viewConversationGroup: {
-    _con: ['data-action="groupLeave"', 'agent-bubble-sender', 'agent-group-members'],
+    _with: ['data-action="groupLeave"', 'agent-bubble-sender', 'agent-group-members'],
     _without: ['data-action="call"', 'data-action="saveContact"'],
     viewConversation: true,
     group: true, keyThread: "g:abc123", numberOther: "",
     labelApp: "La banda", reachable: true, empty: false, hidden: false,
     membersText: "Tu, Rogue, Kiwi", howManyMembers: 3,
     members: [
-      { number: "555-0142", io: true, name: "Tu" },
-      { number: "555-0001", io: false, name: "Rogue" }
+      { number: "555-0142", me: true, name: "Tu" },
+      { number: "555-0001", me: false, name: "Rogue" }
     ],
     entries: [
-      { outgoing: false, call: false, sender: "Rogue", text: "si parte", ora: "21:04" },
-      { outgoing: true, call: false, sender: "", text: "incoming", ora: "21:05" }
+      { outgoing: false, call: false, sender: "Rogue", text: "si parte", time: "21:04" },
+      { outgoing: true, call: false, sender: "", text: "incoming", time: "21:05" }
     ]
   },
   viewNewGroup: {
-    _con: ['data-action="groupCreate"', 'name="groupM-555-0001"'],
+    _with: ['data-action="groupCreate"', 'name="groupM-555-0001"'],
     candidates: [
       { number: "555-0001", name: "Rogue", concealed: false },
       { number: "555-0003", name: "Kiwi", concealed: false }
     ],
-    haCandidates: true,
-    excluded: ["Fixer"], haExcluded: true
+    hasCandidates: true,
+    excluded: ["Fixer"], hasExcluded: true
   },
   viewNewGroupWithoutContacts: {
     viewNewGroup: true,
-    candidates: [], haCandidates: false, excluded: [], haExcluded: false
+    candidates: [], hasCandidates: false, excluded: [], hasExcluded: false
   },
   /* Phone: one App, three tabs. The keypad is the one that opens first,
      and the letters under the digits must be there. */
   viewPhone: {
-    _con: ['data-action="digit"', "agent-button-letters", 'data-action="phoneSheet"'],
+    _with: ['data-action="digit"', "agent-button-letters", 'data-action="phoneSheet"'],
     sheetKeypad: true, sheetRecent: false, sheetContacts: false,
     phoneSheet: "keypad",
     phoneSheets: [
@@ -759,7 +759,7 @@ const views = {
       { key: "recent", icon: "i", label: "Recenti", active: false, count: 2 },
       { key: "contacts", icon: "i", label: "Contatti", active: false }
     ],
-    composto: "5550001",
+    dialled: "5550001",
     buttons: [{ figure: "1", letters: "" }, { figure: "2", letters: "ABC" }]
   },
   /* In the recents a hidden number is not written, as in every other view. */
@@ -775,19 +775,19 @@ const views = {
       { idCall: "b", number: "555-0002", name: "???", labelNumber: "",
         hidden: true, outcome: "missed", missed: true, group: false, icon: "i", when: "08/08 · 03:12" }
     ],
-    haRecent: true
+    hasRecent: true
   },
   viewPhoneRecentEmpty: {
     viewPhone: true,
     sheetKeypad: false, sheetRecent: true, sheetContacts: false,
-    phoneSheet: "recent", phoneSheets: [], recent: [], haRecent: false
+    phoneSheet: "recent", phoneSheets: [], recent: [], hasRecent: false
   },
   /* The contacts inside Phone: the search, the add button, and a hidden
      number that appears nowhere. */
   viewPhoneContacts: {
     viewPhone: true,
     _forbidden: ["555-0002"],
-    _con: ['data-action="new"', 'data-app="contacts"', "agent-search", 'data-action="openContact"'],
+    _with: ['data-action="new"', 'data-app="contacts"', "agent-search", 'data-action="openContact"'],
     sheetKeypad: false, sheetRecent: false, sheetContacts: true,
     phoneSheet: "contacts", phoneSheets: [], showContacts: true,
     onlyFavorites: false, search: "", emptyContacts: "Rubrica vuota.",
@@ -795,7 +795,7 @@ const views = {
       { id: "1", name: "Rogue", initial: "R", number: "555-0001", under: "555-0001", callable: true, hidden: false },
       { id: "2", name: "???", initial: "?", number: "555-0002", under: "", callable: true, hidden: true }
     ],
-    haContacts: true
+    hasContacts: true
   },
   /* The favorites are the same list filtered: no search, no add button —
      a favorite is marked from a contact sheet. */
@@ -810,19 +810,19 @@ const views = {
       { id: "1", name: "Rogue", initial: "R", number: "555-0001", under: "555-0001",
         callable: true, hidden: false, favorite: true }
     ],
-    haContacts: true
+    hasContacts: true
   },
   viewPhoneFavoritesEmpty: {
     viewPhone: true,
     sheetFavorites: true, phoneSheet: "favorites", phoneSheets: [],
     showContacts: true, onlyFavorites: true, search: "",
-    emptyContacts: "Nessun preferito.", contacts: [], haContacts: false
+    emptyContacts: "Nessun preferito.", contacts: [], hasContacts: false
   },
   /* A contact sheet: the three round commands, the data, the history. On a
      contact already saved the button is "edit", not "save". */
   viewPhoneSheet: {
     viewPhone: true,
-    _con: ['data-action="closeContact"', 'data-action="contactFavorite"',
+    _with: ['data-action="closeContact"', 'data-action="contactFavorite"',
            'data-action="edit"', "agent-contact-controls"],
     sheetContact: true, phoneSheet: "contacts", phoneSheets: [],
     contact: {
@@ -831,7 +831,7 @@ const views = {
       inContacts: true, favorite: true,
       rows: [{ label: "Numero", value: "555-0001" }],
       history: [{ outcome: "missed", missed: true, icon: "i", label: "Chiamata persa", when: "08/08 · 03:12" }],
-      haHistory: true
+      hasHistory: true
     }
   },
   /* On a hidden number the sheet does not write the digits, does not offer
@@ -844,50 +844,50 @@ const views = {
     contact: {
       number: "555-0002", hidden: true, name: "???", initial: "?",
       under: "", notes: "", id: "", inContacts: false, favorite: false,
-      rows: [], history: [], haHistory: false
+      rows: [], history: [], hasHistory: false
     }
   },
   viewGladiator: {
-    appCurrent: "gladiator", _con: ["app-gladiator"],
-    composto: "", stake: "", agentInternal: true,
-    gladiator: null, candidates: [], haCandidates: false,
-    balance: { duels: 0, won: 0, lost: 0 }, haHistory: false, history: [],
+    appCurrent: "gladiator", _with: ["app-gladiator"],
+    dialled: "", stake: "", agentInternal: true,
+    gladiator: null, candidates: [], hasCandidates: false,
+    balance: { duels: 0, won: 0, lost: 0 }, hasHistory: false, history: [],
     challenge: { inIncoming: true, name: "Rogue", friendly: false,
              labelMode: "Classificata", stake: "" }
   },
   viewGladiatorWithoutChallenge: {
-    viewGladiator: true, composto: "", stake: "", agentInternal: false, challenge: null,
-    _con: ['data-action="gladiatorChange"', 'data-action="challenge"', 'name="stake"', "agent-step done"],
+    viewGladiator: true, dialled: "", stake: "", agentInternal: false, challenge: null,
+    _with: ['data-action="gladiatorChange"', 'data-action="challenge"', 'name="stake"', "agent-step done"],
     _without: ['name="gladiator"'],
     gladiator: { id: "g", name: "Ronin", image: "r.png",
                   wounds: 40, armor: 11, ref: 8, body: 8 },
-    candidates: [{ id: "g", name: "Ronin", chosen: true }], haCandidates: true, glChoose: false,
+    candidates: [{ id: "g", name: "Ronin", chosen: true }], hasCandidates: true, glChoose: false,
     transfer: { recipients: [], empty: false, chosen: { name: "Kiwi", initial: "K" } },
-    balance: { duels: 4, won: 3, lost: 1 }, haHistory: true,
+    balance: { duels: 4, won: 3, lost: 1 }, hasHistory: true,
     history: [{ id: "1", opponent: "Kiwi", won: true, round: 5,
                 labelMode: "Classificata", when: "08/08" }]
   },
   // Gladiator linked, nobody chosen to challenge: no challenge buttons.
   viewGladiatorWho: {
-    viewGladiator: true, composto: "", stake: "", agentInternal: false, challenge: null,
-    _con: ['data-action="transferTo"', "agent-step off"],
+    viewGladiator: true, dialled: "", stake: "", agentInternal: false, challenge: null,
+    _with: ['data-action="transferTo"', "agent-step off"],
     _without: ['data-action="challenge"'],
     gladiator: { id: "g", name: "Ronin", image: "r.png", wounds: 40, armor: 11, ref: 8 },
     candidates: [], glChoose: false,
     transfer: { recipients: [{ number: "555-0001", name: "Rogue", initial: "R", under: "555-0001" }],
              empty: false, chosen: null },
-    balance: { duels: 0, won: 0, lost: 0 }, haHistory: false, history: []
+    balance: { duels: 0, won: 0, lost: 0 }, hasHistory: false, history: []
   },
 
   viewGladiatorWithoutSheet: {
-    viewGladiator: true, composto: "", stake: "", agentInternal: false, challenge: null,
+    viewGladiator: true, dialled: "", stake: "", agentInternal: false, challenge: null,
     gladiator: null, candidates: [{ id: "g", name: "Ronin", chosen: false }], glChoose: true,
-    haCandidates: true, balance: { duels: 0, won: 0, lost: 0 },
-    haHistory: false, history: [],
+    hasCandidates: true, balance: { duels: 0, won: 0, lost: 0 },
+    hasHistory: false, history: [],
     _without: ['data-action="challenge"']
   },
   viewFortify: {
-    appCurrent: "fortify", _con: ["app-fortify", "agent-fortify-hp", 'data-action="fortifyUse"'],
+    appCurrent: "fortify", _with: ["app-fortify", "agent-fortify-hp", 'data-action="fortifyUse"'],
     _without: ['data-action="fortifyCover"'],
     target: "", marking: { target: "Portiera d'auto", hp: "25", when: "21:04" },
     covers: [], fortifyHistory: [
@@ -898,7 +898,7 @@ const views = {
   /* No mark: the rulebook covers with their HP, to tap. */
   viewFortifyCovers: {
     appCurrent: "fortify", viewFortify: true,
-    _con: ['data-action="fortifyCover"', 'data-cover="engine"', "agent-fortify-cover choice",
+    _with: ['data-action="fortifyCover"', 'data-cover="engine"', "agent-fortify-cover choice",
            'data-action="fortifyScan"'],
     target: "Blocco motore", marking: null, fortifyHistory: [],
     covers: [
@@ -910,10 +910,10 @@ const views = {
   /* --- the Apps of the DLC "All about Agents" ---------------------- */
 
   viewAlex: {
-    appCurrent: "alex", _con: ["app-alex", "agent-search", 'data-action="alexRoll"', "agent-alex-source",
+    appCurrent: "alex", _with: ["app-alex", "agent-search", 'data-action="alexRoll"', "agent-alex-source",
       'data-action="alexClear"'],
     viewAlex: true, search: "watson", alexBonus: 3, alexBig: true,
-    alexHaDb: true, alexSearched: true, alexHowMany: 3, alexSources: "Database Urbano · Garden",
+    alexHasDb: true, alexSearched: true, alexHowMany: 3, alexSources: "Database Urbano · Garden",
     alexResults: [
       { source: "Database Urbano", icon: "i", name: "Afterlife", row: "Locali · Watson", text: "Il bar dei solitari." },
       { source: "Database Urbano", icon: "i", name: "Watson", row: "Zone", text: "Distretto nord." },
@@ -925,10 +925,10 @@ const views = {
      and the last roll with the DV scale. */
   viewAlexOpening: {
     appCurrent: "alex", viewAlex: true, search: "",
-    _con: ['data-action="alexShortcut"', 'data-category="venues"', 'data-text="afterlife"',
+    _with: ['data-action="alexShortcut"', 'data-category="venues"', 'data-text="afterlife"',
            "agent-alex-threshold passed", 'data-action="home"'],
     _without: ['data-action="alexClear"'],
-    alexBonus: 2, alexHaDb: true, alexSearched: false, alexHowMany: 0, alexSources: "",
+    alexBonus: 2, alexHasDb: true, alexSearched: false, alexHowMany: 0, alexSources: "",
     alexResults: [], alexTooMany: false,
     alexCategories: [{ key: "venues", name: "Locali", account: 4, active: false }],
     alexRecent: [{ text: "afterlife" }],
@@ -937,15 +937,15 @@ const views = {
   },
   viewAlexWithoutDb: {
     appCurrent: "alex", viewAlex: true, search: "",
-    alexBonus: 2, alexHaDb: false, alexSearched: false,
+    alexBonus: 2, alexHasDb: false, alexSearched: false,
     alexHowMany: 0, alexSources: "", alexResults: [], alexTooMany: false
   },
   viewZpost: {
     // The list no longer carries the form: writing has a screen of its own.
-    appCurrent: "zpost", _con: ["app-zpost", 'data-action="zpostOpen"', 'data-action="zpostNew"',
+    appCurrent: "zpost", _with: ["app-zpost", 'data-action="zpostOpen"', 'data-action="zpostNew"',
       "agent-dot"],
     _without: ['data-action="zpostSend"', 'name="subject"'],
-    viewZpost: true, zpostWritten: false, composto: "",
+    viewZpost: true, zpostWritten: false, dialled: "",
     zpostTabs: [
       { key: "received", label: "In arrivo", active: true },
       { key: "sent", label: "Inviate", active: false }
@@ -959,10 +959,10 @@ const views = {
   // Writing: the contacts to choose from, the number, subject and text.
   viewZpostWrite: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
-    _con: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="composto"', "Wakako",
+    _with: ['data-action="zpostSend"', 'name="zpostContacts"', 'name="composto"', "Wakako",
       'value="Fwd: Contratto"', "testo inoltrato"],
     _without: ['data-action="zpostOpen"', "agent-zpost-to"],
-    zpostAnswer: null, haContacts: true,
+    zpostAnswer: null, hasContacts: true,
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
     zpostSubject: "Fwd: Contratto", zpostText: "testo inoltrato"
   },
@@ -970,17 +970,17 @@ const views = {
   // appears nowhere — it used to end up in the field.
   viewZpostAnswerHidden: {
     appCurrent: "zpost", viewZpost: true, zpostWrite: true,
-    _con: ['data-action="zpostSend"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
+    _with: ['data-action="zpostSend"', "agent-zpost-to", "???", 'value="Re: Lavoro"'],
     _without: ['name="composto"', 'name="zpostContacts"'],
     _forbidden: ["555-0666"],
-    zpostAnswer: { name: "???" }, haContacts: true,
+    zpostAnswer: { name: "???" }, hasContacts: true,
     zpostContacts: [{ number: "555-0001", name: "Wakako" }],
     zpostSubject: "Re: Lavoro", zpostText: ""
   },
   /* An open email: you read it, reply, and the number is not written in it. */
   viewZpostOpen: {
     appCurrent: "zpost",
-    _con: ['data-action="zpostAnswer"', 'data-action="zpostForward"', 'data-action="zpostDelete"'],
+    _with: ['data-action="zpostAnswer"', 'data-action="zpostForward"', 'data-action="zpostDelete"'],
     _without: ['data-action="zpostOpen"'],
     _forbidden: ["555-0001"],
     viewZpost: true,
@@ -991,7 +991,7 @@ const views = {
     }
   },
   viewZpostEmpty: {
-    appCurrent: "zpost", viewZpost: true, zpostWritten: true, composto: "",
+    appCurrent: "zpost", viewZpost: true, zpostWritten: true, dialled: "",
     zpostTabs: [], zpostEmpty: true, zpostList: []
   },
   // Your own post has the bin, someone else's does not; your own comment
@@ -1001,7 +1001,7 @@ const views = {
      button to write. The number never appears: the author is an @handle. */
   viewGarden: {
     appCurrent: "garden",
-    _con: ["app-garden", 'data-action="gardenHeart"', 'data-action="gardenFeed"',
+    _with: ["app-garden", 'data-action="gardenHeart"', 'data-action="gardenFeed"',
            'data-action="gardenOpen"', 'data-action="gardenWrite"', 'data-action="gardenDelete"',
            "agent-x-post", "@ez_8", "Stasera all", "fa-solid fa-heart"],
     _without: ['name="text"', 'name="gardenComment"'],
@@ -1017,7 +1017,7 @@ const views = {
   // Someone else's post: no bin, heart off.
   viewGardenOthers: {
     appCurrent: "garden", viewGarden: true, gardenFeed: true, gardenCanWrite: true, gardenEmpty: false,
-    _con: ['data-action="gardenOpen"', "fa-regular fa-heart"],
+    _with: ['data-action="gardenOpen"', "fa-regular fa-heart"],
     _without: ['data-action="gardenDelete"'],
     gardenSheets: [],
     gardenEntries: [
@@ -1029,13 +1029,13 @@ const views = {
   // to reply at the bottom.
   viewGardenOpen: {
     appCurrent: "garden", viewGarden: true, gardenOpen: true, gardenCanWrite: true,
-    _con: ['data-action="gardenComment"', 'name="gardenComment"', 'data-comment="c1"',
+    _with: ['data-action="gardenComment"', 'name="gardenComment"', 'data-comment="c1"',
            "In risposta a", "Ci vediamo dentro.", 'data-action="gardenOpen" data-id=""'],
     _without: ['data-comment="c2"', 'data-action="gardenWrite"'],
     gardenChars: 280,
     gardenPost: { id: "1", author: "EZ-8", handle: "@ez_8", initial: "E", text: "Stasera all'Atlantis.",
                   hearts: 3, on: false, mine: false, replies: 2, data: "08/08 01:12" },
-    gardenHaReplies: true,
+    gardenHasReplies: true,
     gardenReplies: [
       { id: "c1", author: "Zero", handle: "@zero", initial: "Z", text: "Ci vediamo dentro.", when: "01:20", mine: true },
       { id: "c2", author: "Nix", handle: "@nix", initial: "N", text: "Quanto paga?", when: "01:22", mine: false }
@@ -1044,7 +1044,7 @@ const views = {
   // Writing: a screen of its own with the counter, and the button starts off.
   viewGardenWrite: {
     appCurrent: "garden", viewGarden: true, gardenWrite: true, gardenCanWrite: true,
-    _con: ['name="text"', 'maxlength="280"', 'data-counter="garden"', 'data-needs-text="garden" disabled',
+    _with: ['name="text"', 'maxlength="280"', 'data-counter="garden"', 'data-needs-text="garden" disabled',
            'data-action="gardenPublish"', "@zero"],
     _without: ['data-action="gardenFeed"'],
     gardenChars: 280,
@@ -1057,7 +1057,7 @@ const views = {
   },
   viewBangme: {
     appCurrent: "bangme",
-    _con: ["app-bangme", 'data-action="transferAmount"', 'data-action="bangSend"', "Invia 200 eb a Rogue",
+    _with: ["app-bangme", 'data-action="transferAmount"', 'data-action="bangSend"', "Invia 200 eb a Rogue",
            "data-transfer-amount", "agent-step done", "Sul conto ti restano", 'data-balance="4000"'],
     _without: ['data-action="transferNumber"'],
     viewBangme: true, eddies: 4000, eddiesKnown: true,
@@ -1071,7 +1071,7 @@ const views = {
   // hidden number stays only in data-number.
   viewBangmeToWho: {
     viewBangme: true, appCurrent: "bangme", eddies: 4000, eddiesKnown: true,
-    _con: ['data-action="transferTo"', 'data-action="transferNumber"', "agent-step off"],
+    _with: ['data-action="transferTo"', 'data-action="transferNumber"', "agent-step off"],
     _without: ['data-action="bangSend"', 'data-action="transferAmount"'],
     _forbidden: ["555-0666"],
     transfer: { ask: false, recipients: [
@@ -1082,7 +1082,7 @@ const views = {
   },
 
   viewHustool: {
-    appCurrent: "hustool", _con: ["app-hustool", 'data-action="husJob"', 'data-work="row"',
+    appCurrent: "hustool", _with: ["app-hustool", 'data-action="husJob"', 'data-work="row"',
       "agent-hus-outcome", "agent-hus-phrase"],
     viewHustool: true, husPay: 10, husMinutes: 30, husEmpty: false, husTotal: 20,
     husOffers: [
@@ -1100,7 +1100,7 @@ const views = {
   /* Trouble: the outcome tints the box, and the master sees it in the console. */
   viewHustoolTrouble: {
     appCurrent: "hustool", viewHustool: true, husPay: 10, husMinutes: 30,
-    _con: ["agent-hus-outcome  trouble"],
+    _with: ["agent-hus-outcome  trouble"],
     husEmpty: false, husTotal: 10, husOffers: [],
     husLast: { name: "Consegnare un pacco", outcome: "Concluso, con dei guai", phrase: "Pagato, ma...",
       payText: "+10 eb", bad: false, trouble: true, when: "08/08 11:04" },
@@ -1108,12 +1108,12 @@ const views = {
   },
   viewHustoolEmpty: {
     appCurrent: "hustool", viewHustool: true, husPay: 10, husMinutes: 30,
-    _con: ['data-action="husJob"'], _without: ["agent-hus-outcome"],
+    _with: ['data-action="husJob"'], _without: ["agent-hus-outcome"],
     husEmpty: true, husTotal: 0, husHistory: [], husLast: null,
     husOffers: [{ key: "row", name: "Fila" }]
   },
   viewRoachWaiting: {
-    appCurrent: "roachrace", _con: ["app-roachrace", 'data-action="roachBet"', "data-roach-account", 'data-roach-how-many="0"', "data-roach-tot"],
+    appCurrent: "roachrace", _with: ["app-roachrace", 'data-action="roachBet"', "data-roach-account", 'data-roach-how-many="0"', "data-roach-tot"],
     _without: ['data-action="roachOpen"', "disabled"],
     viewRoach: true, roachWaiting: true, roachCanBet: true, roachSeconds: 42,
     roachOpenFrom: "Zero", roachRows: [
@@ -1121,31 +1121,31 @@ const views = {
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
     ],
     roachTot: 4, roachPlayers: 1, roachHaveBetOn: true, roachMy: "Blattarella",
-    roachRaces: 3, roachWon: 1, roachHaRanking: true,
-    roachRanking: [{ name: "Zero", races: 3, won: 1, io: true }]
+    roachRaces: 3, roachWon: 1, roachHasRanking: true,
+    roachRanking: [{ name: "Zero", races: 3, won: 1, me: true }]
   },
   viewRoachClosed: {
-    appCurrent: "roachrace", _con: ["disabled"],
+    appCurrent: "roachrace", _with: ["disabled"],
     viewRoach: true, roachWaiting: true, roachCanBet: false, roachSeconds: 3,
     roachOpenFrom: "Zero", roachRows: [
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
     ],
     roachTot: 4, roachPlayers: 1, roachHaveBetOn: false,
-    roachRaces: 0, roachWon: 0, roachHaRanking: false, roachRanking: []
+    roachRaces: 0, roachWon: 0, roachHasRanking: false, roachRanking: []
   },
   viewRoachRace: {
-    appCurrent: "roachrace", _con: ['data-lane="0"', "--roach-pos: 0.420"],
+    appCurrent: "roachrace", _with: ['data-lane="0"', "--roach-pos: 0.420"],
     _without: ['data-action="roachOpen"', 'data-action="roachBet"'],
     viewRoach: true, roachRace: true, roachRows: [
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
     ],
     roachHaveBetOn: true, roachMy: "Blattarella",
-    roachRaces: 3, roachWon: 1, roachHaRanking: false, roachRanking: []
+    roachRaces: 3, roachWon: 1, roachHasRanking: false, roachRanking: []
   },
   viewRoachFinished: {
-    appCurrent: "roachrace", _con: ['data-action="roachOpen"', "agent-roach-incoming"],
+    appCurrent: "roachrace", _with: ['data-action="roachOpen"', "agent-roach-incoming"],
     viewRoach: true, roachFinished: true, roachRows: [
       { index: 0, name: "Blattarella", color: "#ff5f9e", howMany: 7, mine: true, spot: 2, pos: "0.420" },
       { index: 1, name: "Glitch", color: "#ff7a1a", howMany: 4, mine: false, spot: 1, pos: "0.610" }
@@ -1156,21 +1156,21 @@ const views = {
     ], roachPodium: [], roachFirst: "Glitch",
     roachTot: 4, roachPlayers: 1, roachHaveBetOn: true, roachHaveWon: false,
     roachMy: "Blattarella", roachMySpot: 2,
-    roachRaces: 3, roachWon: 1, roachHaRanking: false, roachRanking: []
+    roachRaces: 3, roachWon: 1, roachHasRanking: false, roachRanking: []
   },
   viewRoachBlank: {
-    appCurrent: "roachrace", _con: ['data-action="roachOpen"'],
+    appCurrent: "roachrace", _with: ['data-action="roachOpen"'],
     _without: ["data-roach-account", "data-lane"],
     viewRoach: true, roachNo: true, roachRaces: 0, roachWon: 0,
-    roachHaRanking: false, roachRanking: []
+    roachHasRanking: false, roachRanking: []
   },
   viewWatchbox: {
-    appCurrent: "watchbox", _con: ["app-watchbox", 'data-action="watchStart"'],
+    appCurrent: "watchbox", _with: ["app-watchbox", 'data-action="watchStart"'],
     viewWatchbox: true, watchInternal: false, watchSide: 20, watchDv: 13,
     watchMinutes: 5, watchRoom: "", watchEnabled: false, watch: null
   },
   viewWatchboxActive: {
-    appCurrent: "watchbox", _con: ['data-action="watchTurnOff"', "agent-watch-map", "agent-watch-cell on",
+    appCurrent: "watchbox", _with: ['data-action="watchTurnOff"', "agent-watch-map", "agent-watch-cell on",
       "agent-watch-alarm", "Passi nel corridoio"],
     _without: ['data-action="watchStart"'],
     viewWatchbox: true, watchInternal: false, watchSide: 20, watchDv: 13,
@@ -1194,7 +1194,7 @@ const views = {
     watchMinutes: 5, watchRoom: "", watchEnabled: false, watch: null
   },
   viewBrainwasher: {
-    appCurrent: "brainwasher", _con: ["app-brainwasher", 'data-action="bwSession"'],
+    appCurrent: "brainwasher", _with: ["app-brainwasher", 'data-action="bwSession"'],
     viewBrainwasher: true, bwDays: 7, bwDone: 4, bwPercent: 57,
     bwComplete: false, bwTodayDone: false, bwOutcome: null, bwFirst: false,
     bwSessions: [
@@ -1204,7 +1204,7 @@ const views = {
     ]
   },
   viewBrainwasherComplete: {
-    appCurrent: "brainwasher", _con: ['data-action="bwClose"'],
+    appCurrent: "brainwasher", _with: ['data-action="bwClose"'],
     _without: ['data-action="bwSession"'],
     viewBrainwasher: true, bwDays: 7, bwDone: 7, bwPercent: 100,
     bwComplete: true, bwTodayDone: true, bwOutcome: "first", bwFirst: true,
@@ -1216,7 +1216,7 @@ const views = {
      trace of the made-up version. */
   viewElflinesCreate: {
     appCurrent: "elflines",
-    _con: ["data-elo-create", 'data-action="eloCreate"', 'name="eloName"', 'name="eloStat-int"',
+    _with: ["data-elo-create", 'data-action="eloCreate"', 'name="eloName"', 'name="eloStat-int"',
            'name="eloStat-emp"', '<option value="3" >3</option>', '<option value="8" >8</option>',
            'data-elo-count="stat"', 'data-elo-count="skill"', 'name="eloStone"',
            'name="eloSkill-elvish"', 'name="eloSkill-magic" disabled', "data-elo-hp", 'data-action="eloCancel"'],
@@ -1237,17 +1237,17 @@ const views = {
   /* An account of the made-up version: no sheet, the notice and the button
      to recreate it. */
   viewElflinesOld: {
-    appCurrent: "elflines", _con: ['data-action="eloNew"', "Account da rifare"],
+    appCurrent: "elflines", _with: ['data-action="eloNew"', "Account da rifare"],
     _without: ["agent-elo-stat", 'data-action="eloSheet"'],
     viewElflines: true, eloLinked: false, eloOld: true, eloRequirements: "visor"
   },
   viewElflinesEmpty: {
-    appCurrent: "elflines", _con: ['data-action="eloNew"', "visor"],
+    appCurrent: "elflines", _with: ['data-action="eloNew"', "visor"],
     viewElflines: true, eloLinked: false, eloOld: false, eloRequirements: "visor"
   },
   viewElflines: {
     appCurrent: "elflines",
-    _con: ["app-elflines", 'data-action="eloSheet"', 'data-sheet="magic"', "agent-elo-stat-entry",
+    _with: ["app-elflines", 'data-action="eloSheet"', 'data-sheet="magic"', "agent-elo-stat-entry",
            'data-action="eloRankUpOpen"', 'data-action="eloDeath"', 'data-action="eloHp"',
            "Daeric", "Bowmaster", "&#123;Nature", "Night City Airgap", "Razorfire Caverns",
            'data-action="eloRankDown"', 'data-action="eloSubscription"'],
@@ -1264,7 +1264,7 @@ const views = {
   /* Going up at Rank 3 and below: one STAT, the others off if already at 10. */
   viewElflinesRankUpStat: {
     appCurrent: "elflines",
-    _con: ['data-action="eloRankUp" data-stat="ref"', "disabled", "Al Rango 3"],
+    _with: ['data-action="eloRankUp" data-stat="ref"', "disabled", "Al Rango 3"],
     _without: ['data-action="eloRankUpOpen">\n        <i class="fa-solid fa-arrow-up">', "data-elo-two"],
     viewElflines: true, eloLinked: true, eloInElf: true, canWrite: true,
     elo: { name: "Nyx", rank: 2, rankMax: 10, title: "", aims: "Bladedancer" },
@@ -1276,7 +1276,7 @@ const views = {
   /* From Rank 4: one x2 skill, or two normal ones ticked. */
   viewElflinesRankUpSkill: {
     appCurrent: "elflines",
-    _con: ['data-action="eloRankUp" data-skill="bow"', "data-elo-two", 'name="eloTwo" value="perception"', "6→8"],
+    _with: ['data-action="eloRankUp" data-skill="bow"', "data-elo-two", 'name="eloTwo" value="perception"', "6→8"],
     _without: ["data-stat="],
     viewElflines: true, eloLinked: true, eloInElf: true, canWrite: true,
     elo: { name: "Nyx", rank: 4, rankMax: 10, title: "Bladedancer" },
@@ -1286,7 +1286,7 @@ const views = {
                single: [{ key: "perception", name: "Percezione", level: 2, after: 4 }] }
   },
   viewElflinesSick: {
-    appCurrent: "elflines", _con: ['data-action="eloHeal"', "sick", "Revive"],
+    appCurrent: "elflines", _with: ['data-action="eloHeal"', "sick", "Revive"],
     viewElflines: true, eloLinked: true, eloInElf: true, canWrite: true,
     elo: { name: "Bur", rank: 2, rankMax: 10, sickness: true },
     eloTax: "2.000",
@@ -1295,7 +1295,7 @@ const views = {
     eloSubscription: { included: true, text: "Compreso" }
   },
   viewElflinesSkill: {
-    appCurrent: "elflines", _con: ["agent-elo-skill-base", "Tiro con l", "×2", "agent-elo-fold"],
+    appCurrent: "elflines", _with: ["agent-elo-skill-base", "Tiro con l", "×2", "agent-elo-fold"],
     viewElflines: true, eloLinked: true, eloInSkill: true, canWrite: true,
     elo: { name: "Daeric", rank: 4, rankMax: 10 },
     eloSkillUsed: [{ key: "bow", name: "Tiro con l'Arco", stat: "RIF", level: 8, base: 18, x2: true, grown: true }],
@@ -1303,7 +1303,7 @@ const views = {
   },
   viewElflinesBackpack: {
     appCurrent: "elflines",
-    _con: ['data-action="eloBuy" data-key="bow"', 'data-action="eloTakeOff" data-key="arrow"',
+    _with: ['data-action="eloBuy" data-key="bow"', 'data-action="eloTakeOff" data-key="arrow"',
            'data-action="eloBuyGp" data-eb="20"', 'name="eloGoldAmount"', "/10", "Speedheal"],
     viewElflines: true, eloLinked: true, eloInBackpack: true, canWrite: true,
     elo: { name: "Daeric", rank: 4, rankMax: 10, gold: "180" },
@@ -1317,7 +1317,7 @@ const views = {
   /* La magia sintonizzata, in modo «evolvi»: un «tieni» per incantesimo. */
   viewElflinesMagic: {
     appCurrent: "elflines",
-    _con: ["Zazzowavinfizz", 'data-action="eloEvolve" data-key="miasmaWave"', "upgraded",
+    _with: ["Zazzowavinfizz", 'data-action="eloEvolve" data-key="miasmaWave"', "upgraded",
            'data-action="eloStones" data-parcel="10"', 'data-action="eloBreach"', 'data-action="eloCorrupted"'],
     _without: ['data-action="eloAttune"', 'data-action="eloUpgrade"'],
     viewElflines: true, eloLinked: true, eloInMagic: true, canWrite: true,
@@ -1328,7 +1328,7 @@ const views = {
     eloMagicEvolve: true
   },
   viewElflinesMagicWithout: {
-    appCurrent: "elflines", _con: ['data-action="eloAttune"', "Nessuna Pietra"],
+    appCurrent: "elflines", _with: ['data-action="eloAttune"', "Nessuna Pietra"],
     _without: ['data-action="eloEvolve"', 'data-action="eloCorrupted"'],
     viewElflines: true, eloLinked: true, eloInMagic: true, canWrite: true,
     elo: { name: "ElfYou", rank: 0, rankMax: 10 },
@@ -1336,16 +1336,16 @@ const views = {
   },
   viewElflinesForm: {
     appCurrent: "elflines",
-    _con: ['data-action="eloSave"', 'name="eloField"', 'value="Autumn Palace" selected', 'data-action="eloRemove"'],
+    _with: ['data-action="eloSave"', 'name="eloField"', 'value="Autumn Palace" selected', 'data-action="eloRemove"'],
     _without: ['name="eloStat-', 'name="eloAims"'],
-    viewElflines: true, eloLinked: true, eloForm: true, eloHaTitle: true,
+    viewElflines: true, eloLinked: true, eloForm: true, eloHasTitle: true,
     eloName: "Daeric", eloElfline: "",
     eloFields: [{ value: "Elfhold", label: "Elfhold" }, { value: "Autumn Palace", label: "Autumn Palace", chosen: true }]
   },
   viewBigIaaa: {
-    appCurrent: "bigiaaa", _con: ["app-bigiaaa", 'data-action="iaaaToggle"'],
+    appCurrent: "bigiaaa", _with: ["app-bigiaaa", 'data-action="iaaaToggle"'],
     viewBigIaaa: true, iaaaOn: true, iaaaBonus: 3, iaaaBase: 2, iaaaBig: 3,
-    _con: ["agent-iaaa-log", "Ricerca «afterlife»", "agent-entry off"],
+    _with: ["agent-iaaa-log", "Ricerca «afterlife»", "agent-entry off"],
     iaaaTelemetry: [
       { icon: "i", text: "Ricerca «afterlife»", when: "08/08 21:04", off: false },
       { icon: "i", text: "Rubrica sincronizzata · 4 contatti", when: "", off: false },
@@ -1355,7 +1355,7 @@ const views = {
   /* Sentinel: the rulebook's two DVs, the nodes, the restart. */
   viewSentinel: {
     appCurrent: "sentinel",
-    _con: ["app-sentinel", 'data-action="sentScan"', 'data-action="sentReboot"',
+    _with: ["app-sentinel", 'data-action="sentScan"', 'data-action="sentReboot"',
            'data-action="sentQuality"'],
     viewSentinel: true, sentQuality: "standard", sentQualityName: "Qualita' standard",
     sentDvRemote: 21, sentDvDirect: 17,
@@ -1369,7 +1369,7 @@ const views = {
     ],
     sentClean: false, sentExposed: 2, sentReboot: "08/08 01:12", sentMinutes: 5,
     sentLog: [{ when: "08/08 01:12", text: "controscansione: 19", good: false }],
-    sentHaLog: true
+    sentHasLog: true
   },
   /* An internal Agent cannot be hacked with a Breacher: the perimeter is
      clean and there is no log yet. */
@@ -1379,7 +1379,7 @@ const views = {
     sentDvRemote: 24, sentDvDirect: 21, sentQualityChoices: [],
     sentNodes: [{ name: "Questo Agent", meta: "Interno", safe: true, status: "Sicuro" }],
     sentClean: true, sentExposed: 0, sentReboot: "", sentMinutes: 5,
-    sentLog: [], sentHaLog: false
+    sentLog: [], sentHasLog: false
   },
   /* Patch Pro: the drafts have the publish and delete buttons, the others do not. */
   /* Patch Pro: the studio. Dashboard with the four numbers, the two-series
@@ -1387,7 +1387,7 @@ const views = {
      publish. */
   viewPatchpro: {
     appCurrent: "patchpro",
-    _con: ["app-patchpro", 'data-action="patchSheet"', 'data-action="patchDraft"',
+    _with: ["app-patchpro", 'data-action="patchSheet"', 'data-action="patchDraft"',
            'data-action="patchPublish"', 'data-action="patchEdit"', 'data-action="patchRemove"',
            'name="patchText"', 'data-counter="patch"', "agent-studio-number", "agent-studio-stack",
            "Convoglio a Watson", "@zero"],
@@ -1407,7 +1407,7 @@ const views = {
   // Resuming a draft: the editor brings it in and the button says "Update".
   viewPatchproEdit: {
     appCurrent: "patchpro", viewPatchpro: true, patchInDrafts: true, patchCanWrite: true,
-    _con: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-draft open"],
+    _with: ["Stai modificando una bozza", "Aggiorna", "Convoglio a Watson", "agent-studio-draft open"],
     patchSheets: [], patchNumbers: [], patchWeek: [], patchChars: 280,
     patchTextEditor: "Convoglio a Watson.", patchInEdit: true,
     patchList: [{ id: "1", text: "Convoglio a Watson.", when: "01:12", chars: 19, open: true }]
@@ -1415,27 +1415,27 @@ const views = {
   // Published, best and replies open the post in Garden.
   viewPatchproPublished: {
     appCurrent: "patchpro", viewPatchpro: true, patchInPublished: true, patchCanWrite: true,
-    _con: ['data-action="patchOpenGarden" data-id="p1"', "agent-studio-stat"],
+    _with: ['data-action="patchOpenGarden" data-id="p1"', "agent-studio-stat"],
     _without: ['name="patchText"'],
     patchSheets: [], patchNumbers: [], patchWeek: [],
     patchList: [{ id: "p1", text: "Stasera.", when: "01:12", hearts: 4, replies: 2 }]
   },
   viewPatchproTop: {
     appCurrent: "patchpro", viewPatchpro: true, patchInTop: true, patchCanWrite: true,
-    _con: ["agent-studio-seat", 'data-id="p1"', "width: 100%"],
+    _with: ["agent-studio-seat", 'data-id="p1"', "width: 100%"],
     patchSheets: [], patchNumbers: [], patchWeek: [],
     patchList: [{ id: "p1", spot: 1, text: "Stasera.", hearts: 4, replies: 2, points: 6, pct: 100 }]
   },
   viewPatchproReplies: {
     appCurrent: "patchpro", viewPatchpro: true, patchInReplies: true, patchCanWrite: true,
-    _con: ["Sul tuo post", "@rogue", 'data-action="patchOpenGarden"'],
+    _with: ["Sul tuo post", "@rogue", 'data-action="patchOpenGarden"'],
     patchSheets: [], patchNumbers: [], patchWeek: [],
     patchList: [{ id: "p1", author: "Rogue", handle: "@rogue", initial: "R", tint: "red",
                     text: "Ci sto.", when: "01:30", onPost: "Stasera." }]
   },
   viewPatchproEmpty: {
     appCurrent: "patchpro", viewPatchpro: true, patchInReplies: true, patchCanWrite: true,
-    _con: ["Nessuno ti ha ancora risposto."],
+    _with: ["Nessuno ti ha ancora risposto."],
     _without: ['data-action="patchDraft"', 'data-action="patchPublish"'],
     patchSheets: [], patchNumbers: [], patchWeek: [], patchList: [], patchEmpty: true,
     patchEmptyText: "Nessuno ti ha ancora risposto."
@@ -1445,10 +1445,10 @@ const views = {
      shard has one. */
   viewBraindance: {
     appCurrent: "braindance",
-    _con: ["app-braindance", 'data-action="bdPlay"', 'data-action="bdFilter"',
+    _with: ["app-braindance", 'data-action="bdPlay"', 'data-action="bdFilter"',
            'data-action="bdSkip"', 'data-action="bdChoose"', "agent-bd-wave"],
     _without: ['data-action="fileNew"', 'data-action="bdSave"', 'name="bdTitle"'],
-    viewBraindance: true, bdEmpty: false, bdHaShard: true, bdCanWrite: true,
+    viewBraindance: true, bdEmpty: false, bdHasShard: true, bdCanWrite: true,
     bdTitle: "Notte all'Atlantis", bdAuthor: "EZ-8 · CONCERTO",
     bdHalf: "REGISTRAZIONE AUTORIZZATA", bdGenre: "Legale", bdGenreKey: "legal",
     bdIllegal: false, bdDuration: "4:00", bdWave: [40, 72, 55], bdDv: 0,
@@ -1464,8 +1464,8 @@ const views = {
      thread marks the black BD. */
   viewBraindanceBlack: {
     appCurrent: "braindance", viewBraindance: true,
-    _con: ["VD 15", "agent-bd-notice illegal", "agent-dot"],
-    bdEmpty: false, bdHaShard: true, bdCanWrite: true,
+    _with: ["VD 15", "agent-bd-notice illegal", "agent-dot"],
+    bdEmpty: false, bdHasShard: true, bdCanWrite: true,
     bdTitle: "Ultimo respiro", bdAuthor: "SCROLLER · BD NERO", bdHalf: "SNUFF",
     bdGenre: "Illegale", bdGenreKey: "illegal", bdIllegal: true,
     bdDuration: "2:00", bdWave: [30, 90], bdDv: 15,
@@ -1481,7 +1481,7 @@ const views = {
   viewBraindanceEmpty: {
     appCurrent: "braindance", viewBraindance: true,
     _without: ['data-action="bdPlay"', 'data-action="bdFilter"'],
-    bdEmpty: true, bdHaShard: false, bdCanWrite: true,
+    bdEmpty: true, bdHasShard: false, bdCanWrite: true,
     bdWave: [], bdFilters: [], bdLibrary: []
   },
   /* The notification strip. It renders outside the views, like the dock and
@@ -1489,7 +1489,7 @@ const views = {
      hidden here as everywhere. */
   viewBanner: {
     viewFortify: true, target: "", marking: null,
-    _con: ['data-action="bannerOpen"', 'data-action="bannerClose"',
+    _with: ['data-action="bannerOpen"', 'data-action="bannerClose"',
            'data-number="555-0199"'],
     banner: {
       title: "Regina", text: "Chiamami appena puoi.", app: "Messaggi",
@@ -1510,7 +1510,7 @@ const views = {
   // The NCPD App no longer writes: no write button, in no case, not even
   // for a GM. People are filed from the master's console.
   viewNcpd: {
-    appCurrent: "ncpd", _con: ['app-ncpd'],
+    appCurrent: "ncpd", _with: ['app-ncpd'],
     _without: ['data-action="fileNew"', 'data-action="fileSave"',
              'data-action="fileRemove"', 'name="sheetName"'],
     empty: false,
@@ -1524,9 +1524,9 @@ const views = {
   },
   viewNcpdEmpty: { viewNcpd: true, empty: true, entries: [], sheet: null },
   viewMedscan: {
-    appCurrent: "medscan", _con: ["app-medscan", 'data-action="medscanLevel"', "agent-step off"],
+    appCurrent: "medscan", _with: ["app-medscan", 'data-action="medscanLevel"', "agent-step off"],
     _without: ['data-action="medscanRequest"'],
-    composto: "", eddies: 900, eddiesKnown: true, subscriber: false,
+    dialled: "", eddies: 900, eddiesKnown: true, subscriber: false,
     levels: [
       { key: "ready", label: "Pronto soccorso", uses: "+1 a Pronto Soccorso.",
         price: 100, bonus: 1, hours: 1, tooMuchExpensive: false },
@@ -1540,7 +1540,7 @@ const views = {
   // under the two pills, the button is there but inactive.
   viewMedscanForOther: {
     viewMedscan: true, appCurrent: "medscan", eddies: 900, eddiesKnown: true, subscriber: false,
-    _con: ['data-action="medscanFor"', 'data-action="transferTo"', 'data-action="medscanRequest"',
+    _with: ['data-action="medscanFor"', 'data-action="transferTo"', 'data-action="medscanRequest"',
            "agent-pricelist-entry chosen", "agent-cta download"],
     levels: [{ key: "ready", label: "Pronto soccorso", uses: "+1.", price: 100,
                 bonus: 1, hours: 1, chosen: true, tooMuchExpensive: false }],
@@ -1552,13 +1552,13 @@ const views = {
   },
 
   viewMedscanSubscriber: {
-    viewMedscan: true, composto: "", eddies: 0, eddiesKnown: true, subscriber: true,
+    viewMedscan: true, dialled: "", eddies: 0, eddiesKnown: true, subscriber: true,
     levels: [{ key: "ready", label: "Pronto soccorso", uses: "+1.",
                 price: 0, bonus: 1, hours: 1, tooMuchExpensive: false }],
     consult: null
   },
   viewZiggurat: {
-    appCurrent: "ziggurat", _con: ["app-ziggurat"],
+    appCurrent: "ziggurat", _with: ["app-ziggurat"],
     city: "Night City", bonus: 2, active: true, search: "", filterEnabled: false,
     categories: [{ key: "venues", label: "Locali", active: false, count: 2 }],
     entries: [{ id: "1", name: "Afterlife", category: "Locali", zone: "Watson",
@@ -1572,50 +1572,50 @@ const views = {
   viewReputation: {
     appCurrent: "reputation", labelApp: "StreetWire", iconApp: "i",
     repNote: true, repValue: 6, repLevel: "Ti conoscono in citta'",
-    repPublish: true, repRange: "Il tuo nome gira da solo.",
+    repPublic: true, repRange: "Il tuo nome gira da solo.",
     repScale: [
-      { label: "Nessuno in particolare", from: 0, qui: false },
-      { label: "Ti conoscono in citta'", from: 5, qui: true }
+      { label: "Nessuno in particolare", from: 0, here: false },
+      { label: "Ti conoscono in citta'", from: 5, here: true }
     ],
     repLog: [
       { text: "Reputation increased by 2 to 6", reason: "Ha tenuto testa a un Solo dei Maelstrom." }
     ],
-    repHaLog: true,
-    _con: ['app-reputation', 'agent-rep-step qui']
+    repHasLog: true,
+    _with: ['app-reputation', 'agent-rep-step here']
   },
   /* A sheet without reputation: a notice, and nothing else. */
   viewReputationMute: {
     viewReputation: true, appCurrent: "reputation",
     labelApp: "StreetWire", iconApp: "i",
-    repNote: false, repValue: null, repLevel: "", repPublish: false,
-    repRange: "", repScale: [], repLog: [], repHaLog: false,
+    repNote: false, repValue: null, repLevel: "", repPublic: false,
+    repRange: "", repScale: [], repLog: [], repHasLog: false,
     _without: ['agent-rep-scale', 'agent-account-figure']
   },
   // The catalog is not ready yet: no counter, no goods, the bar.
   viewShopWaiting: {
     viewShop: true, appCurrent: "shop", eddiesKnown: true, eddies: 900,
     loading: { done: 12, totals: 60 },
-    _con: ["data-catalog-bar", "data-catalog-done", "agent-shop-waiting"],
+    _with: ["data-catalog-bar", "data-catalog-done", "agent-shop-waiting"],
     _without: ['data-action="affordable"']
   },
   viewShopBench: {
     viewShop: true, appCurrent: "shop",
-    _con: ['data-action="chooseCategory"'],
+    _with: ['data-action="chooseCategory"'],
     _without: ['data-action="chooseSubcategory"'],
     categories: [
       { type: "gear", label: "Equipaggiamento", count: 120, active: false },
       { type: "cyberware", label: "Cyberware", count: 88, active: false }
     ],
-    subcategories: [], haUnder: false, categoryOpen: null, atCounter: true,
+    subcategories: [], hasUnder: false, categoryOpen: null, atCounter: true,
     underOpen: null, search: "", onlyAffordable: false,
     eddies: 100, eddiesKnown: true, howManyShown: 0, total: 0,
     articles: [], truncated: false, empty: false
   },
   viewShop: {
-    appCurrent: "shop", _con: ["app-shop", "agent-crumb", "agent-article-photo", "agent-article-stock"],
+    appCurrent: "shop", _with: ["app-shop", "agent-crumb", "agent-article-photo", "agent-article-stock"],
     categories: [{ type: "gear", label: "Equip", count: 3, active: true }],
     subcategories: [{ value: "v", label: "V", count: 1, active: false }],
-    haUnder: true, categoryOpen: "Equip", atCounter: false, underOpen: "V",
+    hasUnder: true, categoryOpen: "Equip", atCounter: false, underOpen: "V",
     search: "", howManyShown: 1, total: 1,
     onlyAffordable: false, eddies: 100, eddiesKnown: true,
     articles: [{ uuid: "u", name: "N", image: "i.png", labelType: "T", source: "F",
@@ -1625,7 +1625,7 @@ const views = {
   viewAppStore: {
     search: "", empty: false,
     bands: [{ key: "all", label: "Tutte", active: true }],
-    appCurrent: "appstore", _con: ['app-appstore', "agent-store-default"],
+    appCurrent: "appstore", _with: ['app-appstore', "agent-store-default"],
     // Two rows without a button for two different reasons: built in and
     // provided by the company. The buy button stays only on the third.
     _without: ['data-key="corp"'],
@@ -1646,7 +1646,7 @@ const views = {
      three groups, the lock at the bottom. No field and no file picker:
      those live inside the sections. */
   viewSettings: {
-    _con: ['data-action="settingsSection"', 'data-section="profile"', 'data-section="look"',
+    _with: ['data-action="settingsSection"', 'data-section="profile"', 'data-section="look"',
            'data-section="backup"', 'data-action="lock"', "agent-set-tile", "agent-identity-sheet"],
     _without: ['name="wallpaperPath"', "FilePicker", 'type="file"', 'data-action="wallpaper"', 'name="handle"'],
     ...setBase(),
@@ -1660,7 +1660,7 @@ const views = {
     ]
   },
   viewSetProfile: {
-    _con: ['name="handle"', 'name="nameReal"', 'name="greeting"', 'data-action="savePreferences"',
+    _with: ['name="handle"', 'name="nameReal"', 'name="greeting"', 'data-action="savePreferences"',
            'data-section=""'],
     _without: ['data-action="home"'],
     ...setBase(), setSection: "profile", set_profile: true, setTitle: "Profilo"
@@ -1668,18 +1668,18 @@ const views = {
   /* The wallpaper is chosen from a closed list: no field to write a path
      in, no file picker. */
   viewSetLook: {
-    _con: ['data-action="wallpaper"', 'data-wallpaper="arasaka"', 'data-action="chooseTheme"',
+    _with: ['data-action="wallpaper"', 'data-wallpaper="arasaka"', 'data-action="chooseTheme"',
            'data-key="scanlines"', 'name="accent"'],
     _without: ['name="wallpaperPath"', "FilePicker", 'type="file"'],
     ...setBase(), setSection: "look", set_look: true, setTitle: "Aspetto"
   },
   viewSetSounds: {
-    _con: ['data-action="settingsToggle"', 'data-key="sounds"', 'data-key="openOnCall"', "agent-set-toggle-note"],
+    _with: ['data-action="settingsToggle"', 'data-key="sounds"', 'data-key="openOnCall"', "agent-set-toggle-note"],
     ...setBase(), setSection: "sounds", set_sounds: true, setTitle: "Suoni e notifiche"
   },
   /* Privacy: towards whom the number goes out hidden, all together. */
   viewSetPrivacy: {
-    _con: ['data-action="settingsHide"', 'data-id="c1"', 'data-flag="gps"', 'data-action="regenerateNumber"'],
+    _with: ['data-action="settingsHide"', 'data-id="c1"', 'data-flag="gps"', 'data-action="regenerateNumber"'],
     ...setBase(), setSection: "privacy", set_privacy: true, setTitle: "Numero e privacy"
   },
   viewSetPrivacyEmpty: {
@@ -1688,17 +1688,17 @@ const views = {
     setSection: "privacy", set_privacy: true, setTitle: "Numero e privacy"
   },
   viewSetApp: {
-    _con: ['data-action="uninstallApp"', 'data-key="medscan"', 'data-app="appstore"'],
+    _with: ['data-action="uninstallApp"', 'data-key="medscan"', 'data-app="appstore"'],
     // The employer installs Corp Link: the employee does not remove it.
     _without: ['data-key="corp"'],
     ...setBase(), setSection: "app", set_app: true, setTitle: "App installate"
   },
   viewSetDevice: {
-    _con: ["CR-0A1-B2C", 'data-flag="agentInternal"', "agent-set-bar"],
+    _with: ["CR-0A1-B2C", 'data-flag="agentInternal"', "agent-set-bar"],
     ...setBase(), setSection: "device", set_device: true, setTitle: "Info dispositivo"
   },
   viewSetBackup: {
-    _con: ['data-action="reset"', 'data-action="agentExport"', 'data-action="agentImport"'],
+    _with: ['data-action="reset"', 'data-action="agentExport"', 'data-action="agentImport"'],
     _without: ['type="file"'],
     ...setBase(), setSection: "backup", set_backup: true, setTitle: "Backup e ripristino"
   },
@@ -1708,15 +1708,15 @@ const views = {
     viewHome: true, wallpaper: "", wallpaperVisible: false,
     _without: ["agent-wallpaper-veil"],
     dateLong: "MER 08 AGO", handle: "Zero", nameUnder: "Anastasia",
-    counts: [], notifications: [], haNotifications: false, notRead: 0,
+    counts: [], notifications: [], hasNotifications: false, notRead: 0,
     page: 0, pageDashboard: true, track: "translateX(0%)",
     pages: [{ index: 0, active: true }], app: [], installed: [], howManyApp: 0,
     numberSystem: "555-0142", archive: 0, archiveLimit: 300, archivePercent: 0,
-    log: [], haLog: false, device: []
+    log: [], hasLog: false, device: []
   },
   /* Gigs: one card per job, with the filters and the status that tints. */
   viewJobs: {
-    _con: ['data-action="filterGig"', "agent-gig-sheet", "status-progress"],
+    _with: ['data-action="filterGig"', "agent-gig-sheet", "status-progress"],
     labelApp: "Lavori", iconApp: "i", empty: false,
     filtersGig: [
       { key: "open", label: "Attivi", active: true },
@@ -1732,7 +1732,7 @@ const views = {
   /* A gig given by the master: it says who it is for and has no buttons to
      edit it — the master changes the status from the console. */
   viewJobsOfMaster: {
-    _con: ["agent-gig-for team", "Per tutta la squadra", "agent-gig-for ", "Solo per te",
+    _with: ["agent-gig-for team", "Per tutta la squadra", "agent-gig-for ", "Solo per te",
            'data-id="mine"'],
     _without: ['data-id="tav1"', 'data-id="tav2"'],
     viewJobs: true, labelApp: "Lavori", iconApp: "i", empty: false, filtersGig: [],
@@ -1750,7 +1750,7 @@ const views = {
   },
   viewList: {
     _forbidden: ["555-0002"],
-    _con: ['data-action="new"'],
+    _with: ['data-action="new"'],
     labelNew: "+ Nuova nota",
     _without: ['data-action="edit" data-id="2"'],
     empty: false,
@@ -1764,12 +1764,12 @@ const views = {
   // count; open, the note is formatted and the boxes can be ticked.
   viewListNotes: {
     viewList: true, formatted: true, labelNew: "+ Nuova nota", empty: false,
-    _con: ['data-action="notesOpen" data-id="n1"', "agent-note-account", "1/3", "openable"],
+    _with: ['data-action="notesOpen" data-id="n1"', "agent-note-account", "1/3", "openable"],
     entries: [{ id: "n1", title: "Spesa", body: "☐ kibble\n☑ munizioni", when: "08 AGO",
       checks: { done: 1, totals: 3 } }]
   },
   viewNote: {
-    _con: ['data-action="notesClose"', 'data-action="notesCheck"', "<strong>due</strong>",
+    _with: ['data-action="notesClose"', 'data-action="notesCheck"', "<strong>due</strong>",
       'data-action="edit" data-id="n1"', 'data-action="remove" data-id="n1"'],
     note: { id: "n1", title: "Il colpo", when: "12/08 21:04", checks: { done: 0, totals: 1 },
       html: '<p>Prendi <strong>due</strong> pistole</p><ul class="agent-note-checks"><li class=""><button type="button" class="agent-note-check" data-action="notesCheck" data-id="n1" data-row="1" aria-pressed="false"><i class="fa-regular fa-square"></i></button><span>granata</span></li></ul>' }
@@ -1780,23 +1780,23 @@ const views = {
     note: { id: "n1", title: "Del master", when: "—", fromMaster: true, html: "<p>x</p>" }
   },
   viewNoteEmpty: {
-    viewNote: true, _con: ["agent-empty"],
+    viewNote: true, _with: ["agent-empty"],
     note: { id: "n2", title: "Vuota", when: "—", empty: true, html: "" }
   },
   viewFormNote: {
     viewForm: true, new: false,
-    _con: ['rows="10"', "agent-field-help"],
+    _with: ['rows="10"', "agent-field-help"],
     fields: [
-      { key: "title", label: "Titolo", requested: true, value: "x", eText: true, options: [] },
-      { key: "text", label: "Testo", eArea: true, rows: 10, help: "**grassetto**", value: "", options: [] }
+      { key: "title", label: "Titolo", requested: true, value: "x", isText: true, options: [] },
+      { key: "text", label: "Testo", isArea: true, rows: 10, help: "**grassetto**", value: "", options: [] }
     ]
   },
   viewForm: {
     new: true,
     fields: [
-      { key: "name", label: "Nome", requested: true, value: "x", eText: true, options: [] },
-      { key: "concealed", label: "Nascondi", eCheck: true, on: true, options: [] },
-      { key: "status", label: "Stato", eSelect: true,
+      { key: "name", label: "Nome", requested: true, value: "x", isText: true, options: [] },
+      { key: "concealed", label: "Nascondi", isCheck: true, on: true, options: [] },
+      { key: "status", label: "Stato", isSelect: true,
         options: [{ value: "a", label: "A", selected: true }] }
     ]
   }
@@ -1833,7 +1833,7 @@ const baseMaster = {
 
 // The master's NPCs: one active, and another that received something
 // while the master was speaking as the first.
-const PNG = [
+const NPCS = [
   { id: "p1", name: "Fixer", initial: "FI", number: "555-9000", active: true, new: 0, ring: false },
   { id: "p2", name: "Sgt. Ortega", initial: "SO", number: "555-9001", active: false, new: 2, ring: false }
 ];
@@ -1843,7 +1843,7 @@ const viewsMaster = {
   // mail that reached the NPCs, and the things to settle with the button there.
   viewMasterSession: {
     groups: sheets("session"),
-    _con: ['data-action="sessionCopy"', 'data-action="sessionNew"', 'data-row-id="s-1"',
+    _with: ['data-action="sessionCopy"', 'data-action="sessionNew"', 'data-row-id="s-1"',
            'data-sheet="bank"', "+400 eb", "agent-session-down", "REP +1", "Fixer"],
     start: "mar 15 dic, 20:31", duration: "2 h 05 min", gameFrom: "3 mar 2045", gameTo: "5 mar 2045",
     timePast: "2 giorni passati", newGigs: 1, post: 3, active: 1,
@@ -1855,18 +1855,18 @@ const viewsMaster = {
       { id: "2", name: "Kiwi", enabled: false, deltaEddies: null, sms: { sent: 0, received: 0 },
         mail: { sent: 0, received: 0 }, calls: 0, movements: [] }
     ],
-    npc: [{ name: "Fixer", messages: 2, mail: 0, calls: 1 }], haNpc: true,
-    fromDo: [{ sheet: "bank", icon: "i", text: "1 richieste di soldi ai PNG" }], haFromDo: true
+    npc: [{ name: "Fixer", messages: 2, mail: 0, calls: 1 }], hasNpc: true,
+    fromDo: [{ sheet: "bank", icon: "i", text: "1 richieste di soldi ai PNG" }], hasFromDo: true
   },
   viewMasterSessionEmpty: {
     viewMasterSession: true, withoutSession: true, groups: sheets("session"),
-    _con: ['data-action="sessionNew"'], _without: ['data-action="sessionCopy"']
+    _with: ['data-action="sessionNew"'], _without: ['data-action="sessionCopy"']
   },
   viewMasterBank: {
     // One colour only: the console shell stays `app-console` on the bank
     // too, and the branded header is gone.
     // It is not a phone: no status bar, no clock, no GM.
-    _con: ['agent-console-guide', 'app-console', 'agent-console-side',
+    _with: ['agent-console-guide', 'app-console', 'agent-console-side',
            'agent-console-entry active', 'data-sheet="garden"', 'Archivi',
            '<h2>Titolo della scheda</h2>',
            'data-mark="piu"', 'data-mark="less"',
@@ -1894,7 +1894,7 @@ const viewsMaster = {
      does not (with why), one upgrade that can be boosted and one at max, who lives there. */
   viewMasterHq: {
     groups: sheets("hq"),
-    _con: ['data-action="hqActivate"', 'data-action="hqPoints"', 'name="hqAmount"', 'data-amount="40"',
+    _with: ['data-action="hqActivate"', 'data-action="hqPoints"', 'name="hqAmount"', 'data-amount="40"',
            'data-action="hqApprove"', 'data-action="hqDecline"', 'data-actor="a1"',
            'data-action="hqBuy" data-type="upgrade" data-key="morale"',
            'data-action="hqDowngrade"', 'data-action="hqRemove"', 'data-type="buy" data-key="studio"',
@@ -1902,19 +1902,19 @@ const viewsMaster = {
            'name="hqBeds"', 'value="Mighty Manor"', "agent-overdue", "Alla squadra non bastano",
            "Postazione di Lavoro è andata persa", 'data-action="hqLeave"'],
     _without: ['data-type="upgrade" data-key="garage"'],
-    hqEnabled: true, hqAccess: true, pmqg: 80, cost: 40,
+    hqEnabled: true, hqAccess: true, hqPoints: 80, cost: 40,
     hqName: "Mighty Manor", hqPlace: "Santo Domingo", hqDescription: "", hqNotes: "", hqBeds: 2,
     workstationMissed: true,
     proposals: [
       { id: "p1", actor: "a1", who: "Kiwi", what: "Costruire: Studio", lock: "" },
       { id: "p2", actor: "a2", who: "Zero", what: "Potenziare: Sostegno Morale", lock: "Alla squadra non bastano i PMQG." }
     ],
-    haProposals: true,
+    hasProposals: true,
     built: [
       { key: "morale", name: "Sostegno Morale", note: "n", built: true, level: 3, max: 10,
-        upgradable: true, haBoosts: true, affordable: true },
+        upgradable: true, hasBoosts: true, affordable: true },
       { key: "garage", name: "Autorimessa", note: "n", built: true, level: 1, max: 1,
-        upgradable: false, haBoosts: true, affordable: true }
+        upgradable: false, hasBoosts: true, affordable: true }
     ],
     available: [{ key: "studio", name: "Studio", note: "n", built: false, affordable: true }],
     players: [{ id: "a1", name: "Kiwi", inHq: true, discount: 850 }, { id: "a2", name: "Zero", inHq: false, discount: 0 }],
@@ -1924,35 +1924,35 @@ const viewsMaster = {
   /* Off: only the switch and the row that says what happens. */
   viewMasterHqOff: {
     viewMasterHq: true, groups: sheets("hq"), hqEnabled: false,
-    _con: ['data-action="hqActivate"', "il QG compare come App"],
+    _with: ['data-action="hqActivate"', "il QG compare come App"],
     _without: ['data-action="hqPoints"', 'data-action="hqBuy"']
   },
   // Garden from the console: every post and every comment can be deleted,
   // and the signature is the one the master chose.
   viewMasterGarden: {
     groups: sheets("garden"), gardenEmpty: false, gardenSignature: "Redazione Garden",
-    _con: ['data-action="gardenMPublish"', 'name="gardenSignature"', 'value="Redazione Garden"',
+    _with: ['data-action="gardenMPublish"', 'name="gardenSignature"', 'value="Redazione Garden"',
            'data-action="gardenMDelete"', 'data-action="gardenMDeleteComment"',
            'data-action="gardenMCommentOpen"', 'agent-console-your', 'name="gardenComment"',
            'data-action="gardenMComment"'],
     gardenEntries: [
       { id: "1", author: "EZ-8", text: "Stasera all'Atlantis.", when: "—", master: false, hearts: 2,
         comments: [{ id: "c1", author: "Fixer", text: "Occhi aperti.", when: "—", master: true }],
-        haComments: true, commentOpen: true },
+        hasComments: true, commentOpen: true },
       { id: "2", author: "Fixer", text: "Cerco un netrunner.", when: "—", master: true, hearts: 0,
-        comments: [], haComments: false, commentOpen: false }
+        comments: [], hasComments: false, commentOpen: false }
     ]
   },
   viewMasterGardenEmpty: {
     viewMasterGarden: true, groups: sheets("garden"), gardenEmpty: true, gardenEntries: [],
     gardenSignature: "Fixer",
-    _con: ['data-action="gardenMPublish"'],
+    _with: ['data-action="gardenMPublish"'],
     _without: ['data-action="gardenMDelete"']
   },
   // A Corporate: the master chooses the housing, but the company pays.
   viewMasterBankCorp: {
     viewMasterBank: true, groups: sheets("bank"), empty: false,
-    _con: ['qualunque cosa scegli qui', 'agent-account-fold', 'value="conaptCorp" selected'],
+    _with: ['qualunque cosa scegli qui', 'agent-account-fold', 'value="conaptCorp" selected'],
     players: [{
       id: "2", name: "Suit", eddies: 10, eddiesKnown: true,
       housingRow: "Conapt corporativo · pagata dall'azienda", corporate: true,
@@ -1971,7 +1971,7 @@ const viewsMaster = {
         npc: "Sgt. Ortega" },
       { id: "r2", name: "555-0777", amount: 50, reason: "Senza causale", when: "12 ago", payable: false }
     ],
-    _con: ['agent-console-count', 'data-action="requestPay" data-request="r1"',
+    _with: ['agent-console-count', 'data-action="requestPay" data-request="r1"',
            'data-action="requestDecline" data-request="r2"', "Munizioni", "agent-console-npc"],
     _without: ['data-action="requestPay" data-request="r2"']
   },
@@ -1979,13 +1979,13 @@ const viewsMaster = {
   viewMasterBankTableEmpty: {
     viewMasterBank: true, groups: sheets("bank"), empty: true, players: [],
     noticeTable: true,
-    _con: ['agent-console-notice', 'data-sheet="table"']
+    _with: ['agent-console-notice', 'data-sheet="table"']
   },
   /* Housing and food: a rulebook row repriced (with the default price next
      to it) and a homebrew one, whose name can be edited and which can be removed. */
   viewMasterBankHousing: {
     viewMasterBank: true, groups: sheets("bank"), empty: true, players: [],
-    _con: ['data-action="homeSaveEntry"', 'data-action="homeAdd"', 'name="nameNew"'],
+    _with: ['data-action="homeSaveEntry"', 'data-action="homeAdd"', 'name="nameNew"'],
     housingGroups: [
       {
         key: "lodgings", title: "Alloggio", placeholder: "Nuovo alloggio",
@@ -2025,15 +2025,15 @@ const viewsMaster = {
   // The master's mail, screen 1: the list of conversations with the
   // new-message button at the top. No form, no ticks.
   viewMasterMail: {
-    _con: ['data-action="consoleMailNew"', 'data-action="openThread"', 'data-action="consoleMailDelete"',
+    _with: ['data-action="consoleMailNew"', 'data-action="openThread"', 'data-action="consoleMailDelete"',
            'data-action="identityOpen"', "Parli come", "Messaggi · 1", "agent-dot", "Tu: ok"],
     _without: ['data-action="consoleMailSend"', 'name="textFree"', 'name="mdest-555-0142"',
              'name="nameFree"', 'data-action="mailSend"'],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    haNpc: true, pngs: PNG, modeMail: false, mailUnread: 0, smsNew: 1,
+    hasNpc: true, npcs: NPCS, modeMail: false, mailUnread: 0, smsNew: 1,
     mailListView: true, mailComposeView: false, mailThread: false,
-    haRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
-    haThreads: true,
+    hasRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
+    hasThreads: true,
     threads: [{ key: "555-0142", group: false, name: "Zero", initial: "Z",
              preview: "Tu: ok", when: "21:04", new: true }],
     conversation: null
@@ -2041,73 +2041,73 @@ const viewsMaster = {
   // Screen 2: the new message, in three written steps.
   viewMasterMailNew: {
     viewMasterMail: true,
-    _con: ['name="mdest-555-0142"', 'name="target"', 'name="mailHowSend"',
+    _with: ['name="mdest-555-0142"', 'name="target"', 'name="mailHowSend"',
            'value="group"', 'name="groupNameMaster"', 'name="textFree"',
            'data-action="mailNewSend"', 'data-action="mailList"', "agent-mail-step"],
     _without: ['data-action="openThread"', 'data-action="consoleMailSend"'],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    haNpc: true, pngs: PNG, modeMail: false, mailListView: false, mailComposeView: true, mailThread: false,
-    haRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
-    image: "photo.png", threads: [], haThreads: false, conversation: null
+    hasNpc: true, npcs: NPCS, modeMail: false, mailListView: false, mailComposeView: true, mailThread: false,
+    hasRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
+    image: "photo.png", threads: [], hasThreads: false, conversation: null
   },
   // Screen 3: an open conversation — bubbles, reply, call.
   viewMasterMailThread: {
     viewMasterMail: true,
-    _con: ['data-action="consoleMailSend"', 'data-action="mailList"', 'data-action="masterCall"',
+    _with: ['data-action="consoleMailSend"', 'data-action="mailList"', 'data-action="masterCall"',
            'data-thread-open="555-0142"', "ci sei?", "Chiamata ricevuta", "agent-bubble-call",
            'data-action="consoleMailDelete"', "Rispondi a Zero"],
     _without: ['name="mdest-555-0142"', 'name="mailHowSend"', 'data-action="openThread"',
              'name="target"'],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    haNpc: true, pngs: PNG, modeMail: false, mailListView: false, mailComposeView: false, mailThread: true,
-    haRecipients: true, recipients: [], image: "", threads: [], haThreads: true,
+    hasNpc: true, npcs: NPCS, modeMail: false, mailListView: false, mailComposeView: false, mailThread: true,
+    hasRecipients: true, recipients: [], image: "", threads: [], hasThreads: true,
     conversation: {
       key: "555-0142", group: false, name: "Zero", number: "555-0142", callable: true,
       membersText: "", empty: false,
-      entries: [{ outgoing: false, call: true, sender: "", text: "Chiamata ricevuta", ora: "21:00" },
-             { outgoing: true, call: false, sender: "", text: "ci sei?", ora: "21:04" }]
+      entries: [{ outgoing: false, call: true, sender: "", text: "Chiamata ricevuta", time: "21:00" },
+             { outgoing: true, call: false, sender: "", text: "ci sei?", time: "21:04" }]
     }
   },
   // A money request in the master's thread: open, Pay and Refuse; closed,
   // a row that says so.
   viewMasterMailRequest: {
     viewMasterMail: true,
-    _con: ['data-action="requestPay" data-request="r1"', 'data-action="requestDecline"',
+    _with: ['data-action="requestPay" data-request="r1"', 'data-action="requestDecline"',
            "Richiesta chiusa"],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    haNpc: true, pngs: PNG, modeMail: false, mailListView: false, mailComposeView: false, mailThread: true,
-    haRecipients: true, recipients: [], image: "", threads: [], haThreads: true,
+    hasNpc: true, npcs: NPCS, modeMail: false, mailListView: false, mailComposeView: false, mailThread: true,
+    hasRecipients: true, recipients: [], image: "", threads: [], hasThreads: true,
     conversation: {
       key: "555-0142", group: false, name: "Zero", number: "555-0142", callable: true,
       membersText: "", empty: false,
-      entries: [{ outgoing: false, call: false, sender: "", text: "Ti chiedo 50 eb — birra", ora: "20:00",
+      entries: [{ outgoing: false, call: false, sender: "", text: "Ti chiedo 50 eb — birra", time: "20:00",
                request: { id: "r0", amount: 50, open: false } },
-             { outgoing: false, call: false, sender: "", text: "Ti chiedo 300 eb — munizioni", ora: "21:04",
+             { outgoing: false, call: false, sender: "", text: "Ti chiedo 300 eb — munizioni", time: "21:04",
                request: { id: "r1", amount: 300, open: true } }]
     }
   },
   // The master's group thread: the members row, who speaks, and no button
   // to call — you call one person, not six.
   viewMasterMailGroup: {
-    _con: ['agent-group-members', 'agent-bubble-sender', 'data-thread-open="g:abc123"'],
+    _with: ['agent-group-members', 'agent-bubble-sender', 'data-thread-open="g:abc123"'],
     _without: ['data-action="masterCall"'],
     viewMasterMail: true,
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    haNpc: true, pngs: PNG, modeMail: false, mailListView: false, mailComposeView: false, mailThread: true,
-    haRecipients: true, recipients: [], image: "", threads: [], haThreads: true,
+    hasNpc: true, npcs: NPCS, modeMail: false, mailListView: false, mailComposeView: false, mailThread: true,
+    hasRecipients: true, recipients: [], image: "", threads: [], hasThreads: true,
     conversation: {
       key: "g:abc123", group: true, name: "La banda", number: "", callable: false,
       membersText: "Fixer, Zero, Rogue", empty: false,
-      entries: [{ outgoing: false, sender: "Rogue", text: "si parte", ora: "21:04" }]
+      entries: [{ outgoing: false, sender: "Rogue", text: "si parte", time: "21:04" }]
     }
   },
   // Without an NPC: only the form to create one, and nothing else.
   viewMasterMailOff: {
     viewMasterMail: true, groups: sheets("mail"), name: "", number: "",
-    configured: false, haNpc: false, pngs: [], threads: [], haThreads: false, conversation: null,
+    configured: false, hasNpc: false, npcs: [], threads: [], hasThreads: false, conversation: null,
     identityForm: { new: true, name: "", number: "555-4321", cancelable: false },
-    recipients: [], haRecipients: false,
-    _con: ['name="nameFree"', 'data-action="saveIdentity"', 'data-action="regenerateIdentity"',
+    recipients: [], hasRecipients: false,
+    _with: ['name="nameFree"', 'data-action="saveIdentity"', 'data-action="regenerateIdentity"',
            'value="555-4321"', "Nuovo PNG"],
     _without: ['data-action="mailMode"', 'data-action="consoleMailNew"', 'data-action="identityOpen"',
              'data-action="identityRemove"', 'data-action="identityChoose"', "Annulla"]
@@ -2116,11 +2116,11 @@ const viewsMaster = {
   // that received something, and the handset on the one ringing.
   viewMasterMailNpc: {
     viewMasterMail: true, groups: sheets("mail"), name: "Fixer", number: "555-9000",
-    configured: true, haNpc: true, modeMail: false, smsNew: 0, mailUnread: 0,
-    pngs: [PNG[0], { ...PNG[1], ring: true }],
-    mailListView: true, threads: [], haThreads: false, conversation: null,
-    recipients: [], haRecipients: false,
-    _con: ['data-action="identityChoose" data-id="p1"', 'data-action="identityChoose" data-id="p2"',
+    configured: true, hasNpc: true, modeMail: false, smsNew: 0, mailUnread: 0,
+    npcs: [NPCS[0], { ...NPCS[1], ring: true }],
+    mailListView: true, threads: [], hasThreads: false, conversation: null,
+    recipients: [], hasRecipients: false,
+    _with: ['data-action="identityChoose" data-id="p1"', 'data-action="identityChoose" data-id="p2"',
            "Sgt. Ortega", "agent-npc-entry choice", "agent-dot", "fa-phone-volume",
            'data-action="identityNew"', 'data-action="identityOpen"', "Parli come"],
     _without: ['name="nameFree"']
@@ -2128,69 +2128,69 @@ const viewsMaster = {
   // The form of an NPC that already exists: its own name and number, and it can be deleted.
   viewMasterMailNpcEdit: {
     viewMasterMail: true, groups: sheets("mail"), name: "Fixer", number: "555-9000",
-    configured: true, haNpc: true, pngs: PNG, modeMail: false,
+    configured: true, hasNpc: true, npcs: NPCS, modeMail: false,
     identityForm: { new: false, name: "Fixer", number: "555-9000", cancelable: true },
-    mailListView: true, threads: [], haThreads: false, conversation: null,
-    recipients: [], haRecipients: false,
-    _con: ['name="nameFree" value="Fixer"', 'value="555-9000"', 'data-action="identityRemove"',
+    mailListView: true, threads: [], hasThreads: false, conversation: null,
+    recipients: [], hasRecipients: false,
+    _with: ['name="nameFree" value="Fixer"', 'value="555-9000"', 'data-action="identityRemove"',
            "Nome e numero del PNG", 'data-action="identityOpen">Annulla'],
     _without: ["agent-npc-edit"]
   },
   // The Mail tab: the new mail has a screen of its own.
   viewMasterMailWrite: {
     viewMasterMail: true, modeMail: true, mailUnread: 1,
-    _con: ['data-action="mailSend"', 'name="mailSignature"', 'name="mailSubject"', 'name="mailText"',
+    _with: ['data-action="mailSend"', 'name="mailSignature"', 'name="mailSubject"', 'name="mailText"',
            'name="mdest-555-0142"', "Mail · 1", 'data-action="mailClose"'],
     _without: ['data-action="consoleMailSend"', 'data-action="mailNewSend"', 'name="textFree"',
              'data-action="mailOpen"'],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    haRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
+    hasRecipients: true, recipients: [{ number: "555-0142", name: "Zero" }],
     mailOpen: null, mailWrite: true, mailAnswer: null,
     mailSubject: "", mailSignature: "Arasaka · Risorse Umane",
     mailList: [{ idEntry: "m1", outgoing: false, who: "Zero", subject: "Offerta",
                    when: "08/08 01:12", new: true, open: false }],
-    haMail: true
+    hasMail: true
   },
   viewMasterMailList: {
     viewMasterMail: true, modeMail: true, mailUnread: 1,
-    _con: ['data-action="mailNew"', 'data-action="mailOpen"', "agent-dot", "Offerta"],
+    _with: ['data-action="mailNew"', 'data-action="mailOpen"', "agent-dot", "Offerta"],
     _without: ['data-action="mailSend"'],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
     mailOpen: null, mailWrite: false,
     mailList: [{ idEntry: "m1", outgoing: false, who: "Zero", subject: "Offerta",
                    when: "08/08 01:12", new: true }],
-    haMail: true
+    hasMail: true
   },
   // An open mail in the console: who, to whom, text and the buttons.
   viewMasterMailOpen: {
     viewMasterMail: true, modeMail: true, mailUnread: 0,
-    _con: ['data-action="mailAnswer"', 'data-action="mailDelete"', 'data-action="mailClose"',
+    _with: ['data-action="mailAnswer"', 'data-action="mailDelete"', 'data-action="mailClose"',
            "Ci sto."],
     _without: ['data-action="mailSend"', 'data-action="mailOpen"'],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
     mailOpen: { idEntry: "m1", outgoing: false, subject: "Offerta", from: "Zero", to: "Fixer",
                   text: "Ci sto.", when: "08/08 01:12" },
-    mailWrite: false, mailList: [], haMail: true
+    mailWrite: false, mailList: [], hasMail: true
   },
   viewMasterMailEmpty: {
     viewMasterMail: true, modeMail: true, mailUnread: 0,
-    _con: ['data-action="mailNew"', "Nessuna mail."],
+    _with: ['data-action="mailNew"', "Nessuna mail."],
     groups: sheets("mail"), name: "Fixer", number: "555-9000", configured: true,
-    mailOpen: null, mailWrite: false, mailList: [], haMail: false
+    mailOpen: null, mailWrite: false, mailList: [], hasMail: false
   },
   // The call to an NPC: the strip sits above any tab.
   viewMasterCallInIncoming: {
     viewMasterGarden: true, groups: sheets("garden"), entries: [], empty: true, gardenSignature: "F",
     call: { inIncoming: true, inLine: false, calling: false, name: "Zero", duration: "00:00",
                 npc: "Sgt. Ortega" },
-    _con: ['data-action="masterAnswer"', 'data-action="masterHangUp"', "Ti sta chiamando", "Zero",
+    _with: ['data-action="masterAnswer"', 'data-action="masterHangUp"', "Ti sta chiamando", "Zero",
            "agent-console-call-npc"],
     _without: ["data-duration-master"]
   },
   viewMasterCallInLine: {
     viewMasterGarden: true, groups: sheets("garden"), entries: [], empty: true, gardenSignature: "F",
     call: { inIncoming: false, inLine: true, calling: false, name: "Zero", duration: "01:12", npc: "" },
-    _con: ['data-action="masterHangUp"', "data-duration-master", "01:12", "Riaggancia"],
+    _with: ['data-action="masterHangUp"', "data-duration-master", "01:12", "Riaggancia"],
     _without: ['data-action="masterAnswer"', "agent-console-call-npc"]
   },
   viewMasterZiggurat: {
@@ -2211,36 +2211,36 @@ const viewsMaster = {
      player's phone has no button that does either. */
   viewMasterCorp: {
     groups: sheets("corp"), empty: false, sheet: null,
-    _con: ['data-action="corpSuspend"', 'data-action="corpNoticeRemove"',
+    _with: ['data-action="corpSuspend"', 'data-action="corpNoticeRemove"',
            'data-action="corpAssign"', 'data-action="corpApp"', 'name="corpWhich"'],
     entries: [{ id: "1", title: "Protocollo di sicurezza", row: "Bacheca · Arasaka · OBBLIGO · 12/08" }],
     badge: [{
-      actor: "a1", name: "Zero", corp: "Arasaka", haCorp: true, number: "774-A",
-      enabled: true, haApp: true, nameFree: "",
+      actor: "a1", name: "Zero", corp: "Arasaka", hasCorp: true, number: "774-A",
+      enabled: true, hasApp: true, nameFree: "",
       corporations: [{ key: "", name: "Nessuna Corporazione", choice: false },
                      { key: "arasaka", name: "Arasaka", choice: true }],
       levels: [{ value: 1, chosen: false }, { value: 2, chosen: true }]
     }],
-    haBadge: true
+    hasBadge: true
   },
   /* Whoever has no badge is listed all the same: that is where they get it.
      Without a Corporation there is nothing to suspend. */
   viewMasterCorpWithoutBadge: {
     viewMasterCorp: true, groups: sheets("corp"), empty: true, entries: [], sheet: null,
-    _con: ['data-action="corpAssign"', 'data-action="corpApp"'],
+    _with: ['data-action="corpAssign"', 'data-action="corpApp"'],
     _without: ['data-action="corpSuspend"'],
     badge: [{
-      actor: "a2", name: "Riffstorm", corp: "", haCorp: false, number: "112-C",
-      enabled: true, haApp: false, nameFree: "",
+      actor: "a2", name: "Riffstorm", corp: "", hasCorp: false, number: "112-C",
+      enabled: true, hasApp: false, nameFree: "",
       corporations: [{ key: "", name: "Nessuna Corporazione", choice: true }],
       levels: [{ value: 2, chosen: false }]
     }],
-    haBadge: true
+    hasBadge: true
   },
   viewMasterCorpEdit: {
     viewMasterCorp: true, groups: sheets("corp"), empty: false, entries: [],
-    badge: [], haBadge: false,
-    _con: ['name="corpTitle"', 'name="corpRecipient"', 'name="corpType"',
+    badge: [], hasBadge: false,
+    _with: ['name="corpTitle"', 'name="corpRecipient"', 'name="corpType"',
            'name="corpLevelArea"', 'name="corpAmount"'],
     sheet: {
       new: false, id: "1", title: "Archivio dati riservati",
@@ -2255,14 +2255,14 @@ const viewsMaster = {
      City Database. */
   viewMasterBd: {
     groups: sheets("braindance"), empty: false, sheet: null,
-    _con: ['data-action="fileNew"', 'data-action="bdRemove"',
+    _with: ['data-action="fileNew"', 'data-action="bdRemove"',
            'data-action="fileOpen"'],
     _without: ['name="bdTitle"'],
     entries: [{ id: "1", title: "Ultimo respiro", row: "Illegale · 2′ · VD 15 · A chiunque · SCROLLER" }]
   },
   viewMasterBdEdit: {
     viewMasterBd: true, groups: sheets("braindance"), empty: false, entries: [],
-    _con: ['name="bdTitle"', 'name="bdAuthor"', 'name="bdGenre"',
+    _with: ['name="bdTitle"', 'name="bdAuthor"', 'name="bdGenre"',
            'name="bdRecipient"', 'name="bdDuration"', 'name="bdDv"',
            'name="bdHalf"', 'name="bdText"', 'data-action="bdSave"'],
     sheet: {
@@ -2276,15 +2276,15 @@ const viewsMaster = {
   },
   viewMasterBdEmpty: {
     viewMasterBd: true, groups: sheets("braindance"), empty: true, entries: [], sheet: null,
-    _con: ['data-action="fileNew"'],
+    _with: ['data-action="fileNew"'],
     _without: ['data-action="bdRemove"']
   },
   viewMasterArena: {
     groups: sheets("arena"), empty: false, damage: "2d6",
     rows: [
-      { id: "1", name: "Zero", gladiator: "Ronin", haGladiator: true,
+      { id: "1", name: "Zero", gladiator: "Ronin", hasGladiator: true,
         destroyed: true, duels: 4, won: 3, lost: 1 },
-      { id: "2", name: "Rogue", gladiator: "", haGladiator: false,
+      { id: "2", name: "Rogue", gladiator: "", hasGladiator: false,
         destroyed: false, duels: 0, won: 0, lost: 0 }
     ]
   },
@@ -2299,13 +2299,13 @@ const viewsMaster = {
             { key: "2045-01-01", number: 1, today: true },
             { key: "2045-01-03", number: 3, chosen: true, dot: true }],
     previous: -1, following: 1, backToday: false,
-    dayLong: "martedi' 3 gennaio", haEventsDay: true,
+    dayLong: "martedi' 3 gennaio", hasEventsDay: true,
     eventsDay: [{ id: "1", title: "Consegna a Watson", text: "il furgone" },
                    { id: "2", title: "Retata", text: "", private: true }],
     queue: [{ actor: "a1", id: "d1", name: "Zero", week: 1,
              label: "Officina", icon: "i", note: "ripara la moto" }],
     queueEmpty: false,
-    _con: ['data-action="timeAdvance"', 'data-action="timeMonth"',
+    _with: ['data-action="timeAdvance"', 'data-action="timeMonth"',
            'data-action="timeSet"', 'name="timeDay"', 'name="timeHour"',
            'data-action="dtClose"', 'name="dtOutcome-d1"',
            'data-action="calDay" data-day="2045-01-03"', 'agent-cal-dot',
@@ -2318,8 +2318,8 @@ const viewsMaster = {
     viewMasterTime: true, groups: sheets("time"), dateLong: "d", timeOfWorld: "00:00",
     weekNumber: 1, monthsAuto: true, dayTime: "2045-01-01", hourTime: "00:00",
     jumps: [], queue: [], queueEmpty: true, cells: [], initials: [], backToday: true,
-    haEventsDay: false, eventsDay: [], dayLong: "g",
-    _con: ['data-action="fileNew"', 'data-month="0"']
+    hasEventsDay: false, eventsDay: [], dayLong: "g",
+    _with: ['data-action="fileNew"', 'data-month="0"']
   },
   viewMasterTimeEvent: {
     viewMasterTime: true, groups: sheets("time"), dateLong: "d", timeOfWorld: "00:00",
@@ -2328,7 +2328,7 @@ const viewsMaster = {
     jumps: [], queue: [], queueEmpty: true, cells: [], initials: [],
     sheet: { new: true, id: "", title: "", day: "2045-01-03", text: "", private: true },
     // A new event is born private: the dropdown starts on "Only me".
-    _con: ['name="calTitle"', 'value="2045-01-03"', 'data-action="calSave"',
+    _with: ['name="calTitle"', 'value="2045-01-03"', 'data-action="calSave"',
            'name="calVisibility"', 'value="private" selected'],
     _without: ['data-action="calRemove"', 'data-action="fileNew"']
   },
@@ -2336,11 +2336,11 @@ const viewsMaster = {
      the form in three steps with "for whom" first. */
   viewMasterGigs: {
     viewMasterGigs: true, groups: sheets("gigs"),
-    _con: ['data-action="fileNew"', 'data-gig-status="g1"', 'data-action="gigFilter"',
+    _with: ['data-action="fileNew"', 'data-gig-status="g1"', 'data-action="gigFilter"',
            "Tutto il tavolo", "Kiwi", "status-progress"],
     _without: ['name="gigTitle"'],
     gigFilters: [{ key: "open", label: "Attivi", active: true }],
-    haGigs: true,
+    hasGigs: true,
     gigs: [
       { id: "g1", title: "La retata", status: "progress", forAll: true, forName: "Tutto il tavolo",
         client: "Rogue", reward: "500 eb",
@@ -2350,12 +2350,12 @@ const viewsMaster = {
   },
   viewMasterGigsEmpty: {
     viewMasterGigs: true, groups: sheets("gigs"), tableEmpty: true,
-    _con: ['data-action="fileNew"', "Il tavolo è vuoto"],
-    gigFilters: [], gigs: [], haGigs: false
+    _with: ['data-action="fileNew"', "Il tavolo è vuoto"],
+    gigFilters: [], gigs: [], hasGigs: false
   },
   viewMasterGigsForm: {
     viewMasterGigs: true, groups: sheets("gigs"),
-    _con: ['name="gigFor"', '<option value="*" selected>', 'value="a1"', 'name="gigTitle"',
+    _with: ['name="gigFor"', '<option value="*" selected>', 'value="a1"', 'name="gigTitle"',
            'name="gigReward"', 'name="gigStatus"', 'data-action="gigSave"', "Assegna"],
     _without: ['data-action="gigRemove"', 'data-gig-status='],
     sheet: { new: true, forAll: true, title: "", client: "", details: "", reward: "",
@@ -2364,13 +2364,13 @@ const viewsMaster = {
   },
   viewMasterGigsEdit: {
     viewMasterGigs: true, groups: sheets("gigs"),
-    _con: ['value="a1" selected', 'data-action="gigRemove"', 'value="Il debito"'],
+    _with: ['value="a1" selected', 'data-action="gigRemove"', 'value="Il debito"'],
     sheet: { new: false, id: "g2", forAll: false, title: "Il debito", client: "", details: "",
               reward: 200, people: [{ value: "a1", name: "Kiwi", chosen: true }], states: [] }
   },
   viewMasterStates: {
     groups: sheets("states"), empty: false,
-    _con: ['data-action="revokeStatus"', 'data-flag="medscan"', 'data-id="1"'],
+    _with: ['data-action="revokeStatus"', 'data-flag="medscan"', 'data-id="1"'],
     rows: [{
       id: "1", name: "Zero",
       states: [
@@ -2385,7 +2385,7 @@ const viewsMaster = {
   /* WatchBox is triggered from here, and HusTool trouble is closed. */
   viewMasterStatesDlc: {
     viewMasterStates: true, groups: sheets("states"), empty: false,
-    _con: ['data-action="watchTrigger"', 'name="watchNote-3"', 'data-action="husHandled"', 'data-entry="v1"'],
+    _with: ['data-action="watchTrigger"', 'name="watchNote-3"', 'data-action="husHandled"', 'data-entry="v1"'],
     rows: [{
       id: "3", name: "Kiwi",
       states: [
@@ -2415,7 +2415,7 @@ const viewsMaster = {
       { id: "2", name: "Rogue", number: "555-0001", repNote: false, rep: null, repLevel: "" }
     ],
     candidates: [{ id: "3", name: "Kiwi", number: "555-0002" }],
-    _con: ['data-action="repMove"', 'data-how-much="-1"', 'name="repReason-1"'],
+    _with: ['data-action="repMove"', 'data-how-much="-1"', 'name="repReason-1"'],
     _without: ['name="repReason-2"']
   }
 };
@@ -2441,7 +2441,7 @@ function compareSnapshot(name, html) {
     return;
   }
   if (!fs.existsSync(file)) {
-    throw new Error("manca la fotografia: lancia `node check.cjs --fotografa`");
+    throw new Error("manca la fotografia: lancia `node check.cjs --snapshot`");
   }
   const waiting = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (waiting === html.replace(/\r\n/g, "\n")) return;
@@ -2455,7 +2455,7 @@ function compareSnapshot(name, html) {
 
 for (const [name, data] of Object.entries(viewsMaster)) {
   try {
-    const { _without = [], _con = [], ...context } = data;
+    const { _without = [], _with = [], ...context } = data;
     const html = templateMaster({ ...baseMaster, [name]: true, ...context });
     if (!html.includes("agent-console")) throw new Error("resa vuota");
     // The brand sits on the shell: if someone removes `app-{{appCurrent}}`
@@ -2464,7 +2464,7 @@ for (const [name, data] of Object.entries(viewsMaster)) {
     for (const piece of _without) {
       if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
     }
-    for (const piece of _con) {
+    for (const piece of _with) {
       if (!html.includes(piece)) throw new Error(`manca dalla resa: ${piece}`);
     }
     compareSnapshot(name, html);
@@ -2477,7 +2477,7 @@ for (const [name, data] of Object.entries(viewsMaster)) {
 
 for (const [name, data] of Object.entries(views)) {
   try {
-    const { _forbidden = [], _without = [], _con = [], ...context } = data;
+    const { _forbidden = [], _without = [], _with = [], ...context } = data;
     const html = template({ ...base, [name]: true, ...context });
     if (!html.includes("agent-shell")) throw new Error("resa vuota");
 
@@ -2488,7 +2488,7 @@ for (const [name, data] of Object.entries(views)) {
     for (const piece of _without) {
       if (html.includes(piece)) throw new Error(`presente ma non dovrebbe: ${piece}`);
     }
-    for (const piece of _con) {
+    for (const piece of _with) {
       if (!html.includes(piece)) throw new Error(`manca dalla resa: ${piece}`);
     }
 

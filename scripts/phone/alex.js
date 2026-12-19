@@ -105,7 +105,7 @@ export const methods = {
       search: this.status.search ?? "",
       alexBonus: bonusLibrarySearch(this.actor),
       alexBig: statusBigIaaa(this.actor),
-      alexHaDb: db.length + garden.length + calendar.length > 0,
+      alexHasDb: db.length + garden.length + calendar.length > 0,
       alexSearched: !!text || !!category,
       alexCategoryName: category ? game.i18n.localize(ZIGGURAT_CATEGORIES[category] ?? category) : "",
       alexCategories: Object.entries(ZIGGURAT_CATEGORIES)

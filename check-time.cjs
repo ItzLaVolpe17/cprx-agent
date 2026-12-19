@@ -45,7 +45,7 @@ const NAMES = [
 
 /* The time constants, also from the source: if someone changes WEEK the
    test must change with it, not stay behind. */
-const constants = ["ORA", "DAY", "WEEK"]
+const constants = ["HOUR", "DAY", "WEEK"]
   .map(n => {
     const row = new RegExp(`^const ${n} = .*;$`, "m").exec(source);
     if (!row) throw new Error(`verifica-tempo: la costante ${n} non c'e' piu'`);
@@ -74,14 +74,14 @@ const extracted = vm.runInContext(`
   const MODULE = "cprx-agent";
   ${constants}
   ${NAMES.map(extract).join("\n")}
-  ({ ${[...NAMES, "ORA", "DAY", "WEEK"].join(", ")} });
+  ({ ${[...NAMES, "HOUR", "DAY", "WEEK"].join(", ")} });
 `, box);
 
 const {
   moment, timeOf, dayOf, todayGame, labelWhen,
   instant, keyDay, fromKeyDay, weekOfGame, weekOfYear,
   labelWeek, gridMonth, secondsToMonthNext, monthsCrossed,
-  timeFromDate, ORA, DAY, WEEK
+  timeFromDate, HOUR, DAY, WEEK
 } = extracted;
 
 /* ---------------------------------------------------------------------- */
@@ -95,7 +95,7 @@ const eq = (name, had, expected) => {
 };
 
 /* --- le costanti --- */
-eq("un'ora e' 3600", ORA, 3600);
+eq("un'ora e' 3600", HOUR, 3600);
 eq("un giorno e' 86400", DAY, 86400);
 eq("una settimana e' sette giorni", WEEK, 7 * DAY);
 
@@ -103,7 +103,7 @@ eq("una settimana e' sette giorni", WEEK, 7 * DAY);
 eq("worldTime 0 e' il giorno zero", keyDay(instant(0)), "2045-01-01");
 eq("un giorno dopo", keyDay(instant(DAY)), "2045-01-02");
 eq("31 giorni dopo e' febbraio", keyDay(instant(31 * DAY)), "2045-02-01");
-eq("mezzogiorno e' ancora lo stesso giorno", keyDay(instant(12 * ORA)), "2045-01-01");
+eq("mezzogiorno e' ancora lo stesso giorno", keyDay(instant(12 * HOUR)), "2045-01-01");
 
 /* --- i bisestili --- */
 box.ZERO = "2048-02-28";
@@ -221,7 +221,7 @@ eq("venticinque mesi di fila, nessuno storto", crooked, 0);
 /* --- a date set by hand: it is the inverse of `instant()` --- */
 eq("il giorno zero e' worldTime zero", timeFromDate("2045-01-01"), 0);
 eq("un giorno dopo", timeFromDate("2045-01-02"), DAY);
-eq("con l'ora", timeFromDate("2045-01-01", "14:30"), 14 * ORA + 30 * 60);
+eq("con l'ora", timeFromDate("2045-01-01", "14:30"), 14 * HOUR + 30 * 60);
 eq("mezzanotte e' zero", timeFromDate("2045-01-01", "00:00"), 0);
 eq("senza ora vale mezzanotte", timeFromDate("2045-01-02"), timeFromDate("2045-01-02", "00:00"));
 // Before zero: a negative number is legitimate, it is a world
@@ -249,7 +249,7 @@ eq("dal 31/1 al 1/2 e' un giorno", secondsToMonthNext(instant(30 * DAY)), DAY);
 eq("il salto scavalca sempre un mese, e uno solo",
    monthsCrossed(0, secondsToMonthNext(instant(0))), 1);
 eq("anche partendo da meta' giornata",
-   monthsCrossed(12 * ORA, 12 * ORA + secondsToMonthNext(instant(12 * ORA))), 1);
+   monthsCrossed(12 * HOUR, 12 * HOUR + secondsToMonthNext(instant(12 * HOUR))), 1);
 eq("dicembre passa all'anno dopo",
    keyDay(instant(334 * DAY + secondsToMonthNext(instant(334 * DAY)))),
    "2046-01-01");
@@ -271,13 +271,13 @@ eq("dodici salti da gennaio 2045 arrivano a gennaio 2046",
 
 /* --- the time you read is the game's --- */
 box.ZERO = "2045-01-01";
-box.game.time.worldTime = 10 * DAY + 14 * ORA + 30 * 60;
+box.game.time.worldTime = 10 * DAY + 14 * HOUR + 30 * 60;
 eq("una voce senza mondo non sa quando e' successa", moment({ when: 123 }), null);
 eq("mondo 0 e' un momento vero, non un vuoto", moment({ world: 0 }), Date.UTC(2045, 0, 1));
-eq("l'ora del gioco, non del monitor", timeOf(moment({ world: 10 * DAY + 14 * ORA + 30 * 60 })), "14:30");
+eq("l'ora del gioco, non del monitor", timeOf(moment({ world: 10 * DAY + 14 * HOUR + 30 * 60 })), "14:30");
 eq("oggi e' mezzanotte dell'11 gennaio 2045", todayGame(), Date.UTC(2045, 0, 11));
-eq("una voce di oggi mostra l'ora", labelWhen({ when: 1, world: 10 * DAY + 9 * ORA }), "09:00");
-eq("una voce di ieri mostra la data", labelWhen({ when: 1, world: 9 * DAY + 9 * ORA }), "10/01");
+eq("una voce di oggi mostra l'ora", labelWhen({ when: 1, world: 10 * DAY + 9 * HOUR }), "09:00");
+eq("una voce di ieri mostra la data", labelWhen({ when: 1, world: 9 * DAY + 9 * HOUR }), "10/01");
 eq("una voce vecchia senza mondo mostra un trattino", labelWhen({ when: 1 }), "—");
 eq("e un vuoto resta vuoto", labelWhen(null), "");
 eq("il giorno non scivola col fuso del monitor", dayOf(Date.UTC(2045, 0, 1, 23, 30)), "01/01");

@@ -45,7 +45,7 @@ export const methods = {
     // the button to choose no longer exists even for the GM, who
     // assigns the Corporation from the console.
     if (!corp.choice) {
-      return { viewCorp: true, corpWithoutBadge: true, eGm: game.user.isGM };
+      return { viewCorp: true, corpWithoutBadge: true, userIsGm: game.user.isGM };
     }
 
     const sheets = [
@@ -55,10 +55,10 @@ export const methods = {
       { key: "benefit", label: game.i18n.localize("CPRX.CorpBenefit") }
     ].map(s => ({ ...s, active: s.key === sheet }));
 
-    const mio = corp.key || "*";
+    const myNumber = corp.key || "*";
 
     /* --- bacheca --- */
-    const notices = corpArchive(mio, "notice").map(v => ({
+    const notices = corpArchive(myNumber, "notice").map(v => ({
       id: v.id,
       title: v.title || "—",
       text: v.text ?? "",
@@ -69,7 +69,7 @@ export const methods = {
     /* --- accesses: the GM writes the areas, the badge does the comparison.
        Until the GM has written any, the five defaults apply: an App
        that opens empty does not say what it is. */
-    const written = corpArchive(mio, "access");
+    const written = corpArchive(myNumber, "access");
     const areas = written.length ? written.map(v => ({
       key: v.id,
       name: v.title || "—",
@@ -92,7 +92,7 @@ export const methods = {
       }));
 
     /* --- gigs: the GM puts them in, like the notices --- */
-    const gigs = corpArchive(mio, "gig").map(v => ({
+    const gigs = corpArchive(myNumber, "gig").map(v => ({
       id: v.id,
       title: v.title || "—",
       text: v.text ?? "",
@@ -144,13 +144,13 @@ export const methods = {
       corpGigsOpen: sheet === "gigs",
       corpBenefitOpen: sheet === "benefit",
       notices,
-      haNotices: notices.length > 0,
+      hasNotices: notices.length > 0,
       accesses,
       gigs,
-      haGigs: gigs.length > 0,
+      hasGigs: gigs.length > 0,
       benefit,
       corpStatus: game.i18n.localize(corp.enabled ? "CPRX.CorpValid" : "CPRX.CorpSuspended"),
-      corpHaSheet: !!corp.hq
+      corpHasSheet: !!corp.hq
     };
   },
 };

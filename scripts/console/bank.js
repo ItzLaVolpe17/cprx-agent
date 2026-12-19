@@ -55,10 +55,10 @@ export const methods = {
     return {
       viewMasterBank: true,
       requests: requestsToMaster().map(v => {
-        const chi = game.actors.get(v.fromActor) ?? actorForNumber(v.from);
+        const who = game.actors.get(v.fromActor) ?? actorForNumber(v.from);
         return {
           id: v.idEntry,
-          name: chi ? identity(chi).handle : (v.fromName || v.from),
+          name: who ? identity(who).handle : (v.fromName || v.from),
           // Which NPC they asked: with a single NPC there is no need to say.
           npc: identityMasterAll().length > 1
             ? (identityMaster(v._identity).name || identityMaster(v._identity).number)
@@ -66,7 +66,7 @@ export const methods = {
           amount: Math.floor(Number(v.request.amount)),
           reason: v.request.reason || game.i18n.localize("CPRX.BankWithoutReason"),
           when: labelWhen(v),
-          payable: !!chi
+          payable: !!who
         };
       }),
       players: players.map((a, i) => {

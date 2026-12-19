@@ -79,7 +79,7 @@
         {{#each eloFields}}<option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.label}}</option>{{/each}}
       </select>
     </label>
-    {{#unless eloHaTitle}}
+    {{#unless eloHasTitle}}
     <label class="agent-field">
       <span class="agent-field-name">{{localize "CPRX.EloAims"}}</span>
       <select name="eloAims">

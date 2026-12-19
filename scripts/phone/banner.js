@@ -50,7 +50,7 @@ export const methods = {
    * everywhere.
    */
   _contextBanner() {
-    const mio = this.actor.id;
+    const myNumber = this.actor.id;
     const readMarks = this.actor.getFlag(MODULE, "readMarks") ?? {};
     const views = Number(this.actor.getFlag(MODULE, "callsViews")) || 0;
     // A banner already seen does not come back: neither on reopening the Agent
@@ -62,7 +62,7 @@ export const methods = {
     const read = mailRead(this.actor);
     let last = null;
     for (const v of traffic(this.actor)) {
-      if (v.fromActor === mio) continue;
+      if (v.fromActor === myNumber) continue;
       if (v.type !== TYPE.SMS && v.type !== TYPE.EMAIL
         && !(v.type === TYPE.CALL && v.status === "ring")) continue;
 
@@ -98,7 +98,7 @@ export const methods = {
     }
 
     const hidden = !last.idGroup && this._hidden(last.from, !!last.anonymous);
-    const chi = hidden
+    const who = hidden
       ? labelHidden()
       : (nameForNumber(this.actor, last.from) || last.fromName || last.from || "—");
 
@@ -107,10 +107,10 @@ export const methods = {
 
     return {
       banner: {
-        title: group ? (last.nameGroup || nameGroupDefault(membersOf(last))) : chi,
+        title: group ? (last.nameGroup || nameGroupDefault(membersOf(last))) : who,
         text: call
           ? game.i18n.localize("CPRX.NoticeCallMissed")
-          : (group ? `${chi}: ` : "") + (last.text ?? "").slice(0, 70),
+          : (group ? `${who}: ` : "") + (last.text ?? "").slice(0, 70),
         app: game.i18n.localize(call ? "CPRX.AppPhone" : "CPRX.AppMessages"),
         icon: call ? "fa-solid fa-phone-slash"
           : (group ? "fa-solid fa-users" : "fa-solid fa-comment-sms"),
@@ -143,11 +143,11 @@ export const methods = {
 
   async _markBannerView(when, { redraw = true } = {}) {
     this._bannerClosed = Math.max(Number(this._bannerClosed) || 0, when);
-    const gia = Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0;
+    const already = Number(this.actor.getFlag(MODULE, "bannerSeen")) || 0;
     // Whoever owns the sheet writes it. The GM looking inside a player's
     // phone keeps it on the instance: otherwise, just by opening
     // it, the banner would disappear for the player before they see it.
-    if (markForAccount(this.actor) && when > gia) {
+    if (markForAccount(this.actor) && when > already) {
       await this.actor.setFlag(MODULE, "bannerSeen", when);
     } else if (redraw) {
       this.refresh();
@@ -168,7 +168,7 @@ export const actions = {
     await this._markBannerView(Number(target.dataset.when) || now(), { redraw: false });
 
     if (target.dataset.email) {
-      this._vai("zpost", { email: target.dataset.email });
+      this._go("zpost", { email: target.dataset.email });
       await markMailRead(this.actor, target.dataset.email);
       return;
     }
@@ -182,7 +182,7 @@ export const actions = {
       return;
     }
 
-    this._vai("phone", { phoneSheet: "recent" });
+    this._go("phone", { phoneSheet: "recent" });
     this._markCallsViews();
   },
 

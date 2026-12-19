@@ -75,11 +75,11 @@ export async function send(data) {
  */
 export async function sendToGroup({
   idGroup, nameGroup = "", members = [], text, image = "",
-  from: da, fromActor = null, fromName = "", fromMaster = false
+  from: fromNumber, fromActor = null, fromName = "", fromMaster = false
 } = {}) {
   const numbers = [...new Set(members.map(n => normalizeNumber(n)).filter(Boolean))];
-  const mio = normalizeNumber(da);
-  const recipients = numbers.filter(n => n !== mio);
+  const myNumber = normalizeNumber(fromNumber);
+  const recipients = numbers.filter(n => n !== myNumber);
 
   if (!recipients.length) {
     ui.notifications.warn(game.i18n.localize("CPRX.GroupFewMembers"));
@@ -115,7 +115,7 @@ export async function sendToGroup({
     type: TYPE.SMS,
     text,
     image,
-    from: mio,
+    from: myNumber,
     to: null,
     idGroup,
     nameGroup,

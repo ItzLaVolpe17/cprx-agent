@@ -33,12 +33,12 @@ import { installFoundry } from "./fake-foundry.mjs";
 import { createOthers, createZero, SCENE, SCENE_IN_EACH_THEME } from "./scenes.mjs";
 
 const require = createRequire(import.meta.url);
-const QUI = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(QUI, "../..");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../..");
 // The stylesheets in manifest order: that is the cascade order.
 const SHEETS = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8")).styles;
 const REFERENCES = path.join(ROOT, "test/visual");
-const RENDER = path.join(QUI, "output");
+const RENDER = path.join(HERE, "output");
 
 const SNAPSHOT = process.argv.includes("--snapshot");
 const ONLY_HTML = process.argv.includes("--only-html");
@@ -137,7 +137,7 @@ const errors = [];
 function compareHtml(key, html) {
   const file = path.join(REFERENCES, `${key}.html`);
   if (SNAPSHOT) return fs.writeFileSync(file, html);
-  if (!fs.existsSync(file)) return errors.push(`${key}: manca il riferimento HTML (--fotografa)`);
+  if (!fs.existsSync(file)) return errors.push(`${key}: manca il riferimento HTML (--snapshot)`);
   const expected = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   if (expected === html.replace(/\r\n/g, "\n")) return;
   const a = expected.split("\n"), b = html.split("\n");
@@ -148,20 +148,20 @@ function compareHtml(key, html) {
     `    ora:   ${(b[row] ?? "<end>").trim().slice(0, 120)}`);
 }
 
-async function compareNpc(name, png) {
+async function compareScreenshot(name, shot) {
   const file = path.join(REFERENCES, `${name}.png`);
-  if (SNAPSHOT) return fs.writeFileSync(file, png);
-  if (!fs.existsSync(file)) return errors.push(`${name}: manca lo screenshot di riferimento (--fotografa)`);
+  if (SNAPSHOT) return fs.writeFileSync(file, shot);
+  if (!fs.existsSync(file)) return errors.push(`${name}: manca lo screenshot di riferimento (--snapshot)`);
 
   const { PNG } = require("pngjs");
   const { default: pixelmatch } = await import("pixelmatch");
   const first = PNG.sync.read(fs.readFileSync(file));
-  const ora = PNG.sync.read(png);
-  if (first.width !== ora.width || first.height !== ora.height) {
-    return errors.push(`${name}: misura diversa (${first.width}×${first.height} → ${ora.width}×${ora.height})`);
+  const current = PNG.sync.read(shot);
+  if (first.width !== current.width || first.height !== current.height) {
+    return errors.push(`${name}: misura diversa (${first.width}×${first.height} → ${current.width}×${current.height})`);
   }
-  const diff = new PNG({ width: ora.width, height: ora.height });
-  const different = pixelmatch(first.data, ora.data, diff.data, ora.width, ora.height, { threshold: 0.1 });
+  const diff = new PNG({ width: current.width, height: current.height });
+  const different = pixelmatch(first.data, current.data, diff.data, current.width, current.height, { threshold: 0.1 });
   if (different) {
     const where = path.join(RENDER, `${name}-diff.png`);
     fs.writeFileSync(where, PNG.sync.write(diff));
@@ -230,9 +230,9 @@ if (!ONLY_HTML) {
       fs.writeFileSync(file, page(html, theme));
       await sheet.goto(pathToFileURL(file).href);
       await sheet.evaluate(() => document.fonts.ready);
-      const png = await sheet.locator("#bench").screenshot();
-      fs.writeFileSync(path.join(RENDER, `${name}.png`), png);
-      await compareNpc(name, png);
+      const shot = await sheet.locator("#bench").screenshot();
+      fs.writeFileSync(path.join(RENDER, `${name}.png`), shot);
+      await compareScreenshot(name, shot);
     }
   }
   await browser.close();

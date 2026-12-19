@@ -75,7 +75,7 @@ export const methods = {
         outside: ofDay.filter(v => v.amount < 0).reduce((s, v) => s - v.amount, 0)
       };
     });
-    const piu = Math.max(1, ...week.map(g => Math.max(g.inside, g.outside)));
+    const most = Math.max(1, ...week.map(g => Math.max(g.inside, g.outside)));
 
     const fromMonth = all.filter(v => (moment(v) ?? -Infinity) >= today - 30 * day);
     const incomeMonth = fromMonth.filter(v => v.amount > 0).reduce((s, v) => s + v.amount, 0);
@@ -102,7 +102,7 @@ export const methods = {
         mark: v.amount > 0 ? "fa-solid fa-arrow-down" : "fa-solid fa-arrow-up",
         reason: v.reason || game.i18n.localize("CPRX.BankWithoutReason"),
         counterpart: v.counterpart || "",
-        ora: timeOf(moment(v))
+        time: timeOf(moment(v))
       });
     }
     for (const g of groups) {
@@ -143,8 +143,8 @@ export const methods = {
         : null,
       week: week.map(g => ({
         label: g.label,
-        inside: Math.round((g.inside / piu) * 100),
-        outside: Math.round((g.outside / piu) * 100)
+        inside: Math.round((g.inside / most) * 100),
+        outside: Math.round((g.outside / most) * 100)
       })),
       netWeek: week.reduce((s, g) => s + g.inside - g.outside, 0),
       incomeMonth,
@@ -191,9 +191,9 @@ export const methods = {
   _contextDueDates(eddies) {
     const sc = dueDatesOfMonth(this.actor);
     const housing = statusHousing(this.actor);
-    const ora = instant();
-    const first = Date.UTC(ora.getUTCFullYear(), ora.getUTCMonth() + 1, 1);
-    const days = Math.max(1, Math.ceil(secondsToMonthNext(ora) / 86400));
+    const time = instant();
+    const first = Date.UTC(time.getUTCFullYear(), time.getUTCMonth() + 1, 1);
+    const days = Math.max(1, Math.ceil(secondsToMonthNext(time) / 86400));
 
     const rows = sc.entries.map(v => {
       if (v.key === "housing") {
@@ -286,7 +286,7 @@ export const actions = {
   _onBankPayRequest(event, target) {
     const entry = requestsOpen(this.actor).find(v => v.idEntry === target.dataset.request);
     if (!entry) return;
-    this._vai("bank", {
+    this._go("bank", {
       bankForm: "send",
       target: normalizeNumber(entry.from),
       amount: Math.floor(Number(entry.request.amount)),

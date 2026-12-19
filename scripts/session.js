@@ -98,16 +98,16 @@ export function summarySession({ id, bank = [], thread = [], eddies = {}, rep = 
       if (seen.has(v.idEntry)) continue;
       seen.add(v.idEntry);
     }
-    const mia = v.fromActor === id;
-    if (v.type === TYPE.SMS) sms[mia ? "sent" : "received"] += 1;
-    else if (v.type === TYPE.EMAIL) mail[mia ? "sent" : "received"] += 1;
+    const mine = v.fromActor === id;
+    if (v.type === TYPE.SMS) sms[mine ? "sent" : "received"] += 1;
+    else if (v.type === TYPE.EMAIL) mail[mine ? "sent" : "received"] += 1;
     else if (v.type === TYPE.CALL && v.idCall) calls.add(v.idCall);
   }
 
   const difference = (first, now) =>
     Number.isFinite(first) && Number.isFinite(now) ? now - first : null;
-  const deltaEddies = difference(eddies.start, eddies.ora);
-  const deltaRep = difference(rep.start, rep.ora);
+  const deltaEddies = difference(eddies.start, eddies.time);
+  const deltaRep = difference(rep.start, rep.time);
 
   return {
     movements, income, outgoing, deltaEddies, deltaRep, sms, mail,

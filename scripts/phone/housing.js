@@ -16,7 +16,7 @@ import {
   labelWhen, dayOf, moment, timeWorld
 } from "../clock.js";
 import {
-  lodgings, eCorporate, labelHousing, statusHousing, foods
+  lodgings, isCorporate, labelHousing, statusHousing, foods
 } from "../housing.js";
 import {
   HQ_COST, HQ_UPGRADES, HQ_PROPOSALS_MAX, bonusMorale, opHq,
@@ -44,15 +44,15 @@ export const methods = {
    * live there, which is the only thing that is theirs.
    */
   _contextHq() {
-    const qg = statusHq();
+    const hq = statusHq();
     const proposals = proposalsHq();
     const mie = proposals.filter(p => p.actorId === this.actor.id);
     const proposal = (key, type) => proposals.find(p => p.key === key && p.type === type);
 
     const entries = Object.keys(HQ_UPGRADES).map(key => {
-      const built = key in qg.upgrades;
-      const level = qg.upgrades[key] ?? 0;
-      const max = boostsMax(qg, key);
+      const built = key in hq.upgrades;
+      const level = hq.upgrades[key] ?? 0;
+      const max = boostsMax(hq, key);
       const type = built ? "upgrade" : "buy";
       const open = built && level >= max ? null : proposal(key, type);
       return {
@@ -70,14 +70,14 @@ export const methods = {
         // that the proposal is already there (whose).
         proposalOf: open?.who ?? "",
         proposalMy: open?.actorId === this.actor.id ? open.id : "",
-        affordable: qg.pmqg >= HQ_COST,
+        affordable: hq.hqPoints >= HQ_COST,
         morale: key === "morale" && built
           ? bonusMorale(level).map(n => ({ n, text: game.i18n.localize(`CPRX.HqMorale_${n}`) }))
           : []
       };
     });
 
-    const log = qg.log.slice(-6).reverse().map(r => ({
+    const log = hq.log.slice(-6).reverse().map(r => ({
       text: textLogHq(r),
       when: labelWhen(r)
     }));
@@ -86,29 +86,29 @@ export const methods = {
       viewHq: true,
       labelApp: game.i18n.localize("CPRX.AppHq"),
       iconApp: APP.hq.icon,
-      hqEnabled: qg.enabled,
-      hqAccess: qg.access,
-      hqName: qg.name || game.i18n.localize("CPRX.HqWithoutName"),
-      hqPlace: qg.place,
-      hqDescription: qg.description,
-      hqNotes: qg.notes,
-      pmqg: qg.pmqg,
+      hqEnabled: hq.enabled,
+      hqAccess: hq.access,
+      hqName: hq.name || game.i18n.localize("CPRX.HqWithoutName"),
+      hqPlace: hq.place,
+      hqDescription: hq.description,
+      hqNotes: hq.notes,
+      hqPoints: hq.hqPoints,
       howManyBuilt: entries.filter(v => v.built).length,
       built: entries.filter(v => v.built),
       available: entries.filter(v => !v.built),
       cost: HQ_COST,
-      workstationMissed: qg.workstationMissed,
+      workstationMissed: hq.workstationMissed,
       inHq: statusHousing(this.actor).inHq,
-      haReduction: "reduction" in qg.upgrades,
+      hasReduction: "reduction" in hq.upgrades,
       proposals: proposals.map(p => ({
         id: p.id, who: p.who, mine: p.actorId === this.actor.id,
         what: game.i18n.format(p.type === "upgrade" ? "CPRX.HqProposalUpgrade" : "CPRX.HqProposalBuy",
           { name: game.i18n.localize(`CPRX.Hq_${p.key}`) })
       })),
-      haProposals: proposals.length > 0,
+      hasProposals: proposals.length > 0,
       tooManyProposals: mie.length >= HQ_PROPOSALS_MAX,
       log,
-      haLog: log.length > 0
+      hasLog: log.length > 0
     };
   },
 
@@ -138,11 +138,11 @@ export const methods = {
       iconApp: APP.housing.icon,
       ...status,
 
-      haDiscount: status.discount > 0,
+      hasDiscount: status.discount > 0,
 
       /* --- the history, which comes from the bank --- */
       history,
-      haHistory: history.length > 0,
+      hasHistory: history.length > 0,
 
       // The month can also be paid by hand: with the automation off it is the only
       // way, and with the automation on it serves to settle arrears.
@@ -169,7 +169,7 @@ export const methods = {
       eddies: eddies.value,
       eddiesKnown: eddies.value !== null,
       uncovered: eddies.value !== null && status.total > eddies.value,
-      haArrears: status.arrears > 0,
+      hasArrears: status.arrears > 0,
       lastText: status.lastPayment
         ? dayOf(moment({ world: status.lastPaymentWorld }),
             { day: "2-digit", month: "2-digit", year: "numeric" })
@@ -186,7 +186,7 @@ export const actions = {
    * that asks for confirmation is not a pill. The same road as themes.
    */
   async _onHomeChoose(event, target) {
-    if (!this.canWrite || eCorporate(this.actor)) return;
+    if (!this.canWrite || isCorporate(this.actor)) return;
 
     const field = target.dataset.field;
     const value = target.dataset.value;
@@ -215,12 +215,12 @@ export const actions = {
     if (!this.canWrite) return;
     const key = target.dataset.key;
     const type = target.dataset.type === "upgrade" ? "upgrade" : "buy";
-    const qg = statusHq();
-    if (!qg.enabled) return;
+    const hq = statusHq();
+    if (!hq.enabled) return;
 
     // The dry run: a proposal the GM could not approve
     // is not sent, and the player knows why straight away.
-    const test = opHq(qg, { action: type, key });
+    const test = opHq(hq, { action: type, key });
     if (test.error) {
       ui.notifications.warn(game.i18n.localize(`CPRX.HqError_${test.error}`));
       return;

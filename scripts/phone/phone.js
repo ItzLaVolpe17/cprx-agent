@@ -77,15 +77,15 @@ export const methods = {
       return { ...base, ...this._contextContacts(sheet === "favorites") };
     }
 
-    const composto = this.status.composto ?? "";
+    const dialled = this.status.dialled ?? "";
 
     return {
       ...base,
-      composto,
+      dialled,
       // The line under the display says where you are: it is the only thing
       // the phone knows about a number while you are still typing it.
-      numberInfo: game.i18n.localize(composto
-        ? (actorForNumber(normalizeNumber(composto))
+      numberInfo: game.i18n.localize(dialled
+        ? (actorForNumber(normalizeNumber(dialled))
             ? "CPRX.NumberReachable"
             : "CPRX.NumberInDialing")
         : "CPRX.DialNumber"),
@@ -102,7 +102,7 @@ export const methods = {
 
   /** The history: one row per call, with the outcome and the time. */
   _contextRecent() {
-    const ora = (entry) => timeOf(moment(entry));
+    const time = (entry) => timeOf(moment(entry));
     const day = (entry) => dayOf(moment(entry));
 
     const rows = callsRecent(this.actor).map(r => {
@@ -124,11 +124,11 @@ export const methods = {
         missed: r.outcome === "missed",
         icon: r.outcome === "missed" ? "fa-solid fa-phone-slash"
           : (r.outcome === "done" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
-        when: `${day(r)} · ${ora(r)}`
+        when: `${day(r)} · ${time(r)}`
       };
     });
 
-    return { recent: rows, haRecent: rows.length > 0 };
+    return { recent: rows, hasRecent: rows.length > 0 };
   },
 
   /**
@@ -163,7 +163,7 @@ export const methods = {
 
     return {
       contacts,
-      haContacts: contacts.length > 0,
+      hasContacts: contacts.length > 0,
       showContacts: true,
       onlyFavorites,
       search: search ? (this.status.search ?? "") : "",
@@ -192,7 +192,7 @@ export const methods = {
       ? labelHidden()
       : (entry?.name || nameForNumber(this.actor, number) || number);
 
-    const ora = (entry) => timeOf(moment(entry));
+    const time = (entry) => timeOf(moment(entry));
     const day = (entry) => dayOf(moment(entry));
 
     const history = callsRecent(this.actor)
@@ -204,7 +204,7 @@ export const methods = {
         icon: r.outcome === "missed" ? "fa-solid fa-phone-slash"
           : (r.outcome === "done" ? "fa-solid fa-phone-arrow-up-right" : "fa-solid fa-phone"),
         label: game.i18n.localize(OUTCOME_CALL[r.outcome] ?? OUTCOME_CALL.done),
-        when: `${day(r)} · ${ora(r)}`
+        when: `${day(r)} · ${time(r)}`
       }));
 
     const rows = [];
@@ -225,7 +225,7 @@ export const methods = {
         favorite: !!entry?.favorite,
         rows,
         history,
-        haHistory: history.length > 0
+        hasHistory: history.length > 0
       }
     };
   },
@@ -287,14 +287,14 @@ export const actions = {
    * would be wiped out by the first key pressed.
    */
   _onDigit(event, target) {
-    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.composto ?? "";
-    this.status.composto = `${current}${target.dataset.figure}`.slice(0, 12);
+    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.dialled ?? "";
+    this.status.dialled = `${current}${target.dataset.figure}`.slice(0, 12);
     this.render();
   },
 
   _onDeleteDigit() {
-    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.composto ?? "";
-    this.status.composto = current.slice(0, -1);
+    const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.dialled ?? "";
+    this.status.dialled = current.slice(0, -1);
     this.render();
   },
 };

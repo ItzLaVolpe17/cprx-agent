@@ -34,7 +34,7 @@
         </div>
       </div>
 
-      {{#if haDiscount}}
+      {{#if hasDiscount}}
       <p class="agent-note agent-subscriber">
         <i class="fa-solid fa-screwdriver-wrench"></i>
         {{localize "CPRX.HomeDiscountHq"}} · −{{discount}} eb
@@ -48,7 +48,7 @@
     </p>
     {{/if}}
 
-    {{#if haArrears}}
+    {{#if hasArrears}}
     <p class="agent-note agent-arena-notice">{{localize "CPRX.HomeInLate"}}</p>
     {{/if}}
 
@@ -105,7 +105,7 @@
     {{/if}}
     {{/unless}}
 
-    {{#if haHistory}}
+    {{#if hasHistory}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HomeHistory"}}</span>
       <span class="agent-rule"></span>

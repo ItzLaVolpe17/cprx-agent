@@ -37,7 +37,7 @@ function constant(name) {
 const CONSTANTS = ["ELO_STAT", "ELO_CREATION", "ELO_RANK_MAX", "ELO_RANKS_STAT", "ELO_CAP",
   "ELO_SKILL", "ELO_TITLES", "ELO_SPELLS_KNOWN", "ELO_SPELLS"];
 const FUNCTIONS = ["eloRank", "eloStatCurrent", "eloSkillCurrent", "eloTitle", "eloHp",
-  "eloCostSkill", "eloValidCreation", "eloHaMagic", "eloChoicesRankUp", "eloRankUp",
+  "eloCostSkill", "eloValidCreation", "eloHasMagic", "eloChoicesRankUp", "eloRankUp",
   "eloNameStone", "eloRollSpells", "eloEvolve"];
 
 const context = {};
@@ -88,12 +88,12 @@ for (const [name, pg] of [["Sage", SAGE], ["Warmheart", WARMHEART]]) {
 }
 
 /* Hit points: 10 + 5 per half of BODY+WILL, rounded up. */
-const pf = s => E.eloHp(s);
-test("Sage: 40 PF, ferito a 20, TS 5", pf(SAGE.stat).max === 40 && pf(SAGE.stat).serious === 20 && pf(SAGE.stat).death === 5);
-test("Warmheart: 30 PF, ferito a 15", pf(WARMHEART.stat).max === 30 && pf(WARMHEART.stat).serious === 15);
-test("Wildblood: 50 PF, TS 8", pf(WILDBLOOD).max === 50 && pf(WILDBLOOD).death === 8);
+const hp = s => E.eloHp(s);
+test("Sage: 40 PF, ferito a 20, TS 5", hp(SAGE.stat).max === 40 && hp(SAGE.stat).serious === 20 && hp(SAGE.stat).death === 5);
+test("Warmheart: 30 PF, ferito a 15", hp(WARMHEART.stat).max === 30 && hp(WARMHEART.stat).serious === 15);
+test("Wildblood: 50 PF, TS 8", hp(WILDBLOOD).max === 50 && hp(WILDBLOOD).death === 8);
 test("CORPO+VOLONTA' dispari arrotonda in su (5+4 -> 35, ferito 18)",
-  pf({ body: 5, will: 4 }).max === 35 && pf({ body: 5, will: 4 }).serious === 18);
+  hp({ body: 5, will: 4 }).max === 35 && hp({ body: 5, will: 4 }).serious === 18);
 
 /* --- creation: what is refused ---------------------------------------- */
 
@@ -182,11 +182,11 @@ test("il potenziato cambia la sua sillaba",
 let seed = 7;
 const scenario = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 for (let round = 0; round < 200; round++) {
-  const tre = E.eloRollSpells(3, [], scenario);
-  if (tre.length !== 3 || new Set(tre).size !== 3) { test(`tre incantesimi diversi (giro ${round})`, false); break; }
-  const evolved = E.eloEvolve({ spells: tre, upgraded: tre[1] }, tre[0], scenario);
+  const three = E.eloRollSpells(3, [], scenario);
+  if (three.length !== 3 || new Set(three).size !== 3) { test(`tre incantesimi diversi (giro ${round})`, false); break; }
+  const evolved = E.eloEvolve({ spells: three, upgraded: three[1] }, three[0], scenario);
   const added = evolved.spells.slice(1);
-  if (evolved.spells[0] !== tre[0] || added.length !== 2 || added.some(k => tre.includes(k))
+  if (evolved.spells[0] !== three[0] || added.length !== 2 || added.some(k => three.includes(k))
       || evolved.upgraded !== null) {
     test(`evolvere tiene il primo e cambia gli altri (giro ${round})`, false);
     break;

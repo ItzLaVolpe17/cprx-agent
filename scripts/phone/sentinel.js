@@ -19,7 +19,7 @@ import {
   stat, rollCpr
 } from "../character.js";
 import {
-  haAgentInternal
+  hasAgentInternal
 } from "../item.js";
 import {
   advanceTime
@@ -50,7 +50,7 @@ export const methods = {
   _contextSentinel() {
     const status = statusSentinel(this.actor);
     const def = QUALITY_AGENT[status.quality];
-    const internal = haAgentInternal(this.actor);
+    const internal = hasAgentInternal(this.actor);
     const installed = appInstalled(this.actor);
 
     const node = (name, meta, safe) => ({
@@ -108,7 +108,7 @@ export const methods = {
         text: game.i18n.format("CPRX.SentRollRow", { total: v.total }),
         good: v.total >= def.dvRemote
       })),
-      sentHaLog: status.log.length > 0
+      sentHasLog: status.log.length > 0
     };
   },
 };

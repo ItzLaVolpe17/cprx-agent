@@ -197,8 +197,8 @@ export function numberMasterProposed() {
  * to write to, and by which `trafficMaster()` picks the envelopes still around.
  */
 export function entryOfIdentity(entry, identity) {
-  const mio = identity?.number;
-  if (!mio) return false;
-  if (normalizeNumber(entry.from) === mio || normalizeNumber(entry.to) === mio) return true;
-  return Array.isArray(entry.members) && entry.members.some(n => normalizeNumber(n) === mio);
+  const myNumber = identity?.number;
+  if (!myNumber) return false;
+  if (normalizeNumber(entry.from) === myNumber || normalizeNumber(entry.to) === myNumber) return true;
+  return Array.isArray(entry.members) && entry.members.some(n => normalizeNumber(n) === myNumber);
 }

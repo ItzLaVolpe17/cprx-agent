@@ -112,13 +112,13 @@ export function trafficMaster(id = null) {
  */
 export function newMaster(id = null) {
   const master = identityMaster(id);
-  const mio = master.number;
-  if (!mio) return { sms: 0, mail: 0, total: 0 };
+  const myNumber = master.number;
+  if (!myNumber) return { sms: 0, mail: 0, total: 0 };
   const read = new Set(master.mailRead);
   let sms = 0;
   let mail = 0;
   for (const v of trafficMaster(master.id)) {
-    if (normalizeNumber(v.from) === mio) continue;
+    if (normalizeNumber(v.from) === myNumber) continue;
     if (v.type === TYPE.EMAIL) {
       if (!read.has(v.idEntry)) mail += 1;
     } else if (v.type === TYPE.SMS) {
@@ -134,9 +134,9 @@ export function newMaster(id = null) {
  * the number `mine`. It does not know whose phone it is: `callCurrent()`
  * passes it an Agent, `callMaster()` an NPC's number.
  */
-function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, nameOf = (n) => n } = {}) {
+function statusCall(entries, myNumber, { hiddenNumbers = new Set(), covers = true, nameOf = (n) => n } = {}) {
   const calls = entries.filter(v => v.type === TYPE.CALL);
-  if (!calls.length || !mio) return null;
+  if (!calls.length || !myNumber) return null;
 
   const idCall = calls[calls.length - 1].idCall;
   const events = calls.filter(v => v.idCall === idCall);
@@ -164,10 +164,10 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
     return normalizeNumber(opening.from) === number ? "answer" : "ring";
   };
 
-  const myStatus = statusOf(mio);
+  const myStatus = statusOf(myNumber);
   if (["declined", "closed"].includes(myStatus)) return null;
 
-  const others = members.filter(n => n !== mio).map(n => ({ number: n, status: statusOf(n) }));
+  const others = members.filter(n => n !== myNumber).map(n => ({ number: n, status: statusOf(n) }));
   const inLine = others.filter(a => a.status === "answer");
   const ring = others.filter(a => a.status === "ring");
 
@@ -179,7 +179,7 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
   if (expired) return null;
   if (answer && now() - answer.when > DURATION_MAX_CALL) return null;
 
-  const outgoing = normalizeNumber(opening.from) === mio;
+  const outgoing = normalizeNumber(opening.from) === myNumber;
   const inIncoming = !outgoing && myStatus === "ring";
   const group = members.length > 2;
 
@@ -221,7 +221,7 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
     // start: if two leave, "Group · 5" would be a lie.
     name: group
       ? (opening.nameGroup
-          || nameGroupDefault([mio, ...inLine.map(a => a.number), ...ring.map(a => a.number)]))
+          || nameGroupDefault([myNumber, ...inLine.map(a => a.number), ...ring.map(a => a.number)]))
       : (hidden ? labelHidden() : (nameOf(number) || (outgoing ? opening.toName : opening.fromName))),
     idGroup: opening.idGroup ?? null,
     nameGroup: opening.nameGroup ?? "",
@@ -237,12 +237,12 @@ function statusCall(entries, mio, { hiddenNumbers = new Set(), covers = true, na
  * only that changes.
  */
 export async function sendCall({
-  idCall, status, members = [], from: da, fromActor = null, fromName = "", fromMaster = false,
+  idCall, status, members = [], from: fromNumber, fromActor = null, fromName = "", fromMaster = false,
   idGroup = null, nameGroup = "", duration = null, anonymous = undefined
 } = {}) {
   const numbers = [...new Set(members.map(n => normalizeNumber(n)).filter(Boolean))];
-  const mio = normalizeNumber(da);
-  const recipients = numbers.filter(n => n !== mio);
+  const myNumber = normalizeNumber(fromNumber);
+  const recipients = numbers.filter(n => n !== myNumber);
   if (!recipients.length) return false;
 
   const ofMaster = numbersMaster();
@@ -262,7 +262,7 @@ export async function sendCall({
     type: TYPE.CALL,
     status,
     idCall,
-    from: mio,
+    from: myNumber,
     // With two parties the recipient stays written: it is what the old views
     // and the system log read.
     to: group ? null : recipients[0],
@@ -283,9 +283,9 @@ export async function sendCall({
 }
 
 /** "mm:ss" from an instant in real milliseconds: a phone call's stopwatch. */
-export function durationFrom(da) {
-  if (!da) return "00:00";
-  const seconds = Math.max(0, Math.round((now() - da) / 1000));
+export function durationFrom(start) {
+  if (!start) return "00:00";
+  const seconds = Math.max(0, Math.round((now() - start) / 1000));
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 

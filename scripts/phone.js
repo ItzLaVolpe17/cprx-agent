@@ -385,8 +385,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** How the Agent calls its owner in the welcome-back message. */
   get epithet() {
-    const chi = identity(this.actor);
-    return greetingWith(this.actor) === "name" ? chi.name : chi.handle;
+    const who = identity(this.actor);
+    return greetingWith(this.actor) === "name" ? who.name : who.handle;
   }
 
   /* ---------------------------------------------------------------- */
@@ -399,7 +399,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       image: this.actor?.img ?? "",
       canWrite: this.canWrite,
       numberMy: numberOf(this.actor),
-      eGm: game.user.isGM,
+      userIsGm: game.user.isGM,
       scanlines: game.settings.get(MODULE, "scanlines") !== false,
       // The status-bar indicator needs it, and that bar is outside every view:
       // it goes in `base`, otherwise the toggle always reads off.
@@ -702,8 +702,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
         };
         write("stat", outcome.pointsStat, ELO_CREATION.pointsStat, outcome.pointsStat === ELO_CREATION.pointsStat);
         write("skill", outcome.pointsSkill, ELO_CREATION.pointsSkill, outcome.pointsSkill === ELO_CREATION.pointsSkill);
-        const pf = createElf.querySelector("[data-elo-hp]");
-        if (pf) pf.textContent = String(eloHp(stat).max);
+        const hp = createElf.querySelector("[data-elo-hp]");
+        if (hp) hp.textContent = String(eloHp(stat).max);
         const name = createElf.querySelector('[name="eloName"]')?.value.trim();
         for (const button of createElf.querySelectorAll('[data-action="eloCreate"]')) button.disabled = !outcome.ok || !name;
       };
@@ -926,9 +926,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!fields?.length) return;
       // Game time, not the monitor's: if the GM does not advance
       // time, the clock stays still, and that is right.
-      const ora = instant();
+      const time = instant();
       const text =
-        `${String(ora.getUTCHours()).padStart(2, "0")}:${String(ora.getUTCMinutes()).padStart(2, "0")}`;
+        `${String(time.getUTCHours()).padStart(2, "0")}:${String(time.getUTCMinutes()).padStart(2, "0")}`;
       for (const field of fields) field.textContent = text;
     };
     write();
@@ -944,7 +944,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   /* Navigazione                                                       */
   /* ---------------------------------------------------------------- */
 
-  _vai(app, extra = {}) {
+  _go(app, extra = {}) {
     this.status = { app, edit: null, ...extra };
     this._scroll = 0;
     this._composer = false;
@@ -957,12 +957,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     const extra = target.dataset.sheet ? { phoneSheet: target.dataset.sheet } : {};
     // A mail notification opens the mail, not the inbox.
     if (target.dataset.email) extra.email = target.dataset.email;
-    this._vai(target.dataset.app, extra);
+    this._go(target.dataset.app, extra);
     if (extra.phoneSheet === "recent") this._markCallsViews();
     if (extra.email) markMailRead(this.actor, extra.email);
   }
 
-  static _onHome() { this._vai(null); }
+  static _onHome() { this._go(null); }
 
   static _onSearch() {
     const field = this.element.querySelector('[name="search"]');

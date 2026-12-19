@@ -80,7 +80,7 @@ export const methods = {
         return { number, name, initial: initials(name), under: hidden ? "" : number };
       });
 
-    const chi = chosen ? nameOf(chosen) : "";
+    const who = chosen ? nameOf(chosen) : "";
     const format = mode === "ask" ? "CPRX.TransferAsk" : "CPRX.TransferSend";
     const left = eddies.value === null ? null : eddies.value - amount;
 
@@ -88,7 +88,7 @@ export const methods = {
       ask: mode === "ask",
       recipients,
       empty: recipients.length === 0,
-      chosen: chosen ? { name: chi, initial: initials(chi) } : null,
+      chosen: chosen ? { name: who, initial: initials(who) } : null,
       amount: amount || "",
       amounts: [50, 200, 1000, 5000].map(v => ({
         value: v,
@@ -98,10 +98,10 @@ export const methods = {
       ready: !!chosen && amount > 0,
       // When paying a request the reason arrives already written.
       reason: this.status.reason ?? "",
-      who: chi,
+      who: who,
       format,
       label: amount > 0
-        ? game.i18n.format(format, { howMuch: amount, who: chi })
+        ? game.i18n.format(format, { howMuch: amount, who: who })
         : game.i18n.localize("CPRX.TransferPutAmount"),
       // How much you have left afterwards: whoever requests spends nothing.
       left: mode === "ask" || left === null ? null : left,

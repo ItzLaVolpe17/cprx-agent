@@ -305,7 +305,7 @@
   font-size: 0.78rem;
 }
 
-.cprx-agent .agent-rep-step.qui {
+.cprx-agent .agent-rep-step.here {
   border-left-color: var(--agent-accent);
   color: var(--agent-text);
   font-weight: 600;
@@ -317,7 +317,7 @@
   color: var(--agent-faint);
 }
 
-.cprx-agent .agent-rep-step.qui .agent-rep-threshold { color: var(--agent-accent); }
+.cprx-agent .agent-rep-step.here .agent-rep-threshold { color: var(--agent-accent); }
 
 /* --- downtime --------------------------------------------------------- */
 

@@ -86,15 +86,15 @@ export function sheetArena(actor) {
 const ARENA_ROUND_MAX = 20;
 
 export async function resolveDuel(challenger, challenged, { damage = "2d6" } = {}) {
-  const uno = sheetArena(challenger);
-  const due = sheetArena(challenged);
+  const one = sheetArena(challenger);
+  const two = sheetArena(challenged);
 
   const initiative = [
-    { g: uno, roll: (await rollCpr(uno.ref)).total },
-    { g: due, roll: (await rollCpr(due.ref)).total }
+    { g: one, roll: (await rollCpr(one.ref)).total },
+    { g: two, roll: (await rollCpr(two.ref)).total }
   ].sort((a, b) => b.roll - a.roll);
 
-  const lives = new Map([[uno.actor.id, uno.wounds], [due.actor.id, due.wounds]]);
+  const lives = new Map([[one.actor.id, one.wounds], [two.actor.id, two.wounds]]);
   const rows = [];
   rows.push(game.i18n.format("CPRX.ArenaInitiative", {
     first: initiative[0].g.name, second: initiative[1].g.name
@@ -106,7 +106,7 @@ export async function resolveDuel(challenger, challenged, { damage = "2d6" } = {
   while (!fallen && round < ARENA_ROUND_MAX) {
     round += 1;
     for (const { g } of initiative) {
-      const target = g === uno ? due : uno;
+      const target = g === one ? two : one;
       if (lives.get(g.actor.id) <= 0) continue;
 
       const hit = await rollCpr(g.ref);
@@ -137,9 +137,9 @@ export async function resolveDuel(challenger, challenged, { damage = "2d6" } = {
   // Nobody down within the cap: whoever is better off wins. The cap exists
   // because two armored and unlucky gladiators would go round forever.
   if (!fallen) {
-    const a = lives.get(uno.actor.id);
-    const b = lives.get(due.actor.id);
-    fallen = a === b ? (Math.random() < 0.5 ? uno : due) : (a < b ? uno : due);
+    const a = lives.get(one.actor.id);
+    const b = lives.get(two.actor.id);
+    fallen = a === b ? (Math.random() < 0.5 ? one : two) : (a < b ? one : two);
     rows.push(game.i18n.format("CPRX.ArenaTimeExpired", { round }));
   }
 

@@ -16,7 +16,7 @@ import {
   identity
 } from "../character.js";
 import {
-  ACTIVITY, DAYS_INITIALS, DAY, ORA, JUMP_MANUAL, WEEK,
+  ACTIVITY, DAYS_INITIALS, DAY, HOUR, JUMP_MANUAL, WEEK,
   calendarEntries, keyDay, fromKeyDay, downtimeOf,
   labelWeek, formatDate, gridMonth, instant, writeCalendar,
   writeDowntime, secondsToMonthNext, markNotice, weekOfYear,
@@ -41,18 +41,18 @@ export const methods = {
    * and moving forward again would pay them again.
    */
   _contextTime() {
-    const ora = instant();
+    const time = instant();
     const entries = calendarEntries()
       .slice()
       .sort((a, b) => String(a.day).localeCompare(String(b.day)));
 
     // The month grid, the same as the Calendar App's: `gridMonth()` is a
     // pure function and knows nothing of who shows it.
-    const keyToday = keyDay(ora);
+    const keyToday = keyDay(time);
     const margin = Number(this.status.month) || 0;
     const chosen = this.status.day ?? keyToday;
     const withEvents = new Set(entries.map(v => v.day));
-    const { first, cells } = gridMonth(margin, ora);
+    const { first, cells } = gridMonth(margin, time);
     for (const c of cells) {
       if (c.outside) continue;
       c.today = c.key === keyToday;
@@ -92,8 +92,8 @@ export const methods = {
 
     return {
       viewMasterTime: true,
-      dateLong: formatDate(ora),
-      timeOfWorld: ora.toLocaleTimeString(game.i18n.lang,
+      dateLong: formatDate(time),
+      timeOfWorld: time.toLocaleTimeString(game.i18n.lang,
         { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
       weekNumber: weekOfYear(),
       monthsAuto: game.settings.get(MODULE, "monthsAuto") !== false,
@@ -103,12 +103,12 @@ export const methods = {
 
       // The fields start from where we are now: whoever wants to move only
       // the year changes four digits instead of rewriting everything.
-      dayTime: keyDay(ora),
-      hourTime: `${String(ora.getUTCHours()).padStart(2, "0")}:${
-        String(ora.getUTCMinutes()).padStart(2, "0")}`,
+      dayTime: keyDay(time),
+      hourTime: `${String(time.getUTCHours()).padStart(2, "0")}:${
+        String(time.getUTCMinutes()).padStart(2, "0")}`,
 
       jumps: [
-        { key: "ora", seconds: ORA, label: game.i18n.localize("CPRX.TimeATime") },
+        { key: "hour", seconds: HOUR, label: game.i18n.localize("CPRX.TimeAnHour") },
         { key: "day", seconds: DAY, label: game.i18n.localize("CPRX.TimeADay") },
         { key: "week", seconds: WEEK, label: game.i18n.localize("CPRX.TimeAWeek") }
       ],
@@ -119,10 +119,10 @@ export const methods = {
       following: margin + 1,
       previous: margin - 1,
       backToday: margin !== 0,
-      dayLong: formatDate(fromKeyDay(chosen) ?? ora,
+      dayLong: formatDate(fromKeyDay(chosen) ?? time,
         { weekday: "long", day: "numeric", month: "long" }),
       eventsDay,
-      haEventsDay: eventsDay.length > 0,
+      hasEventsDay: eventsDay.length > 0,
 
       // A new event is born on the day tapped in the grid.
       sheet: open ? {
@@ -299,10 +299,10 @@ export const actions = {
     // The grid goes where the event just saved is: whoever moved it to
     // another month must see it there, not hunt for it.
     const date = fromKeyDay(day);
-    const ora = instant();
+    const time = instant();
     this.status.day = day;
-    this.status.month = (date.getUTCFullYear() - ora.getUTCFullYear()) * 12
-      + (date.getUTCMonth() - ora.getUTCMonth());
+    this.status.month = (date.getUTCFullYear() - time.getUTCFullYear()) * 12
+      + (date.getUTCMonth() - time.getUTCMonth());
     this.render();
   },
 

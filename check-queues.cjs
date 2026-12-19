@@ -59,8 +59,8 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
   await test("senza Foundry l'ora e' quella del computer", async () => {
     context.game = undefined;
     const first = Date.now();
-    const ora = f.now();
-    real(ora >= first && ora <= Date.now(), `ora ${ora}`);
+    const time = f.now();
+    real(time >= first && time <= Date.now(), `ora ${time}`);
   });
 
   await test("con Foundry l'ora e' quella del server", async () => {
@@ -325,9 +325,9 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
 
   await test("mescola rifiuta un nome che la classe ha gia', anche ereditato", async () => {
     class Base { _onRender() {} }
-    class Window extends Base { _mio() {} }
+    class Window extends Base { _mine() {} }
     let own = false, inherited = false;
-    try { m.mix(Window.prototype, { _mio() {} }); } catch { own = true; }
+    try { m.mix(Window.prototype, { _mine() {} }); } catch { own = true; }
     try { m.mix(Window.prototype, { _onRender() {} }); } catch { inherited = true; }
     real(own, "un nome della classe passa");
     real(inherited, "un nome ereditato passa e sostituisce quello di Foundry");

@@ -220,7 +220,7 @@ export const actions = {
     await this.actor.setFlag(MODULE, "appInstalled",
       appInstalled(this.actor).filter(c => c !== key));
 
-    if (this.status.app === key) this._vai(null);
+    if (this.status.app === key) this._go(null);
     else this.render();
   },
 };

@@ -93,10 +93,10 @@ export const actions = {
 
     // The HP are written only if the cover is the one tapped in the list:
     // a hand-typed name has no rulebook number behind it.
-    const cop = COVERS.find(c => c.key === this.status.fortifyCover);
-    const pf = cop && game.i18n.localize(`CPRX.Cover_${cop.key}`) === target ? cop.hp : null;
+    const cover = COVERS.find(c => c.key === this.status.fortifyCover);
+    const hp = cover && game.i18n.localize(`CPRX.Cover_${cover.key}`) === target ? cover.hp : null;
     const id = foundry.utils.randomID();
-    const entry = { id, target, hp: pf, when: now(), world: timeWorld() };
+    const entry = { id, target, hp: hp, when: now(), world: timeWorld() };
 
     await this.actor.setFlag(MODULE, "fortify", entry);
     await writeEntries(this.actor, "fortifyHistory",
@@ -114,10 +114,10 @@ export const actions = {
 
   /** Taps a cover in the list: the name goes in the field. */
   _onFortifyCover(event, target) {
-    const cop = COVERS.find(c => c.key === target.dataset.cover);
-    if (!cop) return;
-    this.status.fortifyCover = cop.key;
-    this.status.target = game.i18n.localize(`CPRX.Cover_${cop.key}`);
+    const cover = COVERS.find(c => c.key === target.dataset.cover);
+    if (!cover) return;
+    this.status.fortifyCover = cover.key;
+    this.status.target = game.i18n.localize(`CPRX.Cover_${cover.key}`);
     this.render();
   },
 

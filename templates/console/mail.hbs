@@ -3,11 +3,11 @@
     {{!-- Who speaks from here: the master's NPCs, one card each, with the
           dot if something arrived for them. Each has their own mail;
           changing NPC changes everything below. --}}
-    {{#if haNpc}}
+    {{#if hasNpc}}
     <div class="agent-npc">
       <span class="agent-npc-title">{{localize "CPRX.NpcSpeakHow"}}</span>
       <div class="agent-npc-list">
-        {{#each pngs}}
+        {{#each npcs}}
         <button type="button" class="agent-npc-entry {{#if this.active}}choice{{/if}}"
                 data-action="identityChoose" data-id="{{this.id}}">
           <span class="agent-round-initials">{{this.initial}}</span>
@@ -113,7 +113,7 @@
     <p class="agent-mail-step"><span>1</span> {{localize "CPRX.MailStepToWhom"}}: <b>{{mailAnswer.name}}</b></p>
     {{else}}
     <p class="agent-mail-step"><span>1</span> {{localize "CPRX.MailStepToWhom"}}</p>
-    {{#if haRecipients}}
+    {{#if hasRecipients}}
     <ul class="agent-list agent-choices">
       {{#each recipients}}
       <li class="agent-entry">
@@ -152,7 +152,7 @@
     <button type="button" class="agent-primary agent-mail-compose" data-action="mailNew">
       <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.ZpostNewMaster"}}
     </button>
-    {{#if haMail}}
+    {{#if hasMail}}
     <ul class="agent-list agent-mail-list">
       {{#each mailList}}
       <li class="agent-entry">
@@ -233,7 +233,7 @@
         <span class="agent-bubble-closed">{{localize "CPRX.BankRequestClosed"}}</span>
         {{/if}}
         {{/if}}
-        <span class="agent-bubble-time">{{this.ora}}</span>
+        <span class="agent-bubble-time">{{this.time}}</span>
       </li>
       {{/each}}
     </ul>
@@ -270,7 +270,7 @@
     </div>
 
     <p class="agent-mail-step"><span>1</span> {{localize "CPRX.MailStepToWhom"}}</p>
-    {{#if haRecipients}}
+    {{#if hasRecipients}}
     <ul class="agent-list agent-choices">
       {{#each recipients}}
       <li class="agent-entry">
@@ -323,7 +323,7 @@
     <button type="button" class="agent-primary agent-mail-compose" data-action="consoleMailNew">
       <i class="fa-solid fa-pen-to-square"></i> {{localize "CPRX.MailNew"}}
     </button>
-    {{#if haThreads}}
+    {{#if hasThreads}}
     <ul class="agent-list agent-mail-list">
       {{#each threads}}
       <li class="agent-entry{{#if this.new}} agent-mail-new{{/if}}">

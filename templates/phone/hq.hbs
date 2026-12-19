@@ -13,7 +13,7 @@
         <span class="agent-label">{{localize "CPRX.HqPoints"}}</span>
         <span class="agent-account-number-row">{{hqName}}</span>
       </div>
-      <div class="agent-account-figure">{{pmqg}}</div>
+      <div class="agent-account-figure">{{hqPoints}}</div>
       <div class="agent-cells">
         <div class="agent-cell">
           <span class="agent-cell-value">{{howManyBuilt}}</span>
@@ -44,7 +44,7 @@
       </button>
     </div>
 
-    {{#if haProposals}}
+    {{#if hasProposals}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqProposals"}}</span>
       <span class="agent-rule"></span>
@@ -148,7 +148,7 @@
     <p class="agent-note agent-hq-text">{{hqNotes}}</p>
     {{/if}}
 
-    {{#if haLog}}
+    {{#if hasLog}}
     <div class="agent-section-row">
       <span class="agent-label">{{localize "CPRX.HqLog"}}</span>
       <span class="agent-rule"></span>

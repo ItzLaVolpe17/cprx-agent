@@ -16,7 +16,7 @@ import {
   announce
 } from "../traffic.js";
 import {
-  haAgentInternal
+  hasAgentInternal
 } from "../item.js";
 import {
   advanceTime
@@ -34,7 +34,7 @@ export const methods = {
    */
   _contextWatchbox() {
     const status = statusWatchbox(this.actor);
-    const internal = haAgentInternal(this.actor);
+    const internal = hasAgentInternal(this.actor);
     const alarms = Array.isArray(status?.alarms) ? status.alarms : [];
     const last = alarms.at(-1);
     let cellOn = -1;
@@ -82,7 +82,7 @@ export const actions = {
   async _onWatchboxStart() {
     if (!this.canWrite) return;
 
-    if (haAgentInternal(this.actor)) {
+    if (hasAgentInternal(this.actor)) {
       ui.notifications.warn(game.i18n.localize("CPRX.WatchInternal"));
       return;
     }

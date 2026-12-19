@@ -14,7 +14,7 @@
         <span class="agent-account-number-row">{{repLevel}}</span>
       </div>
       <div class="agent-account-figure">{{repValue}}</div>
-      <p class="agent-note{{#if repPublish}} agent-subscriber{{/if}}">
+      <p class="agent-note{{#if repPublic}} agent-subscriber{{/if}}">
         <i class="fa-solid fa-tower-broadcast"></i> {{repRange}}
       </p>
     </div>
@@ -22,7 +22,7 @@
     {{!-- The ladder: where you are and how far the next step is. --}}
     <div class="agent-rep-scale">
       {{#each repScale}}
-      <div class="agent-rep-step{{#if this.qui}} qui{{/if}}">
+      <div class="agent-rep-step{{#if this.here}} here{{/if}}">
         <span class="agent-rep-threshold">{{this.from}}+</span>
         <span class="agent-rep-name">{{this.label}}</span>
       </div>
@@ -35,7 +35,7 @@
     </div>
     <p class="agent-note">{{localize "CPRX.RepLogNote"}}</p>
 
-    {{#if repHaLog}}
+    {{#if repHasLog}}
     <ul class="agent-list">
       {{#each repLog}}
       <li class="agent-entry">

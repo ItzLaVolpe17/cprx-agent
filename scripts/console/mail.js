@@ -18,7 +18,7 @@ import {
   numberMasterProposed, writeIdentityMaster
 } from "../npcs.js";
 import {
-  eRequest
+  isRequest
 } from "../bank.js";
 import {
   initials
@@ -27,7 +27,7 @@ import {
   labelWhen, moment, momentText
 } from "../clock.js";
 import {
-  keyGroup, eKeyGroup, idGroupFrom, membersOf, nameGroupDefault
+  keyGroup, isKeyGroup, idGroupFrom, membersOf, nameGroupDefault
 } from "../groups.js";
 import {
   send, sendToGroup
@@ -136,7 +136,7 @@ export const methods = {
     const view = key ? "thread" : (this.status.mailView === "new" ? "new" : "list");
 
     const threadName = open ? nameThread(open)
-      : (eKeyGroup(key) ? "" : (actorForNumber(key)?.name || key || ""));
+      : (isKeyGroup(key) ? "" : (actorForNumber(key)?.name || key || ""));
 
     return {
       viewMasterMail: true,
@@ -147,7 +147,7 @@ export const methods = {
       ...this._contextNpc(master),
       image: this.status.image ?? "",
       recipients,
-      haRecipients: recipients.length > 0,
+      hasRecipients: recipients.length > 0,
       smsNew: list.filter(f => f.new).length,
 
       mailListView: view === "list",
@@ -155,7 +155,7 @@ export const methods = {
       mailThread: view === "thread",
 
       threads: list,
-      haThreads: list.length > 0,
+      hasThreads: list.length > 0,
 
       // The open thread, even when it has no archived rows yet: right after
       // the first message the copy arrives when the postman files it, and
@@ -163,11 +163,11 @@ export const methods = {
       // back to the empty form.
       conversation: view === "thread" ? {
         key,
-        group: eKeyGroup(key),
+        group: isKeyGroup(key),
         name: threadName || key,
-        number: eKeyGroup(key) ? "" : key,
+        number: isKeyGroup(key) ? "" : key,
         // You call one person, not six: in a group there is no button.
-        callable: !eKeyGroup(key) && !!actorForNumber(key),
+        callable: !isKeyGroup(key) && !!actorForNumber(key),
         membersText: open?.group
           ? open.members
               .map(n => (n === myNumber
@@ -183,10 +183,10 @@ export const methods = {
             : "",
           text: textEntry(v),
           image: v.type === TYPE.SMS ? (v.image ?? "") : "",
-          ora: labelWhen(v),
+          time: labelWhen(v),
           // A money request to an NPC: Pay and Refuse while it is open, then
           // a row that says so.
-          request: !v.outgoing && eRequest(v)
+          request: !v.outgoing && isRequest(v)
             ? { id: v.idEntry, amount: Math.floor(Number(v.request.amount)),
                 open: !master.requestsClosed.includes(v.idEntry) }
             : null
@@ -207,7 +207,7 @@ export const methods = {
     const mode = !all.length ? "new" : (this.status.identityForm ?? null);
     const ring = callMaster();
     return {
-      pngs: all.map(i => ({
+      npcs: all.map(i => ({
         id: i.id,
         name: i.name || i.number || "—",
         initial: initials(i.name || i.number || "?"),
@@ -216,7 +216,7 @@ export const methods = {
         new: newMaster(i.id).total,
         ring: ring?.identity === i.id && ring.inIncoming
       })),
-      haNpc: all.length > 0,
+      hasNpc: all.length > 0,
       moreNpc: all.length > 1,
       identityForm: mode ? {
         new: mode === "new",
@@ -276,7 +276,7 @@ export const methods = {
         new: !v.outgoing && !read.has(v.idEntry),
         open: open?.idEntry === v.idEntry
       })),
-      haMail: mail.length > 0
+      hasMail: mail.length > 0
     };
   },
 
@@ -675,8 +675,8 @@ export const actions = {
     if (!confirm) return;
 
     const master = identityMaster();
-    const mio = normalizeNumber(master.number);
-    const group = eKeyGroup(key) ? idGroupFrom(key) : null;
+    const myNumber = normalizeNumber(master.number);
+    const group = isKeyGroup(key) ? idGroupFrom(key) : null;
     const number = group ? null : normalizeNumber(key);
 
     const stays = master.thread.filter(entry => {
@@ -685,7 +685,7 @@ export const actions = {
       if (entry.type !== TYPE.SMS && entry.type !== TYPE.CALL) return true;
       if (group) return entry.idGroup !== group;
       if (entry.idGroup) return true;
-      const other = normalizeNumber(entry.from) === mio ? entry.to : entry.from;
+      const other = normalizeNumber(entry.from) === myNumber ? entry.to : entry.from;
       return normalizeNumber(other) !== number;
     });
 
@@ -765,7 +765,7 @@ export const actions = {
     // If the open thread is a group, the send button writes inside it:
     // it is what you expect from an open conversation window.
     const open = this.status.conversation;
-    if (eKeyGroup(open)) {
+    if (isKeyGroup(open)) {
       if (!(await this._writeToGroupOpen(open, text, image))) return;
       this.status.image = "";
       this.render();
@@ -884,15 +884,15 @@ export const actions = {
 
     const name = (this.element.querySelector('[name="groupNameMaster"]')?.value ?? "").trim();
     const idGroup = foundry.utils.randomID();
-    const mio = normalizeNumber(master.number);
+    const myNumber = normalizeNumber(master.number);
 
     const done = await sendToGroup({
       idGroup,
       nameGroup: name,
-      members: [mio, ...numbers],
+      members: [myNumber, ...numbers],
       text,
       image,
-      from: mio,
+      from: myNumber,
       fromName: master.name,
       fromMaster: true
     });

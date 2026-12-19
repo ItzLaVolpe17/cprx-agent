@@ -48,7 +48,7 @@ function test(name, condition) {
   failed += 1;
   console.error(`FALLITO  ${name}`);
 }
-const ora = { when: 1, world: 1 };
+const time = { when: 1, world: 1 };
 
 /* --- the catalog ------------------------------------------------------- */
 
@@ -58,42 +58,42 @@ test("l'orto della prima versione non c'e' piu'", !HQ_UPGRADES.orto);
 
 /* --- i punti ----------------------------------------------------------- */
 
-let qg = cleanHq({});
+let hq = cleanHq({});
 test("un QG nuovo parte acceso, con accesso, senza punti",
-  qg.enabled && qg.access && qg.pmqg === 0 && Object.keys(qg.upgrades).length === 0);
-qg = opHq(qg, { action: "points", delta: 40, reason: "prima missione", ora }).hq;
-test("il master da' 40 PMQG", qg.pmqg === 40 && qg.log.at(-1).delta === 40);
+  hq.enabled && hq.access && hq.hqPoints === 0 && Object.keys(hq.upgrades).length === 0);
+hq = opHq(hq, { action: "points", delta: 40, reason: "prima missione", time }).hq;
+test("il master da' 40 PMQG", hq.hqPoints === 40 && hq.log.at(-1).delta === 40);
 test("i punti non scendono sotto zero",
-  opHq(qg, { action: "points", delta: -100, ora }).hq.pmqg === 0);
-test("zero punti non e' un ordine", opHq(qg, { action: "points", delta: 0 }).error === "nothing");
+  opHq(hq, { action: "points", delta: -100, time }).hq.hqPoints === 0);
+test("zero punti non e' un ordine", opHq(hq, { action: "points", delta: 0 }).error === "nothing");
 
 /* --- comprare e potenziare --------------------------------------------- */
 
-let r = opHq(qg, { action: "buy", key: "garage", ora });
-test("si compra una miglioria", !r.error && "garage" in r.hq.upgrades && r.hq.pmqg === 0);
-qg = r.hq;
-test("senza punti non si compra", opHq(qg, { action: "buy", key: "studio" }).error === "points");
-qg = opHq(qg, { action: "points", delta: 200, ora }).hq;
+let r = opHq(hq, { action: "buy", key: "garage", time });
+test("si compra una miglioria", !r.error && "garage" in r.hq.upgrades && r.hq.hqPoints === 0);
+hq = r.hq;
+test("senza punti non si compra", opHq(hq, { action: "buy", key: "studio" }).error === "points");
+hq = opHq(hq, { action: "points", delta: 200, time }).hq;
 test("una miglioria si compra una volta sola",
-  opHq(qg, { action: "buy", key: "garage" }).error === "gia");
+  opHq(hq, { action: "buy", key: "garage" }).error === "already");
 test("non si potenzia quello che non c'e'",
-  opHq(qg, { action: "upgrade", key: "studio" }).error === "notBuilt");
-qg = opHq(qg, { action: "upgrade", key: "garage", ora }).hq;
-test("un potenziamento costa 40", qg.pmqg === 160 && qg.upgrades.garage === 1);
+  opHq(hq, { action: "upgrade", key: "studio" }).error === "notBuilt");
+hq = opHq(hq, { action: "upgrade", key: "garage", time }).hq;
+test("un potenziamento costa 40", hq.hqPoints === 160 && hq.upgrades.garage === 1);
 test("di solito un potenziamento solo",
-  opHq(qg, { action: "upgrade", key: "garage" }).error === "max");
-test("una chiave inventata non passa", opHq(qg, { action: "buy", key: "orto" }).error === "key");
+  opHq(hq, { action: "upgrade", key: "garage" }).error === "max");
+test("una chiave inventata non passa", opHq(hq, { action: "buy", key: "orto" }).error === "key");
 
 /* --- Sostegno Morale e Riduzione --------------------------------------- */
 
-let rich = cleanHq({ pmqg: 2000, beds: 2 });
-rich = opHq(rich, { action: "buy", key: "morale", ora }).hq;
-for (let i = 0; i < 10; i++) rich = opHq(rich, { action: "upgrade", key: "morale", ora }).hq;
+let rich = cleanHq({ hqPoints: 2000, beds: 2 });
+rich = opHq(rich, { action: "buy", key: "morale", time }).hq;
+for (let i = 0; i < 10; i++) rich = opHq(rich, { action: "upgrade", key: "morale", time }).hq;
 test("il Sostegno Morale arriva a dieci", rich.upgrades.morale === 10);
 test("e non oltre", opHq(rich, { action: "upgrade", key: "morale" }).error === "max");
-rich = opHq(rich, { action: "buy", key: "reduction", ora }).hq;
-rich = opHq(rich, { action: "upgrade", key: "reduction", ora }).hq;
-rich = opHq(rich, { action: "upgrade", key: "reduction", ora }).hq;
+rich = opHq(rich, { action: "buy", key: "reduction", time }).hq;
+rich = opHq(rich, { action: "upgrade", key: "reduction", time }).hq;
+rich = opHq(rich, { action: "upgrade", key: "reduction", time }).hq;
 test("la Riduzione prende un letto per potenziamento fino al doppio dei letti",
   rich.upgrades.reduction === 2
   && opHq(rich, { action: "upgrade", key: "reduction" }).error === "max");
@@ -108,23 +108,23 @@ test("Sostegno a 0: niente", bonusMorale(0).length === 0);
 
 /* --- removing: the points do not come back ----------------------------- */
 
-r = opHq(qg, { action: "remove", key: "garage", ora });
-test("togliere una miglioria non rimborsa", !("garage" in r.hq.upgrades) && r.hq.pmqg === qg.pmqg);
+r = opHq(hq, { action: "remove", key: "garage", time });
+test("togliere una miglioria non rimborsa", !("garage" in r.hq.upgrades) && r.hq.hqPoints === hq.hqPoints);
 test("si toglie solo quello che c'e'", opHq(r.hq, { action: "remove", key: "garage" }).error === "notBuilt");
 test("togliere un potenziamento non rimborsa",
-  opHq(qg, { action: "downgrade", key: "garage", ora }).hq.pmqg === qg.pmqg);
+  opHq(hq, { action: "downgrade", key: "garage", time }).hq.hqPoints === hq.hqPoints);
 
 /* --- the Workstation --------------------------------------------------- */
 
-let corp = cleanHq({ pmqg: 200 });
-corp = opHq(corp, { action: "buy", key: "workstation", ora }).hq;
-corp = opHq(corp, { action: "remove", key: "workstation", ora }).hq;
+let corp = cleanHq({ hqPoints: 200 });
+corp = opHq(corp, { action: "buy", key: "workstation", time }).hq;
+corp = opHq(corp, { action: "remove", key: "workstation", time }).hq;
 test("persa la Postazione, il QG lo sa", corp.workstationMissed);
-r = opHq(corp, { action: "buy", key: "studio", ora });
+r = opHq(corp, { action: "buy", key: "studio", time });
 test("spendere in altro si puo', ma il membro se ne va",
   !r.error && r.notice === "workstation" && !r.hq.workstationMissed
   && r.hq.log.some(x => x.type === "workstationAway"));
-r = opHq(corp, { action: "buy", key: "workstation", ora });
+r = opHq(corp, { action: "buy", key: "workstation", time });
 test("ricostruirla chiude la questione senza avviso", !r.error && !r.notice && !r.hq.workstationMissed);
 
 /* --- rent one category lower --------------------------------------------- */
@@ -142,12 +142,12 @@ test("gli alloggi della Corp si saltano", feeReduced(3000, table) === 1000);
 
 /* --- ripulire ---------------------------------------------------------- */
 
-const dirty = cleanHq({ pmqg: "12.7", upgrades: { orto: 0, studio: 9, morale: -3 }, beds: 0 });
+const dirty = cleanHq({ hqPoints: "12.7", upgrades: { orto: 0, studio: 9, morale: -3 }, beds: 0 });
 test("pulisciQg toglie l'orto, taglia i potenziamenti, tiene almeno un letto",
-  dirty.pmqg === 12 && !("orto" in dirty.upgrades) && dirty.upgrades.studio === 1
+  dirty.hqPoints === 12 && !("orto" in dirty.upgrades) && dirty.upgrades.studio === 1
   && dirty.upgrades.morale === 0 && dirty.beds === 1);
 test("senza accesso il QG lo ricorda",
-  opHq(qg, { action: "access", value: false, ora }).hq.access === false);
+  opHq(hq, { action: "access", value: false, time }).hq.access === false);
 
 if (failed) {
   console.error(`verifica-qg: ${failed} su ${doneCount} falliti`);

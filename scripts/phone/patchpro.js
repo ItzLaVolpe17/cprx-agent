@@ -42,8 +42,8 @@ export const methods = {
       ? this.status.patchSheet
       : "drafts";
 
-    const mio = numberOf(this.actor);
-    const mine = gardenPatch().filter(v => !!mio && v.number === mio);
+    const myNumber = numberOf(this.actor);
+    const mine = gardenPatch().filter(v => !!myNumber && v.number === myNumber);
     const drafts = draftsPatch(this.actor);
 
     const when = (entry) => labelWhen(entry);
@@ -51,7 +51,7 @@ export const methods = {
     // The replies that count are other people's: replying to yourself
     // is not public.
     const repliesOf = (v) => (Array.isArray(v.comments) ? v.comments : [])
-      .filter(c => c.number !== mio);
+      .filter(c => c.number !== myNumber);
     const engagement = (v) => heartsOf(v) + repliesOf(v).length;
 
     const heartsTotals = mine.reduce((sum, v) => sum + heartsOf(v), 0);
@@ -127,7 +127,7 @@ export const methods = {
 
     // The editor: empty for a new draft, filled if you are resuming one.
     const inEdit = drafts.find(v => v.id === this.status.patchDraft) ?? null;
-    const io = identity(this.actor).handle;
+    const me = identity(this.actor).handle;
 
     return {
       viewPatchpro: true,
@@ -138,7 +138,7 @@ export const methods = {
         count: { drafts: drafts.length, published: mine.length, top: 0, replies: repliesTotals }[key] || "",
         active: key === sheet
       })),
-      patchMe: { name: io, handle: handleSocial(io), initial: initials(io), tint: tintAvatar(io) },
+      patchMe: { name: me, handle: handleSocial(me), initial: initials(me), tint: tintAvatar(me) },
       patchNumbers: [
         { value: mine.length, label: game.i18n.localize("CPRX.PatchKpiPost"), icon: "fa-solid fa-feather-pointed" },
         { value: heartsTotals, label: game.i18n.localize("CPRX.PatchKpiHearts"), icon: "fa-solid fa-heart" },
@@ -162,7 +162,7 @@ export const methods = {
       patchInPublished: sheet === "published",
       patchInTop: sheet === "top",
       patchInReplies: sheet === "replies",
-      patchCanWrite: this.canWrite && !!mio
+      patchCanWrite: this.canWrite && !!myNumber
     };
   },
 };
@@ -233,12 +233,12 @@ export const actions = {
     if (!text) return;
     const via = fromList?.id ?? this.status.patchDraft ?? null;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     await send({
       type: TYPE.GARDEN,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor,
       fromName: identity(this.actor).handle,
       anonymous: false,
@@ -256,6 +256,6 @@ export const actions = {
 
   /** A post or a reply opens in Garden, where the conversation is. */
   _onPatchOpenGarden(event, target) {
-    this._vai("garden", { gardenPost: target.dataset.id || null });
+    this._go("garden", { gardenPost: target.dataset.id || null });
   },
 };

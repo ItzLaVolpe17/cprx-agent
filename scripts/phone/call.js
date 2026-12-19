@@ -75,8 +75,8 @@ export const methods = {
 
   /** Who can be pulled into a call in progress. */
   _contextInvite(call) {
-    const mio = numberOf(this.actor);
-    const inside = new Set([...call.members, mio]);
+    const myNumber = numberOf(this.actor);
+    const inside = new Set([...call.members, myNumber]);
 
     const candidates = readEntries(this.actor, "contacts")
       .filter(v => v.number)
@@ -87,7 +87,7 @@ export const methods = {
     return {
       invite: true,
       invitable: candidates,
-      haInvitable: candidates.length > 0
+      hasInvitable: candidates.length > 0
     };
   },
 
@@ -150,14 +150,14 @@ export const methods = {
 export const actions = {
 
   /** mm:ss from a starting instant. */
-  _durationText(da) {
-    const seconds = da ? Math.max(0, Math.floor((now() - da) / 1000)) : 0;
+  _durationText(start) {
+    const seconds = start ? Math.max(0, Math.floor((now() - start) / 1000)) : 0;
     return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   },
 
   async _onCall(event, target) {
     const typed = this.element.querySelector('[name="composto"]')?.value;
-    const route = await this._route(target.dataset.number ?? typed ?? this.status.composto ?? "");
+    const route = await this._route(target.dataset.number ?? typed ?? this.status.dialled ?? "");
     if (!route) return;
 
     await sendCall({
@@ -168,7 +168,7 @@ export const actions = {
       fromActor: this.actor
     });
 
-    this.status.composto = "";
+    this.status.dialled = "";
     this._callWallpaper = null;
     this.render();
   },
@@ -181,14 +181,14 @@ export const actions = {
       .find(c => c.key === this.status.conversation);
     if (!conversation?.group) return;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     const done = await sendCall({
       idCall: foundry.utils.randomID(),
       status: "ring",
       members: conversation.members,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor,
       idGroup: conversation.idGroup,
       nameGroup: conversation.nameGroup
@@ -206,14 +206,14 @@ export const actions = {
     const call = callCurrent(this.actor);
     if (!call?.inIncoming) return;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     await sendCall({
       idCall: call.idCall,
       status: "answer",
       members: call.members,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor,
       idGroup: call.idGroup,
       nameGroup: call.nameGroup
@@ -231,8 +231,8 @@ export const actions = {
     const call = callCurrent(this.actor);
     if (!call) return;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     const seconds = call.answerWhen
       ? Math.round((now() - call.answerWhen) / 1000)
@@ -244,7 +244,7 @@ export const actions = {
         ? (call.inIncoming ? "declined" : "missed")
         : "closed",
       members: call.members,
-      from: mio,
+      from: myNumber,
       fromActor: this.actor,
       idGroup: call.idGroup,
       nameGroup: call.nameGroup,
@@ -271,8 +271,8 @@ export const actions = {
     const call = callCurrent(this.actor);
     if (!call) return;
 
-    const mio = await assignNumber(this.actor);
-    if (!mio) return;
+    const myNumber = await assignNumber(this.actor);
+    if (!myNumber) return;
 
     const checked = [...this.element.querySelectorAll('[name^="invite-"]')]
       .filter(c => c.checked)
@@ -302,7 +302,7 @@ export const actions = {
       idCall: call.idCall,
       status: "ring",
       members: [...call.members, ...added],
-      from: mio,
+      from: myNumber,
       fromActor: this.actor,
       idGroup: call.idGroup,
       nameGroup: call.nameGroup

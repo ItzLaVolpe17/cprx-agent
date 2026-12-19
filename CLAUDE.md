@@ -3168,7 +3168,7 @@ punta a un'altra copia, per esempio quella dentro Foundry.
 **Ogni caso si confronta con la sua fotografia** in `test/snapshots/`, e una
 riga diversa fa fallire la prova. Uno spostamento giusto non cambia la resa;
 una modifica voluta al template si accompagna a `node check.cjs
---fotografa` nello stesso commit, e la differenza si legge nel diff.
+--snapshot` nello stesso commit, e la differenza si legge nel diff.
 
 ### Il banco di prova visivo
 
@@ -3240,7 +3240,7 @@ funzione nuova tocca un pezzo di `game` che lì non c'è, il banco si ferma
 con un errore che lo nomina: si aggiunge al finto, non si aggira.
 
 Le rese correnti e le differenze finiscono in `test/bench/output/`, che non si
-versiona. `--fotografa` riscrive i riferimenti.
+versiona. `--snapshot` riscrive i riferimenti.
 
 ### Le prove sulle funzioni pure
 

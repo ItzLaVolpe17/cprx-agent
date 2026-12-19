@@ -7,7 +7,7 @@
  * `data-action` handlers), `methods` the instance ones.
  */
 import {
-  LEVELS_REP, levelRep, repPublish, findReputation
+  LEVELS_REP, levelRep, repPublic, findReputation
 } from "../reputation.js";
 
 export const methods = {
@@ -35,16 +35,16 @@ export const methods = {
       repValue: value,
       repLevel: known ? game.i18n.localize(known.label) : "",
       // How far the name reaches: above the threshold it travels by itself.
-      repPublish: repPublish(value),
+      repPublic: repPublic(value),
       repRange: game.i18n.localize(
-        repPublish(value) ? "CPRX.RepRangeOpen" : "CPRX.RepRangeClosed"),
+        repPublic(value) ? "CPRX.RepRangeOpen" : "CPRX.RepRangeClosed"),
 
       // The whole scale, to show where you are and how far the next step
       // is. It reads from the bottom, like a signal meter.
       repScale: [...LEVELS_REP].reverse().map(l => ({
         label: game.i18n.localize(l.label),
         from: l.from > -99 ? l.from : 0,
-        qui: known === l
+        here: known === l
       })),
 
       // Every system transaction is `[phrase, reason]`. The phrase is already
@@ -53,7 +53,7 @@ export const methods = {
         text: Array.isArray(v) ? (v[0] ?? "") : String(v ?? ""),
         reason: Array.isArray(v) ? (v[1] ?? "") : ""
       })),
-      repHaLog: log.length > 0
+      repHasLog: log.length > 0
     };
   },
 };

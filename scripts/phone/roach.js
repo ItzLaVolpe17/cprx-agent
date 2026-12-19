@@ -29,18 +29,18 @@ export const methods = {
    * from the archive and the time: there is no state to keep in step.
    */
   _contextRoach() {
-    const ora = now();
+    const time = now();
     const races = racesRoach();
-    const active = raceRoachActive(races, ora);
-    const race = active ?? lastRaceRoach(races, ora);
-    const phase = race ? phaseRaceRoach(race, ora) : "no";
+    const active = raceRoachActive(races, time);
+    const race = active ?? lastRaceRoach(races, time);
+    const phase = race ? phaseRaceRoach(race, time) : "no";
 
     // The window's timer reads from here: countdown and lanes.
     this._roach = active ? {
       id: active.id, seed: active.seed, created: active.created, start: active.start,
       bets: betsRoach(active, active.bets)
     } : null;
-    this._countRacesRoach(races, ora);
+    this._countRacesRoach(races, time);
 
     const context = {
       viewRoach: true,
@@ -54,18 +54,18 @@ export const methods = {
     if (race) {
       const track = trackRoach(race.seed);
       const bets = betsRoach(race, race.bets);
-      const mia = bets.find(p => p.actorId === this.actor.id) ?? null;
-      const positions = phase === "race" ? positionsRoach(race, ora) : null;
+      const myBet = bets.find(p => p.actorId === this.actor.id) ?? null;
+      const positions = phase === "race" ? positionsRoach(race, time) : null;
       const spot = new Map(track.arrivals.map((index, k) => [index, k + 1]));
 
-      const accounts = countBetsRoach(race, bets, ora);
+      const accounts = countBetsRoach(race, bets, time);
 
       const rows = track.scarafaggi.map((s, i) => ({
         index: i,
         name: s.name,
         color: s.color,
         howMany: accounts[i],
-        mine: mia?.roach === i,
+        mine: myBet?.roach === i,
         spot: spot.get(i),
         // A fraction and not a percentage: the CSS multiplies it by the
         // track minus the bug, so at the finish line it does not overflow.
@@ -74,17 +74,17 @@ export const methods = {
 
       const first = rows[track.arrivals[0]];
       Object.assign(context, {
-        roachSeconds: Math.max(0, Math.ceil((race.start - ora) / 1000)),
+        roachSeconds: Math.max(0, Math.ceil((race.start - time) / 1000)),
         roachOpenFrom: race.openFrom?.name || "—",
         roachRows: rows,
         roachPodium: track.arrivals.slice(0, 3).map(i => rows[i]),
         roachArrivals: track.arrivals.map(i => rows[i]),
         roachTot: accounts.reduce((sum, n) => sum + n, 0),
         roachPlayers: bets.length,
-        roachHaveBetOn: !!mia,
-        roachMy: mia ? rows[mia.roach]?.name ?? "" : "",
-        roachMySpot: mia ? spot.get(mia.roach) : null,
-        roachHaveWon: !!mia && mia.roach === track.arrivals[0],
+        roachHaveBetOn: !!myBet,
+        roachMy: myBet ? rows[myBet.roach]?.name ?? "" : "",
+        roachMySpot: myBet ? spot.get(myBet.roach) : null,
+        roachHaveWon: !!myBet && myBet.roach === track.arrivals[0],
         roachFirst: first?.name ?? ""
       });
     }
@@ -93,7 +93,7 @@ export const methods = {
     const status = statusRoach(this.actor);
     const ranking = game.actors
       .filter(a => appInstalled(a).includes("roachrace"))
-      .map(a => ({ name: identity(a).handle || a.name, ...statusRoach(a), io: a.id === this.actor.id }))
+      .map(a => ({ name: identity(a).handle || a.name, ...statusRoach(a), me: a.id === this.actor.id }))
       .filter(r => r.races > 0)
       .sort((x, y) => (y.won - x.won) || (x.races - y.races))
       .slice(0, 8);
@@ -102,7 +102,7 @@ export const methods = {
       roachRaces: status.races,
       roachWon: status.won,
       roachRanking: ranking,
-      roachHaRanking: ranking.length > 0
+      roachHasRanking: ranking.length > 0
     });
   },
 
@@ -112,7 +112,7 @@ export const methods = {
    * looking inside a player's phone: the GM would count it in the player's
    * place, and then the player would have nothing left to count.
    */
-  async _countRacesRoach(races, ora) {
+  async _countRacesRoach(races, time) {
     if (this._roachCounting || !this.actor.isOwner) return;
     if (game.user.isGM && this.actor.hasPlayerOwner) return;
 
@@ -120,11 +120,11 @@ export const methods = {
     let { races: total, won, counted } = status;
     let changed = false;
     for (const race of races) {
-      if (counted.includes(race.id) || phaseRaceRoach(race, ora) !== "finished") continue;
-      const mia = betsRoach(race, race.bets).find(p => p.actorId === this.actor.id);
-      if (!mia) continue;
+      if (counted.includes(race.id) || phaseRaceRoach(race, time) !== "finished") continue;
+      const myBet = betsRoach(race, race.bets).find(p => p.actorId === this.actor.id);
+      if (!myBet) continue;
       total += 1;
-      if (trackRoach(race.seed).arrivals[0] === mia.roach) won += 1;
+      if (trackRoach(race.seed).arrivals[0] === myBet.roach) won += 1;
       counted = [...counted, race.id].slice(-30);
       changed = true;
     }
@@ -153,17 +153,17 @@ export const methods = {
     const phaseStart = phaseRaceRoach(race, now());
     const beat = () => {
       if (!this.rendered || !this.element) return this._stopRoach();
-      const ora = now();
-      if (phaseRaceRoach(race, ora) !== phaseStart) {
+      const time = now();
+      if (phaseRaceRoach(race, time) !== phaseStart) {
         this._stopRoach();
         this.refresh();
         return;
       }
       if (phaseStart === "waiting") {
-        const seconds = String(Math.max(0, Math.ceil((race.start - ora) / 1000)));
+        const seconds = String(Math.max(0, Math.ceil((race.start - time) / 1000)));
         for (const node of this.element.querySelectorAll("[data-roach-account]")) node.textContent = seconds;
         // Meanwhile the network bets: the numbers rise without redrawing.
-        const accounts = countBetsRoach(race, race.bets, ora);
+        const accounts = countBetsRoach(race, race.bets, time);
         for (const node of this.element.querySelectorAll("[data-roach-how-many]")) {
           node.textContent = String(accounts[Number(node.dataset.roachHowMany)] ?? 0);
         }
@@ -172,7 +172,7 @@ export const methods = {
         }
         return;
       }
-      const positions = positionsRoach(race, ora);
+      const positions = positionsRoach(race, time);
       for (const node of this.element.querySelectorAll("[data-lane]")) {
         const k = Number(node.dataset.lane);
         node.style.setProperty("--roach-pos", ((positions[k] ?? 0) / ROACH_FINISH).toFixed(3));
@@ -199,8 +199,8 @@ export const actions = {
    */
   async _onRoachOpen() {
     if (!this.canWrite) return;
-    const ora = now();
-    if (raceRoachActive(racesRoach(), ora)) return this.refresh();
+    const time = now();
+    if (raceRoachActive(racesRoach(), time)) return this.refresh();
 
     await sendRoach({
       fromActor: this.actor.id,
@@ -208,8 +208,8 @@ export const actions = {
       race: {
         id: foundry.utils.randomID(),
         seed: foundry.utils.randomID(),
-        created: ora,
-        start: ora + ROACH_WAITING,
+        created: time,
+        start: time + ROACH_WAITING,
         openFrom: { name: identity(this.actor).handle, actorId: this.actor.id }
       }
     });
@@ -218,9 +218,9 @@ export const actions = {
   /** Bets on a roach. You can change your mind until the start. */
   async _onRoachBet(event, target) {
     if (!this.canWrite) return;
-    const ora = now();
-    const race = raceRoachActive(racesRoach(), ora);
-    if (!race || phaseRaceRoach(race, ora) !== "waiting") {
+    const time = now();
+    const race = raceRoachActive(racesRoach(), time);
+    if (!race || phaseRaceRoach(race, time) !== "waiting") {
       ui.notifications.warn(game.i18n.localize("CPRX.RoachClosed"));
       return this.refresh();
     }
@@ -236,7 +236,7 @@ export const actions = {
         actorId: this.actor.id,
         name: identity(this.actor).handle,
         roach: index,
-        when: ora
+        when: time
       }
     });
   },

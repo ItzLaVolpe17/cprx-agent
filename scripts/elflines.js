@@ -271,7 +271,7 @@ export function eloValidCreation({ stat, skill, stone }) {
 }
 
 /** The elf has magic if attuned to a stone, or if they already have the skill. */
-export function eloHaMagic(data) {
+export function eloHasMagic(data) {
   return !!data?.magic?.attunement || (Number(data?.skill?.magic) || 0) > 0;
 }
 
@@ -289,7 +289,7 @@ export function eloChoicesRankUp(data) {
     return { next, type: "stat", stat: ELO_STAT.filter(k => stat[k] + 1 <= ELO_CAP) };
   }
   const skill = eloSkillCurrent(data);
-  const magic = eloHaMagic(data);
+  const magic = eloHasMagic(data);
   const possible = ELO_SKILL.filter(a => (!a.magic || magic) && skill[a.key] + 2 <= ELO_CAP);
   return {
     next, type: "skill",
