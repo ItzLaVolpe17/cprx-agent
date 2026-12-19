@@ -10,7 +10,7 @@ import {
   brandCss, protectActions, redrawBatched, wallpaperOf
 } from "./common.js";
 import {
-  applyThemeTo, assignNumber, normalizeNumber, numberOf
+  applyMotionTo, applyThemeTo, assignNumber, normalizeNumber, numberOf
 } from "./network.js";
 import {
   numbersHidden, seeInClear
@@ -914,6 +914,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _applyTheme() {
     applyThemeTo(this.element);
+    applyMotionTo(this.element);
   }
 
   /**

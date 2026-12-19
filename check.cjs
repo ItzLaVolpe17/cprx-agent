@@ -2610,6 +2610,49 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
   }
 }
 
+// Phase 2: the motion setting. Every animation obeys one class on the
+// window's root (`motion-full`, `motion-reduced`, `motion-off`), set from
+// the client setting and the OS preference: the stylesheet has no
+// `prefers-reduced-motion` block of its own for the window any more.
+{
+  for (const lang of ["it", "en"]) {
+    const texts = JSON.parse(fs.readFileSync(path.join(ROOT, `lang/${lang}.json`), "utf8"));
+    for (const key of ["SettingAnimations", "SettingAnimationsNote", "AnimationsFull", "AnimationsReduced", "AnimationsOff"]) {
+      if (!texts[`CPRX.${key}`]) {
+        errors += 1;
+        console.log(`BROKEN lang/${lang}.json lacks CPRX.${key}`);
+      }
+    }
+  }
+  const access = fs.readFileSync(path.join(ROOT, "styles/10-accessibility.css"), "utf8");
+  const off = /\.cprx-agent\.motion-off[^{]*\{[^}]*animation:\s*none\s*!important;[^}]*transition:\s*none\s*!important;/;
+  if (!off.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: .cprx-agent.motion-off does not stop every animation and transition");
+  }
+  if (!/\.cprx-agent\.motion-reduced[^{]*\{[^}]*animation:\s*none\s*!important;/.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: .cprx-agent.motion-reduced does not stop the animations");
+  }
+  for (const m of access.matchAll(/@media\s*\(prefers-reduced-motion[^{]*\{([\s\S]*?)\n\}/g)) {
+    if (/(^|[\s,])\.cprx-agent/.test(m[1])) {
+      errors += 1;
+      console.log("BROKEN 10-accessibility.css: the window still has a prefers-reduced-motion block; the motion classes decide");
+    }
+  }
+  const boot = fs.readFileSync(path.join(ROOT, "scripts/agent.js"), "utf8");
+  if (!/register\(MODULE, "animations", \{[\s\S]*?default: "full"/.test(boot)) {
+    errors += 1;
+    console.log("BROKEN agent.js does not register the \"animations\" setting with default \"full\"");
+  }
+  for (const file of ["scripts/phone.js", "scripts/console.js"]) {
+    if (!/applyMotionTo\(this\.element\)/.test(fs.readFileSync(path.join(ROOT, file), "utf8"))) {
+      errors += 1;
+      console.log(`BROKEN ${file} does not apply the motion class in _onRender`);
+    }
+  }
+}
+
 if (absent.size) {
   console.log("\nmissing lang keys:");
   for (const key of [...absent].sort()) console.log("  " + key);

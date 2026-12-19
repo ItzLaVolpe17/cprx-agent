@@ -160,6 +160,21 @@ Hooks.once("init", () => {
     onChange: () => redrawAll()
   });
 
+  // How much the Agent moves (Phase 2): the catalogue in full, short fades
+  // only, or nothing. The OS asking for reduced motion turns "full" into
+  // "reduced" by itself; the mode lands as a class on the window's root
+  // (`applyMotionTo()`), and every rule in the stylesheet follows it.
+  game.settings.register(MODULE, "animations", {
+    name: "CPRX.SettingAnimations", hint: "CPRX.SettingAnimationsNote",
+    scope: "client", config: true, type: String, default: "full",
+    choices: {
+      full: "CPRX.AnimationsFull",
+      reduced: "CPRX.AnimationsReduced",
+      off: "CPRX.AnimationsOff"
+    },
+    onChange: () => redrawAll()
+  });
+
   // The Agent is an item: by default you need it in your inventory to open it.
   // Tables that take it for granted for everyone turn this off and the constraint goes.
   game.settings.register(MODULE, "requireItem", {
@@ -639,6 +654,13 @@ function playNotices(actor) {
     ui.notifications.info(a.text ? `${a.title} — ${a.text}` : a.title);
   }
 }
+
+// The OS can ask for reduced motion while the table plays: the windows open
+// redraw, and `applyMotionTo()` reads the preference again.
+Hooks.once("ready", () => {
+  window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    ?.addEventListener?.("change", () => redrawAll());
+});
 
 /** How many HQ proposals each sheet had the last time we saw it. */
 const PROPOSALS_SEEN = new Map();

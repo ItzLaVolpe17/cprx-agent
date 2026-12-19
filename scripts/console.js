@@ -9,7 +9,7 @@ import {
   loadPartials, front, mix, protectActions, redrawBatched
 } from "./common.js";
 import {
-  applyThemeTo, listPlayers
+  applyMotionTo, applyThemeTo, listPlayers
 } from "./network.js";
 import {
   identityMasterAll
@@ -268,6 +268,7 @@ export class AgentMaster extends HandlebarsApplicationMixin(ApplicationV2) {
   _onRender(context, options) {
     super._onRender?.(context, options);
     applyThemeTo(this.element);
+    applyMotionTo(this.element);
 
     // Scrolling is kept: closing a record or paying someone must not bring
     // the list back to the top.
