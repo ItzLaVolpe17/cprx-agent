@@ -105,7 +105,14 @@ function translate(token, inCompound = false) {
   if (/^(--)?(agent|cprx)-/.test(token) && !/[a-z]--[a-z]/.test(token)) return null;
   if (token in EXACT) return EXACT[token] === token ? null : EXACT[token];
   if (!ONLY && token in ACTIONS) return ACTIONS[token] === token ? null : ACTIONS[token];
-  if (/^data-./.test(token)) { const rest = translate(token.slice(5)); return rest ? "data-" + rest : null; }
+  if (/^data-./.test(token)) {
+    /* data-per and data-chi slipped through as short words: an attribute
+       name is never prose, so the short list applies; and the result is
+       lower-case kebab, as the browser will read it */
+    const bare = token.slice(5);
+    const rest = /^[a-z]+$/.test(bare) && bare in SHORT && !SHORT_NOT_STRING.has(bare) ? SHORT[bare] : translate(bare);
+    return rest ? "data-" + rest.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()) : null;
+  }
   const prefix = token.match(PREFIX)[0];
   const core = token.slice(prefix.length);
   if (!core) return null;
@@ -116,7 +123,9 @@ function translate(token, inCompound = false) {
   /* kebab: each segment in its own style, so watchNota-3 -> watchNote-3 */
   if (/[a-z0-9]-[a-zA-Z0-9]/.test(body) && !body.includes("--")) {
     const segs = body.split("-");
-    const outSegs = segs.map(g => translate(g, true) ?? g);
+    /* a lower-case segment stays lower-case: data-quanto -> data-how-much,
+       or the browser lower-cases the attribute and dataset.howMuch misses it */
+    const outSegs = segs.map(g => { const t = translate(g, true) ?? g; return /^[a-z0-9]+$/.test(g) ? t.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()) : t; });
     const r = prefix + lead + outSegs.join("-") + trail;
     return r === token ? null : r;
   }
@@ -406,7 +415,7 @@ for (const [ns, keys] of Object.entries(NAMESPACES)) {
     seen.set(t, k);
   }
 }
-const GLOBAL_NAMES = new Set([...RESERVED, ...fs.readFileSync(path.join(ROOT, "verifica-import.cjs"), "utf8").match(/const GLOBALI = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map(x => x.slice(1, -1))]);
+const GLOBAL_NAMES = new Set([...RESERVED, ...fs.readFileSync(path.join(ROOT, "verifica-import.cjs"), "utf8").match(/const GLOBAL[IS] = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map(x => x.slice(1, -1))]);
 /* the two windows: a name that becomes a member of ApplicationV2 would
    override Foundry's (this.opzioni -> this.options, _onChiudi -> _onClose) */
 const APPV2 = new Set(("options tabGroups position classList id title element minimized rendered state hasFrame window render _renderHTML close setPosition " +

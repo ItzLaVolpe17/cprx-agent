@@ -1113,7 +1113,7 @@ const views = {
     husOffers: [{ key: "row", name: "Fila" }]
   },
   viewRoachWaiting: {
-    appCurrent: "roachrace", _con: ["app-roachrace", 'data-action="roachBet"', "data-roach-account", 'data-roach-howMany="0"', "data-roach-tot"],
+    appCurrent: "roachrace", _con: ["app-roachrace", 'data-action="roachBet"', "data-roach-account", 'data-roach-how-many="0"', "data-roach-tot"],
     _without: ['data-action="roachOpen"', "disabled"],
     viewRoach: true, roachWaiting: true, roachCanBet: true, roachSeconds: 42,
     roachOpenFrom: "Zero", roachRows: [
@@ -2415,7 +2415,7 @@ const viewsMaster = {
       { id: "2", name: "Rogue", number: "555-0001", repNote: false, rep: null, repLevel: "" }
     ],
     candidates: [{ id: "3", name: "Kiwi", number: "555-0002" }],
-    _con: ['data-action="repMove"', 'data-howMuch="-1"', 'name="repReason-1"'],
+    _con: ['data-action="repMove"', 'data-how-much="-1"', 'name="repReason-1"'],
     _without: ['name="repReason-2"']
   }
 };

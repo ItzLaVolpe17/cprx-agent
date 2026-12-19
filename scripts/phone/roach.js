@@ -164,7 +164,7 @@ export const methods = {
         for (const node of this.element.querySelectorAll("[data-roach-account]")) node.textContent = seconds;
         // Intanto la rete punta: i numeri salgono senza ridisegnare.
         const accounts = countBetsRoach(race, race.bets, ora);
-        for (const node of this.element.querySelectorAll("[data-roach-howMany]")) {
+        for (const node of this.element.querySelectorAll("[data-roach-how-many]")) {
           node.textContent = String(accounts[Number(node.dataset.roachHowMany)] ?? 0);
         }
         for (const node of this.element.querySelectorAll("[data-roach-tot]")) {

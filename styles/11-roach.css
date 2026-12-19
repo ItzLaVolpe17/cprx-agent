@@ -83,7 +83,7 @@
   font-size: 0.7rem;
   color: var(--agent-faint);
 }
-.cprx-agent .agent-roach-people > [data-roach-howMany],
+.cprx-agent .agent-roach-people > [data-roach-how-many],
 .cprx-agent .agent-roach-accounts > [data-roach-tot] {
   color: var(--roach-color, var(--app-tint, var(--agent-accent)));
   font-weight: 700;

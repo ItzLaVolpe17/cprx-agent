@@ -67,7 +67,7 @@
     <input type="text" name="reason" value="{{transfer.reason}}" placeholder="{{localize 'CPRX.StepWhyNote'}}" />
 
     <button type="button" class="agent-cta {{#unless transfer.ready}}download{{/unless}}" data-action="{{#if bankRequest}}bankRequest{{else}}bankSend{{/if}}"
-            data-transfer-cta data-format="{{transfer.format}}" data-chi="{{transfer.who}}">{{transfer.label}}</button>
+            data-transfer-cta data-format="{{transfer.format}}" data-who="{{transfer.who}}">{{transfer.label}}</button>
     {{#if transfer.ask}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}
     <p class="agent-step off"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>

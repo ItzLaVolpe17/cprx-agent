@@ -65,13 +65,13 @@
                placeholder="{{localize 'CPRX.RepReasonExample'}}" />
       </label>
       <div class="agent-form-actions">
-        <button type="button" data-action="repMove" data-id="{{this.id}}" data-howMuch="-1">−1</button>
+        <button type="button" data-action="repMove" data-id="{{this.id}}" data-how-much="-1">−1</button>
         {{!-- Tre tasti uguali: togliere e dare REP sono la stessa decisione,
               e un +1 pieno accanto a un −1 vuoto suggeriva quale premere. --}}
         <button type="button" data-action="repMove"
-                data-id="{{this.id}}" data-howMuch="1">+1</button>
+                data-id="{{this.id}}" data-how-much="1">+1</button>
         <button type="button" data-action="repMove"
-                data-id="{{this.id}}" data-howMuch="2">+2</button>
+                data-id="{{this.id}}" data-how-much="2">+2</button>
       </div>
       {{/if}}
     </div>

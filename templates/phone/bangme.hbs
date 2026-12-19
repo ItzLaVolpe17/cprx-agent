@@ -64,7 +64,7 @@
     {{/unless}}
     
     <button type="button" class="agent-cta {{#unless transfer.ready}}download{{/unless}}" data-action="bangSend"
-            data-transfer-cta data-format="{{transfer.format}}" data-chi="{{transfer.who}}">{{transfer.label}}</button>
+            data-transfer-cta data-format="{{transfer.format}}" data-who="{{transfer.who}}">{{transfer.label}}</button>
     {{#if transfer.ask}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
     {{else}}
     <p class="agent-step off"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>

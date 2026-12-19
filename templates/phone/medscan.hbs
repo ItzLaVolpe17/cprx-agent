@@ -53,9 +53,9 @@
     <p class="agent-step {{#if medReady}}done{{/if}}"><span>2</span> {{localize "CPRX.StepForWho"}}</p>
     <div class="agent-pills">
       <button type="button" class="agent-pill {{#unless medForOther}}active{{/unless}}"
-              data-action="medscanFor" data-per="io">{{localize "CPRX.MedscanForMe"}}</button>
+              data-action="medscanFor" data-for="me">{{localize "CPRX.MedscanForMe"}}</button>
       <button type="button" class="agent-pill {{#if medForOther}}active{{/if}}"
-              data-action="medscanFor" data-per="other">{{localize "CPRX.MedscanForOther"}}</button>
+              data-action="medscanFor" data-for="other">{{localize "CPRX.MedscanForOther"}}</button>
     </div>
     {{#if medForOther}}
     {{#if transfer.chosen}}
