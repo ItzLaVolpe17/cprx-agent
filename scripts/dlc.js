@@ -1,7 +1,7 @@
 /**
- * Le App del DLC «Tutto sugli Agent»: le regole in cima, poi HusTool,
- * WatchBox, Alex, Big IAAA e Brainwasher.
- * Fino alla 0.20 stava in meccaniche.js.
+ * The Apps of the «Tutto sugli Agent» DLC: the rules at the top, then
+ * HusTool, WatchBox, Alex, Big IAAA and Brainwasher.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -18,44 +18,45 @@ import {
 } from "./data.js";
 
 /* ------------------------------------------------------------------ */
-/* Le App del DLC «Tutto sugli Agent»                                   */
+/* The Apps of the «Tutto sugli Agent» DLC                              */
 /*                                                                      */
-/* Le regole vengono dal manuale e sono tutte qui in cima, dove si       */
-/* leggono insieme. Dove il manuale tace — Roach Race non ha numeri —  */
-/* non c'e' una regola finta: c'e' una corsa da bar e basta.             */
+/* The rules come from the rulebook and are all here at the top, where  */
+/* they read together. Where the rulebook is silent — Roach Race has no */
+/* numbers — there is no fake rule: there is a bar race and that is it. */
 /* ------------------------------------------------------------------ */
 
 /**
- * Il bonus che un Agent da' alle Prove di Archivistica: +2 di serie, +3 con
- * Big IAAA installata. L'effetto scrive la **differenza**, perche' il +2 di
- * base ce l'ha gia' chi ha un Agent in mano e non lo mette questo modulo.
+ * The bonus an Agent gives to Library Search checks: +2 by default, +3 with
+ * Big IAAA installed. The effect writes the **difference**, because the base
+ * +2 is already there for anyone holding an Agent and this module does not
+ * add it.
  */
 export const IAAA_BONUS_BASE = 2;
 export const IAAA_BONUS_BIG = 3;
 
 /**
- * Come si chiama Archivistica sulla scheda. Il confronto e' sul nome perche'
- * i compendi passano da babele — in inglese e' «Library Search», in italiano
- * «Archivistica», e le due parole non si somigliano nemmeno. La stessa
- * ragione per cui `NOMI_ESPERTO_LOCALE` esiste.
+ * What Library Search is called on the sheet. The match is on the name
+ * because the compendiums go through babele — in English it is «Library
+ * Search», in Italian «Archivistica», and the two words are not even alike.
+ * The same reason `NAMES_EXPERT_LOCALE` exists.
  */
 export const NAMES_LIBRARY_SEARCH = /library search|archivistica|bibliotheks|recherche|biblioteca/i;
 
-/** Quanto ci mette WatchBox a mappare la stanza, e quanto e' grande. */
+/** How long WatchBox takes to map the room, and how big the room is. */
 export const WATCHBOX_MAPPING = 300;
 export const WATCHBOX_SIDE = 20;
 export const WATCHBOX_DV_STEALTH = 13;
 
-/** Un lavoretto di HusTool: mezz'ora, dieci eurodollari. */
+/** One HusTool odd job: half an hour, ten eurodollars. */
 export const HUSTOOL_DURATION = 1800;
 export const HUSTOOL_PAY = 10;
 
 /**
- * Cosa ti propone HusTool. Sono **titoli e basta**: ogni lavoretto dura
- * mezz'ora, paga dieci e si decide col d10 del manuale, qualunque cosa ci
- * sia scritto sopra. Il manuale dice «trova qualcosa» e non dice cosa —
- * l'elenco serve a far leggere un lavoretto invece di un tasto, non a
- * cambiarne il conto. Chiavi di lingua `CPRX.HusJob_<chiave>`.
+ * What HusTool offers you. They are **titles and nothing more**: every odd
+ * job lasts half an hour, pays ten and is decided by the rulebook's d10,
+ * whatever is written on it. The rulebook says «find something» and does
+ * not say what — the list is there to make an odd job readable instead of a
+ * button, not to change its maths. Language keys `CPRX.HusJob_<key>`.
  */
 export const HUSTOOL_JOBS = [
   "row", "moving", "parcel", "dog", "flyers", "shop",
@@ -65,9 +66,10 @@ export const HUSTOOL_JOBS = [
 export const HUSTOOL_OFFERS = 3;
 
 /**
- * Le tre offerte del momento. Nascono da chi sei e dal giro dello storico
- * (`giroHustool()`): restano le stesse a ogni ridisegno, cambiano quando ne
- * prendi uno. Tre offerte che girano a ogni clic sarebbero una slot machine.
+ * The three current offers. They come from who you are and from the round
+ * of the history (`roundHustool()`): they stay the same on every redraw and
+ * change when you take one. Three offers that spin on every click would be
+ * a slot machine.
  */
 export function offersHustool(seed, doneCount) {
   let h = 2166136261;
@@ -82,23 +84,23 @@ export function offersHustool(seed, doneCount) {
 }
 
 /**
- * Il giro delle offerte: cambia a ogni lavoretto preso. Prima era il numero
- * di lavoretti nello storico, e lo storico si ferma a `HUSTOOL_STORICO`:
- * al sessantesimo le offerte restavano le stesse per sempre. L'id
- * dell'ultimo lavoretto cambia ogni volta, anche a storico pieno.
+ * The round of the offers: it changes with every odd job taken. It used to
+ * be the number of jobs in the history, and the history stops at
+ * `HUSTOOL_HISTORY`: at the sixtieth the offers stayed the same forever.
+ * The id of the last odd job changes every time, even with a full history.
  */
 export function roundHustool(entries) {
   return Array.isArray(entries) && entries.length ? `${entries.length}:${entries.at(-1)?.id ?? ""}` : 0;
 }
 
-/** Quanti lavoretti tiene lo storico. */
+/** How many odd jobs the history keeps. */
 export const HUSTOOL_HISTORY = 60;
 
 /**
- * Lo storico con un lavoretto in piu', tagliato a `HUSTOOL_STORICO` — ma
- * senza buttare i guai che il master non ha ancora segnato «Fatto»:
- * stanno nella sua console finche' non li sistema, e un giocatore che
- * insiste con HusTool non deve farli sparire.
+ * The history with one more odd job, cut to `HUSTOOL_HISTORY` — but
+ * without throwing away the trouble the GM has not marked «Done» yet: it
+ * stays in the GM's console until they deal with it, and a player who keeps
+ * using HusTool must not make it disappear.
  */
 export function addHustool(entries, fresh) {
   const all = [...(Array.isArray(entries) ? entries : []), fresh];
@@ -108,18 +110,18 @@ export function addHustool(entries, fresh) {
   return [...open, ...kept];
 }
 
-/** I guai di HusTool che il master non ha ancora sistemato. */
+/** The HusTool trouble the GM has not dealt with yet. */
 export function troubleHustool(actor) {
   return readEntries(actor, "hustool").filter(v => v.outcome === "trouble" && !v.handled);
 }
 
 /**
- * Le coperture del Manuale Base, con i loro Punti Ferita: la tabella degli
- * esempi del capitolo sul combattimento. Sono **solo i numeri** — i nomi
- * stanno nelle chiavi `CPRX.Cover_<chiave>` — e mancano le due voci a zero
- * (il cubicolo e il parabrezza), che il manuale dice non essere coperture:
- * 4Tify su una cosa che non ferma un proiettile non ha niente da scandire.
- * Il finestrino blindato vale 15 o 30 secondo lo spessore, e lo dice.
+ * The Core Rulebook's cover, with its Hit Points: the table of examples in
+ * the combat chapter. They are **only the numbers** — the names live in the
+ * `CPRX.Cover_<key>` keys — and the two zero entries are missing (the
+ * cubicle and the windshield), which the rulebook says are not cover:
+ * 4Tify on something that does not stop a bullet has nothing to scan.
+ * Armored glass is worth 15 or 30 depending on thickness, and says so.
  */
 export const COVERS = [
   { key: "tree", hp: "20" },
@@ -146,17 +148,17 @@ export const COVERS = [
   { key: "parlor", hp: "15" }
 ];
 
-/** Le marcature passate di 4Tify, dalla piu' vecchia. */
+/** Past 4Tify markings, oldest first. */
 export const FORTIFY_HISTORY_MAX = 20;
 
-/** Quanti allarmi di WatchBox restano nel registro della stanza. */
+/** How many WatchBox alarms stay in the room log. */
 export const WATCHBOX_ALARMS_MAX = 20;
 
 /**
- * Fa scattare WatchBox. La chiama il master dalla console — e' lui a sapere
- * se qualcuno e' entrato nella stanza, e se ha superato Furtivita' VD 13 —
- * e scrive diretto perche' possiede la scheda. Il proprietario sente
- * squillare il telefono: un antifurto che non suona non e' un antifurto.
+ * Triggers WatchBox. The GM calls it from the console — the GM is the one
+ * who knows whether someone entered the room, and whether they beat Stealth
+ * DV 13 — and it writes directly because the GM owns the sheet. The owner
+ * hears the phone ring: a burglar alarm that does not ring is no alarm.
  */
 export async function triggerWatchbox(actor, note = "") {
   const status = statusWatchbox(actor);
@@ -174,12 +176,12 @@ export async function triggerWatchbox(actor, note = "") {
 }
 
 /**
- * La CitiNet locale di Alex: il Database Urbano, i post di Garden e gli
- * eventi pubblici del calendario. Tre archivi che il modulo ha gia', e tutti
- * pubblici — niente casellario NCPD, niente posta, niente note del master.
- * Pura: riceve gli archivi e torna i risultati con la loro fonte.
+ * Alex's local CitiNet: the Urban Database, the Garden posts and the public
+ * calendar events. Three archives the module already has, all of them
+ * public — no NCPD records, no mail, no GM notes. Pure: it receives the
+ * archives and returns the results with their source.
  *
- * `categoria` filtra solo il Database Urbano, che e' l'unico ad averne.
+ * `category` filters only the Urban Database, the only one that has them.
  */
 export function searchCitinet({ text = "", category = "", db = [], garden = [], calendar = [] }) {
   const search = String(text ?? "").trim().toLowerCase();
@@ -199,7 +201,7 @@ export function searchCitinet({ text = "", category = "", db = [], garden = [], 
   ];
 }
 
-/** Le ricerche recenti di Alex: le ultime sei, senza doppioni. */
+/** Alex's recent searches: the last six, without duplicates. */
 export const ALEX_RECENT = 6;
 export function addRecent(recent, text, world) {
   const clean = String(text ?? "").trim();
@@ -210,9 +212,9 @@ export function addRecent(recent, text, world) {
 }
 
 /**
- * La tabella dei Valori di Difficolta' del Manuale Base. Alex la usa per
- * dire quali soglie supera il tiro appena fatto: il VD lo sceglie il
- * master, l'App mostra solo dove arriva il numero.
+ * The Core Rulebook's Difficulty Value table. Alex uses it to say which
+ * thresholds the roll just made beats: the GM picks the DV, the App only
+ * shows how far the number reaches.
  */
 export const DV_LEVELS = [
   { dv: 9, key: "CPRX.Dv_semplice" },
@@ -225,10 +227,10 @@ export const DV_LEVELS = [
 ];
 
 /**
- * Il registro di Big IAAA: quello che l'App «manda alla Ziggurat». Non e'
- * inventato — ogni riga e' un dato che l'Agent ha davvero: le ricerche di
- * Alex, la rubrica, la posta uscita, i post su Garden, il GPS. Pura: riceve
- * i conti e torna le righe; i testi li mette chi la chiama.
+ * The Big IAAA log: what the App «sends to the Ziggurat». It is not made
+ * up — every row is data the Agent really has: Alex's searches, the
+ * contacts, outgoing mail, Garden posts, the GPS. Pure: it receives the
+ * counts and returns the rows; the caller adds the text.
  */
 export function telemetryIaaa({ searches = [], contacts = 0, mail = 0, post = 0, gps = false }) {
   const rows = searches.map(r => ({ type: "search", text: r.text, world: r.world ?? null }));
@@ -239,14 +241,14 @@ export function telemetryIaaa({ searches = [], contacts = 0, mail = 0, post = 0,
   return rows;
 }
 
-/** Il ciclo preparatorio di Brainwasher: un'ora al giorno per una settimana. */
+/** The Brainwasher preparation cycle: one hour a day for a week. */
 export const BRAINWASHER_DAYS = 7;
 
 export function statusBigIaaa(actor) {
   return !!actor.getFlag(MODULE, "bigiaaa")?.on;
 }
 
-/** Il bonus ad Archivistica che l'Agent sta dando adesso. */
+/** The Library Search bonus the Agent is giving right now. */
 export function bonusLibrarySearch(actor) {
   return statusBigIaaa(actor) ? IAAA_BONUS_BIG : IAAA_BONUS_BASE;
 }
@@ -266,9 +268,9 @@ export function statusBrainwasher(actor) {
 }
 
 /**
- * Una sessione di Brainwasher al giorno, e il giorno e' quello del mondo:
- * senza questo controllo si preme il tasto sette volte di fila e il ciclo
- * di una settimana si chiude in tre secondi.
+ * One Brainwasher session a day, and the day is the world's: without this
+ * check you press the button seven times in a row and a week-long cycle
+ * closes in three seconds.
  */
 export function brainwasherTodayDone(actor) {
   const { last } = statusBrainwasher(actor);

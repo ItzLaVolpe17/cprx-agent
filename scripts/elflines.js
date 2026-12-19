@@ -1,6 +1,6 @@
 /**
- * Elflines Online, con le regole dei manuali di R. Talsorian.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Elflines Online, with the rules of R. Talsorian's rulebooks.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -11,25 +11,25 @@ import {
 } from "./housing.js";
 
 /**
- * Elflines Online, con le regole dei DLC gratuiti di R. Talsorian
+ * Elflines Online, with the rules of R. Talsorian's free DLCs
  * («Elflines Online», «Expansion Pack 1», «Daeric Sylar's Guide»,
- * «Magic Returns»). La versione di prima era inventata — stirpi, classi,
- * sei attributi da 1 a 10 e un livello fino a 60 — e il manuale dice tutta
- * un'altra cosa: un elfo di ELO e' un personaggio di Cyberpunk RED senza
- * Ruolo, con le sue STAT, le sue abilita' e un Rango da 0 a 10.
+ * «Magic Returns»). The earlier version was made up — lineages, classes,
+ * six attributes from 1 to 10 and a level up to 60 — and the rulebook says
+ * something else entirely: an ELO elf is a Cyberpunk RED character with no
+ * Role, with their own STATs, skills and a Rank from 0 to 10.
  *
- * Creazione (ELO p. 2-3): 50 punti STAT su nove STAT — **niente FORTUNA** —
- * ognuna fra 3 e 8; 60 punti abilita' su un elenco ridotto, nessuna oltre 6,
- * le abilita' (x2) costano il doppio; Lingua (Elfico) e' gratis a 4. Poi un
- * Elfname e 200 gp di equipaggiamento dall'armeria, e il resto lo tieni.
+ * Creation (ELO p. 2-3): 50 STAT points over nine STATs — **no LUCK** —
+ * each between 3 and 8; 60 skill points over a reduced list, none above 6,
+ * (x2) skills cost double; Language (Elvish) is free at 4. Then an
+ * Elfname and 200 gp of gear from the armory, and you keep the rest.
  *
- * Progressione (ELO p. 4): ai Ranghi 1-3 si alza una STAT di uno, ed e'
- * obbligatorio; dal 4 al 10 o un'abilita' (x2) di due, o due abilita'
- * normali diverse di due. Niente sale oltre 10. Al Rango 3 arriva il titolo,
- * dalla STAT alzata di piu' — Wayfarer se le tre sono diverse.
+ * Progression (ELO p. 4): at Ranks 1-3 one STAT goes up by one, and it is
+ * mandatory; from 4 to 10 either one (x2) skill by two, or two different
+ * normal skills by two. Nothing goes above 10. At Rank 3 comes the title,
+ * from the STAT raised the most — Wayfarer if the three are different.
  *
- * Quello che resta al tavolo: i combattimenti si tirano con le regole di
- * Cyberpunk RED, e il modulo qui non tira niente. Tiene il conto.
+ * What stays at the table: fights are rolled with the Cyberpunk RED rules,
+ * and the module rolls nothing here. It keeps count.
  */
 export const ELO_STAT = ["int", "ref", "dex", "tech", "cool", "will", "move", "body", "emp"];
 export const ELO_CREATION = { pointsStat: 50, statMin: 3, statMax: 8, pointsSkill: 60, skillMax: 6, language: 4, gold: 200 };
@@ -43,10 +43,10 @@ export const ELO_VALUE_RANK_10 = 500;
 export const ELO_SERVER = "Night City Airgap";
 
 /**
- * L'elenco delle abilita' di ELO, con la STAT da cui partono. Due cambiano
- * STAT rispetto a Cyberpunk RED (Animali e Cavalcare vanno su EMP), molte
- * sono accorpate. Magia (INT) arriva da «Magic Returns» e si prende alla
- * creazione solo comprando una Pietra incantata.
+ * The list of ELO skills, with the STAT they start from. Two change STAT
+ * compared to Cyberpunk RED (Animals and Riding go on EMP), many are
+ * merged. Magic (INT) comes from «Magic Returns» and can be taken at
+ * creation only by buying an Enchanted Stone.
  */
 export const ELO_SKILL = [
   { key: "animals", stat: "emp" },
@@ -74,13 +74,13 @@ export const ELO_SKILL = [
   { key: "magic", stat: "int", magic: true }
 ];
 
-/** I titoli del Rango 3. Sono nomi del gioco e non si traducono. */
+/** The Rank 3 titles. They are game names and are not translated. */
 export const ELO_TITLES = {
   int: "Sage", ref: "Bowmaster", dex: "Bladedancer", tech: "Quickhand", cool: "Warmheart",
   will: "Wildblood", move: "Windkin", body: "Barkshield", emp: "Druid", even: "Wayfarer"
 };
 
-/** L'armeria di ELO (p. 3), in gp. Le frecce si comprano a dieci per volta. */
+/** The ELO armory (p. 3), in gp. Arrows are bought ten at a time. */
 export const ELO_ARMORY = [
   { key: "leather", price: 20 },
   { key: "studded", price: 50 },
@@ -98,20 +98,20 @@ export const ELO_ARMORY = [
   { key: "herbs", price: 50 }
 ];
 
-/** I pacchi di gp col cambio del manuale: un eurodollaro, cento gp. */
+/** The gp packs at the rulebook's rate: one eurodollar, a hundred gp. */
 export const ELO_PARCELS_GP = [5, 10, 20, 50];
 
 /**
- * «Magic Returns». Una Pietra incantata costa 10 eb nel negozio del gioco,
- * 80 eb le dieci; una a settimana arriva da una Breccia chiusa. Sintonizzarsi
- * consuma una pietra e da' tre incantesimi a caso; potenziarne uno o far
- * evolvere la pietra ne consuma un'altra.
+ * «Magic Returns». An Enchanted Stone costs 10 eb in the game's shop,
+ * 80 eb for ten; one a week comes from a closed Breach. Attuning consumes a
+ * stone and gives three random spells; empowering one or evolving the stone
+ * consumes another.
  *
- * La tabella e' quella del d20 con la moneta: venti con croce, venti con
- * testa. Il secondo campo e' il nome inglese, che **serve**: il nome della
- * pietra si compone in ordine alfabetico inverso del nome inglese, anche a
- * un tavolo che gioca in italiano. Poi la sillaba in Elfglish antico, normale
- * e potenziata.
+ * The table is the d20 with the coin: twenty with tails, twenty with
+ * heads. The second field is the English name, which **matters**: the
+ * stone's name is built in reverse alphabetical order of the English name,
+ * even at a table that plays in Italian. Then the syllable in old Elfglish,
+ * normal and empowered.
  */
 export const ELO_STONE_PRICE = 10;
 export const ELO_STONES_PARCEL = { howMany: 10, price: 80 };
@@ -160,9 +160,9 @@ export const ELO_SPELLS = [
 ];
 
 /**
- * I luoghi della guida di Daeric Sylar, dalla A alla Z: il percorso dal
- * Rango 0 al 10. Servono a dire dove l'elfo ha piantato l'ultimo campo —
- * e' li' che torna quando muore. Sono nomi propri del gioco.
+ * The places in Daeric Sylar's guide, from A to Z: the path from Rank 0 to
+ * 10. They say where the elf pitched their last camp — that is where they
+ * return when they die. They are proper names from the game.
  */
 export const ELO_PLACES = [
   "Elfhold", "Hero's Point", "Black Mountain Pass", "Autumn Palace", "Old Hero's Point",
@@ -173,7 +173,7 @@ export const ELO_PLACES = [
   "Heart of Miasma"
 ];
 
-/** Un intero dentro i limiti, o il ripiego se il valore non e' un numero. */
+/** An integer within limits, or the fallback if the value is not a number. */
 export function integerIn(value, min, max, fallback) {
   const n = Number.parseInt(value, 10);
   if (!Number.isFinite(n)) return fallback;
@@ -184,12 +184,12 @@ function capitalInitial(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Il Rango e' quante volte l'elfo e' salito: non si scrive, si conta. */
+/** The Rank is how many times the elf has gone up: not written, counted. */
 export function eloRank(data) {
   return Math.min(ELO_RANK_MAX, Array.isArray(data?.progress) ? data.progress.length : 0);
 }
 
-/** Le STAT di adesso: quelle della creazione piu' i Ranghi 1-3. */
+/** The current STATs: those from creation plus Ranks 1-3. */
 export function eloStatCurrent(data) {
   const stat = {};
   for (const k of ELO_STAT) stat[k] = Number(data?.stat?.[k]) || 0;
@@ -199,7 +199,7 @@ export function eloStatCurrent(data) {
   return stat;
 }
 
-/** Le abilita' di adesso: quelle della creazione piu' i Ranghi 4-10. */
+/** The current skills: those from creation plus Ranks 4-10. */
 export function eloSkillCurrent(data) {
   const skill = {};
   for (const a of ELO_SKILL) skill[a.key] = Number(data?.skill?.[a.key]) || 0;
@@ -212,8 +212,9 @@ export function eloSkillCurrent(data) {
 }
 
 /**
- * Il titolo, dal Rango 3 in poi: la STAT alzata di piu' nei primi tre
- * Ranghi. Con tre STAT diverse e' Wayfarer. Prima del Rango 3 non c'e'.
+ * The title, from Rank 3 on: the STAT raised the most in the first three
+ * Ranks. With three different STATs it is Wayfarer. Before Rank 3 there is
+ * none.
  */
 export function eloTitle(data) {
   const first = (data?.progress ?? []).slice(0, ELO_RANKS_STAT).map(p => p?.stat).filter(Boolean);
@@ -224,13 +225,13 @@ export function eloTitle(data) {
   return times > 1 ? stat : "even";
 }
 
-/** Punti ferita, soglia di Gravemente Ferito e Tiro Salvezza contro la Morte, come in Cyberpunk RED. */
+/** Hit points, Seriously Wounded threshold and Death Save, as in Cyberpunk RED. */
 export function eloHp(stat) {
   const max = 10 + 5 * Math.ceil(((Number(stat?.body) || 0) + (Number(stat?.will) || 0)) / 2);
   return { max, serious: Math.ceil(max / 2), death: Number(stat?.body) || 0 };
 }
 
-/** Quanto costa alla creazione un insieme di abilita'. Lingua (Elfico) e' gratis fino a 4. */
+/** What a set of skills costs at creation. Language (Elvish) is free up to 4. */
 function eloCostSkill(skill) {
   let points = 0;
   for (const a of ELO_SKILL) {
@@ -242,10 +243,10 @@ function eloCostSkill(skill) {
 }
 
 /**
- * Le regole della creazione, in un posto solo: la usano il modulo (per
- * accendere il tasto) e il salvataggio (per rifiutare). Le STAT vanno spese
- * **tutte**; i punti abilita' non devono superare 60 — il Wayfarer di
- * Expansion Pack 1 ne lascia due, e il manuale non dice che sia un errore.
+ * The creation rules, in one place: the form uses them (to enable the
+ * button) and so does saving (to refuse). The STATs must **all** be spent;
+ * skill points must not exceed 60 — the Expansion Pack 1 Wayfarer leaves
+ * two, and the rulebook does not call that a mistake.
  */
 export function eloValidCreation({ stat, skill, stone }) {
   const errors = [];
@@ -269,15 +270,15 @@ export function eloValidCreation({ stat, skill, stone }) {
   return { ok: errors.length === 0, errors: [...new Set(errors)], pointsStat, pointsSkill };
 }
 
-/** L'elfo ha la magia se e' sintonizzato su una pietra, o se ha gia' l'abilita'. */
+/** The elf has magic if attuned to a stone, or if they already have the skill. */
 export function eloHaMagic(data) {
   return !!data?.magic?.attunement || (Number(data?.skill?.magic) || 0) > 0;
 }
 
 /**
- * Cosa si puo' scegliere salendo di Rango. Dal 4 in poi la Magia si alza
- * solo se l'elfo ce l'ha: «una nuova abilita' (x1) … che possono alzare
- * normalmente» vale da quando si sintonizzano.
+ * What can be chosen when going up a Rank. From 4 on Magic goes up only if
+ * the elf has it: «a new (x1) skill … that they can raise normally» holds
+ * from the moment they attune.
  */
 export function eloChoicesRankUp(data) {
   const rank = eloRank(data);
@@ -298,9 +299,9 @@ export function eloChoicesRankUp(data) {
 }
 
 /**
- * Sale di un Rango. Restituisce i progressi nuovi, o `null` se la scelta
- * non e' ammessa: una STAT dopo il Rango 3, una sola abilita' normale, due
- * abilita' uguali, qualunque cosa che vada oltre 10.
+ * Goes up one Rank. Returns the new progress, or `null` if the choice is
+ * not allowed: a STAT after Rank 3, a single normal skill, two identical
+ * skills, anything that goes above 10.
  */
 export function eloRankUp(data, choice) {
   const options = eloChoicesRankUp(data);
@@ -322,10 +323,10 @@ export function eloRankUp(data, choice) {
 }
 
 /**
- * Il nome della Pietra: le sillabe dei tre incantesimi messe in fila, in
- * ordine alfabetico **inverso** del nome inglese, con la sillaba potenziata
- * per quello potenziato. L'esempio del manuale: Zazzolite Aura, Miasma Wave
- * e Dazzling Stars fanno «Zazzowavifizz».
+ * The Stone's name: the syllables of the three spells in a row, in
+ * **reverse** alphabetical order of the English name, with the empowered
+ * syllable for the empowered one. The rulebook's example: Zazzolite Aura,
+ * Miasma Wave and Dazzling Stars make «Zazzowavifizz».
  */
 export function eloNameStone(spells, upgraded = null) {
   const entries = (spells ?? [])
@@ -341,8 +342,8 @@ export function eloNameStone(spells, upgraded = null) {
 }
 
 /**
- * Tira incantesimi diversi fra loro e da quelli esclusi: moneta, poi d20,
- * come nel manuale. `caso` si puo' passare per provarla.
+ * Rolls spells different from each other and from the excluded ones: coin,
+ * then d20, as in the rulebook. `scenario` can be passed in to test it.
  */
 export function eloRollSpells(howMany, excluded = [], scenario = Math.random) {
   const forbidden = new Set(excluded);
@@ -359,9 +360,9 @@ export function eloRollSpells(howMany, excluded = [], scenario = Math.random) {
 }
 
 /**
- * Far evolvere la pietra: se ne tiene uno, gli altri due si ritirano e non
- * possono essere ne' quello tenuto ne' quelli che c'erano. Il
- * potenziamento resta solo se resta l'incantesimo potenziato.
+ * Evolving the stone: you keep one, the other two are rerolled and can be
+ * neither the kept one nor the ones that were there. The empowerment stays
+ * only if the empowered spell stays.
  */
 export function eloEvolve(attunement, keep, scenario = Math.random) {
   const current = attunement?.spells ?? [];
@@ -374,10 +375,10 @@ export function eloEvolve(attunement, keep, scenario = Math.random) {
 }
 
 /**
- * L'account come sta sulla scheda. Quello della versione inventata
- * (`stirpe`, `classe`, `attr`) non si converte: non c'e' un modo onesto di
- * ricavare nove STAT da sei attributi che non esistevano. Torna `vecchio`,
- * col nome e la gilda per ripartire dalla creazione.
+ * The account as it stands on the sheet. The one from the made-up version
+ * (`stirpe`, `classe`, `attr`) is not converted: there is no honest way to
+ * derive nine STATs from six attributes that never existed. It returns
+ * `old`, with the name and the guild to restart from creation.
  */
 export function statusElflines(actor) {
   const data = actor?.getFlag?.(MODULE, "elflines");
@@ -418,11 +419,11 @@ export function statusElflines(actor) {
 }
 
 /**
- * L'abbonamento a ELO: 20 eb al mese per un personaggio, ma **incluso in ogni
- * stile di vita da Prepak Generico in su** (ELO p. 5). Lo stile di vita qui e'
- * il vitto di House, e la soglia non e' una chiave scritta: e' il costo del
- * Prepak Generico. Cosi' un vitto homebrew del master conta per quello che
- * costa, non per come si chiama.
+ * The ELO subscription: 20 eb a month per character, but **included in
+ * every lifestyle from Generic Prepak up** (ELO p. 5). The lifestyle here
+ * is the House food, and the threshold is not a written key: it is the cost
+ * of Generic Prepak. So a GM's homebrew food counts for what it costs, not
+ * for what it is called.
  */
 export function eloSubscriptionIncluded(actor) {
   const table = foods();

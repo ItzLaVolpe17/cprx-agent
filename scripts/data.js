@@ -1,6 +1,6 @@
 /**
- * L'accesso ai dati sull'attore e le App possedute e installate.
- * Fino alla 0.20 stava in meccaniche.js.
+ * Access to the data on the actor, and the owned and installed Apps.
+ * Until 0.20 it lived in meccaniche.js.
  */
 
 import {
@@ -21,14 +21,15 @@ export async function writeEntries(actor, app, entries) {
 }
 
 /**
- * Le tre App gratuite della Ziggurat sono di serie: ci sono su ogni Agent,
- * non si comprano e non si disinstallano. Non sono un elenco a parte —
- * stanno in `APP_ACQUISTABILI` come le altre, con `diSerie: true` — perche'
- * un'App definita in due posti e' un'App che prima o poi diverge.
+ * The three free Ziggurat Apps are built in: they are on every Agent,
+ * cannot be bought and cannot be uninstalled. They are not a separate list —
+ * they sit in `APP_PURCHASABLE` like the others, with `ofDefault: true` —
+ * because an App defined in two places is an App that sooner or later
+ * diverges.
  *
- * Il posto dove la regola vale davvero e' qui: possedute e installate le
- * riportano sempre, quindi la griglia della home, il dock e lo Store le
- * vedono senza sapere niente di tutto questo.
+ * The place where the rule really holds is here: owned and installed always
+ * return them, so the home grid, the dock and the Store see them without
+ * knowing anything about this.
  */
 export const APP_OF_DEFAULT = Object.entries(APP_PURCHASABLE)
   .filter(([, def]) => def.ofDefault)

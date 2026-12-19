@@ -1,9 +1,8 @@
 /**
- * Le meccaniche delle App: effetti sulla scheda, arena, 4Tify, MedScan,
- * Ziggurat, le App del DLC, Roach Race, Sentinel, Patch Pro, Braindance, il
- * catalogo della Vetrina e le App possedute e installate.
+ * Effects on the sheet: the ActiveEffects that MedScan, Ziggurat and
+ * Big IAAA create, how they are switched on and off, and the burnt Agent.
  *
- * Uno dei pezzi di `agent.js`: vedi «Struttura» in CLAUDE.md.
+ * One of the pieces of `agent.js`: see «Structure» in CLAUDE.md.
  */
 
 import {
@@ -18,40 +17,40 @@ import {
 import {
   IAAA_BONUS_BASE, IAAA_BONUS_BIG
 } from "./dlc.js";
-/* --- effetti sulla scheda -------------------------------------------- */
+/* --- effects on the sheet -------------------------------------------- */
 
 /**
- * Gli effetti delle App diventano ActiveEffect veri: si vedono sul token e
- * nella lista effetti del personaggio, con la loro durata.
+ * App effects become real ActiveEffects: they show on the token and in the
+ * character's effect list, with their duration.
  *
- * I bonus si scrivono davvero sulla scheda, e i percorsi **non sono
- * indovinati**: `cyberpunk-red-core` espone le abilita' come
- * `bonuses.<abilita'>` negli ActiveEffect, e i nomi qui sotto sono presi
- * dal sistema stesso (`grep bonuses\.` sui suoi sorgenti). `mode: 2` e'
- * ADD nella scala di Foundry.
+ * The bonuses are really written on the sheet, and the paths **are not
+ * guessed**: `cyberpunk-red-core` exposes skills as `bonuses.<skill>` in
+ * ActiveEffects, and the names below are taken from the system itself
+ * (`grep bonuses\.` over its sources). `mode: 2` is ADD on Foundry's
+ * scale.
  *
- * L'effetto si costruisce **qui**, sempre: niente Item-modello da cui
- * copiare, niente compendio. Se un aggiornamento del sistema rinominasse
- * una chiave l'effetto smetterebbe di sommare senza dirlo, e la riparazione
- * e' cambiare le chiavi in questo file.
+ * The effect is built **here**, always: no template Item to copy from, no
+ * compendium. If a system update renamed a key the effect would stop
+ * adding without saying so, and the fix is to change the keys in this
+ * file.
  */
 const SUM = 2;
 
 /**
- * `cyberpunk-red-core` pretende un flag suo accanto ai `changes`, e non e'
- * facoltativo: `CPRMod` legge
+ * `cyberpunk-red-core` demands a flag of its own next to the `changes`, and
+ * it is not optional: `CPRMod` reads
  *
  *   effect.flags[game.system.id].changes.cats?.[i]
  *
- * con l'optional chaining su `.cats`, **non** su `flags[...]`. Un effetto
- * con dei changes ma senza quel flag lancia un TypeError dentro
- * `getAllModifiers()`, che porta giu' l'intera lista degli effetti della
- * scheda: l'effetto non "appare sbagliato", sparisce tutto.
+ * with optional chaining on `.cats`, **not** on `flags[...]`. An effect
+ * with changes but without that flag throws a TypeError inside
+ * `getAllModifiers()`, which brings down the sheet's whole effect list:
+ * the effect does not "look wrong", everything disappears.
  *
- * Anche `situational` va riempito per **ogni** indice, perche' li' il
- * chaining si ferma prima di `.isSituational`.
+ * `situational` too must be filled for **every** index, because there the
+ * chaining stops before `.isSituational`.
  *
- * La forma e' quella degli effetti veri scritti a mano nel mondo:
+ * The shape is that of the real hand-written effects in the world:
  *   {"cats":{"0":"skill"},"situational":{"0":{"isSituational":false,"onByDefault":false}}}
  */
 function flagChangesCpr(changes, category = "skill") {
@@ -71,14 +70,14 @@ const EFFECTS = {
     icon: "icons/svg/regen.svg",
     label: "CPRX.EffectMedscan",
     revocable: true,
-    // I changes veri li mette il livello del consulto, non l'App.
+    // The real changes come from the consult's level, not from the App.
     changes: () => []
   },
   ziggurat: {
     icon: "icons/svg/city.svg",
     label: "CPRX.EffectZiggurat",
-    // La guida della citta' ce l'hai o non ce l'hai: non e' un buff a
-    // tempo che qualcuno ti toglie, e' l'App che hai comprato.
+    // You either have the city guide or you do not: it is not a timed
+    // buff someone takes away, it is the App you bought.
     revocable: false,
     changes: () => [
       { key: "bonuses.localExpert", mode: SUM, value: String(ZIGGURAT_BONUS), priority: null }
@@ -87,11 +86,11 @@ const EFFECTS = {
   bigiaaa: {
     icon: "icons/svg/book.svg",
     label: "CPRX.EffectBigIaaa",
-    // Come Ziggurat: e' l'App che hai comprato, non un buff a tempo.
+    // Like Ziggurat: it is the App you bought, not a timed buff.
     revocable: false,
-    // Scrive la **differenza**, non il totale: il +2 di serie ce l'ha gia'
-    // chi ha un Agent in mano, e non lo mette questo modulo. Sommare 3
-    // qui vorrebbe dire +5 al tavolo.
+    // It writes the **difference**, not the total: the default +2 is already
+    // there for anyone holding an Agent, and this module does not add it.
+    // Adding 3 here would mean +5 at the table.
     changes: () => [
       {
         key: "bonuses.librarySearch",
@@ -103,15 +102,15 @@ const EFFECTS = {
   }
 };
 
-/** Marca gli effetti nostri, per ritrovarli senza confonderli con altri. */
+/** Marks our effects, to find them without mixing them up with others. */
 function effectNostro(actor, key) {
   return (actor?.effects ?? []).find(e => e.getFlag(MODULE, "origin") === key) ?? null;
 }
 
 /**
- * Accende un effetto sulla scheda. Serve possederla: quando il bersaglio
- * non e' mio, ci pensa il client eletto dallo stesso giro delle altre
- * conseguenze a distanza.
+ * Switches an effect on on the sheet. It requires owning the sheet: when the
+ * target is not mine, the client elected by the same round as the other
+ * remote consequences takes care of it.
  */
 export async function turnOnEffect(actor, key, {
   description = "", seconds = null, changes = null
@@ -129,19 +128,19 @@ export async function turnOnEffect(actor, key, {
     flags: { [MODULE]: { origin: key } }
   };
 
-  // I modificatori: quelli passati da chi accende (il livello del consulto),
-  // altrimenti quelli fissi dell'App.
+  // The modifiers: the ones passed by the caller (the consult's level),
+  // otherwise the App's fixed ones.
   data.changes = changes ?? def.changes?.() ?? [];
 
-  // Senza il flag del sistema, un effetto con changes fa esplodere la
-  // scheda invece di comparirci.
+  // Without the system's flag, an effect with changes blows up the sheet
+  // instead of showing on it.
   if (data.changes.length) {
     data.flags = { ...data.flags, ...flagChangesCpr(data.changes) };
   }
 
-  // La durata si conta sull'orologio del mondo, come tutto il resto in
-  // Foundry. Se al tavolo il tempo non avanza l'effetto resta acceso: per
-  // quello c'e' il tasto nella console.
+  // The duration is counted on the world clock, like everything else in
+  // Foundry. If time does not advance at the table the effect stays on: the
+  // console has a button for that.
   if (seconds) data.duration = { seconds: seconds, startTime: game.time?.worldTime ?? 0 };
 
   try {
@@ -167,7 +166,7 @@ export async function turnOffEffect(actor, key, { strength = false } = {}) {
   }
 }
 
-/** Conseguenza di un duello perso. La chiama solo il client eletto. */
+/** Consequence of a lost duel. Only the elected client calls it. */
 export async function burnAgent(actor) {
   const consequences = [];
   try {

@@ -1,6 +1,6 @@
 /**
- * Corp Link: le Corporazioni, il badge, l'archivio aziendale.
- * Fino alla 0.20 stava in personaggio.js.
+ * Corp Link: the Corporations, the badge, the company archive.
+ * Until 0.20 it lived in personaggio.js.
  */
 
 import {
@@ -10,17 +10,17 @@ import {
 /* --- Corp Link -------------------------------------------------------- */
 
 /**
- * Le Corporazioni del manuale. Quello che sta qui e' la loro scheda —
- * quartier generale, chi comanda, quanta gente ci lavora — e sono dati di
- * ambientazione, non meccaniche: nessuno ci fa un conto sopra.
+ * The rulebook's Corporations. What sits here is their profile —
+ * headquarters, who runs it, how many people work there — and it is
+ * setting data, not mechanics: nobody does any maths on it.
  *
- * I nomi propri e le cifre stanno in chiaro perche' non si traducono. Quello
- * che e' una frase — settore, uffici, note — passa da una chiave di lingua,
- * altrimenti un tavolo inglese si ritrova «SICUREZZA CORPORATIVA» sullo
- * schermo.
+ * Proper names and figures are in plain text because they are not
+ * translated. Anything that is a phrase — sector, offices, notes — goes
+ * through a language key, otherwise an English table ends up with
+ * «SICUREZZA CORPORATIVA» on screen.
  *
- * Il colore non e' arbitrario: e' quello con cui la Corporazione compare nel
- * prototipo, e diventa la tinta della testata quando l'App e' aperta.
+ * The color is not arbitrary: it is the one the Corporation has in the
+ * prototype, and it becomes the header tint when the App is open.
  */
 export const CORPORATIONS = {
   arasaka: {
@@ -65,18 +65,18 @@ export const CORPORATIONS = {
   }
 };
 
-/** I colori fra cui sceglie chi si inventa una Corporazione sua. */
+/** The colors to pick from for whoever invents a Corporation of their own. */
 export const COLORS_CORP = ["#e03b3b", "#4a7fe0", "#6ee7a8", "#ffb02e", "#c98cff", "#8fa8c8"];
 
 /**
- * Le cinque aree di serie. **Non sono l'archivio**: sono quello che si vede
- * finche' il master non ha scritto un accesso suo per quella Corporazione.
- * Un'App che si apre vuota non dice cos'e', e un master che deve scrivere
- * cinque righe prima di far vedere qualcosa non la usa.
+ * The five default areas. **They are not the archive**: they are what shows
+ * until the GM has written an access entry of their own for that
+ * Corporation. An App that opens empty does not say what it is, and a GM
+ * who has to write five rows before showing anything will not use it.
  *
- * Il livello e' la soglia: un'area e' aperta se il badge ci arriva. Vale
- * anche per le aree scritte dal master — lui decide quali sono e a che
- * livello, il confronto lo fa il modulo.
+ * The level is the threshold: an area is open if the badge reaches it. The
+ * same goes for areas the GM writes — the GM decides which they are and at
+ * what level, the module does the comparison.
  */
 export const AREAS_CORP = [
   { key: "lobby", level: 1 },
@@ -87,9 +87,9 @@ export const AREAS_CORP = [
 ];
 
 /**
- * Cosa puo' scrivere il master nell'archivio di Corp Link. Tre generi, un
- * archivio solo: sono tutte cose che l'azienda dice ai dipendenti, e tenerle
- * in tre impostazioni diverse voleva dire tre volte lo stesso codice.
+ * What the GM can write in the Corp Link archive. Three kinds, one
+ * archive: they are all things the company tells its employees, and keeping
+ * them in three different settings meant the same code three times.
  */
 export const CORP_TYPES = {
   notice: { label: "CPRX.CorpBoard" },
@@ -99,7 +99,7 @@ export const CORP_TYPES = {
 
 export const LEVEL_CORP_MAX = 5;
 
-/** Il numero di badge: finto come il seriale, e stabile per la stessa ragione. */
+/** The badge number: fake like the serial, and stable for the same reason. */
 function badgeCorp(actor) {
   const id = actor?.id ?? "";
   let n = 0;
@@ -109,13 +109,15 @@ function badgeCorp(actor) {
 }
 
 /**
- * A che Corporazione rispondi. Sta nel flag `corp`, e puo' essere una del
- * manuale (`chiave`) o una inventata al tavolo (`nome` e `colore` scritti a
- * mano): `statoCorp()` risolve i due casi, e nessun chiamante deve sapere
- * quale dei due ha in mano — la stessa regola di alloggi e vitti.
+ * Which Corporation you answer to. It lives in the `corp` flag, and can be
+ * one from the rulebook (`key`) or one invented at the table (`name` and
+ * `color` written by hand): `statusCorp()` resolves the two cases, and no
+ * caller needs to know which one it holds — the same rule as housings and
+ * foods.
  *
- * `attivo` non lo scrive il giocatore: un badge lo sospende l'azienda, e al
- * tavolo l'azienda e' il master. Si spegne dalla console.
+ * `enabled` is not written by the player: a badge is suspended by the
+ * company, and at the table the company is the GM. It is turned off from
+ * the console.
  */
 export function statusCorp(actor) {
   const data = actor?.getFlag(MODULE, "corp") ?? {};
@@ -144,22 +146,22 @@ export function statusCorp(actor) {
 }
 
 /**
- * L'archivio aziendale: avvisi, accessi e incarichi che l'azienda mette
- * davanti ai dipendenti.
+ * The company archive: notices, accesses and gigs the company puts in
+ * front of its employees.
  *
- * E' un'impostazione di mondo e non un flag, per la stessa ragione del
- * casellario NCPD e del Database Urbano: non appartiene a nessun
- * personaggio. **Ci scrive solo il master**, dalla console; l'App legge e
- * basta, e infatti li' dentro non c'e' un solo tasto di scrittura.
+ * It is a world setting and not a flag, for the same reason as the NCPD
+ * records and the Urban Database: it belongs to no character. **Only the
+ * GM writes to it**, from the console; the App only reads, and indeed there
+ * is not a single write button in it.
  *
- * Una voce con `corp: "*"` vale per tutte le Corporazioni — un avviso della
- * NET che riguarda chiunque abbia un badge.
+ * An entry with `corp: "*"` applies to every Corporation — a NET notice
+ * that concerns anyone with a badge.
  *
- *   { id, corp, tipo, titolo, testo, tag, livello, importo, quando }
+ *   { id, corp, type, title, text, tag, level, amount, when }
  *
- * `livello` lo legge solo un accesso (e' la soglia del badge), `importo`
- * solo un incarico. Una chiave in piu' su una voce che non la usa costa
- * meno di tre archivi da tenere allineati.
+ * `level` is read only by an access (it is the badge threshold), `amount`
+ * only by a gig. One key too many on an entry that does not use it costs
+ * less than three archives to keep in step.
  */
 export function corpArchive(key = null, type = null) {
   const data = game.settings.get(MODULE, "corpArchive");
@@ -176,13 +178,13 @@ export async function writeCorpArchive(entries) {
 }
 
 /**
- * Come si chiama un'App **su quel telefono**. Per tutte e' il nome del
- * prodotto; per Corp Link e' la Corporazione per cui lavori, perche' sul
- * telefono di un dipendente Arasaka l'icona dice «Arasaka».
+ * What an App is called **on that phone**. For all of them it is the
+ * product name; for Corp Link it is the Corporation you work for, because
+ * on an Arasaka employee's phone the icon says «Arasaka».
  *
- * Sta in un posto solo: griglia, testata e App Store passano di qui, e
- * l'unico che resta al nome del prodotto e' il catalogo — li' stai
- * guardando cosa scarichi, non cosa hai.
+ * It lives in one place: the grid, the header and the App Store go through
+ * here, and the only one left with the product name is the catalogue —
+ * there you are looking at what you download, not at what you have.
  */
 export function nameAppFor(actor, key) {
   const def = APP_PURCHASABLE[key];
