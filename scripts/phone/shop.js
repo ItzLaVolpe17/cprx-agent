@@ -1,10 +1,10 @@
 /**
- * La Vetrina: categorie, merce, acquisti dai compendi.
+ * The Shop: categories, goods, purchases from the compendiums.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, credit, now, pay, findEddies
@@ -26,19 +26,19 @@ import {
 export const methods = {
 
   /**
-   * Vetrina. Due schermate, non una sola piena di filtri: finche' non hai
-   * scelto vedi il banco delle categorie, appena scegli vedi la merce con
-   * una briciola in cima per tornare indietro. La ricerca sta sempre in
-   * alto e funziona anche senza aver scelto niente — prima bisognava
-   * aprire un menu a scomparsa per fare qualunque cosa.
+   * Shop. Two screens, not one full of filters: until you have
+   * chosen you see the counter of categories, as soon as you choose you see the goods with
+   * a breadcrumb at the top to go back. The search is always at the
+   * top and works even without having chosen anything — before you had to
+   * open a drop-down menu to do anything at all.
    */
   async _contextShop() {
     const eddies = findEddies(this.actor);
 
-    // Il catalogo non si aspetta piu' dentro il ridisegno: la finestra
-    // restava ferma per i secondi dell'indicizzazione, senza dire niente.
-    // Finche' non e' pronto la Vetrina mostra a che punto e', e si
-    // ridisegna da sola quando ha finito.
+    // The catalogue is no longer awaited inside the redraw: the window
+    // stayed frozen for the seconds of indexing, without saying anything.
+    // Until it is ready the Shop shows how far along it is, and
+    // redraws by itself when it has finished.
     const all = catalogReady();
     if (!all) {
       this._waitingCatalog ??= catalog().then(() => {
@@ -75,7 +75,7 @@ export const methods = {
       ? all.filter(a => a.type === category)
       : (search ? all : []);
 
-    // Sottocategorie: si sceglie l'asse che divide meglio la categoria aperta.
+    // Subcategories: the axis that best divides the open category is chosen.
     let subcategories = [];
     let fieldUnder = null;
 
@@ -121,7 +121,7 @@ export const methods = {
       subcategories,
       haUnder: subcategories.length > 0,
       categoryOpen: category ? labelType(category) : null,
-      // Due schermate: il banco delle categorie, oppure la merce.
+      // Two screens: the counter of categories, or the goods.
       atCounter: !category && !search,
       underOpen: this.status.under ? readable(this.status.under) : null,
       search: this.status.search ?? "",
@@ -143,9 +143,9 @@ export const methods = {
   },
 
   /**
-   * Mentre la Vetrina aspetta il catalogo, il conto dei compendi letti si
-   * scrive sul DOM: un ridisegno per compendio rifarebbe la schermata
-   * sessanta volte. Quando il catalogo e' pronto ridisegna `catalogo()`.
+   * While the Shop waits for the catalogue, the count of compendiums read is
+   * written to the DOM: one redraw per compendium would redo the screen
+   * sixty times. When the catalogue is ready `catalog()` redraws.
    */
   _startWaitingCatalog(loading) {
     this._stopWaitingCatalog();
@@ -174,8 +174,8 @@ export const actions = {
   /* ---------------------------------------------------------------- */
 
   /**
-   * Un `data-tipo` vuoto e' il tasto "torna al banco": svuota anche la
-   * ricerca, altrimenti resteresti in vetrina senza capire perche'.
+   * An empty `data-type` is the "back to the counter" button: it also clears the
+   * search, otherwise you would stay in the shop without understanding why.
    */
   _onChooseCategory(event, target) {
     const type = target.dataset.type || "";
@@ -199,14 +199,14 @@ export const actions = {
   },
 
   _onAffordable(event, target) {
-    // Due pillole, non un interruttore: `data-tutti` e' quella che spegne.
+    // Two pills, not a toggle: `data-all` is the one that turns it off.
     this.status.onlyAffordable = !target.dataset.all;
     this.render();
   },
 
   /**
-   * Acquisto di un oggetto. Soldi e oggetto non sono un'operazione atomica:
-   * se la creazione fallisce, i soldi tornano indietro.
+   * Buying an item. Money and item are not an atomic operation:
+   * if the creation fails, the money goes back.
    */
   async _onBuy(event, target) {
     if (!this.canWrite) return;
@@ -245,8 +245,8 @@ export const actions = {
     try {
       await this.actor.createEmbeddedDocuments("Item", [doc.toObject()]);
     } catch (error) {
-      // `accredita` col segno piu': `paga()` il segno lo mette lei, e con
-      // `paga(-prezzo)` il "rimborso" addebitava il prezzo una seconda volta.
+      // `credit` with a plus sign: `pay()` sets the sign itself, and with
+      // `pay(-price)` the "refund" debited the price a second time.
       await credit(this.actor, price, game.i18n.format("CPRX.Refund", { subject: doc.name }));
       console.error("cprx-agent | acquisto fallito, soldi restituiti:", error);
       ui.notifications.error(game.i18n.localize("CPRX.PurchaseFailed"));

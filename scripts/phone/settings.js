@@ -1,10 +1,10 @@
 /**
- * Le impostazioni: identita', aspetto, numero, ripristino, esportazione.
+ * Settings: identity, look, number, reset, export.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, WALLPAPERS, THEMES, now, esc, pathWallpaper,
@@ -41,15 +41,15 @@ import {
 export const methods = {
 
   /**
-   * Le impostazioni come su un telefono vero: in cima chi sei, sotto un
-   * elenco di sezioni, e ogni sezione una schermata sua
-   * (`stato.impSezione`). Prima era tutto in una colonna — tema, sfondo,
-   * numero, nomi, accento, backup — e sembrava un modulo da compilare.
+   * Settings as on a real phone: who you are at the top, below a
+   * list of sections, and each section a screen of its own
+   * (`status.settingsSection`). It used to be all in one column — theme, wallpaper,
+   * number, names, accent, backup — and it looked like a form to fill in.
    *
-   * Nessun interruttore finto: ogni riga e' un dato o un'impostazione che
-   * il modulo ha davvero. Le impostazioni client (suoni, apertura sulle
-   * chiamate, righe di scansione) erano solo nel menu di Foundry, e qui
-   * finalmente si trovano dove le cerca chi ha il telefono in mano.
+   * No fake toggles: every row is data or a setting the module really
+   * has. The client settings (sounds, opening on calls, scanlines) were
+   * only in Foundry's menu, and here at last they are where whoever holds
+   * the phone looks for them.
    */
   _contextSettings() {
     const themeCurrent = game.settings.get(MODULE, "theme");
@@ -74,7 +74,7 @@ export const methods = {
       setList: !section,
       [`set_${section ?? "list"}`]: true,
 
-      // L'elenco: tre gruppi, come le impostazioni di un telefono.
+      // The list: three groups, like a phone's settings.
       setGroups: [
         { name: game.i18n.localize("CPRX.SetGroupYour"), entries: [
           entry("look", "fa-solid fa-palette", nameTheme),
@@ -99,21 +99,21 @@ export const methods = {
       accent: game.settings.get(MODULE, "accent") ?? "",
       handle: this.actor.getFlag(MODULE, "handle") ?? "",
       nameReal: this.actor.getFlag(MODULE, "nameReal") ?? "",
-      // Due caselle e un interruttore: l'Agent ti chiama con l'una o con
-      // l'altra. Non c'e' piu' un terzo nome da inventare.
+      // Two boxes and a toggle: the Agent calls you by one or by
+      // the other. There is no longer a third name to invent.
       greetingHandle: greetingWith(this.actor) === "handle",
       number: numberOf(this.actor),
-      // La scheda d'identita' in cima: chi sei e su che linea, come sul
-      // telefono vero.
+      // The identity card at the top: who you are and on which line, as on a
+      // real phone.
       initial: initials(this.epithet),
       identityName: this.epithet,
       identityRow: `${this._templateAgent()} · ${numberOf(this.actor)}`,
       agentInternal: !!this.actor.getFlag(MODULE, "agentInternal"),
       gps: !!this.actor.getFlag(MODULE, "gps"),
 
-      // Suoni e notifiche: le impostazioni client del modulo. Valgono per
-      // chi ha il monitor davanti, non per il personaggio — e la sezione
-      // lo dice.
+      // Sounds and notifications: the module's client settings. They apply to
+      // whoever sits at the monitor, not to the character — and the section
+      // says so.
       scanlines: toggle("scanlines"),
       setToggles: ["sounds", "openOnCall", "notifyChanges"].map(key => ({
         key, on: toggle(key),
@@ -121,15 +121,15 @@ export const methods = {
         note: game.i18n.localize(`CPRX.SetToggleNote_${key}`)
       })),
 
-      // Privacy: verso chi il numero esce coperto. Il segno sta sulla voce
-      // di rubrica, e qui si vede tutto insieme.
+      // Privacy: towards whom the number goes out hidden. The mark sits on the contacts
+      // entry, and here it is all seen together.
       setContacts: contacts.map(c => ({
         id: c.id, name: c.name || "—", concealed: !!c.concealed
       })),
       setHidden: hiddenNumbers,
 
-      // Le App comprate e installate: quelle di serie non si tolgono e
-      // non stanno qui.
+      // The bought and installed Apps: built-in ones cannot be removed and
+      // are not here.
       setApp: bought.map(k => ({
         key: k,
         name: nameAppFor(this.actor, k),
@@ -139,7 +139,7 @@ export const methods = {
         fixed: !!APP_PURCHASABLE[k].onlyMaster && !game.user.isGm
       })),
 
-      // Info dispositivo: solo cose che l'Agent sa di se'.
+      // Device info: only things the Agent knows about itself.
       setInfo: [
         { name: game.i18n.localize("CPRX.Device"), value: this._templateAgent() },
         { name: game.i18n.localize("CPRX.NumberDefault"), value: serialOf(this.actor) },
@@ -150,8 +150,8 @@ export const methods = {
       ],
       setArchivePercent: Math.min(100, Math.round((archive / limit) * 100)),
 
-      // Lo sfondo. La prima tessera e' «nessuno»: senza, l'unico modo di
-      // tornare al fondo del tema sarebbe non averne mai scelto uno.
+      // The wallpaper. The first tile is «none»: without it, the only way to
+      // get back to the theme background would be never to have chosen one.
       wallpaperChosen: wallpaperOf(this.actor),
       wallpaperName: WALLPAPERS.find(s => s.key === wallpaperOf(this.actor))?.label
         ?? game.i18n.localize("CPRX.WallpaperNobody"),
@@ -176,9 +176,9 @@ export const methods = {
 export const actions = {
 
   /**
-   * Lo sfondo. Sta sull'attore e non nelle impostazioni client: il tema e'
-   * il gusto di chi ha il monitor davanti, lo sfondo e' il telefono di un
-   * personaggio — e due personaggi dello stesso giocatore ne hanno due.
+   * The wallpaper. It lives on the actor and not in the client settings: the theme is
+   * the taste of whoever sits at the monitor, the wallpaper is a character's
+   * phone — and two characters of the same player have two of them.
    */
   async _onWallpaper(event, target) {
     if (!this.canWrite) return;
@@ -209,12 +209,12 @@ export const actions = {
   },
 
   /**
-   * Ripristino: il telefono torna come appena comprato e riparte dal setup.
-   * Cancella quello che sta sul dispositivo e **non** le App comprate ne' i
-   * soldi, che stanno sulla scheda.
+   * Reset: the phone goes back to as-bought and restarts from setup.
+   * It wipes what is on the device and **not** the bought Apps or the
+   * money, which are on the sheet.
    *
-   * La conferma non e' cerimonia: qui si perdono rubrica, note, lavori e
-   * archivio, e non c'e' modo di rimetterli.
+   * The confirmation is not ceremony: contacts, notes, jobs and archive
+   * are lost here, and there is no way to put them back.
    */
   async _onReset() {
     if (!this.canWrite) return;
@@ -234,8 +234,8 @@ export const actions = {
   },
 
   /**
-   * L'Agent in un file. Si scarica dal browser con un collegamento creato al
-   * volo: non passa dal server e non tocca la cartella dei dati.
+   * The Agent in a file. It is downloaded from the browser with a link created on
+   * the fly: it does not go through the server and does not touch the data folder.
    */
   _onAgentExport() {
     if (!this.canWrite) return;
@@ -260,10 +260,10 @@ export const actions = {
   },
 
   /**
-   * Un file scelto dal disco di chi gioca e letto nel browser: non e' un
-   * `FilePicker` e non carica niente nel mondo (trappola 1). Il campo si
-   * crea al volo e non sta nel template — un `input[type=file]` passerebbe
-   * dalla regola generica sugli input (trappola 20).
+   * A file picked from the player's disk and read in the browser: it is not a
+   * `FilePicker` and loads nothing into the world (trap 1). The field is
+   * created on the fly and is not in the template — an `input[type=file]` would go
+   * through the generic input rule (trap 20).
    */
   async _onAgentImport() {
     if (!this.canWrite) return;
@@ -295,8 +295,8 @@ export const actions = {
       return;
     }
 
-    // Il nome nel file l'ha scritto chiunque: si sfugge prima di metterlo
-    // nella finestra di conferma, che e' HTML.
+    // The name in the file was written by anyone: it is escaped before putting it
+    // in the confirmation dialog, which is HTML.
     const rows = [game.i18n.format("CPRX.BackupConfirm", {
       name: esc(plan.name || "—"),
       data: plan.exported ? esc(new Date(plan.exported).toLocaleString(game.i18n.lang)) : "—",
@@ -317,10 +317,10 @@ export const actions = {
   },
 
   /**
-   * Salva quello che c'e' nella sezione aperta, e solo quello. Prima le
-   * impostazioni erano una schermata sola e il tasto leggeva tutto; con le
-   * sezioni un campo che non c'e' tornava «vuoto» o «spento» e cancellava
-   * il valore — l'Agent interno si spegneva salvando l'accento.
+   * Saves what is in the open section, and only that. Settings used to be
+   * a single screen and the button read everything; with
+   * sections a field that is not there came back «empty» or «off» and wiped
+   * the value — the internal Agent switched off when saving the accent.
    */
   async _onSavePreferences() {
     const field = (name) => this.element.querySelector(`[name="${name}"]`);
@@ -335,7 +335,7 @@ export const actions = {
     this.render();
   },
 
-  /** Entra in una sezione delle impostazioni, o torna all'elenco. */
+  /** Enters a settings section, or goes back to the list. */
   _onSettingsSection(event, target) {
     this.status.setSection = target.dataset.section || null;
     this._scroll = 0;
@@ -343,9 +343,9 @@ export const actions = {
   },
 
   /**
-   * Le impostazioni client del modulo, dalle Impostazioni dell'Agent. Sono
-   * di chi ha il monitor davanti: le cambia chiunque, anche senza
-   * possedere la scheda. L'elenco e' chiuso.
+   * The module's client settings, from the Agent's Settings. They belong
+   * to whoever sits at the monitor: anyone changes them, even without
+   * owning the sheet. The list is closed.
    */
   async _onSettingsToggle(event, target) {
     const key = target.dataset.key;
@@ -354,7 +354,7 @@ export const actions = {
     this.render();
   },
 
-  /** Copre o scopre il numero verso un contatto, dalla sezione Privacy. */
+  /** Hides or shows the number towards a contact, from the Privacy section. */
   async _onSettingsHide(event, target) {
     if (!this.canWrite) return;
     const entries = readEntries(this.actor, "contacts")

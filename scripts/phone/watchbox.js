@@ -1,10 +1,10 @@
 /**
  * WatchBox.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, now
@@ -28,9 +28,9 @@ import {
 export const methods = {
 
   /**
-   * WatchBox: cinque minuti per mappare la stanza, poi l'Agent resta li' e
-   * suona se qualcuno entra. Due limiti del manuale che valgono davvero:
-   * non funziona con un Agent Interno, e si elude con Furtivita' VD 13.
+   * WatchBox: five minutes to map the room, then the Agent stays there and
+   * rings if someone enters. Two rulebook limits that really apply:
+   * it does not work with an Internal Agent, and it is evaded with Stealth DV 13.
    */
   _contextWatchbox() {
     const status = statusWatchbox(this.actor);
@@ -56,15 +56,15 @@ export const methods = {
         room: status.room,
         when: momentText(moment(status))
       } : null,
-      // Gli allarmi li fa scattare il master dalla console: e' lui a sapere
-      // se qualcuno e' entrato. Qui c'e' il registro, dal piu' recente.
+      // The GM triggers the alarms from the console: the GM is the one who knows
+      // whether someone came in. Here is the log, most recent first.
       watchAlarms: [...alarms].reverse().map(a => ({
         when: momentText(moment(a)),
         note: a.note || game.i18n.localize("CPRX.WatchMovement")
       })),
-      // La piantina e' disegno: trentasei celle, e l'ultimo allarme ne
-      // accende una scelta dal suo id, cosi' resta la stessa a ogni
-      // ridisegno. Non dice dove e' entrato qualcuno — non lo sa nessuno.
+      // The floor plan is drawing: thirty-six cells, and the last alarm
+      // lights one chosen from its id, so it stays the same at every
+      // redraw. It does not say where someone came in — nobody knows that.
       watchCells: status ? Array.from({ length: 36 }, (_, i) => ({ on: i === cellOn })) : []
     };
   },
@@ -75,9 +75,9 @@ export const actions = {
   /* --- WatchBox ----------------------------------------------------- */
 
   /**
-   * Cinque minuti per mappare la stanza. Un Agent Interno non puo' farlo —
-   * e' scritto nel manuale, e il motivo e' che l'Agent va **lasciato** in
-   * mezzo alla stanza.
+   * Five minutes to map the room. An Internal Agent cannot do it —
+   * it is written in the rulebook, and the reason is that the Agent must be **left** in
+   * the middle of the room.
    */
   async _onWatchboxStart() {
     if (!this.canWrite) return;

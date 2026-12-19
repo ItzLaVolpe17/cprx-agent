@@ -1,10 +1,10 @@
 /**
- * Ziggurat, il Database Urbano.
+ * Ziggurat, the Urban Database.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE
@@ -31,8 +31,8 @@ export const methods = {
     const filter = (this.status.category ?? "").trim();
     const search = (this.status.search ?? "").trim().toLowerCase();
 
-    // Lo sportello mostra la citta' impostata; se non ne hai impostata
-    // nessuna, mostra tutto — meglio troppo che niente.
+    // The desk shows the city that is set; if you have not set
+    // any, it shows everything — better too much than nothing.
     const all = zigguratDb().filter(v => !city || !v.city || v.city === city);
 
     const entries = all
@@ -91,8 +91,8 @@ export const actions = {
     const city = (this.element.querySelector('[name="city"]')?.value ?? "").trim();
     if (city) {
       await this.actor.setFlag(MODULE, "ziggurat", { city });
-      // La guida della citta' non scade: effetto senza durata, e nessuno
-      // te la toglie dalla console.
+      // The city guide does not expire: an effect with no duration, and nobody
+      // takes it away from you from the console.
       await turnOnEffect(this.actor, "ziggurat", { description: city });
     } else {
       await this.actor.unsetFlag(MODULE, "ziggurat");
@@ -105,8 +105,8 @@ export const actions = {
     const status = statusZiggurat(this.actor);
     if (!status) return;
 
-    // Se sulla scheda c'e' un'abilita' di conoscenza locale la si usa,
-    // altrimenti resta il solo bonus della guida.
+    // If the sheet has a local knowledge skill it is used,
+    // otherwise only the guide's bonus remains.
     const skill = (this.actor.items ?? []).find(i =>
       /skill/i.test(i.type ?? "") && NAMES_EXPERT_LOCALE.test(i.name ?? ""));
     const level = Number(skill?.system?.level ?? 0) || 0;

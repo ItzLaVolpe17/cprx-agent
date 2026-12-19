@@ -1,10 +1,10 @@
 /**
- * ZPost, la posta.
+ * ZPost, the mail.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   TYPE
@@ -34,10 +34,10 @@ import {
 export const methods = {
 
   /**
-   * Chi firma una mail. Coperto resta `???`; una mail del master porta la
-   * firma che ha scelto lui — «Arasaka · Risorse Umane» — e non il nome
-   * che il giocatore ha dato in rubrica al numero libero: su una mail il
-   * mittente e' quello che c'e' scritto, ed e' il master a scriverlo.
+   * Who signs a mail. Hidden stays `???`; a mail from the GM carries the
+   * signature the GM chose — «Arasaka · Human Resources» — and not the name
+   * the player gave the free number in their contacts: on a mail the
+   * sender is what is written there, and the GM is the one writing it.
    */
   _senderMail(v) {
     if (this._hidden(v.from, !!v.anonymous)) return labelHidden();
@@ -46,14 +46,14 @@ export const methods = {
   },
 
   /**
-   * ZPost: la posta. E' corrispondenza come gli SMS — stesso filo, stesso
-   * ufficio postale — ma con un oggetto e un testo lungo, e per questo non
-   * si mescola ai messaggi: `TIPO.EMAIL` la tiene separata in tutte e due
-   * le direzioni.
+   * ZPost: the mail. It is correspondence like SMS — same thread, same
+   * post office — but with a subject and a long text, and that is why it does not
+   * mix with messages: `TYPE.EMAIL` keeps it separate in both
+   * directions.
    */
   _contextZpost() {
-    // `traffico()` torna le voci grezze: `uscente` lo calcola chi le usa —
-    // `conversazioni()` per gli SMS, questa funzione per la posta.
+    // `traffic()` returns the raw entries: `outgoing` is computed by whoever uses them —
+    // `conversations()` for SMS, this function for mail.
     const entries = traffic(this.actor)
       .filter(v => v.type === TYPE.EMAIL)
       .map(v => ({ ...v, outgoing: v.fromActor === this.actor.id }));
@@ -62,8 +62,8 @@ export const methods = {
     const when = (entry) => momentText(moment(entry));
     const recipientOf = (v) => this._nameFromNumber(v.to, v.toName);
 
-    // Scrivere ha una schermata sua: in fondo a un elenco di mail un modulo
-    // sempre aperto era la stessa riga di troppo che c'era nei Messaggi.
+    // Writing has a screen of its own: at the bottom of a mail list a form
+    // always open was the same row too many that Messages used to have.
     if (this.status.zpostWrite) {
       const hiddenNumbers = numbersHidden(this.actor);
       const answer = this.status.zpostTo ?? null;
@@ -74,9 +74,9 @@ export const methods = {
       return {
         viewZpost: true,
         zpostWrite: true,
-        // Chi risponde non sceglie il destinatario, e non lo vede scritto
-        // in un campo: di un numero coperto si mostra solo `???`, e il
-        // numero vero resta in `stato.zpostA`, che non si rende.
+        // Whoever replies does not choose the recipient, and does not see it written
+        // in a field: of a hidden number only `???` is shown, and the
+        // real number stays in `status.zpostA`, which is not rendered.
         zpostAnswer: answer ? { name: answer.name } : null,
         zpostContacts: contacts,
         haContacts: contacts.length > 0,
@@ -140,7 +140,7 @@ export const methods = {
     };
   },
 
-  /** La mail aperta, per chi risponde o inoltra. */
+  /** The open mail, for whoever replies or forwards. */
   _mailOpen() {
     return traffic(this.actor)
       .find(v => v.type === TYPE.EMAIL && v.idEntry === this.status.email) ?? null;
@@ -179,10 +179,10 @@ export const actions = {
   },
 
   /**
-   * Rispondere: il destinatario e' chi ti ha scritto, e l'oggetto prende
-   * «Re: » una volta sola. Il numero sta in `stato.zpostA` e non in un
-   * campo: un numero coperto non deve finire scritto nel modulo — prima ci
-   * finiva, ed era l'unico posto dell'Agent dove la copertura cadeva.
+   * Replying: the recipient is whoever wrote to you, and the subject gets
+   * «Re: » only once. The number lives in `status.zpostA` and not in a
+   * field: a hidden number must not end up written in the form — it used to
+   * end up there, and it was the only place in the Agent where hiding broke.
    */
   _onZpostAnswer() {
     const mail = this._mailOpen();
@@ -198,8 +198,8 @@ export const actions = {
   },
 
   /**
-   * Inoltrare: il testo viaggia con la sua intestazione, il destinatario lo
-   * scegli tu. Un mittente coperto resta `???` anche dentro l'inoltro.
+   * Forwarding: the text travels with its header, you choose the
+   * recipient. A hidden sender stays `???` inside the forward too.
    */
   _onZpostForward() {
     const mail = this._mailOpen();
@@ -261,7 +261,7 @@ export const actions = {
     });
 
     ui.notifications.info(game.i18n.localize("CPRX.ZpostSentOne"));
-    // Dopo l'invio si torna alle inviate: e' li' che la mail compare.
+    // After sending you go back to the sent folder: that is where the mail shows up.
     this.status = { ...this.status, email: null, zpostWrite: false, zpostWritten: true,
       zpostTo: null, zpostSubject: "", zpostText: "" };
     this._scroll = 0;

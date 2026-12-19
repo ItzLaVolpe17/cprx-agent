@@ -1,7 +1,7 @@
 /**
- * L'ufficio postale: chi consegna, la consegna, gli accrediti e gli
- * effetti che viaggiano sulla busta, la giacenza.
- * Fino alla 0.20 stava in rete.js.
+ * The post office: who delivers, the delivery, the credits and the
+ * effects that travel on the envelope, storage.
+ * Until 0.20 it lived in rete.js.
  */
 
 import {
@@ -35,28 +35,28 @@ import {
 /* --- l'ufficio postale ----------------------------------------------- */
 
 /**
- * Un GM solo fa il postino, sempre lo stesso: il primo collegato in ordine di
- * id. Se non ce n'e' nessuno la posta resta in giacenza e viene consegnata
- * quando ne arriva uno.
+ * Only one GM acts as postman, always the same: the first connected in order of
+ * id. If there is none the mail stays in storage and is delivered
+ * when one arrives.
  */
 export function amThePostman() {
   const master = game.users.filter(u => u.active && u.isGm).sort((a, b) => a.id.localeCompare(b.id));
   return master[0]?.id === game.user.id;
 }
 
-/** Le buste che ha cancellato il postino, dopo averle consegnate. */
+/** The envelopes the postman deleted, after delivering them. */
 const DELIVERED = new Set();
 
 /**
- * Una busta cancellata da qualcun altro prima che il postino la consegnasse.
+ * An envelope deleted by someone else before the postman delivered it.
  *
- * Succede con «Svuota chat» del master, con un modulo che pota la chat,
- * con una macro: tutte cose che non sanno niente delle buste. Prima quella
- * posta spariva — un messaggio, un bonifico gia' addebitato a chi lo
- * mandava. L'hook `deleteChatMessage` porta ancora il documento con i suoi
- * flag, quindi il postino la consegna lo stesso. Accredito ed effetto
- * guardano se sono gia' fatti, e `archivia()` non scrive due volte la
- * stessa voce: se la busta era gia' passata non cambia niente.
+ * It happens with the GM's «Clear chat», with a module that prunes the chat,
+ * with a macro: all things that know nothing about envelopes. That
+ * mail used to vanish — a message, a transfer already debited to whoever
+ * sent it. The `deleteChatMessage` hook still carries the document with its
+ * flags, so the postman delivers it anyway. Credit and effect
+ * check whether they are already done, and `archive()` does not write the same
+ * entry twice: if the envelope had already gone through nothing changes.
  */
 export async function saveEnvelopeDeleted(message) {
   const f = message.flags?.[MODULE];
@@ -74,8 +74,8 @@ export async function deliver(message) {
   const f = message.flags?.[MODULE];
   if (!f?.type) return;
 
-  // Un post di Garden non ha un destinatario: va sulla bacheca del tavolo,
-  // che e' un'impostazione di mondo e quindi la scrive solo il postino.
+  // A Garden post has no recipient: it goes on the table's board,
+  // which is a world setting and so only the postman writes it.
   if (f.type === TYPE.GARDEN && game.user.isGm) {
     await runGarden({
       action: "publish",
@@ -88,15 +88,15 @@ export async function deliver(message) {
     });
   }
 
-  // Gli altri ordini sulla bacheca — commenti, cancellazioni, cuori —
-  // viaggiano su una busta di servizio. Il numero e' quello di chi l'ha
-  // mandata, e `master` vale solo se a scriverla e' stato un GM: dalla
-  // busta di un giocatore non si cancella il post di un altro.
+  // The other board orders — comments, deletions, hearts —
+  // travel on a service envelope. The number is that of whoever
+  // sent it, and `master` holds only if a GM wrote it: from a
+  // player's envelope someone else's post cannot be deleted.
   if (game.user.isGm && (f.garden?.action || f.gardenHeart?.id)) {
     const author = message.author ?? message.user;
     const op = f.garden?.action
       ? { ...f.garden }
-      // Le buste di prima portavano solo «inverti il cuore».
+      // Older envelopes carried only «toggle the heart».
       : {
         action: "heart", id: f.gardenHeart.id,
         on: !(gardenPatch().find(v => v.id === f.gardenHeart.id)?.hearts ?? [])
@@ -111,25 +111,25 @@ export async function deliver(message) {
     const entry = { ...f };
     delete entry.apply;
     delete entry.credit;
-    // Una sfida archiviata ricorda se l'ha scritta davvero chi la firma: e'
-    // quello che `esitoAutentico()` controlla prima di bruciare un Agent.
-    // Il valore lo mette il postino, mai la busta.
+    // An archived challenge remembers whether whoever signs it really wrote it: that is
+    // what `outcomeAuthentic()` checks before burning an Agent.
+    // The postman sets the value, never the envelope.
     delete entry.authentic;
     if (f.type === TYPE.CHALLENGE) entry.authentic = labelFrom(message, f.fromActor);
 
-    // In un gruppo i capi sono piu' di due: `aAttori` porta tutti gli altri
-    // destinatari, e la copia va scritta sulla scheda di ognuno.
+    // In a group there are more than two ends: `toActors` carries all the other
+    // recipients, and the copy must be written on each one's sheet.
     const involved = [f.fromActor, f.toActor, ...(Array.isArray(f.toActors) ? f.toActors : [])];
     for (const id of new Set(involved.filter(Boolean))) {
       const actor = game.actors.get(id);
       if (actor) await archive(actor, entry);
     }
 
-    // I capi senza scheda: i PNG del master. Il loro archivio e'
-    // un'impostazione di mondo, quindi lo scrive solo il postino — che e'
-    // un GM, l'unico che possa scriverci. La copia va nell'archivio di ogni
-    // PNG che la voce tocca, e solo in quello: due PNG non si leggono la
-    // posta a vicenda.
+    // The ends without a sheet: the GM's NPCs. Their archive is
+    // a world setting, so only the postman writes it — who is
+    // a GM, the only one who can write there. The copy goes into the archive of every
+    // NPC the entry touches, and only there: two NPCs do not read each
+    // other's mail.
     if ((f.toMaster || f.fromMaster) && game.user.isGm) {
       const limit = limitThread();
       await editDataMaster((data) => {
@@ -148,8 +148,8 @@ export async function deliver(message) {
     }
   }
 
-  // Una busta salvata dopo che qualcuno l'aveva gia' cancellata (vedi
-  // `salvaBustaCancellata()`) non c'e' piu' da cancellare.
+  // An envelope saved after someone had already deleted it (see
+  // `saveEnvelopeDeleted()`) is no longer there to delete.
   if (!game.messages.has(message.id)) return;
   DELIVERED.add(message.id);
   try {
@@ -161,25 +161,25 @@ export async function deliver(message) {
 }
 
 /**
- * L'accredito che viaggia sulla busta. Il controllo sul registro viene
- * **prima** dei soldi: la riga porta l'id della busta, quindi se c'e' gia'
- * l'accredito e' gia' stato fatto — da chi era eletto quando la busta e'
- * nata, o da un giro di arretrati precedente — e rifarlo vorrebbe dire
- * pagare due volte.
+ * The credit that travels on the envelope. The log check comes
+ * **before** the money: the row carries the envelope's id, so if it is already there
+ * the credit has already been made — by whoever was elected when the envelope was
+ * born, or by an earlier arrears round — and redoing it would mean
+ * paying twice.
  */
 export function applyCredit(f) {
-  // In coda per beneficiario: l'eletto e il postino possono essere lo
-  // stesso client, e due giri paralleli leggevano tutti e due un registro
-  // senza la riga — l'accredito passava due volte.
+  // Queued per beneficiary: the elected client and the postman can be the
+  // same client, and two parallel rounds both read a log
+  // without the row — the credit went through twice.
   return inQueue(`credit:${f?.credit?.target ?? ""}`, () => applyCreditTime(f));
 }
 
 async function applyCreditTime(f) {
   const beneficiary = game.actors.get(f?.credit?.target);
   if (!beneficiary?.isOwner) return false;
-  // Un accredito porta soldi, non li toglie. La busta la puo' scrivere
-  // chiunque con una macro, e con un importo negativo il client eletto
-  // svuotava il conto di un altro: chi paga si addebita da solo, prima.
+  // A credit brings money, it does not take it. Anyone can write the envelope
+  // with a macro, and with a negative amount the elected client
+  // emptied someone else's account: whoever pays debits themselves, first.
   const amount = Number(f.credit.amount);
   if (!Number.isFinite(amount) || amount <= 0) return false;
   if (movements(beneficiary).some(v => v.id === f.idEntry)) return true;
@@ -205,11 +205,11 @@ async function applyCreditTime(f) {
 }
 
 /**
- * Un flag (ed eventualmente il suo effetto) da scrivere su una scheda che il
- * mittente non possiede: un consulto MedScan comprato per un altro, per dire.
- * Rifarla e' innocuo — il flag prende lo stesso valore e `accendiEffetto()`
- * sostituisce quello che trova — ma se il valore c'e' gia' non si tocca
- * niente, cosi' un effetto gia' acceso non riparte da capo.
+ * A flag (and possibly its effect) to write on a sheet the
+ * sender does not own: a MedScan consult bought for someone else, for instance.
+ * Redoing it is harmless — the flag takes the same value and `turnOnEffect()`
+ * replaces whatever it finds — but if the value is already there nothing is
+ * touched, so an effect already on does not restart from scratch.
  */
 export async function applyRemote(f) {
   const target = game.actors.get(f?.apply?.target);
@@ -230,14 +230,14 @@ export async function applyRemote(f) {
 }
 
 /**
- * Le sole conseguenze che una busta puo' scrivere sulla scheda di un altro.
- * Oggi e' una: il consulto MedScan comprato per qualcun altro.
+ * The only consequences an envelope can write on someone else's sheet.
+ * Today there is one: the MedScan consult bought for someone else.
  *
- * Prima `applica` scriveva qualunque flag con qualunque valore, e accendeva
- * un effetto coi `changes` che portava la busta: una macro bastava a
- * cancellare il filo di un altro o a mettergli un -10 sulla scheda. Adesso
- * il nome del flag e' in un elenco chiuso, e flag ed effetto si ricostruiscono
- * qui dal livello — della busta si legge solo quale livello e fino a quando.
+ * `apply` used to write any flag with any value, and switched on
+ * an effect with the `changes` the envelope carried: a macro was enough to
+ * erase someone else's thread or put a -10 on their sheet. Now
+ * the flag name is in a closed list, and flag and effect are rebuilt
+ * here from the level — of the envelope only which level and until when are read.
  */
 function remoteAllowed(apply) {
   if (apply?.flag !== "medscan") return null;
@@ -256,7 +256,7 @@ function remoteAllowed(apply) {
   };
 }
 
-/** La busta l'ha scritta davvero un proprietario di quell'attore? */
+/** Did an owner of that actor really write the envelope? */
 function labelFrom(message, idActor) {
   const author = message?.author ?? message?.user;
   const actor = game.actors.get(idActor);
@@ -264,15 +264,15 @@ function labelFrom(message, idActor) {
 }
 
 /**
- * Un esito di duello brucia un Agent, quindi si controlla che il duello ci
- * sia stato. L'esito lo manda lo sfidato, che lo tira: deve averlo scritto
- * un suo proprietario. Se ha perso lui, lo dice lui e basta. Se ha perso lo
- * sfidante, serve la sua sfida **classificata** a quello sfidato, scritta
- * da un suo proprietario — ancora in giro come busta, o archiviata dal
- * postino col segno `autentica`.
+ * A duel outcome burns an Agent, so it is checked that the duel
+ * took place. The outcome is sent by the challenged, who rolls it: it must have been written by
+ * one of their owners. If they lost, they say so and that is that. If the
+ * challenger lost, their **ranked** challenge to the challenged is needed, written
+ * by one of their owners — still around as an envelope, or archived by the
+ * postman with the `authentic` mark.
  *
- * Senza questo controllo bastava una macro con `perdente: <id>` per
- * bruciare l'Agent di chiunque.
+ * Without this check a macro with `loser: <id>` was enough to
+ * burn anyone's Agent.
  */
 export function outcomeAuthentic(message, f) {
   if (!f?.loser || !labelFrom(message, f.fromActor)) return false;
@@ -288,19 +288,19 @@ export function outcomeAuthentic(message, f) {
 }
 
 /**
- * Le buste rimaste in giacenza mentre non c'era nessun GM collegato.
+ * The envelopes left in storage while no GM was connected.
  *
- * Accrediti ed effetti li applica chi e' eletto **quando la busta nasce**. Se
- * in quel momento non c'era nessuno — nessun GM e nessun proprietario del
- * beneficiario — la busta resta qui con la conseguenza addosso, e il mittente
- * ha gia' pagato. `consegna()` la toglie dalla copia archiviata, quindi va
- * applicata adesso o non lo sara' mai: i soldi sparivano cosi'.
+ * Credits and effects are applied by whoever is elected **when the envelope is born**. If
+ * at that moment there was nobody — no GM and no owner of the
+ * beneficiary — the envelope stays here with the consequence on it, and the sender
+ * has already paid. `deliver()` removes it from the archived copy, so it must be
+ * applied now or it never will be: that is how money used to vanish.
  */
 export async function deliverArrears() {
   if (!amThePostman()) return 0;
 
-  // Nella stessa coda delle buste nuove: un GM che si collega mentre ne
-  // arriva una non deve consegnarla due volte in parallelo.
+  // In the same queue as new envelopes: a GM who connects while one
+  // arrives must not deliver it twice in parallel.
   const pending = game.messages.filter(m => m.flags?.[MODULE]?.type);
   for (const message of pending) {
     await inQueue("postman", async () => {

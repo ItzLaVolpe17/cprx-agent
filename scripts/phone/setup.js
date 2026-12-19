@@ -1,10 +1,10 @@
 /**
- * La prima accensione.
+ * The first power-on.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   MODULE, WALLPAPERS, THEMES, now, pathWallpaper, wallpaperOf
@@ -32,20 +32,20 @@ export const methods = {
   /* ---------------------------------------------------------------- */
 
   /**
-   * La prima accensione. Cinque passi, uno per schermata, e alla fine il
-   * telefono e' tuo: come ti chiami, che faccia ha, dove abiti, com'e' fatto
-   * il dispositivo.
+   * The first power-on. Five steps, one per screen, and at the end the
+   * phone is yours: what you are called, what it looks like, where you live, how
+   * the device is built.
    *
-   * **Non chiede niente di nuovo.** Ogni passo e' un pezzo di una schermata
-   * che gia' esiste — Impostazioni e Casa — chiesto una volta invece che
-   * lasciato da cercare. Per questo i tasti dei temi e degli sfondi sono
-   * quelli veri (`scegliTema`, `sfondo`): scrivono subito, e il setup li
-   * mostra e basta.
+   * **It asks nothing new.** Every step is a piece of a screen
+   * that already exists — Settings and Housing — asked once instead of
+   * left to be found. That is why the theme and wallpaper buttons are
+   * the real ones (`chooseTheme`, `wallpaper`): they write straight away, and setup
+   * just shows them.
    *
-   * Il passo sta su `this._setupPasso`, sull'istanza come `_pagina`: e' dove
-   * sei arrivato adesso, non un dato del personaggio. Quello che si salva a
-   * ogni passo, invece, va sulla scheda: chi chiude la finestra a meta' non
-   * deve ricominciare da capo, e ritrova il setup dove l'aveva lasciato.
+   * The step lives on `this._setupStep`, on the instance like `_page`: it is where
+   * you have got to now, not character data. What is saved at
+   * every step, instead, goes on the sheet: whoever closes the window halfway must
+   * not start from scratch, and finds setup where they left it.
    */
   _contextSetup() {
     const step = SETUP_STEPS[this._setupStep] ?? SETUP_STEPS[0];
@@ -57,7 +57,7 @@ export const methods = {
     return {
       viewSetup: true,
       appCurrent: "setup",
-      // Come il vetro di blocco: il setup copre tutto, dock compreso.
+      // Like the lock glass: setup covers everything, dock included.
       dock: null,
       wallpaperVisible: step === "look" && !!pathWallpaper(wallpaperOf(this.actor)),
 
@@ -73,19 +73,19 @@ export const methods = {
       setupTotal: SETUP_STEPS.length,
       setupPoints: SETUP_STEPS.map((key, i) => ({ key, done: i <= index })),
 
-      /* --- avvio: cos'e' questo aggeggio --- */
+      /* --- start: what this gadget is --- */
       template: this._templateAgent(),
       serial: serialOf(this.actor),
       number: numberOf(this.actor),
       nameActor: this.actor?.name ?? "",
 
-      /* --- identita' --- */
+      /* --- identity --- */
       handleChoices: handleSuggested(this.actor),
       handle: this.actor.getFlag(MODULE, "handle") ?? "",
       nameReal: this.actor.getFlag(MODULE, "nameReal") ?? "",
       greetingHandle: greetingWith(this.actor) === "handle",
-      // L'anteprima del saluto: e' la frase che vedra' all'accensione, e
-      // vederla mentre scegli e' l'unico modo per capire cosa stai scegliendo.
+      // The greeting preview: it is the sentence they will see at power-on, and
+      // seeing it while choosing is the only way to understand what you are choosing.
       greetingPreview: game.i18n.format("CPRX.WelcomeBack", { name: this.epithet }),
 
       /* --- aspetto --- */
@@ -131,16 +131,16 @@ export const methods = {
     };
   },
 
-  /* --- prima accensione --------------------------------------------- */
+  /* --- first power-on ----------------------------------------------- */
 
   /**
-   * Ogni passo si salva prima di passare al successivo. Non e' una comodita':
-   * il setup vive su `this._setupPasso`, che muore con la finestra, mentre le
-   * risposte stanno sulla scheda — chi chiude a meta' ritrova quello che
-   * aveva gia' scritto.
+   * Every step is saved before moving to the next. It is not a convenience:
+   * setup lives on `this._setupStep`, which dies with the window, while the
+   * answers are on the sheet — whoever closes halfway finds what they
+   * had already written.
    *
-   * Tema e sfondo non passano di qui: hanno i loro tasti, che scrivono
-   * subito. Qui ci sono solo i campi di modulo, che vanno letti dal DOM.
+   * Theme and wallpaper do not go through here: they have their own buttons, which write
+   * straight away. Here there are only the form fields, which must be read from the DOM.
    */
   async _saveStepSetup(step) {
     if (!this.canWrite) return;
@@ -171,10 +171,10 @@ export const methods = {
 export const actions = {
 
   /**
-   * Un nome di strada suggerito. Riempie il campo e non salva niente: a
-   * salvare ci pensa il passo, come per quello che scrivi a mano. Per questo
-   * non ridisegna — un `render()` qui butterebbe via proprio il valore
-   * appena messo.
+   * A suggested street name. It fills the field and saves nothing: the step
+   * takes care of saving, as for what you type by hand. That is why it
+   * does not redraw — a `render()` here would throw away the very value
+   * just put in.
    */
   _onSetupHandle(event, target) {
     const field = this.element.querySelector('[name="handle"]');
@@ -186,9 +186,9 @@ export const actions = {
   async _onSetupNext() {
     const step = SETUP_STEPS[this._setupStep] ?? SETUP_STEPS[0];
 
-    // Il setup e' cominciato: da qui in poi decide il flag, non l'euristica
-    // sul telefono gia' usato. Va scritto **prima** di salvare il passo,
-    // altrimenti il primo handle scritto chiude il giro a meta'.
+    // Setup has started: from here on the flag decides, not the heuristic
+    // about an already-used phone. It must be written **before** saving the step,
+    // otherwise the first handle typed ends the round halfway.
     if (!this.actor.getFlag(MODULE, "setup")) {
       await this.actor.setFlag(MODULE, "setup", { done: false, started: now() });
     }
@@ -201,9 +201,9 @@ export const actions = {
       return;
     }
 
-    // Ultimo passo: il telefono e' configurato. Si apre gia' sbloccato —
-    // hai appena finito di averlo in mano, farti rifare l'impronta subito
-    // sarebbe stato solo un tasto in piu'.
+    // Last step: the phone is set up. It opens already unlocked —
+    // you have just finished holding it, making you redo the fingerprint straight away
+    // would only have been one more button.
     await this.actor.setFlag(MODULE, "setup", { done: true, when: now(), world: timeWorld() });
     this._setupStep = 0;
     this._unlocked = true;
