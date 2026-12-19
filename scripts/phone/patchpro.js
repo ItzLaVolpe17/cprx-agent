@@ -1,10 +1,10 @@
 /**
  * Ziggurat Patch Pro.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   MODULE, TYPE, now
@@ -32,10 +32,10 @@ import {
 export const methods = {
 
   /**
-   * Ziggurat Patch Pro: lo studio dietro la Patch. Non tiene un secondo
-   * archivio — bozze a parte, tutto quello che mostra lo legge da Garden.
-   * Gli iscritti del prototipo non ci sono: al loro posto ci sono i post e
-   * i cuori veri, che sono numeri che al tavolo esistono.
+   * Ziggurat Patch Pro: the studio behind the Patch. It keeps no second
+   * archive — drafts aside, everything it shows is read from Garden.
+   * The prototype's subscribers are not there: in their place are the real
+   * posts and hearts, which are numbers that exist at the table.
    */
   _contextPatchpro() {
     const sheet = PATCHPRO_SHEETS.includes(this.status.patchSheet)
@@ -48,8 +48,8 @@ export const methods = {
 
     const when = (entry) => labelWhen(entry);
     const heartsOf = (v) => (Array.isArray(v.hearts) ? v.hearts.length : 0);
-    // Le risposte che contano sono quelle degli altri: rispondersi da soli
-    // non e' pubblico.
+    // The replies that count are other people's: replying to yourself
+    // is not public.
     const repliesOf = (v) => (Array.isArray(v.comments) ? v.comments : [])
       .filter(c => c.number !== mio);
     const engagement = (v) => heartsOf(v) + repliesOf(v).length;
@@ -58,9 +58,9 @@ export const methods = {
     const repliesTotals = mine.reduce((sum, v) => sum + repliesOf(v).length, 0);
     const media = mine.length ? (heartsTotals + repliesTotals) / mine.length : 0;
 
-    // Sette giorni, due serie vere: i post che hai pubblicato e le risposte
-    // che ti sono arrivate. La colonna piu' alta fa da scala: con due post
-    // la prima riempirebbe il grafico e sembrerebbe un record.
+    // Seven days, two real series: the posts you published and the replies
+    // that reached you. The tallest column sets the scale: with two posts
+    // the first would fill the chart and look like a record.
     const day = 86400000;
     const today = todayGame();
     const inside = (entry, start) => {
@@ -125,7 +125,7 @@ export const methods = {
         }))
     };
 
-    // L'editor: vuoto per una bozza nuova, pieno se ne stai riprendendo una.
+    // The editor: empty for a new draft, filled if you are resuming one.
     const inEdit = drafts.find(v => v.id === this.status.patchDraft) ?? null;
     const io = identity(this.actor).handle;
 
@@ -147,7 +147,7 @@ export const methods = {
       ],
       patchWeek: week.map(g => ({
         ...g,
-        // 85 e non 100: sopra la barra piu' alta ci sta la sua cifra.
+        // 85 and not 100: above the tallest bar sits its figure.
         heightPost: Math.round((g.post / max) * 85),
         heightReplies: Math.round((g.replies / max) * 85),
         total: g.post + g.replies
@@ -178,8 +178,8 @@ export const actions = {
   },
 
   /**
-   * Salva l'editor nelle bozze. Se stavi riprendendo una bozza, la
-   * aggiorna invece di farne una seconda.
+   * Saves the editor into the drafts. If you were resuming a draft, it
+   * updates it instead of making a second one.
    */
   async _onPatchDraft() {
     if (!this.canWrite) return;
@@ -200,7 +200,7 @@ export const actions = {
     this.render();
   },
 
-  /** Riprende una bozza nell'editor; toccandola di nuovo la lascia. */
+  /** Resumes a draft in the editor; tapping it again lets it go. */
   _onPatchEdit(event, target) {
     const id = target.dataset.id;
     this.status = { ...this.status, patchDraft: this.status.patchDraft === id ? null : id, patchSheet: "drafts" };
@@ -218,10 +218,10 @@ export const actions = {
   },
 
   /**
-   * Pubblicare e' pubblicare su Garden: stessa busta, stesso postino. Patch
-   * Pro non ha una bacheca sua — sarebbe la seconda verita' che questo
-   * modulo evita ovunque. Si pubblica una bozza dall'elenco (`data-id`) o
-   * quello che c'e' nell'editor; in tutti e due i casi la bozza se ne va.
+   * Publishing is publishing on Garden: same envelope, same postman. Patch
+   * Pro has no board of its own — it would be the second truth this
+   * module avoids everywhere. You publish a draft from the list (`data-id`) or
+   * whatever is in the editor; in both cases the draft goes away.
    */
   async _onPatchPublish(event, target) {
     if (!this.canWrite) return;
@@ -254,7 +254,7 @@ export const actions = {
     this.render();
   },
 
-  /** Un post o una risposta si apre in Garden, dov'e' la conversazione. */
+  /** A post or a reply opens in Garden, where the conversation is. */
   _onPatchOpenGarden(event, target) {
     this._vai("garden", { gardenPost: target.dataset.id || null });
   },

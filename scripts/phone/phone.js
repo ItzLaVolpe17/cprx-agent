@@ -1,10 +1,10 @@
 /**
- * Phone: preferiti, recenti, contatti, tastierino e la scheda di un contatto.
+ * Phone: favorites, recents, contacts, keypad and a contact's card.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, MODULE, now
@@ -34,17 +34,17 @@ import {
 export const methods = {
 
   /**
-   * Phone: una sola App, quattro linguette in basso — preferiti, recenti,
-   * contatti, tastierino. Su un telefono la rubrica non e' un'applicazione
-   * a parte, ed era l'unica ragione per cui qui ce n'erano due.
+   * Phone: one App, four tabs at the bottom — favorites, recents,
+   * contacts, keypad. On a phone the contacts are not a separate
+   * application, and that was the only reason there were two here.
    *
-   * La linguetta sta in `stato.telefonoScheda`, di serie il tastierino:
-   * aprire il telefono vuol dire poter comporre un numero.
+   * The tab lives in `status.phoneSheet`, the keypad by default:
+   * opening the phone means being able to dial a number.
    *
-   * Sopra le quattro linguette ce n'e' una quinta che non e' una linguetta:
-   * la **scheda di un contatto**, in `stato.contattoNumero`. Prende tutto
-   * lo schermo e nasconde le liste, come su un telefono vero — la barra
-   * delle linguette resta, e toccarne una chiude la scheda.
+   * Above the four tabs there is a fifth that is not a tab:
+   * the **contact card**, in `status.contactNumber`. It takes the whole
+   * screen and hides the lists, as on a real phone — the tab bar
+   * stays, and tapping a tab closes the card.
    */
   _contextPhone() {
     const sheet = ["favorites", "recent", "contacts"].includes(this.status.phoneSheet)
@@ -82,15 +82,15 @@ export const methods = {
     return {
       ...base,
       composto,
-      // La riga sotto il display dice a che punto sei: e' la sola cosa che
-      // il telefono sa di un numero mentre lo stai ancora scrivendo.
+      // The line under the display says where you are: it is the only thing
+      // the phone knows about a number while you are still typing it.
       numberInfo: game.i18n.localize(composto
         ? (actorForNumber(normalizeNumber(composto))
             ? "CPRX.NumberReachable"
             : "CPRX.NumberInDialing")
         : "CPRX.DialNumber"),
-      // Le lettere sotto le cifre: su un tastierino ci sono, e senza si vede
-      // subito che non e' un telefono.
+      // The letters under the digits: a keypad has them, and without them it is
+      // obvious straight away that it is not a phone.
       buttons: [
         { figure: "1", letters: "" }, { figure: "2", letters: "ABC" }, { figure: "3", letters: "DEF" },
         { figure: "4", letters: "GHI" }, { figure: "5", letters: "JKL" }, { figure: "6", letters: "MNO" },
@@ -100,7 +100,7 @@ export const methods = {
     };
   },
 
-  /** Lo storico: una riga per telefonata, con l'esito e l'ora. */
+  /** The history: one row per call, with the outcome and the time. */
   _contextRecent() {
     const ora = (entry) => timeOf(moment(entry));
     const day = (entry) => dayOf(moment(entry));
@@ -115,10 +115,10 @@ export const methods = {
         name: r.group
           ? (r.nameGroup || nameGroupDefault(r.members))
           : (hidden ? labelHidden() : (nameForNumber(this.actor, r.number) || r.name || r.number)),
-        // Coperto vuol dire coperto anche qui: nei recenti il numero non si
-        // scrive, e il tasto richiama lo stesso perche' passa da `data-numero`.
-        // In un gruppo il numero non ce n'e' uno solo, quindi non se ne
-        // scrive nessuno.
+        // Hidden means hidden here too: in the recents the number is not
+        // written, and the button calls back anyway because it goes through `data-number`.
+        // In a group there is no single number, so none is
+        // written.
         labelNumber: (hidden || r.group) ? "" : r.number,
         outcome: r.outcome,
         missed: r.outcome === "missed",
@@ -132,9 +132,9 @@ export const methods = {
   },
 
   /**
-   * La rubrica dentro Phone: chiama, scrivi, apri la scheda. Con
-   * `soloPreferiti` e' la stessa lista filtrata — una linguetta in meno da
-   * mantenere, e i preferiti sono contatti, non un'altra cosa.
+   * The contacts inside Phone: call, write, open the card. With
+   * `onlyFavorites` it is the same list filtered — one tab less to
+   * maintain, and favorites are contacts, not something else.
    */
   _contextContacts(onlyFavorites = false) {
     const hiddenNumbers = numbersHidden(this.actor);
@@ -142,8 +142,8 @@ export const methods = {
 
     const contacts = readEntries(this.actor, "contacts")
       .filter(v => !onlyFavorites || v.favorite)
-      // La ricerca non guarda il numero: un numero coperto non si scrive,
-      // e cercarlo lo farebbe emergere da quale riga resta in elenco.
+      // The search does not look at the number: a hidden number is not written,
+      // and searching for it would bring it up from whichever row stays in the list.
       .filter(v => !search || [v.name, v.role, v.handle]
         .filter(Boolean).join(" ").toLowerCase().includes(search))
       .map(v => {
@@ -167,20 +167,20 @@ export const methods = {
       showContacts: true,
       onlyFavorites,
       search: search ? (this.status.search ?? "") : "",
-      // Due elenchi vuoti diversi: «non hai contatti» e «non ne hai messo
-      // nessuno fra i preferiti» non sono lo stesso problema.
+      // Two different empty lists: «you have no contacts» and «you have not put
+      // any among your favorites» are not the same problem.
       emptyContacts: game.i18n.localize(
         onlyFavorites ? "CPRX.NoFavorite" : "CPRX.NoContact")
     };
   },
 
   /**
-   * La scheda di un contatto. Si apre da un numero, non da un identificativo
-   * di rubrica: cosi' funziona anche per chi in rubrica non c'e' — e per
-   * quello che c'e' si trova la voce e si prendono ruolo, handle e note.
+   * A contact's card. It opens from a number, not from a contacts
+   * identifier: so it works even for someone who is not in the contacts — and for
+   * someone who is, the entry is found and role, handle and notes are taken.
    *
-   * La copertura vale qui come ovunque: di un numero coperto non si scrive
-   * la cifra, non si offre di salvarlo in rubrica e non si apre in modifica.
+   * Hiding applies here as everywhere: of a hidden number the digits are not
+   * written, saving it to the contacts is not offered and it does not open for editing.
    */
   _contextContact() {
     const number = normalizeNumber(this.status.contactNumber ?? "");
@@ -230,7 +230,7 @@ export const methods = {
     };
   },
 
-  /** Aprire i recenti spegne il pallino delle perse. */
+  /** Opening the recents turns off the missed-calls dot. */
   async _markCallsViews() {
     if (!markForAccount(this.actor)) return;
     await this.actor.setFlag(MODULE, "callsViews", now());
@@ -241,9 +241,9 @@ export const actions = {
 
   _onPhoneSheet(event, target) {
     this.status.phoneSheet = target.dataset.sheet;
-    // Toccare una linguetta chiude la scheda di un contatto: la scheda sta
-    // *sopra* le liste, non accanto, e restare aperti su un contatto mentre
-    // in fondo si accende «recenti» non vorrebbe dire niente.
+    // Tapping a tab closes a contact's card: the card sits
+    // *above* the lists, not beside them, and staying open on a contact while
+    // «recents» lights up at the bottom would mean nothing.
     this.status.contactNumber = null;
     this._scroll = 0;
     if (this.status.phoneSheet === "recent") this._markCallsViews();
@@ -265,8 +265,8 @@ export const actions = {
   },
 
   /**
-   * La stella. Vale solo su chi e' gia' in rubrica: un preferito e' un
-   * contatto marcato, non una seconda lista con dentro dei numeri.
+   * The star. It applies only to someone already in the contacts: a favorite is a
+   * marked contact, not a second list with numbers in it.
    */
   async _onFavorite(event, target) {
     if (!this.actor?.isOwner) return;
@@ -282,9 +282,9 @@ export const actions = {
   },
 
   /**
-   * Tastierino: le cifre si accumulano in `composto`, senza toccare i flag.
-   * Si rilegge sempre il campo prima, altrimenti un numero scritto a mano
-   * verrebbe cancellato dal primo tasto premuto.
+   * Keypad: the digits pile up in `composto`, without touching the flags.
+   * The field is always reread first, otherwise a number typed by hand
+   * would be wiped out by the first key pressed.
    */
   _onDigit(event, target) {
     const current = this.element.querySelector('[name="composto"]')?.value ?? this.status.composto ?? "";

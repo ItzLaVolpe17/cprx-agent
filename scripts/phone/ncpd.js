@@ -1,10 +1,10 @@
 /**
- * NCPD, il terminale di sola consultazione.
+ * NCPD, the read-only terminal.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   records
@@ -13,13 +13,13 @@ import {
 export const methods = {
 
   /**
-   * NCPD: l'elenco degli schedati e nient'altro. Lo compila il master dalla
-   * sua console, lo consulta chi ha l'App. Niente ricerche, niente foto: se
-   * una faccia non e' in elenco, non e' schedata.
+   * NCPD: the list of people on file and nothing else. The GM fills it in
+   * from the console, whoever has the App consults it. No searches, no
+   * photos: if a face is not on the list, it is not on file.
    *
-   * Qui dentro non si scrive, e non c'e' un ramo per il GM: un Agent e' il
-   * telefono di un personaggio, e da un telefono non si mette gente nel
-   * casellario della polizia.
+   * Nothing is written in here, and there is no branch for the GM: an Agent
+   * is a character's phone, and from a phone you do not put people in the
+   * police records.
    */
   _contextNcpd() {
     const entries = records();
@@ -53,12 +53,12 @@ export const actions = {
   /* NCPD                                                              */
   /* ---------------------------------------------------------------- */
 
-  /* --- NCPD: il casellario ------------------------------------------ */
+  /* --- NCPD: the records -------------------------------------------- */
 
   /**
-   * L'App NCPD e' un terminale di consultazione: apre un fascicolo e lo
-   * chiude, niente altro. Chi scheda qualcuno lo fa dalla console del
-   * master — anche quando a tenere in mano l'Agent e' il master stesso.
+   * The NCPD App is a consultation terminal: it opens a file and
+   * closes it, nothing else. Putting someone on file happens from the GM's
+   * console — even when the one holding the Agent is the GM.
    */
   _onSheetOpen(event, target) {
     this.status.sheet = target.dataset.id;

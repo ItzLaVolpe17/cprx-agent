@@ -1,10 +1,10 @@
 /**
  * Netwatch Sentinel.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP_PURCHASABLE, MODULE, now
@@ -37,15 +37,15 @@ import {
 export const methods = {
 
   /**
-   * Netwatch Sentinel. Nel manuale non c'e' un'App che difende un Agent —
-   * c'e' il giro per **hackerarlo**: Breacher a venti metri con linea di
-   * vista, prova di Elettronica e Sicurezza contro un VD che dipende dalla
-   * qualita' del dispositivo, e il proprietario che puo' accorgersene
-   * tirando lui, o riavviare e buttare fuori tutti.
+   * Netwatch Sentinel. The rulebook has no App that defends an Agent —
+   * it has the procedure to **hack** one: a Breacher within twenty meters with line of
+   * sight, an Electronics/Security Tech check against a DV that depends on the
+   * device's quality, and the owner who can notice by
+   * rolling themselves, or reboot and kick everyone out.
    *
-   * Sentinel e' quella pagina vista dall'altra parte. I numeri sono quelli
-   * del manuale; la controscansione e' una prova vera; i nodi non sono
-   * inventati — sono le cose dell'Agent che parlano davvero verso fuori.
+   * Sentinel is that page seen from the other side. The numbers are the
+   * rulebook's; the counter-scan is a real check; the nodes are not
+   * made up — they are the parts of the Agent that really talk to the outside.
    */
   _contextSentinel() {
     const status = statusSentinel(this.actor);
@@ -61,7 +61,7 @@ export const methods = {
     });
 
     const nodes = [
-      // Un Agent Interno non si hackera col Breacher: lo dice il manuale.
+      // An Internal Agent cannot be hacked with the Breacher: the rulebook says so.
       internal
         ? node(game.i18n.localize("CPRX.NodeAgent"), game.i18n.localize("CPRX.NodeInternal"), true)
         : node(game.i18n.localize("CPRX.NodeAgent"),
@@ -72,8 +72,8 @@ export const methods = {
       nodes.push(node(game.i18n.localize("CPRX.TrackingGps"),
         game.i18n.localize("CPRX.NodeGps"), false));
     }
-    // Big IAAA trasmette in continuazione, e non si puo' spegnere: e' un
-    // nodo esposto per definizione, non per una scelta di questo modulo.
+    // Big IAAA transmits continuously, and cannot be switched off: it is an
+    // exposed node by definition, not by a choice of this module.
     if (statusBigIaaa(this.actor)) {
       nodes.push(node(APP_PURCHASABLE.bigiaaa.name,
         game.i18n.localize("CPRX.NodeTelemetry"), false));
@@ -97,8 +97,8 @@ export const methods = {
         choice: key === status.quality
       })),
       sentNodes: nodes,
-      // Il perimetro e' pulito se non c'e' niente di esposto. Non e' un
-      // punteggio: e' il conto delle righe rosse qui sopra.
+      // The perimeter is clean if nothing is exposed. It is not a
+      // score: it is the count of the red rows above.
       sentClean: nodes.every(n => n.safe),
       sentExposed: nodes.filter(n => !n.safe).length,
       sentReboot: status.reboot ? when(status.reboot) : "",
@@ -128,11 +128,11 @@ export const actions = {
   },
 
   /**
-   * La controscansione. Il manuale dice che chi sospetta di essere stato
-   * hackerato tira **Elettronica e Sicurezza** contro il risultato della
-   * prova dell'hacker. Quel numero il modulo non ce l'ha — lo sa il master —
-   * quindi qui si tira e si mette il totale in chat, che e' esattamente
-   * quello che serve al tavolo per confrontarlo.
+   * The counter-scan. The rulebook says that whoever suspects they have been
+   * hacked rolls **Electronics/Security Tech** against the result of the
+   * hacker's check. The module does not have that number — the GM knows it —
+   * so here it rolls and puts the total in chat, which is exactly
+   * what the table needs to compare it.
    */
   async _onSentScan() {
     if (!this.canWrite) return;
@@ -159,9 +159,9 @@ export const actions = {
   },
 
   /**
-   * Il riavvio del manuale: cinque minuti, il Breacher si stacca e ogni
-   * comando installato sparisce. Non tocca la scheda — quello che pulisce
-   * sta nella finzione, e il tavolo ne prende atto dalla carta in chat.
+   * The rulebook's reboot: five minutes, the Breacher disconnects and every
+   * installed command disappears. It does not touch the sheet — what it cleans
+   * lives in the fiction, and the table takes note of it from the chat card.
    */
   async _onSentReboot() {
     if (!this.canWrite) return;

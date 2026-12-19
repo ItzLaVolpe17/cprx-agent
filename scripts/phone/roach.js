@@ -1,10 +1,10 @@
 /**
  * Roach Race.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   MODULE, now
@@ -24,9 +24,9 @@ import {
 export const methods = {
 
   /**
-   * Roach Race: la corsa del tavolo. Quattro facce — nessuna corsa, corsa
-   * aperta, gara in corso, ultima corsa arrivata — e tutte si ricavano
-   * dall'archivio e dall'ora: non c'e' uno stato da tenere allineato.
+   * Roach Race: the table's race. Four faces — no race, race
+   * open, race running, last race finished — and all are derived
+   * from the archive and the time: there is no state to keep in step.
    */
   _contextRoach() {
     const ora = now();
@@ -35,7 +35,7 @@ export const methods = {
     const race = active ?? lastRaceRoach(races, ora);
     const phase = race ? phaseRaceRoach(race, ora) : "no";
 
-    // Il timer della finestra legge da qui: conto alla rovescia e corsie.
+    // The window's timer reads from here: countdown and lanes.
     this._roach = active ? {
       id: active.id, seed: active.seed, created: active.created, start: active.start,
       bets: betsRoach(active, active.bets)
@@ -67,8 +67,8 @@ export const methods = {
         howMany: accounts[i],
         mine: mia?.roach === i,
         spot: spot.get(i),
-        // Una frazione e non una percentuale: il CSS la moltiplica per la
-        // pista meno l'insetto, cosi' al traguardo non sborda.
+        // A fraction and not a percentage: the CSS multiplies it by the
+        // track minus the bug, so at the finish line it does not overflow.
         pos: positions ? (positions[i] / ROACH_FINISH).toFixed(3) : (phase === "finished" ? 1 : 0)
       }));
 
@@ -89,7 +89,7 @@ export const methods = {
       });
     }
 
-    // Le statistiche e la classifica del tavolo: chi ha l'App e ha corso.
+    // The stats and the table's ranking: whoever has the App and has raced.
     const status = statusRoach(this.actor);
     const ranking = game.actors
       .filter(a => appInstalled(a).includes("roachrace"))
@@ -107,10 +107,10 @@ export const methods = {
   },
 
   /**
-   * Conta le corse finite su cui questo Agent aveva puntato. Le scrive il
-   * client di chi gioca, una volta sola per corsa (`contate`), e mai il GM
-   * che guarda dentro il telefono di un giocatore: lo conterebbe lui al
-   * posto suo, e poi il giocatore non avrebbe piu' niente da contare.
+   * Counts the finished races this Agent had bet on. They are written by the
+   * client of whoever plays, only once per race (`counted`), and never by the GM
+   * looking inside a player's phone: the GM would count it in the player's
+   * place, and then the player would have nothing left to count.
    */
   async _countRacesRoach(races, ora) {
     if (this._roachCounting || !this.actor.isOwner) return;
@@ -130,8 +130,8 @@ export const methods = {
     }
     if (!changed) return;
 
-    // Un ridisegno arrivato mentre la scrittura e' in volo conterebbe la
-    // stessa corsa una seconda volta.
+    // A redraw arriving while the write is in flight would count the
+    // same race a second time.
     this._roachCounting = true;
     try {
       await this.actor.setFlag(MODULE, "roachrace", { races: total, won, counted });
@@ -141,9 +141,9 @@ export const methods = {
   },
 
   /**
-   * Il conto alla rovescia e le corsie si muovono scrivendo sul DOM, non
-   * ridisegnando: cinque render al secondo rileggerebbero tutto il filo. Si
-   * ridisegna una volta sola quando la fase cambia — al via e all'arrivo.
+   * The countdown and the lanes move by writing to the DOM, not by
+   * redrawing: five renders a second would reread the whole thread. It
+   * redraws only once when the phase changes — at the start and at the finish.
    */
   _startRoach() {
     this._stopRoach();
@@ -162,7 +162,7 @@ export const methods = {
       if (phaseStart === "waiting") {
         const seconds = String(Math.max(0, Math.ceil((race.start - ora) / 1000)));
         for (const node of this.element.querySelectorAll("[data-roach-account]")) node.textContent = seconds;
-        // Intanto la rete punta: i numeri salgono senza ridisegnare.
+        // Meanwhile the network bets: the numbers rise without redrawing.
         const accounts = countBetsRoach(race, race.bets, ora);
         for (const node of this.element.querySelectorAll("[data-roach-how-many]")) {
           node.textContent = String(accounts[Number(node.dataset.roachHowMany)] ?? 0);
@@ -193,9 +193,9 @@ export const actions = {
   /* --- Roach Race --------------------------------------------------- */
 
   /**
-   * Apre una corsa. Se ce n'e' gia' una aperta non se ne apre una seconda:
-   * le puntate si dividerebbero su due piste e nessuna delle due avrebbe
-   * senso.
+   * Opens a race. If one is already open a second is not opened:
+   * the bets would be split over two tracks and neither would
+   * make sense.
    */
   async _onRoachOpen() {
     if (!this.canWrite) return;
@@ -215,7 +215,7 @@ export const actions = {
     });
   },
 
-  /** Punta su uno scarafaggio. Si puo' cambiare idea fino al via. */
+  /** Bets on a roach. You can change your mind until the start. */
   async _onRoachBet(event, target) {
     if (!this.canWrite) return;
     const ora = now();

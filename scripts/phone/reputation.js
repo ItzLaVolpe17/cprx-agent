@@ -1,10 +1,10 @@
 /**
- * StreetWire, la reputazione.
+ * StreetWire, the reputation.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   LEVELS_REP, levelRep, repPublish, findReputation
@@ -13,17 +13,17 @@ import {
 export const methods = {
 
   /**
-   * StreetWire: il tuo nome sulla strada. Numero, livello, e il registro di
-   * come ci sei arrivato.
+   * StreetWire: your name on the street. Number, level, and the log of
+   * how you got there.
    *
-   * **Non tiene niente.** Il valore e' `system.reputation.value` e il
-   * registro e' `system.reputation.transactions`: tutti e due del sistema,
-   * tutti e due visibili anche sulla scheda. L'App e' una lente, non un
-   * archivio — se il master cambia la REP dalla scheda, qui si vede
-   * subito, e viceversa.
+   * **It keeps nothing.** The value is `system.reputation.value` and the
+   * log is `system.reputation.transactions`: both the system's,
+   * both visible on the sheet as well. The App is a lens, not an
+   * archive — if the GM changes the REP from the sheet, it shows here
+   * straight away, and vice versa.
    *
-   * Il registro si legge **dal fondo**: l'ultima cosa che si dice di te e'
-   * quella che conta.
+   * The log is read **from the bottom**: the last thing said about you is
+   * the one that counts.
    */
   _contextReputation() {
     const { value, log } = findReputation(this.actor);
@@ -34,21 +34,21 @@ export const methods = {
       repNote: value !== null,
       repValue: value,
       repLevel: known ? game.i18n.localize(known.label) : "",
-      // Quanto lontano arriva il nome: sopra la soglia gira da solo.
+      // How far the name reaches: above the threshold it travels by itself.
       repPublish: repPublish(value),
       repRange: game.i18n.localize(
         repPublish(value) ? "CPRX.RepRangeOpen" : "CPRX.RepRangeClosed"),
 
-      // La scala intera, per far vedere dove sei e quanto manca al gradino
-      // dopo. Si legge dal basso, come una tacca di segnale.
+      // The whole scale, to show where you are and how far the next step
+      // is. It reads from the bottom, like a signal meter.
       repScale: [...LEVELS_REP].reverse().map(l => ({
         label: game.i18n.localize(l.label),
         from: l.from > -99 ? l.from : 0,
         qui: known === l
       })),
 
-      // Ogni transazione del sistema e' `[frase, motivo]`. La frase e' gia'
-      // tradotta da lui: non si tocca, si mostra.
+      // Every system transaction is `[phrase, reason]`. The phrase is already
+      // translated by the system: it is not touched, it is shown.
       repLog: [...log].reverse().slice(0, 20).map(v => ({
         text: Array.isArray(v) ? (v[0] ?? "") : String(v ?? ""),
         reason: Array.isArray(v) ? (v[1] ?? "") : ""

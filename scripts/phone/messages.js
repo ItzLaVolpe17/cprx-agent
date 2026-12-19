@@ -1,10 +1,10 @@
 /**
- * Messaggi: l'elenco, il filo, i gruppi.
+ * Messages: the list, the thread, the groups.
  *
- * Metodi della classe `Agent`: si montano sulla classe in
- * `finestra.js` con `mescola()`, quindi `this` e' la finestra come se
- * fossero scritti dentro. `azioni` sono i metodi statici (i gestori di
- * `data-action`), `metodi` quelli dell'istanza.
+ * Methods of the `Agent` class: they are mounted on the class in
+ * `phone.js` with `mix()`, so `this` is the window as if they
+ * were written inside it. `actions` are the static methods (the
+ * `data-action` handlers), `methods` the instance ones.
  */
 import {
   APP, TYPE, now
@@ -46,14 +46,14 @@ import {
 export const methods = {
 
   _contextMessages() {
-    // Solo SMS: lo storico delle chiamate sta in Phone, sotto «recenti».
+    // SMS only: the call history lives in Phone, under «recents».
     const onlyNew = this.status.filterMsg === "new";
     const search = (this.status.search ?? "").trim().toLowerCase();
 
     const list = conversationsSms(this.actor)
       .filter(c => !onlyNew || c.notRead)
-      // Si cerca nel nome del filo, non nel numero: un numero coperto non
-      // si scrive, e cercarlo lo farebbe emergere da chi resta in elenco.
+      // The search looks at the thread name, not the number: a hidden number is not
+      // written, and searching for it would bring it up from whoever stays in the list.
       .filter(c => !search || (c.name ?? "").toLowerCase().includes(search));
 
     return {
@@ -61,9 +61,9 @@ export const methods = {
       labelApp: game.i18n.localize("CPRX.AppMessages"),
       iconApp: APP.messages.icon,
       empty: list.length === 0,
-      // Il campo per il numero nuovo si apre col tasto in fondo, e sta
-      // sull'istanza come `_pagina`: entrare in un filo e tornare indietro
-      // non deve lasciarlo aperto.
+      // The new-number field opens with the button at the bottom, and lives
+      // on the instance like `_page`: going into a thread and coming back
+      // must not leave it open.
       composer: !!this._composer,
       search: this.status.search ?? "",
       filtersMsg: [
@@ -74,31 +74,31 @@ export const methods = {
         const last = c.entries[c.entries.length - 1];
         const text = (last.text ?? "").slice(0, 60);
         return {
-          // `numero` resta il nome del campo che il template usa per
-          // instradare: per un gruppo ci va la sua chiave.
+          // `number` stays the name of the field the template uses to
+          // route: for a group it holds the group's key.
           number: c.key,
           group: !!c.group,
           name: c.name,
           initial: initials(c.name),
-          // Le iniziali di un numero sono due cifre a caso: chi non e' in
-          // rubrica prende la sagoma, non «50».
+          // A number's initials are two random digits: whoever is not in the
+          // contacts gets the silhouette, not «50».
           withoutName: !c.group && !/\p{L}/u.test(c.name ?? ""),
           notRead: c.notRead,
-          // In un gruppo l'anteprima dice anche chi ha parlato, altrimenti
-          // sei nel filo di sei persone e non sai chi ti ha scritto.
+          // In a group the preview also says who spoke, otherwise
+          // you are in a six-person thread and do not know who wrote to you.
           preview: c.group && !last.outgoing
             ? `${this._nameFromNumber(last.from, last.fromName)}: ${text}`
             : text,
           outgoing: last.outgoing,
-          // L'ora dell'ultima riga sta a destra del nome, come su un
-          // telefono: oggi l'orario, prima di oggi la data corta.
+          // The time of the last row sits to the right of the name, as on a
+          // phone: today the time, before today the short date.
           when: labelWhen(last)
         };
       })
     };
   },
 
-  /** Come si chiama, per me, il numero che ha scritto questa riga. */
+  /** What I call the number that wrote this row. */
   _nameFromNumber(number, fallback = "") {
     return nameForNumber(this.actor, number) || fallback || number || "—";
   },
@@ -108,7 +108,7 @@ export const methods = {
 
     const number = key;
     const conversation = conversations(this.actor).find(c => c.key === number);
-    // Il numero libero del master risponde anche se non e' un attore.
+    // The GM's free number answers even though it is not an actor.
     const png = identityForNumber(number);
     const actor = actorForNumber(number) ?? (png ? { name: png.name || png.number } : null);
     const hidden = !!conversation?.hidden;
@@ -131,8 +131,8 @@ export const methods = {
         image: v.type === TYPE.SMS ? (v.image ?? "") : "",
         text: v.type === TYPE.CALL ? this._textCall(v, number, hidden) : v.text,
         ora: timeOf(moment(v)),
-        // Una richiesta di soldi ricevuta porta il suo tasto «Paga» finche'
-        // e' aperta; chiusa, una riga che lo dice.
+        // A money request received carries its «Pay» button while
+        // it is open; closed, a line that says so.
         request: !v.outgoing && eRequest(v)
           ? { id: v.idEntry, amount: Math.floor(Number(v.request.amount)), open: !closed.has(v.idEntry) }
           : null
@@ -141,10 +141,10 @@ export const methods = {
   },
 
   /**
-   * Il filo di un gruppo. Niente tasto chiama e niente salva-contatto: si
-   * chiama una persona, non sei persone, e in rubrica ci va un numero, non
-   * un elenco. Ogni bolla porta il nome di chi ha parlato — senza, un filo
-   * a sei voci e' illeggibile.
+   * A group's thread. No call button and no save-contact: you call
+   * one person, not six, and the contacts hold a number, not
+   * a list. Every bubble carries the name of whoever spoke — without it, a
+   * six-voice thread is unreadable.
    */
   _contextGroup(key) {
     const conversation = conversations(this.actor).find(c => c.key === key);
@@ -181,13 +181,13 @@ export const methods = {
   },
 
   /**
-   * Il modulo per fare un gruppo. I candidati sono la rubrica: un gruppo si
-   * fa con gente che hai in rubrica, e un numero coperto in rubrica non ci
-   * puo' stare — quindi il problema di mostrarlo qui non si pone.
+   * The form to make a group. The candidates are the contacts: a group is
+   * made with people you have in your contacts, and a hidden number cannot be
+   * in the contacts — so the problem of showing it here does not arise.
    *
-   * Chi nasconde il proprio numero verso qualcuno non lo puo' mettere nel
-   * gruppo: dentro, il numero si vede. Meglio dirlo prima che scoprirlo
-   * dopo averlo mandato.
+   * Whoever hides their own number from someone cannot put them in the
+   * group: inside, the number shows. Better to say so before than to find
+   * out after sending.
    */
   _contextNewGroup() {
     const mio = numberOf(this.actor);
@@ -206,17 +206,17 @@ export const methods = {
       iconApp: "fa-solid fa-users",
       candidates: candidates.filter(v => !v.concealed),
       haCandidates: candidates.some(v => !v.concealed),
-      // Verso questi il numero lo nascondo: nel gruppo non ci possono stare.
+      // I hide my number from these: they cannot be in the group.
       excluded: candidates.filter(v => v.concealed).map(v => v.name),
       haExcluded: candidates.some(v => v.concealed)
     };
   },
 
   /**
-   * La riga di una chiamata dentro il filo. I capi non si leggono dalla voce
-   * accorpata — quella porta il mittente dell'ultimo evento, che spesso sono
-   * io — ma dal numero del filo: cosi' con la copertura accesa non ci finisce
-   * ne' il nome ne' il numero dell'altro.
+   * A call's row inside the thread. The ends are not read from the merged
+   * entry — that one carries the sender of the last event, which is often
+   * me — but from the thread's number: so with hiding on neither the other's
+   * name nor number ends up in it.
    */
   _textCall(entry, number, hidden) {
     const keys = {
@@ -244,8 +244,8 @@ export const methods = {
   /* ---------------------------------------------------------------- */
 
   /**
-   * Controlli comuni a tutto cio' che esce dall'Agent: chi scrive, da quale
-   * numero, verso quale numero. Restituisce null e avvisa se qualcosa manca.
+   * Checks shared by everything that leaves the Agent: who writes, from which
+   * number, to which number. Returns null and warns if something is missing.
    */
   async _route(numberOther) {
     if (!this.canWrite) return null;
@@ -263,8 +263,8 @@ export const methods = {
       return null;
     }
 
-    // Il numero libero del master non ha una scheda dietro: la sua posta la
-    // archivia il postino nell'impostazione di mondo, non su un attore.
+    // The GM's free number has no sheet behind it: the postman archives its mail
+    // in the world setting, not on an actor.
     if (identityForNumber(other)) {
       return { mine: mio, other, actorOther: null, toMaster: true };
     }
@@ -283,9 +283,9 @@ export const methods = {
   /* ---------------------------------------------------------------- */
 
   /**
-   * Una busta sola per tutto il gruppo: il postino ne scrive una copia sulla
-   * scheda di ognuno. Mandare N buste separate avrebbe fatto N fili, che e'
-   * l'altra cosa — quella la fa il master con «manda a ognuno».
+   * One envelope for the whole group: the postman writes a copy on each
+   * member's sheet. Sending N separate envelopes would have made N threads, which is
+   * the other thing — the GM does that with «send to each».
    */
   async _writeToGroup(key, text) {
     if (!this.canWrite) return false;
@@ -309,14 +309,14 @@ export const methods = {
 
 export const actions = {
 
-  /** Le due pillole sopra l'elenco dei messaggi: tutte, o solo le nuove. */
+  /** The two pills above the message list: all, or only new ones. */
   _onFilterMsg(event, target) {
     this.status = { ...this.status, filterMsg: target.dataset.filter };
     this._scroll = 0;
     this.render();
   },
 
-  /** Il tasto in fondo ai messaggi: apre e chiude il campo del numero nuovo. */
+  /** The button at the bottom of messages: opens and closes the new-number field. */
   _onComposer() {
     this._composer = !this._composer;
     this.render();
@@ -325,8 +325,8 @@ export const actions = {
   async _onOpenConversation(event, target) {
     const raw = target.dataset.number || "";
 
-    // Un gruppo si indirizza con la sua chiave, che numero non e' e da
-    // normalizzare non c'e' niente.
+    // A group is addressed by its key, which is not a number and has
+    // nothing to normalize.
     if (eKeyGroup(raw)) {
       this.status = { app: "messages", edit: null, conversation: raw };
       this._scroll = 0;
@@ -390,9 +390,9 @@ export const actions = {
   },
 
   /**
-   * Crea il gruppo e ci manda dentro la prima riga. Le due cose stanno
-   * insieme perche' un gruppo senza messaggi non esiste: non c'e' nessun
-   * registro dei gruppi, ci sono le voci che li nominano.
+   * Creates the group and sends the first line into it. The two go
+   * together because a group without messages does not exist: there is no
+   * group register, there are the entries that name groups.
    */
   async _onGroupCreate() {
     if (!this.canWrite) return;
@@ -422,7 +422,7 @@ export const actions = {
       return;
     }
 
-    // Verso qualcuno di questi nascondo il numero: nel gruppo si vedrebbe.
+    // I hide my number from someone among these: in the group it would show.
     const concealed = others.filter(n => hideWith(this.actor, n));
     if (concealed.length) {
       ui.notifications.warn(game.i18n.localize("CPRX.GroupNothingHidden"));
@@ -446,10 +446,10 @@ export const actions = {
   },
 
   /**
-   * Uscire da un gruppo e' mandare una riga con l'elenco accorciato: da li'
-   * in poi le voci nuove non ti nominano piu' e non ti arrivano. Quelle
-   * vecchie restano sulla tua scheda, come in un telefono vero — per
-   * toglierle c'e' «cancella chat».
+   * Leaving a group means sending a line with the shortened list: from then
+   * on new entries no longer name you and no longer reach you. The
+   * old ones stay on your sheet, as on a real phone — to
+   * remove them there is «delete chat».
    */
   async _onGroupLeave() {
     if (!this.canWrite) return;
@@ -485,9 +485,9 @@ export const actions = {
     const number = normalizeNumber(target.dataset.number);
     if (!number) return;
 
-    // Un numero che non hai mai letto non lo puoi salvare: in rubrica
-    // finirebbe scritto per esteso, ed e' esattamente quello che la
-    // copertura deve impedire.
+    // A number you have never read cannot be saved: in the contacts it
+    // would end up written in full, and that is exactly what
+    // hiding must prevent.
     if (this._hidden(number)) {
       ui.notifications.warn(game.i18n.localize("CPRX.ContactHidden"));
       return;
@@ -507,8 +507,8 @@ export const actions = {
   },
 
   /**
-   * Cancella un filo. Sparisce solo dalla propria scheda: la copia dell'altro
-   * resta dov'e', come in un telefono vero.
+   * Deletes a thread. It disappears only from one's own sheet: the other's
+   * copy stays where it is, as on a real phone.
    */
   async _onDeleteChat(event, target) {
     if (!this.canWrite) return;
