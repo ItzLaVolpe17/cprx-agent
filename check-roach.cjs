@@ -39,6 +39,7 @@ function constant(name) {
     else if ("([{".includes(c)) depth += 1;
     else if (")]}".includes(c)) depth -= 1;
     else if (c === "/" && source[i + 1] === "/") i = source.indexOf("\n", i);
+    else if (c === "/" && source[i + 1] === "*") i = source.indexOf("*/", i) + 1;
     else if (c === ";" && depth === 0) return source.slice(m.index, i + 1);
   }
   throw new Error(`verifica-roach: la costante ${name} non si chiude`);
