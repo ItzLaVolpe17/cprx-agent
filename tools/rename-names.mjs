@@ -92,7 +92,7 @@ function build(words, kind, sep) {
 const english = (v) => split(v).map(w => w.toLowerCase());
 
 /** The English name, or null when the name has no Italian word in it. */
-function translate(token) {
+function translate(token, inCompound = false) {
   if (!token || PROTECTED.has(token)) return null;
   if (token in EXACT) return EXACT[token] === token ? null : EXACT[token];
   if (token in ACTIONS) return ACTIONS[token] === token ? null : ACTIONS[token];
@@ -104,10 +104,17 @@ function translate(token) {
   const lead = core.match(/^[-_]+/)?.[0] ?? "";
   const body = core.slice(lead.length, core.length - trail.length);
   if (!body) return null;
+  /* kebab: each segment in its own style, so watchNota-3 -> watchNote-3 */
+  if (/[a-z0-9]-[a-zA-Z0-9]/.test(body) && !body.includes("--")) {
+    const segs = body.split("-");
+    const outSegs = segs.map(g => translate(g, true) ?? g);
+    const r = prefix + lead + outSegs.join("-") + trail;
+    return r === token ? null : r;
+  }
   const parts = split(body);
   const lower = parts.map(p => p.toLowerCase());
   if (!lower.some(w => w in WORDS)) return null;
-  if (parts.length === 1 && body.length <= 3) return null;
+  if (parts.length === 1 && body.length <= 3 && !inCompound) return null;
   const kind = style(body);
   const key = lower.join(" ");
   let out;
@@ -268,7 +275,7 @@ function scanHbs(text) {
     for (const w of blanks.matchAll(/[A-Za-z_$][A-Za-z0-9_$-]*/g)) out.push({ start: at + w.index, end: at + w.index + w[0].length, text: w[0], role: "hbs" });
   }
   /* tags, with the mustaches blanked */
-  const blanked = text.replace(/\{\{\{?[\s\S]*?\}?\}\}/g, (s) => " ".repeat(s.length));
+  const blanked = text.replace(/\{\{\{?[\s\S]*?\}?\}\}/g, (s) => s.replace(/[^\n]/g, "\u0001"));
   scanTags(blanked, 0, out, "attr");
   return out;
 }
