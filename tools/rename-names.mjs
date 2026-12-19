@@ -52,15 +52,21 @@ const OVERRIDES = Object.assign(Object.create(null), dict.nameOverrides ?? {});
 const API = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/api-names.json"), "utf8"));
 const PROTECTED = new Set(["data", ...API, ...(dict.nameProtected ?? [])]);
 const PLAN = process.argv.includes("--plan");
+/* --only=<file>: a later pass that touches only the names holding one of
+   these words. The tree is English by then, and English names that hold an
+   Italian homograph ("note") must not be translated twice. */
+const ONLY_ARG = process.argv.find(a => a.startsWith("--only="));
+const ONLY = ONLY_ARG ? new Set(Object.keys(JSON.parse(fs.readFileSync(path.resolve(ROOT, ONLY_ARG.slice(7)), "utf8")))) : null;
 /* a word that is a reserved word or a global as a local gets another name there */
-const BIND = Object.assign(Object.create(null), dict.nameBindOverrides ?? {});
+const inOnly = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !ONLY || split(k).some(w => ONLY.has(w.toLowerCase()))));
+const BIND = Object.assign(Object.create(null), inOnly(dict.nameBindOverrides ?? {}));
 /* a word with two meanings in this code: per file, by token */
-const BYFILE = dict.nameFileOverrides ?? {};
+const BYFILE = ONLY ? {} : dict.nameFileOverrides ?? {};
 /* one token, one name, whatever its words say */
-const EXACT = Object.assign(Object.create(null), dict.nameExact ?? {});
+const EXACT = Object.assign(Object.create(null), inOnly(dict.nameExact ?? {}));
 /* a name of three letters or fewer is never translated as a local (`a`, `i`,
    `qg` in a loop), but these are keys and values in the data and are: */
-const SHORT = Object.assign(Object.create(null), dict.nameShort ?? {});
+const SHORT = Object.assign(Object.create(null), ONLY ? {} : dict.nameShort ?? {});
 const SHORT_NOT_STRING = new Set(["a", "da"]); /* "a" is also the anchor tag */
 /* the handlers follow the actions renamed in step 4: _onPostaInvia -> _onConsoleMailSend */
 const ACTIONS = Object.assign(Object.create(null), Object.fromEntries(
@@ -98,7 +104,7 @@ function translate(token, inCompound = false) {
      ("note" there is the English singular); only the "--" modifiers waited */
   if (/^(--)?(agent|cprx)-/.test(token) && !/[a-z]--[a-z]/.test(token)) return null;
   if (token in EXACT) return EXACT[token] === token ? null : EXACT[token];
-  if (token in ACTIONS) return ACTIONS[token] === token ? null : ACTIONS[token];
+  if (!ONLY && token in ACTIONS) return ACTIONS[token] === token ? null : ACTIONS[token];
   if (/^data-./.test(token)) { const rest = translate(token.slice(5)); return rest ? "data-" + rest : null; }
   const prefix = token.match(PREFIX)[0];
   const core = token.slice(prefix.length);
@@ -117,6 +123,7 @@ function translate(token, inCompound = false) {
   const parts = split(body);
   const lower = parts.map(p => p.toLowerCase());
   if (!lower.some(w => w in WORDS)) return null;
+  if (ONLY && !lower.some(w => ONLY.has(w))) return null;
   if (parts.length === 1 && body.length <= 3 && !inCompound) return null;
   const kind = style(body);
   const key = lower.join(" ");
@@ -419,7 +426,7 @@ for (const [s, t] of Object.entries(map)) {
 }
 
 for (let i = problems.length - 1; i >= 0; i--) if (ACCEPTED.has(problems[i])) problems.splice(i, 1);
-dict.names = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
+if (ONLY) dict.names = { ...dict.names, ...map }; else dict.names = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
 fs.writeFileSync(FILE, JSON.stringify(dict, null, 2) + "\n");
 
 const report = path.join(process.env.SCRATCH ?? "/tmp", "rename-names-report.txt");
