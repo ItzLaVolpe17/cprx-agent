@@ -216,6 +216,8 @@ function propertyRole(n, parent) {
   return "bind";
 }
 
+/* a string of code that a check runs in a vm */
+const CODE = /\b(const|let|return|function|this)\b|=>|\(\{|=\s*\{/;
 function scanJs(file, text) {
   const out = [];
   const ast = acorn.parse(text, { ecmaVersion: "latest", sourceType: /\.cjs$/.test(file) ? "script" : "module", allowHashBang: true, allowReturnOutsideFunction: true });
@@ -226,6 +228,7 @@ function scanJs(file, text) {
       else out.push({ start: n.end - n.name.length, end: n.end, text: n.name, role: r });
     } else if (n.type === "Literal" && typeof n.value === "string") {
       const raw = text.slice(n.start + 1, n.end - 1);
+      if (!file.startsWith("scripts/") && CODE.test(raw)) { pieces(raw, n.start + 1, out, "str"); return; }
       if (raw.includes("\\")) { if (!/\s/.test(n.value)) pieces(raw, n.start + 1, out, "str"); return; }
       stringPieces(raw, n.start + 1, out, "str");
     } else if (n.regex && !file.startsWith("scripts/")) {
@@ -236,7 +239,7 @@ function scanJs(file, text) {
     } else if (n.type === "TemplateLiteral" && n.quasis[0].value.raw.startsWith("CPRX.")) {
       /* `CPRX.Hq_${k}_Note`: every piece is part of a lang key */
       for (const q of n.quasis) { langKey(q.value.raw, q.start, out); q.done = true; }
-    } else if (n.type === "TemplateElement" && !n.done && !file.startsWith("scripts/") && /\b(const|let|return|function|this)\b|=>|\(\{|=\s*\{/.test(n.value.raw)) {
+    } else if (n.type === "TemplateElement" && !n.done && !file.startsWith("scripts/") && CODE.test(n.value.raw)) {
       /* code that a check runs in a vm: `const MODULO = ...; ({ ${NOMI} })` */
       pieces(n.value.raw.replace(/"[^"\n]*"/g, (q) => " ".repeat(q.length)), n.start, out, "str");
     } else if (n.type === "TemplateElement" && !n.done) {
