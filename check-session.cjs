@@ -1,10 +1,10 @@
 /**
- * Prova il riepilogo della sessione fuori da Foundry: che si tagli
- * sull'ora d'inizio, che una chiamata conti una volta sola anche se nel
- * filo e' una catena, che soldi e REP si leggano dalla fotografia.
+ * Tests the session summary outside Foundry: that it cuts at the start
+ * time, that a call counts once even if it is a chain in the thread, that
+ * money and REP are read from the snapshot.
  *
- * Come le altre verifiche **non ricopia niente**: `riassuntoSessione()` si
- * estrae dal modulo (`check-source.cjs`) e si esegue quella.
+ * Like the other checks it **copies nothing**: `summarySession()` is
+ * extracted from the module (`check-source.cjs`) and that is run.
  *
  *     node check-session.cjs
  */

@@ -1,17 +1,17 @@
 /**
- * Controlla che ogni pezzo di `agent.js` importi quello che usa.
+ * Checks that every piece of `agent.js` imports what it uses.
  *
- * Un import dimenticato non lo vede nessun'altra verifica: il modulo si
- * carica lo stesso, e il nome manca solo quando la funzione che lo usa
- * gira — in Foundry, al primo clic, con un `ReferenceError`. Qui ogni pezzo
- * passa da ESLint con la sola regola `no-undef`: un nome che non e' ne'
- * dichiarato ne' importato, e non e' un globale di Foundry o del browser
- * fra quelli qui sotto, e' un import che manca.
+ * No other check sees a forgotten import: the module loads all the same,
+ * and the name is missing only when the function that uses it runs — in
+ * Foundry, at the first click, with a `ReferenceError`. Here every piece
+ * goes through ESLint with the single rule `no-undef`: a name that is
+ * neither declared nor imported, and is not one of the Foundry or browser
+ * globals listed below, is a missing import.
  *
- * ESLint non sta nel repository, come Handlebars: si installa fuori e si
- * passa con NODE_PATH.
+ * ESLint is not in the repository, like Handlebars: it is installed outside
+ * and passed with NODE_PATH.
  *
- *     NODE_PATH=<cartella>/node_modules node check-imports.cjs
+ *     NODE_PATH=<folder>/node_modules node check-imports.cjs
  */
 
 const fs = require("fs");
@@ -27,14 +27,14 @@ try {
 }
 
 /**
- * I globali che il modulo usa davvero. Erano questi tredici anche nel file
- * unico, prima della divisione. Chi ne usa uno nuovo (`setTimeout`,
- * `navigator`…) lo aggiunge qui.
+ * The globals the module really uses. They were these thirteen in the
+ * single file too, before the split. Whoever uses a new one (`setTimeout`,
+ * `navigator`…) adds it here.
  */
 const GLOBALS = [
   "foundry", "game", "ui", "canvas", "Hooks", "ChatMessage", "Roll",
   "FilePicker", "fromUuid", "CSS", "console", "document", "window",
-  // Del browser: il file dell'esportazione e gli appunti del riepilogo.
+  // From the browser: the export file and the summary's clipboard.
   "Blob", "URL", "navigator"
 ];
 
@@ -50,8 +50,8 @@ const configuration = [{
 }];
 
 let errors = 0;
-// Anche le sottocartelle: i metodi delle finestre stanno in scripts/finestra/
-// e scripts/master/, e un import che manca li' e' lo stesso import che manca.
+// Subfolders too: the window methods live in scripts/phone/
+// and scripts/console/, and an import missing there is a missing import all the same.
 const pieces = fs.readdirSync(folder, { recursive: true })
   .map(f => f.split(path.sep).join("/"))
   .filter(f => f.endsWith(".js")).sort();

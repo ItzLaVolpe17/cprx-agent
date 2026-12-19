@@ -1,20 +1,20 @@
 /**
- * Il sorgente del modulo come un testo solo, per le verifiche che estraggono
- * le funzioni con `vm`.
+ * The module's source as a single text, for the checks that extract
+ * functions with `vm`.
  *
- * `agent.js` e' diviso in pezzi (vedi «Struttura» in CLAUDE.md). Le verifiche
- * cercano le funzioni con `^function nome(` e `^const NOME = `: qui ogni pezzo
- * perde gli import in testa e la parola `export` davanti alle dichiarazioni,
- * e i pezzi si mettono in fila nell'ordine in cui stavano nel file unico.
- * Il risultato e' quel file, riga per riga.
+ * `agent.js` is split into pieces (see "Structure" in CLAUDE.md). The checks
+ * look for functions with `^function name(` and `^const NAME = `: here every
+ * piece loses its imports at the top and the word `export` in front of its
+ * declarations, and the pieces are lined up in the order they had in the
+ * single file.
  *
- * Non e' codice che gira in Foundry: lo usano solo i verifica-*.cjs.
+ * It is not code that runs in Foundry: only the check-*.cjs files use it.
  */
 
 const fs = require("fs");
 const path = require("path");
 
-/** L'ordine dei pezzi. Un file nuovo in scripts/ va aggiunto qui. */
+/** The order of the pieces. A new file in scripts/ is added here. */
 const PIECES = [
   "common.js", "network.js", "npcs.js", "bank.js", "hiding.js", "clock.js",
   "groups.js", "archive.js", "postman.js", "traffic.js", "zpost.js",
@@ -35,7 +35,7 @@ if (JSON.stringify(present) !== JSON.stringify(listed)) {
     + `ma l'elenco dei pezzi e' ${listed.join(", ")}`);
 }
 
-/** Un pezzo senza la testata e gli import, e senza `export`. */
+/** A piece without its header and imports, and without `export`. */
 function body(file) {
   let text = fs.readFileSync(path.join(FOLDER, file), "utf8");
   const endImport = /^\} from "\.\/[^"]+";\n/gm;

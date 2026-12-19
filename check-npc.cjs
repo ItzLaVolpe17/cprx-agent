@@ -1,11 +1,11 @@
 /**
- * Prova i PNG del master fuori da Foundry: la lettura della forma vecchia,
- * crearli, sceglierli, toglierli, e soprattutto che la posta di uno non
- * finisca nell'archivio di un altro.
+ * Tests the master's NPCs outside Foundry: reading the old shape, creating
+ * them, choosing them, removing them, and above all that one's mail does not
+ * end up in another's archive.
  *
- * Come `check-money.cjs`, **non ricopia niente**: le funzioni si
- * estraggono dal modulo (`check-source.cjs`) e si eseguono quelle, dentro un mondo finto con
- * un'impostazione `identitaMaster` vera e un paio di attori con un numero.
+ * Like `check-money.cjs`, it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and run inside a fake world with a
+ * real `identityMaster` setting and a couple of actors with a number.
  *
  *     node check-npc.cjs
  */
@@ -42,7 +42,7 @@ const FUNCTIONS = [
 ];
 const CONSTANTS = ["TYPE", "TYPES_FROM_ARCHIVE", "PREFIX_GROUP", "CODE_JOBS", "NOT_WRITE"];
 
-/* --- il mondo finto ---------------------------------------------------- */
+/* --- the fake world ---------------------------------------------------- */
 
 const MODULE = "cprx-agent";
 let counter = 0;
@@ -157,7 +157,7 @@ const sms = (idEntry, da, a, extra = {}) =>
     box.game.messages = [
       { flags: { [MODULE]: sms("v5", "555-0142", "555-9001", { toMaster: true }) } },
       { flags: { [MODULE]: sms("v6", "555-0001", "555-9000", { toMaster: true }) } },
-      // Una busta fra due giocatori non e' di nessun PNG.
+      // An envelope between two players belongs to no NPC.
       { flags: { [MODULE]: sms("v7", "555-0001", "555-0142") } }
     ];
     const ortega = f.identityForNumber("555-9001");
@@ -168,7 +168,7 @@ const sms = (idEntry, da, a, extra = {}) =>
   await test("i non letti si contano per PNG", async () => {
     const ortega = f.identityForNumber("555-9001");
     equal(f.newMaster(ortega.id).sms, 1, "Ortega");
-    // Il Fixer ha letto il filo di Zero fino a 5: v1 (1) e' letto, v6 no.
+    // The Fixer has read Zero's thread up to 5: v1 (1) is read, v6 is not.
     equal(f.newMaster("free").sms, 1, "Fixer");
     await f.writeIdentityMaster({ readMarks: { "555-9000": 0, "555-0142": 99 } }, ortega.id);
     equal(f.newMaster(ortega.id).sms, 0, "Ortega dopo averlo letto");
@@ -220,8 +220,8 @@ const sms = (idEntry, da, a, extra = {}) =>
   });
 
   await test("due scritture sovrapposte sui PNG non si cancellano a vicenda", async () => {
-    // Il server risponde dopo 40 ms: senza la coda la seconda scrittura
-    // leggeva i PNG di prima e si portava via la prima.
+    // The server answers after 40 ms: without the queue the second write
+    // read the NPCs from before and wiped out the first.
     const set = box.game.settings.set;
     box.game.settings.set = (m, k, v) =>
       new Promise(r => setTimeout(() => r(set(m, k, v)), 40));

@@ -1,26 +1,26 @@
 /**
- * Carica il modulo fuori da Foundry, con globali finti, e controlla che i
- * pezzi di `agent.js` stiano insieme.
+ * Loads the module outside Foundry, with fake globals, and checks that the
+ * pieces of `agent.js` hold together.
  *
- * Prende quello che nessun'altra verifica vede, perche' le altre estraggono
- * le funzioni dal testo e non caricano mai il modulo vero:
+ * It catches what no other check sees, because the others extract the
+ * functions from the text and never load the real module:
  *
- * - un errore di sintassi in un pezzo qualunque;
- * - un import di un nome che il suo pezzo non esporta (errore di link);
- * - un pezzo che, mentre si carica, usa una costante di un altro pezzo non
- *   ancora caricato (gli import fra pezzi sono circolari: chi aggiunge una
- *   costante calcolata da una funzione di un altro pezzo puo' cascarci);
- * - un hook che non viene piu' agganciato.
+ * - a syntax error in any piece;
+ * - an import of a name its piece does not export (a link error);
+ * - a piece that, while loading, uses a constant of another piece not yet
+ *   loaded (imports between pieces are circular: whoever adds a constant
+ *   computed by a function of another piece can fall into it);
+ * - a hook that is no longer attached.
  *
- * Non prova niente di quello che succede dopo il caricamento: i globali
- * finti rispondono a tutto e non fanno niente.
+ * It tests nothing of what happens after loading: the fake globals answer
+ * everything and do nothing.
  *
  *     node check-modules.mjs
  */
 
 const hooked = [];
 
-/** Un oggetto che risponde a qualunque proprieta' e chiamata, senza fare niente. */
+/** An object that answers any property and call, doing nothing. */
 const fake = (name) => new Proxy(function () {}, {
   get: (_, k) => {
     if (k === "then") return undefined;

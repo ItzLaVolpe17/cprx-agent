@@ -1,30 +1,30 @@
 /**
- * Quattro hook di Foundry che in v13 cambiano forma, tutti in un posto.
+ * Four Foundry hooks that change shape in v13, all in one place.
  *
- * Chi li usa (agent.js) passa una funzione che riceve sempre la stessa
- * cosa — un attore, un elemento del DOM — e non sa niente di come Foundry
- * la consegna. La migrazione a v13 cambia questo file e basta.
+ * Whoever uses them (agent.js) passes a function that always receives the
+ * same thing — an actor, a DOM element — and knows nothing of how Foundry
+ * hands it over. The v13 migration changes this file and nothing else.
  *
- * Qui non si migra niente: gli hook agganciati sono quelli di v12. L'unica
- * forma di v13 gia' capita e' quella della barra degli strumenti, perche'
- * costa una riga. Il resto, per quando ci si arriva:
+ * Nothing is migrated here: the hooks attached are the v12 ones. The only
+ * v13 shape already understood is the toolbar's, because it costs one line.
+ * The rest, for when we get there:
  *
- * - `renderChatMessage` in v13 diventa `renderChatMessageHTML`, con un
- *   `HTMLElement` invece di jQuery;
- * - `getActorDirectoryEntryContext` diventa `getActorContextOptions`, e `li`
- *   e' un `HTMLElement` (l'id sta in `li.dataset.entryId`);
- * - `getActorSheetHeaderButtons` vale solo finche' la scheda del sistema e'
- *   ApplicationV1: dipende da cosa fa `cyberpunk-red-core` in v13.
+ * - `renderChatMessage` becomes `renderChatMessageHTML` in v13, with an
+ *   `HTMLElement` instead of jQuery;
+ * - `getActorDirectoryEntryContext` becomes `getActorContextOptions`, and `li`
+ *   is an `HTMLElement` (the id is in `li.dataset.entryId`);
+ * - `getActorSheetHeaderButtons` holds only while the system's sheet is
+ *   ApplicationV1: it depends on what `cyberpunk-red-core` does in v13.
  *
- * Non importa niente dagli altri pezzi, cosi' check-compat.mjs lo prova
- * da solo.
+ * It imports nothing from the other pieces, so check-compat.mjs can test it
+ * on its own.
  */
 
 /**
- * Un tasto nella barra degli strumenti, nel gruppo dei token.
- * `crea()` torna il tasto, o `null` per non metterlo.
- * v12 da' un elenco di gruppi con `tools` elenco; v13 un oggetto di gruppi
- * con `tools` oggetto, per nome.
+ * A button in the toolbar, in the token group.
+ * `create()` returns the button, or `null` to leave it out.
+ * v12 gives a list of groups whose `tools` is a list; v13 an object of
+ * groups whose `tools` is an object, by name.
  */
 export function buttonBar(create) {
   Hooks.on("getSceneControlButtons", (controls) => {
@@ -43,8 +43,8 @@ export function buttonBar(create) {
 }
 
 /**
- * Ogni messaggio in chat appena reso. `fai(messaggio, elemento)` riceve
- * l'elemento nudo, o `null` se Foundry non ne ha dato uno.
+ * Every chat message just rendered. `fai(message, element)` receives the
+ * bare element, or `null` if Foundry gave none.
  */
 export function messageRendered(fai) {
   Hooks.on("renderChatMessage", (message, html) => {
@@ -53,10 +53,11 @@ export function messageRendered(fai) {
 }
 
 /**
- * Una voce nel menu contestuale della rubrica degli attori.
- * `condizione(attore)` e `azione(attore)` ricevono l'attore, non la riga.
- * `nome` puo' essere una funzione: la voce si aggancia al caricamento, quando
- * le traduzioni non ci sono ancora, e il nome si chiede quando il menu si apre.
+ * An entry in the context menu of the actor directory.
+ * `condition(actor)` and `action(actor)` receive the actor, not the row.
+ * `name` may be a function: the entry is attached at load time, when the
+ * translations are not there yet, and the name is asked for when the menu
+ * opens.
  */
 export function entryContactsActors({ name, icon, condition, action }) {
   const actorOf = (li) => game.actors.get(li.data("documentId"));
@@ -71,8 +72,8 @@ export function entryContactsActors({ name, icon, condition, action }) {
 }
 
 /**
- * Un tasto nell'intestazione della scheda di un attore. `crea(attore)`
- * torna `{ label, class, icon, azione }`, o `null` per non metterlo.
+ * A button in the header of an actor's sheet. `create(actor)` returns
+ * `{ label, class, icon, action }`, or `null` to leave it out.
  */
 export function buttonSheet(create) {
   Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {

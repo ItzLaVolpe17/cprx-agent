@@ -1,10 +1,10 @@
 /**
- * Prova la bacheca di Garden fuori da Foundry: chi puo' cancellare cosa,
- * che i commenti si attacchino al post giusto, che ogni ordine rifatto due
- * volte non cambi niente — una busta in giacenza puo' passare due volte.
+ * Tests the Garden board outside Foundry: who may delete what, that
+ * comments attach to the right post, that every order run twice changes
+ * nothing — an envelope held in storage may pass twice.
  *
- * Come le altre verifiche **non ricopia niente**: `opGarden()` si estrae dal
- * modulo (`check-source.cjs`) e si esegue quella.
+ * Like the other checks it **copies nothing**: `opGarden()` is extracted
+ * from the module (`check-source.cjs`) and that is run.
  *
  *     node check-garden.cjs
  */
@@ -106,7 +106,7 @@ test("il master cancella il commento di chiunque",
   opGarden(entries, { action: "deleteComment", id: "p1", idComment: "c1", master: true })
     ?.find(v => v.id === "p1").comments.length === 0);
 
-/* --- il cuore ---------------------------------------------------------- */
+/* --- the heart --------------------------------------------------------- */
 
 entries = opGarden(entries, { action: "heart", id: "p1", number: B, on: true });
 test("il cuore si accende", entries.find(v => v.id === "p1").hearts.includes(B));

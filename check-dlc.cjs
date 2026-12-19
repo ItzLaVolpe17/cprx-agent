@@ -1,10 +1,10 @@
 /**
- * Prova le App del DLC riempite nella 0.19.0 fuori da Foundry: le offerte
- * di HusTool, la CitiNet di Alex, le ricerche recenti, il registro di Big
- * IAAA, le coperture di 4Tify e la scala dei VD.
+ * Tests the DLC Apps filled in 0.19.0, outside Foundry: the HusTool offers,
+ * Alex's CitiNet, the recent searches, the Big IAAA log, the 4Tify covers
+ * and the DV scale.
  *
- * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`check-source.cjs`) e si eseguono quelle.
+ * Like the other checks it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and those are run.
  *
  *     node check-dlc.cjs
  */
@@ -51,7 +51,7 @@ function test(name, condition) {
   console.error(`FALLITO  ${name}`);
 }
 
-/* --- HusTool: tre offerte, sempre le stesse finche' non ne prendi una ---- */
+/* --- HusTool: three offers, always the same until you take one ---------- */
 
 const firstBatch = offersHustool("actorTo", 0);
 test("tre offerte", firstBatch.length === HUSTOOL_OFFERS && HUSTOOL_OFFERS === 3);
@@ -60,8 +60,8 @@ test("offerte tutte dall'elenco chiuso", firstBatch.every(k => HUSTOOL_JOBS.incl
 test("stesso seme, stesse offerte",
   JSON.stringify(offersHustool("actorTo", 0)) === JSON.stringify(firstBatch));
 
-// Su cento lavoretti di fila le offerte devono girare: un elenco che non
-// cambia mai sarebbe un tasto con tre scritte sopra.
+// Over a hundred gigs in a row the offers must rotate: a list that never
+// changes would be one button with three labels on it.
 const views = new Set();
 let changed = 0;
 let first = firstBatch;
@@ -78,8 +78,8 @@ test("in cento lavoretti esce tutto l'elenco", views.size === HUSTOOL_JOBS.lengt
 test("due personaggi non hanno le stesse offerte in tutto",
   [0, 1, 2, 3, 4].some(n => JSON.stringify(offersHustool("actorTo", n)) !== JSON.stringify(offersHustool("actorB", n))));
 
-// Lo storico si ferma a HUSTOOL_STORICO: prima le offerte nascevano dalla
-// sua lunghezza, e da li' in poi restavano le stesse per sempre.
+// The history stops at HUSTOOL_HISTORY: the offers used to be born from
+// its length, and from there on they stayed the same forever.
 let history = [];
 let roundsStill = 0;
 let previous = offersHustool("actorTo", roundHustool(history));
@@ -94,7 +94,7 @@ test("a storico pieno le offerte girano ancora", roundsStill <= 8);
 test("il giro e' lo stesso a ogni ridisegno",
   roundHustool(history) === roundHustool([...history]));
 
-// Un guaio non ancora sistemato dal master non esce dallo storico.
+// Trouble the master has not settled yet does not leave the history.
 history = addHustool([], { id: "g1", outcome: "trouble" });
 history = addHustool(history, { id: "g2", outcome: "trouble", handled: true });
 for (let n = 1; n <= HUSTOOL_HISTORY + 5; n++) history = addHustool(history, { id: `b${n}`, outcome: "good" });
@@ -140,7 +140,7 @@ for (let n = 0; n < 20; n++) rec = addRecent(rec, `r${n}`, n);
 test("le recenti si fermano al tetto", rec.length === ALEX_RECENT && rec[0].text === "r19");
 test("un flag rovinato non rompe niente", addRecent("x", "a", 1).length === 1);
 
-/* --- Big IAAA: il registro ----------------------------------------------- */
+/* --- Big IAAA: the log ---------------------------------------------------- */
 
 const rows = telemetryIaaa({ searches: [{ text: "afterlife", world: 5 }], contacts: 4, mail: 2, post: 1, gps: false });
 test("una riga per ricerca, poi rubrica, posta, Garden e GPS",
@@ -149,10 +149,10 @@ test("i conti passano come sono",
   rows.find(x => x.type === "contacts").n === 4 && rows.find(x => x.type === "mail").n === 2);
 test("GPS acceso", telemetryIaaa({ gps: true }).some(x => x.type === "gps"));
 
-/* --- 4Tify: le coperture del Manuale Base -------------------------------- */
+/* --- 4Tify: the Core Rulebook covers -------------------------------------- */
 
-// La tabella degli esempi, coi PF: se qualcuno ritocca un numero, se ne
-// accorge qui.
+// The table of examples, with HP: if someone touches a number, this is
+// where it shows.
 const EXPECTED = {
   tree: "20", counter: "20", engine: "50", container: "25", dataterm: "25",
   couch: "15", carWindow: "15/30", fridge: "25", wardrobe: "5", hydrant: "50",
@@ -165,12 +165,12 @@ test("chiavi senza doppioni", new Set(COVERS.map(c => c.key)).size === COVERS.le
 for (const c of COVERS) test(`PF della copertura ${c.key}`, EXPECTED[c.key] === c.hp);
 test("nessuna copertura a zero PF", COVERS.every(c => !/^0/.test(c.hp)));
 
-/* --- la scala dei VD ----------------------------------------------------- */
+/* --- the DV scale --------------------------------------------------------- */
 
 test("i sette VD del manuale",
   DV_LEVELS.map(l => l.dv).join(",") === "9,13,15,17,21,24,29");
 
-/* --- i testi ci sono, in tutte e due le lingue --------------------------- */
+/* --- the texts are there, in both languages ------------------------------- */
 
 for (const file of ["lang/it.json", "lang/en.json"]) {
   const language = JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"));

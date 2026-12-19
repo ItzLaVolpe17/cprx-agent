@@ -1,9 +1,9 @@
 /**
- * Prova scripts/compat.js: i quattro hook che cambiano forma in Foundry v13
- * stanno dietro una funzione ciascuno, e chi li usa riceve sempre la stessa
- * forma. Qui si provano con le forme di v12 (quelle che girano oggi) e, per
- * la barra degli strumenti, anche con quella di v13: e' l'unico caso dove
- * normalizzare costa una riga e non vuol dire migrare.
+ * Tests scripts/compat.js: the four hooks that change shape in Foundry v13
+ * sit behind one function each, and whoever uses them always gets the same
+ * shape. They are tested here with the v12 shapes (the ones running today)
+ * and, for the toolbar, with the v13 one too: it is the only case where
+ * normalizing costs one line and does not mean migrating.
  *
  *   node check-compat.mjs
  */
@@ -24,7 +24,7 @@ function test(name, real) {
   console.error(`verifica-compat: ROTTO ${name}`);
 }
 
-// --- la barra degli strumenti -------------------------------------------
+// --- the toolbar ----------------------------------------------------------
 {
   const button = { name: "cprx-agent", title: "T", icon: "i", button: true, onClick() {} };
   let on = true;
@@ -69,7 +69,7 @@ function test(name, real) {
   test("chat: senza elemento arriva null", seen[2][1] === null);
 }
 
-// --- il menu della rubrica degli attori -----------------------------------
+// --- the actor directory menu ---------------------------------------------
 {
   const open = [];
   compat.entryContactsActors({
@@ -97,7 +97,7 @@ function test(name, real) {
   test("rubrica: l'azione riceve l'attore", open.length === 1 && open[0].id === "a1");
 }
 
-// --- l'intestazione della scheda -------------------------------------------
+// --- the sheet header -------------------------------------------------------
 {
   let dai = true;
   compat.buttonSheet((actor) => (dai ? { label: "Agent", class: "c", icon: "i", action: () => actor } : null));

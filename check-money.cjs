@@ -1,11 +1,11 @@
 /**
- * Prova il giro dei soldi fuori da Foundry: addebiti, rimborsi, accrediti
- * che viaggiano sulla busta, abbonamenti mensili.
+ * Tests the money flow outside Foundry: debits, refunds, credits that
+ * travel on the envelope, monthly subscriptions.
  *
- * Come `check-time.cjs`, **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`check-source.cjs`) e si eseguono quelle, dentro un mondo finto che ha solo quello
- * che serve — un attore con `system.wealth`, i suoi flag e, a scelta,
- * `deltaLedgerProperty()` come lo espone `cyberpunk-red-core`.
+ * Like `check-time.cjs`, it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and run inside a fake world that has
+ * only what they need — an actor with `system.wealth`, its flags and,
+ * optionally, `deltaLedgerProperty()` as `cyberpunk-red-core` exposes it.
  *
  *     node check-money.cjs
  */
@@ -14,11 +14,11 @@ const vm = require("vm");
 
 const source = require("./check-source.cjs");
 
-/** Da `function` (o `async function`) fino alla graffa in colonna zero. */
+/** From `function` (or `async function`) to the brace in column zero. */
 function extract(name) {
   const m = new RegExp(`^(async )?function ${name}\\(`, "m").exec(source);
   if (!m) throw new Error(`verifica-soldi: ${name}() non c'e' piu' nel modulo`);
-  // Una funzione su una riga sola finisce li'.
+  // A one-line function ends there.
   const row = source.slice(m.index, source.indexOf("\n", m.index));
   if (row.trimEnd().endsWith("}")) return row + "\n";
   const end = source.indexOf("\n}\n", m.index);
@@ -27,9 +27,9 @@ function extract(name) {
 }
 
 /**
- * Una costante di primo livello, anche su piu' righe: si va avanti fino al
- * primo `;` fuori da parentesi e stringhe. Basta per oggetti, array e catene
- * di metodi; non deve capire tutto JavaScript, solo questo file.
+ * A top-level constant, even over several lines: it runs to the first `;`
+ * outside brackets and strings. Enough for objects, arrays and method
+ * chains; it does not have to understand all of JavaScript, only this file.
  */
 function constant(name) {
   const m = new RegExp(`^const ${name} = `, "m").exec(source);
@@ -55,14 +55,14 @@ function constant(name) {
 const FUNCTIONS = [
   "findEddies", "pay", "credit", "movements", "limitThread", "markMovement",
   "applyCredit", "applyCreditTime", "applyRemote", "markNotice",
-  // L'ora del server e le code, che i giri dei soldi usano.
+  // The server time and the queues, which the money flows use.
   "now", "inQueue", "appOwned", "appInstalled",
   "renewSubscriptions", "timeWorld",
-  // L'abbonamento a Elflines passa dallo stesso giro del mese.
-  // Chi puo' scrivere cosa sulla scheda di un altro.
+  // The Elflines subscription goes through the same monthly round.
+  // Who may write what on someone else's sheet.
   "remoteAllowed", "labelFrom", "outcomeAuthentic", "thread", "entriesThread", "keyEntry",
   "integerIn", "statusElflines", "eloSubscriptionIncluded", "housingExtra", "tableHousing", "foods",
-  // Le scadenze della Banca leggono lo stesso conto prima che arrivi.
+  // The Bank's due dates read the same bill before it arrives.
   "dueDatesOfMonth"
 ];
 const CONSTANTS = ["CODE_JOBS", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE", "APP_OF_DEFAULT",
@@ -70,7 +70,7 @@ const CONSTANTS = ["CODE_JOBS", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE"
   "FOOD", "ELO_STAT", "ELO_CREATION", "ELO_RANK_MAX", "ELO_CAP", "ELO_SUBSCRIPTION",
   "ELO_SKILL", "ELO_TITLES", "ELO_ARMORY", "ELO_SPELLS", "ELO_PLACES"];
 
-/* --- il mondo finto ---------------------------------------------------- */
+/* --- the fake world ---------------------------------------------------- */
 
 const MODULE = "cprx-agent";
 let counter = 0;
@@ -94,7 +94,7 @@ function actorFake({ money = 0, ledger = true, flag = {}, owners = [] } = {}) {
       }
     }
   };
-  // La forma della API del sistema: muove il valore e scrive la riga.
+  // The shape of the system's API: it moves the value and writes the row.
   if (ledger) {
     a.deltaLedgerProperty = async function (prop, delta, reason) {
       this.system[prop].value += delta;
@@ -130,8 +130,8 @@ const box = {
     actor.effectsLit = (actor.effectsLit ?? 0) + 1;
     actor.lastEffect = options;
   },
-  // statoCasa() vera si porta dietro mezzo modulo (Corporativo, migliorie):
-  // qui serve solo il vitto.
+  // The real statusHousing() drags half the module along (Corporate, upgrades):
+  // here only the food is needed.
   statusHousing: (actor) => {
     const c = actor.getFlag(MODULE, "housing") ?? {};
     return { food: c.food ?? "kibble", corporate: !!c.corp, total: c.corp ? 0 : (c.total ?? 0),
@@ -222,8 +222,8 @@ function equal(current, expected, what) {
     equal(c.effectsLit, 1, "effetti accesi");
   });
 
-  /* Le buste le scrive chiunque con una macro: quello che toccano sulla
-     scheda di un altro deve stare nelle regole dell'App, non nella busta. */
+  /* Anyone can write envelopes with a macro: what they touch on someone
+     else's sheet must follow the App's rules, not the envelope. */
 
   await test("un accredito negativo non toglie soldi a nessuno", async () => {
     const v = actorFake({ money: 500 });
@@ -263,29 +263,29 @@ function equal(current, expected, what) {
   actors.set("SD", actorFake({ owners: ["uSD"] }));
 
   await test("un esito di duello senza duello non brucia niente", async () => {
-    // Un terzo scrive «ha perso SF» a nome di SD: non e' un proprietario di SD.
+    // A third party writes "SF lost" in SD's name: they are not an owner of SD.
     equal(f.outcomeAuthentic({ author: player("uX") }, { ...outcome, loser: "SF" }), false, "third");
-    // SD scrive «ha perso SF», ma SF non l'ha mai sfidato.
+    // SD writes "SF lost", but SF never challenged them.
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "senza sfida");
-    // La sfida c'e', ma l'ha scritta SD fingendosi SF.
+    // The challenge exists, but SD wrote it pretending to be SF.
     box.game.messages = [{ author: player("uSD"), flags: { [MODULE]: challenge } }];
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "sfida falsa");
-    // Un'amichevole non brucia.
+    // A friendly match burns nothing.
     box.game.messages = [{ author: player("uSF"), flags: { [MODULE]: { ...challenge, mode: "friendly" } } }];
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "friendly");
-    // Un terzo «perdente» che non e' nessuno dei due.
+    // A third "loser" who is neither of the two.
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "OTHER" }), false, "stranger");
     box.game.messages = [];
   });
 
   await test("un esito vero brucia chi ha perso", async () => {
-    // Ha perso lo sfidato, che e' anche chi tira: lo dice lui.
+    // The challenged one lost, and is also the one rolling: they say so themselves.
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SD" }), true, "perde lo sfidato");
-    // Ha perso lo sfidante: la sua sfida e' ancora in giro, scritta da lui.
+    // The challenger lost: their challenge is still around, written by them.
     box.game.messages = [{ author: player("uSF"), flags: { [MODULE]: challenge } }];
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), true, "envelope");
     box.game.messages = [];
-    // ...oppure archiviata dal postino con il segno.
+    // ...or archived by the postman with the mark.
     await actors.get("SF").setFlag(MODULE, "thread", [{ ...challenge, authentic: true }]);
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), true, "archived");
     await actors.get("SF").setFlag(MODULE, "thread", [{ ...challenge, authentic: false }]);
@@ -362,7 +362,7 @@ function equal(current, expected, what) {
       [["housing", 400], ["app:brainwasher", 50], ["elflines", 20]], "entries");
     equal(sc.total, 470, "total");
     equal(sc.arrearAmount, 800, "arrear");
-    // Gli abbonamenti li scala rinnovaAbbonamenti: tutto tranne la casa.
+    // renewSubscriptions charges the subscriptions: everything except housing.
     await f.renewSubscriptions(a);
     equal(1000 - a.system.wealth.value, sc.total - 400, "abbonamenti addebitati");
   });

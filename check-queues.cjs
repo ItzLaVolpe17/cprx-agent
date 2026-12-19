@@ -1,10 +1,10 @@
 /**
- * Verifica — le code, la guardia sul doppio clic e l'ora del server.
+ * Check — the queues, the double-click guard and the server time.
  *
- * Tre cose che non si vedono finche' al tavolo non ci sono due persone che
- * fanno la stessa cosa nello stesso momento, o una persona che clicca due
- * volte. Come le altre prove, niente copie: le funzioni si estraggono dal
- * modulo (`check-source.cjs`) e si eseguono quelle.
+ * Three things you do not see until two people at the table do the same
+ * thing at the same moment, or one person clicks twice. Like the other
+ * tests, no copies: the functions are extracted from the module
+ * (`check-source.cjs`) and those are run.
  *
  *   node check-queues.cjs
  */
@@ -27,7 +27,7 @@ function constant(name) {
 }
 
 const NAMES = ["now", "inQueue", "protectActions", "aToTime", "redrawBatched",
-  // L'archivio della posta: una voce per chiave, e chi lo scrive.
+  // The mail archive: one entry per key, and who writes it.
   "limitThread", "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive", "thread",
   "migrateThread", "migrateThreadTime", "archive", "removeFromThread"];
 const context = { Date, Promise, setTimeout, structuredClone, console, game: undefined };
@@ -54,7 +54,7 @@ function real(condition, what) {
 const pause = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  /* --- l'ora del server ------------------------------------------------ */
+  /* --- the server time ------------------------------------------------- */
 
   await test("senza Foundry l'ora e' quella del computer", async () => {
     context.game = undefined;
@@ -78,7 +78,7 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
 
   /* --- le code --------------------------------------------------------- */
 
-  // Un archivio finto: la scrittura risponde dopo 30 ms, come il server.
+  // A fake archive: the write answers after 30 ms, like the server.
   const archive = { entries: [] };
   const read = () => [...archive.entries];
   const write = (entries) => new Promise(r => setTimeout(() => { archive.entries = entries; r(); }, 30));
@@ -120,7 +120,7 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
     real(outcome === 7, `esito ${outcome}`);
   });
 
-  /* --- la guardia sul doppio clic -------------------------------------- */
+  /* --- the double-click guard ------------------------------------------ */
 
   await test("un doppio clic su un'azione che aspetta la fa partire una volta", async () => {
     let rounds = 0;
@@ -217,10 +217,10 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
     real(f.redrawBatched(win) === undefined, "chiusa, chiede lo stesso");
   });
 
-  /* --- l'archivio della posta ------------------------------------------ */
+  /* --- the mail archive ------------------------------------------------ */
 
-  // Una scheda finta che aggiorna come Foundry: percorsi a punti, `-=` per
-  // togliere una chiave, e il cambiamento che arriva dopo un giro dal server.
+  // A fake sheet that updates like Foundry: dotted paths, `-=` to
+  // remove a key, and the change arriving one round trip later from the server.
   function sheetFake(flag = {}, delay = 15) {
     const a = {
       id: "A1", isOwner: true, updates: [],

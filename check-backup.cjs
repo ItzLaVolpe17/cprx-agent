@@ -1,10 +1,10 @@
 /**
- * Prova l'esportazione e l'importazione di un Agent fuori da Foundry: cosa
- * finisce nel file, cosa un giocatore puo' rimettere e cosa no, che un file
- * scritto a mano non porti sulla scheda niente di storto.
+ * Tests exporting and importing an Agent outside Foundry: what ends up in
+ * the file, what a player may put back and what not, and that a hand-written
+ * file brings nothing crooked onto the sheet.
  *
- * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`check-source.cjs`) e si esegue quelle.
+ * Like the other checks it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and those are run.
  *
  *     node check-backup.cjs
  */
@@ -54,7 +54,7 @@ const flag = {
   medscan: { until: 9 }, ziggurat: { city: "Night City" }, unknown: 1
 };
 
-/* --- il file ------------------------------------------------------------- */
+/* --- the file ------------------------------------------------------------ */
 
 const file = dataBackup(flag, { name: "Zero", moduleVersion: "0.18.0", when: 1000 });
 test("il file dice cos'e'", file.format === "cprx-agent" && file.version === VERSION_BACKUP);
@@ -66,10 +66,10 @@ test("le proposte del QG e le chiavi sconosciute non si esportano",
 test("il resto si esporta", file.data.handle === "Zero" && file.data.housing.arrears === 2
   && file.data.appOwned[0] === "ncpd");
 
-// Il file passa da JSON, come nella realta': niente riferimenti condivisi.
+// The file goes through JSON, as in real life: no shared references.
 const bed = JSON.parse(JSON.stringify(file));
 
-/* --- il giocatore -------------------------------------------------------- */
+/* --- the player ---------------------------------------------------------- */
 
 const player = prepareBackup(bed, { master: false });
 test("il giocatore rimette i dati personali",
@@ -80,7 +80,7 @@ test("e non le toglie nemmeno", !player.remove.includes("appOwned") && !player.r
 test("importare sostituisce: quello che il file non ha si toglie",
   player.remove.includes("jobs") && player.remove.includes("nameReal"));
 
-/* --- il master ----------------------------------------------------------- */
+/* --- the master ---------------------------------------------------------- */
 
 const master = prepareBackup(bed, { master: true, limitThread: 3 });
 test("il master rimette anche le App e la casa",
@@ -96,8 +96,8 @@ test("un gladiatore che in questo mondo non c'e' si salta",
 
 /* --- i file storti ------------------------------------------------------- */
 
-// HusTool e lo storico di 4Tify sono liste: prima la forma si aspettava
-// un oggetto e lo storico dei lavoretti si scartava sempre.
+// HusTool and the 4Tify history are lists: the shape used to expect
+// an object, and the gig history was always thrown away.
 const lists = { ...bed, data: { ...bed.data,
   hustool: [{ id: "h1", outcome: "good", pay: 10 }],
   fortifyHistory: [{ id: "f1", target: "lowWall" }],
@@ -123,7 +123,7 @@ test("una chiave con la forma sbagliata si salta",
 test("e quelle giuste passano", Array.isArray(crooked.write.notes));
 test("una chiave saltata per forma non si toglie", !crooked.remove.includes("contacts"));
 
-/* --- l'archivio: una voce per chiave ------------------------------------ */
+/* --- the archive: one entry per key ------------------------------------- */
 
 const old = (n) => ({ idEntry: `v${n}`, when: n * 10 });
 

@@ -1,14 +1,15 @@
 /**
- * Prova le regole di Elflines Online fuori da Foundry: la creazione (50
- * punti STAT, 60 di abilita', le x2 che costano doppio, l'Elfico gratis a 4,
- * la Magia solo con la pietra), i punti ferita, la salita di Rango, il
- * titolo e il nome della Pietra incantata.
+ * Tests the Elflines Online rules outside Foundry: creation (50 STAT
+ * points, 60 skill points, the x2 skills that cost double, Elvish free at 4,
+ * Magic only with the stone), hit points, going up a Rank, the title and
+ * the name of the Enchanted Stone.
  *
- * I numeri di confronto vengono dai personaggi pronti di Expansion Pack 1:
- * se il modulo e il manuale non danno lo stesso numero, sbaglia il modulo.
+ * The numbers to compare against come from the ready-made characters of
+ * Expansion Pack 1: if the module and the manual disagree, the module is
+ * wrong.
  *
- * Come le altre verifiche **non ricopia niente**: costanti e funzioni si
- * estraggono dal modulo (`check-source.cjs`) e si eseguono quelle.
+ * Like the other checks it **copies nothing**: constants and functions are
+ * extracted from the module (`check-source.cjs`) and those are run.
  *
  *     node check-elflines.cjs
  */
@@ -25,7 +26,7 @@ function extract(name) {
   return source.slice(m.index, end + 3);
 }
 
-/** Una costante, anche su piu' righe: finisce al primo `;` a fine riga. */
+/** A constant, even over several lines: it ends at the first `;` at end of line. */
 function constant(name) {
   const m = new RegExp(`^const ${name} = `, "m").exec(source);
   if (!m) throw new Error(`verifica-elflines: la costante ${name} non c'e' piu'`);
@@ -65,7 +66,7 @@ test("le chiavi degli incantesimi non si ripetono",
 test("le abilita' x2 sono Arco, Evasione, Medicina e Mischia",
   E.ELO_SKILL.filter(a => a.x2).map(a => a.key).sort().join() === "bow,evasion,medicine,melee");
 
-/* --- i personaggi pronti di Expansion Pack 1 -------------------------- */
+/* --- the ready-made characters of Expansion Pack 1 -------------------- */
 
 const SAGE = {
   stat: { int: 8, ref: 6, dex: 8, tech: 3, cool: 3, will: 6, move: 6, body: 5, emp: 5 },
@@ -86,7 +87,7 @@ for (const [name, pg] of [["Sage", SAGE], ["Warmheart", WARMHEART]]) {
   test(`${name}: 60 punti abilita'`, outcome.pointsSkill === 60);
 }
 
-/* Punti ferita: 10 + 5 per meta' di CORPO+VOLONTA', arrotondata in su. */
+/* Hit points: 10 + 5 per half of BODY+WILL, rounded up. */
 const pf = s => E.eloHp(s);
 test("Sage: 40 PF, ferito a 20, TS 5", pf(SAGE.stat).max === 40 && pf(SAGE.stat).serious === 20 && pf(SAGE.stat).death === 5);
 test("Warmheart: 30 PF, ferito a 15", pf(WARMHEART.stat).max === 30 && pf(WARMHEART.stat).serious === 15);
@@ -94,7 +95,7 @@ test("Wildblood: 50 PF, TS 8", pf(WILDBLOOD).max === 50 && pf(WILDBLOOD).death =
 test("CORPO+VOLONTA' dispari arrotonda in su (5+4 -> 35, ferito 18)",
   pf({ body: 5, will: 4 }).max === 35 && pf({ body: 5, will: 4 }).serious === 18);
 
-/* --- la creazione: cosa si rifiuta ------------------------------------ */
+/* --- creation: what is refused ---------------------------------------- */
 
 const base = { int: 6, ref: 6, dex: 6, tech: 6, cool: 6, will: 5, move: 5, body: 5, emp: 5 };
 test("tutte a 6 e 5 fanno 50", E.eloValidCreation({ stat: base, skill: {} }).ok);
@@ -120,7 +121,7 @@ test("la Magia senza pietra no",
 test("la Magia con la pietra si'",
   E.eloValidCreation({ stat: base, skill: { magic: 2 }, stone: true }).ok);
 
-/* --- la salita di Rango ------------------------------------------------ */
+/* --- going up a Rank --------------------------------------------------- */
 
 let elf = { stat: SAGE.stat, skill: SAGE.skill, progress: [] };
 let choices = E.eloChoicesRankUp(elf);
@@ -147,7 +148,7 @@ const withTwo = E.eloRankUp(elf, { skill: ["tracking", "perception"] });
 const after = E.eloSkillCurrent({ ...elf, progress: withTwo });
 test("due normali, +2 ciascuna", after.tracking === 2 && after.perception === 8);
 
-/* Percezione parte da 6: 8 al Rango 4, 10 al 5, e al 6 non si offre piu'. */
+/* Perception starts at 6: 8 at Rank 4, 10 at 5, and at 6 it is no longer offered. */
 elf = { ...elf, progress: withTwo };
 elf = { ...elf, progress: E.eloRankUp(elf, { skill: ["perception", "tracking"] }) };
 test("Percezione arriva a 10", E.eloSkillCurrent(elf).perception === 10);
@@ -159,7 +160,7 @@ while (E.eloRank(elf) < 10) {
 test("si arriva al Rango 10", E.eloRank(elf) === 10);
 test("dal Rango 10 non si sale", E.eloChoicesRankUp(elf) === null && E.eloRankUp(elf, { skill: ["bow"] }) === null);
 
-/* Il titolo: tre STAT diverse fanno Wayfarer, tre volte la stessa no. */
+/* The title: three different STATs make a Wayfarer, the same one three times does not. */
 const title = (...stat) => E.ELO_TITLES[E.eloTitle({ progress: stat.map(s => ({ stat: s })) })];
 test("tre STAT diverse: Wayfarer", title("int", "ref", "dex") === "Wayfarer");
 test("CORPO tre volte: Barkshield", title("body", "body", "body") === "Barkshield");

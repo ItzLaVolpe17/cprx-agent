@@ -1,10 +1,10 @@
 /**
- * Prova la corsa di Roach Race fuori da Foundry: che lo stesso seme dia la
- * stessa corsa su ogni client, che la gara finisca, che i bot cambino di
- * numero, che le puntate tardive non contino.
+ * Tests the Roach Race outside Foundry: that the same seed gives the same
+ * race on every client, that the race ends, that the bots change in
+ * number, that late bets do not count.
  *
- * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`check-source.cjs`) e si eseguono quelle.
+ * Like the other checks it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and those are run.
  *
  *     node check-roach.cjs
  */
@@ -69,7 +69,7 @@ function test(name, condition, detail = "") {
   console.error(`FALLITO  ${name}${detail ? ` — ${detail}` : ""}`);
 }
 
-/* --- la stessa corsa dappertutto --------------------------------------- */
+/* --- the same race everywhere ------------------------------------------ */
 
 const a = R.trackRoach("seed-one");
 R.TRACKS_ROACH.clear();
@@ -113,14 +113,14 @@ for (let i = 0; i < 400; i++) {
   if (p.bot.some(x => x.roach < 0 || x.roach >= p.scarafaggi.length)) test(`round-${i}: la rete punta in pista`, false);
 }
 
-// Una gara deve durare abbastanza da guardarla e non tanto da annoiare.
+// A race must last long enough to watch and not so long it bores.
 const secondsMax = max * R.ROACH_STEP / 1000;
 const secondsMin = min * R.ROACH_STEP / 1000;
 test("la gara piu' lunga sta sotto il minuto", secondsMax < 60, `${secondsMax}s`);
 test("la gara piu' corta dura almeno dieci secondi", secondsMin >= 10, `${secondsMin}s`);
 test("il totale al via cambia da una corsa all'altra", totalsToAway.size >= 20, `${totalsToAway.size} totali diversi`);
 
-/* --- la rete che punta durante l'attesa --------------------------------- */
+/* --- the network betting during the wait -------------------------------- */
 
 const waiting = { created: 0, start: 60000, seed: "seed-one" };
 const meta = R.countBetsRoach(waiting, [], 30000);
@@ -156,16 +156,16 @@ test("fra due passi si interpola",
 const bets = R.betsRoach(race, [
   { actorId: "A", roach: 1, when: 2000 },
   { actorId: "A", roach: 3, when: 50000 },           // ha cambiato idea
-  { actorId: "B", roach: 2, when: 61000 + 2999 },    // al limite della tolleranza
+  { actorId: "B", roach: 2, when: 61000 + 2999 },    // at the edge of the tolerance
   { actorId: "C", roach: 0, when: 61000 + 3000 },    // troppo tardi
-  { roach: 4, when: 3000 }                             // senza attore: scartata
+  { roach: 4, when: 3000 }                             // no actor: thrown away
 ]);
 test("una puntata per attore", bets.length === 2, JSON.stringify(bets));
 test("vale l'ultima scelta", bets.find(p => p.actorId === "A")?.roach === 3);
 test("tolleranza sugli orologi", bets.some(p => p.actorId === "B"));
 test("dopo il via non conta", !bets.some(p => p.actorId === "C"));
 
-/* --- quale corsa si mostra -------------------------------------------------- */
+/* --- which race is shown ---------------------------------------------------- */
 
 const old = { id: "v", seed: "seed-two", created: 0, start: 100 };
 const fresh = { id: "n", seed: "seed-three", created: 500, start: 60500 };

@@ -1,12 +1,12 @@
 /**
- * Prova il Quartier Generale fuori da Foundry, contro le regole del DLC
- * «Non c'e' Posto Come Casa»: i PMQG della squadra, le dodici migliorie da
- * 40 con un potenziamento (la Riduzione per letto, il Sostegno fino a
- * dieci), i punti che non tornano, la Postazione di Lavoro, l'affitto una
- * categoria piu' in basso e i livelli del Sostegno che si rimpiazzano.
+ * Tests the Headquarters outside Foundry, against the rules of the DLC
+ * "No Place Like Home": the team's HQ points, the twelve upgrades at 40
+ * with one boost (the Rent Reduction per bed, Morale Support up to ten),
+ * points that do not come back, the Workstation, rent one category lower
+ * and the Morale Support levels that replace each other.
  *
- * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`check-source.cjs`) e si esegue quelle.
+ * Like the other checks it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and those are run.
  *
  *     node check-hq.cjs
  */
@@ -50,7 +50,7 @@ function test(name, condition) {
 }
 const ora = { when: 1, world: 1 };
 
-/* --- il catalogo ------------------------------------------------------- */
+/* --- the catalog ------------------------------------------------------- */
 
 test("dodici migliorie", Object.keys(HQ_UPGRADES).length === 12);
 test("costano 40", HQ_COST === 40);
@@ -106,7 +106,7 @@ test("Sostegno a 9: restano 2 3 5 7 8 9",
   JSON.stringify(bonusMorale(9)) === JSON.stringify([2, 3, 5, 7, 8, 9]));
 test("Sostegno a 0: niente", bonusMorale(0).length === 0);
 
-/* --- togliere: i punti non tornano ------------------------------------- */
+/* --- removing: the points do not come back ----------------------------- */
 
 r = opHq(qg, { action: "remove", key: "garage", ora });
 test("togliere una miglioria non rimborsa", !("garage" in r.hq.upgrades) && r.hq.pmqg === qg.pmqg);
@@ -114,7 +114,7 @@ test("si toglie solo quello che c'e'", opHq(r.hq, { action: "remove", key: "gara
 test("togliere un potenziamento non rimborsa",
   opHq(qg, { action: "downgrade", key: "garage", ora }).hq.pmqg === qg.pmqg);
 
-/* --- la Postazione di Lavoro ------------------------------------------- */
+/* --- the Workstation --------------------------------------------------- */
 
 let corp = cleanHq({ pmqg: 200 });
 corp = opHq(corp, { action: "buy", key: "workstation", ora }).hq;
@@ -127,7 +127,7 @@ test("spendere in altro si puo', ma il membro se ne va",
 r = opHq(corp, { action: "buy", key: "workstation", ora });
 test("ricostruirla chiude la questione senza avviso", !r.error && !r.notice && !r.hq.workstationMissed);
 
-/* --- l'affitto una categoria piu' in basso ----------------------------- */
+/* --- rent one category lower --------------------------------------------- */
 
 const table = {
   cubicle: { fee: 200 }, conapt: { fee: 1000 },

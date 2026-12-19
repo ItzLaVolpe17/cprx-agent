@@ -1,10 +1,10 @@
 /**
- * Prova la formattazione delle note fuori da Foundry: che il testo del
- * giocatore arrivi sfuggito, che elenchi e caselle si chiudano, che spuntare
- * tocchi la riga giusta e nessun'altra.
+ * Tests note formatting outside Foundry: that the player's text arrives
+ * escaped, that lists and checkboxes close, that ticking touches the right
+ * row and no other.
  *
- * Come le altre verifiche **non ricopia niente**: le funzioni si estraggono
- * dal modulo (`check-source.cjs`) e si esegue quelle.
+ * Like the other checks it **copies nothing**: the functions are extracted
+ * from the module (`check-source.cjs`) and those are run.
  *
  *     node check-notes.cjs
  */
@@ -45,7 +45,7 @@ function test(name, condition) {
   console.error(`FALLITO  ${name}`);
 }
 
-/* --- quello che il giocatore scrive non diventa marcatura ------------- */
+/* --- what the player writes does not become markup -------------------- */
 
 const bad = formatNote('<img src=x onerror="alert(1)"> **<b>ciao</b>**\n- [ ] <script>x</script>');
 test("i tag scritti a mano arrivano sfuggiti", !/<img|<script|<b>/.test(bad));
