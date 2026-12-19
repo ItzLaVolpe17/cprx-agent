@@ -3849,7 +3849,6 @@
     "hbs: fatta, fatti, fatte, fatto -> done",
     "hbs: ricevuti, ricevute -> received",
     "hbs: motivo, causale -> reason",
-    "hbs: attivo, attivi -> active",
     "hbs: inviati, inviate, mandati -> sent",
     "hbs: acceso, accesa -> on",
     "hbs: attuali, corrente -> current",
@@ -3858,6 +3857,7 @@
     "hbs: installate, installata -> installed",
     "hbs: precedenti, precedente -> previous",
     "hbs: entrate, entrata -> income",
-    "hbs: prossimo, prossimi -> next"
+    "hbs: prossimo, prossimi -> next",
+    "hbs: attiva, attivo, attivi -> active"
   ]
 }
