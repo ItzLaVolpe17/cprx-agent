@@ -16,6 +16,9 @@ function registerPartials(Handlebars, root) {
   for (const file of fs.readdirSync(folder, { recursive: true }).sort()) {
     const relative = file.split(path.sep).join("/");
     if (!relative.includes("/") || !relative.endsWith(".hbs")) continue;
+    // The Agent's parts are templates Foundry renders itself (`PARTS`),
+    // not partials: `assembleAgent()` puts them together.
+    if (relative.startsWith("parts/")) continue;
     const name = `modules/cprx-agent/templates/${relative}`;
     Handlebars.registerPartial(name, fs.readFileSync(path.join(folder, file), "utf8"));
     names.push(name);
@@ -23,4 +26,38 @@ function registerPartials(Handlebars, root) {
   return names;
 }
 
-module.exports = { registerPartials };
+/** The Agent's parts, in the order Foundry draws them (`PARTS_ORDER`). */
+const PARTS = ["status", "banner", "screen", "dock"];
+
+/**
+ * The Agent window as Foundry draws it since Phase 2: the frame
+ * (`templates/phone.hbs`) with an empty place per part, and each part
+ * (`templates/parts/*.hbs`) put in its place with `data-application-part`
+ * on its root, as Foundry's own part replacement does. Returns a function
+ * of the context, like `Handlebars.compile()`.
+ *
+ * `{ bare: true }` leaves the parts' wrappers out: check.cjs uses it to
+ * compare with the single template the window had before.
+ */
+function assembleAgent(Handlebars, root, { bare = false } = {}) {
+  const read = (name) => fs.readFileSync(path.join(root, "templates", name), "utf8");
+  const frame = Handlebars.compile(read("phone.hbs"));
+  const parts = Object.fromEntries(PARTS.map(id => {
+    let text = read(`parts/${id}.hbs`);
+    if (bare) {
+      text = text.replace(/^<div class="agent-part [^"]*">\n/m, "").replace(/<\/div>\n$/, "");
+    }
+    return [id, Handlebars.compile(text)];
+  }));
+  return (context) => {
+    let html = frame(context);
+    for (const id of PARTS) {
+      let part = parts[id](context).trim();
+      if (!bare) part = part.replace(/^<div class="agent-part ([^"]*)">/, `<div class="agent-part $1" data-application-part="${id}">`);
+      html = html.replace(`<div data-application-part="${id}"></div>`, () => part);
+    }
+    return html;
+  };
+}
+
+module.exports = { registerPartials, assembleAgent, PARTS };

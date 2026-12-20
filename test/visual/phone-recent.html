@@ -21,10 +21,13 @@
     <i class="agent-notch-eye"></i>
   </div>
 
+  <div class="agent-wallpaper" aria-hidden="true" hidden style="background-image: url('modules/cprx-agent/assets/wallpapers/dangergal.jpg')"></div>
+  <div class="agent-wallpaper-veil" aria-hidden="true" hidden></div>
 
   <div class="agent-glass" aria-hidden="true"></div>
   <div class="agent-sweep" aria-hidden="true"></div>
 
+  <div class="agent-part agent-part-status" data-application-part="status">
   <div class="agent-status">
     <span class="agent-time" data-clock>--:--</span>
     <i class="agent-slash" aria-hidden="true"></i>
@@ -38,13 +41,16 @@
     <span class="agent-battery" aria-hidden="true"><b></b></span>
   </div>
 
-
+</div>
+  <div class="agent-part agent-part-banner" data-application-part="banner">
+</div>
 
   <div class="agent-boot" aria-hidden="true">
     <span class="agent-boot-text">Welcome back, Zero</span>
     <span class="agent-boot-bar"></span>
   </div>
 
+  <div class="agent-part agent-part-screen" data-application-part="screen">
 
 
 
@@ -127,7 +133,7 @@
 
 
 
-    <nav class="agent-tabs-bottom">
+    <nav class="agent-tabs-bottom" data-motion-tabs>
       <button type="button" class="agent-tab-bottom "
               data-action="phoneSheet" data-sheet="favorites">
         <i class="fa-solid fa-star"></i>
@@ -178,7 +184,9 @@
 
 
 
+</div>
 
+  <div class="agent-part agent-part-dock" data-application-part="dock">
   <nav class="agent-dock">
     <button type="button" class="agent-dock-tile active"
             data-action="openApp" data-app="phone"
@@ -213,6 +221,7 @@
       
     </button>
   </nav>
+</div>
 
   <span class="agent-handle-bar" aria-hidden="true"></span>
 </div>

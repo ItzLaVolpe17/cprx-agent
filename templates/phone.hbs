@@ -1,4 +1,8 @@
-{{!-- The phone's body. Foundry's window has no frame here
+{{!-- Part `frame` (Phase 2): the phone's body, drawn on the first render and
+      again only when the name, the wallpaper or the scan lines change. The
+      other four parts go into its empty places, below.
+
+      The phone's body. Foundry's window has no frame here
       (`frame: false`), so the grip and the close button are the tag
       above: without them the window neither moves nor closes.
 
@@ -23,7 +27,8 @@
 
 {{!-- The app's key sits on the shell: from there the stylesheet gives
       every app its own tint and header, without every block having to
-      mark itself. --}}
+      mark itself. The frame is drawn once: when the App changes,
+      `_syncShell()` rewrites the class and `--app-brand` in place. --}}
 <div class="agent-shell app-{{appCurrent}}"{{#if appBrand}} style="--app-brand: {{appBrand}}"{{/if}}>
 
   <div class="agent-notch" aria-hidden="true">
@@ -37,65 +42,25 @@
 
         It shows **only** on home and on the lock glass: inside an app
         there is a full-screen application, and a photo under a bank
-        statement is noise. The check is here and not in the CSS because
-        several apps repaint the screen background themselves, and each
-        would win over a generic rule. --}}
-  {{#if wallpaperVisible}}
-  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('{{wallpaper}}')"></div>
-  <div class="agent-wallpaper-veil" aria-hidden="true"></div>
+        statement is noise. The check is not in the CSS because several
+        apps repaint the screen background themselves, and each would win
+        over a generic rule. Since Phase 2 the frame is not redrawn when the
+        view changes: the wallpaper stays in the markup and `_syncShell()`
+        turns `hidden` on and off. --}}
+  {{#if wallpaper}}
+  <div class="agent-wallpaper" aria-hidden="true"{{#unless wallpaperVisible}} hidden{{/unless}} style="background-image: url('{{wallpaper}}')"></div>
+  <div class="agent-wallpaper-veil" aria-hidden="true"{{#unless wallpaperVisible}} hidden{{/unless}}></div>
   {{/if}}
 
   {{!-- Scan lines: they sit above everything and do not catch the mouse. --}}
   <div class="agent-glass" aria-hidden="true"></div>
   {{#if scanlines}}<div class="agent-sweep" aria-hidden="true"></div>{{/if}}
 
-  {{!-- The bars, the notches, the «5G» and the battery are declared
-        decoration: the Agent measures neither signal nor charge, and a
-        fake number next to a real one makes you doubt both. --}}
-  <div class="agent-status">
-    <span class="agent-time" data-clock>--:--</span>
-    <i class="agent-slash" aria-hidden="true"></i>
-    <span class="agent-network">CITINET</span>
-    <span class="agent-light" aria-hidden="true"></span>
-    <span class="agent-os"></span>
-    {{#if gps}}<span class="agent-gps" title="{{localize 'CPRX.TrackingGps'}}"><i class="fa-solid fa-location-crosshairs"></i></span>{{/if}}
-    <span class="agent-notches" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
-    <span class="agent-strip" aria-hidden="true">5G</span>
-    <i class="agent-slash" aria-hidden="true"></i>
-    <span class="agent-battery" aria-hidden="true"><b></b></span>
-  </div>
-
-  {{!-- A call sent to the background: this banner remains, and from here
-        you go back in. It sits outside every view, so it reads from the
-        common context. --}}
-  {{#if callBar}}
-  <button type="button" class="agent-call-banner" data-action="callOpen">
-    <i class="fa-solid {{#if callBar.group}}fa-users{{else}}fa-phone{{/if}}"></i>
-    <span class="agent-call-banner-name">{{callBar.name}}</span>
-    <span class="agent-call-banner-duration" data-duration>{{callBar.durationText}}</span>
-  </button>
-  {{/if}}
-
-  {{!-- The notification banner: it drops from the top and sits above the
-        screen, so it shows inside an app too. The context sets it only
-        when something is unread and the phone is unlocked: the views that
-        cover the whole screen leave earlier. --}}
-  {{#if banner}}
-  <button type="button" class="agent-banner {{banner.genre}}" data-action="bannerOpen"
-          data-number="{{banner.number}}" data-when="{{banner.when}}"
-          {{#if banner.email}}data-email="{{banner.email}}"{{/if}}>
-    <i class="{{banner.icon}} agent-banner-icon"></i>
-    <span class="agent-banner-text">
-      <span class="agent-banner-row">
-        <b class="agent-banner-name">{{banner.title}}</b>
-        <span class="agent-banner-app">{{banner.app}}</span>
-      </span>
-      <span class="agent-banner-body">{{banner.text}}</span>
-    </span>
-    <span class="agent-banner-close" data-action="bannerClose" data-when="{{banner.when}}"
-          title="{{localize 'CPRX.Close'}}"><i class="fa-solid fa-xmark"></i></span>
-  </button>
-  {{/if}}
+  {{!-- The parts (Phase 2) go into these places: Foundry finds each by its
+        `data-application-part` and puts the part there. They keep the
+        order the markup always had: status bar, banner, boot, view, dock. --}}
+  <div data-application-part="status"></div>
+  <div data-application-part="banner"></div>
 
   {{!-- The greeting lives here, in the boot: in the status bar it was cut
         after three words and nobody read it. --}}
@@ -104,167 +69,9 @@
     <span class="agent-boot-bar"></span>
   </div>
 
-  {{!-- ========================= FIRST BOOT ========================= --}}
-  {{!-- A new phone asks. Five steps, and each step is a piece of a screen
-        that already exists (Settings and House) asked once instead of
-        left to be found.
+  <div data-application-part="screen"></div>
 
-        The theme and wallpaper buttons are the real ones: they write at
-        once, and here they are only shown. --}}
-{{> "modules/cprx-agent/templates/phone/setup.hbs"}}
-
-  {{!-- ========================= LOCK SCREEN ======================== --}}
-{{> "modules/cprx-agent/templates/phone/lock.hbs"}}
-
-  {{!-- ============================ HOME ============================ --}}
-  {{!-- Three pages side by side inside a track that slides horizontally.
-        The container never scrolls vertically: the page does. --}}
-{{> "modules/cprx-agent/templates/phone/home.hbs"}}
-
-  {{!-- ============================= BANK ============================ --}}
-{{> "modules/cprx-agent/templates/phone/bank.hbs"}}
-
-  {{!-- ============================= HOUSING ========================= --}}
-{{> "modules/cprx-agent/templates/phone/housing.hbs"}}
-
-  {{!-- =============================== HQ ============================== --}}
-  {{!-- The crew's Headquarters, from the DLC «Non c'è Posto Come Casa».
-        The HQIP balance belongs to the crew and the master keeps it: from
-        here you propose a purchase, and say whether you live there. --}}
-{{> "modules/cprx-agent/templates/phone/hq.hbs"}}
-
-  {{!-- ========================== CORP LINK ========================== --}}
-  {{!-- The employee portal. **Nothing is written in here**: the
-        Corporation and badge level are assigned by the master from the
-        console, notices, access areas and gigs live in the company
-        archive. The only tab that does not read the archive is benefits,
-        derived from where they already live. --}}
-{{> "modules/cprx-agent/templates/phone/corp.hbs"}}
-
-  {{!-- ========================= REPUTATION ========================== --}}
-{{> "modules/cprx-agent/templates/phone/reputation.hbs"}}
-
-  {{!-- ========================== CALENDAR =========================== --}}
-{{> "modules/cprx-agent/templates/phone/calendar.hbs"}}
-
-  {{!-- ========================== APP STORE ========================= --}}
-{{> "modules/cprx-agent/templates/phone/appStore.hbs"}}
-
-  {{!-- ====================== INSTALLED APP ========================= --}}
-{{> "modules/cprx-agent/templates/phone/installed.hbs"}}
-
-  {{!-- ========================== AGENT BURNT ======================== --}}
-{{> "modules/cprx-agent/templates/phone/destroyed.hbs"}}
-
-  {{!-- ============================ CALL ============================= --}}
-{{> "modules/cprx-agent/templates/phone/call.hbs"}}
-
-  {{!-- ============================ MESSAGES ========================= --}}
-{{> "modules/cprx-agent/templates/phone/messages.hbs"}}
-
-  {{!-- ========================== CONVERSATION ======================= --}}
-{{> "modules/cprx-agent/templates/phone/conversation.hbs"}}
-
-  {{!-- ========================== NEW GROUP ========================= --}}
-{{> "modules/cprx-agent/templates/phone/newGroup.hbs"}}
-
-  {{!-- ============================ PHONE ============================ --}}
-{{> "modules/cprx-agent/templates/phone/phone.hbs"}}
-
-  {{!-- ======================== DIGITAL GLADIATOR ==================== --}}
-{{> "modules/cprx-agent/templates/phone/gladiator.hbs"}}
-
-  {{!-- ============================== 4TIFY ========================== --}}
-{{> "modules/cprx-agent/templates/phone/fortify.hbs"}}
-
-  {{!-- =============================== NCPD ========================= --}}
-{{> "modules/cprx-agent/templates/phone/ncpd.hbs"}}
-
-  {{!-- ============================= MEDSCAN ======================== --}}
-{{> "modules/cprx-agent/templates/phone/medscan.hbs"}}
-
-  {{!-- ============================ ZIGGURAT ======================== --}}
-{{> "modules/cprx-agent/templates/phone/ziggurat.hbs"}}
-
-  {{!-- ============================ SHOP ============================ --}}
-{{> "modules/cprx-agent/templates/phone/shop.hbs"}}
-
-  {{!-- ========================= SETTINGS =========================== --}}
-{{> "modules/cprx-agent/templates/phone/settings.hbs"}}
-
-  {{!-- ===================== LISTS AND FORMS ======================== --}}
-  {{!-- ==================== ASK ALEX ANYTHING ======================= --}}
-{{> "modules/cprx-agent/templates/phone/alex.hbs"}}
-
-  {{!-- ============================= ZPOST =========================== --}}
-{{> "modules/cprx-agent/templates/phone/zpost.hbs"}}
-
-  {{!-- ============================ GARDEN ========================== --}}
-{{> "modules/cprx-agent/templates/phone/garden.hbs"}}
-
-  {{!-- ============================ BANGME! ========================= --}}
-{{> "modules/cprx-agent/templates/phone/bangme.hbs"}}
-
-  {{!-- ============================ HUSTOOL ========================= --}}
-{{> "modules/cprx-agent/templates/phone/hustool.hbs"}}
-
-  {{!-- ========================== ROACH RACE ======================== --}}
-{{> "modules/cprx-agent/templates/phone/roach.hbs"}}
-
-  {{!-- =========================== WATCHBOX ========================= --}}
-{{> "modules/cprx-agent/templates/phone/watchbox.hbs"}}
-
-  {{!-- ========================= BRAINWASHER ======================== --}}
-{{> "modules/cprx-agent/templates/phone/brainwasher.hbs"}}
-
-  {{!-- ========================== ELFTRACKER ======================== --}}
-  {{!-- Elflines Online with the rulebook's rules: an elf is a Cyberpunk
-        RED character without a Role, Rank 0 to 10. Creation keeps a live
-        count (`data-elo-create`), the rest is a sheet with four tabs. --}}
-{{> "modules/cprx-agent/templates/phone/elflines.hbs"}}
-
-  {{!-- =========================== BIG IAAA ========================= --}}
-{{> "modules/cprx-agent/templates/phone/bigIaaa.hbs"}}
-
-  {{!-- ======================= NETWATCH SENTINEL ==================== --}}
-{{> "modules/cprx-agent/templates/phone/sentinel.hbs"}}
-
-  {{!-- ====================== ZIGGURAT PATCH PRO =================== --}}
-{{> "modules/cprx-agent/templates/phone/patchpro.hbs"}}
-
-  {{!-- ====================== BRAINDANCE PLAYER ==================== --}}
-  {{!-- The player. The library is the shared archive filtered on your own
-        number: nothing is written here, as in the NCPD. The sensory
-        filters are labels: they end up in the chat card, and what they
-        mean is for the table to decide. --}}
-{{> "modules/cprx-agent/templates/phone/braindance.hbs"}}
-
-  {{!-- =========================== GIGS ============================= --}}
-{{> "modules/cprx-agent/templates/phone/jobs.hbs"}}
-
-{{> "modules/cprx-agent/templates/phone/list.hbs"}}
-
-{{> "modules/cprx-agent/templates/phone/note.hbs"}}
-
-{{> "modules/cprx-agent/templates/phone/form.hbs"}}
-
-  {{!-- The dock: four fixed tiles under the screen, as on a phone. It
-        sits outside the view blocks, so it reads from the common context:
-        the same rule as the status bar. --}}
-  {{#if dock}}
-  <nav class="agent-dock">
-    {{#each dock}}
-    <button type="button" class="agent-dock-tile {{#if this.active}}active{{/if}}"
-            data-action="openApp" data-app="{{this.app}}"
-            {{#if this.sheet}}data-sheet="{{this.sheet}}"{{/if}}
-            title="{{this.label}}">
-      <i class="{{this.icon}}"></i>
-      <span>{{this.label}}</span>
-      {{#if this.count}}<b class="agent-count">{{this.count}}</b>{{/if}}
-    </button>
-    {{/each}}
-  </nav>
-  {{/if}}
+  <div data-application-part="dock"></div>
 
   <span class="agent-handle-bar" aria-hidden="true"></span>
 </div>

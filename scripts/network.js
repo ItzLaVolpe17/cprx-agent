@@ -14,6 +14,10 @@ import {
 import {
   readEntries
 } from "./data.js";
+import {
+  motionMode
+} from "./motion.js";
+
 /* --- numbers -------------------------------------------------------- */
 
 export function prefixNumbers() {
@@ -108,6 +112,21 @@ export function applyThemeTo(element) {
   const accent = (game.settings.get(MODULE, "accent") ?? "").trim();
   if (/^#[0-9a-fA-F]{6}$/.test(accent)) element.style.setProperty("--agent-accent", accent);
   else element.style.removeProperty("--agent-accent");
+}
+
+/**
+ * The motion mode on a window's root: `motion-full`, `motion-reduced` or
+ * `motion-off`, from the client setting and the OS preference
+ * (`motionMode()`). Like the theme it works only on the root, and both
+ * windows call it at every render; the stylesheet and the transitions read
+ * nothing else.
+ */
+export function applyMotionTo(element) {
+  if (!element) return;
+  const reduced = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const mode = motionMode(game.settings.get(MODULE, "animations"), reduced);
+  element.classList.remove("motion-full", "motion-reduced", "motion-off");
+  element.classList.add(`motion-${mode}`);
 }
 
 /** Users who must see the message: the GMs plus the owners involved. */

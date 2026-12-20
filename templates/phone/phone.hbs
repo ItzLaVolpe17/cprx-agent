@@ -211,7 +211,7 @@
     {{/if}}
 
     {{!-- The four bottom tabs, as on a phone. --}}
-    <nav class="agent-tabs-bottom">
+    <nav class="agent-tabs-bottom" data-motion-tabs>
       {{#each phoneSheets}}
       <button type="button" class="agent-tab-bottom {{#if this.active}}active{{/if}}"
               data-action="phoneSheet" data-sheet="{{this.key}}">

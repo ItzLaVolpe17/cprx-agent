@@ -156,7 +156,7 @@ export const methods = {
       for (const node of this.element.querySelectorAll("[data-catalog-done]")) node.textContent = String(doneCount);
       for (const node of this.element.querySelectorAll("[data-catalog-totals]")) node.textContent = String(totals);
       for (const node of this.element.querySelectorAll("[data-catalog-bar]")) {
-        node.style.setProperty("--full", `${totals ? Math.round(doneCount / totals * 100) : 0}%`);
+        node.style.setProperty("--fill", totals ? (doneCount / totals).toFixed(3) : "0");
       }
     }, 250);
   },

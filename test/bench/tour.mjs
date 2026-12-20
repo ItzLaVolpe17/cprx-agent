@@ -56,8 +56,9 @@ Handlebars.registerHelper("localize", (key, options) => {
   return Object.keys(data).length ? game.i18n.format(key, data) : game.i18n.localize(key);
 });
 const read = (name) => fs.readFileSync(path.join(ROOT, "templates", name), "utf8");
-require("../partials.cjs").registerPartials(Handlebars, ROOT);
-const templateAgent = Handlebars.compile(read("phone.hbs"));
+const { registerPartials, assembleAgent } = require("../partials.cjs");
+registerPartials(Handlebars, ROOT);
+const templateAgent = assembleAgent(Handlebars, ROOT);
 const templateMaster = Handlebars.compile(read("console.hbs"));
 
 /* --- the views ----------------------------------------------------------- */

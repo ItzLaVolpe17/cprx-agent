@@ -9,7 +9,8 @@
     "check-time": "node check-time.cjs",
     "snapshot": "node check.cjs --snapshot",
     "bench": "node test/bench/bench.mjs",
-    "bench:snapshot": "node test/bench/bench.mjs --snapshot"
+    "bench:snapshot": "node test/bench/bench.mjs --snapshot",
+    "bench:motion": "node test/bench/bench.mjs --only-html && node test/bench/motion.mjs"
   },
   "devDependencies": {
     "@fontsource/rajdhani": "5.1.0",

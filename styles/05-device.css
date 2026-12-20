@@ -120,7 +120,7 @@
 
 .cprx-agent .agent-shell button.agent-dock-tile.active { color: var(--agent-accent); }
 
-.cprx-agent .agent-dock-tile i { font-size: 1rem; }
+.cprx-agent .agent-dock-tile i { font-size: 1rem; transition: transform 150ms ease-out; }
 
 .cprx-agent .agent-dock-tile span {
   font-family: var(--agent-mono);

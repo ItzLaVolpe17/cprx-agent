@@ -329,6 +329,12 @@
   color: var(--agent-text);
 }
 
+/* The Agent's parts (Phase 2) are wrappers, not boxes: the shell is a flex
+   column and lays out what is inside them — status bar, view, dock — as if
+   the wrappers were not there. A part with a box of its own would become
+   one flex item holding three, and every height in the phone would move. */
+.cprx-agent .agent-part { display: contents; }
+
 /* There used to be an accent line on the shell's top edge here. It made sense
    when the shell was the content of a window; now that the phone
    is drawn, no phone has a colored line above the screen,
@@ -757,7 +763,6 @@
   color: var(--agent-text);
   cursor: pointer;
   line-height: normal;
-  transition: transform 160ms ease;
 }
 
 /* The rounded square: a gradient of the App's tint on a dark background, and an
@@ -783,7 +788,7 @@
       color-mix(in srgb, var(--app-tint, var(--agent-accent)) 15%, transparent),
       color-mix(in srgb, var(--agent-panel) 86%, transparent));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-tint, var(--agent-accent)) 30%, transparent);
-  transition: box-shadow 160ms ease;
+  transition: box-shadow 160ms ease, transform 150ms ease-out;
 }
 
 .cprx-agent .agent-icon i {
@@ -791,7 +796,11 @@
   color: var(--app-tint, var(--agent-accent));
 }
 
-.cprx-agent .agent-shell button.agent-icon:hover { transform: translateY(-2px); }
+/* The press-down (Phase 2): the plate sinks while the finger is on it,
+   before the App opens. A hover is only a colour now — the tile no longer
+   lifts — and a disabled tile does not press. */
+.cprx-agent .agent-shell button.agent-icon:not(:disabled):active .agent-icon-plate,
+.cprx-agent .agent-shell button.agent-dock-tile:not(:disabled):active > i { transform: scale(0.96); }
 
 /* The glow goes through `filter` and not `box-shadow`: with the `clip-path` on the
    plate an outer shadow would be cut away and not show. */
@@ -1199,7 +1208,6 @@
   display: block;
   height: 100%;
   background: var(--app-tint, var(--agent-accent));
-  transition: width 300ms ease;
 }
 
 /* A screen's main button: solid, rounded, as wide as the

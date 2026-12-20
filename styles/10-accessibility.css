@@ -2,27 +2,52 @@
    Accessibility
    ===================================================================== */
 
+/* --- motion ---------------------------------------------------------
+   Since Phase 2 one class on the window's root decides how much moves:
+   `motion-full`, `motion-reduced` or `motion-off` (`applyMotionTo()`),
+   from the client setting "Animations" and the OS preference. The OS no
+   longer has a block of its own here: asking for reduced motion turns
+   "full" into "reduced" in the code, so both windows obey one rule.
+
+   **The module's only `!important`.** One rule has to beat every
+   animation and transition in eighteen sheets, whatever their weight
+   (trap 4): without it a new rule somewhere would quietly move again.
+
+   - reduced: nothing moves and nothing loops; colours and opacity still
+     ease, and the transitions in `transitions.js` become short fades;
+   - off: nothing animates at all, which also helps slow machines. */
+.cprx-agent.motion-reduced *,
+.cprx-agent.motion-reduced *::before,
+.cprx-agent.motion-reduced *::after {
+  animation: none !important;
+  transition-property: opacity, color, background-color, border-color, box-shadow !important;
+}
+
+/* Not the root itself: Foundry's `close()` and `minimize()` wait for the
+   window's own transitions, and without them they wait a whole second. */
+.cprx-agent.motion-off *,
+.cprx-agent.motion-off *::before,
+.cprx-agent.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The boot is a splash that hides itself with an animation: without the
+   animation it would stay up until the timer takes `in-boot` away. The
+   unlock flash is a layer of solid accent that only its animation fades:
+   without it the screen would be one colour until `in-unlock` goes. The
+   sweep is a layer that only exists to move. */
+.cprx-agent:is(.motion-reduced, .motion-off).in-boot .agent-boot { display: none; }
+.cprx-agent:is(.motion-reduced, .motion-off).in-unlock .agent-shell::after { display: none; }
+.cprx-agent:is(.motion-reduced, .motion-off) .agent-sweep { display: none; }
+
+/* The outside button lives on Foundry's page, not in the window: no
+   motion class reaches it, so it keeps the OS preference. */
 @media (prefers-reduced-motion: reduce) {
-  .cprx-agent .agent-icon-plate,
-.cprx-agent .agent-entry,
-.cprx-agent .agent-entry-actions,
-.cprx-agent .agent-track,
-.cprx-agent .agent-dot-page span,
-/* v12-weight */
-#cprx-agent-button.cprx-button { transition: none; }
-
-  .cprx-agent .agent-icon:hover .agent-icon-plate { transform: none; }
-  .cprx-agent.in-boot .agent-boot { display: none; }
-  .cprx-agent.in-boot .agent-boot-bar::after { animation: none; }
-
-  /* The sweep and the light are the two things that move by themselves. */
-  .cprx-agent .agent-sweep { display: none; }
-  .cprx-agent .agent-light { animation: none; }
-  .cprx-agent .agent-banner { animation: none; }
-  .cprx-agent .agent-watch-cell.on { animation: none; }
+  /* v12-weight */
+  #cprx-agent-button.cprx-button { transition: none; }
 }
 
 /* The banner drops once only: on later redraws it stays still, otherwise
    every entry the postman archived made it fall again. */
 .cprx-agent .agent-shell button.agent-banner.stop { animation: none; }
-

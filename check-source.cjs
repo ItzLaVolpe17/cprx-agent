@@ -16,7 +16,7 @@ const path = require("path");
 
 /** The order of the pieces. A new file in scripts/ is added here. */
 const PIECES = [
-  "common.js", "network.js", "npcs.js", "bank.js", "hiding.js", "clock.js",
+  "common.js", "motion.js", "network.js", "npcs.js", "bank.js", "hiding.js", "clock.js",
   "groups.js", "archive.js", "postman.js", "traffic.js", "zpost.js",
   "calls.js", "ncpd.js", "cards.js", "character.js", "setup.js",
   "backup.js", "item.js", "housing.js", "hq.js", "month.js", "corp.js",

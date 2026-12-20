@@ -126,6 +126,9 @@ export const methods = {
         .some(v => v.number && normalizeNumber(v.number) === number),
       empty: !conversation,
       entries: (conversation?.entries ?? []).map(v => ({
+        // The id lets the window tell a new bubble from one already shown:
+        // only the new one rises (`newEntries()`).
+        id: v.idEntry,
         outgoing: v.outgoing,
         call: v.type === TYPE.CALL,
         image: v.type === TYPE.SMS ? (v.image ?? "") : "",
@@ -170,6 +173,9 @@ export const methods = {
         .join(", "),
       howManyMembers: members.length,
       entries: (conversation?.entries ?? []).map(v => ({
+        // The id lets the window tell a new bubble from one already shown:
+        // only the new one rises (`newEntries()`).
+        id: v.idEntry,
         outgoing: v.outgoing,
         call: false,
         sender: v.outgoing ? "" : this._nameFromNumber(v.from, v.fromName),

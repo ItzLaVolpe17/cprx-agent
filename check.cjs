@@ -38,7 +38,6 @@ function loadHandlebars() {
 const Handlebars = loadHandlebars();
 
 const ROOT = __dirname;
-const source = fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8");
 const it = JSON.parse(fs.readFileSync(path.join(ROOT, "lang/it.json"), "utf8"));
 
 const absent = new Set();
@@ -90,7 +89,7 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
   }
 }
 
-const template = Handlebars.compile(source);
+const template = require("./test/partials.cjs").assembleAgent(Handlebars, ROOT);
 
 const base = {
   nameActor: "Zero", image: "a.png", canWrite: true, userIsGm: true,
@@ -718,7 +717,7 @@ const views = {
   viewConversation: {
     numberOther: "555-0001", keyThread: "555-0001",
     reachable: true, inContacts: false, empty: false, hidden: false,
-    entries: [{ outgoing: true, call: false, text: "hello", time: "21:04" }]
+    entries: [{ id: "e1", outgoing: true, call: false, text: "hello", time: "21:04" }]
   },
   /* A money request in the thread: open it carries "Pay", closed it says so. */
   viewConversationRequest: {
@@ -2607,6 +2606,194 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
     if (made.test(code)) continue;
     errors += 1;
     console.log(`BROKEN the template reads ${name}, which no script produces`);
+  }
+}
+
+// Phase 2: the motion setting. Every animation obeys one class on the
+// window's root (`motion-full`, `motion-reduced`, `motion-off`), set from
+// the client setting and the OS preference: the stylesheet has no
+// `prefers-reduced-motion` block of its own for the window any more.
+{
+  for (const lang of ["it", "en"]) {
+    const texts = JSON.parse(fs.readFileSync(path.join(ROOT, `lang/${lang}.json`), "utf8"));
+    for (const key of ["SettingAnimations", "SettingAnimationsNote", "AnimationsFull", "AnimationsReduced", "AnimationsOff"]) {
+      if (!texts[`CPRX.${key}`]) {
+        errors += 1;
+        console.log(`BROKEN lang/${lang}.json lacks CPRX.${key}`);
+      }
+    }
+  }
+  const access = fs.readFileSync(path.join(ROOT, "styles/10-accessibility.css"), "utf8");
+  const off = /\.cprx-agent\.motion-off[^{]*\{[^}]*animation:\s*none\s*!important;[^}]*transition:\s*none\s*!important;/;
+  if (!off.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: .cprx-agent.motion-off does not stop every animation and transition");
+  }
+  // The window's root keeps Foundry's own transitions: `close()` and
+  // `minimize()` wait for them, and without them they wait a second.
+  if (/\.cprx-agent\.motion-off\s*[,{]/.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: the off rule hits the window's root, and Foundry's close and minimize wait for its transitions");
+  }
+  // Without its animation the unlock flash is a solid accent layer: in
+  // reduced and off it must not show at all.
+  if (!/\.cprx-agent:is\(\.motion-reduced, \.motion-off\)\.in-unlock \.agent-shell::after\s*\{\s*display:\s*none;/.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: in reduced and off the unlock flash still covers the screen");
+  }
+  if (!/\.cprx-agent\.motion-reduced[^{]*\{[^}]*animation:\s*none\s*!important;/.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: .cprx-agent.motion-reduced does not stop the animations");
+  }
+  for (const m of access.matchAll(/@media\s*\(prefers-reduced-motion[^{]*\{([\s\S]*?)\n\}/g)) {
+    if (/(^|[\s,])\.cprx-agent/.test(m[1])) {
+      errors += 1;
+      console.log("BROKEN 10-accessibility.css: the window still has a prefers-reduced-motion block; the motion classes decide");
+    }
+  }
+  const boot = fs.readFileSync(path.join(ROOT, "scripts/agent.js"), "utf8");
+  if (!/register\(MODULE, "animations", \{[\s\S]*?default: "full"/.test(boot)) {
+    errors += 1;
+    console.log("BROKEN agent.js does not register the \"animations\" setting with default \"full\"");
+  }
+  for (const file of ["scripts/phone.js", "scripts/console.js"]) {
+    if (!/applyMotionTo\(this\.element\)/.test(fs.readFileSync(path.join(ROOT, file), "utf8"))) {
+      errors += 1;
+      console.log(`BROKEN ${file} does not apply the motion class in _onRender`);
+    }
+  }
+}
+
+// Phase 2: what may move. Only `transform` and `opacity` animate; a
+// transition may also ease a colour (the plan allows colour changes on
+// hover). Nothing lasts more than 300 ms, except the ambient loops and the
+// boot splash, which obey the motion setting. No hover lifts: a hover is a
+// colour change.
+{
+  const AMBIENT = ["agent-pulse", "agent-sweep", "agent-leave", "agent-charge",
+    "cprx-watch-flash", "cprx-ring-console", "agent-call-pulse"];
+  const TRANSITIONABLE = new Set(["transform", "opacity", "color", "background", "background-color",
+    "border-color", "box-shadow", "filter", "none"]);
+  const ms = (text) => [...text.matchAll(/(\d*\.?\d+)(ms|s)\b/g)]
+    .map(m => Number(m[1]) * (m[2] === "s" ? 1000 : 1));
+  const styleSheets = SHEETS.map(file => ({
+    file, text: fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, " "))
+  }));
+  const lineOf = (text, index) => text.slice(0, index).split("\n").length;
+  const broken = (file, line, what) => { errors += 1; console.log(`BROKEN ${file}:${line} ${what}`); };
+  const frames = new Set();
+  for (const { file, text } of styleSheets) {
+    for (const m of text.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?\})\s*\}/g)) {
+      frames.add(m[1]);
+      if (AMBIENT.includes(m[1])) continue;
+      for (const d of m[2].matchAll(/([\w-]+)\s*:/g)) {
+        if (!["transform", "opacity"].includes(d[1])) broken(file, lineOf(text, m.index), `@keyframes ${m[1]} animates ${d[1]}`);
+      }
+    }
+  }
+  for (const { file, text } of styleSheets) {
+    const flat = text.replace(/@keyframes\s+[\w-]+\s*\{[\s\S]*?\}\s*\}/g, k => k.replace(/[^\n]/g, " "));
+    for (const m of flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector = m[1].trim();
+      const line = lineOf(flat, m.index + m[1].length);
+      for (const d of m[2].matchAll(/(transition-property|transition|animation)\s*:\s*([^;]+)/g)) {
+        const value = d[2].replace(/!important/, "").trim();
+        if (d[1] === "animation") {
+          if (value === "none") continue;
+          const name = value.split(/\s+/).find(t => frames.has(t));
+          if (AMBIENT.includes(name)) continue;
+          if (ms(value).some(n => n > 300)) broken(file, line, `animation: ${value} lasts more than 300 ms`);
+          continue;
+        }
+        for (const part of value.split(/,(?![^(]*\))/)) {
+          const property = part.trim().split(/\s+/)[0];
+          if (!TRANSITIONABLE.has(property)) broken(file, line, `${d[1]}: ${value} moves ${property}`);
+        }
+        if (d[1] === "transition" && ms(value).some(n => n > 300)) broken(file, line, `transition: ${value} lasts more than 300 ms`);
+      }
+      if (/:hover/.test(selector) && /(^|[;\s])transform\s*:/.test(m[2])) broken(file, line, `${selector.replace(/\s+/g, " ")} moves on hover`);
+    }
+  }
+  if (!/\.agent-call\.incoming \.agent-call-round\s*\{[^}]*animation:\s*agent-call-pulse/.test(styleSheets.map(s => s.text).join(""))) {
+    errors += 1;
+    console.log("BROKEN the incoming call's circle does not pulse (.agent-call.incoming .agent-call-round)");
+  }
+}
+
+// Phase 2: the Agent window is a frame with four parts. The frame holds
+// one empty place per part and no view; each part renders a single root
+// (Foundry refuses a part with more); the screen part calls every view.
+{
+  const frameText = fs.readFileSync(path.join(ROOT, "templates/phone.hbs"), "utf8");
+  for (const id of ["status", "banner", "screen", "dock"]) {
+    const count = frameText.split(`<div data-application-part="${id}"></div>`).length - 1;
+    if (count !== 1) {
+      errors += 1;
+      console.log(`BROKEN templates/phone.hbs has ${count} places for the part ${id}, not one`);
+    }
+  }
+  if (/\{\{>\s*"modules\/cprx-agent\/templates\/phone\//.test(frameText)) {
+    errors += 1;
+    console.log("BROKEN templates/phone.hbs still calls views: they live in templates/parts/screen.hbs");
+  }
+  const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  const roots = (html) => {
+    let depth = 0;
+    let count = 0;
+    for (const m of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(\/?)([a-zA-Z][\w-]*)[^>]*?(\/?)>/g)) {
+      if (m[1]) { depth -= 1; continue; }
+      if (depth === 0) count += 1;
+      if (!VOID.has(m[2].toLowerCase()) && !m[3]) depth += 1;
+    }
+    return count;
+  };
+  for (const id of ["status", "banner", "screen", "dock"]) {
+    const part = Handlebars.compile(fs.readFileSync(path.join(ROOT, `templates/parts/${id}.hbs`), "utf8"));
+    for (const [label, context] of [["empty", {}], ["base", base], ["home", { ...base, viewHome: true }]]) {
+      const n = roots(part(context));
+      if (n !== 1) {
+        errors += 1;
+        console.log(`BROKEN templates/parts/${id}.hbs renders ${n} roots with the ${label} context, not one`);
+      }
+    }
+  }
+  const screenText = fs.readFileSync(path.join(ROOT, "templates/parts/screen.hbs"), "utf8");
+  const called = [...screenText.matchAll(/^\{\{> "modules\/cprx-agent\/templates\/(phone\/[\w-]+\.hbs)"\}\}$/gm)].map(m => m[1]);
+  const nested = new Set(partialsOnDisk.filter(p => p.includes("/templates/phone/"))
+    .flatMap(p => [...fs.readFileSync(path.join(ROOT, p.replace("modules/cprx-agent/", "")), "utf8")
+      .matchAll(/\{\{> "modules\/cprx-agent\/templates\/(phone\/[\w-]+\.hbs)"/g)].map(m => m[1])));
+  for (const p of partialsOnDisk.filter(q => q.includes("/templates/phone/"))) {
+    const short = p.replace("modules/cprx-agent/templates/", "");
+    const times = called.filter(c => c === short).length;
+    if (times !== 1 && !nested.has(short)) {
+      errors += 1;
+      console.log(`BROKEN templates/parts/screen.hbs calls ${short} ${times} times, not once`);
+    }
+  }
+}
+
+// Phase 2: what the transitions hold on to. A bubble carries its entry's
+// id, so only a new one rises; each App with tabs marks its tab bar once,
+// so the slide knows its direction and which blocks are the panel.
+{
+  const render = (name) => {
+    const { _forbidden, _without, _with, ...context } = views[name];
+    return template({ ...base, [name]: true, ...context });
+  };
+  if (!render("viewConversation").includes('data-entry="e1"')) {
+    errors += 1;
+    console.log("BROKEN the conversation's bubbles do not carry data-entry");
+  }
+  for (const name of ["viewPhone", "viewPhoneRecent", "viewCorpBoard", "viewCorpGigs", "viewPatchpro", "viewPatchproPublished"]) {
+    const count = render(name).split("data-motion-tabs").length - 1;
+    if (count !== 1) {
+      errors += 1;
+      console.log(`BROKEN ${name} marks ${count} tab bars with data-motion-tabs, not one`);
+    }
+  }
+  if (render("viewBank").includes("data-motion-tabs")) {
+    errors += 1;
+    console.log("BROKEN viewBank has a tab bar for the slide, but the Bank has no tabs");
   }
 }
 

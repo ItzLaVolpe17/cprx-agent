@@ -151,10 +151,8 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+  transition: background 120ms ease, color 120ms ease;
 }
-/* v12-weight */
-#cprx-agent-button.cprx-button--floating:hover { transform: scale(1.06); }
 /* v12-weight */
 #cprx-agent-button.cprx-button--floating.in-drag {
   cursor: grabbing;

@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phases 0, 1a and 1b done and released (`0.21.0`, manual round passed); Phase 1c done in code, versioned `0.21.1`, manual round pending. Written 2026-12-18 at the end of a design interview
+Status: Phases 0, 1a, 1b and 1c done and released (`0.21.1`, manual round passed); Phase 2 done (`0.22.0`, released when merged to `main`; manual round pending). Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -343,7 +343,8 @@ change"**, both bugs found by the new checks and listed in section 9: the
 `ready` hook stopping at `sessionAutomatic()` (a 1b regression, in `0.21.0`)
 and an unanswered ring that never expired on the receiver's phone (older).
 The manual round must include a call left unanswered until it expires, and a
-GM login with mail held while no GM was connected.
+GM login with mail held while no GM was connected. *Update:* released as
+`0.21.1`; manual round passed, those checks and the group ring included.
 
 ### Phase 2 — Rendering and motion
 
@@ -394,6 +395,16 @@ below.
 **Done when:** every catalogue entry works in Foundry, reduced and off modes
 remove them, nothing animates on an in-place update, and the manual round
 passes. Release `0.22.0`.
+
+*Update (2026-12-20):* done. Five parts, not four: a static `frame` carries the
+four the spec names, because they sit inside the shell's markup. The 252
+`render()` calls are not labelled: the pair of views decides
+(`pickTransition()`), and the same view redrawn is an in-place update.
+"Reduced" keeps a 150 ms opacity fade, "off" removes everything. The tab
+panel is found by its position next to the tab bar, because the tab blocks
+are flex children of the screen. The rest of the catalogue as written; the
+transitions are also played in Chromium by `test/bench/motion.mjs`. Plan:
+`docs/superpowers/plans/2026-12-19-phase-2-rendering-motion.md`.
 
 ### Phase 3 — Nicer to use
 
@@ -552,7 +563,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | `0.20.0` | Phase 0 | none: `main` catches up with `0.19.3`, plus the test tooling |
 | `0.21.0` | Phase 1a + 1b | none, apart from the English rename and the reset; released before 1c so the manual round can run on an installed module |
 | `0.21.1` | Phase 1c | none, apart from two bug fixes: the `ready` hook stopping in `0.21.0`, and rings that never expired for the receiver; released so the manual round runs on an installed module |
-| `0.22.0` | Phase 2 | motion, animation setting |
+| `0.22.0` | Phase 2 | the window in parts, the motion catalogue, the `animations` setting (full / reduced / off) |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per

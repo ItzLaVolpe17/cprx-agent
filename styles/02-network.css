@@ -130,6 +130,17 @@
   box-shadow: 0 0 32px -12px var(--agent-accent);
 }
 
+/* An incoming call: the circle pulses until you answer or decline (Phase
+   2). The one loop the catalogue allows inside a view — a ring is
+   something that waits for you. The motion setting stops it with every
+   other animation. */
+.cprx-agent .agent-call.incoming .agent-call-round { animation: agent-call-pulse 1.2s ease-in-out infinite; }
+
+@keyframes agent-call-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
 /* Who is in a group call, and who is still ringing. */
 .cprx-agent .agent-call-people {
   list-style: none;

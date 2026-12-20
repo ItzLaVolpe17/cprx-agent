@@ -10,7 +10,7 @@ import {
   brandCss, protectActions, redrawBatched, wallpaperOf
 } from "./common.js";
 import {
-  applyThemeTo, assignNumber, normalizeNumber, numberOf
+  applyMotionTo, applyThemeTo, assignNumber, normalizeNumber, numberOf
 } from "./network.js";
 import {
   numbersHidden, seeInClear
@@ -42,7 +42,11 @@ import {
 import {
   readEntries
 } from "./data.js";
+import {
+  PARTS_ORDER, partSignatures, partsToRender
+} from "./motion.js";
 import * as viewHome from "./phone/home.js";
+import * as viewTransitions from "./phone/transitions.js";
 import * as viewBanner from "./phone/banner.js";
 import * as viewLock from "./phone/lock.js";
 import * as viewSetup from "./phone/setup.js";
@@ -85,7 +89,7 @@ const VIEWS = [
   viewFortify, viewNcpd, viewMedscan, viewZiggurat, viewReputation,
   viewCorp, viewAlex, viewZpost, viewGarden, viewBangme, viewHustool,
   viewRoach, viewWatchbox, viewBrainwasher, viewElflines, viewBigiaaa,
-  viewSentinel, viewPatchpro, viewBraindance
+  viewSentinel, viewPatchpro, viewBraindance, viewTransitions
 ];
 
 /* ------------------------------------------------------------------ */
@@ -342,7 +346,22 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     protectActions(this.DEFAULT_OPTIONS.actions, { free: ["agentImport"] });
   }
 
-  static PARTS = { screen: { template: `modules/${MODULE}/templates/phone.hbs` } };
+  /**
+   * Five parts since Phase 2 (`docs/architecture/phone.md`, "Parts"). The
+   * frame is the phone's body, with an empty place for each of the others;
+   * Foundry's own part replacement finds the place by its
+   * `data-application-part` and puts the part there. Navigating redraws
+   * only the screen: the status bar, the banner and the dock are redrawn
+   * when what they show changes (`partsToRender()`), so the clock and the
+   * call's timer are not rebuilt at every click.
+   */
+  static PARTS = {
+    frame: { template: `modules/${MODULE}/templates/phone.hbs` },
+    status: { template: `modules/${MODULE}/templates/parts/status.hbs` },
+    banner: { template: `modules/${MODULE}/templates/parts/banner.hbs` },
+    screen: { template: `modules/${MODULE}/templates/parts/screen.hbs` },
+    dock: { template: `modules/${MODULE}/templates/parts/dock.hbs` }
+  };
 
   static instances = new Map();
 
@@ -582,6 +601,70 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     return redrawBatched(this);
   }
 
+  /** The first render draws every part: there is nothing to keep yet. */
+  _configureRenderOptions(options) {
+    super._configureRenderOptions(options);
+    if (options.isFirstRender) options.parts = [...PARTS_ORDER];
+  }
+
+  /**
+   * Which parts this render redraws: the screen, plus every part whose
+   * signature changed. A frame redraw takes them all, because it empties
+   * their places (`partsToRender()`). The 171 `render()` calls need no
+   * label: the window decides here.
+   */
+  async _renderHTML(context, options) {
+    const next = partSignatures(context);
+    // A window closed and opened again starts from an empty element: the
+    // signatures of its previous life do not count.
+    const prev = options.isFirstRender ? null : (this._signatures ?? null);
+    options.parts = partsToRender(prev, next, options.parts);
+    this._signatures = next;
+    return super._renderHTML(context, options);
+  }
+
+  /**
+   * Puts each part in its place in the frame. Foundry replaces the element
+   * carrying `data-application-part`; if a version looks only among the
+   * window's direct children, it appends the part at the end instead, and
+   * the empty place stays in the frame. Then the part is moved there. When
+   * Foundry already did it, the only match is the part itself: nothing to do.
+   */
+  _replaceHTML(result, content, options) {
+    super._replaceHTML(result, content, options);
+    for (const [id, part] of Object.entries(result)) {
+      for (const place of content.querySelectorAll(`[data-application-part="${id}"]`)) {
+        if (place !== part) place.replaceWith(part);
+      }
+    }
+  }
+
+  /**
+   * Before Foundry swaps the screen, the transitions photograph the old
+   * one: its element, box, lit tab and bubbles (`_snapshotScreen()`).
+   */
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState?.(partId, newElement, priorElement, state);
+    if (partId === "screen") this._snapshotScreen(priorElement);
+  }
+
+  /**
+   * What the frame shows and the view decides — the App's class and brand
+   * on the shell, the wallpaper's visibility — written in place, because
+   * the frame is no longer redrawn when the view changes. The frame's
+   * template writes the same on its own render, so the two agree.
+   */
+  _syncShell(context) {
+    const shell = this.element?.querySelector(".agent-shell");
+    if (!shell) return;
+    shell.className = `agent-shell app-${context.appCurrent ?? "home"}`;
+    if (context.appBrand) shell.style.setProperty("--app-brand", context.appBrand);
+    else shell.style.removeProperty("--app-brand");
+    for (const layer of shell.querySelectorAll(".agent-wallpaper, .agent-wallpaper-veil")) {
+      layer.hidden = !context.wallpaperVisible;
+    }
+  }
+
   async _preRender(context, options) {
     await super._preRender?.(context, options);
     await loadPartials();
@@ -624,7 +707,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    this._syncShell(context);
     this._applyTheme();
+    this._hookMotionOrigin();
 
     // The screen is the navigation plus the home page: if it stays the
     // same, the fields photographed before the redraw go back in place.
@@ -736,7 +821,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ?? this.element.querySelector(".agent-screen");
     if (screen) {
       screen.scrollTop = this._scroll ?? 0;
-      screen.addEventListener("scroll", () => { this._scroll = screen.scrollTop; });
+      screen.addEventListener("scroll", () => {
+        // Once this screen is the ghost of "back home", its scroll is not
+        // the home's.
+        if (screen.closest(".agent-motion-ghost")) return;
+        this._scroll = screen.scrollTop;
+      });
     }
 
     // The home scrolls with dragging and with the dashes. Not the arrows: in
@@ -776,6 +866,10 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._startStopwatch(
       context.viewCall ? context.call
         : (context.callBar ? { inProgress: true, answerWhen: callCurrent(this.actor)?.answerWhen, expiresIn: 0 } : null));
+
+    // Last, after every hook above has found its fields: the transition
+    // may put the old screen back as a ghost for a moment.
+    this._playTransition(context);
   }
 
   _onClose(options) {
@@ -784,6 +878,9 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
     this._stopRoach();
     this._stopWaitingCatalog();
     this._detachDrag();
+    this._stopTransitions();
+    // Opened again, the window starts from no view: nothing to animate from.
+    this._view = null;
     this._started = false;
     // Closing the window is putting the phone away: it locks again.
     this._unlocked = false;
@@ -914,6 +1011,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _applyTheme() {
     applyThemeTo(this.element);
+    applyMotionTo(this.element);
   }
 
   /**

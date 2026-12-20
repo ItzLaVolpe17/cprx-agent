@@ -505,6 +505,28 @@ export function redrawBatched(win) {
   return win._redrawInWaiting;
 }
 
+/** Which listeners each element already carries, by key (`bindOnce()`). */
+const BOUND = new WeakMap();
+
+/**
+ * Adds a listener once per element and key. Since Phase 2 the Agent's
+ * frame, status bar, banner and dock survive renders: a listener added in
+ * `_onRender` on one of them would pile up, and one click would fire N
+ * times. The mark lives in a `WeakMap`, not on the element, so the DOM
+ * stays clean and a replaced element starts over.
+ *
+ * Returns whether it bound.
+ */
+export function bindOnce(element, key, type, handler, options) {
+  if (!element) return false;
+  const keys = BOUND.get(element) ?? new Set();
+  if (keys.has(key)) return false;
+  keys.add(key);
+  BOUND.set(element, keys);
+  element.addEventListener(type, handler, options);
+  return true;
+}
+
 /**
  * One button, one action at a time. ApplicationV2 does not disable a
  * button while its action waits for the server, and a double click on "Send
