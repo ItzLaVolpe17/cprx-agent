@@ -19,7 +19,10 @@ knowing.
 ## The screens: `check.cjs`
 
 It compiles **both** templates (the phone and the console with their
-partials) and renders them once per case: unclosed blocks (`{{#unless}}`
+partials) and renders them once per case. Since 0.22 the phone is five parts:
+`assembleAgent()` in `test/partials.cjs` renders the frame and puts each part
+in its place with `data-application-part`, as Foundry does, and check.cjs, the
+bench and the tour all render through it. Rendering them once per case matters because unclosed blocks (`{{#unless}}`
 closed with `{{/if}}`) otherwise do not show until runtime. Its `localize`
 helper also flags forgotten lang keys. Handlebars comes from `npm install`;
 `HANDLEBARS=<path>` points at another copy, for example the one inside
@@ -37,6 +40,15 @@ left over from redone screens. Classes born from a name (`app-{{key}}`,
 `theme-`, `genre-`) cannot be searched that way and stay out of the check. It
 also checks that `module.json` lists every stylesheet in order (trap 61) and
 that `PARTIALS` matches the partial files (trap 60).
+
+Since 0.22 it also guards the motion rules, across every stylesheet: a
+transition moves only `transform` and `opacity` or eases a colour; nothing
+lasts past 300 ms outside the ambient loops (`AMBIENT`); a keyframe outside
+those animates only `transform` and `opacity`; no `:hover` rule moves
+anything; the motion classes stop animations in `10-accessibility.css`. And
+the parts: one empty place per part in the frame, one root per part, every
+view called once from `parts/screen.hbs`, a `data-entry` on every bubble, one
+`data-motion-tabs` per App with tabs.
 
 There are two hundred and four cases: every view, plus the variants that turn
 on different blocks. **When adding a view, add its entry there.** By area:
@@ -178,13 +190,22 @@ in a view the bench does not look at. A view that breaks lands in the
 reference as `ERRORE ...`: it does not hide, and a move must break it the same
 way. Whoever adds an App or a tab adds it to the list in there.
 
+**The transitions** (`test/bench/motion.mjs`, `npm run bench:motion`) are
+played for real in Chromium on the bench's pages: `transitions.js` and
+`motion.js` run on a stand-in window, and each test swaps the screen part the
+way Foundry does. Fifteen checks: the App grows from the tile pressed, the
+ghost of "back home" appears and goes away (also when interrupted), a tab
+slides only its panel, only a new bubble rises, reduced fades, off and an
+in-place update play nothing. Like the screenshots it needs Playwright, so it
+is not in `npm test`. It does not judge the feel: that is the manual round.
+
 The fake Foundry answers only the questions `agent.js` asks. If a new function
 touches a piece of `game` that is not there, the bench stops with an error
 naming it: add it to the fake, do not work around it.
 
 ## The pure-function checks
 
-Twelve files, and none keeps a copy of the code: **they extract the functions
+Fourteen files, and none keeps a copy of the code: **they extract the functions
 from the module with `vm` and run those**. The text comes from
 `check-source.cjs`, which lines up the pieces without imports and exports. A
 copy would have drifted from the real code at the first touch, and a test that
@@ -206,6 +227,7 @@ right behaviour.
 | `check-session.cjs` | `summarySession()`: the cut on the start time, incoming and outgoing, the eddies and REP difference only with the snapshot, a call counted once, a double entry counted once; `sessionAutomatic()`, which runs in every client's `ready` hook, for a player, the postman with an old session, the same evening's and none |
 | `check-dlc.cjs` | HusTool's offers (three, different, stable, rotating and covering the whole list, past the sixtieth side job too), the history stopping at sixty keeping open trouble, Alex's CitiNet over the three sources and the category filter, recent searches, Big IAAA's log, the HP of the twenty-two covers against the book's table, the DV scale, and the texts in both languages |
 | `check-queues.cjs` | queues (`inQueue()`: without, two overlapping writes eat one; with, they run in order, one that fails does not stop the others, different keys run in parallel), the double-click guard (`protectActions()`: one action per window, synchronous ones and `free` ones do not block, an error frees the window), `now()` with and without the server time, batched redraws (`redrawBatched()`: four requests make one redraw, a window closed meanwhile is not redrawn), and who writes the mail archive, on a fake sheet that updates like Foundry (`-=`, one round late): an update with only the new entry, the cut past the limit, two entries together, converting the old shape in one go, `removeFromThread()` |
+| `check-motion.cjs` | the decisions behind the parts and the motion: the mode from the setting and the OS, a view read from the context, which transition each pair of views gets (open, close, tab, and every in-place update and dock jump that does not move), which parts a render redraws (a frame redraw takes all), the status bar ignoring the call timer, only new bubbles, the tile transform and its clamp, the keyframes per mode (off nothing, reduced only opacity, full durations, only `transform`/`opacity`, never over 300 ms), the tab direction and panel, `bindOnce()` |
 | `check-calls.cjs` | threads and calls, in a fake world with four numbers: a thread named after the contact, an anonymous one hidden everywhere (`numbersHidden()` too), trap 15 (my answer and hang-up do not uncover an anonymous caller), a line in clear from the other end uncovers it, the GM's setting, read marks and a call counted once, a pending envelope read once; groups never hidden, the last member list winning when someone leaves; the current call (an incoming and an outgoing ring expiring on their own, the half-hour ceiling, hang-up, refusal, missed, the last call only, anonymous rings and calling back a hidden thread without the number showing, a group call with people answering and leaving, a group ring expiring for every callee when nobody answers or when the only one who answered leaves); the recents (made, received, missed, one row per call) and the missed-call dot after `callsSeen` |
 
 `check-modules.mjs` does the opposite: it extracts nothing, it **loads the real
@@ -256,7 +278,13 @@ account through a public tunnel):
 5. **hiding**: A hides their number from B, writes to B, then **calls** B and B
    answers (the call is where it used to break). On B's side: no number in the
    thread, on the call display or in contacts, no button to save the contact,
-   and the thread stays hidden even after B answered and called back.
+   and the thread stays hidden even after B answered and called back;
+6. **motion**: each catalogue entry plays once on navigation and not on
+   in-place updates (open an App from its tile, back home, a tab in Phone,
+   a message arriving in an open thread, an incoming call, unlock, a tile
+   press); "reduced", "off" and the OS reduced-motion preference remove them;
+   an App opened and a message arriving within a quarter of a second leaves
+   no doubled screen.
 
 Diagnostics in the console inside Foundry:
 

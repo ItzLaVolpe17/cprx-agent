@@ -32,21 +32,26 @@ module.json            manifest
 scripts/agent.js       the entry point: settings, hooks, the button, the API
 scripts/common.js      constants and catalogues: Apps, themes, wallpapers,
                        sounds, the shared helpers (esc, inQueue, now, mix…)
-scripts/<domain>.js    one file per domain, thirty-six: the network (network,
+scripts/<domain>.js    one file per domain, thirty-seven: the network (network,
                        npcs, bank, hiding, clock, groups, archive, postman,
                        traffic, zpost, calls, ncpd, cards), the character
                        (character, setup, backup, item, housing, hq, month,
-                       corp, reputation, time, gigs, session) and the
+                       corp, reputation, time, gigs, session), the
                        mechanics (effects, arena, blackchrome, dlc, roach,
                        elflines, garden, sentinel, braindance, catalog,
-                       data). The order is in check-source.cjs
+                       data) and motion (the parts and transitions'
+                       decisions, pure). The order is in check-source.cjs
 scripts/phone.js       the Agent class: life cycle, routing to the views
 scripts/phone/         the Agent's methods, one file per view, mounted on
-                       the class with mix()
+                       the class with mix(); transitions.js plays the
+                       motion catalogue
 scripts/console.js     the AgentMaster class: life cycle, tabs
 scripts/console/       the console's methods, one file per tab
 scripts/compat.js      the four hooks that change in v13, behind a function
-templates/phone.hbs    the phone shell; every view is a partial
+templates/phone.hbs    the frame part: the phone's body, with an empty place
+                       per part
+templates/parts/       the Agent's other four parts: status, banner,
+                       screen (calls every view), dock
 templates/phone/       one partial per view, its whole {{#if}} block
 templates/console.hbs  the master's console, fourteen tabs
 templates/console/     one partial per console tab
@@ -73,7 +78,7 @@ package.json           test tools only: Foundry does not read it
 | file | what it covers |
 |---|---|
 | `data.md` | every actor flag, every world setting, the mail archive's rules |
-| `phone.md` | the Agent window: architecture, who opens what, lock, home, banner, shell and dock, settings, shape of the Apps, App identity |
+| `phone.md` | the Agent window: architecture, parts, motion, who opens what, lock, home, banner, shell and dock, settings, shape of the Apps, App identity |
 | `console.md` | the master's console: why it is not an Agent, active effects, the session summary, the master's mail and NPCs |
 | `network.md` | messages, Phone, calls, the post office, groups, hidden numbers, who applies consequences, why an envelope is not proof |
 | `money.md` | bank, requests, due dates, housing and food, the HQ, reputation |
@@ -456,6 +461,27 @@ the user) it opens that actor's Agent; without, a GM gets the console
     change who wins (traps 4, 32, 36). The number in front of the name is the
     order, and `check.cjs` checks the manifest lists them all, in order. The
     fonts' `@import` must stay at the top of `01-base.css`.
+62. **A part is redrawn only when its signature changes.** The Agent's
+    status bar, banner and dock are redrawn when `partSignatures()`
+    (`motion.js`) sees a change. Something new they show goes in their
+    signature, or it goes stale on screen. The screen is redrawn every time.
+63. **A part that survives renders keeps its listeners.** Frame, status,
+    banner and dock are not rebuilt at every render: a listener added on
+    them in `_onRender` piles up, and one click fires N times. Go through
+    `bindOnce()` (`common.js`).
+64. **A frame redraw takes every part with it.** The frame holds the empty
+    places the parts go into; redrawing it empties them. `partsToRender()`
+    redraws all five when the frame changes, and a first render — a window
+    opened again included — draws everything. What the view decides on the
+    shell (App class, brand, wallpaper) is written by `_syncShell()`, not by
+    redrawing the frame.
+65. **Motion goes through the catalogue and the mode.** Only `transform` and
+    `opacity` animate, nothing over 300 ms but the ambient loops, no hover
+    moves (`check.cjs` scans every sheet). The transitions ask
+    `keyframesFor()`, which knows reduced and off; CSS animations are
+    stopped by the mode classes in `10-accessibility.css`, the module's only
+    `!important`. A new animation is a catalogue entry in `docs/plan.md`
+    first.
 
 ## How to extend
 
@@ -485,6 +511,11 @@ the user) it opens that actor's Agent; without, a GM gets the console
   goes through `apply: { target, flag, value }`, and the flag is added to
   `remoteAllowed()`, which rebuilds value and effect from the App's rules
   instead of trusting the envelope.
+- **A new animation:** first a line in the catalogue (`docs/plan.md`,
+  "Phase 2"), then a kind in `keyframesFor()` (`motion.js`) with its reduced
+  and off answers and a test in `check-motion.cjs`, played from
+  `transitions.js`; or, for a CSS loop, its keyframe name in `AMBIENT`
+  (`check.cjs`). Nothing outside the catalogue moves.
 - **A new theme:** a variables block in `styles/01-base.css` under
   `.theme-<name>`, an entry in `THEMES` (`common.js`), a `.swatch-<name>` rule
   for the colour in settings. `--agent-second` and `--agent-critical` sit in
@@ -529,13 +560,15 @@ node check-session.cjs
 node check-dlc.cjs
 node check-queues.cjs
 node check-calls.cjs
+node check-motion.cjs
 node check-compat.mjs
 node test/bench/bench.mjs --only-html
 node test/bench/tour.mjs
 ```
 
 plus the JSON parse of `module.json` and both lang files. The bench's
-screenshots (`npm run bench`) need Playwright and run separately.
+screenshots (`npm run bench`) and the transitions played in Chromium (`npm run
+bench:motion`) need Playwright and run separately.
 
 - A deliberate template change goes with `node check.cjs --snapshot` (or `npm
   run snapshot`) in the same commit; the bench and the tour take

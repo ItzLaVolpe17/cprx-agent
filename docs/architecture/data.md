@@ -86,6 +86,7 @@ console or by a gesture.
 |---|---|---|---|
 | `theme`, `accent` | client | `night`, empty | the Agent's theme and personal accent colour |
 | `scanlines` | client | yes | scan lines on the screen |
+| `animations` | client | `full` | how much the Agent moves: `full`, `reduced`, `off`; the OS reduced-motion preference turns `full` into `reduced` (since 0.22) |
 | `positionButton` | client | `floating` | the draggable bubble or the tag next to the scenes |
 | `buttonBar` | client | no | the button in the toolbar as well |
 | `preloadShop` | client | yes | the Shop catalogue builds in the background soon after start |

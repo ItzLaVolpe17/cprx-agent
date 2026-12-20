@@ -5,7 +5,8 @@
 
 ## Architecture
 
-The window is an `ApplicationV2` with `HandlebarsApplicationMixin`, one PART.
+The window is an `ApplicationV2` with `HandlebarsApplicationMixin`, in five
+parts since Phase 2 (below, "Parts").
 Navigation lives in `this.status`, which is `{ app, edit }` at base: each App
 adds its own keys (`phoneSheet`, `conversation`, `zpostWrite`, `gardenFeed`,
 `bankForm`, `target`…), and `_go()` clears them all when the App changes.
@@ -44,6 +45,76 @@ Actions are declared in `DEFAULT_OPTIONS.actions` and hooked in the template
 with `data-action`. Form values are read straight from the DOM with
 `querySelector('[name="..."]')`: ApplicationV2's form handling is not used,
 on purpose, to have one less thing that breaks on updates.
+
+## Parts
+
+Until 0.21 the window was one PART: every `render()` rebuilt the whole
+phone, clock, call timer and banner included. Since 0.22 it has five:
+
+| part | template | redrawn when |
+|---|---|---|
+| `frame` | `templates/phone.hbs` | the name, the wallpaper or the scan lines change |
+| `status` | `templates/parts/status.hbs` | the gps icon or the background call changes (not its timer) |
+| `banner` | `templates/parts/banner.hbs` | the notice changes |
+| `screen` | `templates/parts/screen.hbs` | every render: it holds the current view |
+| `dock` | `templates/parts/dock.hbs` | a tile or its counter changes |
+
+- **The frame holds empty places.** `<div data-application-part="status">`
+  and the like, in the markup's old order. Foundry's own part replacement
+  finds the element with that attribute and puts the part there;
+  `_replaceHTML()` adds a guard that moves a part left outside its place,
+  in case a Foundry version only looks among the window's direct children.
+  A frame redraw empties every place, so it takes every part with it.
+- **The window decides, not the call sites.** `_renderHTML()` computes each
+  part's signature (`partSignatures()` in `motion.js`) and redraws the screen
+  plus whatever changed (`partsToRender()`). The 171 `render()` calls carry no
+  label. A first render, a window opened again included, draws everything.
+- **What the view decides on the shell is synced in place.** The App's class
+  (`app-<key>`), `--app-brand` and the wallpaper's `hidden` are written by
+  `_syncShell()` at every render: the frame is not redrawn when the App
+  changes. The frame's template writes the same on its own render.
+- **A part is a wrapper, not a box.** `.agent-part` is `display: contents`:
+  the shell's flex column lays out what is inside as before. The bench's
+  screenshots stayed pixel-identical through the split.
+- **Listeners on a part that survives renders go through `bindOnce()`**
+  (`common.js`), or they pile up. Everything `_onRender` hooks today sits in
+  the screen, which is new at every render; the drag detaches before it
+  reattaches.
+
+## Motion
+
+A closed catalogue (`docs/plan.md`, "Phase 2"), only `transform` and
+`opacity`, nothing over 300 ms:
+
+| moment | where | how |
+|---|---|---|
+| open an App | `transitions.js` | the screen grows from the tile pressed, 220 ms; without a visible tile, from `scale(0.98)` |
+| back to home | `transitions.js` | the old screen comes back as a ghost over the home and goes into its tile, 180 ms |
+| switch tab (Phone, Corp Link, Patch Pro) | `transitions.js` | the panel slides 16 px in from the tab's side, 180 ms |
+| new bubble | `transitions.js` | only bubbles that were not there before rise 8 px, 160 ms |
+| incoming call | `02-network.css` | the initials circle pulses (`agent-call-pulse`) |
+| unlock | `04-home.css` | the accent flash, 240 ms |
+| tile press | `01-base.css`, `05-device.css` | the plate or the dock icon sinks to `scale(0.96)` |
+
+- **Which transition** comes from the pair of views (`pickTransition()`): the
+  view is read from the context, not from `status` (`viewOf()`). The same view
+  redrawn is an in-place update and moves nothing, except the new bubbles.
+- **The old screen** is photographed in `_preSyncPartState()` before Foundry
+  replaces it (`_snapshotScreen()`): element, box, lit tab, bubble ids.
+- **A render mid-animation** cancels what is running and removes the ghost
+  (`_stopTransitions()`), first thing in `_playTransition()`.
+- **The tab panel** is not an element: the tab blocks are flex children of the
+  screen. With blocks after the bar they slide; with the bar at the bottom,
+  what stands above it, minus the header (`tabPanel()`).
+
+**The motion setting.** The client setting `animations` (full / reduced /
+off) and the OS preference become one class on the root of both windows
+(`applyMotionTo()`): `motion-full`, `motion-reduced`, `motion-off`. In
+`10-accessibility.css` reduced stops every CSS animation and every transition
+but colour and opacity; off stops everything, with the module's only
+`!important`. The transitions ask `keyframesFor()`, which gives a 150 ms fade
+in reduced and nothing in off. The outside button keeps the OS media query: no
+window class reaches it.
 
 ## Who opens what
 
