@@ -77,9 +77,15 @@ export const methods = {
       this._swap = null;
       return;
     }
+    // The shell still carries the old App here: `_syncShell()` changes it
+    // only in `_onRender`. Its class and brand go with the ghost, or the
+    // ghost would lose the App's colours at the first frame.
     this._swap = {
       root,
       box: boxIn(root, shell),
+      scroll: root.scrollTop,
+      shellClass: shell.className,
+      brand: shell.style.getPropertyValue("--app-brand"),
       tab: activeTab(root),
       entries: [...root.querySelectorAll("[data-entry]")].map(li => li.dataset.entry)
     };
@@ -141,17 +147,23 @@ export const methods = {
 
     if (kind === "close" && swap) {
       // The App's screen comes back as a ghost over the home and goes into
-      // its tile. Under the status bar (trap 18), deaf to the mouse.
-      const ghost = swap.root;
-      ghost.classList.add("agent-motion-ghost");
+      // its tile. Under the status bar (trap 18), deaf to the mouse. It
+      // sits in a wrapper that carries the old shell's class and brand:
+      // the App's tint and its `.agent-shell.app-<key>` rules follow it.
+      // A re-attached element loses its scroll: it is given back.
+      const ghost = document.createElement("div");
+      ghost.className = `${swap.shellClass} agent-motion-ghost`;
+      if (swap.brand) ghost.style.setProperty("--app-brand", swap.brand);
       ghost.setAttribute("aria-hidden", "true");
       ghost.inert = true;
       Object.assign(ghost.style, {
         position: "absolute", left: `${swap.box.left}px`, top: `${swap.box.top}px`,
         width: `${swap.box.width}px`, height: `${swap.box.height}px`,
-        margin: "0", zIndex: "10", pointerEvents: "none"
+        margin: "0", zIndex: "10", pointerEvents: "none", borderRadius: "0", overflow: "hidden"
       });
+      ghost.append(swap.root);
       shell.append(ghost);
+      swap.root.scrollTop = swap.scroll;
       this._ghost = ghost;
       const tile = root.querySelector(`[data-action="openApp"][data-app="${CSS.escape(prev.app)}"] .agent-icon-plate`);
       const tileBox = tile ? boxIn(tile, shell) : null;

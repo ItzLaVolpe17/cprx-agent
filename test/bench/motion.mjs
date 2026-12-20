@@ -57,9 +57,9 @@ async function setup(from, mode = "full") {
   }, mode);
 }
 // Swaps the screen part like Foundry, with the snapshot in between, then plays.
-async function go(prevCtx, nextCtx, nextPart, { press = null } = {}) {
+async function go(prevCtx, nextCtx, nextPart, { press = null, scroll = 0, sync = null } = {}) {
   return page.evaluate((args) => {
-    const { prevCtx: before, nextCtx: after, nextPart: html, press: pressed } = args;
+    const { prevCtx: before, nextCtx: after, nextPart: html, press: pressed, scroll: down, sync: app } = args;
     const win = window.__win;
     if (pressed) {
       const shell = document.querySelector(".agent-shell").getBoundingClientRect();
@@ -73,22 +73,31 @@ async function go(prevCtx, nextCtx, nextPart, { press = null } = {}) {
     }
     win._view = window.__m.viewOf(before);
     const prior = document.querySelector('[data-application-part="screen"]');
+    const oldRoot = prior.firstElementChild;
+    if (down) oldRoot.scrollTop = down;
+    const scrolled = oldRoot.scrollTop;
+    const accent = getComputedStyle(oldRoot).getPropertyValue("--agent-accent").trim();
     const t = document.createElement("template");
     t.innerHTML = html.trim();
     const fresh = t.content.firstElementChild;
     fresh.setAttribute("data-application-part", "screen");
     win._snapshotScreen(prior);
     prior.replaceWith(fresh);
+    // What `_syncShell()` does at the top of the real `_onRender`.
+    if (app) document.querySelector(".agent-shell").className = `agent-shell app-${app}`;
     win._playTransition(after);
+    const ghostRoot = document.querySelector(".agent-motion-ghost .agent-screen, .agent-screen.agent-motion-ghost");
     const anims = document.getAnimations();
     return {
       count: anims.length,
       frames: anims.map(a => a.effect.getKeyframes().map(k => ({ transform: k.transform, opacity: k.opacity }))),
       durations: anims.map(a => a.effect.getTiming().duration),
       ghost: !!document.querySelector(".agent-motion-ghost"),
-      origin: anims[0]?.effect.target.style.transformOrigin ?? ""
+      origin: anims[0]?.effect.target.style.transformOrigin ?? "",
+      scrolled, ghostScroll: ghostRoot?.scrollTop ?? null,
+      accent, ghostAccent: ghostRoot ? getComputedStyle(ghostRoot).getPropertyValue("--agent-accent").trim() : null
     };
-  }, { prevCtx, nextCtx, nextPart, press });
+  }, { prevCtx, nextCtx, nextPart, press, scroll, sync });
 }
 
 const HOME = { viewHome: true, appCurrent: "home" };
@@ -116,6 +125,25 @@ check("close: one animation with a ghost", r.count === 1 && r.ghost, JSON.string
 check("close: 180 ms, fades to 0", r.durations[0] === 180 && Number(r.frames[0].at(-1).opacity) === 0);
 await page.waitForTimeout(400);
 check("close: the ghost is gone after", !(await page.evaluate(() => !!document.querySelector(".agent-motion-ghost"))));
+
+// close from a scrolled App, after the shell went back to home: the ghost
+// is the screen you left — same scroll, same App colours
+await setup("bank-night");
+r = await go(BANK, HOME, partOf("home-app-night"), { scroll: 200, sync: "home" });
+check("close: the ghost keeps the scroll", r.scrolled > 0 && r.ghostScroll === r.scrolled, `${r.scrolled} -> ${r.ghostScroll}`);
+check("close: the ghost keeps the App's colours", !!r.accent && r.ghostAccent === r.accent, `${r.accent} -> ${r.ghostAccent}`);
+
+// unlock in reduced and off: the accent flash must not become a solid block
+for (const mode of ["reduced", "off"]) {
+  await setup("lock-night", mode);
+  const cover = await page.evaluate(() => {
+    const root = document.getElementById("bench");
+    root.classList.add("in-unlock");
+    const after = getComputedStyle(document.querySelector(".agent-shell"), "::after");
+    return { display: after.display, opacity: Number(after.opacity), content: after.content };
+  });
+  check(`${mode}: unlock does not cover the screen`, cover.display === "none" || cover.content === "none" || cover.opacity < 0.3, JSON.stringify(cover));
+}
 
 // close interrupted: ghost removed at once
 await setup("bank-night");

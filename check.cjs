@@ -2629,6 +2629,18 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
     errors += 1;
     console.log("BROKEN 10-accessibility.css: .cprx-agent.motion-off does not stop every animation and transition");
   }
+  // The window's root keeps Foundry's own transitions: `close()` and
+  // `minimize()` wait for them, and without them they wait a second.
+  if (/\.cprx-agent\.motion-off\s*[,{]/.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: the off rule hits the window's root, and Foundry's close and minimize wait for its transitions");
+  }
+  // Without its animation the unlock flash is a solid accent layer: in
+  // reduced and off it must not show at all.
+  if (!/\.cprx-agent:is\(\.motion-reduced, \.motion-off\)\.in-unlock \.agent-shell::after\s*\{\s*display:\s*none;/.test(access)) {
+    errors += 1;
+    console.log("BROKEN 10-accessibility.css: in reduced and off the unlock flash still covers the screen");
+  }
   if (!/\.cprx-agent\.motion-reduced[^{]*\{[^}]*animation:\s*none\s*!important;/.test(access)) {
     errors += 1;
     console.log("BROKEN 10-accessibility.css: .cprx-agent.motion-reduced does not stop the animations");

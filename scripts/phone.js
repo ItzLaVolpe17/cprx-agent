@@ -821,7 +821,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       ?? this.element.querySelector(".agent-screen");
     if (screen) {
       screen.scrollTop = this._scroll ?? 0;
-      screen.addEventListener("scroll", () => { this._scroll = screen.scrollTop; });
+      screen.addEventListener("scroll", () => {
+        // Once this screen is the ghost of "back home", its scroll is not
+        // the home's.
+        if (screen.closest(".agent-motion-ghost")) return;
+        this._scroll = screen.scrollTop;
+      });
     }
 
     // The home scrolls with dragging and with the dashes. Not the arrows: in

@@ -23,7 +23,8 @@
   transition-property: opacity, color, background-color, border-color, box-shadow !important;
 }
 
-.cprx-agent.motion-off,
+/* Not the root itself: Foundry's `close()` and `minimize()` wait for the
+   window's own transitions, and without them they wait a whole second. */
 .cprx-agent.motion-off *,
 .cprx-agent.motion-off *::before,
 .cprx-agent.motion-off *::after {
@@ -33,8 +34,11 @@
 
 /* The boot is a splash that hides itself with an animation: without the
    animation it would stay up until the timer takes `in-boot` away. The
+   unlock flash is a layer of solid accent that only its animation fades:
+   without it the screen would be one colour until `in-unlock` goes. The
    sweep is a layer that only exists to move. */
 .cprx-agent:is(.motion-reduced, .motion-off).in-boot .agent-boot { display: none; }
+.cprx-agent:is(.motion-reduced, .motion-off).in-unlock .agent-shell::after { display: none; }
 .cprx-agent:is(.motion-reduced, .motion-off) .agent-sweep { display: none; }
 
 /* The outside button lives on Foundry's page, not in the window: no
