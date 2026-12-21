@@ -25,14 +25,15 @@ export const MOTION = Object.freeze({
 export const PARTS_ORDER = ["frame", "status", "banner", "screen", "dock"];
 
 /**
- * The mode a client is in. "off" always wins; the OS asking for reduced
- * motion turns "full" into "reduced", never the other way. An unknown
- * value (a setting not registered yet) counts as "full".
+ * The mode a client is in. A choice made in the module is the user's for
+ * this table, and it wins: an OS can have animations off for the whole
+ * computer (Windows' "Animation effects", macOS' "Reduce motion") without
+ * anyone having asked the Agent. "system", the default, follows the OS; an
+ * unknown value (a setting not registered yet) does the same.
  */
 export function motionMode(setting, osReduced) {
-  if (setting === "off") return "off";
-  if (setting === "reduced" || osReduced) return "reduced";
-  return "full";
+  if (setting === "off" || setting === "reduced" || setting === "full") return setting;
+  return osReduced ? "reduced" : "full";
 }
 
 /**

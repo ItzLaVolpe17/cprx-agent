@@ -70,14 +70,19 @@ const ALL = ["frame", "status", "banner", "screen", "dock"];
 
 /* --- the mode ---------------------------------------------------------- */
 
-test("the motion mode follows the setting and the OS", () => {
-  equal(f.motionMode("full", false), "full", "full, OS quiet");
-  equal(f.motionMode("full", true), "reduced", "full, OS asks for reduced");
+test("the motion mode: the system decides only when the table did not choose", () => {
+  equal(f.motionMode("system", false), "full", "system, OS quiet");
+  equal(f.motionMode("system", true), "reduced", "system, OS asks for reduced");
+  // A choice made in the module is the user's, for this table: it wins over
+  // the OS, which may have animations off for the whole computer.
+  equal(f.motionMode("full", true), "full", "full chosen wins over the OS");
+  equal(f.motionMode("full", false), "full", "full");
   equal(f.motionMode("reduced", false), "reduced", "reduced");
   equal(f.motionMode("off", true), "off", "off wins over the OS");
   equal(f.motionMode("off", false), "off", "off");
-  equal(f.motionMode("", false), "full", "an unknown value is full");
-  equal(f.motionMode(undefined, true), "reduced", "no setting yet, OS reduced");
+  equal(f.motionMode("", true), "reduced", "an unknown value follows the system");
+  equal(f.motionMode(undefined, true), "reduced", "no setting yet follows the system");
+  equal(f.motionMode(undefined, false), "full", "no setting yet, OS quiet");
 });
 
 /* --- the transitions --------------------------------------------------- */

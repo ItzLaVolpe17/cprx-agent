@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phases 0, 1a, 1b and 1c done and released (`0.21.1`, manual round passed); Phase 2 done (`0.22.0`, released when merged to `main`; manual round pending). Written 2026-12-18 at the end of a design interview
+Status: Phases 0, 1a, 1b and 1c done and released (`0.21.1`, manual round passed); Phase 2 done (`0.22.0` released; `0.22.1` fixes the clock and the motion default; manual round pending). Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -391,6 +391,9 @@ below.
   (today it covers only some).
 - A new client setting `animations`: full / reduced / off, default full. It
   also helps players on slow machines.
+- *Update 0.22.1:* the default became "system", which follows the OS; an
+  explicit full / reduced / off wins over it. A PC with Windows' "Animation
+  effects" off had no way to see the catalogue.
 
 **Done when:** every catalogue entry works in Foundry, reduced and off modes
 remove them, nothing animates on an in-place update, and the manual round
@@ -564,6 +567,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | `0.21.0` | Phase 1a + 1b | none, apart from the English rename and the reset; released before 1c so the manual round can run on an installed module |
 | `0.21.1` | Phase 1c | none, apart from two bug fixes: the `ready` hook stopping in `0.21.0`, and rings that never expired for the receiver; released so the manual round runs on an installed module |
 | `0.22.0` | Phase 2 | the window in parts, the motion catalogue, the `animations` setting (full / reduced / off) |
+| `0.22.1` | fix | the real-time clock anchored by the GM (calls died after a server restart); `animations` defaults to "system", an explicit choice wins over the OS |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per

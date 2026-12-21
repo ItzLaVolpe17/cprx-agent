@@ -2652,9 +2652,9 @@ const sheetInteger = () => SHEETS.map(f => fs.readFileSync(path.join(ROOT, f), "
     }
   }
   const boot = fs.readFileSync(path.join(ROOT, "scripts/agent.js"), "utf8");
-  if (!/register\(MODULE, "animations", \{[\s\S]*?default: "full"/.test(boot)) {
+  if (!/register\(MODULE, "animations", \{[\s\S]*?default: "system"/.test(boot)) {
     errors += 1;
-    console.log("BROKEN agent.js does not register the \"animations\" setting with default \"full\"");
+    console.log("BROKEN agent.js does not register the \"animations\" setting with default \"system\"");
   }
   for (const file of ["scripts/phone.js", "scripts/console.js"]) {
     if (!/applyMotionTo\(this\.element\)/.test(fs.readFileSync(path.join(ROOT, file), "utf8"))) {

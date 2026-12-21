@@ -107,12 +107,15 @@ A closed catalogue (`docs/plan.md`, "Phase 2"), only `transform` and
   screen. With blocks after the bar they slide; with the bar at the bottom,
   what stands above it, minus the header (`tabPanel()`).
 
-**The motion setting.** The client setting `animations` (full / reduced /
-off) and the OS preference become one class on the root of both windows
-(`applyMotionTo()`): `motion-full`, `motion-reduced`, `motion-off`. In
-`10-accessibility.css` reduced stops every CSS animation and every transition
-but colour and opacity; off stops everything, with the module's only
-`!important`. The transitions ask `keyframesFor()`, which gives a 150 ms fade
+**The motion setting.** The client setting `animations` (system / full /
+reduced / off) and the OS preference become one class on the root of both
+windows (`applyMotionTo()`). "System", the default, follows the OS; the other
+three are a choice made for this table and win over it (`motionMode()`):
+Windows' "Animation effects" off turned every PC at the table to reduced
+without anyone asking the Agent (0.22.1). The classes are `motion-full`,
+`motion-reduced`, `motion-off`. In `10-accessibility.css` reduced stops every
+CSS animation and every transition but colour and opacity; off stops
+everything, with the module's only `!important`. The transitions ask `keyframesFor()`, which gives a 150 ms fade
 in reduced and nothing in off. The outside button keeps the OS media query: no
 window class reaches it.
 
