@@ -86,7 +86,7 @@ console or by a gesture.
 |---|---|---|---|
 | `theme`, `accent` | client | `night`, empty | the Agent's theme and personal accent colour |
 | `scanlines` | client | yes | scan lines on the screen |
-| `animations` | client | `full` | how much the Agent moves: `full`, `reduced`, `off`; the OS reduced-motion preference turns `full` into `reduced` (since 0.22) |
+| `animations` | client | `system` | how much the Agent moves: `system` follows the OS reduced-motion preference, `full`, `reduced`, `off` win over it (since 0.22; `system` since 0.22.1) |
 | `positionButton` | client | `floating` | the draggable bubble or the tag next to the scenes |
 | `buttonBar` | client | no | the button in the toolbar as well |
 | `preloadShop` | client | yes | the Shop catalogue builds in the background soon after start |
@@ -95,6 +95,7 @@ console or by a gesture.
 | `notifyChanges` | client | yes | the «Agent updated» popup (the quiet keys stay quiet) |
 | `requireItem` | world | yes | the Agent item must be in the inventory to open it |
 | `prefixNumbers` | world | `555` | the prefix of assigned numbers |
+| `clockBase` | world, hidden | 0 | the date the server's clock counts from, written by the GM at every server run (`anchorClock()`, since 0.22.1) |
 | `priceAgent` | world | 100 | what a new Agent costs after a burnt one |
 | `pathEddies` | world | empty | forces the eurodollar path on the sheet (`findEddies()`) |
 | `compendiumsShop` | world | empty | which compendiums the Shop indexes; when written, it always wins |

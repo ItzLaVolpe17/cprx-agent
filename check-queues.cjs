@@ -26,14 +26,14 @@ function constant(name) {
   return m[0];
 }
 
-const NAMES = ["now", "inQueue", "protectActions", "aToTime", "redrawBatched",
+const NAMES = ["clockBase", "now", "anchorClock", "inQueue", "protectActions", "aToTime", "redrawBatched",
   // The mail archive: one entry per key, and who writes it.
   "limitThread", "keyEntry", "entriesThread", "mailFromEntries", "changesForArchive", "thread",
   "migrateThread", "migrateThreadTime", "archive", "removeFromThread"];
 const context = { Date, Promise, setTimeout, structuredClone, console, game: undefined };
 vm.createContext(context);
 const f = vm.runInContext(
-  [constant("CODE_JOBS"), constant("DELAY_REFRESH"), constant("MODULE"), ...NAMES.map(extract)].join("\n") + `\n({ ${NAMES.join(", ")} });`,
+  [constant("CODE_JOBS"), constant("CLOCK_TOLERANCE"), constant("CLOCK_REANCHOR"), constant("DELAY_REFRESH"), constant("MODULE"), ...NAMES.map(extract)].join("\n") + `\n({ ${NAMES.join(", ")} });`,
   context);
 
 let failed = 0;
@@ -63,17 +63,62 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
     real(time >= first && time <= Date.now(), `now ${time}`);
   });
 
-  await test("with Foundry the time is the server's", async () => {
-    context.game = { time: { serverTime: 1234567890000 } };
-    real(f.now() === 1234567890000, `now ${f.now()}`);
+  // In v12 `serverTime` counts the milliseconds since the server started:
+  // 535012 is nine minutes, not a date, and it starts again from zero at
+  // every restart. Alone it put new calls before old ones.
+  const SERVER = 535012;
+  const withClock = (serverTime, clockBase, gm = false) => {
+    context.game = {
+      time: { serverTime },
+      user: { isGM: gm },
+      settings: {
+        written: [],
+        get: (_m, k) => {
+          if (k !== "clockBase") throw new Error(`not a registered setting: ${k}`);
+          return clockBase;
+        },
+        async set(_m, k, v) { this.written.push([k, v]); clockBase = v; }
+      }
+    };
+    return context.game.settings;
+  };
+
+  await test("the server's uptime alone is not a date: the computer's time", async () => {
+    withClock(SERVER, undefined);
+    real(Math.abs(f.now() - Date.now()) < 1000, `now ${f.now()}`);
   });
 
-  await test("an invalid server time falls back on the computer", async () => {
-    for (const serverTime of [undefined, NaN, 0, -5]) {
-      context.game = { time: { serverTime } };
-      real(Math.abs(f.now() - Date.now()) < 1000, `with ${serverTime}`);
-    }
-    context.game = undefined;
+  await test("with the GM's anchor the time is the server's, the same on every client", async () => {
+    // This computer runs 40 seconds ahead of the GM's: it still agrees with him.
+    const base = Date.now() - SERVER - 40000;
+    withClock(SERVER, base);
+    real(f.now() === base + SERVER, `now ${f.now()}, expected ${base + SERVER}`);
+  });
+
+  await test("an anchor from a previous server run falls back on the computer", async () => {
+    withClock(SERVER, Date.now() - SERVER - 3 * 3600000);
+    real(Math.abs(f.now() - Date.now()) < 1000, `now ${f.now()}`);
+  });
+
+  await test("a setting not registered yet falls back on the computer", async () => {
+    context.game = { time: { serverTime: SERVER }, settings: { get() { throw new Error("not registered"); } } };
+    real(Math.abs(f.now() - Date.now()) < 1000, `now ${f.now()}`);
+  });
+
+  await test("the GM anchors the clock when there is none, or when the server restarted", async () => {
+    const settings = withClock(SERVER, undefined, true);
+    real(await f.anchorClock() === true, "no anchor: written");
+    const base = settings.written.at(-1)?.[1];
+    real(Math.abs(base - (Date.now() - SERVER)) < 1000, `base ${base}`);
+    const restarted = withClock(SERVER, Date.now() - SERVER - 3600000, true);
+    real(await f.anchorClock() === true && restarted.written.length === 1, "a stale anchor is written again");
+  });
+
+  await test("the GM leaves a good anchor alone; a player never writes", async () => {
+    const good = withClock(SERVER, Date.now() - SERVER - 20000, true);
+    real(await f.anchorClock() === false && good.written.length === 0, "a second GM 20 s off does not rewrite it");
+    const player = withClock(SERVER, undefined, false);
+    real(await f.anchorClock() === false && player.written.length === 0, "a player wrote the anchor");
   });
 
   /* --- the queues ------------------------------------------------------ */

@@ -440,17 +440,60 @@ export function findEddies(actor) {
 /* ------------------------------------------------------------------ */
 
 /**
- * The real time, in milliseconds, **of the server**. Deadlines — a 45-second
- * ring, the duel invitation, the Roach Race start — are measured by
- * comparing the time written by one client with another's: with
- * `Date.now()` a computer whose clock was a minute behind received calls
- * already expired, and they never rang. Foundry keeps the offset between
- * client and server in `game.time.serverTime`; before it is ready we fall
- * back on the computer's time.
+ * How far the anchored clock may sit from this computer's before it is not
+ * believed: an anchor left by a previous server run is hours off.
+ */
+const CLOCK_TOLERANCE = 5 * 60000;
+
+/** How far a stored anchor may drift before the GM writes it again. */
+const CLOCK_REANCHOR = 60000;
+
+/** The GM's anchor: the date the server's clock counts from (`anchorClock()`). */
+function clockBase() {
+  try {
+    return Number(globalThis.game?.settings?.get(MODULE, "clockBase")) || 0;
+  } catch {
+    // Not registered yet: before `init` there is no anchor to read.
+    return 0;
+  }
+}
+
+/**
+ * The real time, in milliseconds, **the same on every client**. Deadlines —
+ * a 45-second ring, the duel invitation, the Roach Race start — compare the
+ * time written by one client with another's: with `Date.now()` alone a
+ * computer whose clock was a minute behind received calls already expired.
+ *
+ * `game.time.serverTime` is shared but **is not a date**: in v12 it counts
+ * the milliseconds since the server started, and it starts again from zero
+ * at every restart (trap 59). So it is read on top of an anchor the GM
+ * writes once per server run (`anchorClock()`). Without an anchor, or with
+ * one from a previous run, the computer's time.
  */
 export function now() {
+  const computer = Date.now();
   const server = Number(globalThis.game?.time?.serverTime);
-  return Number.isFinite(server) && server > 0 ? server : Date.now();
+  const base = clockBase();
+  if (!base || !Number.isFinite(server) || server <= 0) return computer;
+  const time = base + server;
+  return Math.abs(time - computer) < CLOCK_TOLERANCE ? time : computer;
+}
+
+/**
+ * The GM writes the date the server's clock counts from: his computer's
+ * time minus `serverTime`. Every client then reads the same clock. Written
+ * again only when it is missing or off by more than a minute — a server
+ * restart moves it by the whole previous run — so two GMs whose computers
+ * disagree by a few seconds do not take turns rewriting it.
+ */
+export async function anchorClock() {
+  if (!globalThis.game?.user?.isGM) return false;
+  const server = Number(game.time?.serverTime);
+  if (!Number.isFinite(server) || server <= 0) return false;
+  const base = Date.now() - server;
+  if (Math.abs(base - clockBase()) <= CLOCK_REANCHOR) return false;
+  await game.settings.set(MODULE, "clockBase", base);
+  return true;
 }
 
 /**

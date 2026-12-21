@@ -36,14 +36,15 @@ function constant(name) {
 }
 
 const FUNCTIONS = [
-  "now", "prefixNumbers", "normalizeNumber", "numberOf", "contactsNumbers",
+  "clockBase", "now", "prefixNumbers", "normalizeNumber", "numberOf", "contactsNumbers",
   "actorForNumber", "nameForNumber", "readEntries",
   "keyGroup", "membersOf", "nameGroupDefault",
   "seeInClear", "entryPresents", "labelHidden", "numbersHidden",
   "pending", "traffic", "conversations", "conversationsSms", "messagesNotRead",
   "callCurrent", "statusCall", "callsRecent", "callsMissed", "clockOf", "durationFrom"
 ];
-const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "DURATION_RING", "DURATION_MAX_CALL"];
+const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "DURATION_RING", "DURATION_MAX_CALL",
+  "CLOCK_TOLERANCE"];
 
 /* --- the fake world ---------------------------------------------------- */
 
@@ -68,7 +69,9 @@ const box = {
     get user() { return { isGM: world.gm }; },
     actors: [V, JUDY, PANAM, KERRY],
     messages: [],
-    time: { get serverTime() { return world.clock; } },
+    // No anchor (`clockBase`): `now()` reads the computer's clock, which
+    // is the test's (`Date` below).
+    time: { serverTime: 535012 },
     settings: {
       get: (_m, k) => {
         if (k === "prefixNumbers") return "555";
@@ -83,7 +86,8 @@ const box = {
   },
   // Stand-ins: the archive is the test's list, and no NPC answers.
   thread: (a) => a?.entries ?? [],
-  identityForNumber: () => null
+  identityForNumber: () => null,
+  Date: class extends Date { static now() { return world.clock; } }
 };
 box.globalThis = box;
 vm.createContext(box);

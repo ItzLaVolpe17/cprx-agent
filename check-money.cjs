@@ -57,7 +57,7 @@ const FUNCTIONS = [
   "findEddies", "pay", "credit", "movements", "limitThread", "markMovement",
   "applyCredit", "applyCreditTime", "applyRemote", "markNotice",
   // The server time and the queues, which the money flows use.
-  "now", "inQueue", "appOwned", "appInstalled",
+  "clockBase", "now", "inQueue", "appOwned", "appInstalled",
   "renewSubscriptions", "timeWorld",
   // The Elflines subscription goes through the same monthly round.
   // Who may write what on someone else's sheet.
@@ -68,7 +68,7 @@ const FUNCTIONS = [
   // Who is a GM: the postman, the elected client, the "already seen" marks.
   "amThePostman", "applicantOf", "fallsToMe", "markForAccount"
 ];
-const CONSTANTS = ["CODE_JOBS", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE", "APP_BUILT_IN",
+const CONSTANTS = ["CODE_JOBS", "CLOCK_TOLERANCE", "PATHS_EDDIES", "NOTICES_MAX", "APP_PURCHASABLE", "APP_BUILT_IN",
   "TYPE", "MEDSCAN_LEVELS",
   "FOOD", "ELO_STAT", "ELO_CREATION", "ELO_RANK_MAX", "ELO_CAP", "ELO_SUBSCRIPTION",
   "ELO_SKILL", "ELO_TITLES", "ELO_ARMORY", "ELO_SPELLS", "ELO_PLACES"];

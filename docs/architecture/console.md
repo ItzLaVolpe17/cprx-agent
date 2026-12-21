@@ -152,7 +152,7 @@ thing written is the world setting `session`:
 { start, world, eddies: { idActor: n }, rep: { idActor: n } }
 ```
 
-`start` is real time (`now()`, the server's time), and everything is cut on
+`start` is real time (`now()`), and everything is cut on
 it: a session is an evening at the table, and in one evening the master can
 pass a month of game time or not a minute. `world` only says how much game
 time passed. The two snapshots exist because **the reputation ledger has no

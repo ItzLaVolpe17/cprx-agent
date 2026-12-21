@@ -87,7 +87,7 @@ So every new entry carries **two** instants:
 
 | key | what it is | used for |
 |---|---|---|
-| `when` | `now()`, real milliseconds **of the server** | deadlines (rings, invitations, calls), ordering, deduplication |
+| `when` | `now()`, real milliseconds, the same on every client (the server's clock on the GM's anchor) | deadlines (rings, invitations, calls), ordering, deduplication |
 | `world` | `timeWorld()`, seconds of `worldTime` | everything that is **shown** |
 
 `when` stays because deadlines must be measured in real time: a ring lasts 45

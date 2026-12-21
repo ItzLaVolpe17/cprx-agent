@@ -9,7 +9,7 @@
 
 import {
   APP, APP_PURCHASABLE, MODULE, SOUND_CALL, SOUND_MESSAGE, THEMES, TYPE,
-  credit, now, loadPartials, inQueue, play, findEddies
+  anchorClock, credit, now, loadPartials, inQueue, play, findEddies
 } from "./common.js";
 import {
   applicantOf, assignNumber, actorForNumber, listPlayers,
@@ -160,14 +160,15 @@ Hooks.once("init", () => {
     onChange: () => redrawAll()
   });
 
-  // How much the Agent moves (Phase 2): the catalogue in full, short fades
-  // only, or nothing. The OS asking for reduced motion turns "full" into
-  // "reduced" by itself; the mode lands as a class on the window's root
+  // How much the Agent moves (Phase 2): what the OS asks, the catalogue in
+  // full, short fades only, or nothing. A choice made here wins over the OS
+  // (`motionMode()`); the mode lands as a class on the window's root
   // (`applyMotionTo()`), and every rule in the stylesheet follows it.
   game.settings.register(MODULE, "animations", {
     name: "CPRX.SettingAnimations", hint: "CPRX.SettingAnimationsNote",
-    scope: "client", config: true, type: String, default: "full",
+    scope: "client", config: true, type: String, default: "system",
     choices: {
+      system: "CPRX.AnimationsSystem",
       full: "CPRX.AnimationsFull",
       reduced: "CPRX.AnimationsReduced",
       off: "CPRX.AnimationsOff"
@@ -177,6 +178,12 @@ Hooks.once("init", () => {
 
   // The Agent is an item: by default you need it in your inventory to open it.
   // Tables that take it for granted for everyone turn this off and the constraint goes.
+  // The date the server's clock counts from, written by the GM at every
+  // server run (`anchorClock()`): `serverTime` alone restarts from zero.
+  game.settings.register(MODULE, "clockBase", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
   game.settings.register(MODULE, "requireItem", {
     name: "CPRX.SettingRequireItem", hint: "CPRX.SettingRequireItemNote",
     scope: "world", config: true, type: Boolean, default: true,
@@ -560,6 +567,10 @@ window.addEventListener("resize", () => {
 });
 
 Hooks.once("ready", async () => {
+  // First, before anything writes a time: the GM anchors the server's
+  // clock to a date (`anchorClock()`, trap 59).
+  await anchorClock();
+
   insertButton();
 
   // The character assigned to the user must be reachable even if they have

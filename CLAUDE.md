@@ -444,10 +444,16 @@ the user) it opens that actor's Agent; without, a GM gets the console
     window that can close silently (the browser's file picker, the
     FilePicker) stay out (`free`). Whoever calls a handler from outside (Enter
     in the thread) goes through `this.options.actions.<name>`.
-59. **One client's time is not another's.** Every real time goes through
-    `now()`, which reads `game.time.serverTime` and falls back on `Date.now()`
-    only before Foundry is ready. Entries archived before 0.19.1 carry their
-    writer's computer time: fine for ordering.
+59. **One client's time is not another's, and the server's is not a date.**
+    Every real time goes through `now()`. `game.time.serverTime` is shared,
+    but in v12 it counts the milliseconds since the server started and
+    restarts from zero: used raw (0.19.1–0.22.0) it put new calls before old
+    ones after every restart, and the call died at once. `now()` reads it on
+    top of `clockBase`, the date the GM writes once per server run
+    (`anchorClock()`); without an anchor, or one off by more than five
+    minutes, the computer's time. Entries from 0.19.1–0.22.0 carry those
+    small numbers in `when`: they sort before everything new, and the
+    display reads `world`.
 60. **A new view is a partial, and Foundry does not find it alone.** Views
     live in `templates/phone/` and `templates/console/`, and the shell calls
     them with `{{> "modules/cprx-agent/templates/..."}}` at **column zero**: a
