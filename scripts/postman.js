@@ -29,6 +29,9 @@ import {
   depositRoach
 } from "./roach.js";
 import {
+  arenaHistory
+} from "./arena.js";
+import {
   runGarden, gardenPatch
 } from "./garden.js";
 
@@ -288,6 +291,45 @@ export function outcomeAuthentic(message, f) {
 }
 
 /**
+ * The challenger's line in the arena record.
+ *
+ * Whoever accepts rolls the duel and writes their own line; the
+ * challenger's sheet is not theirs, so the result travels on the envelope
+ * that closes the challenge. The envelope must be written by an owner of the
+ * challenged, and answer a challenge the challenger really sent; the mode
+ * is read from that challenge, not from the envelope. The line carries the
+ * challenge's id: a second arrival writes nothing.
+ */
+export function markDuel(message, f) {
+  return inQueue(`arena:${f?.toActor ?? ""}`, () => markDuelTime(message, f));
+}
+
+async function markDuelTime(message, f) {
+  const challenger = game.actors.get(f?.toActor);
+  if (!challenger?.isOwner || !f.duel || !f.idChallenge) return false;
+  if (!writtenBy(message, f.fromActor)) return false;
+
+  const right = (v) => v?.type === TYPE.CHALLENGE && v.status === "invite"
+    && v.idChallenge === f.idChallenge
+    && v.fromActor === f.toActor && v.toActor === f.fromActor;
+  const challenge = thread(challenger).find(v => right(v) && v.authentic === true)
+    ?? game.messages.find(m => right(m.flags?.[MODULE]) && writtenBy(m, f.toActor))?.flags[MODULE];
+  if (!challenge) return false;
+
+  const history = arenaHistory(challenger);
+  if (history.some(v => v.id === f.idChallenge)) return true;
+  await challenger.setFlag(MODULE, "arena", [...history, {
+    id: f.idChallenge,
+    when: f.when ?? now(), world: f.world ?? timeWorld(),
+    mode: challenge.mode === "friendly" ? "friendly" : "ranked",
+    opponent: String(f.duel.opponent ?? ""),
+    won: f.duel.won === true,
+    round: Math.max(0, Math.floor(Number(f.duel.round) || 0))
+  }].slice(-40));
+  return true;
+}
+
+/**
  * The envelopes left in storage while no GM was connected.
  *
  * Credits and effects are applied by whoever is elected **when the envelope is born**. If
@@ -308,6 +350,7 @@ export async function deliverArrears() {
       const f = message.flags[MODULE];
       if (f.credit?.target) await applyCredit(f);
       if (f.apply?.target) await applyRemote(f);
+      if (f.duel) await markDuel(message, f);
       await deliver(message);
     });
   }

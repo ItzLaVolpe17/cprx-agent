@@ -55,7 +55,7 @@ function constant(name) {
 
 const FUNCTIONS = [
   "findEddies", "pay", "credit", "movements", "limitThread", "markMovement",
-  "applyCredit", "applyCreditTime", "applyRemote", "markNotice",
+  "applyCredit", "applyCreditTime", "applyRemote", "markDuel", "markDuelTime", "arenaHistory", "markNotice",
   // The server time and the queues, which the money flows use.
   "clockBase", "now", "inQueue", "appOwned", "appInstalled",
   "renewSubscriptions", "timeWorld",
@@ -293,6 +293,25 @@ function equal(current, expected, what) {
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), true, "archived");
     await actors.get("SF").setFlag(MODULE, "thread", [{ ...challenge, authentic: false }]);
     equal(f.outcomeAuthentic({ author: player("uSD") }, { ...outcome, loser: "SF" }), false, "archiviata falsa");
+  });
+
+  await test("the challenger's line in the record follows a real challenge", async () => {
+    const sf = actorFake({ owners: ["uSF"] });
+    actors.set("SF", sf);
+    const answer = {
+      ...challenge, mode: "friendly", status: "accepted", fromActor: "SD", toActor: "SF",
+      duel: { won: true, round: 3, opponent: "Razor" }
+    };
+    const by = (id) => ({ author: player(id) });
+    equal(await f.markDuel(by("uSD"), answer), false, "no challenge");
+    await sf.setFlag(MODULE, "thread", [{ ...challenge, status: "invite", authentic: true }]);
+    equal(await f.markDuel(by("uX"), answer), false, "written by a third");
+    equal(await f.markDuel(by("uSD"), answer), true, "real");
+    await f.markDuel(by("uSD"), answer);
+    const lines = sf.getFlag(MODULE, "arena");
+    equal(lines.length, 1, "one line");
+    // The mode is the challenge's, not the envelope's.
+    equal([lines[0].mode, lines[0].won, lines[0].round, lines[0].opponent], ["ranked", true, 3, "Razor"], "line");
   });
 
   await test("Brainwasher installed renews and leaves the line", async () => {

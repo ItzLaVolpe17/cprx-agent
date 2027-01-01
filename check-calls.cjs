@@ -41,9 +41,9 @@ const FUNCTIONS = [
   "keyGroup", "membersOf", "nameGroupDefault",
   "seeInClear", "entryPresents", "labelHidden", "numbersHidden",
   "pending", "traffic", "conversations", "conversationsSms", "messagesNotRead",
-  "callCurrent", "statusCall", "callsRecent", "callsMissed", "clockOf", "durationFrom"
+  "callCurrent", "challengeOpen", "statusCall", "callsRecent", "callsMissed", "clockOf", "durationFrom"
 ];
-const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "DURATION_RING", "DURATION_MAX_CALL",
+const CONSTANTS = ["TYPE", "TYPES_TO_ARCHIVE", "PREFIX_GROUP", "DURATION_RING", "DURATION_MAX_CALL", "DURATION_INVITE",
   "CLOCK_TOLERANCE"];
 
 /* --- the fake world ---------------------------------------------------- */
@@ -458,6 +458,19 @@ test("the missed-call dot counts only what came after the last look", () => {
   equal(f.callsMissed(ALBA), 2, "two missed, my own call is not one");
   ALBA.flags[MODULE].callsSeen = T0 + 50;
   equal(f.callsMissed(ALBA), 1, "after looking");
+});
+
+test("an accepted challenge is closed on both sheets", () => {
+  const step = (status, from, to, when) => ({
+    type: "challenge", status, idChallenge: "d1", fromActor: from, toActor: to, when
+  });
+  const when = f.now();
+  for (const [who, incoming] of [[ALBA, false], [BRUNO, true]]) {
+    who.entries = [step("invite", "Alba", "Bruno", when)];
+    equal(f.challengeOpen(who)?.inIncoming, incoming, "open");
+    who.entries.push(step("accepted", "Bruno", "Alba", when + 1));
+    equal(f.challengeOpen(who), null, "closed");
+  }
 });
 
 console.log(failed

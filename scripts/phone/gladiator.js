@@ -274,6 +274,21 @@ export const actions = {
 
     await this._markArena(outcome, friendly);
 
+    // The answer closes the challenge on both sheets: without it the
+    // invitation stayed open for ten minutes, and the same duel could be
+    // accepted again. It also carries the result, because the challenger's
+    // record sits on a sheet this client may not write (`markDuel()`).
+    await send({
+      type: TYPE.CHALLENGE,
+      status: "accepted",
+      idChallenge: challenge.idChallenge,
+      duel: { won: winsChallenger, round: outcome.round, opponent: myNumber.name },
+      from: challenge.to,
+      to: challenge.from,
+      fromActor: this.actor,
+      toActor: challenger
+    });
+
     if (friendly) {
       // A friendly burns nothing. The stake stays an agreement between the
       // two: the GM applies it, the App moves neither money nor items.

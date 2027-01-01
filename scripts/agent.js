@@ -31,7 +31,7 @@ import {
 } from "./archive.js";
 import {
   applyCredit, applyRemote, deliver, deliverArrears,
-  outcomeAuthentic, saveEnvelopeDeleted, amThePostman
+  markDuel, outcomeAuthentic, saveEnvelopeDeleted, amThePostman
 } from "./postman.js";
 import {
   announce, conversations, pending, send, messagesNotRead, traffic
@@ -752,7 +752,7 @@ Hooks.on("updateActor", (actor, changes, options, idUser) => {
   // notice inside the Agent already said it. Without this, a month that
   // ticks over buries the table in popups.
   const quiet = new Set(["thread", "mail", "readMarks", "zpostRead", "requestsClosed", "bank", "calendar", "housing", "bannerSeen", "roachrace", "hqProposals",
-    "hustool", "watchbox", "alex", "fortifyHistory"]);
+    "hustool", "watchbox", "alex", "fortifyHistory", "arena"]);
   const keys = Object.keys(our);
   if (keys.length && keys.every(c => quiet.has(c))) return;
 
@@ -807,6 +807,12 @@ Hooks.on("createChatMessage", async (message) => {
   if (f.apply?.target) {
     const target = game.actors.get(f.apply.target);
     if (target && fallsToMe(target)) await applyRemote(f);
+  }
+
+  // A duel accepted: the challenger's line in the record.
+  if (f.duel) {
+    const challenger = game.actors.get(f.toActor);
+    if (challenger && fallsToMe(challenger)) await markDuel(message, f);
   }
 
   // Garden orders (hearts, comments, deletions) are run by `deliver()`,
