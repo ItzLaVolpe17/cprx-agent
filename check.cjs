@@ -508,11 +508,11 @@ const views = {
     hasProposals: true,
     log: [{ text: "+40 PMQG", when: "01/08" }], hasLog: true
   },
-  /* Without access and with the Workstation lost: the two notices. Without
+  /* Without access and with the upgraded Workstation lost: the two notices. Without
      points the buttons to propose are off. */
   viewHqWithoutAccess: {
     viewHq: true, appCurrent: "hq", canWrite: true,
-    _with: ["agent-arena-notice", "non ha accesso al QG", "Postazione di Lavoro è andata persa", "disabled",
+    _with: ["agent-arena-notice", "non ha accesso al QG", "Postazione di Lavoro potenziata è andata persa", "disabled",
            "Non vivo nel QG"],
     labelApp: "QG", iconApp: "i", hqEnabled: true, hqAccess: false, hqName: "QG",
     hqPoints: 0, howManyBuilt: 0, cost: 40, workstationMissed: true, inHq: false,
@@ -1923,7 +1923,7 @@ const viewsMaster = {
            'data-action="hqDowngrade"', 'data-action="hqRemove"', 'data-type="buy" data-key="studio"',
            'data-action="hqInHqMaster"', 'data-action="hqAccess"', 'data-action="hqSaveDate"',
            'name="hqBeds"', 'value="Mighty Manor"', "agent-overdue", "Alla squadra non bastano",
-           "Postazione di Lavoro è andata persa", 'data-action="hqLeave"'],
+           "Postazione di Lavoro potenziata è andata persa", 'data-action="hqLeave"'],
     _without: ['data-type="upgrade" data-key="garage"'],
     hqEnabled: true, hqAccess: true, hqPoints: 80, cost: 40,
     hqName: "Mighty Manor", hqPlace: "Santo Domingo", hqDescription: "", hqNotes: "", hqBeds: 2,

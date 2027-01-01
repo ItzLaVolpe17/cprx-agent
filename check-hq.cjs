@@ -118,8 +118,14 @@ test("removing an enhancement does not refund",
 
 let corp = cleanHq({ hqPoints: 200 });
 corp = opHq(corp, { action: "buy", key: "workstation", time }).hq;
+r = opHq(corp, { action: "remove", key: "workstation", time });
+test("a plain Workstation lost asks for nothing", !r.hq.workstationMissed);
+r = opHq(r.hq, { action: "buy", key: "studio", time });
+test("and spending on something else makes nobody leave",
+  !r.error && !r.notice && !r.hq.log.some(x => x.type === "workstationLeft"));
+corp = opHq(corp, { action: "upgrade", key: "workstation", time }).hq;
 corp = opHq(corp, { action: "remove", key: "workstation", time }).hq;
-test("Workstation lost, the HQ knows", corp.workstationMissed);
+test("upgraded Workstation lost, the HQ knows", corp.workstationMissed);
 r = opHq(corp, { action: "buy", key: "studio", time });
 test("spending on something else is allowed, but the member leaves",
   !r.error && r.notice === "workstation" && !r.hq.workstationMissed

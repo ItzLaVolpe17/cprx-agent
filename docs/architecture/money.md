@@ -178,7 +178,11 @@ the month's bill.
 character, four upgrades of which one, the hydroponic garden, the book does
 not have, a rent discount "of a third" the book does not state, and
 dismantling refunded. Now it follows the DLC "No Place Like Home" (the PDF is
-not in the repository, like the Elflines books):
+not in the repository, like the Elflines books). Each language cites its own
+edition, "Non c'è Posto Come Casa" (Need Games) and "No Place Like Home" (R.
+Talsorian Games): the order differs, so the pages do too, and so does one
+rule, Morale Support's second level (BODY +2 in Italian, +1 in English). The
+table applies it, so each text says what its edition says:
 
 - **HQ points belong to the crew**: the master gives them together with the
   IP of the Crew column, in the same amount. They live in the world setting
@@ -194,8 +198,9 @@ not in the repository, like the Elflines books):
   `hqProposals` on your own sheet, the only thing a player can write), the
   table sees all proposals, and the master **approves** or refuses. The
   master can also buy directly;
-- a lost **Workstation** must be rebuilt before spending on anything else,
-  or the crew member leaves. The module does not block (the book gives the
+- a lost **upgraded Workstation** must be rebuilt before spending on
+  anything else, or the crew member leaves; a plain one asks for nothing.
+  The module does not block (the book gives the
   choice) but `opHq()` returns `notice: "workstation"` and the log writes
   it;
 - without **access** to the HQ (a console button) the benefits do not hold

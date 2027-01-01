@@ -127,9 +127,9 @@ export function feeReduced(fee, table) {
  * `{ hq }` with the new HQ, or `{ error }` with the reason it cannot be
  * done. Pure: the log time comes in the order (`ora: { when, world }`).
  *
- * The Workstation has a rule of its own: if it is lost, spending HQ IP on
- * anything else before rebuilding it makes the team member leave. It does
- * not block — the rulebook gives the choice — but the order returns
+ * The upgraded Workstation has a rule of its own: if it is lost, spending
+ * HQ IP on anything else before rebuilding it makes the team member leave.
+ * A plain one is lost like the rest. It does not block — the rulebook gives the choice — but the order returns
  * `notice` and the log records it.
  */
 export function opHq(hqData, order) {
@@ -177,8 +177,8 @@ export function opHq(hqData, order) {
     }
     case "remove": {
       if (!(o.key in hq.upgrades)) return { error: "notBuilt" };
+      if (o.key === "workstation" && hq.upgrades.workstation > 0) hq.workstationMissed = true;
       delete hq.upgrades[o.key];
-      if (o.key === "workstation") hq.workstationMissed = true;
       write({ type: "remove", key: o.key });
       return { hq: hq };
     }
