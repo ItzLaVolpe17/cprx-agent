@@ -21,6 +21,28 @@
    changes from one theme to another: background and text stay calibrated.
    ===================================================================== */
 
+/* Foundry v13 gives every button a fixed height (`--button-size`), flex
+   centring, and no width of its own; v12 left the height to the content and
+   made them full width, and every screen was drawn on that. `:where()` weighs
+   zero: in v12 Foundry's own rule wins and nothing changes, in v13 the
+   module's layer comes after Foundry's and this is enough. Any rule further
+   down still has the last word. */
+:where(.cprx-agent :is(.agent-shell, .window-content) button) {
+  display: inline-block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 1px 6px;
+  gap: revert;
+  justify-content: revert;
+  align-items: revert;
+}
+:where(.cprx-agent :is(.agent-shell, .window-content) button:is(.active, :focus)) {
+  outline: none;
+  box-shadow: none;
+}
+:where(.cprx-agent) :is(input, textarea)::placeholder { color: revert; }
+
 .cprx-agent {
   /* Default theme: night. The others override it further down. */
   --agent-bg: #0c0c11;

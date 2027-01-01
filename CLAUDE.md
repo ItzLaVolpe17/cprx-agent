@@ -503,6 +503,12 @@ the user) it opens that actor's Agent; without, a GM gets the console
     stopped by the mode classes in `10-accessibility.css`, the module's only
     `!important`. A new animation is a catalogue entry in `docs/plan.md`
     first.
+66. **v13 gives buttons a size of its own.** `height` and `min-height` are
+    fixed, the content is centred with flex and nothing is full width any
+    more: list rows were cut in half and the wallpaper tiles shrank to the
+    icon. The zero-weight `:where()` block at the top of `01-base.css` puts
+    v12's conditions back. In v12 it loses to Foundry and changes nothing. A
+    button outside both windows needs its own `min-height: 0`.
 
 ## How to extend
 
