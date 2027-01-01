@@ -7,8 +7,8 @@
  * `data-action` handlers), `methods` the instance ones.
  */
 import {
-  pathWallpaper, wallpaperOf
-} from "../common.js";
+  wallpaperOf
+} from "../wallpaper.js";
 import {
   numberOf
 } from "../network.js";
@@ -38,7 +38,7 @@ export const methods = {
       // The lock glass covers everything: dock included.
       dock: null,
       // The wallpaper is the first thing you see when opening the phone.
-      wallpaperVisible: !!pathWallpaper(wallpaperOf(this.actor)),
+      wallpaperVisible: !!wallpaperOf(this.actor),
       dateLong: formatDate(instant(),
         { weekday: "long", day: "2-digit", month: "long" }),
       nameLock: greetingWith(this.actor) === "name" ? who.name : who.handle,

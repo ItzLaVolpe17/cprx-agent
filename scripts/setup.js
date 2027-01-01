@@ -29,7 +29,7 @@ export const SETUP_STEPS = ["boot", "identity", "look", "housing", "device"];
  * staring at the empty field. They are a suggestion, not a choice: the field
  * stays writable and the pill just fills it.
  *
- * They are a **closed list** shipped with the module, like the wallpapers, and are not
+ * They are a **closed list** shipped with the module, and are not
  * translated: a street name is a proper name.
  */
 const HANDLE_SUGGESTED = [

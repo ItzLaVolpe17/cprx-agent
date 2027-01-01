@@ -9,6 +9,12 @@
  */
 import { NOW, ActorFake } from "./fake-foundry.mjs";
 
+/**
+ * The bench's portrait and wallpaper: a gradient, in the shape the flag has
+ * once a player picked a file (`scripts/wallpaper.js`).
+ */
+const IMAGE = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABIDASIAAhEBAxEB/8QAGQAAAwADAAAAAAAAAAAAAAAAAAMEAQUG/8QAGxAAAgMAAwAAAAAAAAAAAAAAAAMCE2EBEUH/xAAWAQEBAQAAAAAAAAAAAAAAAAAEAgP/xAAZEQEAAwEBAAAAAAAAAAAAAAAAAQIDEhP/2gAMAwEAAhEDEQA/AOSisbFYyKx0F4KmW9MiawK6uQI6hr5swV34UrTg9acKlpwHpuRWiSnANjTgB/dfD//Z";
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -158,7 +164,7 @@ export function createZero({ empty = false, callInIncoming = false, callInProgre
   return new ActorFake({
     id: "actorZero",
     name: "Zero",
-    img: "modules/cprx-agent/assets/wallpapers/combat-zone.jpg",
+    img: IMAGE,
     system: {
       wealth: { value: 997040 },
       reputation: { value: 4, transactions: [] }
@@ -169,7 +175,7 @@ export function createZero({ empty = false, callInIncoming = false, callInProgre
       handle: "Zero",
       nameReal: "Mara Kessler",
       setup: { done: true, when: NOW - 40 * DAY },
-      wallpaper: "combatzone",
+      wallpaper: IMAGE,
       contacts: empty ? [] : contacts(),
       jobs: empty ? [] : jobs(),
       notes: [],

@@ -253,8 +253,12 @@ real bug: the 1b rename turned a default argument into `now = now()`, which
 reads the parameter itself, and every client's `ready` hook threw. A caught
 error that is not read is written `catch {`.
 
-`check-compat.mjs` tests the four functions of `compat.js` with Foundry's v12
-and v13 shapes.
+`check-compat.mjs` tests the functions of `compat.js` with Foundry's v12 and
+v13 shapes. The shapes come from Foundry's published documentation: the check
+proves the module answers them, not that a real v13 sends them.
+
+`check-wallpaper.cjs` tests what counts as a wallpaper and how an image is
+cut. Turning a file into one needs a browser: `npm run bench:wallpaper`.
 
 That is where anything testable without Foundry goes. Pure functions live
 outside the windows on purpose: `gridMonth()` was born inside

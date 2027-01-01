@@ -96,21 +96,19 @@
       {{/each}}
     </div>
 
-    {{!-- The wallpaper: a closed list, shipped with the module. Nothing is
-          uploaded here: the rule still holds that no images enter the
-          world through the Agent. --}}
+    {{!-- The wallpaper: none, or an image from the player's own disk. It
+          is shrunk in the browser and kept on the sheet: nothing enters
+          the server's folders (scripts/wallpaper.js). --}}
     <h4 class="agent-section">{{localize "CPRX.Wallpaper"}}</h4>
-    <div class="agent-row-status">
-      <span class="agent-row-name">{{localize "CPRX.WallpaperNote"}}</span>
-      <span class="agent-row-value">{{wallpaperName}}</span>
-    </div>
+    <p class="agent-note">{{localize "CPRX.WallpaperNote"}}</p>
     <div class="agent-wallpapers">
       {{#each wallpapers}}
       <button type="button" class="agent-wallpaper-choice {{#if this.chosen}}chosen{{/if}} {{#unless this.url}}empty{{/unless}}"
-              data-action="wallpaper" data-wallpaper="{{this.key}}"
+              data-action="{{this.action}}"
               title="{{this.label}}" aria-label="{{this.label}}"
               {{#if this.url}}style="background-image: url('{{this.url}}')"{{/if}}
               {{#unless ../canWrite}}disabled{{/unless}}>
+        {{#if this.upload}}<i class="fa-solid fa-upload agent-wallpaper-upload"></i>{{/if}}
         <span class="agent-wallpaper-name">{{this.label}}</span>
         {{#if this.chosen}}<i class="fa-solid fa-check agent-wallpaper-check"></i>{{/if}}
       </button>

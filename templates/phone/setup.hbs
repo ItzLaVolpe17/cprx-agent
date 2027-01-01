@@ -77,9 +77,10 @@
     <div class="agent-wallpapers">
       {{#each wallpapers}}
       <button type="button" class="agent-wallpaper-choice {{#if this.chosen}}chosen{{/if}} {{#unless this.url}}empty{{/unless}}"
-              data-action="wallpaper" data-wallpaper="{{this.key}}"
+              data-action="{{this.action}}"
               title="{{this.label}}" aria-label="{{this.label}}"
               {{#if this.url}}style="background-image: url('{{this.url}}')"{{/if}}>
+        {{#if this.upload}}<i class="fa-solid fa-upload agent-wallpaper-upload"></i>{{/if}}
         <span class="agent-wallpaper-name">{{this.label}}</span>
         {{#if this.chosen}}<i class="fa-solid fa-check agent-wallpaper-check"></i>{{/if}}
       </button>

@@ -1,6 +1,6 @@
 /**
  * cprx Agent, for use with Cyberpunk RED
- * Foundry VTT v12, cyberpunk-red-core system.
+ * Foundry VTT v12 and v13, cyberpunk-red-core system.
  *
  * The module's entry point, the only file in the manifest: settings,
  * hooks, the button, the API. The rest lives in the pieces it imports, see
@@ -79,7 +79,7 @@ import {
   AgentMaster
 } from "./console.js";
 import {
-  messageRendered, buttonBar, buttonSheet, entryContactsActors
+  messageRendered, silenceNotices, buttonBar, buttonSheet, entryContactsActors
 } from "./compat.js";
 /* ------------------------------------------------------------------ */
 /* Settings                                                         */
@@ -491,7 +491,9 @@ function placeButton(button, dot = game.settings.get(MODULE, "buttonSpot")) {
   const side = button.offsetWidth || 48;
   const wide = window.innerWidth;
   const top = window.innerHeight;
-  const x = Number.isFinite(dot?.x) ? dot.x * wide : wide - 330 - side;
+  // The sidebar is 300 pixels in v12, wider in v13 with its column of tabs.
+  const sidebar = Math.max(310, document.getElementById("sidebar")?.offsetWidth ?? 0);
+  const x = Number.isFinite(dot?.x) ? dot.x * wide : wide - sidebar - 20 - side;
   const y = Number.isFinite(dot?.y) ? dot.y * top : top - 110 - side;
   // Never off screen: a shrunken window must not lose the bubble past the
   // edge, where nobody finds it again.
@@ -616,8 +618,8 @@ buttonBar(() => {
   if (!game.settings.get(MODULE, "buttonBar")) return null;
   return {
     name: "cprx-agent", title: "CPRX.OpenAgent",
-    icon: "fa-solid fa-mobile-screen-button", button: true,
-    onClick: () => openProperAgent()
+    icon: "fa-solid fa-mobile-screen-button",
+    action: () => openProperAgent()
   };
 });
 
@@ -931,6 +933,7 @@ function notifyRecipient(f) {
  * the GM: correspondence lives in the Agent. Those left in storage are
  * hidden anyway, so the log stays clean even without a postman.
  */
+silenceNotices((message) => !!message.flags?.[MODULE]?.type);
 messageRendered((message, element) => {
   if (!message.flags?.[MODULE]?.type) return;
   if (!element?.style) return;

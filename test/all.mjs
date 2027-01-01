@@ -36,7 +36,7 @@ const file = [
   "check-money.cjs", "check-roach.cjs", "check-garden.cjs", "check-elflines.cjs",
   "check-npc.cjs", "check-hq.cjs", "check-notes.cjs", "check-backup.cjs",
   "check-session.cjs", "check-dlc.cjs", "check-queues.cjs", "check-calls.cjs", "check-motion.cjs",
-  "check-compat.mjs"
+  "check-compat.mjs", "check-wallpaper.cjs"
 ].map(f => ({ name: f, args: [f] }));
 
 const bench = { name: "bench (html)", args: ["test/bench/bench.mjs", "--only-html"] };

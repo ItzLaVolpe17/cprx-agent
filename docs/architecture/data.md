@@ -37,7 +37,7 @@ no flag key, setting key or entry shape changes without migration code.
 | `housing` | lodging, food, arrears, and `inHq` if they live in the Headquarters |
 | `hqProposals` | HQ purchases proposed by this character, until the master approves or refuses |
 | `sentinel`, `patchpro` | device quality and counter-scans; Patch drafts |
-| `wallpaper` | which wallpaper, from the closed list the module ships |
+| `wallpaper` | the character's own image, a JPEG as `data:` text, or empty; any other value reads as empty (`phone.md`) |
 | `calendar` | `{ notices }`, weeks and months passed, for the notifications |
 | `setup` | `{ done, when, world }` once first boot is done; `{ done: false, started }` while it is under way |
 | `corp` | employer: Corporation, badge level, suspension |

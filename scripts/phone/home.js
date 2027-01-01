@@ -7,8 +7,11 @@
  * `data-action` handlers), `methods` the instance ones.
  */
 import {
-  APP, APP_PURCHASABLE, MODULE, PAGES_HOME, TYPE, pathWallpaper, wallpaperOf
+  APP, APP_PURCHASABLE, MODULE, PAGES_HOME, TYPE
 } from "../common.js";
+import {
+  wallpaperOf
+} from "../wallpaper.js";
 import {
   nameForNumber, numberOf
 } from "../network.js";
@@ -133,7 +136,7 @@ export const methods = {
     return {
       viewHome: true,
       // The wallpaper shows here and on the lock glass, and nowhere else.
-      wallpaperVisible: !!pathWallpaper(wallpaperOf(this.actor)),
+      wallpaperVisible: !!wallpaperOf(this.actor),
 
       /* --- scrolling the three pages --- */
       page,

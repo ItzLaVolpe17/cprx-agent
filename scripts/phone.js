@@ -6,9 +6,15 @@
 
 import {
   APP, APP_PURCHASABLE, ApplicationV2, HandlebarsApplicationMixin, MODULE,
-  PAGES_HOME, loadPartials, front, mix, pathWallpaper,
-  brandCss, protectActions, redrawBatched, wallpaperOf
+  PAGES_HOME, loadPartials, front, mix,
+  brandCss, protectActions, redrawBatched
 } from "./common.js";
+import {
+  raiseFrameless
+} from "./compat.js";
+import {
+  wallpaperOf
+} from "./wallpaper.js";
 import {
   applyMotionTo, applyThemeTo, assignNumber, normalizeNumber, numberOf
 } from "./network.js";
@@ -229,7 +235,8 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       bankPayRequest: Agent._onBankPayRequest,
       bankIgnoreRequest: Agent._onBankIgnoreRequest,
       bankRequest: Agent._onBankRequest,
-      wallpaper: Agent._onWallpaper,
+      wallpaperRemove: Agent._onWallpaperRemove,
+      wallpaperUpload: Agent._onWallpaperUpload,
       openContact: Agent._onOpenContact,
       closeContact: Agent._onCloseContact,
       contactFavorite: Agent._onFavorite,
@@ -343,7 +350,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
   // A double click does not start the same action twice: see
   // `protectActions()`.
   static {
-    protectActions(this.DEFAULT_OPTIONS.actions, { free: ["agentImport"] });
+    protectActions(this.DEFAULT_OPTIONS.actions, { free: ["agentImport", "wallpaperUpload"] });
   }
 
   /**
@@ -433,7 +440,7 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       nameActor: this.actor?.name ?? "",
       // The wallpaper shows on the home **and** on the lock glass, which are two
       // different views: like the status bar, it lives in the common context.
-      wallpaper: pathWallpaper(wallpaperOf(this.actor)),
+      wallpaper: wallpaperOf(this.actor),
       ...this._contextDock()
     };
 
@@ -941,6 +948,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       grip.removeEventListener("pointerdown", parts);
       this.element?.removeEventListener("pointerdown", inForeground);
     };
+  }
+
+  /** In v13 Foundry's own skips a window without a frame. */
+  bringToFront() {
+    super.bringToFront();
+    raiseFrameless(this);
   }
 
   _detachDrag() {

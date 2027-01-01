@@ -63,7 +63,7 @@ kept here as history only.
 
 ## 3. Non-goals
 
-- Migrating to Foundry v13. `compatibility.maximum` stays at 12.
+- Migrating to Foundry v13. `compatibility.maximum` stays at 12. (Done after 0.22.3: the module runs on v12 and v13.)
 - Sounds and vibration. "Nicer to use" means sight and motion only.
 - Hand-tuning the five non-default themes. They must not break; only `notte`
   is polished.
@@ -92,7 +92,7 @@ These hold in every phase unless the phase says otherwise.
 **Design rules from `CLAUDE.md` that the refactor must preserve**
 - The Bank keeps no second balance; reputation is read from the system's
   ledger. Anything the system already models is read, never copied.
-- No `FilePicker` inside the Agent. Wallpapers are a closed list.
+- No `FilePicker` inside the Agent. The wallpaper is the player's own file, kept on the sheet (from after 0.22.3; before, a closed list).
 - The postal system: hidden `ChatMessage` envelopes, one elected postman GM,
   envelopes deleted after delivery, held mail read together with the archive.
 - One elected client applies effects on another sheet (`applicanteDi` /
@@ -570,6 +570,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | `0.22.1` | fix | the real-time clock anchored by the GM (calls died after a server restart); `animations` defaults to "system", an explicit choice wins over the OS |
 | `0.22.2` | publishing | RTG's disclaimer, the title as a descriptive subtitle, the MIT LICENSE, the fonts shipped instead of fetched, nine wallpapers with real-world logos removed (a character who had chosen one falls back to Night City) |
 | `0.22.3` | fix | the HQ against the DLC: page numbers from each language's edition, the official English names, the DLC named on screen; only an upgraded Workstation must be rebuilt when lost |
+| `0.23.0` | feature | Foundry v13 next to v12; the shipped wallpapers are gone and each player uploads their own; the corporations' notes rewritten in our own words |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per

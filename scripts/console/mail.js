@@ -44,6 +44,9 @@ import {
 import {
   AgentMaster
 } from "../console.js";
+import {
+  filePicker
+} from "../compat.js";
 
 export const methods = {
 
@@ -717,18 +720,17 @@ export const actions = {
    * is being given. Nothing is uploaded from a player's Agent, and the
    * project's rule stands where it matters.
    *
-   * `FilePicker` is declared with `class` and lives in the global lexical
-   * environment: it must be referenced bare and guarded by `typeof`, because
-   * `globalThis.FilePicker` returns `undefined`.
+   * Where the picker lives depends on Foundry's version: `filePicker()`.
    */
   async _onSendImage() {
-    if (typeof FilePicker === "undefined") {
+    const Picker = filePicker();
+    if (!Picker) {
       ui.notifications.warn(game.i18n.localize("CPRX.ImageNotAvailable"));
       return;
     }
 
     const choice = await new Promise((resolve) => {
-      const picker = new FilePicker({
+      const picker = new Picker({
         type: "image",
         callback: (keyPath) => resolve(keyPath),
         close: () => resolve(null)
