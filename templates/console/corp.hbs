@@ -1,0 +1,145 @@
+  {{#if viewMasterCorp}}
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.CorpArchive"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if sheet}}
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.CorpType"}}</span>
+        <select name="corpType">
+          {{#each sheet.types}}
+          <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.FieldTitle"}} *</span>
+        <input type="text" name="corpTitle" value="{{sheet.title}}" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.CorpRecipient"}}</span>
+        <select name="corpRecipient">
+          {{#each sheet.corporations}}
+          <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.name}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.CorpTag"}}</span>
+        <input type="text" name="corpTag" value="{{sheet.tag}}"
+               placeholder="{{localize 'CPRX.CorpTagNote'}}" />
+      </label>
+      {{!-- The two keys only one kind reads: an access area's threshold and a
+            gig's pay. They are always in the form: hiding them would have
+            meant a second form for every kind. --}}
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.CorpLevelArea"}}</span>
+        <input type="number" name="corpLevelArea" min="1" max="5" step="1" value="{{sheet.level}}" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.CorpAmount"}}</span>
+        <input type="number" name="corpAmount" min="0" step="1" value="{{sheet.amount}}" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.FieldText"}}</span>
+        <textarea name="corpText" rows="4">{{sheet.text}}</textarea>
+      </label>
+
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="corpNoticeSave">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
+        </button>
+        <button type="button" data-action="fileCancel">{{localize "CPRX.Cancel"}}</button>
+      </div>
+
+      {{#unless sheet.new}}
+      <button type="button" class="agent-red agent-confirm" data-action="corpNoticeRemove"
+              data-id="{{sheet.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
+      </button>
+      {{/unless}}
+    </div>
+    {{else}}
+
+    <button type="button" class="agent-confirm" data-action="fileNew">
+      <i class="fa-solid fa-plus"></i> {{localize "CPRX.CorpNewEntry"}}
+    </button>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.CorpArchiveEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each entries}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.title}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
+        </button>
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="corpNoticeRemove" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Remove'}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{!-- The table's badges, assigned here: Corporation, level, suspension,
+          and the app itself. A player does not hire themselves at
+          Arasaka. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.CorpBadgeTable"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    {{#if hasBadge}}
+    <ul class="agent-list">
+      {{#each badge}}
+      <li class="agent-account-row" data-row>
+        <div class="agent-account-who">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">
+            {{#if this.hasCorp}}{{this.corp}} · {{this.number}}{{else}}{{localize "CPRX.CorpNo"}}{{/if}}
+            {{#unless this.enabled}} · {{localize "CPRX.CorpSuspended"}}{{/unless}}
+          </span>
+        </div>
+        <div class="agent-row">
+          <select name="corpWhich" title="{{localize 'CPRX.CorpRecipient'}}">
+            {{#each this.corporations}}
+            <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.name}}</option>
+            {{/each}}
+          </select>
+          <input type="text" name="corpNameFree" value="{{this.nameFree}}"
+                 placeholder="{{localize 'CPRX.CorpNameFreeNote'}}" />
+          <select name="corpLevelBadge" title="{{localize 'CPRX.ConsoleLevelBadge'}}">
+            {{#each this.levels}}
+            <option value="{{this.value}}" {{#if this.chosen}}selected{{/if}}>{{this.value}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="corpAssign" data-actor="{{this.actor}}">
+            <i class="fa-solid fa-id-badge"></i> {{localize "CPRX.ConsoleAssignBadge"}}
+          </button>
+          {{#if this.hasCorp}}
+          <button type="button" data-action="corpSuspend" data-actor="{{this.actor}}">
+            <i class="fa-solid {{#if this.enabled}}fa-ban{{else}}fa-rotate-left{{/if}}"></i>
+            {{#if this.enabled}}{{localize "CPRX.CorpSuspend"}}{{else}}{{localize "CPRX.CorpReactivate"}}{{/if}}
+          </button>
+          {{/if}}
+          <button type="button" data-action="corpApp" data-actor="{{this.actor}}">
+            <i class="fa-solid {{#if this.hasApp}}fa-trash{{else}}fa-cloud-arrow-down{{/if}}"></i>
+            {{#if this.hasApp}}{{localize "CPRX.ConsoleRemoveApp"}}{{else}}{{localize "CPRX.ConsoleGiveApp"}}{{/if}}
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.CorpBadgeEmpty"}}</p>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

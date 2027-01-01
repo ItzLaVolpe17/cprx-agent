@@ -1,0 +1,107 @@
+/* =====================================================================
+   The notification banner
+   It drops from the top and sits **above** the screen: the shell has four
+   positioned children (background, veil, glass, sweep) and without
+   `z-index` the banner would end up under them, the same trap as the
+   status bar.
+   ===================================================================== */
+
+/* The rule weighs `.agent-shell button`, like all the button rules:
+   without that specificity the button's background stays transparent and
+   the app header shows through the banner (trap 4). */
+.cprx-agent .agent-shell button.agent-banner {
+  position: absolute;
+  /* At the top, above the status bar: that is where it sits on a real
+     phone, and the only place it does not cover the header's back button. */
+  top: 0.4rem;
+  left: 0.6rem;
+  right: 0.6rem;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: auto;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--agent-line);
+  border-radius: var(--agent-radius);
+  background: var(--agent-relief);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.95);
+  text-align: left;
+  cursor: pointer;
+  animation: cprx-banner 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes cprx-banner {
+  from { transform: translateY(-120%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* The kind codes the line on the left as in the dashboard notifications:
+   yellow for correspondence, red for what went wrong. */
+.cprx-agent .agent-shell button.agent-banner.sms { box-shadow: inset 3px 0 0 var(--agent-accent), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
+.cprx-agent .agent-shell button.agent-banner.missed { box-shadow: inset 3px 0 0 var(--agent-critical), 0 14px 30px -12px rgba(0, 0, 0, 0.95); }
+
+.cprx-agent .agent-banner-icon {
+  flex: 0 0 auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--agent-accent) 18%, transparent);
+  color: var(--agent-accent);
+  font-size: 0.8rem;
+}
+
+.cprx-agent .agent-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cprx-agent .agent-banner-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cprx-agent .agent-banner-name {
+  font-size: 0.82rem;
+  color: var(--agent-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cprx-agent .agent-banner-app {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--agent-weak);
+}
+
+.cprx-agent .agent-banner-body {
+  font-size: 0.74rem;
+  color: var(--agent-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cprx-agent .agent-banner-close {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--agent-line);
+  color: var(--agent-faint);
+  font-size: 0.625rem;
+}
+

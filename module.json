@@ -1,0 +1,65 @@
+{
+  "id": "cprx-agent",
+  "title": "cprx Agent: a playable Agent for use with Cyberpunk RED",
+  "description": "A playable Agent inside Foundry: contacts, jobs and notes saved on the character, a network number for every Agent, messages and calls between characters, and Black Chrome Apps that really do something. The owning player and the GM can write. cprx Agent is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are the property of R. Talsorian Games and its licensees.",
+  "version": "0.22.2",
+  "authors": [
+    {
+      "name": "Volpe"
+    }
+  ],
+  "compatibility": {
+    "minimum": "12",
+    "verified": "12",
+    "maximum": "12"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "cyberpunk-red-core",
+        "type": "system",
+        "compatibility": {}
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/agent.js"
+  ],
+  "styles": [
+    "styles/01-base.css",
+    "styles/02-network.css",
+    "styles/03-outside.css",
+    "styles/04-home.css",
+    "styles/05-device.css",
+    "styles/06-apps.css",
+    "styles/07-calendar.css",
+    "styles/08-banner.css",
+    "styles/09-dlc.css",
+    "styles/10-accessibility.css",
+    "styles/11-roach.css",
+    "styles/12-console.css",
+    "styles/13-steps.css",
+    "styles/14-elflines.css",
+    "styles/15-garden.css",
+    "styles/16-patchpro.css",
+    "styles/17-shop.css",
+    "styles/18-session.css"
+  ],
+  "languages": [
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "lang/it.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": false,
+  "url": "https://github.com/ItzLaVolpe17/cprx-agent",
+  "bugs": "https://github.com/ItzLaVolpe17/cprx-agent/issues",
+  "manifest": "https://github.com/ItzLaVolpe17/cprx-agent/releases/latest/download/module.json",
+  "download": "https://github.com/ItzLaVolpe17/cprx-agent/releases/download/v0.22.2/module.zip"
+}

@@ -1,0 +1,147 @@
+{{!-- Part `screen` (Phase 2): the current view. The only part redrawn at
+      every render; the views are partials, called at column zero (trap 60). --}}
+<div class="agent-part agent-part-screen">
+  {{!-- ========================= FIRST BOOT ========================= --}}
+  {{!-- A new phone asks. Five steps, and each step is a piece of a screen
+        that already exists (Settings and House) asked once instead of
+        left to be found.
+
+        The theme and wallpaper buttons are the real ones: they write at
+        once, and here they are only shown. --}}
+{{> "modules/cprx-agent/templates/phone/setup.hbs"}}
+
+  {{!-- ========================= LOCK SCREEN ======================== --}}
+{{> "modules/cprx-agent/templates/phone/lock.hbs"}}
+
+  {{!-- ============================ HOME ============================ --}}
+  {{!-- Three pages side by side inside a track that slides horizontally.
+        The container never scrolls vertically: the page does. --}}
+{{> "modules/cprx-agent/templates/phone/home.hbs"}}
+
+  {{!-- ============================= BANK ============================ --}}
+{{> "modules/cprx-agent/templates/phone/bank.hbs"}}
+
+  {{!-- ============================= HOUSING ========================= --}}
+{{> "modules/cprx-agent/templates/phone/housing.hbs"}}
+
+  {{!-- =============================== HQ ============================== --}}
+  {{!-- The crew's Headquarters, from the DLC «Non c'è Posto Come Casa».
+        The HQIP balance belongs to the crew and the master keeps it: from
+        here you propose a purchase, and say whether you live there. --}}
+{{> "modules/cprx-agent/templates/phone/hq.hbs"}}
+
+  {{!-- ========================== CORP LINK ========================== --}}
+  {{!-- The employee portal. **Nothing is written in here**: the
+        Corporation and badge level are assigned by the master from the
+        console, notices, access areas and gigs live in the company
+        archive. The only tab that does not read the archive is benefits,
+        derived from where they already live. --}}
+{{> "modules/cprx-agent/templates/phone/corp.hbs"}}
+
+  {{!-- ========================= REPUTATION ========================== --}}
+{{> "modules/cprx-agent/templates/phone/reputation.hbs"}}
+
+  {{!-- ========================== CALENDAR =========================== --}}
+{{> "modules/cprx-agent/templates/phone/calendar.hbs"}}
+
+  {{!-- ========================== APP STORE ========================= --}}
+{{> "modules/cprx-agent/templates/phone/appStore.hbs"}}
+
+  {{!-- ====================== INSTALLED APP ========================= --}}
+{{> "modules/cprx-agent/templates/phone/installed.hbs"}}
+
+  {{!-- ========================== AGENT BURNT ======================== --}}
+{{> "modules/cprx-agent/templates/phone/destroyed.hbs"}}
+
+  {{!-- ============================ CALL ============================= --}}
+{{> "modules/cprx-agent/templates/phone/call.hbs"}}
+
+  {{!-- ============================ MESSAGES ========================= --}}
+{{> "modules/cprx-agent/templates/phone/messages.hbs"}}
+
+  {{!-- ========================== CONVERSATION ======================= --}}
+{{> "modules/cprx-agent/templates/phone/conversation.hbs"}}
+
+  {{!-- ========================== NEW GROUP ========================= --}}
+{{> "modules/cprx-agent/templates/phone/newGroup.hbs"}}
+
+  {{!-- ============================ PHONE ============================ --}}
+{{> "modules/cprx-agent/templates/phone/phone.hbs"}}
+
+  {{!-- ======================== DIGITAL GLADIATOR ==================== --}}
+{{> "modules/cprx-agent/templates/phone/gladiator.hbs"}}
+
+  {{!-- ============================== 4TIFY ========================== --}}
+{{> "modules/cprx-agent/templates/phone/fortify.hbs"}}
+
+  {{!-- =============================== NCPD ========================= --}}
+{{> "modules/cprx-agent/templates/phone/ncpd.hbs"}}
+
+  {{!-- ============================= MEDSCAN ======================== --}}
+{{> "modules/cprx-agent/templates/phone/medscan.hbs"}}
+
+  {{!-- ============================ ZIGGURAT ======================== --}}
+{{> "modules/cprx-agent/templates/phone/ziggurat.hbs"}}
+
+  {{!-- ============================ SHOP ============================ --}}
+{{> "modules/cprx-agent/templates/phone/shop.hbs"}}
+
+  {{!-- ========================= SETTINGS =========================== --}}
+{{> "modules/cprx-agent/templates/phone/settings.hbs"}}
+
+  {{!-- ===================== LISTS AND FORMS ======================== --}}
+  {{!-- ==================== ASK ALEX ANYTHING ======================= --}}
+{{> "modules/cprx-agent/templates/phone/alex.hbs"}}
+
+  {{!-- ============================= ZPOST =========================== --}}
+{{> "modules/cprx-agent/templates/phone/zpost.hbs"}}
+
+  {{!-- ============================ GARDEN ========================== --}}
+{{> "modules/cprx-agent/templates/phone/garden.hbs"}}
+
+  {{!-- ============================ BANGME! ========================= --}}
+{{> "modules/cprx-agent/templates/phone/bangme.hbs"}}
+
+  {{!-- ============================ HUSTOOL ========================= --}}
+{{> "modules/cprx-agent/templates/phone/hustool.hbs"}}
+
+  {{!-- ========================== ROACH RACE ======================== --}}
+{{> "modules/cprx-agent/templates/phone/roach.hbs"}}
+
+  {{!-- =========================== WATCHBOX ========================= --}}
+{{> "modules/cprx-agent/templates/phone/watchbox.hbs"}}
+
+  {{!-- ========================= BRAINWASHER ======================== --}}
+{{> "modules/cprx-agent/templates/phone/brainwasher.hbs"}}
+
+  {{!-- ========================== ELFTRACKER ======================== --}}
+  {{!-- Elflines Online with the rulebook's rules: an elf is a Cyberpunk
+        RED character without a Role, Rank 0 to 10. Creation keeps a live
+        count (`data-elo-create`), the rest is a sheet with four tabs. --}}
+{{> "modules/cprx-agent/templates/phone/elflines.hbs"}}
+
+  {{!-- =========================== BIG IAAA ========================= --}}
+{{> "modules/cprx-agent/templates/phone/bigIaaa.hbs"}}
+
+  {{!-- ======================= NETWATCH SENTINEL ==================== --}}
+{{> "modules/cprx-agent/templates/phone/sentinel.hbs"}}
+
+  {{!-- ====================== ZIGGURAT PATCH PRO =================== --}}
+{{> "modules/cprx-agent/templates/phone/patchpro.hbs"}}
+
+  {{!-- ====================== BRAINDANCE PLAYER ==================== --}}
+  {{!-- The player. The library is the shared archive filtered on your own
+        number: nothing is written here, as in the NCPD. The sensory
+        filters are labels: they end up in the chat card, and what they
+        mean is for the table to decide. --}}
+{{> "modules/cprx-agent/templates/phone/braindance.hbs"}}
+
+  {{!-- =========================== GIGS ============================= --}}
+{{> "modules/cprx-agent/templates/phone/jobs.hbs"}}
+
+{{> "modules/cprx-agent/templates/phone/list.hbs"}}
+
+{{> "modules/cprx-agent/templates/phone/note.hbs"}}
+
+{{> "modules/cprx-agent/templates/phone/form.hbs"}}
+</div>

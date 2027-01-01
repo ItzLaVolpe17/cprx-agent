@@ -1,0 +1,74 @@
+  {{#if viewBangme}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{#if eddiesKnown}}
+    <div class="agent-hero agent-hero-center">
+      <span class="agent-label">{{localize "CPRX.BankBalance"}}</span>
+      <span class="agent-account-figure">{{eddies}}</span>
+    </div>
+    {{/if}}
+
+    {{#if canWrite}}
+    {{!-- The three money steps: to whom, how much, confirm. The same block
+          sits in BangMe and in the Bank; the context is _contextTransfer(). --}}
+    <p class="agent-step {{#if transfer.chosen}}done{{/if}}"><span>1</span> {{localize "CPRX.StepToWhom"}}</p>
+    {{#if transfer.chosen}}
+    <div class="agent-step-choice">
+      <span class="agent-round-initials">{{transfer.chosen.initial}}</span>
+      <span class="agent-step-name">{{transfer.chosen.name}}</span>
+      <button type="button" class="agent-button-long" data-action="transferTo" data-number="">{{localize "CPRX.StepChange"}}</button>
+    </div>
+    {{else}}
+    {{#unless transfer.empty}}
+    <ul class="agent-list">
+      {{#each transfer.recipients}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open agent-step-row" data-action="transferTo" data-number="{{this.number}}">
+          <span class="agent-round-initials">{{this.initial}}</span>
+          <span class="agent-entry-text">
+            <span class="agent-entry-title">{{this.name}}</span>
+            {{#if this.under}}<span class="agent-entry-under">{{this.under}}</span>{{/if}}
+          </span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/unless}}
+    <div class="agent-row agent-step-number">
+      <input type="text" name="transferNumber" value="" placeholder="{{#if transfer.empty}}{{localize 'CPRX.Number'}}{{else}}{{localize 'CPRX.StepOtherNumber'}}{{/if}}" />
+      <button type="button" class="agent-button-text" data-action="transferNumber">{{localize "CPRX.StepUse"}}</button>
+    </div>
+    {{/if}}
+
+    {{#if transfer.chosen}}
+    <p class="agent-step {{#if transfer.amount}}done{{/if}}"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
+    <div class="agent-pills">
+      {{#each transfer.amounts}}
+      <button type="button" class="agent-pill {{#if this.chosen}}active{{/if}}"
+              data-action="transferAmount" data-amount="{{this.value}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+    <input type="number" name="amount" min="1" step="1" value="{{transfer.amount}}"
+           placeholder="{{localize 'CPRX.StepOtherAmount'}}" data-transfer-amount />
+    {{#unless transfer.ask}}
+    {{#if eddiesKnown}}
+    <p class="agent-note {{#if transfer.under}}critical{{/if}}" data-transfer-left data-balance="{{transfer.balance}}">{{localize "CPRX.TransferLeft" howMuch=transfer.left}}</p>
+    {{/if}}
+    {{/unless}}
+    
+    <button type="button" class="agent-cta {{#unless transfer.ready}}download{{/unless}}" data-action="bangSend"
+            data-transfer-cta data-format="{{transfer.format}}" data-who="{{transfer.who}}">{{transfer.label}}</button>
+    {{#if transfer.ask}}<p class="agent-note">{{localize "CPRX.BankRequestNote"}}</p>{{/if}}
+    {{else}}
+    <p class="agent-step off"><span>2</span> {{localize "CPRX.StepHowMuch"}}</p>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

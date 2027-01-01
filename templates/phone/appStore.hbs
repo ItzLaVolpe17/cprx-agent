@@ -1,0 +1,68 @@
+  {{#if viewAppStore}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
+    </header>
+
+    <div class="agent-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="search" value="{{search}}"
+             placeholder="{{localize 'CPRX.StoreSearch'}}" />
+    </div>
+
+    <div class="agent-pills">
+      {{#each bands}}
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="bandStore" data-band="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    {{!-- One row per app, inside a single panel: the coloured tile on the
+          left carries the app's tint, and the button on the right says in
+          one word what happens if you press it. --}}
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each catalog}}
+      <li class="agent-entry app-{{this.key}}">
+        <span class="agent-store-icon"><i class="{{this.icon}}"></i></span>
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{this.maker}} · {{this.availability}}</span>
+          <span class="agent-entry-body">{{this.description}}</span>
+        </div>
+        {{#if this.builtIn}}
+        <span class="agent-store-default">{{localize "CPRX.StoreBuiltIn"}}</span>
+        {{else if this.onlyMaster}}
+        {{!-- The employer installs it, and at the table that is the master: the
+              catalogue says what it does, but the button is theirs. --}}
+        <span class="agent-store-default">{{localize "CPRX.StoreOnlyMaster"}}</span>
+        {{else if ../canWrite}}
+        {{#unless this.owned}}
+        <button type="button" class="agent-pill agent-store-button" data-action="buyApp"
+                data-key="{{this.key}}" {{#if this.tooMuchExpensive}}disabled{{/if}}>
+          {{#if this.free}}{{localize "CPRX.StoreGet"}}{{else}}{{this.price}} eb{{/if}}
+        </button>
+        {{else}}
+          {{#if this.installed}}
+          <button type="button" class="agent-pill agent-store-button" data-action="uninstallApp"
+                  data-key="{{this.key}}">{{localize "CPRX.Uninstall"}}</button>
+          {{else}}
+          <button type="button" class="agent-pill agent-store-button active" data-action="installApp"
+                  data-key="{{this.key}}">{{localize "CPRX.Install"}}</button>
+          {{/if}}
+        {{/unless}}
+        {{else}}
+        <span class="agent-article-price">{{this.price}} eb</span>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,77 @@
+  {{#if viewMasterGarden}}
+  <div class="agent-screen">
+    {{!-- The master posts with the signature they choose: on a public board
+          an NPC speaks, not «the master». --}}
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.GardenSignature"}}</span>
+        <input type="text" name="gardenSignature" value="{{gardenSignature}}" />
+      </label>
+      <textarea name="gardenText" rows="3" placeholder="{{localize 'CPRX.GardenWrite'}}"></textarea>
+      <div class="agent-actions-row">
+        <button type="button" class="agent-primary" data-action="gardenMPublish">
+          <i class="fa-solid fa-paper-plane"></i> {{localize "CPRX.GardenPublish"}}
+        </button>
+      </div>
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.GardenBoard"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if gardenEmpty}}
+    <p class="agent-empty">{{localize "CPRX.GardenEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list agent-console-board">
+      {{#each gardenEntries}}
+      <li class="agent-console-post">
+        <div class="agent-console-post-head">
+          <b>{{this.author}}</b>
+          {{#if this.master}}<span class="agent-console-your">{{localize "CPRX.GardenYour"}}</span>{{/if}}
+          <span class="agent-entry-under">{{this.when}} · <i class="fa-solid fa-heart"></i> {{this.hearts}}</span>
+        </div>
+        <p class="agent-console-post-text">{{this.text}}</p>
+
+        {{#if this.hasComments}}
+        <ul class="agent-console-comments">
+          {{#each this.comments}}
+          <li>
+            <span><b>{{this.author}}</b>{{#if this.master}} <span class="agent-console-your">{{localize "CPRX.GardenYour"}}</span>{{/if}} · {{this.text}}</span>
+            <button type="button" class="agent-button-text" data-action="gardenMDeleteComment"
+                    data-id="{{../id}}" data-comment="{{this.id}}">
+              {{localize "CPRX.MailDeleteShort"}}
+            </button>
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+
+        {{#if this.commentOpen}}
+        <div class="agent-row">
+          <input type="text" name="gardenComment" placeholder="{{localize 'CPRX.GardenCommentWrite'}}" />
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="gardenMComment" data-id="{{this.id}}">
+            {{localize "CPRX.GardenComment"}}
+          </button>
+          <button type="button" data-action="gardenMCommentOpen" data-id="{{this.id}}">
+            {{localize "CPRX.Cancel"}}
+          </button>
+        </div>
+        {{else}}
+        <div class="agent-actions-row">
+          <button type="button" data-action="gardenMCommentOpen" data-id="{{this.id}}">
+            <i class="fa-solid fa-comment"></i> {{localize "CPRX.GardenComment"}}
+          </button>
+          <button type="button" data-action="gardenMDelete" data-id="{{this.id}}">
+            <i class="fa-solid fa-trash"></i> {{localize "CPRX.GardenDelete"}}
+          </button>
+        </div>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

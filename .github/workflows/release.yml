@@ -1,0 +1,78 @@
+# Publishes a release Foundry can install.
+# It starts when module.json changes on main (or by hand). If release
+# v<version> already exists it does nothing: to publish a new one, raise
+# "version" in module.json. The run creates the tag, builds module.zip with
+# only the files the module needs, rewrites the manifest's "download" for
+# the version and attaches both.
+# The link to paste in Foundry always stays the same:
+#   https://github.com/ItzLaVolpe17/cprx-agent/releases/latest/download/module.json
+name: Release
+
+on:
+  # Only from main. Up to 0.19.3 it also started from claude/** branches,
+  # and thirty-one versions shipped from a branch main never received: a
+  # release must be a commit in the project's history.
+  push:
+    branches: ["main"]
+    paths: ["module.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: |
+          TAG="v$(jq -r .version module.json)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists: nothing to do."
+            echo "exists=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The bench's Node: times and dates go through toLocale*, which depends
+      # on the ICU data, and another Node can change their spacing.
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.exists != '1'
+        with:
+          node-version: "22.23.5"
+
+      - name: Checks
+        if: steps.v.outputs.exists != '1'
+        run: |
+          # Handlebars 4.7.8 (Foundry v12's), ESLint and the rest live in
+          # package.json, at the lockfile's exact versions.
+          npm ci --ignore-scripts
+          # The whole test/all.mjs round: syntax of the pieces, pure-function
+          # checks, template snapshots and the bench without screenshots.
+          npm test
+
+      - name: Manifest and package
+        if: steps.v.outputs.exists != '1'
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}"
+          TAG="${{ steps.v.outputs.tag }}"
+          jq --arg url "$URL" --arg tag "$TAG" '
+            .url = $url |
+            .manifest = ($url + "/releases/latest/download/module.json") |
+            .download = ($url + "/releases/download/" + $tag + "/module.zip")
+          ' module.json > module.release.json
+          mv module.release.json module.json
+          zip -r module.zip module.json scripts templates styles lang assets README.md LICENSE
+
+      - name: Release
+        if: steps.v.outputs.exists != '1'
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" module.json module.zip \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.v.outputs.tag }}" \
+            --generate-notes \
+            --latest

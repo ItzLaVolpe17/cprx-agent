@@ -1,0 +1,57 @@
+  {{#if viewReputation}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{#if repNote}}
+    <div class="agent-account">
+      <div class="agent-account-top">
+        <span class="agent-label">{{localize "CPRX.RepYourName"}}</span>
+        <span class="agent-account-number-row">{{repLevel}}</span>
+      </div>
+      <div class="agent-account-figure">{{repValue}}</div>
+      <p class="agent-note{{#if repPublic}} agent-subscriber{{/if}}">
+        <i class="fa-solid fa-tower-broadcast"></i> {{repRange}}
+      </p>
+    </div>
+
+    {{!-- The ladder: where you are and how far the next step is. --}}
+    <div class="agent-rep-scale">
+      {{#each repScale}}
+      <div class="agent-rep-step{{#if this.here}} here{{/if}}">
+        <span class="agent-rep-threshold">{{this.from}}+</span>
+        <span class="agent-rep-name">{{this.label}}</span>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.RepLog"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <p class="agent-note">{{localize "CPRX.RepLogNote"}}</p>
+
+    {{#if repHasLog}}
+    <ul class="agent-list">
+      {{#each repLog}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.text}}</span>
+          {{#if this.reason}}<span class="agent-entry-under">{{this.reason}}</span>{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.RepLogEmpty"}}</p>
+    {{/if}}
+
+    {{else}}
+    <p class="agent-empty">{{localize "CPRX.RepNotRead"}}</p>
+    {{/if}}
+  </div>
+  {{/if}}

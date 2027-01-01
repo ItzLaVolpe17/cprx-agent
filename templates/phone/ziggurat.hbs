@@ -1,0 +1,71 @@
+  {{#if viewZiggurat}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{!-- The one-stop desk: browsed by category and searched. The master
+          fills it in from their console. --}}
+    <div class="agent-row">
+      <input type="text" name="search" value="{{search}}"
+             placeholder="{{localize 'CPRX.ZigguratSearch'}}" />
+      <button type="button" class="agent-only-icon" data-action="zigguratSearch"
+              title="{{localize 'CPRX.Search'}}"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <div class="agent-packs">
+      <button type="button" class="agent-tab {{#unless filterEnabled}}active{{/unless}}"
+              data-action="zigguratCategory" data-category="">
+        {{localize "CPRX.AllTheCategories"}}
+      </button>
+      {{#each categories}}
+      <button type="button" class="agent-tab {{#if this.active}}active{{/if}}"
+              data-action="zigguratCategory" data-category="{{this.key}}">
+        {{this.label}} {{#if this.count}}<b>{{this.count}}</b>{{/if}}
+      </button>
+      {{/each}}
+    </div>
+
+    {{#if dbEmpty}}
+    <p class="agent-empty">{{localize "CPRX.ZigguratDbEmpty"}}</p>
+    {{else}}
+      {{#if empty}}
+      <p class="agent-empty">{{localize "CPRX.NothingInShop"}}</p>
+      {{else}}
+      <ul class="agent-list">
+        {{#each entries}}
+        <li class="agent-entry-zig">
+          <div class="agent-zig-top">
+            <span class="agent-entry-title">{{this.name}}</span>
+            <span class="agent-label">{{this.category}}</span>
+          </div>
+          {{#if this.zone}}<span class="agent-entry-under">{{this.zone}}</span>{{/if}}
+          {{#if this.text}}<p class="agent-zig-text">{{this.text}}</p>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    {{/if}}
+
+    {{#if canWrite}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.ZigguratCity"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-row">
+      <input type="text" name="city" value="{{city}}" placeholder="Night City" />
+      <button type="button" class="agent-button-text" data-action="zigguratSave">
+        <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}</button>
+    </div>
+
+    {{#if active}}
+    <button type="button" class="agent-primary agent-confirm" data-action="zigguratConsult">
+      <i class="fa-solid fa-city"></i> {{localize "CPRX.ZigguratConsult"}} (+{{bonus}})
+    </button>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

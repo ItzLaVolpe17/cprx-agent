@@ -1,0 +1,15 @@
+# Impostazioni locali di Claude Code: sono permessi di questa macchina,
+# non del progetto.
+.claude/settings.local.json
+
+# Roba dei sistemi operativi
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Node, se un giorno servisse
+node_modules/
+
+# Le rese del banco di prova: pagine, screenshot correnti e differenze.
+# I riferimenti stanno in test/visual/ e quelli si versionano.
+test/bench/output/

@@ -1,0 +1,66 @@
+  {{#if viewHustool}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+
+    {{!-- The last gig, read here: before, the outcome was only in the chat
+          card. --}}
+    {{#if husLast}}
+    <div class="agent-hero agent-hus-outcome {{#if husLast.bad}}bad{{/if}} {{#if husLast.trouble}}trouble{{/if}}">
+      <span class="agent-label on">{{localize "CPRX.HusLast"}} · {{husLast.when}}</span>
+      <span class="agent-hero-title">{{husLast.name}}</span>
+      <span class="agent-hus-phrase">{{husLast.phrase}}</span>
+      <span class="agent-label">{{husLast.outcome}} · {{husLast.payText}}</span>
+    </div>
+    {{/if}}
+
+    {{!-- Three offers from a closed list. They are titles: each lasts half
+          an hour, pays ten and is decided by the rulebook's d10. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.HusTitle"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label">{{husMinutes}}′ · {{husPay}} eb</span>
+    </div>
+    <ul class="agent-list">
+      {{#each husOffers}}
+      <li class="agent-entry agent-hus-offer">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">{{../husMinutes}}′ · {{../husPay}} eb</span>
+        </div>
+        {{#if ../canWrite}}
+        <button type="button" class="agent-hus-take" data-action="husJob" data-work="{{this.key}}">
+          {{localize "CPRX.HusTake"}}
+        </button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    <p class="agent-note">{{localize "CPRX.HusRule"}}</p>
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.HusHistory"}}</span>
+      <span class="agent-rule"></span>
+      {{#if husTotal}}<span class="agent-label on">{{husTotal}} eb</span>{{/if}}
+    </div>
+    {{#if husEmpty}}
+    <p class="agent-empty">{{localize "CPRX.HusEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each husHistory}}
+      <li class="agent-entry {{#if this.bad}}missed{{/if}}">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.title}}</span>
+          <span class="agent-entry-under">{{#if this.under}}{{this.under}} · {{/if}}{{this.when}}</span>
+        </div>
+        <span class="agent-movement-figure">{{this.payText}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

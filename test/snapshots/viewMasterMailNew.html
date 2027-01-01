@@ -1,0 +1,176 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+  <div class="agent-screen agent-mail">
+    <div class="agent-npc">
+      <span class="agent-npc-title">Parli come</span>
+      <div class="agent-npc-list">
+        <button type="button" class="agent-npc-entry choice"
+                data-action="identityChoose" data-id="p1">
+          <span class="agent-round-initials">FI</span>
+          <span class="agent-npc-text">
+            <b>Fixer</b>
+            <small>555-9000</small>
+          </span>
+          
+        </button>
+        <button type="button" class="agent-npc-entry "
+                data-action="identityChoose" data-id="p2">
+          <span class="agent-round-initials">SO</span>
+          <span class="agent-npc-text">
+            <b>Sgt. Ortega</b>
+            <small>555-9001</small>
+          </span>
+          <span class="agent-dot"></span>
+        </button>
+        <button type="button" class="agent-npc-entry agent-npc-new" data-action="identityNew">
+          <i class="fa-solid fa-plus"></i> Nuovo PNG
+        </button>
+      </div>
+      <button type="button" class="agent-button-text agent-npc-edit" data-action="identityOpen">
+        <i class="fa-solid fa-pen"></i> Modifica Fixer
+      </button>
+    </div>
+
+
+    <div class="agent-pills agent-console-modes">
+      <button type="button" class="agent-pill active"
+              data-action="mailMode" data-mode="sms">
+        <i class="fa-solid fa-comment-sms"></i> Messaggi
+      </button>
+      <button type="button" class="agent-pill "
+              data-action="mailMode" data-mode="mail">
+        <i class="fa-solid fa-envelope"></i> Mail
+      </button>
+    </div>
+
+
+    <div class="agent-mail-bar">
+      <button type="button" class="agent-button-text" data-action="mailList">
+        <i class="fa-solid fa-arrow-left"></i> Annulla
+      </button>
+      <span class="agent-mail-title">Nuovo messaggio</span>
+    </div>
+
+    <p class="agent-mail-step"><span>1</span> A chi</p>
+    <ul class="agent-list agent-choices">
+      <li class="agent-entry">
+        <label class="agent-choice">
+          <input type="checkbox" name="mdest-555-0142" />
+          <span class="agent-entry-title">Zero</span>
+          <span class="agent-entry-under">555-0142</span>
+        </label>
+      </li>
+    </ul>
+    <input type="text" name="target" value=""
+           placeholder="Altri numeri, separati da virgola" />
+
+    <p class="agent-mail-step"><span>2</span> Come lo ricevono (conta solo se scrivi a più persone)</p>
+    <select name="mailHowSend">
+      <option value="private">Ognuno in privato — riceve il suo messaggio e non sa degli altri</option>
+      <option value="group">Tutti in una chat di gruppo — si vedono e si rispondono fra loro</option>
+    </select>
+    <p class="agent-note">Se scrivi a una persona sola questa scelta non conta: si apre la conversazione con lei.</p>
+    <input type="text" name="groupNameMaster" value=""
+           placeholder="Nome della chat di gruppo (facoltativo)" />
+
+    <p class="agent-mail-step"><span>3</span> Cosa scrivi</p>
+    <div class="agent-attachment">
+      <img src="photo.png" alt="" />
+      <button type="button" class="agent-only-icon" data-action="removeImage"
+              title="Togli l&#x27;immagine"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <textarea name="textFree" rows="4"
+              placeholder="Scrivi il messaggio"></textarea>
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="mailNewSend">
+        <i class="fa-solid fa-paper-plane"></i> Invia
+      </button>
+      <button type="button" data-action="sendImage">
+        <i class="fa-solid fa-image"></i> Allega un&#x27;immagine
+      </button>
+    </div>
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+  </section>
+</div>

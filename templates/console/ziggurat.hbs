@@ -1,0 +1,75 @@
+  {{#if viewMasterZiggurat}}
+  <div class="agent-screen">
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.ZigguratEntry"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if sheet}}
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.FieldName"}} *</span>
+        <input type="text" name="zigName" value="{{sheet.name}}" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.ZigFieldCategory"}}</span>
+        <select name="zigCategory">
+          {{#each sheet.categories}}
+          <option value="{{this.key}}" {{#if this.choice}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.ZigFieldCity"}}</span>
+        <input type="text" name="zigCity" value="{{sheet.city}}" placeholder="Night City" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.ZigFieldZone"}}</span>
+        <input type="text" name="zigZone" value="{{sheet.zone}}" placeholder="Watson" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">{{localize "CPRX.ZigFieldText"}}</span>
+        <textarea name="zigText" rows="4">{{sheet.text}}</textarea>
+      </label>
+
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="zigSave">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "CPRX.Save"}}
+        </button>
+        <button type="button" data-action="fileCancel">{{localize "CPRX.Cancel"}}</button>
+      </div>
+
+      {{#unless sheet.new}}
+      <button type="button" class="agent-red agent-confirm" data-action="zigRemove"
+              data-id="{{sheet.id}}">
+        <i class="fa-solid fa-trash"></i> {{localize "CPRX.Remove"}}
+      </button>
+      {{/unless}}
+    </div>
+    {{else}}
+
+    <button type="button" class="agent-confirm" data-action="fileNew">
+      <i class="fa-solid fa-plus"></i> {{localize "CPRX.ZigNewEntry"}}
+    </button>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.ZigguratDbEmpty"}}</p>
+    {{else}}
+    <ul class="agent-list">
+      {{#each entries}}
+      <li class="agent-entry">
+        <button type="button" class="agent-entry-open" data-action="fileOpen" data-id="{{this.id}}">
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.row}}<span class="agent-entry-under">{{this.row}}</span>{{/if}}
+        </button>
+        <div class="agent-entry-actions">
+          <button type="button" class="agent-only-icon" data-action="zigRemove" data-id="{{this.id}}"
+                  title="{{localize 'CPRX.Remove'}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}

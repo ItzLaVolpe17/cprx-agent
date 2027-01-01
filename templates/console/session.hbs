@@ -1,0 +1,127 @@
+  {{#if viewMasterSession}}
+  <div class="agent-screen">
+    {{#if withoutSession}}
+    <p class="agent-empty">{{localize "CPRX.SessionNever"}}</p>
+    <button type="button" class="agent-primary" data-action="sessionNew">
+      <i class="fa-solid fa-play"></i> {{localize "CPRX.SessionStart"}}
+    </button>
+    {{else}}
+    <ul class="agent-list agent-session-head">
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-under">{{localize "CPRX.SessionFrom"}}</span>
+          <span class="agent-entry-title">{{start}} · {{duration}}</span>
+        </div>
+      </li>
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-under">{{localize "CPRX.SessionInGame"}}</span>
+          <span class="agent-entry-title">{{gameFrom}} → {{gameTo}} · {{timePast}}</span>
+        </div>
+      </li>
+      {{#if newGigs}}
+      <li class="agent-entry"><div class="agent-entry-text">
+        <span class="agent-entry-title">{{localize "CPRX.SessionGigs"}}: {{newGigs}}</span>
+      </div></li>
+      {{/if}}
+      {{#if post}}
+      <li class="agent-entry"><div class="agent-entry-text">
+        <span class="agent-entry-title">{{localize "CPRX.SessionPost"}}: {{post}}</span>
+      </div></li>
+      {{/if}}
+    </ul>
+
+    {{#if hasToDo}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SessionToDo"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each toDo}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title"><i class="{{this.icon}}"></i> {{this.text}}</span>
+        </div>
+        <div class="agent-entry-actions">
+          <button type="button" data-action="sheet" data-sheet="{{this.sheet}}">
+            <i class="fa-solid fa-arrow-right"></i> {{localize "CPRX.SessionGo"}}
+          </button>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.Table"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label">{{active}}/{{people.length}}</span>
+    </div>
+    <ul class="agent-list">
+      {{#each people}}
+      <li class="agent-account-row" data-row>
+        <details class="agent-account-fold" data-row-id="s-{{this.id}}" {{#if this.open}}open{{/if}}>
+        <summary class="agent-account-who">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">
+            {{#if this.enabled}}
+            {{#if this.deltaEddies}}<b class="{{#if this.eddiesOn}}agent-session-on{{/if}}{{#if this.eddiesDown}}agent-session-down{{/if}}">{{this.deltaEddies}} eb</b> · {{/if}}
+            {{#if this.deltaRep}}REP {{this.deltaRep}} · {{/if}}
+            <i class="fa-solid fa-comment-sms"></i> {{this.sms.sent}}↑ {{this.sms.received}}↓
+            · <i class="fa-solid fa-envelope"></i> {{this.mail.sent}}↑ {{this.mail.received}}↓
+            · <i class="fa-solid fa-phone"></i> {{this.calls}}
+            {{else}}
+            {{localize "CPRX.SessionNothing"}}
+            {{/if}}
+          </span>
+        </summary>
+        <div class="agent-account-inside">
+          {{#if this.movements.length}}
+          <span class="agent-field-name">{{localize "CPRX.SessionMovements"}} · +{{this.income}} / −{{this.outgoing}} eb</span>
+          <ul class="agent-session-movements">
+            {{#each this.movements}}
+            <li><b class="{{#if this.income}}agent-session-on{{else}}agent-session-down{{/if}}">{{this.amount}} eb</b> {{this.reason}}</li>
+            {{/each}}
+          </ul>
+          {{#if this.othersMovements}}<p class="agent-note">{{localize "CPRX.SessionOthers"}} {{this.othersMovements}}</p>{{/if}}
+          {{else}}
+          <p class="agent-note">{{localize "CPRX.SessionNoMovement"}}</p>
+          {{/if}}
+        </div>
+        </details>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{#if hasNpc}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.SessionNpc"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each npc}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">
+            <i class="fa-solid fa-comment-sms"></i> {{this.messages}}
+            · <i class="fa-solid fa-envelope"></i> {{this.mail}}
+            · <i class="fa-solid fa-phone"></i> {{this.calls}}
+          </span>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="sessionCopy">
+        <i class="fa-solid fa-copy"></i> {{localize "CPRX.SessionCopy"}}
+      </button>
+      <button type="button" data-action="sessionNew">
+        <i class="fa-solid fa-rotate"></i> {{localize "CPRX.SessionNew"}}
+      </button>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,75 @@
+  {{#if viewFortify}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+    </header>
+    <p class="agent-installed-text">{{description}}</p>
+
+    {{#if marking}}
+    <div class="agent-challenge agent-fortify-marked">
+      <span class="agent-call-status">{{localize "CPRX.FortifyReady"}}</span>
+      <span class="agent-call-name">{{marking.target}}</span>
+      {{#if marking.hp}}
+      <span class="agent-fortify-hp">{{localize "CPRX.FortifyHp"}} · {{marking.hp}}</span>
+      {{/if}}
+      <span class="agent-call-number">{{marking.when}}</span>
+      {{#if canWrite}}
+      <div class="agent-form-actions">
+        <button type="button" class="agent-primary" data-action="fortifyUse">
+          <i class="fa-solid fa-dice-d6"></i> {{localize "CPRX.FortifyUse"}}
+        </button>
+        <button type="button" data-action="fortifyDiscard">{{localize "CPRX.Discard"}}</button>
+      </div>
+      {{/if}}
+    </div>
+    {{else}}
+    {{#if canWrite}}
+    <label class="agent-field">
+      <span class="agent-field-name">{{localize "CPRX.FortifyTarget"}}</span>
+      <input type="text" name="target" value="{{target}}"
+             placeholder="{{localize 'CPRX.FortifyExample'}}" />
+    </label>
+    <button type="button" class="agent-cta" data-action="fortifyScan">
+      <i class="fa-solid fa-magnifying-glass-chart"></i> {{localize "CPRX.FortifyScan"}}
+    </button>
+
+    {{!-- The Core Rulebook examples with their HP. Touching one writes the
+          name in the field; the scan stays the rulebook's. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.FortifyCovers"}}</span>
+      <span class="agent-rule"></span>
+      <span class="agent-label">PF</span>
+    </div>
+    <div class="agent-fortify-covers">
+      {{#each covers}}
+      <button type="button" class="agent-fortify-cover {{#if this.choice}}choice{{/if}}"
+              data-action="fortifyCover" data-cover="{{this.key}}">
+        <span class="agent-fortify-cover-name">{{this.name}}</span>
+        <span class="agent-fortify-cover-hp">{{this.hp}}</span>
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{/if}}
+
+    {{#if fortifyHistory.length}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.FortifyHistory"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each fortifyHistory}}
+      <li class="agent-entry">
+        <div class="agent-entry-text">
+          <span class="agent-entry-title">{{this.target}}{{#if this.hp}} · {{this.hp}} PF{{/if}}</span>
+          <span class="agent-entry-under">{{this.outcome}} · {{this.when}}</span>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}

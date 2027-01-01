@@ -1,0 +1,80 @@
+{{!-- Part `frame` (Phase 2): the phone's body, drawn on the first render and
+      again only when the name, the wallpaper or the scan lines change. The
+      other four parts go into its empty places, below.
+
+      The phone's body. Foundry's window has no frame here
+      (`frame: false`), so the grip and the close button are the tag
+      above: without them the window neither moves nor closes.
+
+      Notch, side buttons and home bar are declared decoration
+      (`aria-hidden`): they make look like a phone what inside is already
+      a phone. --}}
+<div class="agent-phone">
+
+  <div class="agent-plate" data-grip>
+    <i class="fa-solid fa-mobile-screen-button"></i>
+    <span class="agent-plate-name">{{nameActor}}</span>
+    <button type="button" class="agent-plate-close" data-action="close"
+            title="{{localize 'CPRX.Close'}}" aria-label="{{localize 'CPRX.Close'}}">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="agent-body">
+    <i class="agent-button-side left top" aria-hidden="true"></i>
+    <i class="agent-button-side left bottom" aria-hidden="true"></i>
+    <i class="agent-button-side right" aria-hidden="true"></i>
+
+{{!-- The app's key sits on the shell: from there the stylesheet gives
+      every app its own tint and header, without every block having to
+      mark itself. The frame is drawn once: when the App changes,
+      `_syncShell()` rewrites the class and `--app-brand` in place. --}}
+<div class="agent-shell app-{{appCurrent}}"{{#if appBrand}} style="--app-brand: {{appBrand}}"{{/if}}>
+
+  <div class="agent-notch" aria-hidden="true">
+    <i class="agent-notch-capsule"></i>
+    <i class="agent-notch-eye"></i>
+  </div>
+
+  {{!-- The wallpaper sits behind everything and does not catch the mouse.
+        The veil on top is not decoration: without it nothing reads on
+        light photos.
+
+        It shows **only** on home and on the lock glass: inside an app
+        there is a full-screen application, and a photo under a bank
+        statement is noise. The check is not in the CSS because several
+        apps repaint the screen background themselves, and each would win
+        over a generic rule. Since Phase 2 the frame is not redrawn when the
+        view changes: the wallpaper stays in the markup and `_syncShell()`
+        turns `hidden` on and off. --}}
+  {{#if wallpaper}}
+  <div class="agent-wallpaper" aria-hidden="true"{{#unless wallpaperVisible}} hidden{{/unless}} style="background-image: url('{{wallpaper}}')"></div>
+  <div class="agent-wallpaper-veil" aria-hidden="true"{{#unless wallpaperVisible}} hidden{{/unless}}></div>
+  {{/if}}
+
+  {{!-- Scan lines: they sit above everything and do not catch the mouse. --}}
+  <div class="agent-glass" aria-hidden="true"></div>
+  {{#if scanlines}}<div class="agent-sweep" aria-hidden="true"></div>{{/if}}
+
+  {{!-- The parts (Phase 2) go into these places: Foundry finds each by its
+        `data-application-part` and puts the part there. They keep the
+        order the markup always had: status bar, banner, boot, view, dock. --}}
+  <div data-application-part="status"></div>
+  <div data-application-part="banner"></div>
+
+  {{!-- The greeting lives here, in the boot: in the status bar it was cut
+        after three words and nobody read it. --}}
+  <div class="agent-boot" aria-hidden="true">
+    <span class="agent-boot-text">{{welcomeBack}}</span>
+    <span class="agent-boot-bar"></span>
+  </div>
+
+  <div data-application-part="screen"></div>
+
+  <div data-application-part="dock"></div>
+
+  <span class="agent-handle-bar" aria-hidden="true"></span>
+</div>
+
+  </div>
+</div>

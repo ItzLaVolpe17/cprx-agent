@@ -1,0 +1,73 @@
+  {{#if viewJobs}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if canWrite}}
+      <button type="button" class="agent-add agent-only-icon" data-action="new"
+              title="{{localize 'CPRX.New'}}"><i class="fa-solid fa-plus"></i></button>
+      {{/if}}
+    </header>
+
+    <div class="agent-pills">
+      {{#each filtersGig}}
+      <button type="button" class="agent-pill {{#if this.active}}active{{/if}}"
+              data-action="filterGig" data-filter="{{this.key}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.ListEmpty"}}</p>
+    {{else}}
+    {{!-- One card per job, set apart: here every entry has four lines, and
+          sticking them together would make a wall. --}}
+    <div class="agent-gig">
+      {{#each jobs}}
+      <article class="agent-gig-sheet status-{{this.status}}">
+        <header>
+          <span class="agent-round-initials">{{this.initial}}</span>
+          <span class="agent-gig-who">
+            <span class="agent-gig-title">
+              {{this.title}}
+              {{#if this.fromMaster}}<i class="fa-solid fa-tower-broadcast agent-fromMaster" title="{{localize 'CPRX.FromMaster'}}"></i>{{/if}}
+            </span>
+            {{#if this.client}}<span class="agent-label">{{this.client}}</span>{{/if}}
+          </span>
+          <span class="agent-gig-status">{{this.labelStatus}}</span>
+        </header>
+
+        {{!-- A master's gig says whom it is given to: the whole crew or only
+              you. The player must know if it is a group matter. --}}
+        {{#if this.ofMaster}}
+        <span class="agent-gig-for {{#if this.forTeam}}team{{/if}}">
+          <i class="fa-solid {{#if this.forTeam}}fa-users{{else}}fa-user{{/if}}"></i> {{this.labelFor}}
+        </span>
+        {{/if}}
+
+        {{#if this.details}}<p class="agent-gig-text">{{this.details}}</p>{{/if}}
+
+        <footer>
+          <span class="agent-progress"><i style="width: {{this.progress}}%"></i></span>
+          {{#if this.reward}}<span class="agent-gig-pay">{{this.reward}}</span>{{/if}}
+        </footer>
+
+        {{#if ../canWrite}}{{#unless this.ofMaster}}
+        <div class="agent-gig-actions">
+          <button type="button" class="agent-only-icon agent-round-small" data-action="edit"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Open'}}">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          <button type="button" class="agent-only-icon agent-round-small" data-action="remove"
+                  data-id="{{this.id}}" title="{{localize 'CPRX.Remove'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        {{/unless}}{{/if}}
+      </article>
+      {{/each}}
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,22 @@
+{
+  "name": "cprx-agent",
+  "private": true,
+  "type": "module",
+  "description": "Test tools for the module: Foundry does not load them.",
+  "scripts": {
+    "test": "node test/all.mjs",
+    "check": "node check.cjs",
+    "check-time": "node check-time.cjs",
+    "snapshot": "node check.cjs --snapshot",
+    "bench": "node test/bench/bench.mjs",
+    "bench:snapshot": "node test/bench/bench.mjs --snapshot",
+    "bench:motion": "node test/bench/bench.mjs --only-html && node test/bench/motion.mjs"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "6.5.2",
+    "eslint": "9.17.0",
+    "handlebars": "4.7.8",
+    "pixelmatch": "6.0.0",
+    "pngjs": "7.0.0"
+  }
+}

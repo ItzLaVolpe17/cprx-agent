@@ -1,0 +1,127 @@
+  {{#if viewHousing}}
+  <div class="agent-screen">
+    <header class="agent-header">
+      <button type="button" class="agent-back agent-only-icon" data-action="home">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h3><i class="{{iconApp}}"></i> {{labelApp}}</h3>
+      {{#if eddiesKnown}}<span class="agent-balance">{{eddies}} eb</span>{{/if}}
+    </header>
+
+    {{!-- The opening panel: where you live and what the month costs. The
+          three cells below break down the big figure, and when an upgrade
+          discounts something it says so: a total that does not add up with
+          the rows that make it is a total nobody believes. --}}
+    <div class="agent-account">
+      <div class="agent-account-top">
+        <span class="agent-label">{{localize "CPRX.HomeFeeMonthly"}}</span>
+        <span class="agent-account-number-row">{{labelLodging}}</span>
+      </div>
+      <div class="agent-account-figure">{{total}}</div>
+
+      <div class="agent-cells">
+        <div class="agent-cell">
+          <span class="agent-cell-value">{{fee}}</span>
+          <span class="agent-cell-name">{{localize "CPRX.HomeRent"}}</span>
+        </div>
+        <div class="agent-cell">
+          <span class="agent-cell-value">{{foodCost}}</span>
+          <span class="agent-cell-name">{{localize "CPRX.HomeFood"}}</span>
+        </div>
+        <div class="agent-cell">
+          <span class="agent-cell-value">{{arrears}}</span>
+          <span class="agent-cell-name">{{localize "CPRX.HomeArrears"}}</span>
+        </div>
+      </div>
+
+      {{#if hasDiscount}}
+      <p class="agent-note agent-subscriber">
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+        {{localize "CPRX.HomeDiscountHq"}} · −{{discount}} eb
+      </p>
+      {{/if}}
+    </div>
+
+    {{#if corporate}}
+    <p class="agent-note agent-subscriber">
+      <i class="fa-solid fa-building"></i> {{localize "CPRX.HomeCorporate"}}
+    </p>
+    {{/if}}
+
+    {{#if hasArrears}}
+    <p class="agent-note agent-arena-notice">{{localize "CPRX.HomeInLate"}}</p>
+    {{/if}}
+
+    {{!-- The rent may not fire with the calendar: if the table switched the
+          automation off it must be said, otherwise someone waits for a
+          charge that will never come. --}}
+    {{#unless monthsAuto}}
+    <p class="agent-note">{{localize "CPRX.HomeFeeByHand"}}</p>
+    {{/unless}}
+
+    <div class="agent-rows">
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{localize "CPRX.HomeLastPayment"}}</span>
+        <span class="agent-row-value">{{lastText}}</span>
+      </div>
+    </div>
+
+    {{!-- Lodging and food are pills and not two dropdowns: they have four
+          options each, and a dropdown for four options hides the choice
+          behind one more click. Pressing them saves. --}}
+    {{#unless corporate}}
+    {{#if canWrite}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.HomeLodging"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-pills">
+      {{#each lodgings}}
+      <button type="button" class="agent-pill {{#if this.chosen}}active{{/if}}"
+              data-action="homeChoose" data-field="lodging" data-value="{{this.key}}">
+        {{this.label}} · {{this.fee}}
+      </button>
+      {{/each}}
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.HomeFood"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-pills">
+      {{#each foods}}
+      <button type="button" class="agent-pill {{#if this.chosen}}active{{/if}}"
+              data-action="homeChoose" data-field="food" data-value="{{this.key}}">
+        {{this.label}} · {{this.cost}}
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if canPay}}
+    <button type="button" class="agent-cta" data-action="homePay">
+      {{localize "CPRX.HomePay"}} {{total}} eb
+    </button>
+    {{/if}}
+    {{/unless}}
+
+    {{#if hasHistory}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.HomeHistory"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <div class="agent-list">
+      {{#each history}}
+      <div class="agent-row-status">
+        <span class="agent-row-name">{{this.when}} · {{this.counterpart}}</span>
+        <span class="agent-row-value">{{this.amount}} eb</span>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if canWrite}}
+    <p class="agent-note">{{localize "CPRX.HomeNote"}}</p>
+    {{/if}}
+  </div>
+  {{/if}}

@@ -1,0 +1,168 @@
+  {{#if viewMasterBank}}
+  <div class="agent-screen">
+    {{#if requests.length}}
+    {{!-- Money requests that reached the master's NPCs. An NPC has no
+          wallet: «Pay» credits whoever asked. --}}
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.RequestsToMaster"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+    <ul class="agent-list">
+      {{#each requests}}
+      <li class="agent-entry agent-request-master">
+        <span class="agent-entry-text">
+          <span class="agent-entry-title">{{this.name}} · {{this.amount}} eb{{#if this.npc}} <span class="agent-console-npc">· {{localize "CPRX.NpcFor" npc=this.npc}}</span>{{/if}}</span>
+          <span class="agent-entry-under">{{this.reason}} · {{this.when}}</span>
+        </span>
+        {{#if this.payable}}
+        <button type="button" class="agent-primary" data-action="requestPay" data-request="{{this.id}}">
+          <i class="fa-solid fa-check"></i> {{localize "CPRX.BankPay"}}
+        </button>
+        {{/if}}
+        <button type="button" data-action="requestDecline" data-request="{{this.id}}">
+          {{localize "CPRX.RequestDecline"}}
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div class="agent-section-row">
+      <span class="agent-label">{{localize "CPRX.BankPayments"}}</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    {{#if empty}}
+    <p class="agent-empty">{{localize "CPRX.TableEmpty"}}</p>
+    {{else}}
+
+    {{!-- Collect the month now: the only way with monthsAuto off. --}}
+    <div class="agent-row">
+      <button type="button" class="agent-wide" data-action="collectMonth">
+        <i class="fa-solid fa-house-chimney"></i>
+        {{localize "CPRX.HomeCollect"}} — {{feeTable}} eb
+      </button>
+    </div>
+
+    <ul class="agent-list">
+      {{#each players}}
+      {{!-- One row per character, closed: name, money and rent read without
+            opening anything. Inside are the tools (money, housing) that
+            are needed one at a time. --}}
+      <li class="agent-account-row" data-row>
+        <details class="agent-account-fold" data-row-id="{{this.id}}" {{#if this.open}}open{{/if}}>
+        <summary class="agent-account-who">
+          <span class="agent-entry-title">{{this.name}}</span>
+          <span class="agent-entry-under">
+            {{#if this.eddiesKnown}}{{this.eddies}} eb{{else}}{{localize "CPRX.EddiesNotFound"}}{{/if}}
+            · {{this.housingRow}}
+            {{#if this.arrears}}
+            <b class="agent-overdue">{{localize "CPRX.HomeArrears"}} {{this.arrears}}</b>
+            {{/if}}
+          </span>
+        </summary>
+
+        <div class="agent-account-inside">
+        {{!-- Money: amount, reason, and two buttons that say what they do. --}}
+        <span class="agent-field-name">{{localize "CPRX.ConsoleMoney"}}</span>
+        <div class="agent-row">
+          <input type="number" name="amount" min="1" step="1" placeholder="eb" />
+          <input type="text" name="reason" placeholder="{{localize 'CPRX.BankReason'}}" />
+        </div>
+        <div class="agent-actions-row">
+          <button type="button" class="agent-primary" data-action="pay"
+                  data-id="{{this.id}}" data-mark="piu">
+            <i class="fa-solid fa-plus"></i> {{localize "CPRX.BankCredit"}}
+          </button>
+          <button type="button" data-action="pay" data-id="{{this.id}}" data-mark="less">
+            <i class="fa-solid fa-minus"></i> {{localize "CPRX.BankDebit"}}
+          </button>
+          {{#if this.arrears}}
+          <button type="button" data-action="forgive" data-id="{{this.id}}">
+            <i class="fa-solid fa-eraser"></i> {{localize "CPRX.HomeForgive"}}
+          </button>
+          {{/if}}
+        </div>
+
+        {{!-- Where they live and what they eat. It changes with the story (a
+              move, a job that goes well) and the master writes it here
+              without asking the player to open the app. Saved on change. --}}
+        <span class="agent-field-name">{{localize "CPRX.ConsoleHome"}}</span>
+        {{#if this.corporate}}
+        <p class="agent-note">{{localize "CPRX.ConsoleHomeCorp"}}</p>
+        {{/if}}
+        <div class="agent-row">
+          <select data-housing="lodging" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeLodging'}}">
+            {{#each this.lodgings}}
+            <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>{{this.name}} · {{this.cost}} eb</option>
+            {{/each}}
+          </select>
+          <select data-housing="food" data-id="{{this.id}}" aria-label="{{localize 'CPRX.HomeFood'}}">
+            {{#each this.foods}}
+            <option value="{{this.key}}" {{#if this.chosen}}selected{{/if}}>{{this.name}} · {{this.cost}} eb</option>
+            {{/each}}
+          </select>
+        </div>
+        </div>
+        </details>
+      </li>
+      {{/each}}
+    </ul>
+
+    {{/if}}
+
+    {{!-- Lodgings and food. The rulebook rows have an editable fee with the
+          default price written next to it: whoever changes it must see
+          where it started. Homebrew entries are added at the bottom. It
+          stays closed: it is configuration done once, not every session. --}}
+    <details class="agent-console-fold">
+    <summary>{{localize "CPRX.HomeTables"}}</summary>
+    <p class="agent-note">{{localize "CPRX.HomeTablesNote"}}</p>
+
+    {{#each housingGroups}}
+    <h4 class="agent-section">{{this.title}}</h4>
+    <ul class="agent-list">
+      {{#each this.entries}}
+      <li class="agent-entry" data-row>
+        <div class="agent-entry-text">
+          {{#if this.homebrew}}
+          <input type="text" name="name" value="{{this.name}}" />
+          {{else}}
+          <span class="agent-entry-title">{{this.name}}</span>
+          {{#if this.changed}}
+          <span class="agent-entry-under">{{localize "CPRX.HomeBuiltIn"}} {{this.base}} eb</span>
+          {{/if}}
+          {{/if}}
+        </div>
+        <div class="agent-row">
+          <input type="number" name="cost" min="0" step="1" value="{{this.cost}}" />
+          <button type="button" class="agent-primary agent-only-icon" data-action="homeSaveEntry"
+                  data-key="{{this.key}}" data-list="{{../key}}"
+                  title="{{localize 'CPRX.Save'}}">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+          {{#if this.removable}}
+          <button type="button" class="agent-only-icon" data-action="homeRemoveEntry"
+                  data-key="{{this.key}}" data-list="{{../key}}"
+                  title="{{localize 'CPRX.HomeRestore'}}">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          {{/if}}
+        </div>
+      </li>
+      {{/each}}
+      <li class="agent-entry" data-row>
+        <div class="agent-row">
+          <input type="text" name="nameNew" placeholder="{{this.placeholder}}" />
+          <input type="number" name="costNew" min="0" step="1" placeholder="0" />
+          <button type="button" class="agent-only-icon" data-action="homeAdd"
+                  data-list="{{this.key}}" title="{{localize 'CPRX.HomeAdd'}}">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </li>
+    </ul>
+    {{/each}}
+    </details>
+  </div>
+  {{/if}}

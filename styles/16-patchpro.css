@@ -1,0 +1,163 @@
+/* ------------------------------------------------------------------ */
+/* Patch Pro: the creators' studio                                     */
+/* ------------------------------------------------------------------ */
+/* A dashboard: who you are, four real numbers, the week's chart (posts
+   and replies received, stacked), then tabs in Garden's manner. It uses
+   the same pieces as the feed (avatar, @handle, actions) because it is
+   the studio behind that board, not another app. */
+.cprx-agent .agent-studio { --x-thread: color-mix(in srgb, var(--agent-text) 12%, transparent); --x-heart: #f91880; }
+.cprx-agent .agent-studio-who {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-who > .agent-label { margin-left: auto; }
+
+.cprx-agent .agent-studio-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.5rem;
+  background: var(--agent-glass, var(--agent-panel));
+  box-shadow: inset 0 2px 0 var(--agent-accent);
+  min-width: 0;
+}
+.cprx-agent .agent-studio-number > i { font-size: 0.75rem; color: var(--agent-accent); opacity: 0.8; }
+.cprx-agent .agent-studio-number:nth-child(2) > i { color: var(--x-heart); }
+.cprx-agent .agent-studio-figure {
+  font-family: var(--agent-mono);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--agent-text);
+  font-variant-numeric: tabular-nums;
+}
+.cprx-agent .agent-studio-name {
+  font-size: 0.72rem;
+  color: var(--agent-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cprx-agent .agent-studio-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.7rem 0.5rem;
+  background: var(--agent-glass, var(--agent-panel));
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-legend { display: flex; align-items: center; gap: 0.7rem; }
+.cprx-agent .agent-studio-legend > .agent-label { margin-right: auto; }
+.cprx-agent .agent-studio-key { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--agent-faint); }
+.cprx-agent .agent-studio-key::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 2px; }
+.cprx-agent .agent-studio-key.post::before { background: var(--agent-accent); }
+.cprx-agent .agent-studio-key.replies::before { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
+.cprx-agent .agent-studio-columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  height: 5.5rem;
+}
+.cprx-agent .agent-studio-column { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-height: 0; }
+.cprx-agent .agent-studio-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-bottom: 1px solid var(--x-thread);
+}
+.cprx-agent .agent-studio-stack > i { display: block; width: 100%; flex: 0 0 auto; }
+.cprx-agent .agent-studio-stack > i.post { background: var(--agent-accent); }
+.cprx-agent .agent-studio-stack > i.replies { background: color-mix(in srgb, var(--agent-accent) 40%, transparent); }
+/* The total comes after the two bars: with the column reversed it lands
+   just above the bar, not at the top of the chart. */
+.cprx-agent .agent-studio-tot {
+  flex: 0 0 auto;
+  font-family: var(--agent-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  padding-bottom: 0.15rem;
+  text-align: center;
+  color: var(--agent-faint);
+}
+.cprx-agent .agent-studio-day { font-family: var(--agent-mono); font-size: 0.625rem; color: var(--agent-faint); }
+.cprx-agent .agent-studio-column.today .agent-studio-day { color: var(--agent-accent); }
+
+.cprx-agent .agent-studio .agent-x-sheets { margin-top: 0; }
+.cprx-agent .agent-shell .agent-x-sheets button.agent-x-sheet { font-size: 0.85rem; }
+.cprx-agent .agent-x-sheet small {
+  font-family: var(--agent-mono);
+  font-size: 0.65rem;
+  color: var(--agent-faint);
+  margin-left: 0.15rem;
+}
+
+.cprx-agent .agent-studio-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+.cprx-agent .agent-studio-editor.in-edit { box-shadow: inset 3px 0 0 var(--agent-accent); padding-left: 0.6rem; }
+.cprx-agent .agent-studio-editor textarea { resize: vertical; min-height: 5rem; font-family: var(--agent-titles, inherit); font-size: 1rem; }
+.cprx-agent .agent-shell .agent-studio-editor button.agent-button-long { width: auto; flex: 0 0 auto; margin: 0; }
+.cprx-agent .agent-studio-editor .agent-x-write-foot { border-top: 0; padding-top: 0.2rem; }
+
+.cprx-agent .agent-studio-list { list-style: none; margin: 0 -0.75rem; padding: 0; flex: 0 0 auto; }
+.cprx-agent .agent-studio-list > li { border-bottom: 1px solid var(--x-thread); }
+.cprx-agent .agent-studio-draft { padding: 0.65rem 0.75rem 0.4rem; }
+.cprx-agent .agent-studio-draft.open { box-shadow: inset 3px 0 0 var(--agent-accent); }
+.cprx-agent .agent-studio-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.3rem;
+  min-width: 0;
+}
+.cprx-agent .agent-studio-buttons { display: flex; align-items: center; gap: 0.2rem; margin-left: auto; }
+.cprx-agent .agent-shell .agent-studio-buttons button.agent-x-action.remove { margin-left: 0; }
+.cprx-agent .agent-shell button.agent-x-publish.small { padding: 0.32rem 0.8rem; font-size: 0.8rem; }
+.cprx-agent .agent-studio-stat { font-family: var(--agent-mono); font-size: 0.78rem; color: var(--agent-faint); }
+.cprx-agent .agent-studio-stat > .fa-heart { color: var(--x-heart); }
+.cprx-agent .agent-studio-go { margin-left: auto; font-size: 0.7rem; color: var(--agent-faint); }
+.cprx-agent .agent-shell button.agent-studio-open,
+.cprx-agent .agent-shell button.agent-studio-open:hover {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: inherit;
+}
+.cprx-agent .agent-shell button.agent-studio-open:hover { background: color-mix(in srgb, var(--agent-text) 4%, transparent); }
+.cprx-agent .agent-shell button.agent-studio-top {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+.cprx-agent .agent-studio-seat {
+  font-family: var(--agent-mono);
+  font-size: 1.2rem;
+  color: var(--agent-accent);
+  text-align: center;
+}
+.cprx-agent .agent-studio-top-body { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.cprx-agent .agent-studio-top-body .agent-x-text { margin: 0; }
+.cprx-agent .agent-studio-top-body .agent-studio-row { margin-top: 0; }
+

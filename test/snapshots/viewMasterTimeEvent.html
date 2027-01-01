@@ -1,0 +1,199 @@
+<div class="agent-shell agent-console app-console">
+
+  <nav class="agent-console-side">
+    <span class="agent-console-group">Al tavolo</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="table">
+      <i class="i"></i><span>table</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="mail">
+      <i class="i"></i><span>mail</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="gigs">
+      <i class="i"></i><span>gigs</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="bank">
+      <i class="i"></i><span>bank</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="hq">
+      <i class="i"></i><span>hq</span>
+    </button>
+    <button type="button" class="agent-console-entry active"
+            data-action="sheet" data-sheet="time">
+      <i class="i"></i><span>time</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="states">
+      <i class="i"></i><span>states</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="arena">
+      <i class="i"></i><span>arena</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="session">
+      <i class="i"></i><span>session</span>
+    </button>
+    <span class="agent-console-group">Archivi</span>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ncpd">
+      <i class="i"></i><span>ncpd</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="ziggurat">
+      <i class="i"></i><span>ziggurat</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="corp">
+      <i class="i"></i><span>corp</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="braindance">
+      <i class="i"></i><span>braindance</span>
+    </button>
+    <button type="button" class="agent-console-entry "
+            data-action="sheet" data-sheet="garden">
+      <i class="i"></i><span>garden</span>
+    </button>
+  </nav>
+
+  <section class="agent-console-body">
+  <header class="agent-console-head">
+    <h2>Titolo della scheda</h2>
+    <p class="agent-console-guide">A cosa serve questa linguetta.</p>
+  </header>
+
+
+
+
+
+
+
+
+
+
+  <div class="agent-screen">
+    <div class="agent-account">
+      <div class="agent-account-top">
+        <span class="agent-label">Adesso nel mondo</span>
+        <span class="agent-account-number-row">
+          Settimana 1
+        </span>
+      </div>
+      <div class="agent-account-figure agent-cal-figure">d</div>
+      <p class="agent-note">00:00</p>
+    </div>
+
+    <p class="agent-note agent-arena-notice">Nella rubrica del tavolo non c&#x27;e&#x27; nessuno: il canone non tocca nessuno e gli avvisi non arrivano. Aggiungi i personaggi dalla scheda Tavolo.</p>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Calendario del tavolo</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <div class="agent-cal-bar">
+      <button type="button" class="agent-only-icon" data-action="calMonth"
+              data-month="" title="Mese precedente">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <span class="agent-cal-month"></span>
+      <button type="button" class="agent-only-icon" data-action="calMonth"
+              data-month="" title="Mese seguente">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="agent-cal-grid">
+    </div>
+
+
+    <div class="agent-section-row">
+      <span class="agent-label"></span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <div class="agent-form">
+      <label class="agent-field">
+        <span class="agent-field-name">Titolo *</span>
+        <input type="text" name="calTitle" value="" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Testo</span>
+        <textarea name="calText" rows="3"></textarea>
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Giorno</span>
+        <input type="date" name="calDay" value="2045-01-03" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Chi lo vede</span>
+        <select name="calVisibility">
+          <option value="private" selected>Solo io — è un mio appunto, i giocatori non lo vedono</option>
+          <option value="table" >Tutto il tavolo — compare nel loro calendario e li avvisa</option>
+        </select>
+      </label>
+
+      <div class="agent-actions-row">
+        <button type="button" class="agent-primary" data-action="calSave">
+          <i class="fa-solid fa-floppy-disk"></i> Salva
+        </button>
+        <button type="button" data-action="fileCancel">Annulla</button>
+      </div>
+    </div>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Fai passare il tempo</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <div class="agent-actions-row">
+      <button type="button" data-action="timeMonth">+ al mese prossimo</button>
+    </div>
+
+    <div class="agent-row-status">
+      <span class="agent-row-name">Canone automatico col calendario</span>
+      <button type="button" class="agent-toggle"
+              data-action="timeAuto" aria-pressed="false"></button>
+    </div>
+    <p class="agent-note">
+      Il canone non scatta da solo: lo riscuoti tu, col tasto qui sopra.
+    </p>
+
+    <details class="agent-console-fold">
+    <summary>Metti la data</summary>
+    <p class="agent-note">Scrivi dove vuoi stare e vacci, avanti o indietro. Non fa scattare niente: nessun canone, nessun avviso — spostare l&#x27;ambientazione non e&#x27; tempo giocato. Serve a decidere l&#x27;anno della campagna: 2045, 2074, quello che vuoi.</p>
+    <div class="agent-time-row">
+      <label class="agent-field">
+        <span class="agent-field-name">Giorno</span>
+        <input type="date" name="timeDay" value="2045-01-01" />
+      </label>
+      <label class="agent-field">
+        <span class="agent-field-name">Ora</span>
+        <input type="time" name="timeHour" value="00:00" />
+      </label>
+    </div>
+    <div class="agent-actions-row">
+      <button type="button" class="agent-primary" data-action="timeSet">
+        <i class="fa-solid fa-calendar-day"></i> Vai a questa data
+      </button>
+    </div>
+    </details>
+
+    <div class="agent-section-row">
+      <span class="agent-label">Tempo morto da chiudere</span>
+      <span class="agent-rule"></span>
+    </div>
+
+    <p class="agent-empty">Nessuna settimana in attesa.</p>
+  </div>
+
+
+
+
+
+  </section>
+</div>
