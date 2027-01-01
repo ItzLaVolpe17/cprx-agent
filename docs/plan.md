@@ -1,6 +1,6 @@
 # cprx-agent — plan
 
-Status: Phases 0, 1a, 1b and 1c done and released (`0.21.1`, manual round passed); Phase 2 done (`0.22.0` released; `0.22.1` fixes the clock and the motion default, `0.22.2` makes the module publishable; manual round pending). Written 2026-12-18 at the end of a design interview
+Status: Phases 0, 1a, 1b and 1c done and released (`0.21.1`, manual round passed); Phase 2 done (`0.22.0` released; `0.22.1` fixes the clock and the motion default, `0.22.2` makes the module publishable, `0.22.3` aligns the HQ to the DLC; manual round pending). Written 2026-12-18 at the end of a design interview
 (50 questions, answers recorded in the decision log at the bottom).
 
 **Correction, same day.** The interview and the first Phase 0 were done on
@@ -569,6 +569,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | `0.22.0` | Phase 2 | the window in parts, the motion catalogue, the `animations` setting (full / reduced / off) |
 | `0.22.1` | fix | the real-time clock anchored by the GM (calls died after a server restart); `animations` defaults to "system", an explicit choice wins over the OS |
 | `0.22.2` | publishing | RTG's disclaimer, the title as a descriptive subtitle, the MIT LICENSE, the fonts shipped instead of fetched, nine wallpapers with real-world logos removed (a character who had chosen one falls back to Night City) |
+| `0.22.3` | fix | the HQ against the DLC: page numbers from each language's edition, the official English names, the DLC named on screen; only an upgraded Workstation must be rebuilt when lost |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per
