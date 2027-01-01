@@ -497,8 +497,10 @@
 }
 
 /* The spec rows are the same panel as the lists: accent bar
-   on the left, hairline around, dashes in between. */
+   on the left, hairline around, dashes in between. `overflow: hidden` lets
+   the flex column shrink it to nothing, so it keeps its height (trap 34). */
 .cprx-agent .agent-rows {
+  flex: 0 0 auto;
   margin-top: 0.5rem;
   border: 0;
   background: var(--agent-glass);
