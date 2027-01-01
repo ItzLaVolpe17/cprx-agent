@@ -19,9 +19,14 @@ refactor, translation and restyling lives in `docs/plan.md`.
 
 ## Verified environment
 
-- Foundry VTT **v12** (`compatibility.maximum` is pinned to 12 on purpose).
-- System `cyberpunk-red-core`.
-- 63 compendiums in the reference install, all under `cyberpunk-red-core.*`.
+- Foundry VTT **v12**, played on. **v13** is supported from the documentation
+  and the system's sources; `compatibility.verified` stays at 12 until the
+  manual round (`testing.md`) has been done inside a real v13.
+- System `cyberpunk-red-core`: 0.92.4 is the last for v12, 0.93.x is for v13
+  only. The one after (0.94) asks for v14, which the module does not support.
+- 63 compendiums in the v12 reference install, all under
+  `cyberpunk-red-core.*`. From 0.93 only the Core Rulebook is there: the rest
+  is in the module `cyberpunk-red-dlc`.
 - The UI speaks Italian and English (`lang/it.json`, `lang/en.json`); the
   code, comments, keys and docs are English. Money is written `E$` in both.
 
@@ -32,10 +37,10 @@ module.json            manifest
 scripts/agent.js       the entry point: settings, hooks, the button, the API
 scripts/common.js      constants and catalogues: Apps, themes, wallpapers,
                        sounds, the shared helpers (esc, inQueue, now, mix…)
-scripts/<domain>.js    one file per domain, thirty-seven: the network (network,
+scripts/<domain>.js    one file per domain, thirty-eight: the network (network,
                        npcs, bank, hiding, clock, groups, archive, postman,
                        traffic, zpost, calls, ncpd, cards), the character
-                       (character, setup, backup, item, housing, hq, month,
+                       (character, wallpaper, setup, backup, item, housing, hq, month,
                        corp, reputation, time, gigs, session), the
                        mechanics (effects, arena, blackchrome, dlc, roach,
                        elflines, garden, sentinel, braindance, catalog,
@@ -47,7 +52,7 @@ scripts/phone/         the Agent's methods, one file per view, mounted on
                        motion catalogue
 scripts/console.js     the AgentMaster class: life cycle, tabs
 scripts/console/       the console's methods, one file per tab
-scripts/compat.js      the four hooks that change in v13, behind a function
+scripts/compat.js      what differs between v12 and v13, behind a function
 templates/phone.hbs    the frame part: the phone's body, with an empty place
                        per part
 templates/parts/       the Agent's other four parts: status, banner,
@@ -69,7 +74,6 @@ tools/dictionary.json  the Italian → English map of every name, from 1b
                        (the tools that applied it are in git history)
 docs/plan.md           the plan
 docs/architecture/     the why of each domain
-assets/wallpapers/     the wallpapers: a closed list, no FilePicker
 assets/fonts/          Rajdhani and Share Tech Mono, with their OFL texts
 LICENSE                MIT for the code; RTG's setting is not covered
 package.json           test tools only: Foundry does not read it
@@ -150,8 +154,10 @@ Each line points to where the reasoning lives.
 - **Nothing invented.** Apps that do little in the book do little here; flavour
   comes from closed lists and data the module already has. The first Elflines
   and the first HQ were thrown away for this (`apps.md`, `money.md`).
-- **No upload path.** No `FilePicker` in the Agent; wallpapers and street
-  names are closed lists shipped with the module (trap 1).
+- **Nothing enters the server's folders from the Agent.** No `FilePicker`; the
+  only image a player brings is their wallpaper, shrunk in the browser and
+  kept on the sheet, in the one shape `wallpaperValid()` accepts (trap 1,
+  `phone.md`). Street names are a closed list.
 - **The console is not a phone.** It writes the shared archives; the Agent of
   a player reads them and has no writing buttons for them (trap 14,
   `console.md`).
@@ -218,11 +224,11 @@ the user) it opens that actor's Agent; without, a GM gets the console
 ## Traps already paid for: do not repeat them
 
 1. **There is no `FilePicker`.** The Agent is not a way to put images into the
-   world: the NCPD has no photos for this, and the wallpaper is picked from a
-   **closed list** the module carries, not from a path you type. A list
-   uploads nothing. If someone puts a `FilePicker` back: it is declared with
-   `class` and lives in the global lexical scope, so reference it bare,
-   guarded by `typeof`, because `globalThis.FilePicker` is `undefined`.
+   world's folders: the NCPD has no photos for this, and the wallpaper is a file
+   read in the browser (`pickFile()`) and written on the sheet, never a path
+   you type. Whoever needs Foundry's picker goes through `filePicker()`
+   (`compat.js`): in v12 it is declared with `class` and lives in the global
+   lexical scope, so `globalThis.FilePicker` is `undefined`; in v13 it moved.
 2. **`.agent-screen` is a flex column.** A button with `flex: 1` does not
    widen: it stretches vertically to fill the screen.
 3. **`:has(> i:only-child)` does not do what it seems.** Text nodes do not
@@ -233,7 +239,7 @@ the user) it opens that actor's Agent; without, a GM gets the console
    to gain weight; the outside button's rules use `#cprx-agent-button`. Rules
    whose selector weighs **only** to beat Foundry carry the `/* v12-weight */`
    mark: in v13 Foundry's CSS moves into an `@layer`, unlayered module CSS
-   wins at any weight, and those selectors can be lightened (they are found
+   wins at any weight, and those selectors can be lightened the day v12 is dropped (they are found
    with a `grep`). The mark does not go on rules that also weigh to beat
    another module rule (traps 32, 36, 54), nor on declarations restoring a
    Foundry value (`width: auto`). And the module's CSS must **not** go into a
@@ -246,9 +252,9 @@ the user) it opens that actor's Agent; without, a GM gets the console
    It and the other three hooks that change shape in v13
    (`renderChatMessage`, `getActorDirectoryEntryContext`,
    `getActorSheetHeaderButtons`) live in `scripts/compat.js`, each behind a
-   function that hands its user a bare actor or element. Whoever hooks one of
-   these goes through there, not `Hooks.on`: the migration must touch one
-   file.
+   function that hands its user a bare actor or element and attaches the
+   right name for the version. Whoever hooks one of these goes through there,
+   not `Hooks.on`.
 7. **`getIndex({fields})` accepts nested paths.** Subcategories are derived by
    indexing seven candidate fields and picking, per open category, the one that
    produces the most groups. There is no fixed field: the system does not
@@ -318,7 +324,7 @@ the user) it opens that actor's Agent; without, a GM gets the console
     items**, discarding whoever covers less than half.
 23. **The file picker exists only in the master's console.** The master can
     already upload anywhere in Foundry; from a player's Agent nothing is
-    uploaded. Trap 1's `typeof` rule still holds.
+    uploaded to the server.
 24. **An ActiveEffect with `changes` needs `cyberpunk-red-core`'s flag.**
     Without it `CPRMod` throws and the sheet stops showing **every** effect.
     Go through `flagChangesCpr()` (`effects.md`).
@@ -577,13 +583,15 @@ node check-queues.cjs
 node check-calls.cjs
 node check-motion.cjs
 node check-compat.mjs
+node check-wallpaper.cjs
 node test/bench/bench.mjs --only-html
 node test/bench/tour.mjs
 ```
 
 plus the JSON parse of `module.json` and both lang files. The bench's
-screenshots (`npm run bench`) and the transitions played in Chromium (`npm run
-bench:motion`) need Playwright and run separately.
+screenshots (`npm run bench`), the transitions played in Chromium (`npm run
+bench:motion`) and the wallpaper made from real files (`npm run
+bench:wallpaper`) need Playwright and run separately.
 
 - A deliberate template change goes with `node check.cjs --snapshot` (or `npm
   run snapshot`) in the same commit; the bench and the tour take

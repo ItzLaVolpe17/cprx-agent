@@ -104,10 +104,17 @@ export function priceOf(entry) {
  */
 const COMPENDIUMS_EXTRA = "cprx-compendi";
 
+/**
+ * From 0.93 (Foundry v13) the system keeps only the Core Rulebook, and Black
+ * Chrome and the DLCs live in a module of the same team. Without it the Shop
+ * shows the Core items only.
+ */
+const DLC_OF_SYSTEM = "cyberpunk-red-dlc";
+
 function redoneByCompendiExtra(pack) {
   if (!game.modules.get(COMPENDIUMS_EXTRA)?.active) return false;
-  return pack.metadata.packageType === "system"
-    && pack.metadata.packageName === game.system.id;
+  return pack.metadata.packageName === game.system.id
+    || pack.metadata.packageName === DLC_OF_SYSTEM;
 }
 
 let CATALOG = null;

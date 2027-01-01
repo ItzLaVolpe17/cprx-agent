@@ -104,7 +104,7 @@ export function dataBackup(flag, { name = "", moduleVersion = "", when = 0 } = {
  *
  * A player does not touch the master's keys, not even to remove them.
  */
-export function prepareBackup(file, { master = false, limitThread = 0, gladiatorValid = () => true } = {}) {
+export function prepareBackup(file, { master = false, limitThread = 0, gladiatorValid = () => true, wallpaperValid = () => true } = {}) {
   if (!file || typeof file !== "object" || file.format !== FORMAT_BACKUP) {
     return { error: "CPRX.BackupNotValid" };
   }
@@ -131,6 +131,7 @@ export function prepareBackup(file, { master = false, limitThread = 0, gladiator
     let value = data[key];
     if (!shapeBackupValid(key, value)) { skipped.push(key); continue; }
     if (key === "gladiator" && !gladiatorValid(value)) { skipped.push(key); continue; }
+    if (key === "wallpaper" && !wallpaperValid(value)) { skipped.push(key); continue; }
     if (key === "thread" && limitThread > 0 && value.length > limitThread) value = value.slice(-limitThread);
     write[key] = value;
   }

@@ -9,13 +9,13 @@ end it opens already unlocked: you have just finished holding it.
 
 **It asks nothing new.** Every step is a piece of a screen that already exists
 (Settings and House) asked once instead of left to be found. The theme and
-wallpaper buttons are the real ones (`chooseTheme`, `wallpaper`): they write
+wallpaper buttons are the real ones (`chooseTheme`, `wallpaperUpload`): they write
 at once, and the setup only shows them.
 
 The one addition is the **six street names** under the handle field
 (`HANDLE_SUGGESTED`, `handleSuggested()`), for whoever is left staring at an
 empty field at the identity step. They are a closed list shipped with the
-module, like the wallpapers, and are not translated: a street name is a proper
+module, and are not translated: a street name is a proper
 name. They are always the same for that character (they come from its id, like
 the serial) because six names that change at every render would be a slot
 machine, not a suggestion. The pill fills the field (`setupHandle`) and **does

@@ -7,8 +7,11 @@
  * `data-action` handlers), `methods` the instance ones.
  */
 import {
-  MODULE, WALLPAPERS, THEMES, now, pathWallpaper, wallpaperOf
+  MODULE, THEMES, now
 } from "../common.js";
+import {
+  wallpaperOf, wallpaperTiles
+} from "../wallpaper.js";
 import {
   numberOf
 } from "../network.js";
@@ -39,7 +42,7 @@ export const methods = {
    * **It asks nothing new.** Every step is a piece of a screen
    * that already exists — Settings and Housing — asked once instead of
    * left to be found. That is why the theme and wallpaper buttons are
-   * the real ones (`chooseTheme`, `wallpaper`): they write straight away, and setup
+   * the real ones (`chooseTheme`, `wallpaperUpload`): they write straight away, and setup
    * just shows them.
    *
    * The step lives on `this._setupStep`, on the instance like `_page`: it is where
@@ -58,7 +61,7 @@ export const methods = {
       appCurrent: "setup",
       // Like the lock glass: setup covers everything, dock included.
       dock: null,
-      wallpaperVisible: step === "look" && !!pathWallpaper(wallpaperOf(this.actor)),
+      wallpaperVisible: step === "look" && !!wallpaperOf(this.actor),
 
       setupStep: step,
       setupBoot: step === "boot",
@@ -93,20 +96,7 @@ export const methods = {
         label: game.i18n.localize(label),
         enabled: key === themeCurrent
       })),
-      wallpapers: [
-        {
-          key: "",
-          label: game.i18n.localize("CPRX.WallpaperNobody"),
-          url: "",
-          chosen: wallpaperOf(this.actor) === ""
-        },
-        ...WALLPAPERS.map(s => ({
-          key: s.key,
-          label: s.label,
-          url: pathWallpaper(s.key),
-          chosen: s.key === wallpaperOf(this.actor)
-        }))
-      ],
+      wallpapers: wallpaperTiles(this.actor),
 
       /* --- housing --- */
       corporate: status.corporate,

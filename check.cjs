@@ -65,23 +65,9 @@ const partialsOnDisk = require("./test/partials.cjs").registerPartials(Handlebar
   }
 }
 
-// Names the translation must not touch: files on disk and other packages'
-// ids. A wallpaper whose file was renamed is a 404 in Foundry, and a
-// module id that was translated never matches the real module.
+// Names the translation must not touch: other packages' ids. A module id
+// that was translated never matches the real module.
 {
-  const text = fs.readFileSync(path.join(ROOT, "scripts/common.js"), "utf8");
-  const list = /export const WALLPAPERS = \[([\s\S]*?)\];/.exec(text);
-  const files = list ? [...list[1].matchAll(/file: "([^"]+)"/g)].map(m => m[1]) : [];
-  if (!files.length) {
-    console.log("BROKEN WALLPAPERS cannot be read in common.js");
-    partialsWrong = true;
-  }
-  for (const f of files) {
-    if (!fs.existsSync(path.join(ROOT, "assets/wallpapers", f))) {
-      console.log(`BROKEN the wallpaper ${f} is not in assets/wallpapers/`);
-      partialsWrong = true;
-    }
-  }
   const catalog = fs.readFileSync(path.join(ROOT, "scripts/catalog.js"), "utf8");
   if (!/const COMPENDIUMS_EXTRA = "cprx-compendi";/.test(catalog)) {
     console.log("BROKEN the Compendi Extra module id is no longer \"cprx-compendi\"");
@@ -102,7 +88,7 @@ const base = {
   ],
   numberMy: "555-0142", welcomeBack: "Bentornato, Zero",
   // The wallpaper renders outside the views, like the status bar.
-  wallpaper: "modules/cprx-agent/assets/wallpapers/nightcity.jpg", wallpaperVisible: true,
+  wallpaper: "data:image/jpeg;base64,AAAA", wallpaperVisible: true,
   labelApp: "App", iconApp: "fa-solid fa-x", description: "description",
   maker: "Segotari", keyApp: "gladiator", appCurrent: "home"
 };
@@ -126,10 +112,9 @@ const setBase = () => ({
   ],
   setInfo: [{ name: "Numero di serie", value: "CR-0A1-B2C" }],
   setArchivePercent: 12,
-  wallpaperChosen: "arasaka", wallpaperName: "ARASAKA",
   wallpapers: [
-    { key: "", label: "Nessuno", url: "", chosen: false },
-    { key: "arasaka", label: "ARASAKA", url: "a.jpg", chosen: true }
+    { action: "wallpaperRemove", label: "Nessuno", url: "", chosen: false },
+    { action: "wallpaperUpload", label: "Cambia", url: "data:image/jpeg;base64,AAAA", chosen: true }
   ]
 });
 
@@ -156,13 +141,13 @@ const views = {
   },
   viewSetupLook: {
     viewSetup: true, appCurrent: "setup", dock: null,
-    _with: ['data-action="chooseTheme"', 'data-action="wallpaper"'],
+    _with: ['data-action="chooseTheme"', 'data-action="wallpaperUpload"', "agent-wallpaper-upload"],
     setupLook: true, setupFirst: false, setupLast: false,
     setupPoints: [{ key: "boot", done: true }],
     themes: [{ key: "night", label: "Notte", enabled: true }],
     wallpapers: [
-      { key: "", label: "Nessuno", url: "", chosen: false },
-      { key: "nightcity", label: "Night City", url: "a.jpg", chosen: true }
+      { action: "wallpaperRemove", label: "Nessuno", url: "", chosen: true },
+      { action: "wallpaperUpload", upload: true, label: "Carica", url: "", chosen: false }
     ]
   },
   // A Corporate does not choose where they live: the company provides it.
@@ -1671,7 +1656,7 @@ const views = {
   viewSettings: {
     _with: ['data-action="settingsSection"', 'data-section="profile"', 'data-section="look"',
            'data-section="backup"', 'data-action="lock"', "agent-set-tile", "agent-identity-sheet"],
-    _without: ['name="wallpaperPath"', "FilePicker", 'type="file"', 'data-action="wallpaper"', 'name="handle"'],
+    _without: ['name="wallpaperPath"', "FilePicker", 'type="file"', 'data-action="wallpaperUpload"', 'name="handle"'],
     ...setBase(),
     setList: true, setSection: null, set_list: true, setTitle: "Impostazioni",
     setGroups: [
@@ -1688,12 +1673,12 @@ const views = {
     _without: ['data-action="home"'],
     ...setBase(), setSection: "profile", set_profile: true, setTitle: "Profilo"
   },
-  /* The wallpaper is chosen from a closed list: no field to write a path
-     in, no file picker. */
+  /* The wallpaper is the player's own file, picked by the browser: no field
+     to write a path in, no FilePicker, no file input in the template. */
   viewSetLook: {
-    _with: ['data-action="wallpaper"', 'data-wallpaper="arasaka"', 'data-action="chooseTheme"',
+    _with: ['data-action="wallpaperUpload"', 'data-action="wallpaperRemove"', 'data-action="chooseTheme"',
            'data-key="scanlines"', 'name="accent"'],
-    _without: ['name="wallpaperPath"', "FilePicker", 'type="file"'],
+    _without: ['name="wallpaperPath"', "FilePicker", 'type="file"', "agent-wallpaper-upload"],
     ...setBase(), setSection: "look", set_look: true, setTitle: "Aspetto"
   },
   viewSetSounds: {

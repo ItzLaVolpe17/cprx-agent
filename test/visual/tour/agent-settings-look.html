@@ -21,7 +21,7 @@
     <i class="agent-notch-eye"></i>
   </div>
 
-  <div class="agent-wallpaper" aria-hidden="true" hidden style="background-image: url('modules/cprx-agent/assets/wallpapers/combat-zone.jpg')"></div>
+  <div class="agent-wallpaper" aria-hidden="true" hidden style="background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABIDASIAAhEBAxEB/8QAGQAAAwADAAAAAAAAAAAAAAAAAAMEAQUG/8QAGxAAAgMAAwAAAAAAAAAAAAAAAAMCE2EBEUH/xAAWAQEBAQAAAAAAAAAAAAAAAAAEAgP/xAAZEQEAAwEBAAAAAAAAAAAAAAAAAQIDEhP/2gAMAwEAAhEDEQA/AOSisbFYyKx0F4KmW9MiawK6uQI6hr5swV34UrTg9acKlpwHpuRWiSnANjTgB/dfD//Z')"></div>
   <div class="agent-wallpaper-veil" aria-hidden="true" hidden></div>
 
   <div class="agent-glass" aria-hidden="true"></div>
@@ -120,33 +120,24 @@
     </div>
 
     <h4 class="agent-section">Wallpaper</h4>
-    <div class="agent-row-status">
-      <span class="agent-row-name">Background image</span>
-      <span class="agent-row-value">COMBAT ZONE</span>
-    </div>
+    <p class="agent-note">An image from your computer. Anyone who opens this Agent sees it.</p>
     <div class="agent-wallpapers">
       <button type="button" class="agent-wallpaper-choice  empty"
-              data-action="wallpaper" data-wallpaper=""
+              data-action="wallpaperRemove"
               title="None" aria-label="None"
               
               >
+        
         <span class="agent-wallpaper-name">None</span>
         
       </button>
-      <button type="button" class="agent-wallpaper-choice  "
-              data-action="wallpaper" data-wallpaper="nightcity"
-              title="NIGHT CITY" aria-label="NIGHT CITY"
-              style="background-image: url('modules/cprx-agent/assets/wallpapers/nightcity.jpg')"
-              >
-        <span class="agent-wallpaper-name">NIGHT CITY</span>
-        
-      </button>
       <button type="button" class="agent-wallpaper-choice chosen "
-              data-action="wallpaper" data-wallpaper="combatzone"
-              title="COMBAT ZONE" aria-label="COMBAT ZONE"
-              style="background-image: url('modules/cprx-agent/assets/wallpapers/combat-zone.jpg')"
+              data-action="wallpaperUpload"
+              title="Change" aria-label="Change"
+              style="background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABIDASIAAhEBAxEB/8QAGQAAAwADAAAAAAAAAAAAAAAAAAMEAQUG/8QAGxAAAgMAAwAAAAAAAAAAAAAAAAMCE2EBEUH/xAAWAQEBAQAAAAAAAAAAAAAAAAAEAgP/xAAZEQEAAwEBAAAAAAAAAAAAAAAAAQIDEhP/2gAMAwEAAhEDEQA/AOSisbFYyKx0F4KmW9MiawK6uQI6hr5swV34UrTg9acKlpwHpuRWiSnANjTgB/dfD//Z')"
               >
-        <span class="agent-wallpaper-name">COMBAT ZONE</span>
+        
+        <span class="agent-wallpaper-name">Change</span>
         <i class="fa-solid fa-check agent-wallpaper-check"></i>
       </button>
     </div>

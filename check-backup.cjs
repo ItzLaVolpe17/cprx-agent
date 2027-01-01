@@ -94,6 +94,10 @@ const gladiator = { ...parsed, data: { ...parsed.data, gladiator: "actorCheNotCe
 test("a gladiator who is not in this world is skipped",
   prepareBackup(gladiator, { master: true, gladiatorValid: () => false }).skipped.includes("gladiator"));
 
+const wallpaper = { ...parsed, data: { ...parsed.data, wallpaper: "https://elsewhere.example/a.jpg" } };
+test("a wallpaper that is not an image of ours is skipped",
+  prepareBackup(wallpaper, { wallpaperValid: () => false }).skipped.includes("wallpaper"));
+
 /* --- malformed files ----------------------------------------------------- */
 
 // HusTool and the 4Tify history are lists: the shape used to expect

@@ -1,6 +1,6 @@
 /**
  * cprx Agent, for use with Cyberpunk RED
- * Foundry VTT v12, cyberpunk-red-core system.
+ * Foundry VTT v12 and v13, cyberpunk-red-core system.
  *
  * Data on the actor (flags["cprx-agent"]):
  *   contacts, jobs, notes    -> arrays of entries
@@ -340,41 +340,6 @@ export function brandCss(key) {
   return APP_BRANDS.includes(key) ? JSON.stringify(game.i18n.localize(`CPRX.Brand_${key}`)) : "";
 }
 
-/* ------------------------------------------------------------------ */
-/* Wallpapers                                                           */
-/*                                                                      */
-/* A **closed** list, shipped with the module. It is not a `FilePicker`  */
-/* and will not become one: nothing is uploaded into the world from the */
-/* Agent, and the rule that keeps photos out of the NCPD still holds.   */
-/* Here you choose from a list, which is another thing.                 */
-/*                                                                      */
-/* Adding one: the file in `assets/wallpapers/`, and one row here.      */
-/* ------------------------------------------------------------------ */
-
-export const WALLPAPERS = [
-  { key: "nightcity", label: "NIGHT CITY", file: "nightcity.jpg" },
-  { key: "combatzone", label: "COMBAT ZONE", file: "combat-zone.jpg" }
-];
-
-const WALLPAPER_DEFAULT = "nightcity";
-
-export function pathWallpaper(key) {
-  const entry = WALLPAPERS.find(s => s.key === key);
-  return entry ? `modules/${MODULE}/assets/wallpapers/${entry.file}` : "";
-}
-
-/**
- * The wallpaper belongs to the character, not to whoever looks: it lives in
- * a flag, like the number and the contacts. The theme instead stays a
- * client setting — that is the taste of whoever sits at the monitor, this
- * is someone's phone.
- */
-export function wallpaperOf(actor) {
-  const chosen = actor?.getFlag(MODULE, "wallpaper");
-  if (chosen === "") return "";
-  return WALLPAPERS.some(s => s.key === chosen) ? chosen : WALLPAPER_DEFAULT;
-}
-
 /** Themes. The key becomes a CSS class: theme-night, theme-blood, ... */
 export const THEMES = {
   night: "CPRX.ThemeNight",
@@ -590,6 +555,25 @@ function aToTime(handler) {
     this._actionInProgress = true;
     return outcome.finally(() => { this._actionInProgress = false; });
   };
+}
+
+/**
+ * A file from the disk of whoever is playing, read in the browser: it is not
+ * Foundry's `FilePicker` and uploads nothing to the server (trap 1). The
+ * field is created on the fly and is not in the template: an
+ * `input[type=file]` would go through the generic input rule (trap 20).
+ * It gives `null` when the choice is cancelled. Some browsers never say so:
+ * an action that waits for it stays out of `protectActions()`.
+ */
+export function pickFile(accept) {
+  return new Promise((resolve) => {
+    const field = document.createElement("input");
+    field.type = "file";
+    field.accept = accept;
+    field.addEventListener("change", () => resolve(field.files?.[0] ?? null), { once: true });
+    field.addEventListener("cancel", () => resolve(null), { once: true });
+    field.click();
+  });
 }
 
 /**

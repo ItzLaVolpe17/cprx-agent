@@ -494,7 +494,8 @@ session (`CATALOG`). Sixty compendiums take a few seconds.
 `api.emptyCatalog()` rebuilds it.
 
 **With the Compendi Extra active** (`cprx-compendi`) the system's compendiums
-stay out: that module redoes every item in Italian (the core book in the
+(and those of `cyberpunk-red-dlc`, where the system moved Black Chrome and the
+DLCs from 0.93) stay out: that module redoes every item in Italian (the core book in the
 `cprx-base-*` packs, the DLCs by category) and keeping both meant every pistol
 two or three times in the shop. The rule lives in `redoneByCompendiExtra()`,
 and the `compendiumsShop` setting, if written, always wins.

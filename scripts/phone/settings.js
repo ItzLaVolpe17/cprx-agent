@@ -7,9 +7,11 @@
  * `data-action` handlers), `methods` the instance ones.
  */
 import {
-  APP_PURCHASABLE, MODULE, WALLPAPERS, THEMES, now, esc, pathWallpaper,
-  wallpaperOf
+  APP_PURCHASABLE, MODULE, THEMES, now, esc, pickFile
 } from "../common.js";
+import {
+  imageWallpaper, wallpaperTiles, wallpaperValid
+} from "../wallpaper.js";
 import {
   assignNumber, numberOf
 } from "../network.js";
@@ -150,25 +152,8 @@ export const methods = {
       ],
       setArchivePercent: Math.min(100, Math.round((archive / limit) * 100)),
 
-      // The wallpaper. The first tile is «none»: without it, the only way to
-      // get back to the theme background would be never to have chosen one.
-      wallpaperChosen: wallpaperOf(this.actor),
-      wallpaperName: WALLPAPERS.find(s => s.key === wallpaperOf(this.actor))?.label
-        ?? game.i18n.localize("CPRX.WallpaperNobody"),
-      wallpapers: [
-        {
-          key: "",
-          label: game.i18n.localize("CPRX.WallpaperNobody"),
-          url: "",
-          chosen: wallpaperOf(this.actor) === ""
-        },
-        ...WALLPAPERS.map(s => ({
-          key: s.key,
-          label: s.label,
-          url: pathWallpaper(s.key),
-          chosen: s.key === wallpaperOf(this.actor)
-        }))
-      ]
+      // «None» and the character's own image.
+      wallpapers: wallpaperTiles(this.actor)
     };
   },
 };
@@ -180,9 +165,22 @@ export const actions = {
    * the taste of whoever sits at the monitor, the wallpaper is a character's
    * phone — and two characters of the same player have two of them.
    */
-  async _onWallpaper(event, target) {
+  async _onWallpaperUpload() {
     if (!this.canWrite) return;
-    await this.actor.setFlag(MODULE, "wallpaper", target.dataset.wallpaper ?? "");
+    const file = await pickFile("image/*");
+    if (!file) return;
+    const image = await imageWallpaper(file);
+    if (!image) {
+      ui.notifications.error(game.i18n.localize("CPRX.WallpaperNotValid"));
+      return;
+    }
+    await this.actor.setFlag(MODULE, "wallpaper", image);
+    this.render();
+  },
+
+  async _onWallpaperRemove() {
+    if (!this.canWrite) return;
+    await this.actor.setFlag(MODULE, "wallpaper", "");
     this.render();
   },
 
@@ -259,22 +257,10 @@ export const actions = {
     ui.notifications.info(game.i18n.format("CPRX.BackupExported", { file: nameFile }));
   },
 
-  /**
-   * A file picked from the player's disk and read in the browser: it is not a
-   * `FilePicker` and loads nothing into the world (trap 1). The field is
-   * created on the fly and is not in the template — an `input[type=file]` would go
-   * through the generic input rule (trap 20).
-   */
+  /** The Agent from a file on the player's disk (`pickFile()`). */
   async _onAgentImport() {
     if (!this.canWrite) return;
-    const file = await new Promise((resolve) => {
-      const field = document.createElement("input");
-      field.type = "file";
-      field.accept = "application/json,.json";
-      field.addEventListener("change", () => resolve(field.files?.[0] ?? null), { once: true });
-      field.addEventListener("cancel", () => resolve(null), { once: true });
-      field.click();
-    });
+    const file = await pickFile("application/json,.json");
     if (!file) return;
 
     let parsed;
@@ -288,7 +274,8 @@ export const actions = {
     const master = game.user.isGM;
     const plan = prepareBackup(parsed, {
       master, limitThread: limitThread(),
-      gladiatorValid: (id) => !!game.actors.get(id)
+      gladiatorValid: (id) => !!game.actors.get(id),
+      wallpaperValid: (image) => image === "" || wallpaperValid(image)
     });
     if (plan.error) {
       ui.notifications.error(game.i18n.localize(plan.error));

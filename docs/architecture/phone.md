@@ -294,18 +294,27 @@ Above the image sits a veil closing towards the bottom. Not decoration: the
 photos are real images, and without the veil white text on a light sky does
 not read.
 
-**The images are a closed list**, in `assets/wallpapers/`, declared in
-`WALLPAPERS`. Adding one is the file plus a row, and the image carries no
-real logo or official art (CLAUDE.md, "Nothing official that is not ours"):
-in 0.22.2 nine of twelve went for that, and Arasaka Tower after it: only
-Night City and Combat Zone remain, and both still carry written signs. A character whose flag names a
-wallpaper that is gone gets the default, `nightcity`, through
-`wallpaperOf()`: no migration. The chosen wallpaper lives in
-the actor's flag `wallpaper`, not a client setting like the theme: the theme
-is the taste of whoever sits at the monitor, the wallpaper is a character's
-phone, and two characters of the same player have two.
+**The image is the player's own**, and the module ships none (up to 0.22.3 it
+shipped a closed list). Two tiles, "none" and the character's image; the
+second opens the browser's file picker, never Foundry's `FilePicker`.
 
-This does **not** reopen the door closed by trap 1: nothing is uploaded here.
+`imageWallpaper()` (`wallpaper.js`) cuts the picture to the phone's
+proportions, shrinks it to 720×1280 at most and writes it **in the actor's
+flag `wallpaper`** as a JPEG in text. Not in the server's folders: by default
+a player has no upload permission there, and this way whoever owns the sheet
+can do it with nothing for the master to switch on. The price is weight,
+because a flag reaches every client with its actor: `WALLPAPER_MAX` caps it
+at about 190 kB, and a picture too rich loses quality first, then size.
+
+`wallpaperValid()` accepts **only** that shape. The flag ends up in a CSS
+`url()` on other people's screens, and a macro or a backup file can write
+anything in it: an outside address would make every viewer call it. The old
+names (`nightcity`, `combatzone`…) fail the same test and read as no
+wallpaper: no migration.
+
+It is a flag and not a client setting like the theme: the theme is the taste
+of whoever sits at the monitor, the wallpaper is a character's phone, and two
+characters of the same player have two.
 
 ## The App grid
 

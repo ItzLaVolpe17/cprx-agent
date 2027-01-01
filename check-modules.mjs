@@ -49,9 +49,11 @@ for (const g of ["game", "ui", "CONFIG", "document", "canvas", "ChatMessage", "A
   if (!(g in globalThis)) globalThis[g] = fake(g);
 }
 
+// The fake `foundry.applications` has no `handlebars`: here it is a v12, and
+// the names of v13 are in check-compat.mjs.
 const REQUIRED = ["init", "ready", "updateActor", "updateWorldTime", "createChatMessage",
   "renderChatMessage", "getSceneControlButtons", "getActorDirectoryEntryContext",
-  "getActorSheetHeaderButtons"];
+  "getActorSheetHeaderButtons", "getHeaderControlsActorSheetV2"];
 
 try {
   await import("./scripts/agent.js");

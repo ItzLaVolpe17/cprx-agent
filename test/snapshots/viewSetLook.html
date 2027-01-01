@@ -21,7 +21,7 @@
     <i class="agent-notch-eye"></i>
   </div>
 
-  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('modules/cprx-agent/assets/wallpapers/nightcity.jpg')"></div>
+  <div class="agent-wallpaper" aria-hidden="true" style="background-image: url('data:image/jpeg;base64,AAAA')"></div>
   <div class="agent-wallpaper-veil" aria-hidden="true"></div>
 
   <div class="agent-glass" aria-hidden="true"></div>
@@ -95,25 +95,24 @@
     </div>
 
     <h4 class="agent-section">Sfondo</h4>
-    <div class="agent-row-status">
-      <span class="agent-row-name">Immagine di sfondo</span>
-      <span class="agent-row-value">ARASAKA</span>
-    </div>
+    <p class="agent-note">Un&#x27;immagine dal tuo computer. La vede chi apre questo Agent.</p>
     <div class="agent-wallpapers">
       <button type="button" class="agent-wallpaper-choice  empty"
-              data-action="wallpaper" data-wallpaper=""
+              data-action="wallpaperRemove"
               title="Nessuno" aria-label="Nessuno"
               
               >
+        
         <span class="agent-wallpaper-name">Nessuno</span>
         
       </button>
       <button type="button" class="agent-wallpaper-choice chosen "
-              data-action="wallpaper" data-wallpaper="arasaka"
-              title="ARASAKA" aria-label="ARASAKA"
-              style="background-image: url('a.jpg')"
+              data-action="wallpaperUpload"
+              title="Cambia" aria-label="Cambia"
+              style="background-image: url('data:image/jpeg;base64,AAAA')"
               >
-        <span class="agent-wallpaper-name">ARASAKA</span>
+        
+        <span class="agent-wallpaper-name">Cambia</span>
         <i class="fa-solid fa-check agent-wallpaper-check"></i>
       </button>
     </div>

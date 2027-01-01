@@ -6,8 +6,10 @@ notes, a shop to buy items from the compendiums, an App Store with the Apps of
 Black Chrome and of the DLC "All About Agents", the crew's Headquarters, and a
 console for the master.
 
-- Foundry VTT **v12** (`compatibility.maximum` is pinned to 12 on purpose)
-- System `cyberpunk-red-core`
+- Foundry VTT **v12** or **v13**
+- System `cyberpunk-red-core`: 0.92.4 on v12, 0.93.x on v13. From 0.93 the
+  system keeps only the Core Rulebook's items: for Black Chrome and the DLCs
+  in the Shop, install the system team's `cyberpunk-red-dlc` module too
 - Interface in Italian and English
 
 The project notes (how it is built, why it is built that way, and the traps
@@ -71,7 +73,7 @@ The module is free, and it will stay free: no paywall, no early access.
 - **Fonts:** Rajdhani and Share Tech Mono, SIL Open Font License 1.1, in
   `assets/fonts/` with their license texts. Nothing is loaded from the
   network.
-- **Wallpapers:** the images in `assets/wallpapers/` were generated for this
-  module and carry no official art or logos.
+- **Wallpapers:** the module ships none. Each player can use an image of
+  their own, and is responsible for the image they pick.
 - **Item data:** the Shop reads the compendiums of the `cyberpunk-red-core`
   system you have installed; the module ships none of that data.

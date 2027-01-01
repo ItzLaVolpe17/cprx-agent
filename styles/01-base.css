@@ -676,7 +676,7 @@
 .cprx-agent .agent-glass-pane,
 .cprx-agent .agent-page { position: relative; background: transparent; }
 
-/* The wallpaper choice: vertical previews, as the images are. */
+/* The wallpaper choice: vertical previews, with the phone's proportions. */
 .cprx-agent .agent-wallpapers {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -712,6 +712,16 @@
 .cprx-agent .agent-wallpaper-choice.empty {
   background-image: repeating-linear-gradient(135deg,
     var(--agent-relief) 0 5px, var(--agent-panel) 5px 10px);
+}
+
+.cprx-agent .agent-wallpaper-upload {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--agent-accent);
 }
 
 .cprx-agent .agent-wallpaper-name {

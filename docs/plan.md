@@ -63,7 +63,7 @@ kept here as history only.
 
 ## 3. Non-goals
 
-- Migrating to Foundry v13. `compatibility.maximum` stays at 12.
+- Migrating to Foundry v13. `compatibility.maximum` stays at 12. (Done after 0.22.3: the module runs on v12 and v13.)
 - Sounds and vibration. "Nicer to use" means sight and motion only.
 - Hand-tuning the five non-default themes. They must not break; only `notte`
   is polished.
@@ -92,7 +92,7 @@ These hold in every phase unless the phase says otherwise.
 **Design rules from `CLAUDE.md` that the refactor must preserve**
 - The Bank keeps no second balance; reputation is read from the system's
   ledger. Anything the system already models is read, never copied.
-- No `FilePicker` inside the Agent. Wallpapers are a closed list.
+- No `FilePicker` inside the Agent. The wallpaper is the player's own file, kept on the sheet (from after 0.22.3; before, a closed list).
 - The postal system: hidden `ChatMessage` envelopes, one elected postman GM,
   envelopes deleted after delivery, held mail read together with the archive.
 - One elected client applies effects on another sheet (`applicanteDi` /

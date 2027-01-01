@@ -826,6 +826,11 @@
   opacity: 0;
 }
 
+/* Foundry can draw its own tick inside the box with a pseudo-element:
+   here the box is the drawing. */
+.cprx-agent input[type="checkbox"]::before,
+.cprx-agent input[type="checkbox"]::after { content: none; }
+
 .cprx-agent .agent-switch {
   display: flex;
   align-items: center;
