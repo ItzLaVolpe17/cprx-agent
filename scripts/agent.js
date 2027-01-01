@@ -79,7 +79,7 @@ import {
   AgentMaster
 } from "./console.js";
 import {
-  messageRendered, buttonBar, buttonSheet, entryContactsActors
+  messageRendered, silenceNotices, buttonBar, buttonSheet, entryContactsActors
 } from "./compat.js";
 /* ------------------------------------------------------------------ */
 /* Settings                                                         */
@@ -933,6 +933,7 @@ function notifyRecipient(f) {
  * the GM: correspondence lives in the Agent. Those left in storage are
  * hidden anyway, so the log stays clean even without a postman.
  */
+silenceNotices((message) => !!message.flags?.[MODULE]?.type);
 messageRendered((message, element) => {
   if (!message.flags?.[MODULE]?.type) return;
   if (!element?.style) return;

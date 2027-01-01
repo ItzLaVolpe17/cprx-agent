@@ -19,9 +19,10 @@ refactor, translation and restyling lives in `docs/plan.md`.
 
 ## Verified environment
 
-- Foundry VTT **v12**, played on. **v13** is supported from the documentation
-  and the system's sources; `compatibility.verified` stays at 12 until the
-  manual round (`testing.md`) has been done inside a real v13.
+- Foundry VTT **v12**, played on. **v13** tried in build 351 with system
+  0.93.3, a GM and a player: the entry points, messages, a call, a purchase,
+  the wallpaper, the built-in Apps and the console's tabs. The Apps that need two people
+  (arena, Roach Race, Braindance) have not been tried there.
 - System `cyberpunk-red-core`: 0.92.4 is the last for v12, 0.93.x is for v13
   only. The one after (0.94) asks for v14, which the module does not support.
 - 63 compendiums in the v12 reference install, all under
@@ -348,7 +349,9 @@ the user) it opens that actor's Agent; without, a GM gets the console
 29. **Without a frame nothing is free.** With `window.frame: false` Foundry
     gives no dragging, closing, `bringToFront()` on click or `position:
     absolute`: all four are redone by hand (`_hookDrag()`, the `close` action,
-    the `.cprx-agent.cprx-agent-phone` rule). `setPosition()` still works.
+    the `.cprx-agent.cprx-agent-phone` rule). `setPosition()` still works. In
+    v13 `bringToFront()` itself returns at once without a frame, and the Agent
+    opened under the sheet: `raiseFrameless()` (`compat.js`).
 30. **The generic rule hides every checkbox** (`opacity: 0`, `position:
     absolute`, zero width), because checkboxes become toggles. A list to tick
     (group members, the master's recipients) is not a row of switches:

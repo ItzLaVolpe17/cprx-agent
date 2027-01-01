@@ -7,7 +7,9 @@
  */
 
 const hooked = new Map();
-globalThis.Hooks = { on: (name, fn) => hooked.set(name, fn) };
+globalThis.Hooks = {
+  on: (name, fn) => hooked.set(name, fn), once: (name, fn) => hooked.set(name, fn)
+};
 const actors = new Map([["a1", { id: "a1", name: "Zero" }]]);
 globalThis.game = { actors: { get: (id) => actors.get(id) } };
 
@@ -160,6 +162,14 @@ function test(name, real) {
   hooked.get("renderChatMessageHTML")("m1", el, {});
   test("chat v13: the element arrives as it is", seen === el);
 
+  const shown = [];
+  globalThis.ui = { chat: { notify(m) { shown.push(m); } } };
+  compat.silenceNotices((m) => m === "envelope");
+  hooked.get("ready")();
+  globalThis.ui.chat.notify("envelope");
+  globalThis.ui.chat.notify("roll");
+  test("chat v13: an envelope gives no notice, the rest does", shown.join() === "roll");
+
   let chosen = null;
   compat.entryContactsActors({ name: "Apri", icon: "", condition: (actor) => !!actor, action: (actor) => { chosen = actor; } });
   test("directory v13: only the new hook",
@@ -170,6 +180,18 @@ function test(name, real) {
   entries[0].callback(li("a1"));
   test("directory v13: the actor comes from data-entry-id",
     chosen?.id === "a1" && entries[0].condition(li("zz")) === false);
+
+  const App = { _maxZ: 101 };
+  globalThis.foundry.applications.api = { ApplicationV2: App };
+  globalThis.ui = { activeWindow: "sheet" };
+  const win = { element: { style: { zIndex: "" } } };
+  compat.raiseFrameless(win);
+  test("front v13: a frameless window goes past the highest",
+    win.element.style.zIndex === "102" && globalThis.ui.activeWindow === win);
+  compat.raiseFrameless(win);
+  test("front v13: already in front, it stays where it is", App._maxZ === 102);
+  compat.raiseFrameless({ element: null });
+  test("front v13: a closed window does nothing", App._maxZ === 102);
 }
 
 if (errors) process.exit(1);

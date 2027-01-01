@@ -61,6 +61,22 @@ export function messageRendered(handler) {
 }
 
 /**
+ * In v13 a new message also slides in over the scene, next to the chat. An
+ * envelope is hidden and deleted within that animation: Foundry then looks
+ * for the card, does not find it, and throws in the console at every text.
+ * `hidden(message)` says which messages never get that far.
+ */
+export function silenceNotices(hidden) {
+  Hooks.once("ready", () => {
+    const original = ui.chat?.notify;
+    if (!isV13() || typeof original !== "function") return;
+    ui.chat.notify = function (message, ...rest) {
+      return hidden(message) ? undefined : original.call(this, message, ...rest);
+    };
+  });
+}
+
+/**
  * An entry in the context menu of the actor directory.
  * `condition(actor)` and `action(actor)` receive the actor, not the row.
  * `name` may be a function: the entry is attached at load time, when the
@@ -107,4 +123,18 @@ export function buttonSheet(create) {
       onClick: () => button.action()
     });
   });
+}
+
+/**
+ * Puts a frameless window in front of the others. v12's `bringToFront()`
+ * works on any window; v13's returns at once when there is no frame, and
+ * the window stays under everything opened with one. Called after Foundry's
+ * own, it does in v13 the same three things: a z-index past the highest,
+ * nothing if it is already in front, and `ui.activeWindow`.
+ */
+export function raiseFrameless(win) {
+  if (!isV13() || !win.element) return;
+  if (ui.activeWindow === win && win.element.style.zIndex) return;
+  win.element.style.zIndex = String(++foundry.applications.api.ApplicationV2._maxZ);
+  ui.activeWindow = win;
 }

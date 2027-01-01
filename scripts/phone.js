@@ -10,6 +10,9 @@ import {
   brandCss, protectActions, redrawBatched
 } from "./common.js";
 import {
+  raiseFrameless
+} from "./compat.js";
+import {
   wallpaperOf
 } from "./wallpaper.js";
 import {
@@ -945,6 +948,12 @@ export class Agent extends HandlebarsApplicationMixin(ApplicationV2) {
       grip.removeEventListener("pointerdown", parts);
       this.element?.removeEventListener("pointerdown", inForeground);
     };
+  }
+
+  /** In v13 Foundry's own skips a window without a frame. */
+  bringToFront() {
+    super.bringToFront();
+    raiseFrameless(this);
   }
 
   _detachDrag() {
