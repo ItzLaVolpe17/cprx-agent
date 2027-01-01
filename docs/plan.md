@@ -571,6 +571,7 @@ Cancel), which looks like a form and has its hierarchy upside down.
 | `0.22.2` | publishing | RTG's disclaimer, the title as a descriptive subtitle, the MIT LICENSE, the fonts shipped instead of fetched, nine wallpapers with real-world logos removed (a character who had chosen one falls back to Night City) |
 | `0.22.3` | fix | the HQ against the DLC: page numbers from each language's edition, the official English names, the DLC named on screen; only an upgraded Workstation must be rebuilt when lost |
 | `0.23.0` | feature | Foundry v13 next to v12; the shipped wallpapers are gone and each player uploads their own; the corporations' notes rewritten in our own words |
+| `0.23.1` | fix | rows of settings and House no longer hidden; a duel closes when accepted and lands in both records; three texts that showed "undefined" |
 | `1.0.0` | Phase 3 | the screens in section 7 |
 
 - Small commits: one per domain or App moved (1a), per rename batch (1b), per

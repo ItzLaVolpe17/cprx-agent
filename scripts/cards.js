@@ -71,7 +71,9 @@ export function cardChat(f) {
       return `<div class="cprx-card cprx-card--challenge">
         ${header("fa-solid fa-gamepad", T("CPRX.CardChallengeTitle"), trail)}
         <p class="cprx-card-text">${esc(T(
-          f.status === "invite" ? "CPRX.CardChallengeInvite" : "CPRX.CardChallengeDeclined",
+          {
+            invite: "CPRX.CardChallengeInvite", accepted: "CPRX.CardChallengeAccepted"
+          }[f.status] ?? "CPRX.CardChallengeDeclined",
           { from: sender, to: f.toName || f.to }))}</p>
       </div>`;
 

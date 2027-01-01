@@ -296,6 +296,7 @@ Now each path checks itself:
 |---|---|
 | `credit` | `amount > 0`: the payer charges themselves before sending. A fake positive credit takes nothing from anyone: the sender can already write money on their own sheet |
 | `apply` | the flag is in a closed list (`remoteAllowed()`), and value and effect **are rebuilt from the level** in `MEDSCAN_LEVELS`. From the envelope only the level and the end time are read, and the end does not go past the level's duration |
+| `duel` | the answer was written by an owner of the challenged party, and the challenger has that invitation, written by one of their owners; the mode is read from the invitation |
 | `loser` | the outcome was written by an owner of the challenged party; if the challenger lost, there is a **ranked** challenge of theirs written by one of their owners, still around as an envelope or archived with the `authentic` mark |
 
 The `authentic` mark is set by the **postman**, in `deliver()`, by looking

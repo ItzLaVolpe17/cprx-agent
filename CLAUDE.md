@@ -19,7 +19,8 @@ refactor, translation and restyling lives in `docs/plan.md`.
 
 ## Verified environment
 
-- Foundry VTT **v12**, played on. **v13** tried in build 351 with system
+- Foundry VTT **v12**, played on, and tried whole in 12.343 with system 0.92.4,
+  a GM and a player, Apps for two included. **v13** tried in build 351 with system
   0.93.3, a GM and a player: the entry points, messages, a call, a purchase,
   the wallpaper, the built-in Apps and the console's tabs. The Apps that need two people
   (arena, Roach Race, Braindance) have not been tried there.

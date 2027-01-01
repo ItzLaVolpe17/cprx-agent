@@ -453,6 +453,12 @@ console.
 challenge: the App announces it in chat and the master applies it. It moves
 neither money nor items, for the same reason there is no `FilePicker`.
 
+**Accepting closes the challenge.** Whoever accepts rolls the duel, writes
+their own line in the record and sends a `challenge` with status `accepted`:
+that closes the invitation on both sheets. It carries the result in `duel`,
+and the client elected for the challenger's sheet writes the other line
+(`markDuel()`), only if the challenger really sent that challenge.
+
 A destroyed Agent does nothing any more. The GM puts it back in working order
 for free; the player buys a new one at the setting's price (`priceAgent`):
 bought Apps download again on their own.
